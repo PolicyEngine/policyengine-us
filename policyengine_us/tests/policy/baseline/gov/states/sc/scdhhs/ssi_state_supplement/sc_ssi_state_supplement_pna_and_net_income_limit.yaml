@@ -1,0 +1,173 @@
+- name: A disregarded pension still counts as other income for the personal needs allowance
+  period: 2026-01
+  input:
+    age:
+      2026: 70
+    state_code:
+      2026: SC
+    is_in_residential_care_facility: true
+    ssi: 994
+    pension_income:
+      2026: 120
+  output:
+    # The $120 annual pension is $10 per month and the $20 exclusion
+    # reduces countable income to $0. The pension qualifies for the $105 tier.
+    ssi_countable_income_monthly: 0
+    # The supplement is $1,804 - $994 - $0 = $810.
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 105
+
+- name: The Optional State Supplementation net income limit increases in July 2022
+  period: 2022-06
+  input:
+    age:
+      2022: 70
+    state_code:
+      2022: SC
+    is_in_residential_care_facility:
+      2022-06: true
+      2022-07: true
+    ssi:
+      2022-06: 0
+      2022-07: 0
+    pension_income:
+      2022: 12_000
+  output:
+    # Countable monthly income is $12,000 / 12 - $20 = $980.
+    ssi_countable_income_monthly:
+      2022-06: 980
+      2022-07: 980
+    sc_ssi_state_supplement:
+      # June: $1,526 - $980 = $546. July: $1,626 - $980 = $646.
+      2022-06: 546
+      2022-07: 646
+
+- name: A resident receiving only full SSI receives the 2027 ordinary maximum
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 12_348
+  output:
+    # MB 26-061: 12 * ($1,839 - $1,029) = $9,720. SSI-only PNA is $87.
+    sc_ssi_state_supplement: 9_720
+    sc_ssi_state_supplement_pna:
+      2027-01: 87
+
+- name: A resident receives Social Security of $1,300 a month in 2027
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 15_600
+    ssi: 0
+  output:
+    # 12 * ($1,839 - ($1,300 - $20)) = $6,708.
+    sc_ssi_state_supplement: 6_708
+
+- name: A resident above the old limit qualifies in 2027
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 21_960
+    ssi: 0
+  output:
+    # 12 * ($1,839 - ($1,830 - $20)) = $348.
+    sc_ssi_state_supplement: 348
+
+- name: A person receiving only SSI at home remains ineligible in 2027
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: false
+    ssi: 12_348
+  output:
+    # No residential care placement means no supplement.
+    sc_ssi_state_supplement: 0
+
+- name: Countable income one dollar below the 2027 limit
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 22_296
+    ssi: 0
+  output:
+    # 12 * ($1,839 - ($1,858 - $20)) = $12.
+    sc_ssi_state_supplement: 12
+
+- name: Countable income exactly at the 2027 limit
+  period: 2027
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 22_308
+    ssi: 0
+  output:
+    # $1,859 - $20 = $1,839, so income is not below the limit.
+    sc_ssi_state_supplement_eligible:
+      2027-01: false
+    sc_ssi_state_supplement: 0
+
+- name: The income limit and other-income allowance increase in January 2027
+  period: 2026-12
+  input:
+    age:
+      2026: 70
+      2027: 70
+    state_code:
+      2026: SC
+      2027: SC
+    is_in_residential_care_facility:
+      2026-12: true
+      2027-01: true
+    social_security:
+      2026: 15_600
+      2027: 15_600
+    ssi:
+      2026-12: 0
+      2027-01: 0
+  output:
+    # Subtract $1,300 - $20 = $1,280 from $1,804 and then $1,839.
+    sc_ssi_state_supplement:
+      2026-12: 524
+      2027-01: 559
+    # MB 26-061 raises the other-income allowance by $2.
+    sc_ssi_state_supplement_pna:
+      2026-12: 105
+      2027-01: 107
+
+- name: A supplied income in one household leaves the other resident's calculation intact
+  period: 2027-01
+  input:
+    people:
+      supplied:
+        age: 70
+        is_in_residential_care_facility: true
+        ssi_countable_income_monthly: 200
+        ssi: 0
+      retired:
+        age: 70
+        is_in_residential_care_facility: true
+        social_security:
+          2027: 15_600
+        ssi: 0
+    households:
+      first:
+        members: [supplied]
+        state_code: SC
+      second:
+        members: [retired]
+        state_code: SC
+  output:
+    # The first payment is capped at $1,839 - $1,029 = $810.
+    # The second uses $1,839 - ($1,300 - $20) = $559.
+    sc_ssi_state_supplement_countable_income: [200, 1_280]
+    sc_ssi_state_supplement: [810, 559]

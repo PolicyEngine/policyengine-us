@@ -14,5 +14,5 @@ class il_hbwd_age_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.eligibility
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         return p.age.calc(age)

@@ -1,0 +1,12 @@
+description: Georgia counts a parent's earnings over this number of months, the month of application and the six months before it, to establish a recent connection to the work force under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-07-01: 7
+
+metadata:
+  unit: month
+  period: year
+  label: Georgia TANF recent connection earnings look-back months
+  reference:
+    - title: PAMMS TANF Policy Manual - Section 1319 Deprivation Based on Recent Connection to the Work Force
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1319/

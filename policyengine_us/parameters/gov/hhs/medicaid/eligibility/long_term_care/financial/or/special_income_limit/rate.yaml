@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Oregon OSIPM long-term care and acute-care special income standard.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Oregon Medicaid LTSS special income limit rate
+  reference:
+    - title: Or. Admin. R. 461-155-0250(2), Income and Payment Standard; OSIPM
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-155-0250
+    - title: Or. Admin. R. 461-135-0750, Long-Term Care Eligibility
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-135-0750

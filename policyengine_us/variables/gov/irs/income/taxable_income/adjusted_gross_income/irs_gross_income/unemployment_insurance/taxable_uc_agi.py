@@ -15,7 +15,7 @@ class taxable_uc_agi(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/85#c_2",
+        "https://uscode.house.gov/us/usc/t26/s85/#c-2",
         # 2020 Instructions for Form 1040 (rev. 4-2021), Unemployment
         # Compensation Exclusion Worksheet, lines 1 through 6.
         "https://www.irs.gov/pub/irs-prior/i1040gi--2020.pdf#page=88",
@@ -37,10 +37,10 @@ class taxable_uc_agi(Variable):
         ]
         gross_income = 0
         person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         for source in income_sources_without_uc:
             # Add positive values only - losses are deducted later.
-            gross_income += not_dependent * max_(0, add(person, period, [source]))
+            gross_income += on_return * max_(0, add(person, period, [source]))
         gross_income = tax_unit.sum(gross_income)
         above_the_line_deductions = irs.ald.deductions
         # A tax unit dependent's deductions are on their own return.

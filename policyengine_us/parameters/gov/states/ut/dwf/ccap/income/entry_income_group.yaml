@@ -1,0 +1,11 @@
+description: Utah limits countable income at CCAP application to the upper bound of this income group.
+
+values:
+  2026-10-01: 6
+
+metadata:
+  unit: /1
+  label: Utah CCAP entry income group
+  reference:
+    - title: Utah DWS Table 4 - Child Care Income Eligibility and Co-Payment (effective October 1, 2026)
+      href: https://jobs.utah.gov/occ/provider/table1026.pdf#page=1

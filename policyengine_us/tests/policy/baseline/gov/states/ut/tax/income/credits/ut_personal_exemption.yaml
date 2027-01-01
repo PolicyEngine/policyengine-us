@@ -183,3 +183,16 @@
     state_code: UT
   output:
     ut_personal_exemption: 6_501 # 2,167 * 3
+
+- name: 2027 - 3 total dependents, projected with the unchained CPI-U
+  # Utah Code 59-10-1018(6): $1,750 x CPI for 2026 / CPI for 2020, with the
+  # CPI under 26 U.S.C. 1(f)(4)-(5) (CPI-U averaged over the 12 months ending
+  # August 31): 3,951.019 / 3,092.650 = 1.2775513, so
+  # $1,750 x 1.2775513 = $2,235.71, rounded to $2,236.
+  period: 2027
+  input:
+    ut_total_dependents: 3
+    ut_personal_exemption_additional_dependents: 0
+    state_code: UT
+  output:
+    ut_personal_exemption: 6_708 # 2,236 * 3

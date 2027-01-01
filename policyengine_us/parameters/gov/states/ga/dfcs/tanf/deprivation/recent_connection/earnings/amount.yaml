@@ -1,0 +1,12 @@
+description: Georgia treats a parent who earned at least this amount over the look-back period as having a recent connection to the work force under the Temporary Assistance for Needy Families program.
+
+values:
+  1997-07-01: 500
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Georgia TANF recent connection earnings amount
+  reference:
+    - title: PAMMS TANF Policy Manual - Section 1319 Deprivation Based on Recent Connection to the Work Force
+      href: https://pamms.dhs.ga.gov/dfcs/tanf/1319/

@@ -14,7 +14,7 @@ class farm_rent_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1402",
+        "https://uscode.house.gov/us/usc/t26/s1402/",
         "https://www.irs.gov/pub/irs-prior/f4835--2025.pdf#page=2",
     )
     uprating = "calibration.gov.irs.soi.farm_rent_income"

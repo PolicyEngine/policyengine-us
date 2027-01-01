@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.csr._income import settled_income_cents
 
 
 class aca_ptc_income_eligible(Variable):
@@ -7,7 +8,7 @@ class aca_ptc_income_eligible(Variable):
     label = "Household income meets the ACA premium tax credit income test"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/36B#c_1_A",
+        "https://uscode.house.gov/us/usc/t26/s36B/#c-1-A",
         # Worksheet 2 (line 5): compare household income with 400% of the
         # poverty line in dollars, then truncate the percentage.
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=9",
@@ -43,10 +44,19 @@ class aca_ptc_income_eligible(Variable):
         has_guideline = guideline > 0
         exact_magi_frac = magi / where(has_guideline, guideline, 1)
         at_whole_percentage = has_guideline & (exact_magi_frac <= magi_frac)
-        # The scale's brackets start at their thresholds, which is right for
-        # the 100% floor ("equals or exceeds"). At a ceiling ("does not
-        # exceed"), income exactly at the threshold stays in the bracket
-        # below it, which a right-closed evaluation returns.
-        return scale.calc(magi_frac) | (
-            at_whole_percentage & scale.calc(magi_frac, right=True)
-        )
+        # At an inclusive ceiling the right-closed lookup keeps the bracket
+        # below the threshold. Worksheet 2 compares dollars before truncation.
+        eligible = scale.calc(magi_frac)
+        at_ceiling = has_guideline & ~eligible & scale.calc(magi_frac, right=True)
+        if at_ceiling.any() and not has_input_for_period(
+            tax_unit.simulation, "aca_magi_fraction", period
+        ):
+            cents, settled = settled_income_cents(tax_unit, period, parameters, magi)
+            guideline_cents = np.rint(guideline.astype(np.float64) * 100)
+            percent = np.rint(
+                where(has_guideline, magi_frac, 0).astype(np.float64) * 100
+            )
+            at_whole_percentage = where(
+                settled, cents * 100 <= guideline_cents * percent, at_whole_percentage
+            )
+        return eligible | (at_whole_percentage & at_ceiling)

@@ -14,7 +14,7 @@ class tax_exempt_strike_benefits(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/102#a",
+        "https://uscode.house.gov/us/usc/t26/s102/#a",
         "https://www.irs.gov/pub/irs-prior/p525--2025.pdf#page=36",
         # Strike assistance found to be a gift on the facts.
         "https://www.govinfo.gov/content/pkg/USREPORTS-363/pdf/USREPORTS-363-299.pdf",

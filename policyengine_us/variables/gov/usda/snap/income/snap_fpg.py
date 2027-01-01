@@ -14,8 +14,8 @@ class snap_fpg(Variable):
     documentation = "The federal poverty guideline used to determine SNAP eligibility."
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.9#a_3",
-        "https://www.law.cornell.edu/uscode/text/7/2014#c",
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(a)(3)",
+        "https://uscode.house.gov/us/usc/t7/s2014/#c",
         # PDF pages 1-2.
         "https://fns-prod.azureedge.us/sites/default/files/resource-files/FY17-Income-Eligibility-Standards.pdf#page=1",
     )

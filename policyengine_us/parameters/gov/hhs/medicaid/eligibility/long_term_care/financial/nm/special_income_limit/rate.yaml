@@ -1,0 +1,12 @@
+description: Special income limit as a share of the individual SSI federal benefit rate for New Mexico institutional care Medicaid.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  reference:
+    - title: 42 U.S.C. § 1396b(f)(4)(C) (300% SSI special income level)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm
+    - title: N.M. Admin. Code § 8.281.500.17 (Income eligibility — institutional care)
+      href: https://www.srca.nm.gov/parts/title08/08.281.0500.html
+    - title: Approved New Mexico Medicaid State Plan (300% SSI election, p. 152)
+      href: https://www.hsd.state.nm.us/wp-content/uploads/State-Plan-Pages-searchable-031121.pdf#page=152

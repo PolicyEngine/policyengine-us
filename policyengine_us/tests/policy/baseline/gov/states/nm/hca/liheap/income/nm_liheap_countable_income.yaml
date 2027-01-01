@@ -285,3 +285,61 @@
   output:
     # 24,960 + max(-6,000, 0) = 24,960; without the floor 24,960 - 6,000 = 18,960
     nm_liheap_countable_income: 24_960
+
+# 8.150.520.12 B(4)(a) NMAC: $480 x 4 = $1,920/month, or $23,040 annualized.
+# https://www.srca.nm.gov/parts/title08/08.150.0520.html
+# The FFY2026 benefit matrix sets a $1,956 monthly limit and pays $35 per point.
+# A $400 monthly bill is 20.83% of income, so (3 energy + 2 income) x $35 = $175.
+# https://liheapch.acf.gov/docs/2026/benefits-matricies/NM_BenefitMatrix_2026.pdf#page=1
+- name: Steady weekly wages use the four-paycheck conversion.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 24_960  # 52 weekly checks of $480
+        nm_liheap_employment_pay_frequency: WEEKLY
+    spm_units:
+      spm_unit:
+        members: [person1]
+        tanf: 0
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 4_800
+    households:
+      household:
+        members: [person1]
+        state_code: NM
+  output:
+    nm_liheap_countable_income: 23_040
+    nm_liheap_eligible: true
+    nm_liheap: 175
+
+# 8.150.520.12 B(4) NMAC rounds each average before applying the conversion.
+# $480.49 rounds down to $480, and $300.50 rounds up to $301.
+# Annualized, ($480 x 4 + $301 x 2) x 12 + $1,200 net self-employment = $31,464.
+# https://www.srca.nm.gov/parts/title08/08.150.0520.html
+- name: Weekly and biweekly pay are rounded before converting to monthly income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 24_985.48  # 52 weekly checks averaging $480.49
+        nm_liheap_employment_pay_frequency: WEEKLY
+        self_employment_income: 1_200
+      person2:
+        age: 38
+        employment_income: 7_813  # 26 biweekly checks averaging $300.50
+        nm_liheap_employment_pay_frequency: BIWEEKLY
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    nm_liheap_countable_income: 31_464

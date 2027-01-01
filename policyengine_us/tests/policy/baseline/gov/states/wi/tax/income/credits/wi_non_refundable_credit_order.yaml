@@ -12,3 +12,26 @@
     wi_childcare_expense_credit: 20
     wi_property_tax_credit: 0
     wi_married_couple_credit: 0
+
+- name: The 2026 stillborn child credit follows the childcare credit
+  # Wis. Stat. 71.10(4)(cs) and (ct): the additional child and dependent care
+  # credit, then the stillborn child credit, then the later credits.
+  period: 2026
+  input:
+    state_code: WI
+    wi_income_tax_before_credits: 100
+    wi_itemized_deduction_credit_potential: 50
+    wi_childcare_expense_credit_potential: 30
+    wi_stillborn_child_credit_potential: 1_000
+    wi_blind_worker_transportation_credit_potential: 10
+    wi_property_tax_credit_potential: 10
+    wi_married_couple_credit_potential: 10
+  output:
+    wi_itemized_deduction_credit: 50
+    wi_childcare_expense_credit: 30
+    # 100 - 50 - 30 = 20 left.
+    wi_stillborn_child_credit: 20
+    wi_blind_worker_transportation_credit: 0
+    wi_property_tax_credit: 0
+    wi_married_couple_credit: 0
+    wi_non_refundable_credits: 100

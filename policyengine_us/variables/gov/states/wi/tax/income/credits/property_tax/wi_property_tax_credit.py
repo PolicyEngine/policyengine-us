@@ -16,6 +16,7 @@ class wi_property_tax_credit(Variable):
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1f.pdf#page=2",
         "https://www.revenue.wi.gov/TaxForms2022/2022-Form1-Inst.pdf#page=17",
         "https://docs.legis.wisconsin.gov/misc/lfb/informational_papers/january_2023/0002_individual_income_tax_informational_paper_2.pdf#page=19",
+        "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/54m/d",
     )
     defined_for = StateCode.WI
 
@@ -31,3 +32,13 @@ class wi_property_tax_credit(Variable):
             "wi_property_tax_credit",
             "wi_property_tax_credit_potential",
         )
+
+    def formula_2025_01_01(tax_unit, period, parameters):
+        # The optimizer reads this credit to compare against the standard return.
+        # The verified actual claim can bar School without reading that comparison.
+        actual_retirement_claim = tax_unit(
+            "wi_veterans_property_tax_credit_retirement_income_exclusion_claimed",
+            period,
+        )
+        standard_credit = wi_property_tax_credit.formula(tax_unit, period, parameters)
+        return where(actual_retirement_claim, 0, standard_credit)

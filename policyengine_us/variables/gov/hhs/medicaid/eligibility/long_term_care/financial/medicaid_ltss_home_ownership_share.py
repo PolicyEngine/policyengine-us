@@ -22,6 +22,6 @@ class medicaid_ltss_home_ownership_share(Variable):
         "ownership."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#f",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#f",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=17",
     )

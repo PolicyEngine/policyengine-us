@@ -1,4 +1,141 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    arp_applicants,
+    custodial_applicants,
+    custodial_parent_indices,
+    dependent_children,
+    has_linked_child,
+    qualified_applicants,
+    other_parent_or_spouse,
+    reported_values,
+    selected_coparents,
+    split_family_pairs,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_has_parent_ids,
+    household_member_indices,
+)
+
+
+def cents(amount):
+    return np.rint(amount.astype(np.float64) * 100)
+
+
+def annual_cents(monthly):
+    return np.rint(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100)
+
+
+def source_cents(person, name, period):
+    monthly = person(name, period)
+    # Annual inputs can have fractional monthly cents. An amount entered
+    # for this month instead has a whole-cent monthly basis.
+    entered = reported_values(person, name, period)
+    return where(
+        np.not_equal(entered, None),
+        cents(monthly) * MONTHS_IN_YEAR,
+        annual_cents(monthly),
+    )
+
+
+def family_eligible(person, period, parameters, children, candidates, pairs):
+    # Wis. Stat. 49.141(1)(s) and 49.145(3). Repeated links to the same
+    # parent must not add that parent's income more than once.
+    parent, other = pairs
+    keep = candidates[parent]
+    if not np.any(keep):
+        return candidates
+    parent, other = parent[keep], other[keep]
+    year = period.this_year
+    p = parameters(period).gov.states.wi.dcf.works
+    unit_size = person.spm_unit("spm_unit_size", year)
+    other_children = person.spm_unit.sum(children)[other]
+    size = unit_size[parent] + 1 + other_children
+    earned = source_cents(person, "tanf_gross_earned_income", period)
+    child_income = source_cents(
+        person, "tanf_gross_unearned_income", period
+    ) - source_cents(person, "child_support_received", period)
+    # W-2 Manual 3.2.7.2 counts an adult's SSI, but not a child's.
+    ssi = where(person("is_adult", year), source_cents(person, "ssi", period), 0)
+    adult_income = earned + child_income + ssi
+    outside_income = adult_income[other].copy()
+    own_income = adult_income[parent].copy()
+    own_size = np.ones_like(parent)
+    other_size = np.ones_like(parent)
+    relatives = np.zeros_like(parent)
+    balances = (
+        cents(person("bank_account_assets", year))
+        + cents(person("stock_assets", year))
+        + cents(person("bond_assets", year))
+    )
+    equity = max_(person("wi_works_available_other_real_estate_equity", year), 0)
+    savings = balances + cents(equity)
+    own_savings = savings[parent]
+    outside_savings = savings[other]
+    # Count each child once even if both parents have custody. The other
+    # unit's children are already in size, but their income is still missing.
+    # W-2 Manual 3.2.7 and 3.2.8.1 exclude child earnings and support.
+    first, second = custodial_parent_indices(person, year)
+    has_dependent = has_linked_child(person, year, children)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    for member in household_member_indices(person):
+        child = member[parent]
+        linked = (
+            (first[child] == parent)
+            | (second[child] == parent)
+            | (first[child] == other)
+            | (second[child] == other)
+        )
+        dependent = (child >= 0) & children[child] & linked
+        here = unit[child] == unit[parent]
+        there = unit[child] == unit[other]
+        relatives += (
+            (child >= 0)
+            & here
+            & ~children[child]
+            & ~has_dependent[child]
+            & ((first[parent] == child) | (second[parent] == child))
+        )
+        own_size += dependent & here
+        own_income += where(dependent & here, child_income[child], 0)
+        other_size += dependent & there
+        size += dependent & ~here & ~there
+        outside_income += where(dependent & ~here, child_income[child], 0)
+        own_savings += where(dependent & here, savings[child], 0)
+        outside_savings += where(dependent & ~here, savings[child], 0)
+
+    # Take out the applicant's own parents if links identify everybody in the
+    # unit and each child in the other one. Otherwise keep the unit's totals.
+    other_known = other_size == unit_size[other]
+    resolved = (own_size + relatives == unit_size[parent]) & (
+        other_size == 1 + other_children
+    )
+    removed = where(resolved, relatives, 0)
+    size -= removed
+    unit_income = annual_cents(
+        person.spm_unit("wi_works_countable_income", period)[parent]
+    )
+    # An entered unit total can exceed the amounts of its members.
+    extra_income = max_(unit_income - person.spm_unit.sum(adult_income)[parent], 0)
+    income = where(resolved, own_income + extra_income, unit_income) + outside_income
+    state = person.household("state_group_str", year)[parent]
+    limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
+    # Cash entered for a unit can exceed the accounts of its members.
+    cash = cents(person.spm_unit("spm_unit_cash_assets", year))
+    extra_cash = max_(cash - person.spm_unit.sum(balances), 0)
+    # Only the applicant's resources include the home's vehicle allowance.
+    vehicles = person.household("household_vehicles_value", year)
+    vehicles = cents(max_(vehicles - p.asset.vehicle_exclusion, 0))
+    resources = where(
+        removed > 0,
+        own_savings + extra_cash[parent] + vehicles[parent],
+        cents(person.spm_unit("wi_works_countable_resources", year)[parent]),
+    )
+    resources += outside_savings + where(other_known, extra_cash[other], 0)
+    eligible = candidates.copy()
+    over_limit = (income > limit) | (resources > np.rint(p.asset.limit * 100))
+    eligible[parent[over_limit]] = False
+    return eligible
 
 
 class wi_works_eligible(Variable):
@@ -7,33 +144,60 @@ class wi_works_eligible(Variable):
     label = "Wisconsin Works eligible"
     definition_period = MONTH
     reference = (
+        "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/141/1/b",
         "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/145",
+        "https://docs.legis.wisconsin.gov/statutes/statutes/49/iii/148",
         "https://dcf.wisconsin.gov/manuals/w-2-manual/Production/02/2.02.1_List_of_Criteria.htm",
         "https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09",
     )
     defined_for = StateCode.WI
 
     def formula(spm_unit, period, parameters):
-        demographic = spm_unit("is_demographic_tanf_eligible", period)
         person = spm_unit.members
-        is_qualified = person("is_citizen_or_legal_immigrant", period.this_year)
-        citizenship = spm_unit.any(is_qualified)
         income = spm_unit("wi_works_income_eligible", period)
         resources = spm_unit("wi_works_resources_eligible", period)
-        # Wis. Stat. 49.145(2)(a) and (i): the applicant is a custodial parent
-        # who does not receive SSI. Grandfathered state-only SSI recipients
-        # are not modeled.
-        ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        custodial = person("wi_works_custodial_parent", period)
-        # SSI receipt excludes the applicant, not an otherwise eligible
-        # co-parent or a household merely containing a child on SSI.
-        all_custodial_parents_on_ssi = spm_unit.any(
-            custodial & ssi_recipient
-        ) & ~spm_unit.any(custodial & ~ssi_recipient)
-        return (
-            demographic
-            & citizenship
-            & income
-            & resources
-            & ~all_custodial_parents_on_ssi
+        qualified = qualified_applicants(person, period)
+        custodial = custodial_applicants(person, period, parameters)
+        p = parameters(period).gov.states.wi.dcf.works.placement
+        # Section 49.145(2)(q) precludes a second employment placement.
+        # An existing position in this unit already uses its single grant.
+        children = dependent_children(person, period, parameters)
+        elsewhere = other_parent_or_spouse(
+            person,
+            period.this_year,
+            children,
+            person("wi_works_in_employment_position", period),
+            outside_unit=True,
         )
+        qualified = qualified & ~elsewhere
+        pairs = split_family_pairs(person, period.this_year, children)
+        selected = selected_coparents(
+            person,
+            period,
+            children,
+            custodial & qualified & spm_unit.project(income),
+            pairs,
+        )
+        applicants = family_eligible(
+            person, period, parameters, children, selected, pairs
+        )
+        has_applicant = spm_unit.any(applicants) | spm_unit.any(
+            arp_applicants(person, period, p, custodial, qualified)
+        )
+
+        # Only use the general TANF proxy when family details are missing.
+        missing_family_details = (spm_unit.nb_persons() == 1) & ~spm_unit.any(
+            children
+            | person("is_pregnant", period)
+            | household_has_parent_ids(person, period.this_year)
+        )
+        # The federal age limits do not cover the earliest W-2 periods.
+        if has_input_for_period(
+            spm_unit.simulation, "is_demographic_tanf_eligible", period
+        ):
+            demographic = spm_unit("is_demographic_tanf_eligible", period)
+            has_applicant |= (
+                missing_family_details & demographic & spm_unit.any(qualified)
+            )
+
+        return income & resources & has_applicant

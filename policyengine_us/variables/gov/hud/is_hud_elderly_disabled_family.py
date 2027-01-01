@@ -8,8 +8,8 @@ class is_hud_elderly_disabled_family(Variable):
     documentation = "Whether an SPM unit is deemed elderly or disabled for HUD purposes"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/24/5.611",
-        "https://www.law.cornell.edu/uscode/text/42/1437a#b_3_E",
+        "https://www.ecfr.gov/current/title-24/section-5.611",
+        "https://uscode.house.gov/us/usc/t42/s1437a/#b-3-E",
     )
 
     def formula(spm_unit, period, parameters):

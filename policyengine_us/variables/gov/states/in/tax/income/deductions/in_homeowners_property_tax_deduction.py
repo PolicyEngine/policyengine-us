@@ -15,4 +15,10 @@ class in_homeowners_property_tax_deduction(Variable):
         filing_status = tax_unit("filing_status", period)
         max_deduction = p.deductions.homeowners_property_tax.max[filing_status]
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
-        return min_(property_tax, max_deduction)
+        # IC 6-3.1-20-4(b): a filer cannot take this deduction and the Lake
+        # County residential income tax credit for the same homestead. The
+        # model claims the credit whenever the filer is eligible for it.
+        claims_lake_county_credit = tax_unit(
+            "in_lake_county_residential_income_tax_credit_eligible", period
+        )
+        return where(claims_lake_county_credit, 0, min_(property_tax, max_deduction))

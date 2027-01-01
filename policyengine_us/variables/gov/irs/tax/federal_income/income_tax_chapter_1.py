@@ -16,10 +16,10 @@ class income_tax_chapter_1(Variable):
         "the liability, not reductions of the liability."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1",
-        "https://www.law.cornell.edu/uscode/text/26/1411",
-        "https://www.law.cornell.edu/uscode/text/26/6401#b",
-        "https://www.law.cornell.edu/uscode/text/42/401",
+        "https://uscode.house.gov/us/usc/t26/s1/",
+        "https://uscode.house.gov/us/usc/t26/s1411/",
+        "https://uscode.house.gov/us/usc/t26/s6401/#b",
+        "https://uscode.house.gov/us/usc/t42/s401/",
     )
 
     def formula(tax_unit, period, parameters):

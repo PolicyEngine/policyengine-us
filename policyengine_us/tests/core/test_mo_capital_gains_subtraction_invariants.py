@@ -18,7 +18,7 @@ For every tax unit:
 
 1. Dependents' gains, losses and distributions never change
    mo_capital_gains_subtraction, the head's and spouse's
-   mo_capital_gains_subtraction_person, mo_agi_subtractions or
+   mo_capital_gains_subtraction_person, mo_subtractions or
    mo_adjusted_gross_income.
 2. Differential: mo_capital_gains_subtraction equals an independent numpy
    computation, rate x max(0, the head's and spouse's short- and long-term
@@ -67,7 +67,7 @@ CAPITAL_INPUTS = [
 OUTPUTS = [
     "mo_capital_gains_subtraction",
     "mo_capital_gains_subtraction_person",
-    "mo_agi_subtractions",
+    "mo_subtractions",
     "mo_adjusted_gross_income",
     "adjusted_gross_income",
     "net_capital_gains",
@@ -242,7 +242,7 @@ def _check(units, year):
         )
     for name in [
         "mo_capital_gains_subtraction_person",
-        "mo_agi_subtractions",
+        "mo_subtractions",
         "mo_adjusted_gross_income",
     ]:
         np.testing.assert_allclose(

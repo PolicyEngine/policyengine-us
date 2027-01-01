@@ -2,6 +2,7 @@
   absolute_error_margin: 0.1
   period: 2023
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 1_000
     ssi: 0
@@ -12,6 +13,7 @@
   absolute_error_margin: 0.1
   period: 2023
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 2_000
@@ -22,6 +24,7 @@
   absolute_error_margin: 0.1
   period: 2023
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 6_000
     ssi: 6_000
@@ -32,6 +35,7 @@
   absolute_error_margin: 0.1
   period: 2023
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 10_968
@@ -42,6 +46,7 @@
   absolute_error_margin: 0.1
   period: 2002
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 500
     ssi: 0
@@ -52,6 +57,7 @@
   absolute_error_margin: 0.1
   period: 2005
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 6_000
@@ -62,6 +68,7 @@
   absolute_error_margin: 0.1
   period: 2009
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 8_388
@@ -72,6 +79,7 @@
   absolute_error_margin: 0.1
   period: 2012
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 1_000
     ssi: 0
@@ -82,6 +90,7 @@
   absolute_error_margin: 0.1
   period: 2014
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 5_000
@@ -92,6 +101,7 @@
   absolute_error_margin: 0.1
   period: 2023
   input:
+    state_code: CO
     co_state_supplement_eligible: false
     co_state_supplement_countable_income: 0
     ssi: 0
@@ -102,6 +112,7 @@
   absolute_error_margin: 0.1
   period: 2024
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 10_000
@@ -112,6 +123,7 @@
   absolute_error_margin: 0.1
   period: 2025
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 2_000
     ssi: 5_000
@@ -122,6 +134,7 @@
   absolute_error_margin: 0.1
   period: 2026
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 0
@@ -342,6 +355,7 @@
   # standard (3.546(E)) by a state supplementary payment.
   period: 2026-01
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 985
@@ -353,6 +367,7 @@
   # expenditures until the 2026 rule.
   period: 2025-01
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 958
@@ -362,6 +377,7 @@
 - name: Case 22, a grant at the floor is unchanged.
   period: 2026-01
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 0
     ssi: 981
@@ -373,6 +389,7 @@
   # client is eligible (3.520.781(A)) and the floor applies.
   period: 2026-01
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 3.5
     ssi: 990
@@ -384,6 +401,7 @@
   # standard makes the client ineligible, so no grant exists to raise.
   period: 2026-01
   input:
+    state_code: CO
     co_state_supplement_eligible: true
     co_state_supplement_countable_income: 200
     ssi: 794

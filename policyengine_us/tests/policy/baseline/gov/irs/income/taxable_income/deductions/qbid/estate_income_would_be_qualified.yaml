@@ -196,15 +196,6 @@
         self_employed_pension_contribution_ald_person: 0
         estate_income_would_be_qualified: false
   output:
-    qualified_business_income:
-    - 9750
-    - 9750
-    - 9750
-    - 9750
-    - 9750
-    sstb_qualified_business_income:
-    - 29250
-    - 29250
-    - 29250
-    - 29250
-    - 29250
+    # No partnership SE earnings. Only the SSTB bears the 1,000.
+    qualified_business_income: [10_000, 10_000, 10_000, 10_000, 10_000]
+    sstb_qualified_business_income: [29_000, 29_000, 29_000, 29_000, 29_000]

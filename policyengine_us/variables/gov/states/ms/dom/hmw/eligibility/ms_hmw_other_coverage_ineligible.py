@@ -15,6 +15,7 @@ class ms_hmw_other_coverage_ineligible(Variable):
     def formula(person, period, parameters):
         other_coverage_categories = [
             "is_ssi_recipient_for_medicaid",
+            "is_deemed_newborn_for_medicaid",
             "is_infant_for_medicaid",
             "is_young_child_for_medicaid",
             "is_older_child_for_medicaid",
@@ -36,7 +37,7 @@ class ms_hmw_other_coverage_ineligible(Variable):
             (age < p.max_age)
             & (income_limit > 0)
             & immigration_eligible
-            & (person("medicaid_income_level", period) <= income_limit)
+            & (person("chip_income_level", period) <= income_limit)
             & ~person("has_esi", period)
         )
         return (add(person, period, other_coverage_categories) == 0) & (

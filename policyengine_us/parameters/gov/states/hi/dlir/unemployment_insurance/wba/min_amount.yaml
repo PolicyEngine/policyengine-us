@@ -1,0 +1,21 @@
+description: Hawaii sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # Dated from the start of the HRS §383-22(b) regime that 1991 Act 68
+  # began, for benefit years beginning after January 4, 1992. The $5 minimum
+  # is older: the act kept the earlier five-dollar minimum, respelled as $5.
+  # The maximum is parameterized from 2020, so complete weekly benefit amount
+  # parameters begin in 2020.
+  1992-01-05: 5
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Hawaii UI minimum weekly benefit amount
+  reference:
+    - title: HRS §383-22(b)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
+    - title: 1991 Hawaii Session Laws, Act 68, section 3, HRS §383-22(b)
+      href: https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH1991/SLH1991_Act68.pdf#page=3
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

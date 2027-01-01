@@ -1,0 +1,17 @@
+description: Hawaii divides high quarter wages by this amount to compute the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  # HRS §383-22(b) applies to benefit years beginning after January 4, 1992.
+  1992-01-05: 21
+
+metadata:
+  unit: /1
+  period: year
+  label: Hawaii UI weekly benefit amount divisor
+  reference:
+    - title: HRS §383-22(b)
+      href: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0022.htm
+    - title: Hawaii Administrative Rules §12-5-1, weekly benefit amount
+      href: https://labor.hawaii.gov/ui/files/2013/01/AdminRuleCh5-Title12.pdf#page=7
+    - title: Hawaii DLIR Unemployment Insurance FAQs
+      href: https://labor.hawaii.gov/ui/faq/

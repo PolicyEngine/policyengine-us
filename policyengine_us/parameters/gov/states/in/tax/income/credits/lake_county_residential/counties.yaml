@@ -1,0 +1,22 @@
+description: Indiana limits the Lake County residential income tax credit to homesteads in these counties.
+values:
+  # IC 6-3.1-20-4(a)(2)(B) covers a county with a population of more than
+  # 400,000 and less than 700,000, which is Lake County; the IT-40 booklet
+  # names Lake County.
+  2015-01-01:
+    - LAKE_COUNTY_IN
+metadata:
+  unit: list
+  period: year
+  label: Indiana Lake County residential income tax credit counties
+  reference:
+    - title: IC 6-3.1-20-4 Entitlement to credit
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-4
+    - title: IC 6-3.1-20-5 Amount of credit
+      href: https://iga.in.gov/laws/2026/ic/titles/6#6-3.1-20-5
+    - title: 2015 IT-40 Income Tax Form Instruction Booklet, Schedule 5 Lake County Residential Income Tax Credit
+      href: https://forms.in.gov/Download.aspx?id=12512#page=38
+    - title: 2021 IT-40 Income Tax Form Instruction Booklet, Schedule 5 line 6
+      href: https://forms.in.gov/Download.aspx?id=15122#page=42
+    - title: 2026 IT-40 Income Tax Form Instruction Booklet, Schedule 5 line 7
+      href: https://forms.in.gov/Download.aspx?id=17336#page=31

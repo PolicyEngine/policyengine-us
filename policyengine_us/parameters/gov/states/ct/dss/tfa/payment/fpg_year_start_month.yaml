@@ -1,0 +1,14 @@
+description: Connecticut uses the current year's federal poverty guideline for Temporary Family Assistance starting in this month.
+
+values:
+  2025-03-01: 3
+
+metadata:
+  unit: month
+  period: year
+  label: Connecticut TFA poverty guideline year start month
+  reference:
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2025 (p. 1)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf#page=1
+    - title: Connecticut DSS Program Standards Chart, TFA standards effective March 1, 2026 (p. 1)
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf#page=1

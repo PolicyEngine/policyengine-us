@@ -8,6 +8,6 @@ class snap_deductions(Variable):
     unit = USD
     documentation = "Deductions made from gross income for SNAP benefits"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/uscode/text/7/2014#e"
+    reference = "https://uscode.house.gov/us/usc/t7/s2014/#e"
 
     adds = "gov.usda.snap.income.deductions.allowed"

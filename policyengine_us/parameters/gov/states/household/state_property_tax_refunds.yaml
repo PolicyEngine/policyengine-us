@@ -16,7 +16,14 @@ values:
     # Montana's Department of Revenue pays the rebate on its own claim.
     - mt_property_tax_rebate
     - vt_renter_credit
+  2023-01-01:
+    # Colorado's Department of Revenue pays the Property Tax/Rent/Heat Rebate
+    # on Form DR 0104PTC, its own application.
+    - co_ptc_rebate
+    - mt_property_tax_rebate
+    - vt_renter_credit
   2024-01-01:
+    - co_ptc_rebate
     # Minnesota pays the homestead credit refund on Form M1PR, its own return.
     - mn_homestead_credit_refund
     - mt_property_tax_rebate
@@ -24,7 +31,9 @@ values:
     - nd_renters_refund
     - vt_renter_credit
   2025-01-01:
+    - co_ptc_rebate
     - mn_homestead_credit_refund
+    - mn_special_refund
     - mt_property_tax_rebate
     - nd_renters_refund
     # Pennsylvania's Department of Revenue pays the rebate on Form PA-1000.
@@ -40,12 +49,16 @@ metadata:
   period: year
   label: State property tax and rent refunds paid outside the income tax
   reference:
+    - title: "C.R.S. 39-31-102(1)(a) and (2), grants paid quarterly by the Department of Revenue on its own form #page 4-5"
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=4
     - title: N.D.C.C. 57-02-08.1(2)(b) and (d), renter's refund paid by the tax commissioner
       href: https://ndlegis.gov/cencode/t57c02.pdf#page=16
     - title: Minn. Stat. 290A.07, subd. 1, claims paid by the commissioner from the general fund
       href: https://www.revisor.mn.gov/statutes/cite/290A.07
     - title: 2025 Form M1PR instructions, refund check or direct deposit
       href: https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=5
+    - title: 2025 Form M1PR, lines 15-18, special and regular refunds
+      href: https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-25.pdf#page=2
     - title: Montana Department of Revenue, income tax and property tax rebate report, May 2024
       href: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Revenue/Meetings/May-2024/5.1-DOR-rebate-report.pdf#page=13
     - title: 2025 Montana Session Laws, Chapter 767 (SB 542), sec. 3(5) and (9)

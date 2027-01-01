@@ -611,3 +611,19 @@
     s770_nii_addon_tax: [0, 0]
     s770_active_business_income_tax: [0, .162]
     net_investment_income_tax: [0, .162]
+
+- name: Passive income entered for 2024 and its self-employment part grow at the same rate
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.congress.s770.section_8.section_8
+  input:
+    gov.contrib.congress.s770.section_8.active_business.in_effect: true
+    taxable_interest_income: 50_000
+    passive_partnership_s_corp_income:
+      2024: 100_000
+    s770_passive_se_income:
+      2024: 100_000
+    filing_status: SINGLE
+  output:
+    # All the passive income is also self-employment income: 50,000 is left.
+    s770_nii_base: 50_000

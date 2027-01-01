@@ -168,17 +168,27 @@
 # above it: 1 - (alt - base) / 1_000. Ohio Works First counts
 # employment_income_before_lsr as earned income, so the rate's branch must
 # raise that input, not only the employment_income aggregate.
-# BLS CUUR0000SA0 observations through October 2026 give a 4,002.716
-# twelve-month index sum (November and December carry October forward).
+# BLS CUUR0000SA0 observations through November 2026 give a 3,999.774
+# twelve-month index sum (December carries November forward).
 # The child's cash-value benefit (gov.usda.wic.cvb.current) is $26 a month
 # through September 2026 and $27 from October 2026. The child's WIC value is
-# (33.65 - 8) * 4_002.716 / 247.867 + 26 * 9 + 27 * 3
-# = 414.212725 + 315 = 729.212725.
+# (33.65 - 8) * 3_999.774 / 247.867 + 26 * 9 + 27 * 3
+# = 413.908278 + 315 = 728.908278.
 # Household net income counts WIC, so the October increase raises each
 # net-income fixture by (27 - 26) * 3 = 3.00.
 # ACT 297 sets the 2026 three-person OWF payment standard at $640/month.
 # Against the prior coded schedule, TANF rises $205.40/year and SNAP falls
 # $5/month, raising both low-wage net-income endpoints by $145.40.
+# Ohio drops the cents of each income source and of the 80% of earnings left
+# after the deduction. From January through September 2026 (standard deduction
+# $209) that raises SNAP by $1 a month at both raised earnings:
+#   $7,000: 583 earned, 466 left, + 473 OWF - 209 = 730 net, 30% = 219 (with
+#     cents, 731.00 net and 219.30, which rounds up to 220).
+#   $29,000: 2,416 earned, 1,932 left, - 209 = 1,723 net, 30% = 516.90, up to
+#     517 (with cents, 1,724.33 net and 518).
+# So each raised endpoint is $9 above its value with cents. From October
+# (standard deduction $217) both methods give 217 and 515. At $6,000 (212, then
+# 210) and $28,000 (498, then 495) they agree all year.
 
 - name: Ohio parent earning $6,000 while on Ohio Works First, OH-6000-base
   absolute_error_margin: 0.01
@@ -206,8 +216,8 @@
         state_code: OH
   output:
     tanf: 6_180
-    wic: [0, 729.21, 0]
-    household_net_income: 23_445.81
+    wic: [0, 728.91, 0]
+    household_net_income: 23_445.51
 
 - name: Ohio parent earning $7,000 while on Ohio Works First, OH-6000-alt
   absolute_error_margin: 0.01
@@ -235,8 +245,8 @@
         state_code: OH
   output:
     tanf: 5_680
-    wic: [0, 729.21, 0]
-    household_net_income: 24_326.31
+    wic: [0, 728.91, 0]
+    household_net_income: 24_335.01
 
 - name: Ohio Works First phase-out enters the marginal tax rate, OH-6000-mtr
   absolute_error_margin: 0.0001
@@ -263,8 +273,8 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    # 1 - (24_326.31 - 23_445.81) / 1_000
-    marginal_tax_rate: [0.1195, 0, 0]
+    # 1 - (24_335.01 - 23_445.51) / 1_000
+    marginal_tax_rate: [0.1105, 0, 0]
 
 - name: Ohio parent earning $28,000, OH-28000-base
   absolute_error_margin: 0.01
@@ -292,8 +302,8 @@
         state_code: OH
   output:
     tanf: 0
-    wic: [0, 729.21, 0]
-    household_net_income: 41_079.24
+    wic: [0, 728.91, 0]
+    household_net_income: 41_078.94
 
 - name: Ohio parent earning $29,000, OH-28000-alt
   absolute_error_margin: 0.01
@@ -321,8 +331,8 @@
         state_code: OH
   output:
     tanf: 0
-    wic: [0, 729.21, 0]
-    household_net_income: 41_552.14
+    wic: [0, 728.91, 0]
+    household_net_income: 41_560.84
 
 - name: Ohio parent above the Ohio Works First limit, OH-28000-mtr
   absolute_error_margin: 0.0001
@@ -349,5 +359,5 @@
         members: [parent, child1, child2]
         state_code: OH
   output:
-    # 1 - (41_552.14 - 41_079.24) / 1_000
-    marginal_tax_rate: [0.5271, 0, 0]
+    # 1 - (41_560.84 - 41_078.94) / 1_000
+    marginal_tax_rate: [0.5181, 0, 0]

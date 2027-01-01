@@ -1,0 +1,134 @@
+# $299.99 is below the first § 29(a) table bracket.
+- name: Below the low-wage table minimum
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 299.99
+    ma_ui_quarters_with_wages: 1
+  output:
+    ma_ui_weekly_benefit_amount: 0
+
+# ceil($300 / 13) = $24, so the first § 29(a) bracket pays $14.
+- name: Lowest rate in the low-wage table
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 300
+    ma_ui_quarters_with_wages: 1
+  output:
+    ma_ui_weekly_benefit_amount: 14
+
+# ceil(($858 + $700) / 26) = $60, so the $826–$858 bracket pays $33.
+- name: Last cent of the second-highest low-wage bracket
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 858
+    ma_ui_second_high_quarter_wages: 700
+    ma_ui_quarters_with_wages: 3
+  output:
+    ma_ui_weekly_benefit_amount: 33
+
+# ceil(($858.01 + $700) / 26) = $60, so the $858.01+ bracket pays $34.
+- name: Highest low-wage table bracket
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 858.01
+    ma_ui_second_high_quarter_wages: 700
+    ma_ui_quarters_with_wages: 3
+  output:
+    ma_ui_weekly_benefit_amount: 34
+
+# ceil(($900 + $816) / 26) = $66, so the table still pays $34.
+- name: Average weekly wage at the table cutoff
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 900
+    ma_ui_second_high_quarter_wages: 816
+    ma_ui_quarters_with_wages: 3
+  output:
+    ma_ui_weekly_benefit_amount: 34
+
+# ceil(($900 + $816.01) / 26) = $67; floor($67 / 2) = $33.
+- name: Average weekly wage just above the table cutoff
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 900
+    ma_ui_second_high_quarter_wages: 816.01
+    ma_ui_quarters_with_wages: 3
+  output:
+    ma_ui_weekly_benefit_amount: 33
+
+# Four $1,575 quarters total $6,300; floor(ceil($3,150 / 26) / 2) = $61.
+- name: Minimum weekly rate attainable with qualifying wages
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 1_575
+    ma_ui_second_high_quarter_wages: 1_575
+    ma_ui_base_period_wages: 6_300
+    ma_ui_quarters_with_wages: 4
+  output:
+    ma_ui_weekly_benefit_amount: 61
+
+# DUA claimant guide, PDF page 5, https://www.mass.gov/doc/a-guide-to-benefits-and-employment-services/download#page=5.
+# The highest two of $7,800, $7,800, $8,840 and $10,000 total $18,840.
+# ceil($18,840 / 26) = $725; floor($725 / 2) = $362.
+- name: Claimant handbook example
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 10_000
+    ma_ui_second_high_quarter_wages: 8_840
+    ma_ui_quarters_with_wages: 4
+  output:
+    ma_ui_weekly_benefit_amount: 362
+
+# At two quarters use only $5,225; ceil($5,225 / 13) = $402; floor($402 / 2) = $201.
+- name: Two quarters use the high quarter with upward wage rounding
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 5_225
+    ma_ui_second_high_quarter_wages: 4_000
+    ma_ui_quarters_with_wages: 2
+  output:
+    ma_ui_weekly_benefit_amount: 201
+
+# ceil(($17,550 + $14,850) / 26) = $1,247; floor($1,247 / 2) = $623.
+- name: Half the rounded weekly wage is rounded down
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 17_550
+    ma_ui_second_high_quarter_wages: 14_850
+    ma_ui_quarters_with_wages: 4
+  output:
+    ma_ui_weekly_benefit_amount: 623
+
+# $65,000 / 26 / 2 = $1,250; a claim on October 3 is capped at $1,105.
+- name: Maximum weekly rate through October 3
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 32_500
+    ma_ui_second_high_quarter_wages: 32_500
+    ma_ui_quarters_with_wages: 4
+    ma_ui_benefit_year_start_day: 276
+  output:
+    ma_ui_weekly_benefit_amount: 1_105
+
+# $65,000 / 26 / 2 = $1,250; a claim on October 4 is capped at $1,154.
+- name: Maximum weekly rate beginning October 4
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_high_quarter_wages: 32_500
+    ma_ui_second_high_quarter_wages: 32_500
+    ma_ui_quarters_with_wages: 4
+    ma_ui_benefit_year_start_day: 277
+  output:
+    ma_ui_weekly_benefit_amount: 1_154

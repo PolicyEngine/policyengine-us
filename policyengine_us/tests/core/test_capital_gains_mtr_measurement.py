@@ -29,8 +29,9 @@ Invariants, for 2026:
    statuses, wages and gains, including households that give a
    ``capital_gains`` total as an input at construction. A total set after
    construction gives the rate of a household that gave the same total at
-   construction. The new simulations use the same rise, so this checks the
-   branch, not the size of the rise.
+   construction. The new simulations use the same rise and keep each adult's
+   choice of total or parts, so this checks the branch, not the size of the
+   rise or that choice.
 4. Order. With both elasticities set, requesting the capital gains response
    before the labor supply response gives the same measurements and both
    responses as the other order (shown for four Texas filers).
@@ -320,7 +321,10 @@ def fresh_simulation_rate(households):
     The new simulations have the raised long-term gains as an input. Where
     any adult gives a ``capital_gains`` total, the simulation stores that
     variable for everyone (zero where not given), so the new simulations give
-    every adult their stored total, raised by the same amount.
+    every adult their stored total, raised by the same amount. They keep each
+    adult's choice of total or parts from before the rise
+    (``uses_entered_capital_gains``), so a stored zero that is raised does not
+    replace that adult's own gains.
     """
     base = simulate(households)
     net_income = base.person.household("household_net_income", YEAR)
@@ -344,6 +348,11 @@ def fresh_simulation_rate(households):
                 higher_adults.append((wages, person_gains, *total))
             higher_households.append((state, higher_adults))
         higher = simulate(higher_households)
+        higher.set_input(
+            "uses_entered_capital_gains",
+            YEAR,
+            base.calculate("uses_entered_capital_gains", YEAR),
+        )
         increase = higher.person.household("household_net_income", YEAR) - net_income
         stored_rise = np.where(raised, raised_gains - gains, 1)
         rates += np.where(raised, 1 - increase / stored_rise, 0)
@@ -364,6 +373,8 @@ ADULT = st.one_of(
 # and for one spouse only, which stores a total of zero for the other.
 @example(households=[("TX", [(0, 300_000, 300_000)]), ("TX", [(0, 0, 300_000)])])
 @example(households=[("TX", [(0, 0), (0, 0, 0)])])
+# A loss as a total in one household stores a total of zero in the other.
+@example(households=[("TX", [(40_000, 0, -10_000)]), ("TX", [(250_000, 50_000)])])
 @settings(max_examples=5, **SIMULATION_SETTINGS)
 @given(
     households=st.lists(

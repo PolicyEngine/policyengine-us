@@ -1,6 +1,7 @@
 - name: Ineligible
   period: 2021
   input:
+    state_code: HI
     filing_status: JOINT
     hi_alternative_tax_on_capital_gains_eligible: false
     hi_taxable_income_for_alternative_tax: 10_000
@@ -11,6 +12,7 @@
 - name: Just the progressive tax rate
   period: 2021
   input:
+    state_code: HI
     filing_status: JOINT
     hi_alternative_tax_on_capital_gains_eligible: true
     hi_taxable_income_for_alternative_tax: 10_000
@@ -21,6 +23,7 @@
 - name: Progressive tax rate with 1,000 of flat taxed rate
   period: 2021
   input:
+    state_code: HI
     filing_status: JOINT
     hi_alternative_tax_on_capital_gains_eligible: true
     hi_taxable_income_for_alternative_tax: 10_000

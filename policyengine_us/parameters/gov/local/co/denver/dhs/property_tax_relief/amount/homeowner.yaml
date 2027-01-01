@@ -1,13 +1,14 @@
-description: Denver provides the following Property Tax Relief Program amount for homeowners.
+description: Denver limits the Property Tax Relief Program rebate for homeowners to this maximum amount.
 values:
   2023-01-01: 1_800
 metadata:
   unit: currency-USD
   period: year
-  label: Denver property tax relief program homeowner amount
+  label: Denver property tax relief program homeowner maximum amount
   reference:
     - title: Denver property tax relief program rule #g
       href: https://web.archive.org/web/20240804043816/https://denvergov.org/files/content/public/v/37/government/agencies-departments-offices/agencies-departments-offices-directory/denver-human-services/be-supported/additional-assistance/property-tax-relief/denver-property-tax-relief-program-year-2021-rules.pdf#page=2
     - title: Denver, Colorado Code of Ordinances Chapter 53 Article XI Sec. 53-497 (c)
       href: https://library.municode.com/co/denver/codes/code_of_ordinances?nodeId=TITIIREMUCO_CH53TAMIRE_ARTXIREPRTAASELLCOPROWTE_S53-491LEIN
-      
+    - title: Denver Department of Housing Stability, Property Tax Relief Program Guidelines (effective May 2026), Definitions, Maximum Rebate Amount
+      href: https://denvergov.org/files/assets/public/v/1/housing-stability/documents/property-tax-relief-program-guidelines-2026.pdf#page=5

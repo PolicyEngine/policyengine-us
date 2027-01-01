@@ -1,0 +1,23 @@
+description: Tennessee requires a claimant whose base-period wages include wages paid before an earlier benefit year began to be paid at least this multiple of that year's weekly benefit amount, for insured work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # Section 50-7-302(b)(1): "at least five (5) times". December 1, 2023 is where
+  # the other eligibility parameters start, not when this rule was enacted; that
+  # date was not found. The words are the same in the 2025 and 2026 code bills
+  # and in a copy of the Code current to January 2, 2024. US DOL's 2010
+  # comparison of state laws already lists a multiple of 5.
+  2023-12-01: 5
+
+metadata:
+  unit: /1
+  period: year
+  label: Tennessee UI requalifying wage multiple of the prior weekly benefit amount
+  reference:
+    - title: Tenn. Code Ann. § 50-7-302(b)(1) (2026 code bill, volume 2)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume2_2026.pdf#page=36
+    - title: Tenn. Code Ann. § 50-7-302(b)(1) (2025 code bill, volume 2)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=295
+    - title: Tenn. Code Ann. § 50-7-302 (copy current to January 2, 2024)
+      href: https://codes.findlaw.com/tn/title-50-employer-and-employee/tn-code-sect-50-7-302/
+    - title: US Department of Labor, Comparison of State Unemployment Insurance Laws 2010, Table 3-4
+      href: https://oui.doleta.gov/unemploy/pdf/uilawcompar/2010/monetary.pdf#page=8

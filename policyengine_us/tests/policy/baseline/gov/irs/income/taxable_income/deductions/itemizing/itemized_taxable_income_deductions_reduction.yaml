@@ -371,3 +371,24 @@
     itemized_taxable_income_deductions: 288_140.54
     # 1_000_000 - 288_140.54 - 140_000 = 571_859.46
     taxable_income: 571_859.46
+
+# Section 68(b)(1)(D) before P.L. 119-21 gives separate filers half the joint
+# applicable amount after the section 68(b)(2) adjustment, which rounds down
+# to $50, so the separate amount rounds down to $25. CBO's 2035 forecast is
+# $243,700, and the index grows by 217.68 / 213.471 each year after 2035:
+# 243,700 * (217.68 / 213.471)^4 = 263,496.05 in 2039 -> $263,475
+# (half of 526,992.10 rounded down to $50, $526,950). Rounding the separate
+# amount itself down to $50 would give $263,450.
+# With the OBBB structure switched off, the reduction is 3% of AGI over
+# $263,475: $0, 3% * $1 = $0.03 and 3% * $100 = $3, all below 80% of the
+# $100,000 of itemized deductions.
+- name: 2039 separate filer under prior-law section 68 - half the rounded joint applicable amount
+  period: 2039
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.itemized.limitation.obbb.applies: false
+    adjusted_gross_income: [263_475, 263_476, 263_575]
+    filing_status: [SEPARATE, SEPARATE, SEPARATE]
+    total_itemized_taxable_income_deductions: [100_000, 100_000, 100_000]
+  output:
+    itemized_taxable_income_deductions_reduction: [0, 0.03, 3]

@@ -1,0 +1,23 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2D_(3_1_26_to_9_30_26)_Eligible_Non-citizens_Status_-_SNAP.htm
+Title, dates and the lists of qualified noncitizens, policy effective March 1, 2026 to September 30, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 2d0c3040338ce2399ddc5bde6e455af046ee4db905c0eabc3a678dfd6ff4be43
+
+Obsolete 215-2D Eligible Non-citizens Status - SNAP
+
+Policy Effective: March 1, 2026 to September 30, 2026
+
+For non-citizens to be eligible for the Supplemental Nutrition Assistance Program (SNAP), they must meet criteria to be both "Qualified" and "Eligible" non-citizens. Customers are required to provide proof of immigration status in the form of documentation issued by the United States Citizenship and Immigration Services (USCIS).
+
+Qualified and Eligible Non-citizens
+
+The non-citizens listed below meet both criteria to be qualified and eligible non-citizens.
+
+A Cuban or Haitian entrant admitted under Section 501(e) of the Refugee Education Assistance Act of 1980.
+
+Amerasians who will have a USCIS form I-551 or form I-94 with codes AM1, AM2, or AM3.
+
+Citizens of Freely Associated States (COFAs) are eligible for SNAP benefits as of March 9, 2024, even if they are not Lawful Permanent Residents (LPRs).
+
+Qualified Non-citizens
+
+A qualified non-citizen has been admitted as a lawful permanent resident (LPR). Non-citizens may have entered the country under another status (e.g., but not limited to, battered non-citizens, conditional entrants, special immigrants), but have applied and are now approved as LPRs. The SAVE response will show LPR, or the customer will have a USCIS Form I-551.

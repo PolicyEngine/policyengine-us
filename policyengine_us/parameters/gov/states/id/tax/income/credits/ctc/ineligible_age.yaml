@@ -1,6 +1,8 @@
 description: Idaho limits its child tax credit to qualifying children below this age.
 values:
   2018-01-01: 17
+  2021-01-01: 18
+  2022-01-01: 17
 metadata:
   unit: year
   period: year
@@ -10,5 +12,7 @@ metadata:
       href: https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3029L/
     - title: 26 U.S. Code 24(c)(1), qualifying child who has not attained age 17
       href: https://www.law.cornell.edu/uscode/text/26/24#c_1
-    - title: 2021 Idaho Form 40 Instructions, Line 25 Idaho Child Tax Credit Worksheet ("Be age 16 or under as of December 31, 2021")
-      href: https://taxsim.nber.org/historical_state_tax_forms/ID/2021/EIN00046_11-15-2021.pdf#page=10
+    - title: Public Law 117-2, section 9611, IRC 24(i)(2)(A), 135 Stat. 144-145
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ2/html/PLAW-117publ2.htm
+    - title: Idaho State Tax Commission, Instruction Changes for 2021 Individual Income Tax Returns, Form 40 line 25 and Form 43 line 46
+      href: https://tax.idaho.gov/taxes/income-tax/individual-income/instruction-2021/

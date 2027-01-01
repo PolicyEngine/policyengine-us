@@ -298,9 +298,10 @@
   # from the rating-area premium lookup and the federal PTC engine; the young-adult
   # 2.5pp reduction flows through the MD target %. Asserts a derived non-round
   # subsidy rather than a forced arithmetic identity. Derived intermediates:
-  # aca_magi 35_000, aca_magi_fraction 2.23, federal 7.4464%, md target
+  # aca_magi 35_000, aca_magi_fraction 2.23, federal 7.45% (7.4464% rounded,
+  # 26 CFR 1.36B-3(g)(1)), md target
   # (2.23 FPL base minus the 2.5pp young-adult floor) 1.4412%; cap not binding.
-  # gap = (0.074464 - 0.014412) * 35_000 = 2_101.82.
+  # gap = (0.0745 - 0.014412) * 35_000 = 2_103.08.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -319,7 +320,7 @@
   output:
     md_premium_assistance_eligible: true
     md_premium_assistance_young_adult_reduction: 0.025
-    md_premium_assistance: 2_101.82  # fully income-derived through the federal chain
+    md_premium_assistance: 2_103.08  # fully income-derived through the federal chain
 
 - name: Scenario 11a, age-36 young adult at 250% FPL flowing through the target-% subtraction.
   # base target 6.22% - age-36 reduction 1.0pp = 5.22% md_pct; federal 8.44%.

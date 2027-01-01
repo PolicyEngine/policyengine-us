@@ -128,6 +128,8 @@ CONFLICT_COMMENT_RE = re.compile(
 # or raise its line here in the same PR, and the line goes when the marker lands
 # (CONTRIBUTING.md, "Source conflicts"). A lower count must be recorded here too.
 KNOWN_UNMARKED: dict[str, int] = {
+    "policyengine_us/parameters/gov/states/in/fssa/ccdf/age_group/kindergarten_ends_at_school_start.yaml": 1,
+    "policyengine_us/variables/gov/states/nd/tax/property/renters_refund/nd_renters_refund_income.py": 1,
     "policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/main.yaml": 1,
     "policyengine_us/parameters/gov/states/va/dmas/medicaid/lifc/income_limit/group1/additional.yaml": 1,
@@ -139,6 +141,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/states/ar/tax/income/deductions/standard/ar_standard_deduction_joint.py": 1,
     "policyengine_us/variables/gov/states/ar/tax/income/low_income/ar_low_income_tax_joint.py": 1,
     "policyengine_us/variables/gov/states/az/tax/income/credits/az_increased_excise_tax_credit.py": 1,
+    "policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_energy_assistance_helpers.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/ca_renter_credit.py": 1,
     "policyengine_us/variables/gov/states/ca/tax/income/credits/earned_income/ca_eitc_eligible.py": 1,
     "policyengine_us/parameters/gov/states/ca/tax/income/credits/renter/income_cap.yaml": 1,
@@ -154,6 +157,7 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/states/co/doi/premium_assistance/amount/first_member.yaml": 1,
     "policyengine_us/parameters/gov/states/fl/commerce/liheap/payment/base_amount.yaml": 1,
     "policyengine_us/parameters/gov/states/ma/hic/connector_care/fpl_floor.yaml": 1,
+    "policyengine_us/parameters/gov/states/me/dhhs/tanf/dependent_child_age_limit/student.yaml": 1,
     "policyengine_us/parameters/gov/states/mo/tax/income/deductions/federal_income_tax/ignored_credits.yaml": 1,
     "policyengine_us/parameters/gov/states/mt/tax/income/subtractions/disability_income/cap.yaml": 1,
     "policyengine_us/parameters/gov/states/or/ohcs/liheap/payment/income_band.yaml": 1,
@@ -162,6 +166,8 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/states/ut/dwf/ccap/copay/income_limits.yaml": 1,
     "policyengine_us/parameters/gov/states/vt/tax/income/agi/student_loan_interest/income_limit.yaml": 1,
     "policyengine_us/parameters/gov/states/wi/tax/income/credits/homestead/income/disqualified_loss_sources.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/max_amount.yaml": 1,
+    "policyengine_us/parameters/gov/states/wy/dws/unemployment_insurance/wba/min_amount.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/min.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/eligibility/separate_filer.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/credits/earned_income/phase_in_rate.yaml": 1,
@@ -169,12 +175,11 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/exemption_rate.yaml": 1,
     "policyengine_us/parameters/gov/territories/pr/tax/income/gradual_adjustment/threshold.yaml": 1,
     "policyengine_us/parameters/gov/usda/snap/eligibility/waiting_period/subject_immigration_statuses.yaml": 1,
-    "policyengine_us/reforms/states/az/dependent_credit/az_dependent_credit_reform.py": 1,
     "policyengine_us/reforms/states/mn/walz/mn_walz_hf1938.py": 1,
     "policyengine_us/variables/gov/irs/credits/ctc/refundable/ctc_credit_limit_worksheet_b_applies.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eitc_relevant_investment_income.py": 1,
     "policyengine_us/variables/gov/irs/credits/earned_income/eligibility/eitc_eligible.py": 1,
-    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py": 1,
+    "policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/ca_cc_general_assistance_maximum_grant.py": 1,
     "policyengine_us/variables/gov/local/ca/cc/ga/eligibility/ca_cc_general_assistance_eligible.py": 1,
     "policyengine_us/variables/gov/local/ny/nyc/tax/income/credits/household/nyc_household_credit.py": 2,
@@ -190,7 +195,6 @@ KNOWN_UNMARKED: dict[str, int] = {
     "policyengine_us/variables/gov/states/mn/dcyf/mfip/income/earned/mn_mfip_dependent_care_deduction.py": 1,
     "policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py": 1,
     "policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py": 1,
-    "policyengine_us/variables/gov/states/mo/dese/ccs/eligibility/mo_ccs_income_eligible.py": 1,
     "policyengine_us/variables/gov/states/nd/tax/income/subtractions/nd_stillborn_subtraction.py": 1,
     "policyengine_us/variables/gov/states/nj/tax/income/credits/eitc/nj_childless_eitc_age_eligible.py": 1,
     "policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py": 1,
@@ -847,6 +851,18 @@ def _strings(value, label):
             yield from _strings(item, f"{label}[{index}]")
 
 
+def test_candidate_values_are_not_cut_short_by_comments():
+    text = CANDIDATES.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    truncated = []
+    for token in yaml.scan(text):
+        if isinstance(token, yaml.tokens.ScalarToken) and token.plain:
+            end = token.end_mark
+            if lines[end.line][end.column :].lstrip().startswith("#"):
+                truncated.append(end.line + 1)
+    assert not truncated, f"Quote values in candidates.yaml on lines {truncated}"
+
+
 def test_candidates_have_unique_well_formed_ids():
     ids = [item["id"] for item in _candidates()]
     assert all(re.fullmatch(GLOBAL_ID, global_id) for global_id in ids), ids
@@ -862,6 +878,112 @@ def test_candidates_are_not_yet_registered():
     assert not registered, (
         f"These are registered now; delete them from candidates.yaml: {registered}"
     )
+
+
+def test_nd_renters_refund_candidate_can_be_pinned_without_citing_entry():
+    global_id = "us-nd:renters-refund-medicare-part-b"
+    candidate = next((item for item in _candidates() if item["id"] == global_id), None)
+    if candidate is None:
+        return  # registered implementations are checked by the marker tests
+    for path in candidate["pe_us"]["code"]:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), (
+            f"{path}: the initial implementation pin uses cites_entry: false; "
+            "do not cite the id until the registered marker is added."
+        )
+
+
+@pytest.mark.parametrize(
+    "global_id",
+    [
+        "us-hi:ui-taxable-wage-base-2010-rounding",
+        "us-ok:ui-taxable-wage-base-2026",
+    ],
+)
+def test_pending_ui_wage_base_candidates_do_not_cite_their_entry(global_id):
+    # The initial register pin requires cites_entry: false. The external
+    # verifier reads raw file text, so even an informal candidate comment
+    # containing the ID counts. Registered entries use the marker guards.
+    _, entries = _load()
+    if global_id in entries:
+        return
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    paths = candidate["pe_us"]["code"]
+    assert paths
+    for path in paths:
+        assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8"), path
+
+
+PENDING_SNAP_BBCE_NET_TEST_CANDIDATES = (
+    "us-al:snap-bbce-net-income-test",
+    "us-hi:snap-bbce-net-income-test",
+    "us-ky:snap-ece-net-income-test",
+    "us-ne:snap-bbce-net-income-test",
+    "us-ok:snap-bbce-net-income-test",
+    "us-ga:snap-bbce-net-income-test",
+    "us-la:snap-bbce-net-income-test",
+    "us-nm:snap-bbce-net-income-test",
+    "us-ri:snap-bbce-net-income-test",
+    "us-ar:snap-bbce-net-income-test",
+    "us-id:snap-bbce-net-income-test",
+    "us-in:snap-bbce-net-income-test",
+    "us-ms:snap-bbce-net-income-test",
+    "us-nd:snap-bbce-net-income-test",
+    "us-co:snap-bbce-net-income-test",
+)
+
+
+def test_pending_snap_bbce_net_test_candidates_do_not_cite_their_entry():
+    # The initial register pin requires cites_entry: false, and the external
+    # verifier reads raw file text, so the BBCE flag files name no candidate
+    # id until the registered marker is added. One test for every id, so the
+    # candidate file is parsed once.
+    _, entries = _load()
+    candidates = {item["id"]: item for item in _candidates()}
+    for global_id in PENDING_SNAP_BBCE_NET_TEST_CANDIDATES:
+        if global_id in entries:
+            continue
+        paths = candidates[global_id]["pe_us"]["code"]
+        assert paths, global_id
+        for path in paths:
+            text = (REPO_ROOT / path).read_text(encoding="utf-8")
+            assert global_id not in text, f"{path} names {global_id}"
+
+
+def test_pending_ok_ui_wage_base_candidate_overview_does_not_cite_its_entry():
+    # The annual benefit overview describes the same reading but does not
+    # hold a deciding line, so it is not in the candidate's pe_us.code list.
+    global_id = "us-ok:ui-taxable-wage-base-2026"
+    _, entries = _load()
+    if global_id in entries:
+        return
+    path = (
+        REPO_ROOT
+        / "policyengine_us/variables/gov/states/ok/oesc/unemployment_insurance/ok_ui.py"
+    )
+    assert global_id not in path.read_text(encoding="utf-8"), path
+
+
+@pytest.mark.parametrize(
+    ("global_id", "path"),
+    [
+        (
+            "us:snap-bbce-income-chart-rounding",
+            "policyengine_us/variables/gov/hhs/tanf/non_cash/tanf_non_cash_gross_income_limit.py",
+        ),
+        (
+            "us:snap-minimum-allotment-rounding-base",
+            "policyengine_us/variables/gov/usda/snap/snap_min_allotment.py",
+        ),
+    ],
+)
+def test_snap_rounding_candidates_are_not_cited_before_registration(global_id, path):
+    _, entries = _load()
+    if global_id in entries:
+        # The follow-up PR may now mark the deciding line.
+        return
+    # The initial implementation pin must say cites_entry: false. The
+    # rulespec-us verifier reads raw file text, not just formal markers.
+    assert global_id not in (REPO_ROOT / path).read_text(encoding="utf-8")
 
 
 def test_candidate_fields():
@@ -905,6 +1027,21 @@ def test_candidate_fields():
     assert not problems, "\n".join(problems)
 
 
+def test_wi_school_property_credit_candidate_covers_verified_years_and_pr():
+    global_id = "us-wi:school-property-credit-lookup-tables"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["years"]["from"] <= 2021
+    assert candidate["years"]["to"] >= 2025
+    assert (
+        "https://github.com/PolicyEngine/policyengine-us/pull/11003"
+        in candidate["pe_us"]["prs"]
+    )
+
+
 def test_co_amt_duplication_candidate_requires_a_ruling():
     global_id = "us-co:dr0104amt-line-2-duplication-bar"
     _, entries = _load()
@@ -914,6 +1051,20 @@ def test_co_amt_duplication_candidate_requires_a_ruling():
     candidate = next(item for item in _candidates() if item["id"] == global_id)
     assert candidate["state"] == "open"
     assert candidate["pe_us"]["follows"] == "unknown"
+
+
+def test_hsa_limit_indexing_candidate_records_the_march_ruling():
+    global_id = "us:hsa-limit-indexing-windows"
+    _, entries = _load()
+    if global_id in entries:
+        return
+
+    candidate = next(item for item in _candidates() if item["id"] == global_id)
+    assert candidate["state"] == "ruled"
+    assert candidate["pe_us"]["follows"] == "statute"
+    # The first register pin uses cites_entry: false and checks the file text.
+    implementation = REPO_ROOT / "policyengine_us/parameters/uprating_extensions.py"
+    assert global_id not in implementation.read_text(encoding="utf-8")
 
 
 def test_co_amt_capture_preserves_the_instruction_and_page_context():
@@ -932,6 +1083,22 @@ def test_co_amt_capture_preserves_the_instruction_and_page_context():
         text,
     )
     assert text.endswith("the DR 0104AMT.")
+
+
+def test_hi_ui_2010_capture_preserves_the_pre_amendment_wage_base():
+    capture = (
+        FOLDER / "sources/us-hi/dlir-ui-hb2169-2010-testimony-p5-excerpt.txt"
+    ).read_text(encoding="utf-8")
+    assert capture.startswith(
+        "Source: https://data.capitol.hawaii.gov/sessions/session2010/Testimony/"
+        "HB2169_HD2_TESTIMONY_LBR-WAM_02-26-10.pdf#page=2\n"
+    )
+    text = " ".join(capture.split())
+    assert "DEPARTMENT OF LABOR AND INDUSTRIAL RELATIONS" in text
+    assert (
+        "Effective 1/1/2010, the taxable wage base is $38,800 "
+        "based on a lower than adequate reserve fund level." in text
+    )
 
 
 def _year_problems(years) -> list[str]:

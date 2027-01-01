@@ -16,49 +16,63 @@ class is_chip_eligible_child(Variable):
         "https://www.ssa.gov/OP_Home/ssact/title21/2110.htm",
         "https://www.medicaid.gov/medicaid/national-medicaid-chip-program-information/medicaid-childrens-health-insurance-program-basic-health-program-eligibility-levels",
         "https://www.healthcare.gov/medicaid-chip/childrens-health-insurance-program/",
-        "https://www.law.cornell.edu/uscode/text/8/1611#a",
-        "https://www.law.cornell.edu/uscode/text/8/1641#b",
-        "https://www.law.cornell.edu/cfr/text/45/155.20",
+        "https://uscode.house.gov/us/usc/t8/s1611/#a",
+        "https://uscode.house.gov/us/usc/t8/s1641/#b",
+        "https://www.ecfr.gov/current/title-45/section-155.20",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=28",
     )
 
     def formula(person, period, parameters):
-        # Get state code
-        state_code = person.household("state_code", period)
-
-        # Check age eligibility
-        age = person("age", period)
-        p = parameters(period).gov.hhs.chip.child
-
-        is_age_eligible = age < p.max_age
-
-        # Check if state offers CHIP program for children
-        income_limit = p.income_limit[state_code]
-        state_has_chip = income_limit > 0
-
-        # Check immigration status eligibility
-        immigration_eligible = person("is_chip_immigration_status_eligible", period)
-
-        # Check income eligibility
-        # CHIP is for children who make too much for Medicaid but below CHIP limits
-        # First, check if not eligible for Medicaid
         medicaid_eligible = person("is_medicaid_eligible", period)
-
-        # Check if family income is below CHIP threshold
-        income_eligible = medicaid_income_eligible(
-            person, period, parameters, income_limit
-        )
-
-        has_disqualifying_coverage = person(
-            "has_chip_disqualifying_health_coverage", period
-        )
-
         return (
-            is_age_eligible
-            & state_has_chip
-            & immigration_eligible
+            eligible_for_child_chip_except_medicaid(person, period, parameters)
             & ~medicaid_eligible
-            & income_eligible
-            & ~has_disqualifying_coverage
         )
+
+
+def eligible_for_child_chip_except_medicaid(
+    person, period, parameters, *, ignore_inferred_enrollment=False
+):
+    # Get state code
+    state_code = person.household("state_code", period)
+
+    # Check age eligibility
+    age = person("age", period)
+    p = parameters(period).gov.hhs.chip.child
+
+    is_age_eligible = age < p.max_age
+
+    # Check if state offers CHIP program for children
+    income_limit = p.income_limit[state_code]
+    state_has_chip = income_limit > 0
+
+    # Check immigration status eligibility
+    immigration_eligible = person("is_chip_immigration_status_eligible", period)
+
+    # Check if family income is below CHIP threshold
+    income_eligible = medicaid_income_eligible(
+        person, period, parameters, income_limit, chip=True
+    )
+
+    coverage = "has_chip_disqualifying_health_coverage"
+    # Without Medicaid eligibility, enrollment inferred from it also drops
+    # out of the CHIP coverage test. Keep all supplied coverage.
+    if (
+        ignore_inferred_enrollment
+        and not has_input_for_period(person.simulation, coverage, period)
+        and not has_input_for_period(person.simulation, "medicaid_enrolled", period)
+    ):
+        sources = parameters(period).gov.hhs.chip.disqualifying_health_coverage
+        other_sources = [source for source in sources if source != "medicaid_enrolled"]
+        has_disqualifying_coverage = add(person, period, other_sources) > 0
+    else:
+        has_disqualifying_coverage = person(coverage, period)
+
+    return (
+        is_age_eligible
+        & state_has_chip
+        & immigration_eligible
+        & income_eligible
+        & ~has_disqualifying_coverage
+    )

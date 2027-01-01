@@ -1,0 +1,14 @@
+description: Illinois uses this statewide average weekly wage to calculate the weekly benefit and dependent allowance caps under the Unemployment Insurance program.
+
+values:
+  2026-01-01: 1334.81
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Illinois UI statewide average weekly wage
+  reference:
+    - title: 820 ILCS 405/401(I)(B)(2)
+      href: https://ftp.ilga.gov/ILCS/Ch%200820/Act%200405/082004050K401.html
+    - title: "IDES 2026 Table of Weekly Benefit Amounts #page 1,19"
+      href: https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/CLI110L.pdf#page=1

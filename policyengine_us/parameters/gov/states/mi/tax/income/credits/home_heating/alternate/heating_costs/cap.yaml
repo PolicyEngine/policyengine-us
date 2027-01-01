@@ -7,7 +7,7 @@ values:
   2025-01-01: 3_765
 metadata:
   period: year
-  unit: currency_USD
+  unit: currency-USD
   uprating:
     parameter: gov.irs.uprating
   label: Michigan alternate home heating credit heating costs cap

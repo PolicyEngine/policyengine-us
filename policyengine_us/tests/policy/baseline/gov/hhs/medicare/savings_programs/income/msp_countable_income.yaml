@@ -449,7 +449,7 @@
         social_security_retirement: 13_200
       person2:
         age: 70
-        interest_income: 120
+        pension_income: 120
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -492,7 +492,7 @@
         alimony_income: 12_000
       person2:
         age: 70
-        interest_income: 120
+        pension_income: 120
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -508,7 +508,7 @@
         members: [person1, person2]
         state_code: IL
   output:
-    # PM 15-04-03-a: alimony earns no exemption; the $10 of interest earns $10.
+    # PM 15-04-03-a: alimony earns no exemption; the $10 of pension earns $10.
     # 42 U.S.C. 1396a(r)(2) keeps the SSI $20 for the couple:
     # (12,000 + 120) / 12 = 1,010; 1,010 - 20 = 990.
     msp_countable_income: [990, 990]
@@ -1165,3 +1165,51 @@
     msp_countable_income: [280, 557.5]
     msp_fpg: [1_330, 1_330]
     msp_category: [QMB, NONE]
+
+- name: Case 39, Both Medicare spouses' earnings net a business loss once before MSP exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 68
+        employment_income: 12_000
+        is_tax_unit_head: true
+      spouse:
+        age: 67
+        farm_operations_income: -5_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [earner, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [earner, spouse]
+  output:
+    # (7,000 / 12 - 20 - 65) / 2 = 249.1667 per month.
+    msp_countable_income: [249.1667, 249.1667]
+
+- name: Case 40, A non-Medicare spouse's business loss reduces the Medicare applicant's earned income even without deeming.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 67
+        employment_income: 12_000
+        is_tax_unit_head: true
+      spouse:
+        age: 60
+        self_employment_income: -5_000
+        is_tax_unit_spouse: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+  output:
+    # POMS SI 00820.210 B.2.c applies even when no positive income is deemed.
+    msp_countable_income: [249.1667, 0]

@@ -9,18 +9,25 @@ Invariants:
 1. Transcription: the parameters hold the self-only and family limits the IRS
    published for each year.
 2. Differential: an independent implementation of 223(g), written here from
-   the monthly BLS values in ``gov.bls.cpi``, reproduces every published limit
-   for 2019 to 2027. It also reproduces the 2018 limits of Rev. Proc. 2018-18;
-   the family parameter instead holds the $6,900 that Rev. Proc. 2018-27 let
-   taxpayers use (an intended difference). The model's ``get_hsa_cola``
-   agrees with the independent implementation in every year whose window is
-   observed.
+   the monthly BLS values in ``gov.bls.cpi`` with the model's matching March
+   windows, reproduces 15 of the 18 limits published
+   for 2019 to 2027: the 2019 and 2023 family limits and the 2025 self-only
+   limit come out $50 lower. Taking only the 1(f)(3)(B) ratio for 2016 over
+   the 12 months ending August 31 reproduces all 18. The published limits
+   are encoded for their own years either way, so the window choice only
+   moves the projections. Both reproduce the 2018 limits of Rev. Proc.
+   2018-18; the family parameter instead holds the $6,900 that Rev. Proc.
+   2018-27 let taxpayers use (an intended difference). The model's
+   ``get_hsa_cola`` agrees with the March implementation in every year whose
+   window is observed.
 3. Extension rule: every year after the last IRS publication equals the
    statutory base plus the adjustment applied to it, rounded to the nearest
-   $50.
+   $50. Fixed expectations exercise both coverage amounts on the forecast
+   series.
 4. Bounds and order (Hypothesis): both limits are positive multiples of $50,
-   never fall from one year to a later one, and the family limit is within
-   $50 of twice the self-only limit. The March-window price index the
+   never fall from one year to a later one, a projected limit never falls
+   while the index it reads doesn't, the family limit is at least the
+   self-only limit and within $50 of twice it. The March-window price index the
    projection reads is positive and rises in every projected year.
 """
 
@@ -77,6 +84,38 @@ LAST_PUBLISHED_YEAR = max(PUBLISHED)
 # Years the C-CPI-U-based 223(g) (after Pub. L. 115-97) governs.
 CHAINED_YEARS = range(2018, LAST_PUBLISHED_YEAR + 1)
 REV_PROC_2018_18 = (3_450, 6_850)
+# § 223(b)(2) bases ($2,250 and $4,500), § 223(g) base year and rounding:
+# https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec223.pdf#page=1
+# PDF pages 1, 6. § 1(f)(3)–(6) conversion and windows:
+# https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapA-partI-sec1.pdf#page=2
+# Using gov.bls.cpi: March denominator = (1895.9 / 12) * (1627.413 / 2851.815)
+# = 90.159317. The August pair gives (1895.9 / 12) * (1631.916 / 2863.788)
+# = 90.030801. The split 2016 window gives (1895.9 / 12) * (1631.916 / 2851.815)
+# = 90.408785.
+# Raw limits use unrounded inputs. Rows give (tax year, self-only limit, family limit).
+PROJECTION_CASES = [
+    # 2028: April–August 2026 sum to 925.981. For September–March use
+    # 185.739 * (187.2 / 185.739)^(m / 10.5), m = 1..7. The 12-month mean is
+    # about 185.83683. Multiply the statutory bases by 185.83683 / 90.159317:
+    # $4,637.71 and $9,275.42 round to $4,650 and $9,300. The August pair's
+    # raw $4,644.33 and $9,288.66 round to the same amounts. The split ratio's
+    # raw $4,624.91 and $9,249.83 round to $4,600 and $9,250.
+    (2028, 4_650, 9_300),
+    # 2032: For April–June 2030 use 194.9 * (198.8 / 194.9)^(m / 12) at
+    # m = 9.5, 10.5, 11.5. For July 2030–March 2031 use
+    # 198.8 * (202.7 / 198.8)^(m / 12) at m = 0.5, 1.5, ..., 8.5.
+    # The 12-month mean is about 199.768644. Multiply the bases by 199.768644 /
+    # 90.159317: $4,985.39 and $9,970.78 round to $5,000 and $9,950. With the
+    # August pair, $4,992.51 and $9,985.01 round to $5,000 and $10,000.
+    (2032, 5_000, 9_950),
+    # 2045: Interpolate April 2043–March 2044 at the post-2036 geometric
+    # growth rate 223.5 / 219.2. Average 223.5 * (223.5 / 219.2)^(m / 12)
+    # at m = 81.5, 82.5, ..., 92.5 months after the mid-2036 anchor: about
+    # 257.307472. March's raw $6,421.32 and $12,842.64 round to $6,400 and
+    # $12,850. The August pair's raw $6,430.49 and $12,860.97 round to
+    # $6,450 and $12,850.
+    (2045, 6_400, 12_850),
+]
 
 
 def _limit(name, year):
@@ -100,11 +139,23 @@ def _window_average(path, year, last_month):
     return sum(_monthly(path, y, m) for y, m in months) / 12
 
 
-def _independent_cola(tax_year):
+def _independent_cola(tax_year, ratio_window_end=3):
+    """223(g)(1) adjustment; ``ratio_window_end`` is the last month of the
+    windows for the 2016 C-CPI-U/CPI ratio (3 for March, 8 for August)."""
     cpi_u, c_cpi_u = "gov.bls.cpi.cpi_u", "gov.bls.cpi.c_cpi_u"
-    ratio_2016 = _window_average(c_cpi_u, 2016, 8) / _window_average(cpi_u, 2016, 8)
+    ratio_2016 = _window_average(c_cpi_u, 2016, ratio_window_end) / _window_average(
+        cpi_u, 2016, ratio_window_end
+    )
     denominator = _window_average(cpi_u, 1997, 3) * ratio_2016
     return _window_average(c_cpi_u, tax_year - 1, 3) / denominator - 1
+
+
+# Published limits the March recipe misses, each by $50: (year, coverage).
+MARCH_RECIPE_MISSES = {
+    (2019, "family"): 6_950,
+    (2023, "family"): 7_700,
+    (2025, "self_only"): 4_250,
+}
 
 
 def _statutory_limit(base, cola):
@@ -117,8 +168,19 @@ def test_parameters_hold_the_published_limits(year):
 
 
 @pytest.mark.parametrize("year", CHAINED_YEARS)
-def test_independent_223g_reproduces_the_published_limits(year):
+def test_march_recipe_against_the_published_limits(year):
     cola = _independent_cola(year)
+    expected = REV_PROC_2018_18 if year == 2018 else PUBLISHED[year]
+    for (name, base), published in zip(BASES.items(), expected):
+        computed = _statutory_limit(base, cola)
+        assert computed == MARCH_RECIPE_MISSES.get((year, name), published)
+        assert published - computed in (0, 50)
+
+
+@pytest.mark.parametrize("year", CHAINED_YEARS)
+def test_august_ratio_variant_reproduces_the_published_limits(year):
+    # Measure the historical fit of the August pair.
+    cola = _independent_cola(year, ratio_window_end=8)
     computed = tuple(_statutory_limit(BASES[name], cola) for name in BASES)
     expected = REV_PROC_2018_18 if year == 2018 else PUBLISHED[year]
     assert computed == expected
@@ -138,6 +200,11 @@ def test_projected_limits_follow_the_statute(year):
         assert _limit(name, year) == _statutory_limit(base, cola)
 
 
+@pytest.mark.parametrize("year, self_only, family", PROJECTION_CASES)
+def test_hsa_contribution_limit_projections(year, self_only, family):
+    assert (_limit("self_only", year), _limit("family", year)) == (self_only, family)
+
+
 @given(
     st.sampled_from(sorted(BASES)),
     st.integers(min(PUBLISHED), END_YEAR),
@@ -151,7 +218,22 @@ def test_limits_are_positive_multiples_of_50_that_never_fall(name, year, gap):
 
 @given(st.integers(min(PUBLISHED), END_YEAR))
 def test_family_limit_is_within_50_of_twice_the_self_only_limit(year):
+    assert _limit("family", year) >= _limit("self_only", year)
     assert abs(_limit("family", year) - 2 * _limit("self_only", year)) <= 50
+
+
+@given(
+    st.sampled_from(sorted(BASES)),
+    st.integers(LAST_PUBLISHED_YEAR + 1, END_YEAR),
+    st.integers(0, END_YEAR - LAST_PUBLISHED_YEAR - 1),
+)
+def test_projected_limit_never_falls_while_the_index_does_not(name, year, gap):
+    later = min(year + gap, END_YEAR)
+    c_cpi_u = system.parameters.gov.bls.cpi.c_cpi_u
+    if get_average_for_12_months_ending_march(
+        c_cpi_u, later - 1
+    ) >= get_average_for_12_months_ending_march(c_cpi_u, year - 1):
+        assert _limit(name, year) <= _limit(name, later)
 
 
 @given(

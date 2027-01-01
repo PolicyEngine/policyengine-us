@@ -22,5 +22,5 @@ class resolved_charitable_cash_donations_50_pct(Variable):
         return where(
             cash_50_explicit > 0,
             cash_50_explicit,
-            max_(0, cash_total - cash_to_non_50),
+            max_(0, cash_total - max_(0, cash_to_non_50)),
         )

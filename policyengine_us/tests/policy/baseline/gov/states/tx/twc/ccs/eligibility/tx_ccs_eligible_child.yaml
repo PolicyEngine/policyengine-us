@@ -170,3 +170,14 @@
         state_code: TX
   output:
     tx_ccs_eligible_child: [false, true]
+
+- name: Child age eligibility in December 2012
+  period: 2012-12
+  input:
+    state_code: {2012: TX}
+    age: {2012: 4}
+    is_tax_unit_dependent: {2012: true}
+    is_citizen_or_legal_immigrant: {2012: true}
+  output:
+    # Age 4 is below the limit of 13.
+    tx_ccs_eligible_child: true

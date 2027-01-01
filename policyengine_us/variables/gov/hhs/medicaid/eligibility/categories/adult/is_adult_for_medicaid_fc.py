@@ -9,7 +9,7 @@ class is_adult_for_medicaid_fc(Variable):
     entity = Person
     label = "Medicaid adult financial criteria"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.119"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.119"
 
     def formula(person, period, parameters):
         ma = parameters(period).gov.hhs.medicaid.eligibility.categories.adult

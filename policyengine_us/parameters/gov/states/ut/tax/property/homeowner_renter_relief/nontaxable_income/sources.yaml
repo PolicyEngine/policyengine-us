@@ -32,8 +32,10 @@ values:
     - tax_exempt_retirement_distributions
     - traditional_401k_contributions
     - traditional_403b_contributions
-    - traditional_ira_contributions
-    - self_employed_pension_contributions
+    # Only the part deducted: (20)(a) counts amounts excluded from federal
+    # adjusted gross income, which already holds the rest.
+    - traditional_ira_deduction
+    - self_employed_pension_contribution_ald_person
     - veterans_benefits
     - workers_compensation
 metadata:

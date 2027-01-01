@@ -1,0 +1,12 @@
+description: Multiple of the individual SSI federal benefit rate used as the Georgia ABD Medicaid LA-D institutional Medicaid CAP (strictly less than 300% of individual FBR).
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  period: month
+  label: Georgia Medicaid LTSS special income limit rate
+  reference:
+    - title: Georgia DHS DFCS Medicaid Policy Manual, Section 2510 (Medicaid CAP Budgeting)
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2510/
+    - title: Georgia DHS DFCS Medicaid Policy Manual, Appendix A1 (2026 ABD Medicaid Financial Limits, Chart A1.2)
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a1/2026-abd-limits/

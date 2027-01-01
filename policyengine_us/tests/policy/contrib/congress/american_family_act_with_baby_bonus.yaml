@@ -38,3 +38,40 @@
         is_tax_unit_dependent: true
   output:
     ctc: 6_500
+
+# Section 24A(c)(1) of the 2023 bill counts a "specified child", with no
+# relationship test, so an unrelated dependent child gets the full amount.
+- name: An unrelated newborn and an unrelated ten-year-old get the reform's credit
+  period: 2024
+  reforms: policyengine_us.reforms.congress.delauro.american_family_act.american_family_act
+  input:
+    gov.contrib.congress.delauro.american_family_act.baby_bonus: 1_700
+    gov.irs.credits.ctc.amount.arpa[0].amount: 3_600
+    gov.irs.credits.ctc.amount.arpa[1].amount: 3_000
+    gov.irs.credits.ctc.phase_out.arpa.in_effect: true
+    gov.irs.credits.ctc.refundable.fully_refundable: true
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 20_000}
+      newborn: {age: 0, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, newborn, child]}}
+    households: {household: {members: [head, newborn, child], state_code: TX}}
+  output:
+    # 3,600 + 1,700 for the newborn and 3,000 for the ten-year-old. Neither
+    # child also gets the 500 credit for other dependents.
+    ctc: 8_300
+    refundable_ctc: 8_300
+
+- name: Current law's relationship test applies in a year without a baby bonus
+  period: 2024
+  reforms: policyengine_us.reforms.congress.delauro.american_family_act.american_family_act
+  input:
+    gov.contrib.congress.delauro.american_family_act.baby_bonus: 0
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 20_000}
+      newborn: {age: 0, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {tax_unit: {members: [head, newborn]}}
+    households: {household: {members: [head, newborn], state_code: TX}}
+  output:
+    ctc_qualifying_children: 0
+    ctc: 500

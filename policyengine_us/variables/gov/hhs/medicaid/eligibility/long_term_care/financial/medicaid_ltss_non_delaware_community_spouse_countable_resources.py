@@ -22,4 +22,4 @@ class medicaid_ltss_non_delaware_community_spouse_countable_resources(Variable):
         "resource output permits mixed-state populations without overriding "
         "Delaware's calculation."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"

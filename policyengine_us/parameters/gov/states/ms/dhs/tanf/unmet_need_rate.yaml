@@ -1,0 +1,14 @@
+description: Mississippi multiplies unmet need by this rate to calculate the monthly grant under the Temporary Assistance for Needy Families program.
+
+values:
+  2017-01-01: 0.60
+
+metadata:
+  unit: /1
+  period: month
+  label: Mississippi TANF share of unmet need
+  reference:
+    - title: MDHS TANF Policy Manual, Volume III (July 2019), Chapter 15, Table II
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2019/07/TANF-Manual-Revised_7.19.pdf#page=888
+    - title: Miss. Admin. Code tit. 18, pt. 13, TANF Policy Manual, Chapter 15, Table II
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=970

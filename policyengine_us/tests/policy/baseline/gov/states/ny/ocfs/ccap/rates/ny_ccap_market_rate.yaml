@@ -959,3 +959,131 @@
     ny_ccap_regular_market_rate: (382 + 5 * 52) * 52 / 12
     ny_ccap_market_rate: (382 + 5 * 52) * 52 / 12
   absolute_error_margin: 0.01
+
+# Monroe's 2023 plan and approved 2024-2029 plan elect 75% of the
+# registered family day care rate. Ontario County's October 2024 market
+# rates give Group 2 weekly family rates of $315, $300, $285 and $270.
+# Rounded enhanced rates are $236, $225, $214 and $203 before monthly
+# conversion (52/12).
+- name: Monroe enhanced informal weekly rates at the October 2024 schedule.
+  period: 2024-10
+  input:
+    people:
+      infant:
+        age: {2024: 1}
+        childcare_provider_type_group: {2024: LE_ENH}
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+      toddler:
+        age: {2024: 2}
+        childcare_provider_type_group: {2024: LE_ENH}
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+      preschooler:
+        age: {2024: 4}
+        childcare_provider_type_group: {2024: LE_ENH}
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+      school_age:
+        age: {2024: 7}
+        childcare_provider_type_group: {2024: LE_ENH}
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+    households:
+      monroe:
+        members: [infant, toddler, preschooler, school_age]
+        state_code: {2024: NY}
+        county_str: {2024: MONROE_COUNTY_NY}
+  output:
+    ny_ccap_regular_market_rate: [1_022.67, 975, 927.33, 879.67]
+    ny_ccap_market_rate: [1_022.67, 975, 927.33, 879.67]
+  absolute_error_margin: 0.01
+
+# The 2025 annual update retains 75%. Group 2 family part-day rates
+# of $43, $42, $40 and $37 yield $32, $32, $30 and $28 (round half up).
+# Five part-days per week convert to the following monthly rates.
+- name: Monroe enhanced informal part-day rates under the 2025 annual update.
+  period: 2025-12
+  input:
+    people:
+      infant:
+        age: {2025: 1}
+        childcare_provider_type_group: {2025: LE_ENH}
+        childcare_days_per_week: {2025: 5}
+        childcare_hours_per_day: {2025: 4}
+      toddler:
+        age: {2025: 2}
+        childcare_provider_type_group: {2025: LE_ENH}
+        childcare_days_per_week: {2025: 5}
+        childcare_hours_per_day: {2025: 4}
+      preschooler:
+        age: {2025: 4}
+        childcare_provider_type_group: {2025: LE_ENH}
+        childcare_days_per_week: {2025: 5}
+        childcare_hours_per_day: {2025: 4}
+      school_age:
+        age: {2025: 7}
+        childcare_provider_type_group: {2025: LE_ENH}
+        childcare_days_per_week: {2025: 5}
+        childcare_hours_per_day: {2025: 4}
+    households:
+      monroe:
+        members: [infant, toddler, preschooler, school_age]
+        state_code: {2025: NY}
+        county_str: {2025: MONROE_COUNTY_NY}
+  output:
+    ny_ccap_regular_market_rate: [693.33, 693.33, 650, 606.67]
+    ny_ccap_market_rate: [693.33, 693.33, 650, 606.67]
+  absolute_error_margin: 0.01
+
+# Group 2 family daily rates $65, $63, $60 and $55 at Monroe's 75%
+# yield $49, $47, $45 and $41. The standard informal $39 and Ontario
+# enhanced $42 preschool rates are not affected by Monroe's election.
+# Supply the DAILY class directly to isolate the pricing calculation.
+- name: Only qualifying Monroe enhanced informal care receives the higher daily rates.
+  period: 2026-01
+  input:
+    people:
+      infant:
+        age: {2026: 1}
+        childcare_provider_type_group: {2026: LE_ENH}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+      toddler:
+        age: {2026: 2}
+        childcare_provider_type_group: {2026: LE_ENH}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+      preschooler:
+        age: {2026: 4}
+        childcare_provider_type_group: {2026: LE_ENH}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+      school_age:
+        age: {2026: 7}
+        childcare_provider_type_group: {2026: LE_ENH}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+      standard:
+        age: {2026: 4}
+        childcare_provider_type_group: {2026: LE_STD}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+      ontario:
+        age: {2026: 4}
+        childcare_provider_type_group: {2026: LE_ENH}
+        ny_ccap_duration_of_care: {2026: DAILY}
+        childcare_days_per_week: {2026: 5}
+    households:
+      monroe:
+        members: [infant, toddler, preschooler, school_age, standard]
+        state_code: {2026: NY}
+        county_str: {2026: MONROE_COUNTY_NY}
+      ontario:
+        members: [ontario]
+        state_code: {2026: NY}
+        county_str: {2026: ONTARIO_COUNTY_NY}
+  output:
+    ny_ccap_regular_market_rate: [1_061.67, 1_018.33, 975, 888.33, 845, 910]
+    ny_ccap_market_rate: [1_061.67, 1_018.33, 975, 888.33, 845, 910]
+  absolute_error_margin: 0.01

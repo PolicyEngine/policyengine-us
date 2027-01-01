@@ -46,10 +46,10 @@ def create_ks_dependent_exemption() -> Reform:
             dependents_count = tax_unit("ks_eligible_dependents_count", period)
             return dependents_count * p.amount
 
-    class ks_exemptions(Variable):
+    class ks_dependent_exemptions(Variable):
         value_type = float
         entity = TaxUnit
-        label = "Kansas exemptions amount"
+        label = "Kansas dependent exemptions"
         unit = USD
         definition_period = YEAR
         reference = "https://law.justia.com/codes/kansas/chapter-79/article-32/section-79-32-121/"
@@ -57,57 +57,33 @@ def create_ks_dependent_exemption() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ks.tax.income.exemptions
-
-            veteran_exemptions_count = add(
-                tax_unit,
-                period,
-                ["ks_disabled_veteran_exemptions_eligible_person"],
-            )
-            veterans_exemption_amount = (
-                veteran_exemptions_count * p.disabled_veteran.base
-            )
-
-            # Separated, age-gated and re-priced dependent exemption.
-            dependent_exemption_amount = tax_unit("ks_dependent_exemption", period)
-
+            # Separated, age-gated and re-priced dependent exemption. The
+            # other parts of ks_exemptions (personal, disabled veteran,
+            # newborn and stillbirth) keep their baseline formulas.
+            repriced_amount = tax_unit("ks_dependent_exemption", period)
             if p.by_filing_status.in_effect:
-                filing_status = tax_unit("filing_status", period)
-                base_amount = p.by_filing_status.amount[filing_status]
-                head_of_household = (
-                    filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
-                )
-                head_of_household_additional_amount = (
-                    head_of_household * p.by_filing_status.hoh_additional_amount
-                )
-                # Personal portion excludes the per-dependent exemption. In this
-                # regime Kansas provides no per-dependent personal exemption, so
-                # over-age dependents fall back to the personal treatment, which
-                # is nothing.
-                personal_amount = (
-                    base_amount
-                    + veterans_exemption_amount
-                    + head_of_household_additional_amount
-                )
-                return personal_amount + dependent_exemption_amount
-
-            # Consolidated regime: each person, including dependents, receives the
-            # consolidated per-person exemption. Remove eligible dependents from the
-            # personal count (their exemption is re-priced separately); over-age
-            # dependents remain in the personal count and fall back to the base
-            # per-person amount.
-            exemptions_count = tax_unit("ks_count_exemptions", period)
-            eligible_dependents = tax_unit("ks_eligible_dependents_count", period)
-            personal_count = exemptions_count - eligible_dependents
-            personal_amount = (
-                personal_count * p.consolidated.amount + veterans_exemption_amount
+                # In this regime Kansas provides no per-person exemption for a
+                # dependent beyond the dependent amount, so over-age dependents
+                # fall back to nothing.
+                return repriced_amount
+            # Consolidated regime: each person, dependents included, receives
+            # the consolidated per-person exemption, so over-age dependents
+            # fall back to that amount.
+            no_dependents = tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
-            return personal_amount + dependent_exemption_amount
+            dependents = where(
+                no_dependents, 0, tax_unit("tax_unit_dependents", period)
+            )
+            eligible_dependents = tax_unit("ks_eligible_dependents_count", period)
+            over_age_dependents = dependents - eligible_dependents
+            return repriced_amount + over_age_dependents * p.consolidated.amount
 
     class reform(Reform):
         def apply(self):
             self.update_variable(ks_eligible_dependents_count)
             self.update_variable(ks_dependent_exemption)
-            self.update_variable(ks_exemptions)
+            self.update_variable(ks_dependent_exemptions)
 
     return reform
 

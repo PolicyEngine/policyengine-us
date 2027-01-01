@@ -8,8 +8,12 @@ class ok_federal_eitc_eligible(Variable):
     label = "Eligible for federal EITC for the Oklahoma EITC computation"
     definition_period = YEAR
     reference = (
-        # Oklahoma Statutes 68 O.S. Section 2357.43
-        "https://law.justia.com/codes/oklahoma/title-68/section-68-2357-43/",
+        # 68 O.S. 2357.43
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=407197",
+        # 2026 Form 511-EIC, eligibility under the 2020 federal rules
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf#page=1",
+        # IRC 32(c)(1)(E), the filer's and spouse's identification numbers
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-E",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -19,11 +23,19 @@ class ok_federal_eitc_eligible(Variable):
     1. Demographic eligibility (age requirements)
     2. Investment income eligibility (must be <= $3,650 in 2020)
     3. Filing status (separate filers generally not eligible in 2020)
+    4. Identification (the filer and any spouse need a Social Security number)
 
-    Note: Uses 2020 federal eligibility rules regardless of current tax year.
+    Note: Uses 2020 federal eligibility rules from tax year 2022 (HB 2962,
+    section 2), and for 2020 itself. For 2021 and for years before 2020 it
+    is the federal eligibility for that year.
     """
 
     def formula(tax_unit, period, parameters):
+        p_ok = parameters(period).gov.states.ok.tax.income.credits.earned_income
+        # HB 2962 freezes the federal requirements at 2020 law from 2022.
+        # Before that, the credit is 5% of the federal credit as allowed.
+        if not p_ok.uses_2020_federal_law:
+            return tax_unit("eitc_eligible", period)
         # Use FROZEN 2020 parameters per Oklahoma statute
         eitc = parameters.gov.irs.credits.eitc("2020-01-01")
         # Check investment income eligibility
@@ -39,4 +51,15 @@ class ok_federal_eitc_eligible(Variable):
             parameters,
             separate_filer_eligible=eitc.eligibility.separate_filer,
         )
-        return demographic_eligible & investment_income_eligible & marital_eligible
+        marital_eligible &= ~tax_unit(
+            "eitc_childless_filer_with_spouse_on_another_return", period
+        )
+        # IRC 32(c)(1)(E) and 32(m), part of the 2020 law: the filer and any
+        # spouse need a social security number valid for the EITC.
+        filer_has_ssn = tax_unit("filer_meets_eitc_identification_requirements", period)
+        return (
+            demographic_eligible
+            & investment_income_eligible
+            & marital_eligible
+            & filer_has_ssn
+        )

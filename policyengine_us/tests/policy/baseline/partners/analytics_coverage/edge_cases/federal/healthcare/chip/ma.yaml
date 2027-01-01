@@ -1,6 +1,7 @@
 # MA state divergence: separate-CHIP child limit 3.05 FPL (TX 2.06, CO 2.65) and
-# MA per-capita separate CHIP = 645,539,890 / 160,521 = 4,021.53
-# (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries).
+# MA per-capita separate CHIP = 684,094,990 / 149,043 x 5,158 / 4,788 = 4,944.61
+# (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+# growth in CMS CHIP spending per enrollee from 2025 to 2026).
 # 80,000 / 27,320 = 2.9283 FPL: ineligible in TX and CO, eligible in MA.
 - name: chip_eligible_child_at_293_pct_fpl_within_ma_limit (ma)
   period: 2026
@@ -105,8 +106,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.9283 FPL in (1.55 MA older-child Medicaid limit, 3.05 MA CHIP limit]
-        # -> chip = MA per-capita 645,539,890 / 160,521 = 4,021.53.
-        chip: 4_021.53
+        # -> chip = MA per-capita 684,094,990 / 149,043 x 5,158 / 4,788 = 4,944.61.
+        chip: 4_944.61
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false

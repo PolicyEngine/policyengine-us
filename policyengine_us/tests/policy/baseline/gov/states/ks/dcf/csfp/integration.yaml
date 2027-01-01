@@ -108,6 +108,9 @@
     people:
       person1:
         age: 60
+        # Both adults subject to the ABAWD time limit comply through a
+        # qualifying work program (7 USC 2015(o)(2)(B)).
+        weekly_snap_work_program_hours: 20
         ssi: 0
         receives_ssi: false
         msp: 0
@@ -118,6 +121,7 @@
         msp: 0
       person3:
         age: 35
+        weekly_snap_work_program_hours: 20
         ssi: 0
         receives_ssi: false
         msp: 0
@@ -157,6 +161,7 @@
     people:
       person1:
         age: 60
+        weekly_snap_work_program_hours: 20
         ssi: 0
         receives_ssi: false
         msp: 0
@@ -167,6 +172,7 @@
         msp: 0
       person3:
         age: 35
+        weekly_snap_work_program_hours: 20
         ssi: 0
         receives_ssi: false
         msp: 0

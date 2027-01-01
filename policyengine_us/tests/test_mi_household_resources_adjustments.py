@@ -19,13 +19,13 @@ excluded amount is entered in the income it comes from (savings bond interest
 in interest income, adoption benefits and possession income in wages, as these
 tests do). Line 30 must not take it back out.
 
-Invariants, for every input:
+Invariants checked by the parameter test and household grid:
 
-1. The Michigan list is exactly the Schedule 1 Part II adjustments named in
-   SCHEDULE_1_ADJUSTMENTS below (written from the 2025 Schedule 1). Every
-   federal above-the-line deduction from 2021 on is either one of them or one
-   of the five items above, never both, and each is a federal above-the-line
-   deduction.
+1. The Michigan list contains the modeled federal Schedule 1 Part II
+   adjustments named in SCHEDULE_1_ADJUSTMENTS below, plus a Michigan input
+   for the qualifying amount on line 14 from 2025. Every federal above-the-line
+   deduction from 2021 on is either a modeled Part II adjustment or one of the
+   five items above, never both.
 2. mi_household_resources = max(0, wages + all interest + max(0, Schedule C)
    - Schedule 1 adjustments - premiums), where the adjustments are the
    SCHEDULE_1_ADJUSTMENTS the federal list deducts. Their amounts are read
@@ -332,9 +332,14 @@ def test_federal_deductions_are_classified():
     for date in sorted(dates):
         federal = set(federal_node(date))
         michigan = set(michigan_node(date))
-        assert michigan == set(SCHEDULE_1_ADJUSTMENTS), date
+        supplied_adjustments = (
+            {"mi_qualifying_moving_expense_adjustment"}
+            if date >= "2025-01-01"
+            else set()
+        )
+        assert michigan == set(SCHEDULE_1_ADJUSTMENTS) | supplied_adjustments, date
         assert not michigan & NOT_SCHEDULE_1_ADJUSTMENTS, date
-        assert michigan <= federal, (date, michigan - federal)
+        assert michigan - federal == supplied_adjustments, (date, michigan - federal)
         unclassified = federal - michigan - NOT_SCHEDULE_1_ADJUSTMENTS
         assert not unclassified, (
             f"{date}: classify {sorted(unclassified)} for MI-1040CR line 30: add "

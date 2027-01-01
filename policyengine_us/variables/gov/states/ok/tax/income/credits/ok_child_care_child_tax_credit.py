@@ -8,8 +8,17 @@ class ok_child_care_child_tax_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        # 2025 Form 511-NR instructions, page 11
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-NR-Pkt.pdf#page=11",
+        # 2025 Form 511 instructions, line 15
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-Pkt-2025.pdf#page=11",
+        # 2026 Form 511 instructions, line 15 and Schedule 511-F
+        # PDF pages 10, 23
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf#page=10",
+        # 68 O.S. 2357(B)(2): prorated on the ratio of Oklahoma AGI to federal
+        # AGI.
+        "https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=92568",
+        # OAC 710:50-15-71(d): the ratio is at most 100%, and 100% when federal
+        # AGI is zero or less.
+        "https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=66",
     )
     defined_for = StateCode.OK
     documentation = """
@@ -22,7 +31,8 @@ class ok_child_care_child_tax_credit(Variable):
 
     Eligibility requirements:
     - Federal AGI must be $100,000 or less
-    - Credit is prorated based on OK AGI / Federal AGI ratio
+    - Credit is prorated based on OK AGI / Federal AGI ratio (at most
+      100%, and 100% when federal AGI is zero or less)
 
     Calculation steps:
     1. Check AGI eligibility (federal AGI <= $100,000)
@@ -67,11 +77,18 @@ class ok_child_care_child_tax_credit(Variable):
         # Step 3: Calculate OK CTC amount (5% of federal CTC allowed)
         us_ctc = tax_unit("ok_federal_ctc", period)
         ok_ctc = us_ctc * p.child.ctc_fraction
-        # Step 4: Compute proration ratio (OK AGI / Federal AGI)
+        # Step 4: Proration ratio (OK AGI / Federal AGI). OAC
+        # 710:50-15-71(d) caps it at 100% and sets it to 100% when federal
+        # AGI is zero or less; a negative Oklahoma AGI against a positive
+        # federal AGI gives no credit.
         ok_agi = tax_unit("ok_agi", period)
-        agi_ratio = np.zeros_like(us_agi)
-        mask = us_agi != 0
-        agi_ratio[mask] = ok_agi[mask] / us_agi[mask]
-        prorate = min_(1, max_(0, agi_ratio))
+        positive_us_agi = us_agi > 0
+        agi_ratio = np.divide(
+            ok_agi,
+            us_agi,
+            out=np.ones_like(us_agi, dtype=float),
+            where=positive_us_agi,
+        )
+        prorate = where(positive_us_agi, min_(1, max_(0, agi_ratio)), 1)
         # Step 5: Return greater of OK CDCC or OK CTC, prorated
         return agi_eligible * prorate * max_(ok_cdcc, ok_ctc)

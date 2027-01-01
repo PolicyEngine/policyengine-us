@@ -7,7 +7,7 @@ class misc_deduction(Variable):
     label = "Miscellaneous deduction"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/67#b"
+    reference = "https://uscode.house.gov/us/usc/t26/s67/#b"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.deductions.itemized.misc

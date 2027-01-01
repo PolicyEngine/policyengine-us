@@ -1,0 +1,33 @@
+description: Wisconsin leaves these Schedule SB subtractions, which Wisconsin adjusted gross income takes out and Wis. Stat. 71.52(6) does not add back, out of household income for the homestead credit.
+# Household income starts from Wisconsin adjusted gross income (71.52(6)),
+# Form 1 line 7. The sources start from federal adjusted gross income, so the
+# subtractions that 71.52(6) does not add back are taken out here. The other
+# subtractions, such as pensions, Social Security, capital gains,
+# unemployment compensation, federal interest and military pay, are amounts
+# 71.52(6) adds back, so they stay in.
+metadata:
+  unit: list
+  period: year
+  label: Wisconsin homestead credit household income Schedule SB subtractions
+  reference:
+    - title: Wis. Stat. 71.52(6)
+      href: https://docs.legis.wisconsin.gov/statutes/statutes/71/viii/52/6
+    - title: 2021 Wisconsin Schedule H and H-EZ instructions, line 7
+      href: https://www.revenue.wi.gov/TaxForms2021/2021-ScheduleH-inst.pdf#page=12
+    - title: 2025 Wisconsin Schedule H and H-EZ instructions, line 8c and Examples 1 and 2
+      href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleH-inst.pdf#page=12
+    - title: 2026 Wisconsin Schedule H and H-EZ instructions, line 7
+      href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleH-Inst.pdf#page=11
+
+values:
+  2021-01-01:
+    - wi_medical_care_insurance_subtraction
+    - wi_529_plan_deduction
+    - salt_refund_income
+    # The child and dependent care expense subtraction, Schedule SB for 2021
+    # only (Wis. Stat. 71.05(6)(b)43).
+    - wi_childcare_expense_subtraction
+  2022-01-01:
+    - wi_medical_care_insurance_subtraction
+    - wi_529_plan_deduction
+    - salt_refund_income

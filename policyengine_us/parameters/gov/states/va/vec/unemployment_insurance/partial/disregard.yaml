@@ -1,0 +1,24 @@
+description: Virginia disregards this amount of weekly gross wages when calculating partial benefits under the Unemployment Insurance program.
+documentation: >-
+  Candidate us-va:ui-partial-earnings-limit. The VEC Benefits Information
+  page and 16VAC5-10-10 apply a cutoff at the weekly benefit amount.
+  Code of Virginia § 60.2-226(A), as amended by Chapter 515, uses the
+  weekly benefit amount plus the disregard for weeks of less than
+  full-time work. The model applies the statutory cutoff.
+values:
+  2025-07-01: 100
+metadata:
+  unit: currency-USD
+  period: week
+  label: Virginia UI weekly earnings disregard
+  reference:
+    - title: Code of Virginia § 60.2-603(A)
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter6/section60.2-603/
+    - title: Code of Virginia § 60.2-226(A)
+      href: https://law.lis.virginia.gov/vacode/title60.2/chapter2/section60.2-226/
+    - title: 2025 Virginia Acts of Assembly, Chapter 515
+      href: https://lis.blob.core.windows.net/files/1077386.PDF#page=1
+    - title: Virginia Employment Commission, Benefits Information
+      href: https://vec.virginia.gov/unemployed/benefits-information
+    - title: 16VAC5-10-10, Definitions
+      href: https://law.lis.virginia.gov/admincode/title16/agency5/chapter10/section10/

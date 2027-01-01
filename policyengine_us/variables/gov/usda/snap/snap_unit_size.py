@@ -7,8 +7,8 @@ class snap_unit_size(Variable):
     label = "SNAP unit size"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2014#b",
-        "https://www.law.cornell.edu/uscode/text/7/2015#f",
+        "https://uscode.house.gov/us/usc/t7/s2014/#b",
+        "https://uscode.house.gov/us/usc/t7/s2015/#f",
     )
 
     def formula(spm_unit, period, parameters):

@@ -39,4 +39,65 @@
     income_tax_before_credits: 0
     nm_cdcc_eligible: true
   output:
+    # NMSA § 7-2-18.1(E): the $200 refund offsets no tax. $900 - $0 = $900.
+    nm_cdcc: 900
+
+- name: Positive federal tax in 2021 retains the full refundable offset
+  period: 2021
+  input:
+    nm_cdcc_max_amount: 900
+    state_code: NM
+    cdcc_potential: 200
+    income_tax_before_credits: 100
+    nm_cdcc_eligible: true
+  output:
+    # Preserve the existing $900 - $200 treatment.
     nm_cdcc: 700
+
+- name: Foreign tax credit reduces the federal care credit allowed in 2022
+  period: 2022
+  input:
+    nm_cdcc_max_amount: 800
+    state_code: NM
+    cdcc_potential: 300
+    nm_cdcc_eligible: true
+    income_tax_before_credits: 400
+    foreign_tax_credit: 250
+  output:
+    # Form 2441 Credit Limit Worksheet: min($300, $400 - $250) = $150.
+    cdcc: 150
+    nm_cdcc: 650  # $800 - $150
+
+- name: Full-year New Mexico head of household keeps both care credits in 2021
+  period: 2021
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 15_000
+      child1:
+        age: 11
+      child2:
+        age: 6
+    tax_units:
+      unit:
+        members: [head, child1, child2]
+        # Eligible in-state care for two children, 125 working days at $8 each.
+        tax_unit_childcare_expenses: 2_000
+    spm_units:
+      spm:
+        members: [head, child1, child2]
+        tanf: 0
+    households:
+      household:
+        members: [head, child1, child2]
+        state_code: NM
+  output:
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 18_800
+    taxable_income: 0
+    income_tax_before_credits: 0
+    cdcc: 1_000  # 50% of $2,000
+    # NMSA § 7-2-18.1(C)–(F): min($1,200, 2 × min($480, 40% × $1,000)).
+    nm_cdcc_max_amount: 800
+    nm_cdcc: 800  # $800 - $0

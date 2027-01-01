@@ -1,0 +1,593 @@
+# Table 7 of the state's annual report for fiscal year 2024-25 lists each
+# county's entry level, which "returned to previous levels as of July 1, 2024":
+# https://content.leg.colorado.gov/sites/default/files/FY2026-27_earhrg.pdf#page=106
+# In 2026 two people's guideline is $21,150 / 12 = $1,762.50 through September
+# and $21,640 / 12 = $1,803.33 from October. The monthly fee is 1% of income plus
+# 14% of the part above the guideline, without cents. Care costs $900 a month.
+- name: Families in three counties whose entry level rises
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 50_400
+      child1:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent2:
+        age: 30
+        employment_income: 57_600
+      child2:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent3:
+        age: 30
+        employment_income: 42_600
+      child3:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+      tax_unit3:
+        members: [parent3, child3]
+    marital_units:
+      marital_unit1:
+        members: [parent1, child1]
+      marital_unit2:
+        members: [parent2, child2]
+      marital_unit3:
+        members: [parent3, child3]
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+      spm_unit3:
+        members: [parent3, child3]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: CO
+        county_str: EAGLE_COUNTY_CO
+      household2:
+        members: [parent2, child2]
+        state_code: CO
+        county_str: PITKIN_COUNTY_CO
+      household3:
+        members: [parent3, child3]
+        state_code: CO
+        county_str: DELTA_COUNTY_CO
+  output:
+    # Eagle, 270%: $4,758.75 and $4,869.00. Fees of $383 and $377.
+    # Pitkin, 300%: $5,287.50 and $5,410.00. Fees of $473 and $467.
+    # Delta, 225%: $3,965.63 and $4,057.50. Fees of $285 and $280.
+    # 9 x $517 + 3 x $523 = $6,222, 9 x $427 + 3 x $433 = $5,142 and
+    # 9 x $615 + 3 x $620 = $7,395.
+    co_ccap_subsidy: [6_222, 5_142, 7_395]
+
+- name: Families in counties whose entry level falls
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 40_800
+      child1:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent2:
+        age: 30
+        employment_income: 44_400
+        co_ccap_qualifying_child_support_paid: 3_600
+      child2:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent3:
+        age: 30
+        employment_income: 51_600
+        co_ccap_qualifying_child_support_paid: 3_600
+      child3:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent4:
+        age: 30
+        employment_income: 38_400
+      child4:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent5:
+        age: 30
+        employment_income: 50_400
+      child5:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+      tax_unit3:
+        members: [parent3, child3]
+      tax_unit4:
+        members: [parent4, child4]
+      tax_unit5:
+        members: [parent5, child5]
+    marital_units:
+      marital_unit1:
+        members: [parent1, child1]
+      marital_unit2:
+        members: [parent2, child2]
+      marital_unit3:
+        members: [parent3, child3]
+      marital_unit4:
+        members: [parent4, child4]
+      marital_unit5:
+        members: [parent5, child5]
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+      spm_unit3:
+        members: [parent3, child3]
+      spm_unit4:
+        members: [parent4, child4]
+      spm_unit5:
+        members: [parent5, child5]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+      household2:
+        members: [parent2, child2]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+      household3:
+        members: [parent3, child3]
+        state_code: CO
+        county_str: ADAMS_COUNTY_CO
+      household4:
+        members: [parent4, child4]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+      household5:
+        members: [parent5, child5]
+        state_code: CO
+        county_str: DENVER_COUNTY_CO
+  output:
+    # El Paso, 185%: $3,260.63 and $3,336.17. $3,400 is above both, and so is $3,700
+    # less $300 of current support. $3,200 is below: fees of $233 and $227, so
+    # 9 x $667 + 3 x $673 = $8,022.
+    # Adams, 225%: $4,300 less $300 is above $3,965.63 and, from October, below
+    # $4,057.50. The fee is $347: 3 x $553 = $1,659.
+    # Denver, 225%: $4,200 is above both limits, as before.
+    co_ccap_subsidy: [0, 0, 1_659, 8_022, 0]
+
+- name: The entry level stops a new family and not one with an authorization
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_800
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+        co_ccap_child_has_authorized_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit1:
+        members: [parent, child]
+    households:
+      household1:
+        members: [parent, child]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+  output:
+    # $3,400 is above El Paso's $3,336.17, but the limit for new families doesn't apply.
+    # Fees of $263 and $257: 9 x $637 + 3 x $643 = $7,662.
+    co_ccap_subsidy: 7_662
+
+- name: An enrolled family without its authorization entered counts as a new one
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 40_800
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit1:
+        members: [parent, child]
+    households:
+      household1:
+        members: [parent, child]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+  output:
+    # The entries don't show the authorization, so El Paso's entry level applies.
+    co_ccap_subsidy: 0
+
+- name: A family without a county is judged at 225 percent
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 48_600
+      child:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit1:
+        members: [parent, child]
+    households:
+      household1:
+        members: [parent, child]
+        state_code: CO
+  output:
+    # $4,050 is above $3,965.63 and from October below $4,057.50, with a fee of $355:
+    # 3 x $545 = $1,635.
+    co_ccap_subsidy: 1_635
+
+- name: The same family with its county entered
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 48_600
+      child1:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent2:
+        age: 30
+        employment_income: 48_600
+      child2:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    marital_units:
+      marital_unit1:
+        members: [parent1, child1]
+      marital_unit2:
+        members: [parent2, child2]
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: CO
+        county_str: JEFFERSON_COUNTY_CO
+      household2:
+        members: [parent2, child2]
+        state_code: CO
+        county_str: BOULDER_COUNTY_CO
+  output:
+    # Jefferson, 225%: as without a county. Boulder, 265%: $4,670.63 and $4,778.83.
+    # Fees of $360 and $355: 9 x $540 + 3 x $545 = $6,495.
+    co_ccap_subsidy: [1_635, 6_495]
+
+- name: Two unrelated families in two counties
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      parent1:
+        age: 30
+        employment_income: 40_800
+      child1:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+      parent2:
+        age: 30
+        employment_income: 50_400
+      child2:
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 10_800
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    marital_units:
+      marital_unit1:
+        members: [parent1, child1]
+      marital_unit2:
+        members: [parent2, child2]
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: CO
+        county_str: EL_PASO_COUNTY_CO
+      household2:
+        members: [parent2, child2]
+        state_code: CO
+        county_str: EAGLE_COUNTY_CO
+  output:
+    # El Paso's 185% refuses $3,400. Eagle's 270% admits $4,200.
+    co_ccap_subsidy: [0, 6_222]
+
+- name: Each entry level admits income at the limit and refuses a cent more
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    county_str:
+      [
+        EL_PASO_COUNTY_CO, EL_PASO_COUNTY_CO, JEFFERSON_COUNTY_CO, JEFFERSON_COUNTY_CO,
+        BOULDER_COUNTY_CO, BOULDER_COUNTY_CO, EAGLE_COUNTY_CO, EAGLE_COUNTY_CO,
+        PITKIN_COUNTY_CO, PITKIN_COUNTY_CO,
+      ]
+    spm_unit_size: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    co_ccap_countable_income:
+      2026-01: [3_260.63, 3_260.64, 3_965.63, 3_965.64, 4_670.63, 4_670.64, 4_758.75, 4_758.76, 5_287.50, 5_287.51]
+      2026-10: [3_336.17, 3_336.18, 4_057.50, 4_057.51, 4_778.83, 4_778.84, 4_869.00, 4_869.01, 5_410.00, 5_410.01]
+  output:
+    # 185%, 225%, 265%, 270% and 300% of $1,762.50 in January and of $21,640 / 12 in
+    # October, to the nearest cent.
+    co_ccap_fpg_eligible:
+      2026-01: [true, false, true, false, true, false, true, false, true, false]
+      2026-10: [true, false, true, false, true, false, true, false, true, false]
+
+- name: El Paso falls and Eagle rises on July 1, 2024
+  period: 2024
+  input:
+    state_code: [CO, CO, CO, CO]
+    county_str:
+      [
+        EL_PASO_COUNTY_CO, EL_PASO_COUNTY_CO, EAGLE_COUNTY_CO, EAGLE_COUNTY_CO,
+      ]
+    spm_unit_size: [2, 2, 2, 2]
+    co_ccap_countable_income:
+      2024-06: [3_286.67, 3_286.68, 3_861.83, 3_861.84]
+      2024-07: [3_040.17, 3_040.18, 4_437.00, 4_437.01]
+  output:
+    # The guideline is $19,720 / 12 in both months. El Paso: 200%, then 185%.
+    # Eagle: 235%, then 270%.
+    co_ccap_fpg_eligible:
+      2024-06: [true, false, true, false]
+      2024-07: [true, false, true, false]
+
+- name: All 64 counties follow Table 7 from July 2024
+  period: 2024
+  input:
+    state_code:
+      [
+        CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
+        CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
+        CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO, CO,
+        CO, CO, CO, CO,
+      ]
+    county_str:
+      [
+        ADAMS_COUNTY_CO, ALAMOSA_COUNTY_CO, ARAPAHOE_COUNTY_CO, ARCHULETA_COUNTY_CO,
+        BACA_COUNTY_CO, BENT_COUNTY_CO, BOULDER_COUNTY_CO, BROOMFIELD_COUNTY_CO,
+        CHAFFEE_COUNTY_CO, CHEYENNE_COUNTY_CO, CLEAR_CREEK_COUNTY_CO,
+        CONEJOS_COUNTY_CO, COSTILLA_COUNTY_CO, CROWLEY_COUNTY_CO, CUSTER_COUNTY_CO,
+        DELTA_COUNTY_CO, DENVER_COUNTY_CO, DOLORES_COUNTY_CO, DOUGLAS_COUNTY_CO,
+        EAGLE_COUNTY_CO, ELBERT_COUNTY_CO, EL_PASO_COUNTY_CO, FREMONT_COUNTY_CO,
+        GARFIELD_COUNTY_CO, GILPIN_COUNTY_CO, GRAND_COUNTY_CO, GUNNISON_COUNTY_CO,
+        HINSDALE_COUNTY_CO, HUERFANO_COUNTY_CO, JACKSON_COUNTY_CO, JEFFERSON_COUNTY_CO,
+        KIOWA_COUNTY_CO, KIT_CARSON_COUNTY_CO, LAKE_COUNTY_CO, LARIMER_COUNTY_CO,
+        LAS_ANIMAS_COUNTY_CO, LA_PLATA_COUNTY_CO, LINCOLN_COUNTY_CO, LOGAN_COUNTY_CO,
+        MESA_COUNTY_CO, MINERAL_COUNTY_CO, MOFFAT_COUNTY_CO, MONTEZUMA_COUNTY_CO,
+        MONTROSE_COUNTY_CO, MORGAN_COUNTY_CO, OTERO_COUNTY_CO, OURAY_COUNTY_CO,
+        PARK_COUNTY_CO, PHILLIPS_COUNTY_CO, PITKIN_COUNTY_CO, PROWERS_COUNTY_CO,
+        PUEBLO_COUNTY_CO, RIO_BLANCO_COUNTY_CO, RIO_GRANDE_COUNTY_CO, ROUTT_COUNTY_CO,
+        SAGUACHE_COUNTY_CO, SAN_JUAN_COUNTY_CO, SAN_MIGUEL_COUNTY_CO,
+        SEDGWICK_COUNTY_CO, SUMMIT_COUNTY_CO, TELLER_COUNTY_CO, WASHINGTON_COUNTY_CO,
+        WELD_COUNTY_CO, YUMA_COUNTY_CO,
+      ]
+    co_ccap_fpg:
+      2024-05:
+        [
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+        ]
+      2024-06:
+        [
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+        ]
+      2024-07:
+        [
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+        ]
+      2024-08:
+        [
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+          1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000, 1_000,
+        ]
+    co_ccap_countable_income:
+      2024-05:
+        [
+          2_350.01, 2_000.01, 2_350.01, 2_000.01, 2_000.01, 2_000.01, 2_700.01,
+          2_700.01, 2_000.01, 2_000.01, 2_350.01, 2_000.01, 2_000.01, 2_000.01,
+          2_000.01, 2_000.01, 2_350.01, 2_000.01, 2_700.01, 2_350.01, 2_350.01,
+          2_000.01, 2_000.01, 2_350.01, 2_350.01, 2_350.01, 2_000.01, 2_000.01,
+          2_000.01, 2_350.01, 2_350.01, 2_000.01, 2_000.01, 2_000.01, 2_350.01,
+          2_000.01, 2_350.01, 2_000.01, 2_000.01, 2_000.01, 2_000.01, 2_000.01,
+          2_000.01, 2_000.01, 2_000.01, 2_000.01, 2_000.01, 2_350.01, 2_000.01,
+          2_700.01, 2_000.01, 2_000.01, 2_000.01, 2_000.01, 2_700.01, 2_000.01,
+          2_350.01, 2_350.01, 2_000.01, 2_700.01, 2_000.01, 2_000.01, 2_000.01,
+          2_000.01,
+        ]
+      2024-06:
+        [
+          2_350.00, 2_000.00, 2_350.00, 2_000.00, 2_000.00, 2_000.00, 2_700.00,
+          2_700.00, 2_000.00, 2_000.00, 2_350.00, 2_000.00, 2_000.00, 2_000.00,
+          2_000.00, 2_000.00, 2_350.00, 2_000.00, 2_700.00, 2_350.00, 2_350.00,
+          2_000.00, 2_000.00, 2_350.00, 2_350.00, 2_350.00, 2_000.00, 2_000.00,
+          2_000.00, 2_350.00, 2_350.00, 2_000.00, 2_000.00, 2_000.00, 2_350.00,
+          2_000.00, 2_350.00, 2_000.00, 2_000.00, 2_000.00, 2_000.00, 2_000.00,
+          2_000.00, 2_000.00, 2_000.00, 2_000.00, 2_000.00, 2_350.00, 2_000.00,
+          2_700.00, 2_000.00, 2_000.00, 2_000.00, 2_000.00, 2_700.00, 2_000.00,
+          2_350.00, 2_350.00, 2_000.00, 2_700.00, 2_000.00, 2_000.00, 2_000.00,
+          2_000.00,
+        ]
+      2024-07:
+        [
+          2_250.00, 1_850.00, 2_250.00, 1_850.00, 1_850.00, 1_850.00, 2_650.00,
+          2_650.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00,
+          1_850.00, 2_250.00, 2_250.00, 1_850.00, 2_650.00, 2_700.00, 1_850.00,
+          1_850.00, 1_850.00, 2_250.00, 2_250.00, 2_250.00, 1_850.00, 1_850.00,
+          2_250.00, 2_250.00, 2_250.00, 1_850.00, 1_850.00, 2_250.00, 2_250.00,
+          1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00,
+          1_850.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 2_250.00, 1_850.00,
+          3_000.00, 1_850.00, 1_850.00, 1_850.00, 1_850.00, 2_650.00, 1_850.00,
+          2_250.00, 2_250.00, 1_850.00, 2_650.00, 1_850.00, 1_850.00, 1_850.00,
+          1_850.00,
+        ]
+      2024-08:
+        [
+          2_250.01, 1_850.01, 2_250.01, 1_850.01, 1_850.01, 1_850.01, 2_650.01,
+          2_650.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01,
+          1_850.01, 2_250.01, 2_250.01, 1_850.01, 2_650.01, 2_700.01, 1_850.01,
+          1_850.01, 1_850.01, 2_250.01, 2_250.01, 2_250.01, 1_850.01, 1_850.01,
+          2_250.01, 2_250.01, 2_250.01, 1_850.01, 1_850.01, 2_250.01, 2_250.01,
+          1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01,
+          1_850.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 2_250.01, 1_850.01,
+          3_000.01, 1_850.01, 1_850.01, 1_850.01, 1_850.01, 2_650.01, 1_850.01,
+          2_250.01, 2_250.01, 1_850.01, 2_650.01, 1_850.01, 1_850.01, 1_850.01,
+          1_850.01,
+        ]
+  output:
+    # With a guideline of $1,000 the limit is ten dollars a percentage point:
+    # $1,850 at 185%. Through June 2024 the levels stay at 200%, 235% and 270%.
+    # Each limit admits its own amount (June, July) and refuses a cent more (May,
+    # August).
+    co_ccap_fpg_eligible:
+      2024-05:
+        [
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false,
+        ]
+      2024-06:
+        [
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true,
+        ]
+      2024-07:
+        [
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true, true,
+          true, true, true, true, true, true, true, true, true, true, true, true,
+        ]
+      2024-08:
+        [
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false, false, false,
+          false, false, false, false, false, false, false, false, false,
+        ]

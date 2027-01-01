@@ -10,7 +10,7 @@ class ssi_claim_is_joint(Variable):
     label = "SSI claim is joint"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1382c#b",
+        "https://uscode.house.gov/us/usc/t42/s1382c/#b",
         "https://www.ecfr.gov/current/title-20/section-416.1801",
         "https://www.ecfr.gov/current/title-20/section-416.1802",
         "https://www.ecfr.gov/current/title-20/section-416.1806",

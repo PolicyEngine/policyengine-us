@@ -94,3 +94,43 @@
     # With 40 quarters, Part A is premium-free ($0)
     # Part B base premium for 2026 is $202.90/month
     msp_benefit_value: 202.90
+
+# No premium is paid for a person who is not enrolled in Medicare. $10,000 pension:
+# $10,000 / 12 - $20 = $813.33 countable, at or below 100% of the 2026 individual FPL
+# ($1,330 a month), so the person is QMB eligible. Same household as is_qmb_eligible
+# Case 1.
+- name: Case 7, QMB-eligible person not enrolled in Medicare has no premium paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: false
+    pension_income: 10_000
+    state_code: TX
+  output:
+    msp_category:
+      2026-01: QMB
+    msp_benefit_value:
+      2026-01: 0
+    msp:
+      2026-01: 0
+
+# The same person once enrolled. 39 quarters pays the reduced Part A premium of $311
+# a month in 2026; the Part B premium is $202.90. $311 + $202.90 = $513.90.
+- name: Case 8, QMB enrollee without premium-free Part A has both premiums paid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: true
+    pension_income: 10_000
+    state_code: TX
+  output:
+    msp_category:
+      2026-01: QMB
+    msp_benefit_value:
+      2026-01: 513.90
+    msp:
+      2026-01: 513.90

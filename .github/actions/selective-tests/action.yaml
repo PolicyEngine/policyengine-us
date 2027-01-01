@@ -1,0 +1,93 @@
+name: Run the tests for changed files
+description: Run the tests selected for the files a pull request changes, with coverage. Needs a checkout of the merge commit with some history (fetch-depth 10).
+inputs:
+  codecov-token:
+    description: Codecov upload token. Empty for a pull request from a fork, which uploads without one.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Update system certificate authorities
+      id: system-ca
+      uses: ./.github/actions/setup-system-ca
+    - name: Fetch base branch
+      shell: bash
+      run: git fetch origin ${{ github.base_ref }} --depth=1000
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: "3.14"
+    - name: Install uv
+      uses: astral-sh/setup-uv@v8.1.0
+      with:
+        version: "0.13.4"
+    - name: Resolve latest compatible PolicyEngine Core
+      shell: bash
+      run: uv lock --upgrade-package policyengine-core
+    - name: Install dependencies
+      shell: bash
+      run: uv sync --locked --extra dev
+    - name: Turn off default branching
+      shell: bash
+      run: ./update_itemization.sh
+    - name: Run selective tests based on changed files
+      shell: bash
+      env:
+        # Keep Quick Feedback's total scope bounded. Selected locations run
+        # sequentially, with contrib/reform folders split one file per process
+        # like the Full Suite CRFB shard. Above this limit, the runner narrows
+        # to directly changed files (or defers to the full suite jobs).
+        SELECTIVE_TEST_MAX_TARGETS: "25"
+        SELECTIVE_TEST_MAX_FILES: "100"
+        PYTEST_ADDOPTS: "--durations=25 -p no:unraisableexception -p no:threadexception"
+        PYTHONUNBUFFERED: "1"
+        GITHUB_EVENT_NAME: ${{ github.event_name }}
+        GITHUB_BASE_REF: ${{ github.base_ref }}
+      run: |
+        echo "Running selective tests based on changed files..."
+        uv run --no-sync python policyengine_us/tests/run_selective_tests.py --base-branch ${{ github.base_ref }} --coverage
+    - name: Generate coverage report
+      id: coverage
+      if: always()
+      shell: bash
+      run: |
+        echo "📊 Coverage Report"
+        echo "=================="
+        # Show files below 100% coverage (won't fail CI). Without any data, as
+        # when no test ran, the report itself fails and says nothing about
+        # coverage.
+        if REPORT=$(uv run --no-sync coverage report --fail-under=0 --skip-covered --skip-empty); then
+          echo "$REPORT"
+          echo ""
+          # grep fails when it counts none.
+          TOTAL_FILES=$(grep -cE "^[a-zA-Z].*\.py " <<< "$REPORT" || true)
+          if [ "$TOTAL_FILES" -gt "0" ]; then
+            echo "⚠️  $TOTAL_FILES file(s) have less than 100% coverage"
+            echo "Consider adding tests to improve coverage."
+          else
+            echo "✅ All files have 100% coverage!"
+          fi
+        else
+          echo "$REPORT"
+          echo "No coverage to report. That is expected when no test ran."
+        fi
+
+        # Generate XML for Codecov
+        uv run --no-sync coverage xml || echo "No coverage data to generate XML report."
+        # Expose whether we have coverage for later steps
+        if [ -f coverage.xml ]; then
+          echo "has_coverage=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has_coverage=false" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Upload coverage to Codecov
+      if: ${{ always() && steps.coverage.outputs.has_coverage == 'true' }}
+      uses: codecov/codecov-action@v6
+      with:
+        files: ./coverage.xml
+        fail_ci_if_error: false
+        flags: unittests
+        name: codecov-umbrella
+        token: ${{ inputs.codecov-token }}
+        verbose: true

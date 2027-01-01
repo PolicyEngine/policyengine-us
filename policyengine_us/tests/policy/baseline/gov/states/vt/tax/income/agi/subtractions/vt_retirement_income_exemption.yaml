@@ -273,10 +273,8 @@
     # AGI 70,000 = new full-exclusion threshold (was 65,000 pre-Act 51): full 10,000
     vt_retirement_income_exemption: 10_000
 
-# Act 51 (2025) 32 V.S.A. 5830e(d): income-based military pension exemption with
-# its own $125k-$175k phase-out. When the military exclusion is the chosen one it
-# must NOT also run through the CSRS $55k-$65k single phase-out band, and must not
-# be zeroed by the CSRS-end ($65k) AGI eligibility gate (issue pe-us #9069).
+# Act 71 (2025), 32 V.S.A. § 5830e(d), gives the military pension exclusion
+# its own $125k-$175k phaseout (issue pe-us #9069).
 - name: VT 2025 single military retiree fully excluded at 60k AGI (below 125k full-exemption threshold, no double-phase)
   period: 2025
   absolute_error_margin: 1
@@ -339,3 +337,69 @@
     # AGI 150,000: ratio (175,000 - 150,000) / 50,000 = 0.50 -> 30,000 x 0.50 = 15,000
     vt_military_retirement_income_based_exemption: 15_000
     vt_retirement_income_exemption: 15_000
+
+- name: Vermont adds the military and CSRS retirement exclusions in 2026
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        military_retirement_pay: 30_000
+        taxable_public_pension_income: 20_000
+        csrs_retirement_pay: 20_000
+    households:
+      household:
+        members: [person1]
+        state_code: VT
+  output:
+    # 32 V.S.A. § 5830e(b), (d), and (e)(2): $30,000 of military pay
+    # plus the first $10,000 of CSRS income at $50,000 of federal AGI.
+    adjusted_gross_income: 50_000
+    vt_retirement_income_exemption: 40_000
+    vt_subtractions: 40_000
+    vt_agi: 10_000
+
+- name: Vermont adds the military survivor exclusion to one phased nonmilitary exclusion in 2025
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        military_retirement_pay_survivors: 30_000
+        taxable_public_pension_income: 12_000
+        csrs_retirement_pay: 12_000
+        social_security_retirement: 12_000
+        employment_income: 7_800
+    households:
+      household:
+        members: [person1]
+        state_code: VT
+  output:
+    # 32 V.S.A. § 5830e(a), (b), (d), and (e): At $60,000 of federal AGI,
+    # the filer can exclude $30,000 in military survivor benefits and chooses
+    # between 50% of $10,200 in taxable Social Security and 50% of $10,000
+    # in eligible CSRS income. The larger election yields $35,100 in total.
+    adjusted_gross_income: 60_000
+    tax_unit_taxable_social_security: 10_200
+    vt_retirement_income_exemption: 35_100
+
+- name: Vermont allows the military exclusion at the CSRS phaseout limit in 2025
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 50_000
+        military_retirement_pay: 5_000
+        taxable_public_pension_income: 10_000
+        csrs_retirement_pay: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: VT
+  output:
+    # 32 V.S.A. § 5830e(b)(1)(C) and (d)(1): The CSRS exclusion is zero
+    # at $65,000 of federal AGI. The $5,000 military exclusion still applies.
+    adjusted_gross_income: 65_000
+    vt_retirement_income_exemption_eligible: true
+    vt_retirement_income_exemption: 5_000

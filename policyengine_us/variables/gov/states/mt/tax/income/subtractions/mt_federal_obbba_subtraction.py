@@ -11,8 +11,8 @@ class mt_federal_obbba_subtraction(Variable):
     reference = (
         "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
         "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=13",
+        # PDF pages 88, 99, 103, 105: P.L. 119-21 secs. 70103, 70201, 70202, 70203
         "https://www.congress.gov/119/bills/hr1/BILLS-119hr1enr.pdf#page=88",
-        "https://www.congress.gov/119/bills/hr1/BILLS-119hr1enr.pdf#page=96",
     )
 
     def formula(person, period, parameters):

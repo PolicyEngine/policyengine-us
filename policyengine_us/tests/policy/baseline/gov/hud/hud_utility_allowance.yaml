@@ -228,3 +228,56 @@
     bedrooms: 0
   output:
     hud_utility_allowance: 227 * 12
+
+- name: Georgia North Gwinnett low-rise two-bedroom allowance for 2026
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13135"
+    bedrooms: 2
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 223 * 12
+
+- name: Georgia South Appling low-rise two-bedroom allowance for 2026
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    bedrooms: 2
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 219 * 12
+
+- name: Georgia South Appling low-rise two-bedroom allowance for 2025
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    bedrooms: 2
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 213 * 12
+
+- name: Georgia Fulton outside DCA jurisdiction low-rise two-bedroom allowance for 2026
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13121"
+    bedrooms: 2
+    tenant_pays_utilities: true
+  output:
+    hud_utility_allowance: 0
+
+- name: Case 26, a Georgia single room gets three quarters of the zero-bedroom allowance.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13001"
+    bedrooms: 0
+    is_sro: true
+    tenant_pays_utilities: true
+  output:
+    # 156 * 0.75 = 117 a month.
+    hud_utility_allowance: 117 * 12

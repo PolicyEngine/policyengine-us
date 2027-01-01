@@ -1,0 +1,15 @@
+# California does not allow the federal itemized deduction for educator
+# expenses (FTB summary of federal changes, P.L. 119-21 sec. 70110; R&TC 17076).
+
+- name: California leaves the federal educator expense deduction out of itemized deductions
+  period: 2026
+  input:
+    age: 40
+    employment_income: 80_000
+    interest_deduction: 20_000
+    educator_expense: 1_000
+    state_code: CA
+  output:
+    # Federal: 1,000 - 350 = 650. California: the 20,000 of interest alone.
+    itemized_educator_expense_deduction: 650
+    ca_itemized_deductions_pre_limitation: 20_000

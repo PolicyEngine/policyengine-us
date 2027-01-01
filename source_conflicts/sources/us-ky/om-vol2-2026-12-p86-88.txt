@@ -1,0 +1,87 @@
+Source: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=86
+Pages 86-88, fetched 2026-12-24, text extracted with pdftotext -layout (poppler).
+PDF SHA256: b69ad640266082956776a98286147b864c1d0774d1fc69d143082c31d3f16f4a
+
+MS 2920                                                                              [1]
+
+Volume 2 - Supplemental Nutrition Assistance Program (SNAP)
+MS 2920 – R. 6/30/26 – OMTL – 684
+Ineligible Alien/Member Resources and Income
+
+
+A.   [All resources of an ineligible alien household member are counted as available
+     to the remaining household members.
+
+B.   A pro rata share of the income of the ineligible alien member is counted as
+     income to the remaining members. When manually calculating the pro rata
+     share to ensure the benefit amount is correct, do the following:
+
+     1. Subtract allowable exclusions from the ineligible alien's income;
+
+     2. Divide the countable income evenly among the household members,
+        including the ineligible alien and any other excluded members; and
+
+     3. Count all but the excluded member's share as income to the remaining
+        household members.
+
+C.   When considering the income and resources of the ineligible alien, the
+     “ineligible alien” status takes precedence over all other excluded member
+     statuses. For example, an individual who is ineligible due to immigration status
+     and student status is an ineligible alien first, and an ineligible student second.]
+MS 2930                                                                            [1]
+
+Volume 2 - Supplemental Nutrition Assistance Program (SNAP)
+MS 2930 – R. 6/30/26 – OMTL – 684
+Ineligible Alien – Deductions
+
+
+A.   [Apply the earned income deduction to the pro rata share of the ineligible
+     alien's countable earned income.
+
+B.   Divide the household's allowable shelter and dependent care expenses equally
+     among the members, including the ineligible alien and any other excluded
+     members. Count all but the prorated share of the excluded member as a
+     deductible expense to the remaining household members.
+
+C.   Do not include the ineligible alien as a member of the household when
+     determining the household size for the following:
+
+     1. Assigning a benefit level;
+     2. Comparing the household's gross monthly income with the income eligibility
+        standards; or
+     3. Comparing the household's resources with the resource eligibility limit.
+
+Additionally, the household is not entitled to a medical deduction if the only elderly
+or disabled individual is an ineligible alien.
+
+Example: A household of four, including the ineligible alien, incurs $100 in shelter
+expenses per month. Divide the amount by the number of household members to
+determine each member’s pro rata amount: $100 ÷ 4 = $25. Subtract the ineligible
+alien’s pro rata amount from the total to determine the countable deduction: $100
+– $25 = $75 allowable deduction. When determining the benefit level, gross
+monthly income limit, and resource eligibility limit, this household is a size of
+three.]
+MS 2940                                                                         [1]
+
+Volume 2 - Supplemental Nutrition Assistance Program (SNAP)
+MS 2940 – R. 6/30/26 – OMTL – 684
+Determining Ineligible Immigration Status
+
+
+[When a household does not provide verification of immigration status for a
+household member, consider that member an ineligible alien. Do not continue
+efforts to obtain verification of immigration status.
+
+Determine that an alien is undocumented when:
+
+A.   There is an admission by the applicant, another household member, or the
+     household's representative that an undocumented alien is a member of the
+     household;
+
+B.   United States Citizenship and Immigration Services (USCIS) documents
+     presented by the household during the application process are determined to
+     be forged; or
+
+C.   A formal order of deportation is presented by the household during the
+     application/recertification process.]
+

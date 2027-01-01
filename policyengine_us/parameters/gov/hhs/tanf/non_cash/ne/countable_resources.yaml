@@ -1,0 +1,20 @@
+description: Nebraska counts these resources toward its asset limit for SNAP broad-based categorical eligibility, which it calls the Expanded Resource Program.
+values:
+  # The limit covers "cash on hand and funds in personal checking and savings
+  # accounts, money market accounts, and share accounts" (Neb. Rev. Stat.
+  # 68-1017.02(3)(b)(iv)). Stocks, bonds and other resources don't count. The
+  # start date is that of the $25,000 limit in asset_limit.yaml. The model
+  # extends both back to January 2015.
+  2015-10-01:
+    - bank_account_assets
+metadata:
+  label: Nebraska SNAP BBCE countable resources
+  period: year
+  unit: list
+  reference:
+    - title: Neb. Rev. Stat. 68-1017.02(3)(b)(iv), $25,000 limit on liquid assets
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1017.02
+    - title: Nebraska 475 NAC 3-002.01(A)(ii), Expanded Resource Program resources (07-28-2026)
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/475%20NAC%203%20%2807-28-2026%29.pdf#page=21
+    - title: "Nebraska Title 475 (Manual Letter 20-2016), 475 NAC 3-002.01A, Expanded Resource Program resources"
+      href: https://dhhs.ne.gov/Documents/Title-475-Complete.pdf#page=93

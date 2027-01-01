@@ -1,7 +1,7 @@
 """Invariants for the filing requirement of a tax unit nobody can claim.
 
-`tax_unit_is_required_to_file` applies 26 USC 6012(f) for 2018 to 2025 and
-6012(a)(1) in other years; the parameter
+`tax_unit_is_required_to_file_under_section_6012` applies 26 USC 6012(f) for
+2018 to 2025 and 6012(a)(1) in other years; the parameter
 gov.irs.income.filing_requirement.standard_deduction_rule.applies switches
 between them. YAML cases pin the published amounts one case at a time; these
 tests check what must hold for every input, which YAML cannot state.
@@ -78,6 +78,14 @@ separate_filer_itemizes) and checks section 6012(a)(1)(A)(iv) and (C)(ii):
    occur among the checked rows. Coding (iv) or (C)(ii) too broadly (for a
    unit nobody can claim, or ignoring separate_filer_itemizes) fails it.
 
+`test_self_employment_grid` runs one simulation of units with small and large
+gross incomes, and checks `tax_unit_is_required_to_file`:
+
+10. Self-employment: a return is required exactly when section 6012 requires
+    one, or when the head or the spouse has a profit of $434 or more (26 USC
+    6017). Two smaller profits don't add up to one, a loss never counts, and
+    neither does a dependent's profit.
+
 The tests use the default tax-benefit system only. A reform that kept 6012(f)
 for 2026 would compare the two rules directly, but it costs a second
 parameter tree (about 0.7 GB) in the CI group, so properties 6 and 7 compare
@@ -133,6 +141,10 @@ GROSS_INCOME_ITEMS = [
 # 2025-32, sec. 4.14(2).
 DEPENDENT_AMOUNT = {2025: 1_350, 2026: 1_350}
 UNEARNED_ITEMS = ["taxable_interest_income", "qualified_dividend_income"]
+# The smallest whole-dollar profit with net earnings of $400: $434 x 0.9235 =
+# $400.80, and $433 x 0.9235 = $399.88. The 2025 Schedule SE instructions give
+# $434: https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf#page=3
+SELF_EMPLOYMENT_PROFIT = 434
 VARIANTS = ["base", "blindness_flipped", "aged"]
 
 
@@ -239,7 +251,9 @@ def test_threshold_grid():
     simulation = simulate(units)
     for year in YEARS:
         required = np.asarray(
-            simulation.calculate("tax_unit_is_required_to_file", year)
+            simulation.calculate(
+                "tax_unit_is_required_to_file_under_section_6012", year
+            )
         )
         expected = np.array(
             [reference(unit, year, rule_in_force(year)) for unit in units]
@@ -251,6 +265,81 @@ def test_threshold_grid():
         assert not mismatched, f"{year}: {mismatched[:3]}"
         # Both answers occur, so the check is not vacuous.
         assert required.any() and not required.all()
+
+
+def test_self_employment_grid():
+    # Property 10. The profits alone never pass $10,000, under the smallest
+    # section 6012 threshold ($15,750); wages of $40,000 pass every threshold.
+    # Separate returns are left out, since section 6012 requires them at any
+    # gross income.
+    profits = [-20_000, 0, 1, 217, 433, 434, 435, 5_000]
+    units = []
+    for wages in (0, 40_000):
+        units += [
+            tax_unit(
+                status,
+                [
+                    adult(
+                        40,
+                        False,
+                        employment_income=wages,
+                        self_employment_income=profit,
+                    )
+                ],
+            )
+            for status in ("SINGLE", "HEAD_OF_HOUSEHOLD", "SURVIVING_SPOUSE")
+            for profit in profits
+        ]
+        units += [
+            tax_unit(
+                "JOINT",
+                [
+                    adult(
+                        40,
+                        False,
+                        employment_income=wages,
+                        self_employment_income=head,
+                    ),
+                    adult(40, False, self_employment_income=spouse),
+                ],
+            )
+            for head in profits
+            for spouse in profits
+        ]
+    child = {
+        "age": 16,
+        "self_employment_income": 5_000,
+        "tax_unit_role_input": "DEPENDENT",
+    }
+    units += [{**unit, "children": [child]} for unit in units]
+    simulation = simulate(units)
+    under_section_6012 = np.array(
+        [unit["adults"][0]["employment_income"] > 0 for unit in units]
+    )
+    under_section_6017 = np.array(
+        [
+            any(
+                adult["self_employment_income"] >= SELF_EMPLOYMENT_PROFIT
+                for adult in unit["adults"]
+            )
+            for unit in units
+        ]
+    )
+    for year in YEARS:
+        np.testing.assert_array_equal(
+            np.asarray(
+                simulation.calculate(
+                    "tax_unit_is_required_to_file_under_section_6012", year
+                )
+            ),
+            under_section_6012,
+            err_msg=f"{year}: self-employment moved section 6012's test",
+        )
+        np.testing.assert_array_equal(
+            np.asarray(simulation.calculate("tax_unit_is_required_to_file", year)),
+            under_section_6012 | under_section_6017,
+            err_msg=f"{year}: differs from sections 6012 and 6017",
+        )
 
 
 # Gross incomes at each reference threshold, a dollar under and over.
@@ -381,7 +470,7 @@ def test_filing_requirement_properties(drawn):
         return dict(zip(VARIANTS, columns))
 
     for year in YEARS:
-        required = results("tax_unit_is_required_to_file", year)
+        required = results("tax_unit_is_required_to_file_under_section_6012", year)
         base = required["base"]
         # Property 3.
         expected = np.array(
@@ -516,7 +605,9 @@ def test_joint_return_properties(drawn):
     income = np.array([gross_income(unit) for unit in joint])
     for year in YEARS:
         required = np.asarray(
-            simulation.calculate("tax_unit_is_required_to_file", year)
+            simulation.calculate(
+                "tax_unit_is_required_to_file_under_section_6012", year
+            )
         )
         # Property 8.
         if year >= 2026:

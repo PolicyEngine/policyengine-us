@@ -1,0 +1,54 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/8210.pdf#page=108
+Pages 108-108, fetched 2026-12-07, text extracted with pdftotext (poppler), reading order.
+
+Household income means all income from whatever source excluding only the items
+specified in 1008.10. The income considered is that received over the period of
+certification. As this is generally a future period, the income considered is
+usually that anticipated by the household. Section 1010 discusses how to
+determine Supplemental Nutrition Assistance Program (SNAP) income.
+Households that contain an elderly or disabled member must meet the net
+income eligibility standards for the Supplemental Nutrition Assistance
+Program.
+Households that do not contain an elderly or disabled member must meet both the
+gross income eligibility standards and the net income eligibility standards for
+the Supplemental Nutrition Assistance Program.
+Households that are categorically eligible because they are recipients of RIW
+cash assistance and/or SSI do not have to meet either the gross or net income
+eligibility standards.
+The gross and net income eligibility standards are based on the Federal
+income poverty levels established as provided in Section 673(2) of the
+Community Services Block Grant Act (42 U.S.C. 9902 (2)).
+SNAP-only categorically eligible households that are recipients of a TANFfunded Service (the RI Department of Human Services TANF Information
+Publication) must meet the 185% gross income standard solely to determine
+eligibility for expanded categorical eligibility, and must meet the net income
+standards in order to determine benefit amount. One and two person households
+that are categorically eligible do not have to meet the net income standard in
+order to be eligible for the minimum monthly benefit.
+The gross income eligibility standards for the Supplemental Nutrition
+Assistance Program for the contiguous 48 states, the District of Columbia, the
+Virgin Islands and Guam is one hundred thirty (130) percent of the Federal
+income poverty level
+The net income eligibility standards for the Supplemental Nutrition Assistance
+Program for the contiguous 48 states, the District of Columbia, the Virgin
+Islands and Guam is one hundred (100) percent of the Federal income poverty
+level.
+The income eligibility limits are revised each October 1 to reflect the annual
+adjustment to the Federal income poverty guidelines for the 48 states and the
+District of Columbia.
+The annual income poverty guidelines are divided by twelve (12) to determine
+the monthly gross income standards, rounding the results upward as necessary.
+For households greater than eight (8) persons, the increment in the Federal
+income poverty guidelines is multiplied by appropriate federal poverty level
+percentage, divided by twelve (12), and the results rounded upward, if
+necessary.
+The annual income poverty guidelines are divided by twelve (12) to determine
+the monthly net income eligibility standards, rounding the results upward, as
+necessary. For households greater than eight persons, the increment in the
+Federal income poverty guidelines is divided by twelve (12), and the results
+rounded upward, if necessary. The income eligibility standards are listed in
+Section 1038.25.
+Supplemental Nutrition Assistance Program Rules and Regulations
+
+92
+
+

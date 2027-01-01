@@ -15,22 +15,20 @@ class basic_health_program_family_tier_category(Variable):
     reference = "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating"
 
     def formula(tax_unit, period, parameters):
-        state_code = tax_unit.household("state_code", period)
-
         person = tax_unit.members
-        enrolled = person("basic_health_program_enrolled", period)
+        paid_for = person("basic_health_program_federal_payment_eligible", period)
         dependent_child = person(
             "basic_health_program_family_tier_dependent_child", period
         )
-        non_dependent_adult_count = tax_unit.sum(enrolled & ~dependent_child)
+        non_dependent_adult_count = tax_unit.sum(paid_for & ~dependent_child)
         anchored_child_count = tax_unit.sum(dependent_child)
 
         under_child_only_age = (
-            person("monthly_age", period)
+            person("age_in_month", period)
             <= parameters(period).gov.aca.slcsp.max_child_age
         )
-        child_only_child = enrolled & under_child_only_age
-        unanchored_adult_count = tax_unit.sum(enrolled & ~child_only_child)
+        child_only_child = paid_for & under_child_only_age
+        unanchored_adult_count = tax_unit.sum(paid_for & ~child_only_child)
         unanchored_child_count = tax_unit.sum(child_only_child)
         has_adult_anchor = non_dependent_adult_count > 0
         eligible_adult_count = where(
@@ -56,15 +54,11 @@ class basic_health_program_family_tier_category(Variable):
         two_plus_adults_with_children = (eligible_adult_count >= 2) & (
             eligible_child_count > 0
         )
-        ny_child_only = (
-            (state_code == state_code.possible_values.NY)
-            & (eligible_adult_count == 0)
-            & (eligible_child_count > 0)
-        )
+        child_only = (eligible_adult_count == 0) & (eligible_child_count > 0)
 
         return select(
             [
-                ny_child_only,
+                child_only,
                 one_adult_no_children,
                 two_plus_adults_no_children,
                 one_adult_with_children,

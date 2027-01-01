@@ -1,5 +1,6 @@
 description: Delaware provides this flat benefit to subsidized tenants who pay for heat separately and whose rent is at or below the ceiling under the Low Income Home Energy Assistance Program.
 values:
+  2026-10-01: 177
   2025-10-01: 236
 metadata:
   unit: currency-USD
@@ -8,3 +9,5 @@ metadata:
   reference:
     - title: Delaware FY2026 Energy Assistance Program Benefit Matrix, subsidized housing note
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Delaware FY2027 Energy Assistance Program Benefit Matrix, subsidized housing note
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/DE_BenefitMatrix_Heating_2027.pdf#page=1

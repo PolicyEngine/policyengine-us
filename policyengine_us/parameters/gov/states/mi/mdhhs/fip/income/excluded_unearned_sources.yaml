@@ -1,0 +1,18 @@
+description: Michigan excludes these income sources from unearned income under the Family Independence Program.
+
+values:
+  0001-01-01: []
+  # The revised state plan of this date names the exclusion. When it first
+  # applied is not known.
+  2025-07-01:
+    - gi_cash_assistance
+
+metadata:
+  unit: list
+  period: month
+  label: Michigan FIP excluded unearned income sources
+  reference:
+    - title: Michigan TANF State Plan Effective 01-01-23 Revised 07-01-25
+      href: https://www.michigan.gov/mdhhs/-/media/Project/Websites/mdhhs/Inside-MDHHS/Reports-and-Statistics---Human-Services/State-Plans-and-Federal-Regulations/TANF_State_Plan_Effective_01-01-23_Rev-07-01-25.pdf#page=8
+    - title: Michigan DHHS Bridges Eligibility Manual 503 - Income Unearned
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/503.pdf#page=22

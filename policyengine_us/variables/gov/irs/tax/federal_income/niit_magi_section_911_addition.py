@@ -27,9 +27,9 @@ class niit_magi_section_911_addition(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1411#d",
-        "https://www.law.cornell.edu/uscode/text/26/911#a",
-        "https://www.law.cornell.edu/cfr/text/26/1.1411-2",
+        "https://uscode.house.gov/us/usc/t26/s1411/#d",
+        "https://uscode.house.gov/us/usc/t26/s911/#a",
+        "https://www.ecfr.gov/current/title-26/section-1.1411-2",
         "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=22",
         "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=23",
         "https://www.irs.gov/pub/irs-prior/f2555--2025.pdf#page=3",

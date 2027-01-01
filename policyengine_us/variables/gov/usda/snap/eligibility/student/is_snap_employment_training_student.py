@@ -14,6 +14,6 @@ class is_snap_employment_training_student(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/273.5#b_11",
-        "https://www.law.cornell.edu/uscode/text/7/2015#e_3",
+        "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)(11)",
+        "https://uscode.house.gov/us/usc/t7/s2015/#e-3",
     )

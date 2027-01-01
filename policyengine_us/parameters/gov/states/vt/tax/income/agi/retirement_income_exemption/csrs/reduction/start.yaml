@@ -1,7 +1,7 @@
-description: Vermont reduces the retirement income exemption from Civil Service Retirement System (CSRS) and military retirement for filers with income above this threshold, based on filing status.
+description: Vermont begins phasing out the Civil Service Retirement System (CSRS) exemption when federal adjusted gross income exceeds this filing status threshold, which also applies to military retirement before 2025.
 metadata:
   propagate_metadata_to_children: true
-  label: Vermont CSRS and military retirement income exemption reduction threshold
+  label: Vermont CSRS exemption phaseout start (also military retirement through 2024)
   period: year
   unit: currency-USD
   breakdown:

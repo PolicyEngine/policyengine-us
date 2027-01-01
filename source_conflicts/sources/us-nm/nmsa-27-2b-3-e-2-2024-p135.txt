@@ -1,0 +1,6 @@
+Source: https://www.nmlegis.gov/Sessions/24%20Regular/final/SB0014.pdf#page=135
+Retrieved: 2026-12-01
+Source PDF SHA-256: 6d90e76390f0870828eb95a9e874d7085bb6caddaa388d0b6d1924fd9783e181
+Extraction: PDF page 135, NMSA 1978 Section 27-2B-3(E)(2), unwrapped with line numbers removed.
+
+(2) eighteen years of age and is enrolled in high school; or

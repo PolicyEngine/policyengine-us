@@ -5,6 +5,7 @@
     earned_income: 10_000
     wv_low_income_earned_income_exclusion_eligible: false
     filing_status: SINGLE
+    state_code: WV
   output:
    wv_low_income_earned_income_exclusion: 0
 
@@ -15,6 +16,7 @@
     earned_income: 40_000
     wv_low_income_earned_income_exclusion_eligible: true
     filing_status: SINGLE
+    state_code: WV
   output:
    wv_low_income_earned_income_exclusion: 10_000
 
@@ -25,6 +27,7 @@
     earned_income: 7_000
     wv_low_income_earned_income_exclusion_eligible: true
     filing_status: SURVIVING_SPOUSE
+    state_code: WV
   output:
    wv_low_income_earned_income_exclusion: 7_000
 
@@ -35,5 +38,6 @@
     earned_income: 10_000
     wv_low_income_earned_income_exclusion_eligible: true
     filing_status: SEPARATE
+    state_code: WV
   output:
    wv_low_income_earned_income_exclusion: 3_000

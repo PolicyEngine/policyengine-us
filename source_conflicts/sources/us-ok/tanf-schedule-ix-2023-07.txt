@@ -1,0 +1,33 @@
+Source: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=26
+PDF page 26, Schedule IX excerpt extracted with pdftotext (Poppler), layout order.
+
+Schedule IX - TANF - Emergency Assistance (EA)
+Monthly countable income must be less than the following standards. EA monthly payment standards are 50 percent of the TANF
+payment standard. NOTE: Standards for Refugee Medical Assistance are found on Schedule XIV of this appendix. Refer to
+OAC 340:10-3-33, 340:10-19-3.
+
+   A. Adult only or adults and children included in the assistance payment.
+
+         Number of persons            1           2        3           4       5         6          7          8       9 or more
+
+      Need standard                  $398       $499      $645        $798   $933     $1,068     $1,203     $1,323       $1,436
+      Monthly maximum gross
+                                     $736       $923     $1,193    $1,476    $1,726   $1,975     $2,225     $2,447       $2,656
+      income cannot exceed
+      Payment standard
+                                     $180       $225      $292        $361   $422      $483       $544       $598         $650
+      (45% need standard)
+
+   B. Children only (no adults) included in the assistance payment.
+
+         Number of children           1           2        3           4       5         6          7          8       9 or more
+
+      Need standard                  $193       $380      $535        $691   $830      $974      $1,098     $1,219       $1,333
+      Monthly maximum gross
+                                     $357       $703      $987     $1,270    $1,522   $1,788     $2,020     $2,240       $2,449
+      income cannot exceed
+      Payment standard
+                                     $104       $205      $289        $373   $448      $526       $593       $658         $720
+      (54% need standard)
+
+Appendix C-1                                                      7/1/2023                                                       Page 4 of 8

@@ -1,0 +1,16 @@
+description: Maryland limits base benefits to this number of full weekly benefit amounts per benefit year under the Unemployment Insurance program.
+
+values:
+  1957-04-01: 26
+
+metadata:
+  unit: week
+  period: year
+  label: Maryland UI maximum full-benefit weeks
+  reference:
+    - title: Maryland Labor and Employment Code § 8-808(c)
+      href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=8-808
+    - title: Maryland Department of Labor, Unemployment Insurance in Maryland, A Guide to Reemployment
+      href: https://labor.maryland.gov/employment/clmtguide/uiclmtpamphlet.pdf#page=17
+    - title: 1957 Maryland Laws ch. 443, §§ 1–2, pp. 641–642
+      href: https://msa.maryland.gov/megafile/msa/speccol/sc2900/sc2908/000001/000640/html/am640--641.html

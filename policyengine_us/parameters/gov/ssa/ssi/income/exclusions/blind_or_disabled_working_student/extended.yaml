@@ -1,0 +1,13 @@
+description: The Social Security Administration extends the SSI student earned income exclusion to ineligible parents and spouses and to eligible couples.
+
+values:
+  1974-01-01: false
+  2005-04-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: SSI student earned income exclusion extended to deemors and couples
+  reference:
+    - title: POMS SI 00820.510 A and E - Student Earned Income Exclusion
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500820510

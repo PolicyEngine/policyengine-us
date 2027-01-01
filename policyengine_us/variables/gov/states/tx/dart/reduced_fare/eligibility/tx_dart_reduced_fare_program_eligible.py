@@ -16,5 +16,5 @@ class tx_dart_reduced_fare_program_eligible(Variable):
     # This uses the 'adds' parameter to check if the person receives benefits from any
     # program listed in qualifying_programs.yaml
     # (SNAP, Medicaid, Medicare, CHIP, TANF, WIC, etc.)
-    # Note: Some programs like CEAP and DHA Housing are listed but not yet modeled
+    # CEAP is checked separately in tx_dart_reduced_fare_non_veteran_eligible.
     adds = "gov.states.tx.dart.qualifying_programs"

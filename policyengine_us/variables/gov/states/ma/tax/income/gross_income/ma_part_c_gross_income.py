@@ -16,8 +16,6 @@ class ma_part_c_gross_income(Variable):
     def formula(tax_unit, period, parameters):
         # Long-term amounts on Massachusetts Schedule D
         ltcg = tax_unit("ma_long_term_capital_gains", period)
-        # Short-term capital gains (can be negative)
-        stcg = add(tax_unit, period, ["short_term_capital_gains"])
-        # Per MA Schedule B line 22, short-term losses offset long-term gains
-        stcg_losses = min_(0, stcg)
-        return max_(0, ltcg + stcg_losses)
+        part_a_net_gain = tax_unit("ma_part_a_net_capital_gains", period)
+        # Schedule B line 22 applies Part A losses left after Part A gains.
+        return max_(0, ltcg + min_(0, part_a_net_gain))

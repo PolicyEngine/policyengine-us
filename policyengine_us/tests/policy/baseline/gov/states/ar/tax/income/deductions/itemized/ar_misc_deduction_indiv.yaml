@@ -63,3 +63,15 @@
         state_code: AR
   output:
     ar_misc_deduction_indiv: 5_500
+
+- name: 2026, other expenses such as investment fees
+  # Form AR3 line 21. 1,000 + 500 + 2,000 - 2% * 50,000 = 2,500
+  period: 2026
+  input:
+    unreimbursed_business_employee_expenses: 1_000
+    tax_preparation_fees: 500
+    other_limited_miscellaneous_deductions: 2_000
+    ar_agi_indiv: 50_000
+    state_code: AR
+  output:
+    ar_misc_deduction_indiv: 2_500

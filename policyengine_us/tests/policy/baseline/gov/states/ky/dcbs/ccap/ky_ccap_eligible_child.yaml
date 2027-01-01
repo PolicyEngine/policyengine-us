@@ -1,0 +1,268 @@
+# 922 KAR 2:160 Sections 3(1)(b) and 10(3). With zero copay, 240 days
+# at $30 plus $5 cover the $4,800 bill and cap the $9,600 bill at $8,400.
+- name: A disabled 18-year-old keeps coverage by default.
+  period: 2026
+  input: &family
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      child: &disabled
+        <<: &care
+          age: 15
+          childcare_attending_days_per_month: 20
+          ky_ccap_daily_rate:
+            2026-01: 30
+            2026-02: 30
+            2026-03: 30
+            2026-04: 30
+            2026-05: 30
+            2026-06: 30
+            2026-07: 30
+            2026-08: 30
+            2026-09: 30
+            2026-10: 30
+            2026-11: 30
+            2026-12: 30
+        age: 18
+        is_disabled: true
+      sibling: &home {age: 8}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: &members [parent, child, sibling]}
+    spm_units:
+      family: &bill {members: *members, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      family: {members: *members, state_code: KY}
+  output:
+    ky_ccap: 4_800
+
+- name: A disabled 18-year-old can care for themselves.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *disabled, ky_ccap_child_can_care_for_self: true}
+  output:
+    ky_ccap: 0
+
+- name: A disabled 15-year-old keeps coverage by default.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *disabled, age: 15}
+  output:
+    ky_ccap: 4_800
+
+- name: A disabled 15-year-old can care for themselves.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *disabled, age: 15, ky_ccap_child_can_care_for_self: true}
+  output:
+    ky_ccap: 0
+
+- name: Incapacity alone qualifies at 15.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, is_incapable_of_self_care: true}
+  output:
+    ky_ccap: 4_800
+
+- name: Incapacity alone qualifies for the daily supplement at 15.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, is_incapable_of_self_care: true}
+    spm_units:
+      family: {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output:
+    ky_ccap: 8_400
+
+- name: The entry that no professional confirmed the incapacity decides.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, is_incapable_of_self_care: true, ky_ccap_child_can_care_for_self: true}
+  output:
+    # Section 3(1)(b)2.a requires written proof. No covered days × $30 = $0.
+    ky_ccap: 0
+
+- name: Court supervision independently qualifies at 15.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *disabled, age: 15, ky_ccap_child_can_care_for_self: true, is_under_court_supervision: true}
+  output:
+    ky_ccap: 4_800
+
+- name: Incapacity does not extend coverage to age 19.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, age: 19, is_incapable_of_self_care: true}
+  output:
+    ky_ccap: 0
+
+- name: Disability still earns the supplement at 12.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *disabled, age: 12, ky_ccap_child_can_care_for_self: true}
+    spm_units:
+      family: {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output:
+    ky_ccap: 8_400
+
+- name: Ordinary care for a child of eight covers the bill.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, age: 8}
+  output:
+    ky_ccap: 4_800
+
+- name: Explicit false defaults for everyone preserve disability coverage.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, is_incapable_of_self_care: false, ky_ccap_child_can_care_for_self: false}
+      child: {<<: *disabled, is_incapable_of_self_care: false, ky_ccap_child_can_care_for_self: false}
+      sibling: {<<: *home, is_incapable_of_self_care: false, ky_ccap_child_can_care_for_self: false}
+  output:
+    ky_ccap: 4_800
+
+- name: One family's self-care entry leaves another family's coverage alone.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      other_parent: *parent
+      other_child: {<<: *disabled, ky_ccap_child_can_care_for_self: true}
+      other_sibling: *home
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+      other_sibling: {members: [other_sibling]}
+    tax_units:
+      first: {members: *members}
+      second: {members: &other [other_parent, other_child, other_sibling]}
+    spm_units:
+      first: *bill
+      second: {<<: *bill, members: *other}
+    households:
+      first: {members: *members, state_code: KY}
+      second: {members: *other, state_code: KY}
+  output:
+    ky_ccap: [4_800, 0]
+
+# A 19-year-old who isn't a student would count as the parent's spouse, and
+# the family would then fail the activity test whatever the age limit is.
+- name: Incapacity does not extend coverage to a student of 19.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *care, age: 19, is_incapable_of_self_care: true, is_full_time_student: true}
+  output:
+    ky_ccap_activity_eligible: {2026-01: true}
+    ky_ccap_eligible_child: {2026-01: [false, false, true]}
+    ky_ccap: 0
+
+- name: The proof requirement still applies at 18.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child:
+        <<: &unconfirmed
+          <<: *care
+          is_incapable_of_self_care: true
+          ky_ccap_child_can_care_for_self: true
+        age: 18
+  output:
+    ky_ccap: 0
+
+- name: Court supervision covers a 15-year-old even without proof of incapacity.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *unconfirmed, is_under_court_supervision: true}
+    spm_units: &large_bill
+      family: {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output:
+    # 240 days at $30 plus the $5 supplement.
+    ky_ccap: 8_400
+
+- name: At 12 ordinary coverage applies and incapacity earns no supplement.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *unconfirmed, age: 12}
+    spm_units: *large_bill
+  output:
+    # 240 days at $30.
+    ky_ccap: 7_200
+
+- name: Only the second family reports missing proof and both keep two federal qualifying children.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      child: {<<: *care, is_incapable_of_self_care: true}
+      other_parent: *parent
+      other_child: *unconfirmed
+      other_sibling: *home
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+      other_sibling: {members: [other_sibling]}
+    tax_units:
+      first: {members: *members}
+      second: {members: *other}
+    spm_units:
+      first: *bill
+      second: {<<: *bill, members: *other}
+    households:
+      first: {members: *members, state_code: KY}
+      second: {members: *other, state_code: KY}
+  output:
+    ky_ccap: [4_800, 0]
+    count_cdcc_eligible: [2, 2]

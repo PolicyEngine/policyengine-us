@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_joint_return_refund_only import (
+    turns_down_federal_credit,
+)
 
 
 class ma_connector_care(Variable):
@@ -13,6 +16,8 @@ class ma_connector_care(Variable):
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=4",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=5",
         "https://www.mahealthconnector.org/wp-content/uploads/amended-956CMR12.00.pdf#page=6",
+        # PDF pages 1-2: 2025 Plan Types and per-person premiums.
+        "https://betterhealthconnector.com/wp-content/uploads/ConnectorCare-Overview-2025.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=1",
         "https://www.mahealthconnector.org/wp-content/uploads/ConnectorCare-Overview-2026.pdf#page=2",
         # The Health Connector uses the 2025 guidelines for plan year 2026 and
@@ -47,7 +52,12 @@ class ma_connector_care(Variable):
         "text, but the operational 2026 Overview runs 100-400% FPL only; a "
         "future re-expansion is a parameter change. Plan Type 3C (300-400% "
         "FPL) exists only under the ConnectorCare Expansion Pilot, which ends "
-        "after PY2027, so from PY2028 the income limit is 300% FPL."
+        "after PY2027, so from PY2028 the income limit is 300% FPL. "
+        "The model pays nothing on a reported refund-only joint return "
+        "while the federal credit exists. This "
+        "is an assumption: 956 CMR 12.04(3)(c) ties the lowest premium to "
+        "electing the full advance credit, which requires reconciliation on "
+        "the return, and does not say what is paid without it."
     )
 
     def formula(tax_unit, period, parameters):
@@ -74,4 +84,5 @@ class ma_connector_care(Variable):
         aca_ptc = tax_unit("aca_ptc", period)
         subsidy = max_(0, slcsp_annual - aca_ptc - enrollee_contribution)
         eligible = tax_unit("ma_connector_care_eligible", period)
-        return where(eligible, subsidy, 0)
+        refund_only = turns_down_federal_credit(tax_unit, period, parameters)
+        return where(eligible & ~refund_only, subsidy, 0)

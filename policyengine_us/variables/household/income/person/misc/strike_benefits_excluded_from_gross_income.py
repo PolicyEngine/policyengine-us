@@ -18,7 +18,7 @@ class strike_benefits_excluded_from_gross_income(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/102#a",
+        "https://uscode.house.gov/us/usc/t26/s102/#a",
         "https://www.irs.gov/pub/irs-prior/p525--2025.pdf#page=36",
     )
 

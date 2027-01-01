@@ -28,8 +28,20 @@ class nh_ssp_countable_income(Variable):
         # deductions", and He-W 600 excludes no cafeteria-plan salary reduction,
         # so pre-tax health premiums stay in the state's wage count. Federal SSI
         # excludes them (POMS SI 00820.102 C.2), and the ssi term keeps that.
-        sources = parameters(period).gov.ssa.ssi.income.sources.earned
-        earned = max_(add(person, period, sources), 0)
+        # He-W 654.01(b)-(c) floors net self-employment at zero before
+        # adding wages. Add wages first when the business net is nonnegative
+        # to preserve the order of the floating-point sum.
+        sources = parameters(period).gov.ssa.ssi.income.sources.self_employment
+        self_employment = add(person, period, sources)
+        wages = person("employment_income", period)
+        earned = max_(
+            where(
+                self_employment < 0,
+                wages,
+                add(person, period, ["employment_income", *sources]),
+            ),
+            0,
+        )
         expenses = max_(person("nh_ssp_employment_expenses", period), 0)
         # With a nonapplicant spouse, combine earnings before the applicant's
         # category disregard under He-W 654.02(d)-(e).
@@ -54,7 +66,12 @@ class nh_ssp_countable_income(Variable):
         net_earned = where(
             both_applicants, net_earned + spouse_value(net_earned, spouse), net_earned
         )
-        unearned = max_(person("ssi_unearned_income", period), 0) + person(
+        # Adult Assistance Manual 411 counts dividends and interest paid to the
+        # person as unearned income, although SSI excludes them.
+        # NOTE: He-W 654.04(b)(5) treats automatically reinvested dividends
+        # and interest added to an account as a resource; the inputs do not
+        # separate those, so all of it is counted.
+        unearned = max_(person("ssi_gross_unearned_income", period), 0) + person(
             "ssi", period
         )
         # Blind children use the parental allocation in He-W 652.03(f)-(g),

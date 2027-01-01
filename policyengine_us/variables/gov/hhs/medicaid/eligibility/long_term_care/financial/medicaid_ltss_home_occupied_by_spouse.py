@@ -12,4 +12,4 @@ class medicaid_ltss_home_occupied_by_spouse(Variable):
         "the home for the Medicaid LTSS home-equity exception. The model does "
         "not infer residence from household membership."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f_2"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f-2"

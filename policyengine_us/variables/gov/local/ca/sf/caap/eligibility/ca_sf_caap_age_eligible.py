@@ -10,7 +10,7 @@ class ca_sf_caap_age_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.sf.caap.eligibility
-        age = spm_unit.members("monthly_age", period)
+        age = spm_unit.members("age_in_month", period)
         # CAAP serves adults; units with members under the age threshold are
         # CalWORKs-track instead (SEC. 20.7-6). We don't track the
         # CalWORKs-ineligibility-of-parents split at the moment, so we model the

@@ -1,0 +1,15 @@
+- name: Waiting week is unpaid
+  # One claimed week - one waiting week = 0 payable weeks.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, weeks_unemployed: 1}
+  output: {dc_ui: 0}
+- name: Full benefits hit maximum benefit amount
+  # (27 - 1 waiting) * $200 = $5,200 = 26 * $200 MBA.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, weeks_unemployed: 27}
+  output: {dc_ui: 5_200}
+- name: Partial claimant can claim beyond 26 weeks
+  # WBA $200; partial $184; (29 - 1) * $184 = $5,152, below $5,200 MBA.
+  period: 2026
+  input: {state_code: DC, dc_ui_high_quarter_wages: 5_200, dc_ui_base_period_wages: 7_800, dc_ui_quarters_with_wages: 2, dc_ui_gross_weekly_earnings: 100, weeks_unemployed: 29}
+  output: {dc_ui: 5_152}

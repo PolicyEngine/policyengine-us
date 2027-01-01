@@ -1,7 +1,7 @@
 description: New Jersey offsets a claim of right repayment of category (e) income against these sources of the same category in the year of repayment.
 values:
   2021-01-01:
-    - taxable_interest_income  # Line 16a
+    - nj_interest_income  # Line 16a, net of early withdrawal penalties
 metadata:
   unit: list
   period: year
@@ -15,3 +15,5 @@ metadata:
       href: https://www.nj.gov/treasury/taxation/pdf/pubs/tams/tam7.pdf
     - title: 2025 NJ-1040, Line 16a
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040.pdf#page=2
+    - title: 2026 NJ-1040 instructions, line 16a (forfeiture penalty for early withdrawal)
+      href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=12

@@ -1,0 +1,19 @@
+description: Monroe County reimburses qualifying enhanced informal child care providers at this share of the registered family day care market rate.
+# The 2023 plan already elected 75%, retained in the 2024-2029 plan and
+# 2025 update. Apply the election to the modeled October 2024 market
+# rate schedule; zero preserves the prior fallback outside that coverage.
+values:
+  0000-01-01: 0
+  2024-10-01: 0.75
+metadata:
+  unit: /1
+  label: Monroe County CCAP enhanced informal market rate share
+  reference:
+    - title: 18 NYCRR 415.9(h)(2), NYS Register September 14, 2022
+      href: https://dos.ny.gov/september-14-2022vol-xliv-issue-37#page=21
+    - title: "Monroe County approved 2023 Child and Family Services Plan update #page 2,148"
+      href: https://www3.monroecounty.gov/files/hs/2023-child-and-family-services-plan.pdf#page=2
+    - title: "Monroe County approved 2024-2029 Child and Family Services Plan #page 1,105"
+      href: https://www.monroecounty.gov/files/hs/2024-2029%20Monroe_County_Child_Family_Services_Plan_Merged.pdf#page=1
+    - title: Monroe County 2025 Child and Family Services Plan annual update
+      href: https://www.monroecounty.gov/files/hs/2025%20Child%20and%20%20Family%20Services%20Plan%20Update.pdf#page=103

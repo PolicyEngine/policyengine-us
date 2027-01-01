@@ -31,7 +31,9 @@ def rate_gains_less_losses(tax_unit, period):
     )
     carryover = max_(
         0,
-        tax_unit_non_dep_add(tax_unit, period, ["long_term_capital_loss_carryover"]),
+        tax_unit_non_dep_add(
+            tax_unit, period, ["total_long_term_capital_loss_carryover"]
+        ),
     )
     return collectibles + section_1202_gain - net_short_term_capital_loss - carryover
 
@@ -53,7 +55,7 @@ class capital_gains_28_percent_rate_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 1(h)(4)",
-            href="https://www.law.cornell.edu/uscode/text/26/1#h_4",
+            href="https://uscode.house.gov/us/usc/t26/s1/#h-4",
         ),
         dict(
             title="2025 Instructions for Schedule D (Form 1040), 28% Rate Gain Worksheet—Line 18",

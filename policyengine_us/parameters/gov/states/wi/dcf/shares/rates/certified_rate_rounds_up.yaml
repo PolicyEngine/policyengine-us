@@ -1,0 +1,18 @@
+description: Wisconsin rounds the hourly maximum rate for certified child care providers up to the cent, rather than to the nearest cent, if this is true under the Wisconsin Shares Child Care Subsidy Program.
+
+# Every certified cell of both statewide tables follows its rule. For
+# example, 0.9 x $7.86 = $7.074 is published as $7.07 from 1/1/2022 and as
+# $7.08 from 10/1/2025.
+values:
+  2022-01-01: false
+  2025-10-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Wisconsin Shares certified provider rate rounds up
+  reference:
+    - title: "Wisconsin Legislative Fiscal Bureau, Economic Support Programs (January 2023), Attachment 4, Maximum Child Care Reimbursement Rates, Effective January 1, 2022 #page 61-62"
+      href: https://www.wistatedocuments.org/digital/api/collection/p267601coll4/id/31922/download#page=61
+    - title: 2025 Wisconsin Shares Child Care Subsidy County and Tribal Maximum Rates - Statewide, effective 10/1/2025
+      href: https://dcf.wisconsin.gov/files/wishares/pdf/max-rates-statewide.pdf#page=26

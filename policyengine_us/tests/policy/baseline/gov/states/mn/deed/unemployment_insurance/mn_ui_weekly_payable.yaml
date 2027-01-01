@@ -1,0 +1,116 @@
+# Minn. Stat. §§ 268.034, 268.07, subd. 2a and 268.085, subd. 5.
+# In each case WBA = max(10,400 / 104, 5,200 / 26) = $200.
+
+# At the $0 disregard, payable = 200 - 0.5 * 0 = $200.
+- name: Minnesota UI no earnings
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 200
+
+# The first reported dollar reduces benefits: floor(200 - 0.5 * 1) = $199.
+- name: Minnesota UI one dollar of earnings
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 1
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 199
+
+# Report earnings at floor(100.75) = $100. Payable = 200 - 0.5 * 100 = $150.
+- name: Minnesota UI reports deductible earnings in whole dollars
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 100.75
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 150
+
+# $199 in earnings is below $200. Payable = floor(200 - 0.5 * 199) = $100.
+- name: Minnesota UI earnings just below the weekly benefit amount
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 199
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 100
+
+# Earnings of $200 equal the $200 WBA, so payable = $0.
+- name: Minnesota UI earnings equal the weekly benefit amount
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 0
+
+# Earnings of $201 exceed the $200 WBA, so payable = $0.
+- name: Minnesota UI earnings above the weekly benefit amount
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 35
+        mn_ui_high_quarter_wages: 5_200
+        mn_ui_base_period_wages: 10_400
+        mn_ui_gross_weekly_earnings: 201
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    people:
+      person1:
+        mn_ui_weekly_payable: 0

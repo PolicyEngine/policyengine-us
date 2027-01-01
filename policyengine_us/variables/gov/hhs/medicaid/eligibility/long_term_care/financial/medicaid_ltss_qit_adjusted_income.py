@@ -20,7 +20,7 @@ class medicaid_ltss_qit_adjusted_income(Variable):
         "are computed separately in medicaid_ltss_countable_income."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396p#d_4_B",
+        "https://uscode.house.gov/us/usc/t42/s1396p/#d-4-B",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/f-6800-qualified-income-trust",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=54",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=71",

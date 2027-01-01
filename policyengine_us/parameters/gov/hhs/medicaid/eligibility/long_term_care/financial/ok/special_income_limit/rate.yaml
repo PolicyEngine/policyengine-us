@@ -1,0 +1,11 @@
+description: Oklahoma institutional Medicaid LTSS special income limit as a share of the individual SSI federal benefit rate.
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Oklahoma Medicaid LTSS special income limit rate
+  reference:
+    - title: Okla. Admin. Code § 317:35-19-21 (Determining financial eligibility for care in nursing facility)
+      href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm

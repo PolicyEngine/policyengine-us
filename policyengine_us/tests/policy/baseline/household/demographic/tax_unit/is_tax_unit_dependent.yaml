@@ -135,3 +135,1386 @@
   output:
     tax_unit_dependents: 1
     az_dependent_tax_credit_potential: 25
+
+# 26 USC 152(c). Assume the children live with their parents all year,
+# provide less than half their own support and do not file jointly.
+- name: A different filer's flags do not put a child's Social Security on the parent's return.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      child: {age: 12, social_security: 12000}
+      teen: {age: 17, employment_income: 16000, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    # Each return has only its filer's wages. The child's $12,000 is excluded.
+    tax_unit_taxable_social_security: [0, 0]
+    adjusted_gross_income: [40000, 16000]
+
+- name: Without the teen's flags the parent's return still excludes the child's benefits.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      child: {age: 12, social_security: 12000}
+      teen: {age: 17, employment_income: 16000}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: NV}
+  output:
+    tax_units:
+      family:
+        tax_unit_taxable_social_security: 0
+        adjusted_gross_income: 40000
+
+- name: One child's flag preserves both siblings and the child in another household.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6}
+      other: {age: 40, employment_income: 40000}
+      child: {age: 6}
+    tax_units:
+      first: {members: [parent, older, younger]}
+      second: {members: [other, child]}
+    households:
+      a: {members: [parent, older, younger], state_code: NV}
+      b: {members: [other, child], state_code: NV}
+  output:
+    tax_unit_dependents: [2, 1]
+    ctc_qualifying_children: [2, 1]
+    # 26 USC 24. Two children x $2,200 and one x $2,200.
+    ctc: [4400, 2200]
+
+- name: The age 18 inference boundary leaves older dependents for callers to specify.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      below: {age: 17}
+      at: {age: 18}
+      above: {age: 19}
+      declined: {age: 6, is_tax_unit_dependent: false}
+      nonhead: {age: 6, is_tax_unit_head: false}
+    households:
+      home: {members: [parent, sibling, below, at, above, declined, nonhead], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true, false, false, false, true]
+
+- name: An explicit child classification overrides age.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      adult: {age: 17, is_child: false}
+      child: {age: 18, is_child: true}
+    households:
+      home: {members: [parent, sibling, adult, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false, true]
+
+- name: A minor alone keeps their wages while a minor parent can claim a baby.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_dependent: false}
+      alone: {age: 16, employment_income: 16000}
+      teen: {age: 17, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      baby: {age: 1}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [alone]}
+      third: {members: [teen, baby]}
+    households:
+      home: {members: [parent, alone, teen, baby], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, false, true]
+    adjusted_gross_income: [0, 16000, 0]
+
+- name: A lone adult heads their return regardless of a dependency flag. Two adults remain unresolved.
+  period: 2025
+  input:
+    people:
+      first: {age: 40, is_tax_unit_head: true}
+      lone: {age: 35, employment_income: 40000}
+      independent: {age: 35, employment_income: 40000, is_tax_unit_dependent: false}
+      dependent: {age: 35, employment_income: 40000, is_tax_unit_dependent: true}
+      older: {age: 35, employment_income: 40000}
+      younger: {age: 33}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [lone]}
+      c: {members: [independent]}
+      d: {members: [dependent]}
+      e: {members: [older, younger]}
+    households:
+      home: {members: [first, lone, independent, dependent, older, younger], state_code: NV}
+  output:
+    is_tax_unit_head: [true, true, true, true, false, false]
+    is_tax_unit_spouse: [false, false, false, false, true, false]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, JOINT]
+    tax_units:
+      b:
+        # 26 USC 63 and 1. $40,000 - $15,750 = $24,250.
+        # $11,925 x 10% + $12,325 x 12% = $1,192.50 + $1,479.
+        standard_deduction: 15750
+        taxable_income: 24250
+        income_tax_before_credits: 2671.50
+
+- name: An explicit false for one sibling stands while a null requests completion.
+  period: 2025
+  input:
+    people:
+      first: {age: 40, employment_income: 40000}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6, is_tax_unit_dependent: false}
+      second: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      child: {age: 6, is_tax_unit_dependent: {'2025': null}}
+    tax_units:
+      one: {members: [first, older, younger]}
+      two: {members: [second, sibling, child]}
+    households:
+      home: {members: [first, older, younger, second, sibling, child], state_code: NV}
+  output:
+    tax_unit_dependents: [1, 2]
+
+- name: An inferred annual flag preserves the sibling's month-dated input.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 40}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 6}
+    households:
+      home: {members: [parent, older, younger], state_code: NV}
+  output:
+    is_tax_unit_dependent: {2025: [false, true, true]}
+
+- name: A married minor with wages and no spouse entry stays on the joint return.
+  period: 2025
+  input:
+    people:
+      older: {age: 20, employment_income: 150000, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      younger: {age: 17, employment_income: 24000}
+    tax_units:
+      joint: {members: [older, younger], filing_status: JOINT}
+    households:
+      home: {members: [older, younger], state_code: NV}
+  output:
+    # 26 USC 152(b)(2). Somebody who files a joint return is nobody's dependent.
+    is_tax_unit_dependent: [false, false]
+    # 26 USC 63 and 1. $174,000 - $31,500 = $142,500.
+    # $23,850 x 10% + $73,100 x 12% + $45,550 x 22% = $21,178.
+    income_tax: 21178
+
+- name: A marital unit keeps a spouse under 18 without pay from becoming a dependent.
+  period: 2025
+  input:
+    people:
+      parent: {age: 19, employment_income: 40000}
+      partner: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, partner, baby]}
+    marital_units:
+      couple: {members: [parent, partner]}
+      baby: {members: [baby]}
+    households:
+      home: {members: [parent, partner, baby], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, true]
+
+- name: Another unit's head flag does not make one spouse of a couple with a minor the only filer.
+  period: 2025
+  input:
+    people:
+      other: {age: 50, is_tax_unit_head: true}
+      older: {age: 19, employment_income: 40000}
+      younger: {age: 17}
+      single: {age: 19, employment_income: 40000}
+    tax_units:
+      a: {members: [other]}
+      b: {members: [older, younger]}
+      c: {members: [single]}
+    marital_units:
+      a: {members: [other]}
+      b: {members: [older, younger]}
+      c: {members: [single]}
+    households:
+      home: {members: [other, older, younger, single], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true]
+
+- name: A joint return entered for one adult and a minor leaves the minor's role to the caller.
+  period: 2025
+  input:
+    people:
+      parent: {age: 19, employment_income: 40000}
+      partner: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, partner, baby], filing_status: JOINT}
+    households:
+      home: {members: [parent, partner, baby], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, true]
+
+- name: A minor with pay is left to the caller, while zero pay and benefits are not pay.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      worker: {age: 17, employment_income: 800}
+      business: {age: 16, self_employment_income: 500}
+      zero: {age: 16, employment_income: 0, self_employment_income: 0}
+      benefits: {age: 12, social_security: 6000}
+      entered: {age: 17, employment_income: 800, is_tax_unit_dependent: true}
+      neither: {age: 17, employment_income: 800, is_tax_unit_head: false, is_tax_unit_spouse: false}
+    households:
+      home: {members: [parent, sibling, worker, business, zero, benefits, entered, neither], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false, false, true, true, true, true]
+
+- name: A parent who is entered as a dependent does not make the minor beside them one.
+  period: 2025
+  input:
+    people:
+      teen: {age: 17}
+      parent: {age: 45, is_tax_unit_head: true, is_tax_unit_dependent: true}
+    households:
+      home: {members: [teen, parent], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true]
+
+- name: An adult without pay who lives with an entered couple is left to the caller, and other lone adults head their returns.
+  period: 2025
+  input:
+    people:
+      head: {age: 67, is_tax_unit_head: true}
+      spouse: {age: 67, is_tax_unit_spouse: true}
+      relative: {age: 50, taxable_pension_income: 15000}
+      worker: {age: 50, employment_income: 30000}
+      mother: {age: 30}
+      child: {age: 5}
+      elsewhere: {age: 50, taxable_pension_income: 15000}
+    tax_units:
+      a: {members: [head, spouse]}
+      b: {members: [relative]}
+      c: {members: [worker]}
+      d: {members: [mother, child]}
+      e: {members: [elsewhere]}
+    households:
+      home: {members: [head, spouse, relative, worker, mother, child], state_code: NV}
+      other: {members: [elsewhere], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true, true, false, true]
+    tax_units:
+      c:
+        adjusted_gross_income: 30000
+      e:
+        adjusted_gross_income: 15000
+
+- name: A zero ends prior wages only for the child with the new entry.
+  period: 2027
+  input:
+    people:
+      first: {age: 39, is_tax_unit_dependent: false}
+      ended: {age: 16, employment_income: {'2026': 300, '2027': 0}}
+      second: {age: 39}
+      carried: {age: 16, employment_income: {'2026': 300}}
+    tax_units:
+      one: {members: [first, ended]}
+      two: {members: [second, carried]}
+    households:
+      a: {members: [first, ended], state_code: NV}
+      b: {members: [second, carried], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false, false]
+
+- name: On a joint return with a dependent adult an entered spouse isn't a dependent but two minors without entries are.
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_spouse: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      other: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      first: {age: 17}
+      second: {age: 12}
+      parent: {age: 68, is_tax_unit_dependent: true}
+    tax_units:
+      one: {members: [filer, spouse, older], filing_status: JOINT}
+      two: {members: [other, first, second, parent], filing_status: JOINT}
+    households:
+      a: {members: [filer, spouse, older], state_code: NV}
+      b: {members: [other, first, second, parent], state_code: NV}
+  output:
+    # 26 USC 152(b)(2). Only the entered spouse is excluded.
+    is_tax_unit_dependent: [false, false, true, false, true, true, true]
+
+- name: Residence and support exclusions respect relationship and multiple support agreements.
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, is_tax_unit_dependent: false}
+      away: {age: 12, claimed_as_dependent_on_another_return: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      released: {age: 12, claimed_as_dependent_on_another_return: true}
+      partial: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      short: {age: 12, is_related_to_head_or_spouse: false, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      full: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: true}
+      half: {age: 12, is_related_to_head_or_spouse: false, share_of_care_and_support_costs_paid_by_tax_filer: 0.5}
+      above: {age: 12, is_related_to_head_or_spouse: false, share_of_care_and_support_costs_paid_by_tax_filer: 0.51}
+      agreement: {age: 12, is_related_to_head_or_spouse: false, share_of_care_and_support_costs_paid_by_tax_filer: 0.4, is_claimed_under_multiple_support_agreement: true}
+      related: {age: 12, share_of_care_and_support_costs_paid_by_tax_filer: 0.4}
+    households:
+      home: {members: [filer, away, released, partial, short, full, half, above, agreement, related], state_code: NV}
+    tax_units:
+      unit: {members: [filer, away, released, partial, short, full, half, above, agreement, related]}
+  output:
+    # 26 USC 152(c)(2), (d)(1)(C), (d)(2)(H), (d)(3) and (e).
+    is_tax_unit_dependent: [false, false, true, false, false, true, false, true, true, true]
+
+- name: Ordinary families keep their lone head and dependent children.
+  period: 2025
+  input:
+    people:
+      single: {age: 35}
+      parent: {age: 39}
+      older: {age: 12, is_tax_unit_dependent: true}
+      younger: {age: 8}
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      first: {age: 10}
+      second: {age: 6}
+    tax_units:
+      one: {members: [single]}
+      two: {members: [parent, older, younger]}
+      three: {members: [head, spouse, first, second]}
+    households:
+      a: {members: [single], state_code: NV}
+      b: {members: [parent, older, younger], state_code: NV}
+      c: {members: [head, spouse, first, second], state_code: NV}
+  output:
+    is_tax_unit_head: [true, true, false, false, true, false, false, false]
+    is_tax_unit_dependent: [false, false, true, true, false, false, true, true]
+
+- name: An entered spouse leaves the six-year-old child eligible
+  period: 2021
+  input:
+    people:
+      filer: {age: 46, employment_income: 135449, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      parent: {age: 67, is_tax_unit_dependent: true}
+      child: {age: 6}
+    tax_units:
+      family: {members: [filer, spouse, parent, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, false]
+    is_tax_unit_spouse: [false, true, false, false]
+    is_tax_unit_dependent: [false, false, true, true]
+    income_tax: 6673.78
+
+- name: An entered cohabiting spouse leaves the child eligible
+  period: 2025
+  input:
+    people:
+      filer: {age: 39, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      child: {age: 6}
+    tax_units:
+      family: {members: [filer, spouse, child], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, true, false]
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: 9298
+
+- name: A nondependent minor already accounts for the joint filer
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_dependent: false}
+      parent: {age: 67, is_tax_unit_dependent: true}
+      child: {age: 6}
+    tax_units:
+      family: {members: [filer, spouse, parent, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, false, true, true]
+    income_tax: 8798
+
+- name: Joint return with a dependent adult and an unassigned person aged 12
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      minor: {age: 12}
+    tax_units:
+      family: {members: [filer, older, minor], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, minor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 13198
+
+- name: Joint return with a dependent adult and an unassigned person aged 15
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      minor: {age: 15}
+    tax_units:
+      family: {members: [filer, older, minor], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, minor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 13198
+
+- name: Joint return with a dependent adult and an unassigned person aged 16
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      minor: {age: 16}
+    tax_units:
+      family: {members: [filer, older, minor], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, minor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    # For a spouse without an entry: 15,398 by law.
+    income_tax: 13198
+
+- name: Joint return with a dependent adult and an unassigned person aged 17
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      minor: {age: 17}
+    tax_units:
+      family: {members: [filer, older, minor], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, minor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    # For a spouse without an entry: 15,398 by law.
+    income_tax: 14898
+
+- name: Joint return in the year of death with a dependent teenager
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      child: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 13198
+
+- name: Living together with a head flag does not establish joint filing
+  period: 2025
+  input:
+    people:
+      filer: {age: 21, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17}
+    tax_units:
+      family: {members: [filer, spouse], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: 20938
+
+- name: Only the baby has a role entry with wages of 150000
+  period: 2025
+  input:
+    people:
+      filer: {age: 21, employment_income: 150000}
+      spouse: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [filer, spouse, baby], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse, baby], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 18738
+
+- name: Only the baby has a role entry with wages of 40000
+  period: 2025
+  input:
+    people:
+      filer: {age: 21, employment_income: 40000}
+      spouse: {age: 17}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [filer, spouse, baby], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse, baby], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: -4708.01
+
+- name: Living together with a head flag in the rebate year
+  period: 2021
+  input:
+    people:
+      filer: {age: 42, employment_income: 112470, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17}
+    tax_units:
+      family: {members: [filer, spouse], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: 9249.8
+
+- name: Living together with a head flag and dependent parent
+  period: 2025
+  input:
+    people:
+      filer: {age: 39, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17}
+      parent: {age: 70, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [filer, spouse, parent], cohabitating_spouses: true}
+    households:
+      home: {members: [filer, spouse, parent], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: 15638
+
+- name: Prior earnings still identify a lone adult beside an entered couple
+  period: 2027
+  input:
+    people:
+      retiree: {age: 60, employment_income: {'2026': 50000, '2027': 0}, taxable_pension_income: 50000}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+    tax_units:
+      single: {members: [retiree]}
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [retiree, head, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, true, false]
+    is_tax_unit_spouse: [false, false, true]
+    is_tax_unit_dependent: [false, false, false]
+    income_tax: [3752, 0]
+
+- name: A joint filer aged sixteen is not a dependent
+  period: 2027
+  input:
+    people:
+      filer: {age: 24, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 16, is_tax_unit_spouse: true}
+      parent: {age: 69, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [filer, spouse, parent], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, true, false]
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: 10604
+
+- name: Separate status identifies an absent spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false}
+      child: {age: 16}
+      neighbor: {age: 45, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [filer, child], filing_status: SEPARATE, cohabitating_spouses: true}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+      elsewhere: {members: [neighbor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, false]
+    income_tax: [22867, 0]
+
+- name: Ended wages of 212 allow a supported child
+  period: 2021
+  input:
+    people:
+      filer: {age: 40, employment_income: 111490, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 16, employment_income: {'2020': 212, '2021': 0}}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: 9014.6
+
+- name: Ended wages of 300 allow a supported child
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 16, employment_income: {'2026': 300, '2027': 0}}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: 18206
+
+- name: Ended wages of 12000 allow a supported child
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 155000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 16, employment_income: {'2026': 12000, '2027': 0}}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: 19406
+
+- name: A child supporting themselves from savings can opt out
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 155000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 16, employment_income: {'2026': 12000, '2027': 0}, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    income_tax: 25575
+
+- name: Claimed elsewhere and absent
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 12, claimed_as_dependent_on_another_return: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    income_tax: 19575
+
+- name: Unrelated part-year resident
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    income_tax: 19575
+
+- name: Unrelated with exactly half support
+  period: 2027
+  input:
+    people:
+      filer: {age: 40, employment_income: 130000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      child: {age: 12, is_related_to_head_or_spouse: false, share_of_care_and_support_costs_paid_by_tax_filer: 0.5}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    income_tax: 19575
+
+- name: Second household with spouse flag True
+  period: 2021
+  input:
+    people:
+      filer: {age: 46, employment_income: 135449, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      parent: {age: 67, is_tax_unit_dependent: true}
+      child: {age: 6}
+      parent2: {age: 38, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 135449}
+      child2: {age: 8}
+    tax_units:
+      family: {members: [filer, spouse, parent, child], filing_status: JOINT}
+      # Enter this status because the first return supplies its own.
+      second: {members: [parent2, child2], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: NV}
+      second: {members: [parent2, child2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, false, true, false]
+    is_tax_unit_spouse: [false, true, false, false, false, false]
+    is_tax_unit_dependent: [false, false, true, true, false, true]
+    # Joint (§§1, 24, 63, 6428B): 135449 - 25100 = 110349. Both filers count.
+    # 9328 + 22% × 29299 - 500 - 3000 - 4 × 1400 = 6673.78.
+    # Head of household (§§1, 2, 24, 63): 135449 - 18800 = 116649.
+    # 10% × 14200 + 12% × 40000 + 22% × 32150 + 24% × 30299 - 2000.
+    income_tax: [6673.78, 18564.76]
+
+- name: Second household with spouse flag False
+  period: 2021
+  input:
+    people:
+      filer: {age: 46, employment_income: 135449, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 17, is_tax_unit_dependent: false}
+      parent: {age: 67, is_tax_unit_dependent: true}
+      child: {age: 6}
+      parent2: {age: 38, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 135449}
+      child2: {age: 8}
+    tax_units:
+      family: {members: [filer, spouse, parent, child], filing_status: JOINT}
+      # Enter this status because the first return supplies its own.
+      second: {members: [parent2, child2], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: NV}
+      second: {members: [parent2, child2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, false, true, false]
+    is_tax_unit_spouse: [false, false, false, false, false, false]
+    is_tax_unit_dependent: [false, false, true, true, false, true]
+    # Joint (§§1, 24, 63, 6428B): 135449 - 25100 = 110349. Both filers count.
+    # 9328 + 22% × 29299 - 500 - 3000 - 4 × 1400 = 6673.78.
+    # Head of household (§§1, 2, 24, 63): 135449 - 18800 = 116649.
+    # 10% × 14200 + 12% × 40000 + 22% × 32150 + 24% × 30299 - 2000.
+    income_tax: [6673.78, 18564.76]
+
+- name: A minor spouse on a different return shares the home
+  period: 2025
+  input:
+    people:
+      parent: {age: 32, employment_income: 155000, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      child: {age: 8}
+      spouse: {age: 17, employment_income: 24000, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      separate: {members: [spouse]}
+    households:
+      home: {members: [parent, child, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, false]
+    income_tax: [20438, 825]
+
+- name: A part-year unrelated resident with survivor benefits needs a separate tax unit
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_head: true, is_tax_unit_dependent: false}
+      child: {age: 12, social_security_survivors: 12000, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_head: true}
+    tax_units:
+      single: {members: [filer]}
+      other: {members: [child]}
+    households:
+      home: {members: [filer, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, true]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    income_tax: [25067, 0]
+
+- name: A spouse entered in another home leaves a parent with a teenager as before
+  period: 2025
+  input:
+    people:
+      parent: {age: 43, employment_income: 159600}
+      child: {age: 17}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [head, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, true]
+    is_tax_unit_dependent: [false, true, false, false]
+    # The same as without the second home. On a separate return: 26,871.
+    income_tax: [23242, 0]
+
+- name: A spouse entered in another home leaves a cohabiting couple as before
+  period: 2025
+  input:
+    people:
+      older: {age: 43, employment_income: 159500}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [older, younger], state_code: NV}
+      elsewhere: {members: [head, spouse], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, true]
+    is_tax_unit_dependent: [false, true, false, false]
+    # The same as without the second home. On a joint return: 17,988.
+    income_tax: [21518, 0]
+
+- name: A spouse and a dependent entered in another home leave a cohabiting couple as before
+  period: 2025
+  input:
+    people:
+      older: {age: 43, employment_income: 157900}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      spouse: {age: 41, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      couple: {members: [head, spouse, child]}
+    households:
+      home: {members: [older, younger], state_code: NV}
+      elsewhere: {members: [head, spouse, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, false, true]
+    # The same as without the second home. On a joint return: 17,636.
+    income_tax: [21134, 0]
+
+- name: A filing status entered in another home leaves a separate filer's teenager a dependent
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 150000}
+      child: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      other: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      second: {members: [head, other], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [head, other], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, true, false, true]
+    # The status defaults to single here, which gives the separate return's tax.
+    income_tax: [22867, 0]
+
+- name: Living together leaves a parent whose child has a parent ID as before
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, person_id: 11, employment_income: 150000, is_tax_unit_dependent: false}
+      child: {age: 17, person_id: 12, parent_2_id: 11}
+      neighbor: {age: 45, person_id: 13, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [parent, child], cohabitating_spouses: true}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+      elsewhere: {members: [neighbor], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true]
+    is_tax_unit_spouse: [false, false, false]
+    is_tax_unit_dependent: [false, true, false]
+    # The same as before this change. On a separate return: 24,567.
+    income_tax: [20938, 0]
+
+- name: Living together beside another home's head entry leaves the couple's taxes as before
+  period: 2025
+  input:
+    people:
+      older: {age: 40, employment_income: 150000}
+      younger: {age: 16}
+      head: {age: 42, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      other: {members: [head, child]}
+    households:
+      home: {members: [older, younger], state_code: KY}
+      elsewhere: {members: [head, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, false]
+    is_tax_unit_dependent: [false, true, false, true]
+    # The same as without the second home. On a joint return: 15,898.
+    income_tax: [19238, 0]
+    # (150,000 - 3,270) * 4%.
+    state_income_tax: [5869.2, 0]
+
+- name: Head and spouse entries make a couple with a spouse of 17 joint filers
+  period: 2025
+  input:
+    people:
+      older: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      younger: {age: 17, employment_income: 24000, is_tax_unit_spouse: true}
+      head: {age: 42, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [older, younger], cohabitating_spouses: true}
+      other: {members: [head, child]}
+    households:
+      home: {members: [older, younger], state_code: KY}
+      elsewhere: {members: [head, child], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, true, false, false]
+    is_tax_unit_dependent: [false, false, false, true]
+    income_tax: [21178, 0]
+    # (174,000 - 2 * 3,270) * 4%, each spouse with a deduction.
+    state_income_tax: [6698.4, 0]
+
+- name: A filer widowed this year keeps the credits for a child of 16 beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 27000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      child: {age: 16}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true]
+    # 4,328 of earned income credit and 1,700 of child tax credit.
+    income_tax: -6028
+
+- name: A filer widowed this year keeps the earned income credit for a child of 17 beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, employment_income: 27000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      child: {age: 17}
+    tax_units:
+      family: {members: [filer, older, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, true]
+    income_tax: -4328
+
+- name: A spouse of 17 with a spouse entry isn't a dependent beside a dependent adult
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      spouse: {age: 17, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [filer, older, spouse], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, spouse], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    income_tax: 15398
+
+- name: Pay that ended still counts on a joint return with one adult who isn't a dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      older: {age: 19, is_tax_unit_dependent: true}
+      spouse: {age: 17, employment_income: {'2024': 300, '2025': 0}}
+    tax_units:
+      family: {members: [filer, older, spouse], filing_status: JOINT}
+    households:
+      home: {members: [filer, older, spouse], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, true, false]
+    # As before. For a child of a filer widowed this year: 14,898 by law.
+    income_tax: 15398
+
+- name: Pay that ended lets the child of two adults on a joint return be a dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_dependent: false, is_tax_unit_spouse: true}
+      child: {age: 16, employment_income: {'2024': 300, '2025': 0}}
+    tax_units:
+      family: {members: [filer, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, child], state_code: NV}
+  output:
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: 13698
+
+- name: Declared couple in 2027 alone
+  period: 2027
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, employment_income: 24000, tax_unit_role_input: SPOUSE}
+    tax_units:
+      family: {members: [family0, family1], cohabitating_spouses: true}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, true]
+    is_tax_unit_dependent: [false, false]
+    income_tax: [20059]
+
+- name: Declared couple in 2020 alone
+  period: 2020
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, tax_unit_role_input: SPOUSE}
+    tax_units:
+      family: {members: [family0, family1], cohabitating_spouses: true}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, true]
+    is_tax_unit_dependent: [false, false]
+    income_tax: [15524]
+
+- name: Declared December birthday in 2020 alone
+  period: 2020
+  input:
+    people:
+      family0: {age: 39, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 18, monthly_age: {'2020-01': 17, '2020-02': 17, '2020-03': 17, '2020-04': 17, '2020-05': 17, '2020-06': 17, '2020-07': 17, '2020-08': 17, '2020-09': 17, '2020-10': 17, '2020-11': 17, '2020-12': 18}, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [family0, family1]}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    income_tax: [23662]
+
+- name: Declared couple in 2021 alone
+  period: 2021
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, tax_unit_role_input: SPOUSE}
+      family2: {age: 68, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [family0, family1, family2], cohabitating_spouses: true}
+    households:
+      family: {members: [family0, family1, family2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, true, false]
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: [14275]
+
+- name: Declared couple in 2025 alone
+  period: 2025
+  input:
+    people:
+      family0: {age: 21, employment_income: 20000, tax_unit_role_input: HEAD}
+      family1: {age: 17, employment_income: {'2024': 6000, '2025': 0}, tax_unit_role_input: SPOUSE}
+      family2: {age: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [family0, family1, family2], cohabitating_spouses: true}
+    households:
+      family: {members: [family0, family1, family2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, true, false]
+    is_tax_unit_dependent: [false, false, true]
+    income_tax: [-6028]
+
+- name: Declared couple in 2027 beside direct flags
+  period: 2027
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, employment_income: 24000, tax_unit_role_input: SPOUSE}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1], cohabitating_spouses: true}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, true, false, true, false]
+    is_tax_unit_dependent: [false, false, false, false, true]
+    income_tax: [20059, 0]
+
+- name: Declared couple in 2020 beside direct flags
+  period: 2020
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, tax_unit_role_input: SPOUSE}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1], cohabitating_spouses: true}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, true, false, true, false]
+    is_tax_unit_dependent: [false, false, false, false, true]
+    income_tax: [15524, -3600]
+
+- name: Declared December birthday in 2020 beside direct flags
+  period: 2020
+  input:
+    people:
+      family0: {age: 39, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 18, monthly_age: {'2020-01': 17, '2020-02': 17, '2020-03': 17, '2020-04': 17, '2020-05': 17, '2020-06': 17, '2020-07': 17, '2020-08': 17, '2020-09': 17, '2020-10': 17, '2020-11': 17, '2020-12': 18}, tax_unit_role_input: DEPENDENT}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1]}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, false, true]
+    income_tax: [23662, -3600]
+
+- name: Declared couple in 2021 beside direct flags
+  period: 2021
+  input:
+    people:
+      family0: {age: 21, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {age: 17, tax_unit_role_input: SPOUSE}
+      family2: {age: 68, tax_unit_role_input: DEPENDENT}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1, family2], cohabitating_spouses: true}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1, family2], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true, false, false]
+    is_tax_unit_spouse: [false, true, false, false, true, false]
+    is_tax_unit_dependent: [false, false, true, false, false, true]
+    income_tax: [14275, -4200]
+
+- name: Declared couple in 2025 beside direct flags
+  period: 2025
+  input:
+    people:
+      family0: {age: 21, employment_income: 20000, tax_unit_role_input: HEAD}
+      family1: {age: 17, employment_income: {'2024': 6000, '2025': 0}, tax_unit_role_input: SPOUSE}
+      family2: {age: 1, tax_unit_role_input: DEPENDENT}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1, family2], cohabitating_spouses: true}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1, family2], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true, false, false]
+    is_tax_unit_spouse: [false, true, false, false, true, false]
+    is_tax_unit_dependent: [false, false, true, false, false, true]
+    income_tax: [-6028, 0]
+
+- name: Monthly ages crossing 18 with complete roles
+  period: 2020
+  input:
+    people:
+      family0: {age: 39, employment_income: 150000, tax_unit_role_input: HEAD}
+      family1: {monthly_age: {'2020-01': 17, '2020-02': 17, '2020-03': 17, '2020-04': 17, '2020-05': 17, '2020-06': 17, '2020-07': 17, '2020-08': 17, '2020-09': 17, '2020-10': 17, '2020-11': 17, '2020-12': 18}, tax_unit_role_input: DEPENDENT}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1]}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, false, true]
+
+- name: Declared roles distinguish a minor spouse from children on death-year joint returns
+  period: 2025
+  input:
+    people:
+      couple0: {age: 40, employment_income: 150000, tax_unit_role_input: HEAD}
+      couple1: {age: 19, tax_unit_role_input: DEPENDENT}
+      couple2: {age: 17, tax_unit_role_input: SPOUSE}
+      widowed0: {age: 40, employment_income: 150000, tax_unit_role_input: HEAD}
+      widowed1: {age: 19, tax_unit_role_input: DEPENDENT}
+      widowed2: {age: 17, tax_unit_role_input: DEPENDENT}
+      younger0: {age: 40, employment_income: 150000, tax_unit_role_input: HEAD}
+      younger1: {age: 19, tax_unit_role_input: DEPENDENT}
+      younger2: {age: 16, tax_unit_role_input: DEPENDENT}
+      adult0: {age: 21, employment_income: 27000, tax_unit_role_input: HEAD}
+      adult1: {age: 17, employment_income: {'2024': 6000, '2025': 0}, tax_unit_role_input: SPOUSE}
+      adult2: {age: 19, tax_unit_role_input: DEPENDENT}
+      minor0: {age: 21, employment_income: 27000, tax_unit_role_input: HEAD}
+      minor1: {age: 17, employment_income: {'2024': 6000, '2025': 0}, tax_unit_role_input: DEPENDENT}
+      minor2: {age: 19, tax_unit_role_input: SPOUSE}
+      baby0: {age: 21, employment_income: 20000, tax_unit_role_input: HEAD}
+      baby1: {monthly_age: {'2025-01': 17, '2025-02': 17, '2025-03': 17, '2025-04': 17, '2025-05': 17, '2025-06': 17, '2025-07': 17, '2025-08': 17, '2025-09': 17, '2025-10': 17, '2025-11': 17, '2025-12': 17}, employment_income: {'2024': 6000, '2025': 0}, tax_unit_role_input: SPOUSE}
+      baby2: {age: 1, tax_unit_role_input: DEPENDENT}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      couple: {members: [couple0, couple1, couple2], filing_status: JOINT}
+      widowed: {members: [widowed0, widowed1, widowed2], filing_status: JOINT}
+      younger: {members: [younger0, younger1, younger2], filing_status: JOINT}
+      adult: {members: [adult0, adult1, adult2], filing_status: JOINT}
+      minor: {members: [minor0, minor1, minor2], filing_status: JOINT}
+      baby: {members: [baby0, baby1, baby2], cohabitating_spouses: true, filing_status: JOINT}
+      control: {members: [control0, control1, control2], filing_status: JOINT}
+    households:
+      couple: {members: [couple0, couple1, couple2], state_code: NV}
+      widowed: {members: [widowed0, widowed1, widowed2], state_code: NV}
+      younger: {members: [younger0, younger1, younger2], state_code: NV}
+      adult: {members: [adult0, adult1, adult2], state_code: NV}
+      minor: {members: [minor0, minor1, minor2], state_code: NV}
+      baby: {members: [baby0, baby1, baby2], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, false]
+    is_tax_unit_spouse: [false, false, true, false, false, false, false, false, false, false, true, false, false, false, true, false, true, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, false, true, true, false, true, true, false, false, true, false, true, false, false, false, true, false, false, true]
+    income_tax: [15398, 14898, 13198, 0, -4328, -6028, 0]
+
+- name: Unmarked teenager with ended pay can be a second child
+  period: 2025
+  input:
+    people:
+      family0: {age: 21, employment_income: 20000, is_tax_unit_head: true}
+      family1: {age: 17, employment_income: {'2024': 6000, '2025': 0}}
+      family2: {age: 1, is_tax_unit_dependent: true}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [family0, family1, family2], cohabitating_spouses: true}
+      control: {members: [control0, control1, control2]}
+    households:
+      family: {members: [family0, family1, family2], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, true, false, false, true]
+    income_tax: [-8852, 0]
+
+- name: Sibling with complete roles beside a child without roles
+  period: 2027
+  input:
+    people:
+      sibling0: {age: 40, employment_income: 155000, tax_unit_role_input: HEAD}
+      sibling1: {age: 16, tax_unit_role_input: DEPENDENT}
+      child0: {age: 40, employment_income: 155000}
+      child1: {age: 16}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      sibling: {members: [sibling0, sibling1]}
+      child: {members: [child0, child1]}
+      control: {members: [control0, control1, control2]}
+    households:
+      sibling: {members: [sibling0, sibling1], state_code: NV}
+      child: {members: [child0, child1], state_code: NV}
+      control: {members: [control0, control1, control2], state_code: NV}
+  output:
+    is_tax_unit_head: [true, false, true, false, true, false, false]
+    is_tax_unit_spouse: [false, false, false, false, false, true, false]
+    is_tax_unit_dependent: [false, true, false, true, false, false, true]
+    income_tax: [19406, 19406, 0]

@@ -1,0 +1,16 @@
+description: South Dakota requires at least this amount of high-quarter wages under the Unemployment Insurance program.
+
+values:
+  2025-07-06: 728
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: South Dakota UI minimum high-quarter wages
+  reference:
+    - title: SDCL § 61-6-4
+      href: https://sdlegislature.gov/api/Statutes/Statute/61-6-4
+    - title: South Dakota DLR Benefit Amount/Wage Requirements (2025 snapshot)
+      href: http://web.archive.org/web/20251217095019/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/
+    - title: South Dakota DLR Benefit Amount/Wage Requirements (2026 snapshot)
+      href: http://web.archive.org/web/20260814155613/https://dlr.sd.gov/ra/individuals/wage_requirements.aspx/

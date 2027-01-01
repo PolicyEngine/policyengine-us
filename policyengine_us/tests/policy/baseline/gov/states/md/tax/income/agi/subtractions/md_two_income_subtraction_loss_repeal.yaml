@@ -1,0 +1,26 @@
+- name: A reform that repeals the loss deduction leaves no loss to divide
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        self_employment_income: -10_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        md_total_additions: 8_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Federal AGI is 0. Line 5 for each spouse: 0 + 4,000 = 4,000. Line 7:
+    # 1,200. Dividing the loss would give the head -5,000 + 4,000 = -1,000.
+    adjusted_gross_income: 0
+    md_two_income_subtraction: 1_200

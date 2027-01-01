@@ -1,6 +1,6 @@
 # nj_ccap_eligible_child: Person, bool, MONTH
-# Child must be: age < 13 (or < 19 if special needs), dependent, immigration eligible
-# Age threshold params: child = 13, special_needs = 19
+# Ordinary age eligibility can continue during the child's authorization.
+# Special needs and court supervision can extend age eligibility.
 
 - name: Case 1, child age 4 is eligible.
   period: 2026-01
@@ -154,3 +154,157 @@
         state_code: NJ
   output:
     nj_ccap_eligible_child: false
+
+- name: Case 11, an active pre-13 authorization preserves eligibility at 13 and on an extended authorization at 14.
+  period: 2026-04
+  input:
+    people:
+      enrolled_parent: &working_parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 12_000}
+        immigration_status: {2026: CITIZEN}
+      enrolled_child: &school_age_child
+        age: {2026: 13}
+        nj_ccap_child_in_active_authorization: true
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 35}
+        nj_ccap_provider_type: LICENSED_CENTER
+        nj_ccap_grow_nj_kids_rating: NONE
+      applicant_parent: *working_parent
+      applicant_child:
+        <<: *school_age_child
+        nj_ccap_child_in_active_authorization: false
+      extended_parent: *working_parent
+      extended_child:
+        <<: *school_age_child
+        age: {2026: 14}
+        nj_ccap_child_in_active_authorization: true
+      expired_parent: *working_parent
+      expired_child:
+        <<: *school_age_child
+        age: {2026: 14}
+        nj_ccap_child_in_active_authorization: false
+    tax_units:
+      enrolled_family:
+        members: &enrolled_family [enrolled_parent, enrolled_child]
+      applicant_family:
+        members: &applicant_family [applicant_parent, applicant_child]
+      extended_family:
+        members: &extended_family [extended_parent, extended_child]
+      expired_family:
+        members: &expired_family [expired_parent, expired_child]
+    spm_units:
+      enrolled_family:
+        members: *enrolled_family
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      applicant_family:
+        members: *applicant_family
+        nj_ccap_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      extended_family:
+        members: *extended_family
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+      expired_family:
+        members: *expired_family
+        nj_ccap_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+    households:
+      enrolled_family:
+        members: *enrolled_family
+        state_code: {2026: NJ}
+      applicant_family:
+        members: *applicant_family
+        state_code: {2026: NJ}
+      extended_family:
+        members: *extended_family
+        state_code: {2026: NJ}
+      expired_family:
+        members: *expired_family
+        state_code: {2026: NJ}
+  output:
+    # 45 CFR 98.21(a)(1)(ii)(F) and NJ DFDI 24-09-01 preserve age eligibility
+    # throughout an active pre-13 authorization, including a sibling-aligned
+    # extension past age 14. A 13-year-old applicant and a 14-year-old whose
+    # authorization has ended fail.
+    nj_ccap_eligible_child: [false, true, false, false, false, true, false, false]
+    nj_ccap_eligible: [true, false, true, false]
+    # $12,000 in wages is below the $21,640 poverty guideline for two, so
+    # the copay is $0. The $12,000 / 12 = $1,000 monthly bill is below
+    # the $1,193.54 full-time school-age ceiling (CC-230, p. 1).
+    nj_ccap: [1_000, 0, 1_000, 0]
+
+- name: Case 12, the continuing age limit starts after the federal rule takes effect.
+  period: 2016-11
+  input:
+    state_code: {2016: NJ}
+    age: {2016: 13}
+    is_tax_unit_dependent: {2016: true}
+    immigration_status: {2016: CITIZEN}
+    nj_ccap_enrolled:
+      2016-11: true
+      2016-12: true
+    nj_ccap_child_in_active_authorization:
+      2016-11: true
+      2016-12: true
+  output:
+    # The November 29 effective date falls after the November period starts.
+    # At the start of December, active-authorization age preservation is in effect.
+    nj_ccap_eligible_child:
+      2016-11: false
+      2016-12: true
+
+- name: Case 13, a newly added 13-year-old cannot use a sibling's authorization.
+  period: 2026-04
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+      existing_child:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        nj_ccap_child_in_active_authorization: true
+      newly_added_child:
+        age: {2026: 13}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+    tax_units:
+      family:
+        members: &family [parent, existing_child, newly_added_child]
+    spm_units:
+      family:
+        members: *family
+        nj_ccap_enrolled: true
+    households:
+      family:
+        members: *family
+        state_code: {2026: NJ}
+  output:
+    # Under 45 CFR 98.20(a)(1)(i) and 98.21(d), the new child needs an
+    # initial determination. Only the 12-year-old is under 13.
+    nj_ccap_eligible_child: [false, true, false]
+
+- name: Case 14, a 13-year-old loses continuation at redetermination while the family stays enrolled.
+  period: 2026-03
+  input:
+    state_code: {2026: NJ}
+    age: {2026: 13}
+    is_tax_unit_dependent: {2026: true}
+    immigration_status: {2026: CITIZEN}
+    nj_ccap_enrolled:
+      2026-03: true
+      2026-04: true
+    nj_ccap_child_in_active_authorization:
+      2026-03: true
+      2026-04: false
+  output:
+    # 45 CFR 98.21(a)(1)(ii)(F) protects the child through March.
+    # At April redetermination, 13 is not under 13 (CC-230, p. 1).
+    nj_ccap_eligible_child:
+      2026-03: true
+      2026-04: false

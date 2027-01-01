@@ -1,0 +1,16 @@
+description: Ohio requires average weekly wages of at least this share of the statewide average weekly wage for monetary eligibility under the Unemployment Insurance program.
+
+values:
+  2025-09-30: 0.275
+
+metadata:
+  unit: /1
+  period: week
+  label: Ohio UI minimum average weekly wage share
+  reference:
+    - title: Ohio Revised Code 4141.01(R)(1)
+      href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
+    - title: ODJFS How UI Benefits are Calculated
+      href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
+    - title: ODJFS Qualifying Week, Average Weekly Wage, and Weekly Benefit Amount
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/OUIO/Qualifying_Week_AWW_and_WBA_FINAL.pdf#page=1

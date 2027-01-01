@@ -1,0 +1,54 @@
+# O.C.G.A. § 34-8-193(e) and Ga. Comp. R. & Regs. 300-2-1-.01.
+
+# $50 of earnings is fully disregarded, leaving a $100 weekly payment.
+- name: Earnings at the disregard
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_gross_weekly_earnings: 50
+  output:
+    ga_ui_weekly_payable: 100
+
+# $50.49 - $50 = $0.49, rounded to $0, leaving $100.
+- name: Deductible earnings just below the rounding midpoint
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_gross_weekly_earnings: 50.49
+  output:
+    ga_ui_weekly_payable: 100
+
+# $50.50 - $50 = $0.50, rounded to $1, leaving $99.
+- name: Deductible earnings at the rounding midpoint
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_gross_weekly_earnings: 50.50
+  output:
+    ga_ui_weekly_payable: 99
+
+# $100 - ($75 - $50) = $75.
+- name: Dollar-for-dollar reduction above the earnings disregard
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 100
+    ga_ui_gross_weekly_earnings: 75
+  output:
+    ga_ui_weekly_payable: 75
+
+# Georgia DOL Claimant Handbook, PDF page 20:
+# https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=20
+# The handbook's 30 hours * $20 = $600 earnings example leaves no payment
+# with a $365 WBA: max($365 - ($600 - $50), $0) = $0.
+- name: Claimant handbook gross earnings example
+  period: 2026
+  input:
+    state_code: GA
+    ga_ui_weekly_benefit_amount: 365
+    ga_ui_gross_weekly_earnings: 600
+  output:
+    ga_ui_weekly_payable: 0

@@ -1,0 +1,12 @@
+description: Kentucky sets the weekly benefit amount to this share of base-period wages under the Unemployment Insurance program.
+values:
+  2026-01-01: 0.011923
+metadata:
+  unit: /1
+  period: week
+  label: Kentucky UI weekly benefit base-period wage rate
+  reference:
+    - title: KRS 341.380
+      href: https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=53243#page=1
+    - title: Kentucky Career Center, Unemployment Insurance Benefits Calculator
+      href: https://kcc.ky.gov/Pages/Unemployment-Insurance-Benefits-Calculator.aspx

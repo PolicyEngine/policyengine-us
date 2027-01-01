@@ -220,3 +220,147 @@
     ca_sf_caap_budget_unit_size: 1
     # GA size-1 grant ($578), NOT the PAES size-1 grant ($714).
     ca_sf_caap_max_grant: 578
+
+# CAAP Eligibility Manual, section 99.3-1, revised October 1, 2026.
+- name: October 2026 GA grant for a two-person unit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person2: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+    households:
+      household:
+        members: [person1, person2]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+  output:
+    ca_sf_caap_budget_unit_size: 2
+    ca_sf_caap_max_grant: 1_055
+
+- name: October 2026 GA grant for the largest charted family size.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {immigration_status: {2026: CITIZEN}}
+      person2: {immigration_status: {2026: CITIZEN}}
+      person3: {immigration_status: {2026: CITIZEN}}
+      person4: {immigration_status: {2026: CITIZEN}}
+      person5: {immigration_status: {2026: CITIZEN}}
+      person6: {immigration_status: {2026: CITIZEN}}
+      person7: {immigration_status: {2026: CITIZEN}}
+      person8: {immigration_status: {2026: CITIZEN}}
+      person9: {immigration_status: {2026: CITIZEN}}
+      person10: {immigration_status: {2026: CITIZEN}}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+  output:
+    ca_sf_caap_budget_unit_size: 10
+    ca_sf_caap_max_grant: 2_509
+
+- name: October 2026 GA grant for eleven people.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person2: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person3: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person4: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person5: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person6: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person7: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person8: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person9: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person10: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+      person11: {age: {2026: 30}, immigration_status: {2026: CITIZEN}}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+  output:
+    # $2,509 for ten people + $37 = $2,546.
+    ca_sf_caap_budget_unit_size: 11
+    ca_sf_caap_max_grant: 2_546
+
+- name: October 2026 PAES grant for one person.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+    households:
+      household:
+        members: [person1]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1]
+  output:
+    # Manual 99.1-1, revised October 1, 2026.
+    ca_sf_caap_budget_unit_size: 1
+    ca_sf_caap_max_grant: 727
+
+- name: October 2026 PAES grant for eight people follows the CalWORKs increase.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person2: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person3: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person4: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person5: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person6: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person7: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person8: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+  output:
+    # $2,640 * 1.018 = $2,687.52, rounded to $2,688.
+    ca_sf_caap_budget_unit_size: 8
+    ca_sf_caap_max_grant: 2_688
+
+- name: October 2026 PAES grant for eleven people.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person2: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person3: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person4: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person5: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person6: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person7: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person8: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person9: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person10: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+      person11: {age: {2026: 30}, immigration_status: {2026: CITIZEN}, is_in_work_program: true}
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+        county_str: {2026: SAN_FRANCISCO_COUNTY_CA}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10, person11]
+  output:
+    # $3,163 for ten people + $37 = $3,200.
+    ca_sf_caap_budget_unit_size: 11
+    ca_sf_caap_max_grant: 3_200

@@ -14,7 +14,7 @@ class tx_tanf_age_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.tx.tanf.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_dependent = person("is_tax_unit_dependent", period)
         is_full_time_student = person("is_full_time_student", period)
 

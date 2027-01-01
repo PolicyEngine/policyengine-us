@@ -209,7 +209,7 @@
         members: [person1, person2]
         state_code: UT
   output:
-    # Federal SSI does not model the inmate bar, so SSI is still paid.
+    # No full month in a public institution is entered, so SSI is still paid.
     ssi: [994, 0]
     # "Individuals who are incarcerated" are not eligible.
     ut_dws_ssp_eligible: [false, false]
@@ -330,10 +330,105 @@
         members: [person1, person2]
         state_code: UT
   output:
-    # Federal SSI does not model the inmate bar: $1,491 couple rate, half
-    # each.
+    # No full month in a public institution is entered: $1,491 couple rate,
+    # half each.
     ssi: [745.5, 745.5]
     # person1 is incarcerated. As with a spouse in a facility (Case 9),
     # person2's only household member is absent, so person2 lives alone as a
     # single individual.
+    ut_dws_ssp_eligible: [false, false]
+
+- name: January 2026 SSI spouses sharing private care quarters with Medicaid paying half
+  period: 2026-01
+  input:
+    people:
+      head:
+        age: 72
+        is_tax_unit_head: true
+        receives_ssi: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: false
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        receives_ssi: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: false
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      shared_quarters:
+        members: [head, spouse]
+        state_code: UT
+  output:
+    ssi_federal_living_arrangement: [OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+    # Federal SSI: $1,491 / 2 = $745.50 per spouse.
+    ssi: [745.50, 745.50]
+    # Both receive SSI, share quarters and Medicaid pays only half.
+    ut_dws_ssp_eligible: [true, true]
+    # Manual 205-10 (2026): $5.75 / 2 = $2.875 per spouse.
+    ut_dws_ssp: [2.875, 2.875]
+
+- name: Case 7 with a full month in jail entered, federal SSI stops too.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+        receives_ssi: true
+      person2:
+        age: 45
+        employment_income: 15_080
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # A full month in jail bars federal SSI. The other adult is not aged or disabled.
+    ssi: [0, 0]
+    # "Individuals who are incarcerated" are not eligible.
+    ut_dws_ssp_eligible: [false, false]
+
+- name: Case 11 with a full month in jail entered, the spouse at home gets the individual SSI rate.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 72
+        is_tax_unit_head: true
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      person2:
+        age: 70
+        is_tax_unit_spouse: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    # The inmate gets $0. The spouse gets the $994 individual rate minus $0 income.
+    ssi: [0, 994]
+    # person2 lives alone, because person1 is incarcerated.
     ut_dws_ssp_eligible: [false, false]

@@ -7,7 +7,7 @@ class taxable_self_employment_income(Variable):
     label = "Taxable self-employment income"
     definition_period = YEAR
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/1402#a"
+    reference = "https://uscode.house.gov/us/usc/t26/s1402/#a"
 
     def formula(person, period, parameters):
         # Per 26 USC 1402(a), SE income includes:

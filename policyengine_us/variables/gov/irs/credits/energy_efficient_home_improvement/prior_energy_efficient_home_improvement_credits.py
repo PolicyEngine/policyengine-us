@@ -8,4 +8,4 @@ class prior_energy_efficient_home_improvement_credits(Variable):
     label = "Prior year energy efficient home improvement credit"
     documentation = "Energy efficient home improvement credits claimed in prior years"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25C#b_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s25C/"

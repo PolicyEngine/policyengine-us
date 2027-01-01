@@ -6,22 +6,20 @@ from policyengine_us.variables.household.demographic.geographic.county.county_en
 from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
+    readable_text,
 )
 
 
 def latest_readable_county(simulation: Simulation):
-    """The county this simulation can read for its latest known period.
+    """Read the county from the latest input period this branch can use.
 
-    The holder lists the periods of every array in its storage, whichever
-    branch stored them. A branch reused for a later year holds its own values
-    for earlier years, which only a read with its branch name finds, so read
-    each period as this simulation would (its own value, then its ancestors',
-    then the default branch's), latest start first. Returns ``None`` when no
-    known period is readable.
+    Consider only periods whose first readable county is an input. Read
+    each with this simulation's branch name, latest start first. Return
+    ``None`` when no county input is readable.
     """
     holder = simulation.get_holder("county")
     known_periods = sorted(
-        set(holder.get_known_periods()),
+        set(holder.get_input_periods(simulation.branch_name)),
         key=lambda known_period: (
             known_period.start,
             known_period.stop,
@@ -60,7 +58,7 @@ class county(Variable):
         # First look if county FIPS is provided; if so, map to county name
         county_fips: "pd.Series[str]" | None = household("county_fips", period)
 
-        county_fips = np.asarray(county_fips).astype(str)
+        county_fips = readable_text(county_fips)
         known_fips = county_fips != ""
         if not known_fips.any():
             return household("first_county_in_state", period)

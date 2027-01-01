@@ -1,0 +1,15 @@
+description: Connecticut provides this refundable credit amount for each licensed family child care home a taxpayer owns.
+values:
+  # Conn. Gen. Stat. 12-704j applies to taxable years commencing on or after
+  # January 1, 2026 (P.A. 25-168 sec. 372), so the amount is zero before then.
+  2025-01-01: 0
+  2026-01-01: 500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Connecticut licensed family child care home credit amount
+  reference:
+    - title: Conn. Gen. Stat. § 12-704j(a) - Credit for owner of family child care home (P.A. 25-168, § 372, applicable to taxable years commencing on or after January 1, 2026)
+      href: https://www.cga.ct.gov/2026/sup/chap_229.htm#sec_12-704j
+    - title: 2026 Form CT-1040 Instructions, Line 20e - Licensed Family Child Care Home Credit
+      href: https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf#page=4

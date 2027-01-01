@@ -5,6 +5,7 @@ class MedicaidLTSSSetting(Enum):
     INSTITUTIONAL = "Institutional"
     HCBS = "Home and community-based services"
     UNKNOWN = "Unknown"
+    NONE = "None"
 
 
 class medicaid_ltss_setting(Variable):
@@ -17,8 +18,23 @@ class medicaid_ltss_setting(Variable):
     documentation = (
         "Explicit setting input for the opt-in Medicaid LTSS financial "
         "threshold screen. INSTITUTIONAL means residence in a nursing "
-        "facility or other medical institution for at least 30 consecutive "
-        "days; Delaware applies its 250% standard only to nursing facility "
+        "facility or other medical institution satisfying the federal "
+        "30-consecutive-day institutionalization requirement in 42 CFR "
+        "435.236 and 435.622(c). State timing "
+        "nuances—such as certified stays expected to reach 30 days, early "
+        "death before day 30, admission presumptions, and post-day-one "
+        "hospital interruptions in Georgia § 2235, Indiana 405 IAC "
+        "2-1.1-5(g) and Medicaid PM 3400 p. 31 (where state expected-stay "
+        "and early-death deeming diverge from federal 42 CFR 435.622(c); "
+        "see us-in:medicaid-ltss-30-day-early-death-and-expected-stay), "
+        "Idaho IDAPA 16.03.05.735.03, Tennessee short-stay hospice/death "
+        "exceptions, and New Mexico early transfer/death exceptions "
+        "(N.M. Admin. Code § 8.281.500.18; stays under 30 days using the "
+        "lower 100% SSI-FBR route are unmodeled)—are adjudicated outside "
+        "this screen "
+        "and assumed resolved under the governing standard by the caller "
+        "when supplying INSTITUTIONAL; "
+        "Delaware applies its 250% standard only to nursing facility "
         "residents, so a hospitalized Delaware applicant falls outside the "
         "modeled setting (DSSM 20100.2.2). UNKNOWN is fail-closed. This "
         "input is independent of is_in_medicaid_facility and does not "
@@ -27,6 +43,7 @@ class medicaid_ltss_setting(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.236",
+        "https://www.law.cornell.edu/cfr/text/42/435.622",
         "https://www.law.cornell.edu/cfr/text/42/435.217",
         "https://regulations.delaware.gov/api/AdminCode/title16/20000/61c317a6-5b56-4745-83ff-60107295dd03#page=1",
     )

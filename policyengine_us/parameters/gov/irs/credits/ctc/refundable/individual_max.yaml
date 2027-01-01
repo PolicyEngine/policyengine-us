@@ -39,9 +39,9 @@ metadata:
       interval: 100
   reference:
     - title: 26 U.S. Code § 24(h)(5)(A) - Child tax credit refundable portion
-      href: https://www.law.cornell.edu/uscode/text/26/24#h_5_A
+      href: https://uscode.house.gov/us/usc/t26/s24/
     - title: 26 U.S. Code § 24(i)(1) - Inflation adjustment for refundable amount
-      href: https://www.law.cornell.edu/uscode/text/26/24#i_1
+      href: https://uscode.house.gov/us/usc/t26/s24/#i-1
     - title: 2027 IRS data release
       href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=8
     - title: 2026 IRS data release

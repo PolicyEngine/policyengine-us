@@ -31,7 +31,7 @@
   output:
     mt_tanf_countable_income: 0
 
-- name: Case 4, child support expense deducted from unearned income.
+- name: Case 4, child support expense is deducted from combined earned and unearned income.
   period: 2023-01
   absolute_error_margin: 0.1
   input:
@@ -49,7 +49,249 @@
         members: [person1]
         state_code: MT
   output:
-    # max(600 - 0, 0) + 100 = 700
-    # Note: child_support_expense is deducted in mt_tanf_gross_unearned_income,
-    # but here mt_tanf_gross_unearned_income is mocked directly as 100.
-    mt_tanf_countable_income: 700
+    # 600 + 100 - (1,200 / 12) = 600.
+    mt_tanf_countable_income: 600
+
+- name: An earnings-only household deducts support paid for a child outside the household
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 2_400}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # Monthly wages are 9,600 / 12 = 800, below the two-person gross limit of 1,162.
+    mt_tanf_gross_earned_income_person: [800, 0]
+    mt_tanf_gmi_eligible: true
+    # (800 - 200) * 0.75 = 450. Then 450 - (2,400 / 12) = 250.
+    mt_tanf_countable_income: 250
+    # The two-person payment standard is 575. 575 - 250 = 325.
+    mt_tanf: 325
+
+- name: Child support paid above combined income leaves zero countable income
+  period: 2023-01
+  input:
+    people:
+      parent:
+        employment_income_before_lsr: 4_800
+        alimony_income: 1_200
+        child_support_expense: 3_600
+    households:
+      household:
+        members: [parent]
+        state_code: MT
+  output:
+    # (400 - 200) * 0.75 + 100 - 300 = -50, floored at zero.
+    mt_tanf_countable_income: 0
+
+- name: Support paid by an SSI recipient outside the assistance unit is excluded
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+      excluded_parent:
+        age: {2026: 40}
+        is_tax_unit_head_or_spouse: {2026: true}
+        receives_ssi: {2026-10: true}
+        is_disabled: {2026: true}
+        child_support_expense: {2026: 2_400}
+    spm_units:
+      unit:
+        members: [parent, child, excluded_parent]
+    households:
+      household:
+        members: [parent, child, excluded_parent]
+        state_code: {2026: MT}
+  output:
+    mt_tanf_assistance_unit_size: 2
+    # (800 - 200) * 0.75 = 450. The excluded parent's 2,400 / 12 provides no deduction.
+    mt_tanf_countable_income: 450
+    # The two-person payment standard is 575. 575 - 450 = 125.
+    mt_tanf: 125
+
+- name: June 2003 retains the earlier deduction from unearned income only
+  period: 2003-06
+  input:
+    state_code: {2003: MT}
+    employment_income_before_lsr: {2003: 9_600}
+    alimony_income: {2003: 1_200}
+    child_support_expense: {2003: 2_400}
+    # Supply unit membership and zero care costs for the income calculation.
+    mt_tanf_payment_eligible_parent: true
+    mt_tanf_payment_eligible_child: false
+    mt_tanf_dependent_care_deduction: 0
+  output:
+    # Before the modeled transition, max(100 - 200, 0) leaves no unearned income.
+    mt_tanf_gross_unearned_income: 0
+    # (800 - 200) * 0.75 = 450.
+    mt_tanf_countable_income: 450
+
+- name: Combined child support disregard applied by July 2003
+  period: 2003-07
+  input:
+    state_code: {2003: MT}
+    employment_income_before_lsr: {2003: 9_600}
+    alimony_income: {2003: 1_200}
+    child_support_expense: {2003: 2_400}
+    # Supply unit membership and zero care costs for the income calculation.
+    mt_tanf_payment_eligible_parent: true
+    mt_tanf_payment_eligible_child: false
+    mt_tanf_dependent_care_deduction: 0
+  output:
+    # Gross unearned income is 1,200 / 12 = 100.
+    mt_tanf_gross_unearned_income: 100
+    # (800 - 200) * 0.75 + 100 - (2,400 / 12) = 350.
+    mt_tanf_countable_income: 350
+
+- name: Combined child support disregard applies in December 2017
+  period: 2017-12
+  input:
+    state_code: {2017: MT}
+    employment_income_before_lsr: {2017: 9_600}
+    alimony_income: {2017: 1_200}
+    child_support_expense: {2017: 2_400}
+  output:
+    # Gross unearned income is 1,200 / 12 = 100.
+    mt_tanf_gross_unearned_income: 100
+    # (800 - 200) * 0.75 + 100 - (2,400 / 12) = 350.
+    mt_tanf_countable_income: 350
+
+- name: Negative support does not increase countable income
+  period: 2026-10
+  input:
+    state_code: {2026: MT}
+    employment_income_before_lsr: {2026: 9_600}
+    child_support_expense: {2026: -1_200}
+  output:
+    mt_tanf_gross_unearned_income: 0
+    # (800 - 200) * 0.75 - max(-1,200 / 12, 0) = 450.
+    mt_tanf_countable_income: 450
+
+- name: A verified February withholding replaces the annual average
+  period: 2026-02
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 200}
+        mt_tanf_verified_child_support: {2026-02: 200}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # (800 - 200) * 0.75 - 200 = 250. The grant is 575 - 250.
+    mt_tanf_gross_income: 800
+    mt_tanf_countable_income: 250
+    mt_tanf: 325
+
+- name: Verified support withheld in February ends before October
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        weekly_hours_worked: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 200}
+        mt_tanf_verified_child_support: {2026-02: 200, 2026-10: 0}
+        mt_tanf_has_verified_child_support: {2026-10: true}
+      child:
+        age: {2026: 10}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MT}
+  output:
+    # The explicit zero leaves (800 - 200) * 0.75 = 450, so the grant is 575 - 450.
+    mt_tanf_gross_income: 800
+    mt_tanf_countable_income: 450
+    mt_tanf: 125
+
+- name: A monthly support report only replaces that payer's recurring amount for that month
+  period: 2026-10
+  input:
+    people:
+      parent1:
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 2_400}
+        mt_tanf_has_verified_child_support: {2026-02: true}
+        mt_tanf_verified_child_support: {2026-02: 0}
+      parent2:
+        is_tax_unit_head_or_spouse: {2026: true}
+        child_support_expense: {2026: 1_200}
+    spm_units:
+      unit:
+        members: [parent1, parent2]
+        mt_tanf_countable_earned_income: {2026-02: 450, 2026-10: 450}
+    households:
+      household:
+        members: [parent1, parent2]
+        state_code: {2026: MT}
+  output:
+    # February deducts only 1,200 / 12. October deducts (2,400 + 1,200) / 12.
+    mt_tanf_countable_income: {2026-02: 350, 2026-10: 150}
+
+- name: Unreported and negative verified child support clamp to zero without negative annual sums
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 9_600
+        is_tax_unit_head_or_spouse: true
+        child_support_expense: 1_200
+        mt_tanf_verified_child_support: {2026-02: -50}
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MT
+  output:
+    # Negative verified support in February clamps to $0 (does not fall back to $100).
+    mt_tanf_qualifying_child_support:
+      2026-02: [0, 0]
+      2026-03: [100, 0]
+      2026: [1_100, 0]
+    mt_tanf_countable_income:
+      2026-02: 450
+      2026-03: 350

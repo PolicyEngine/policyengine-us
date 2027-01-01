@@ -84,11 +84,11 @@ metadata:
   uprating: gov.ssa.nawi
   reference:
     - title: 42 U.S.C. § 430(b)
-      href: https://www.law.cornell.edu/uscode/text/42/430#b
+      href: https://uscode.house.gov/us/usc/t42/s430/#b
       # (b)(1) sets the base at $60,600 for 1994
       # (b)(2) indexes based on the national average wage index relative to 1992
     - title: 26 U.S.C. § 3121(a)(1)
-      href: https://www.law.cornell.edu/uscode/text/26/3121#a_1
+      href: https://uscode.house.gov/us/usc/t26/s3121/#a-1
       # Defines wages for FICA tax purposes as amounts from the benefit base.
     - title: Contribution And Benefit Base
       href: https://www.ssa.gov/oact/cola/cbb.html

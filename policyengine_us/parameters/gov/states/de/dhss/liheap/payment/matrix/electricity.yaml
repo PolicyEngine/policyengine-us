@@ -1,20 +1,28 @@
 description: Delaware provides these regular heating benefits for electricity under the Low Income Home Energy Assistance Program.
 
 1:
+  2026-10-01: 1346
   2025-10-01: 1391
 2:
+  2026-10-01: 870
   2025-10-01: 1190
 3:
+  2026-10-01: 521
   2025-10-01: 988
 4:
+  2026-10-01: 362
   2025-10-01: 588
 5:
+  2026-10-01: 273
   2025-10-01: 394
 6:
+  2026-10-01: 217
   2025-10-01: 283
 7:
+  2026-10-01: 178
   2025-10-01: 215
 8:
+  2026-10-01: 170
   2025-10-01: 192
 
 metadata:
@@ -26,3 +34,5 @@ metadata:
   reference:
     - title: Delaware FY2026 Energy Assistance Program Benefit Matrix
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Delaware FY2027 Energy Assistance Program Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/DE_BenefitMatrix_Heating_2027.pdf#page=1

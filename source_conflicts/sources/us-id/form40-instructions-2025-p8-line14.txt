@@ -1,0 +1,10 @@
+Source: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=10
+Retrieved: 2026-12-16 (America/New_York)
+Source PDF SHA-256: 502b15effde4a654d13a4d76b98aaae8510de6f9c8f05fb8c2364c7e29b1ef87
+PDF page 10 (printed page 8), Form 40 line 14. Text extracted with pdftotext; line breaks joined within each item.
+
+Itemized Deductions
+If you use federal Schedule A to itemize, follow these instructions for line 14.
+If federal Schedule A, line 5d, is:
+• $40,000 or less ($20,000 if married filing separately), enter the amount from federal Schedule A, line 5a.
+• More than $40,000 ($20,000 if married filing separately), subtract lines 5b and 5c from line 5e, and enter the amount here. Enter zero for any result less than zero.

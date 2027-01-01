@@ -9,6 +9,7 @@
 - name: Household of size 2 with income less than or equal to $1,831 should have value 1. 
   period: 2022
   input:
+    state_code: OR
     or_wfhdc_eligible: true
     tax_unit_fpg: 18_333
     or_wfhdc_household_income: 1_831

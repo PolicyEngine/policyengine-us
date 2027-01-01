@@ -74,6 +74,33 @@ def state_fips_by_state_code() -> "pd.Series[str]":
     )
 
 
+@lru_cache(maxsize=None)
+def county_str_by_fips() -> "pd.Series[str]":
+    """Name of each county in the County enum, by five-digit county FIPS code.
+
+    A county that the enum doesn't have maps to UNKNOWN."""
+    counties = load_county_fips_dataset().drop_duplicates("county_fips")
+    positions = map_county_string_to_enum(counties["county_name"], counties["state"])
+    return pd.Series(
+        np.array(County._member_names_)[positions.to_numpy()],
+        index=counties["county_fips"].to_numpy(),
+    )
+
+
+def readable_text(values):
+    """Entered text as str. Core can store it as UTF-8 bytes.
+
+    Bytes that aren't UTF-8 match no county name or code.
+    """
+    return np.array(
+        [
+            value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value)
+            for value in np.asarray(values)
+        ],
+        dtype=str,
+    )
+
+
 def map_county_string_to_enum(
     county_name: "pd.Series[str]", state_code: "pd.Series[str]"
 ) -> "pd.Series[int]":

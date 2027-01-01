@@ -1,0 +1,14 @@
+description: Louisiana limits the weekly benefit amount to at least this amount under Unemployment Insurance.
+
+values:
+  2022-08-01: 35
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Louisiana UI minimum weekly benefit amount
+  reference:
+    - title: Louisiana Revised Statutes § 23:1592
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83605
+    - title: Louisiana Works, Unemployment Benefits Rights and Information (Rev. 08/2026)
+      href: https://www.laworks.net/Downloads/UI/UIBenefitRightsInformation.pdf#page=5

@@ -1,0 +1,50 @@
+description: The Centers for Medicare and Medicaid Services (CMS) reports and projects this Medicaid spending per enrollee, which is total Medicaid expenditures (federal and state, including benefits and program administration) divided by average Medicaid enrollment.
+metadata:
+  unit: currency-USD
+  period: year
+  label: CMS Medicaid spending per enrollee
+  reference:
+  # Table17 Health Insurance Enrollment and Enrollment Growth Rates,
+  # "Spending per Enrollee ($)", Row 25 "Medicaid": total Medicaid spending
+  # divided by Medicaid enrollment (excluding U.S. territories). Historical
+  # for 2013-2024, projected for 2025-2034. ZIP Last-Modified 2026-09-03,
+  # sha256 264f822618a5e1829138aea57cc6c8bf45bbaf072a72898fef5547f7ece6cd70,
+  # retrieved 2026-12-07 from
+  # https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/projected
+  - title: CMS National Health Expenditure Projections 2025-2034, Table 17
+    href: https://www.cms.gov/files/zip/nhe-projections-tables.zip
+  # Medicaid expenditures are derived primarily from state Form CMS-64
+  # reports (file page 16); 2014-2024 Medicaid enrollment is estimated by the
+  # CMS Office of the Actuary from Form CMS-64 (file page 34). sha256
+  # 9c5755666847a78103016f04da937326744071a9a6736f4e77e91ce9e7af8629.
+  - title: "CMS National Health Expenditure Accounts: Methodology Paper, 2024 #page 16,34"
+    href: https://www.cms.gov/files/document/definitions-sources-and-methods.pdf#page=16
+values:
+  # Historical.
+  2013-01-01: 7_532
+  2014-01-01: 7_463
+  2015-01-01: 7_596
+  2016-01-01: 7_690
+  2017-01-01: 7_825
+  2018-01-01: 8_131
+  2019-01-01: 8_446
+  2020-01-01: 8_823
+  2021-01-01: 8_713
+  2022-01-01: 8_893
+  2023-01-01: 9_473
+  2024-01-01: 11_050
+  # Projections.
+  2025-01-01: 12_442
+  2026-01-01: 13_082
+  2027-01-01: 13_730
+  2028-01-01: 14_266
+  2029-01-01: 14_901
+  2030-01-01: 15_526
+  2031-01-01: 16_214
+  2032-01-01: 16_939
+  2033-01-01: 17_730
+  2034-01-01: 18_554
+  # From 2035, growth glides from the 2033-2034 rate (18_554 / 17_730, 4.6%
+  # a year) to the 2026 Medicare Trustees' long-range per capita health
+  # spending rates (4.3% in 2050, 4.1% in 2100), and later years hold the
+  # 2100 value; see set_all_uprating_parameters in uprating_extensions.py.

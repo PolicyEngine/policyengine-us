@@ -1,0 +1,14 @@
+description: California uses this number of weeks to convert high-quarter wages to average weekly wages above the statutory earnings table under the Unemployment Insurance program.
+
+values:
+  2003-01-01: 13
+
+metadata:
+  unit: week
+  period: quarter
+  label: California UI weekly benefit calculation quarter length
+  reference:
+    - title: California Unemployment Insurance Code § 1280(c), 2002 Stats., 3rd Ex. Sess., Ch. 4, Sec. 1
+      href: https://clerk.assembly.ca.gov/sites/clerk.assembly.ca.gov/files/archive/Statutes/2002/2002_Statutes_1667_Vol_6.pdf#page=279
+    - title: "EDD Unemployment Insurance Benefit Table (DE 1101BT5) #page 1-3"
+      href: https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1101bt5.pdf#page=1

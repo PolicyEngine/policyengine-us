@@ -63,18 +63,15 @@ per-capita series keep the default path: 348 variables, including 16 stored
 in the default dataset. From 2036 to 2100, that path grows 10.393 times per
 capita, versus 9.418 for wages.
 
-A ``Microsimulation`` built from a single-year dataset calls
-``extend_single_year_dataset`` without ``system=``, so the default system ages
-that dataset. By default the extension runs through the last year in the
-CPI-U YAML, 2036, and inputs age on the default paths through that year. For
-a later year core uprates each input whose variable names an ``uprating``
-parameter from its 2036 value on the reformed system's path, so that year
-carries only the gap accumulated by 2036. The SOI totals keep their CBO values
-through 2036 here, so the gap falls on the input that reads
-``gov.ssa.uprating`` directly, ``veterans_benefits``: the index reads 403.287
-by default against 407.218 here at 2036, a ratio of 0.990347. To age inputs
-on these paths, pass a dataset that ``extend_single_year_dataset`` extended
-with the reformed system.
+A ``Microsimulation`` built from a single-year dataset ages it on the system
+the simulation runs on, so under this assumption its stored years follow the
+paths above. By default the extension runs through the last year in the CPI-U
+YAML, 2036. For a later year core uprates each input whose variable names an
+``uprating`` parameter from its 2036 value on the same system. The SOI totals
+keep their CBO values through 2036 here, so within those years the assumption
+moves the input that reads ``gov.ssa.uprating`` directly,
+``veterans_benefits``: the index reads 407.218 here at 2036, against 403.287
+by default.
 
 Order with other reforms. The assumption rewrites the parameters above for
 years after their last published values, so list it before any policy reform

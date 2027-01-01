@@ -1,0 +1,45 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_400/O400/402-2_(5_1_16_to_9_30_26)_Income_of_Ineligible_Household_Members_-_SNAP.htm
+Whole page, policy effective May 1, 2016 to September 30, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: ae54be9447c863278a417890ba9aaaa9cefea99eca2e360356c6d3682a11b773
+
+Child Care, Financial and SNAP Eligibility Policy Manual
+
+Click here to see this page in full context
+
++-----------------------------------------------------------------------+
+| Obsolete Policy                                                       |
++-----------------------------------------------------------------------+
+| DWS Eligibility Manual                                                |
++-----------------------------------------------------------------------+
+
+Obsolete 402-2 Income of Ineligible Household Members - SNAP
+
+  ---------------------------
+  See Prior Obsolete Policy
+  ---------------------------
+
+Policy Effective:  May 1, 2016 to September 30, 2026
+
+Ineligible Household Members (applies to the ineligible household members listed below):
+
+Ineligible Non-Citizens who are “Qualified”, but do not meet the definition of “Eligible” as defined in policy 215-2B.
+
+Sponsored Non-Citizens who do not provide their sponsor’s information needed to determine eligibility.
+
+Household members who fail to, or refuse to apply for, or provide a social security number.
+
+Able-bodied Adults without Dependents who do not participate or meet an exemption.
+
+Prorate any income of the ineligible person.  Include all household members, including other ineligible members without income, in the proration. Count only the shares of eligible household members.
+
+Do not count the ineligible person in determining the income limit for the household size.
+
+Do not count the ineligible person in determining the allotment for the eligible household members.
+
+If the only person who could qualify as elderly or disabled is ineligible, use both the gross and the net income tests to determine household eligibility.
+
+Ineligible Household Members who do not meet the definition of a "Qualified Non-Citizen" in policy 215-2B and/or non-citizens who are unable or unwilling to provide documentation of their non-citizen status:
+
+Count the full amount of income of the ineligible person for all eligibility tests (gross income test, net income test, and allotment determination.)
+
+ 

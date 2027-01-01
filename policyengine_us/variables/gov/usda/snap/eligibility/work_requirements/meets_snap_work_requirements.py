@@ -8,8 +8,8 @@ class meets_snap_work_requirements(Variable):
     definition_period = MONTH
     reference = (
         "https://www.fns.usda.gov/snap/work-requirements",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#f_1",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#b",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(f)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(b)",
     )
 
     def formula(spm_unit, period, parameters):

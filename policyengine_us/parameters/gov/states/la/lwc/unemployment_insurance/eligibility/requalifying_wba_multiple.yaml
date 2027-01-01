@@ -1,0 +1,16 @@
+description: Louisiana requires a claimant paid in an earlier benefit year to earn insured wages since that year began of at least this multiple of the new weekly benefit amount, or a set share of high-quarter wages if that is less, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # A 1975 decision (307 So. 2d 679) already quotes this multiple. August 1, 2022
+  # is where the program's other eligibility parameters start.
+  2022-08-01: 6
+
+metadata:
+  unit: /1
+  period: year
+  label: Louisiana UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: Louisiana Revised Statutes § 23:1601(9)(a)(ii)
+      href: https://www.legis.la.gov/Legis/LawPrint.aspx?d=83615
+    - title: 307 So. 2d 679 (La. App. 2 Cir. 1975)
+      href: https://static.case.law/so2d/307/cases/0679-01.json

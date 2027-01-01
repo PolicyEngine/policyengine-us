@@ -326,3 +326,49 @@
   output:
     # Publication 501: such a filer can still claim their own dependents.
     nj_dependents_attending_college_exemption: 1000
+
+- name: "2026 boundary: a full-time student dependent aged 21 qualifies"
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+      student:
+        age: 21
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: NJ
+  output:
+    nj_dependents_attending_college_exemption: 1_000
+
+- name: "2026 boundary: a full-time student dependent aged 22 does not qualify"
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      parent:
+        age: 50
+        is_tax_unit_head: true
+      student:
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: NJ
+  output:
+    # N.J.S.A. 54A:3-1.1: "under the age of 22 years"; NJ-1040 line 12:
+    # under age 22 on the last day of the tax year.
+    nj_dependents_attending_college_exemption: 0

@@ -194,7 +194,18 @@ values:
     - PRESQUE_ISLE_COUNTY_MI # FIPS 26141
     - ROSCOMMON_COUNTY_MI # FIPS 26143
     - SCHOOLCRAFT_COUNTY_MI # FIPS 26153
-  2026-11-01: []
+  # FY2027 waiver (Michigan BEM 620 and MDHHS work requirements guidance):
+  # Seven counties and five cities are approved through 2027-10-31. This
+  # list includes the seven full counties.
+  2026-11-01:
+    - ALCONA_COUNTY_MI # FIPS 26001
+    - CHEBOYGAN_COUNTY_MI # FIPS 26031
+    - MACKINAC_COUNTY_MI # FIPS 26097
+    - OGEMAW_COUNTY_MI # FIPS 26129
+    - OSCODA_COUNTY_MI # FIPS 26135
+    - PRESQUE_ISLE_COUNTY_MI # FIPS 26141
+    - SCHOOLCRAFT_COUNTY_MI # FIPS 26153
+  2027-11-01: []
 
 metadata:
   unit: list
@@ -228,3 +239,7 @@ metadata:
       href: https://www.fns.usda.gov/sites/default/files/resource-files/mi-abawd-response-fy2026.pdf#page=3
     - title: USDA FNS Michigan ABAWD Waiver Response, November 20, 2025 - Tables 4 and 5 (eight counties), implementation date (2025-11-01), and expiration date (2026-10-31)
       href: https://www.fns.usda.gov/sites/default/files/resource-files/mi-abawd-response-fy2026.pdf#page=4
+    - title: Michigan Bridges Eligibility Manual 620, November 1, 2026
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/620.pdf#page=1
+    - title: MDHHS Work Requirements for Food Assistance (waiver locations and expiration)
+      href: https://www.michigan.gov/mdhhs/assistance-programs/food/learn-more/work-requirements

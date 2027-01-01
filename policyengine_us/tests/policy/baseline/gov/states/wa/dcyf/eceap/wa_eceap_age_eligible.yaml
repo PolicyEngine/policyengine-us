@@ -14,15 +14,17 @@
   output:
     wa_eceap_age_eligible: true
 
-- name: Age 4, within ECEAP age range.
-  period: 2025
+- name: Age four meets the preschool age requirement in 2023.
+  period: 2023
   input:
     age: 4
     state_code: WA
   output:
+    # The pre-2024 rule in WSR 19-24-014 uses three years by August 31,
+    # before age eligibility for kindergarten.
     wa_eceap_age_eligible: true
 
-- name: Age 5, generous reading - eligible to capture mid-year turn-5 carry-over.
+- name: Annual age five approximates preschool age when kindergarten entry is unknown.
   period: 2025
   input:
     age: 5
@@ -53,3 +55,55 @@
     state_code: OR
   output:
     wa_eceap_age_eligible: false
+
+- name: A five-year-old is no longer eligible after beginning kindergarten.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 5
+    state_code: WA
+    wa_eceap_family_income: 0
+    wa_eceap_has_begun_kindergarten:
+      2026-09: false
+      2026-10: true
+  output:
+    # WAC 110-425-0080 ends ECEAP at kindergarten entry. The modeled school-day
+    # slot is $15,638 / 12 = $1,303.17 in September, and $0 in October.
+    wa_eceap_age_eligible:
+      2026-09: true
+      2026-10: false
+    wa_eceap:
+      2026-09: 1_303.17
+      2026-10: 0
+
+- name: The preschool age test applies alongside the foster-child income rule.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 150_000
+        is_single_parent_household: false
+      child:
+        age: 4
+        is_in_foster_care:
+          2026-01: true
+          2026-02: false
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # Age four is in the three-to-five modeled age range. The foster child's
+    # $0 of countable income is below $139,313 × 52% × 36% = $26,079.39.
+    wa_eceap_age_eligible:
+      2026-01: [false, true]
+    wa_eceap_eligible:
+      2026-01: [false, true]

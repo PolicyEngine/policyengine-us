@@ -1,0 +1,154 @@
+- name: Single filer below the phase-out gets the lesser of property tax and $300
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 10_000
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: true
+    # min(1,000 property tax, 300 maximum) = 300
+    in_lake_county_residential_income_tax_credit: 300
+
+- name: Property tax below the maximum limits the credit
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 10_000
+    real_estate_taxes: 200
+  output:
+    in_lake_county_residential_income_tax_credit: 200
+
+- name: Income of exactly $18,000 enters the phase-out with a full $300
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: JOINT
+    in_lake_county_residential_income_tax_credit_income: 18_000
+    real_estate_taxes: 1_000
+  output:
+    # 0.5 * (18,600 - 18,000) = 300
+    in_lake_county_residential_income_tax_credit: 300
+
+- name: Phase-out range halves the income below $18,600
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: JOINT
+    in_lake_county_residential_income_tax_credit_income: 18_300
+    real_estate_taxes: 1_000
+  output:
+    # 0.5 * (18,600 - 18,300) = 150
+    in_lake_county_residential_income_tax_credit: 150
+
+- name: Phase-out amount above the property tax paid uses the property tax
+  period: 2021
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: HEAD_OF_HOUSEHOLD
+    in_lake_county_residential_income_tax_credit_income: 18_400
+    real_estate_taxes: 50
+  output:
+    # min(0.5 * (18,600 - 18,400) = 100, 50 property tax) = 50
+    in_lake_county_residential_income_tax_credit: 50
+
+- name: Income one dollar below the limit leaves 50 cents
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 18_599
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: true
+    in_lake_county_residential_income_tax_credit: 0.5
+
+- name: Income at the $18,600 limit is not eligible
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 18_600
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_lake_county_residential_income_tax_credit: 0
+
+- name: Married filing separately gets at most $150 from 2021
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SEPARATE
+    in_lake_county_residential_income_tax_credit_income: 8_000
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit: 150
+
+- name: Married filing separately phases out between $9,000 and $9,300
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SEPARATE
+    in_lake_county_residential_income_tax_credit_income: 9_100
+    real_estate_taxes: 1_000
+  output:
+    # 0.5 * (9,300 - 9,100) = 100
+    in_lake_county_residential_income_tax_credit: 100
+
+- name: Married filing separately at the $9,300 limit is not eligible
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SEPARATE
+    in_lake_county_residential_income_tax_credit_income: 9_300
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_lake_county_residential_income_tax_credit: 0
+
+- name: Before 2021 a separate filer uses the full amounts
+  period: 2020
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SEPARATE
+    in_lake_county_residential_income_tax_credit_income: 9_300
+    real_estate_taxes: 1_000
+  output:
+    # 9,300 is below the 18,000 phase-out start that applied to every filer.
+    in_lake_county_residential_income_tax_credit: 300
+
+- name: A homestead outside Lake County is not eligible
+  period: 2026
+  input:
+    state_code: IN
+    county_str: MARION_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 10_000
+    real_estate_taxes: 1_000
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_lake_county_residential_income_tax_credit: 0
+
+- name: A filer who pays no property tax is not eligible
+  period: 2026
+  input:
+    state_code: IN
+    county_str: LAKE_COUNTY_IN
+    filing_status: SINGLE
+    in_lake_county_residential_income_tax_credit_income: 10_000
+    real_estate_taxes: 0
+  output:
+    in_lake_county_residential_income_tax_credit_eligible: false
+    in_lake_county_residential_income_tax_credit: 0

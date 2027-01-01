@@ -6,7 +6,7 @@ metadata:
   label: Residential Clean Energy Credit fuel cell cap per kilowatt
   reference:
     - title: 26 U.S.C. § 25D(b)(1)
-      href: https://www.law.cornell.edu/uscode/text/26/25D#b_1
+      href: https://uscode.house.gov/us/usc/t26/s25D/#b-1
     # The law says $500 per half-kilowatt, but the IRS says $1,000 per kilowatt.
     # Neither specifies rounding rules.
     - title: IRS Form 5695 (2021) # Line 10.

@@ -515,3 +515,1027 @@
     nm_works_net_income_eligible: true
     nm_works_eligible: true
     nm_works: 746.5
+
+- name: A 17-year-old dependent's wages do not reduce the family's grant.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # The child's $2,400 / 12 = $200 per month is exempt under 8.102.520.9(I) NMAC.
+    # With $0 countable income, the two-person grant is $439 - $0 = $439.
+    nm_works_gross_income: 0
+    nm_works_countable_earned_income: 0
+    nm_works_countable_income: 0
+    nm_works: 439
+
+- name: An enrolled 18-year-old dependent's wages count in gross income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+      older_child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 2_400
+      younger_child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, older_child, younger_child]
+    tax_units:
+      tax_unit:
+        members: [parent, older_child, younger_child]
+    households:
+      household:
+        members: [parent, older_child, younger_child]
+        state_code: NM
+  output:
+    # Each child earns $2,400 / 12 = $200 per month.
+    # The gross income is $0 + $200 + $0 under 8.102.520.9(I) NMAC.
+    nm_works_gross_income: 200
+    nm_works_earned_income_person: [0, 200, 0]
+
+- name: A teenager's own tax return does not make them the New Mexico Works payee.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_household_head: true
+        is_tax_unit_head: true
+      teen:
+        age: 17
+        is_tax_unit_head: true
+        employment_income_before_lsr: 19_200
+    tax_units:
+      parent_return:
+        members: [parent]
+      teen_return:
+        members: [teen]
+    spm_units:
+      benefit_group:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: NM
+  output:
+    # The non-payee teen's $19,200 / 12 = $1,600 is exempt.
+    # Gross and net income are $0, so the grant is $439 - $0.
+    nm_works_earned_income_person: [0, 0]
+    nm_works_earned_income_deduction_person: [0, 0]
+    nm_works_gross_income: 0
+    nm_works_countable_earned_income: 0
+    nm_works_countable_income: 0
+    nm_works_gross_income_eligible: true
+    nm_works_net_income_eligible: true
+    nm_works: 439
+
+- name: An exemption that leaves net income at the payment standard does not make the group eligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        employment_income_before_lsr: 12_036
+      teen:
+        age: 17
+        employment_income_before_lsr: 2_400
+    spm_units:
+      benefit_group:
+        members: [parent, teen]
+    households:
+      household:
+        members: [parent, teen]
+        state_code: NM
+  output:
+    # The teen's $2,400 / 12 = $200 is exempt. The parent earns $12,036 / 12 = $1,003.
+    # ($1,003 - $125) / 2 = $439. Eligibility requires less than $439.
+    nm_works_countable_income: 439
+    nm_works_net_income_eligible: false
+    nm_works_eligible: false
+    nm_works: 0
+
+- name: Grandparent filing separately outside the linked child case
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2025: NM}}
+  output:
+    # 12 times ($439 - floor(($700 - $125) / 2)).
+    nm_works: 1824
+
+- name: Two participating members face the January gross limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 18000}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2026: NM}}
+  output:
+    # $1,500 exceeds $1,499 but is below $1,888.
+    nm_works_gross_income_eligible: false
+    nm_works_maximum_benefit: 439
+
+- name: Grandparent remains when raising a child alone
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 70}
+      child: {age: 5}
+    tax_units:
+      unit_1: {members: [grandparent, child]}
+    spm_units:
+      unit_1: {members: [grandparent, child]}
+    households:
+      unit_1: {members: [grandparent, child], state_code: {2026: NM}}
+  output:
+    # Two members at zero income.
+    nm_works: 439
+
+- name: Grandparent also parenting a child stays in the case
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+      other: {age: 7, parent_1_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent, other]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent, other]}
+    households:
+      unit_1: {members: [parent, child, grandparent, other], state_code: {2026: NM}}
+  output:
+    # All four participate.
+    nm_works_maximum_benefit: 663
+
+- name: A relative without the second generation link could be a parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2026: NM}}
+  output:
+    # All three remain.
+    nm_works_maximum_benefit: 549
+
+- name: Undocumented second parent with no support to attribute
+  period: 2025
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit_1: {members: [first, second, child]}
+    spm_units:
+      unit_1: {members: [first, second, child]}
+    households:
+      unit_1: {members: [first, second, child], state_code: {2025: NM}}
+  output:
+    # 12 times the two-person $439 standard.
+    nm_works: 5268
+
+- name: An undocumented parent's income counts by its share
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit_1: {members: [first, second, child]}
+    spm_units:
+      unit_1: {members: [first, second, child]}
+    households:
+      unit_1: {members: [first, second, child], state_code: {2026: NM}}
+  output:
+    # 8.102.520.13(D) NMAC. Only the citizen parent and child are members.
+    # ($700 - $125) x 2 / 3 = $383.33. $439 - $383 = $56.
+    nm_works_gross_income: 0
+    nm_works_maximum_benefit: 439
+    nm_works: 56
+
+- name: September wages one cent below, at and above twelve times the limit
+  period: 2026-09
+  input:
+    people:
+      first_0: {age: {2026: 35}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 16500.05}}
+      second_0: {age: {2026: 34}, is_tax_unit_spouse: {2026: true}, employment_income_before_lsr: {2026: 6155.94}}
+      child_0: {age: {2026: 1}}
+      first_1: {age: {2026: 35}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 16500.05}}
+      second_1: {age: {2026: 34}, is_tax_unit_spouse: {2026: true}, employment_income_before_lsr: {2026: 6155.95}}
+      child_1: {age: {2026: 1}}
+      first_2: {age: {2026: 35}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 16500.05}}
+      second_2: {age: {2026: 34}, is_tax_unit_spouse: {2026: true}, employment_income_before_lsr: {2026: 6155.96}}
+      child_2: {age: {2026: 1}}
+    tax_units:
+      unit_1: {members: [first_0, second_0, child_0]}
+      unit_2: {members: [first_1, second_1, child_1]}
+      unit_3: {members: [first_2, second_2, child_2]}
+    spm_units:
+      unit_1: {members: [first_0, second_0, child_0], childcare_expenses: {2026: 2394}}
+      unit_2: {members: [first_1, second_1, child_1], childcare_expenses: {2026: 2394}}
+      unit_3: {members: [first_2, second_2, child_2], childcare_expenses: {2026: 2394}}
+    households:
+      unit_1: {members: [first_0, second_0, child_0], state_code: {2026: NM}}
+      unit_2: {members: [first_1, second_1, child_1], state_code: {2026: NM}}
+      unit_3: {members: [first_2, second_2, child_2], state_code: {2026: NM}}
+  output:
+    # ($1,888 - 2 x $225) / 2 - $199.50 floors to $519. $549 - $519 = $30.
+    nm_works: [30, 30, 0]
+    nm_works_gross_income_eligible: [true, true, false]
+
+- name: October guideline uses two members after the published table ends
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 35}, person_id: {2026: 1}, parent_1_id: {2026: 2}, employment_income_before_lsr: {2026: 18408}}
+      child: {age: {2026: 5}, parent_1_id: {2026: 1}}
+      grandparent: {age: {2026: 70}, person_id: {2026: 2}}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2026: NM}}
+  output:
+    # $1,534 exceeds 85% of ($15,960 + $5,680) / 12.
+    nm_works_gross_income_eligible: false
+    nm_works_maximum_benefit: 439
+
+- name: Empty explicit roster has no standard or gross eligibility
+  period: 2026-01
+  input:
+    state_code: NM
+    nm_works_benefit_group_member: false
+  output:
+    nm_works_maximum_benefit: 0
+    nm_works_gross_income_eligible: false
+
+- name: Monthly income sources keep cents and genuine fractions
+  period: 2026-01
+  input:
+    state_code: NM
+    spm_unit_size: 3
+    nm_works_earned_income_person: {2026-01: 1500.01, 2026-02: 1500.01}
+    tanf_gross_unearned_income: {2026-01: 387.99, 2026-02: 387.991}
+  output:
+    # January equals $1,888. February exceeds it by $0.001.
+    nm_works_gross_income_eligible: {2026-01: true, 2026-02: false}
+
+- name: Two annual sources for one person retain separate cents
+  period: 2026-01
+  input:
+    state_code: NM
+    spm_unit_size: 3
+    employment_income_before_lsr: 16500.05
+    self_employment_income_before_lsr: 6155.95
+  output:
+    # $22,656 is exactly 12 times $1,888.
+    nm_works_gross_income_eligible: true
+
+- name: Six people at 85 percent of the October guideline alone
+  period: 2026
+  input:
+    people: &six_people
+      a: {age: 42, employment_income_before_lsr: 18853, is_tax_unit_head: true}
+      b: {age: 41, employment_income_before_lsr: 18853, is_tax_unit_spouse: true}
+      c: {age: 3}
+      d: {age: 5}
+      e: {age: 7}
+      f: {age: 9}
+    marital_units: &six_marriages
+      couple: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      family: &six_return {members: &six [a, b, c, d, e, f]}
+    spm_units:
+      family: &six_unit {members: *six, childcare_expenses: 8400}
+    households:
+      family: &six_home {members: *six, state_code: NM}
+  output:
+    # $37,706 = 85% of $44,360. $887 - floor(($37,706/12 - $450)/2 - $700).
+    nm_works: {2026-10: 241, 2026-11: 241, 2026-12: 241, 2026: 723}
+
+- name: Six people at the limit before a reduced case
+  period: 2026
+  input:
+    people: &both_people
+      <<: *six_people
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 18408}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    marital_units: &both_marriages
+      <<: *six_marriages
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    tax_units: &both_returns
+      family: *six_return
+      parents: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+    spm_units:
+      family: *six_unit
+      reduced: &reduced_unit {members: [parent, child, grandparent]}
+    households:
+      family: *six_home
+      reduced: &reduced_home {members: [parent, child, grandparent], state_code: NM}
+  output:
+    nm_works: {2026-10: [241, 0], 2026-11: [241, 0], 2026-12: [241, 0], 2026: [723, 0]}
+
+- name: Six people at the limit after a reduced case
+  period: 2026
+  input:
+    people: *both_people
+    marital_units: *both_marriages
+    tax_units: *both_returns
+    spm_units:
+      reduced: *reduced_unit
+      family: *six_unit
+    households:
+      reduced: *reduced_home
+      family: *six_home
+  output:
+    nm_works: {2026-10: [0, 241], 2026-11: [0, 241], 2026-12: [0, 241], 2026: [0, 723]}
+
+- name: Six people one cent below and above the October annual limit
+  period: 2026
+  input:
+    people:
+      <<: *six_people
+      a: {age: 42, employment_income_before_lsr: 18852.99, is_tax_unit_head: true}
+      g: {age: 42, employment_income_before_lsr: 18853.01, is_tax_unit_head: true}
+      h: {age: 41, employment_income_before_lsr: 18853, is_tax_unit_spouse: true}
+      i: {age: 3}
+      j: {age: 5}
+      k: {age: 7}
+      l: {age: 9}
+    tax_units:
+      below: *six_return
+      above: {members: &above [g, h, i, j, k, l]}
+    spm_units:
+      below: *six_unit
+      above: {members: *above, childcare_expenses: 8400}
+    households:
+      below: *six_home
+      above: {members: *above, state_code: NM}
+  output:
+    nm_works: {2026-10: [241, 0], 2026: [723, 0]}
+
+- name: One reported child identifies the undocumented parent across returns
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 45, immigration_status: UNDOCUMENTED, own_children_in_household: 1}
+      b: &pupil {age: 18, immigration_status: CITIZEN, is_in_secondary_school: true}
+      c: *parent
+      d: {<<: *pupil, social_security_survivors: 3000}
+      e: *parent
+      f: {<<: *pupil, social_security_survivors: 3923.88}
+      g: *parent
+      h: &at_standard {<<: *pupil, social_security_survivors: 3924}
+      i: *parent
+      j: {<<: *pupil, social_security_survivors: 3924.12}
+      k: {<<: *parent, immigration_status: CITIZEN}
+      l: *at_standard
+      m: &earning {<<: *parent, employment_income_before_lsr: 7200}
+      n: *pupil
+      o: {<<: *parent, bank_account_assets: 0.01}
+      p: *pupil
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+      m: {members: [m]}
+      n: {members: [n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    spm_units:
+      zero: {members: [a, b]}
+      partial: {members: [c, d]}
+      below: {members: [e, f]}
+      at: {members: [g, h]}
+      above: {members: [i, j]}
+      citizen: {members: [k, l]}
+      wages: {members: [m, n]}
+      savings: {members: [o, p]}
+    households:
+      zero: {members: [a, b], state_code: NM}
+      partial: {members: [c, d], state_code: NM}
+      below: {members: [e, f], state_code: NM}
+      at: {members: [g, h], state_code: NM}
+      above: {members: [i, j], state_code: NM}
+      citizen: {members: [k, l], state_code: NM}
+      wages: {members: [m, n], state_code: NM}
+      savings: {members: [o, p], state_code: NM}
+  output:
+    # 12 times $327 less floored monthly benefits. The citizen pair gets $439 less $327.
+    nm_works: [3924, 924, 12, 0, 0, 1344, 0, 0]
+
+- name: On one return keep the existing wage treatment when support is unresolved
+  period: 2026
+  input:
+    people:
+      first: *parent
+      child: {age: 5}
+      second: *earning
+      other: {age: 5}
+    tax_units: &pairs
+      one: {members: [first, child]}
+      two: {members: [second, other]}
+    spm_units: *pairs
+    households:
+      one: {members: [first, child], state_code: NM}
+      two: {members: [second, other], state_code: NM}
+  output:
+    # 12 x $327 or, with wages, 12 x ($439 - floor(($600 - $125)/2)).
+    nm_works: [3924, 2424]
+
+- name: Exclude both grandparents only when links or marriage identify both
+  period: 2026
+  input:
+    people:
+      a: &mother {age: 35, person_id: 1, parent_1_id: 2}
+      b: &young {age: 5, parent_1_id: 1}
+      c: &grandmother {age: 62, person_id: 2}
+      d: &man {age: 64, social_security_retirement: 6000}
+      e: *mother
+      f: *young
+      g: *grandmother
+      h: *man
+      i: &linked {<<: *mother, parent_2_id: 3}
+      j: *young
+      k: *grandmother
+      l: &grandfather {<<: *man, person_id: 3}
+      m: *linked
+      n: *young
+      o: *grandmother
+      p: *grandfather
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      cd: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      kl: {members: [k, l]}
+      m: {members: [m]}
+      n: {members: [n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    tax_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      ij: {members: [i, j]}
+      kl: {members: [k, l]}
+      mn: {members: [m, n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    spm_units:
+      married: {members: [a, b, c, d]}
+      unknown: {members: [e, f, g, h]}
+      both: {members: [i, j, k, l]}
+      linked: {members: [m, n, o, p]}
+    households:
+      married: {members: [a, b, c, d], state_code: NM}
+      unknown: {members: [e, f, g, h], state_code: NM}
+      both: {members: [i, j, k, l], state_code: NM}
+      linked: {members: [m, n, o, p], state_code: NM}
+  output:
+    # 8.102.400.11(B). 12 x $439, or 12 x ($663 - $500) if unresolved.
+    nm_works: [5268, 1956, 5268, 5268]
+
+- name: A linked grandparent's cents do not affect the two members' liquid resources
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 36, person_id: 1, parent_1_id: 2}
+      b: &kid {age: 4, parent_1_id: 1}
+      c: &elder {age: 61, person_id: 2, bank_account_assets: 1499.99}
+      d: *adult
+      e: *kid
+      f: {<<: *elder, bank_account_assets: 1500}
+      g: *adult
+      h: *kid
+      i: {<<: *elder, bank_account_assets: 1500.01}
+      j: *adult
+      k: *kid
+      l: {<<: *elder, bank_account_assets: 5000.10}
+      m: *adult
+      n: *kid
+      o: {<<: *elder, bank_account_assets: 1500}
+    tax_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+      jk: {members: [j, k]}
+      l: {members: [l]}
+      mn: {members: [m, n]}
+      o: {members: [o]}
+    spm_units:
+      below: {members: [a, b, c], spm_unit_cash_assets: 1499.99}
+      at: {members: [d, e, f], spm_unit_cash_assets: 1500}
+      above: {members: [g, h, i], spm_unit_cash_assets: 1500.01}
+      high: {members: [j, k, l], spm_unit_cash_assets: 5000.10}
+      mismatch: {members: [m, n, o], spm_unit_cash_assets: 1500.01}
+    households:
+      below: {members: [a, b, c], state_code: NM}
+      at: {members: [d, e, f], state_code: NM}
+      above: {members: [g, h, i], state_code: NM}
+      high: {members: [j, k, l], state_code: NM}
+      mismatch: {members: [m, n, o], state_code: NM}
+  output:
+    # 8.102.500.8(A)(3). Only the last unit has unexplained savings.
+    nm_works: [5268, 5268, 5268, 5268, 0]
+
+- name: Parent deduction A in 2025 with two named parents and a separate grandparent return
+  period: 2025
+  input: &home_a
+    people: &people_a
+      a: &first_parent
+        age: 36
+        person_id: 1
+        parent_1_id: 4
+        employment_income_before_lsr: 9000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      b: &second_parent
+        age: 34
+        person_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      c: &their_child
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      d: &grandparent_a
+        age: 66
+        person_id: 4
+        social_security_retirement: 1368
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    marital_units: &marital_a
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units: &returns_a
+      abc: {members: [a, b, c]}
+      d: {members: [d]}
+    spm_units:
+      family: &unit_a {members: [a, b, c, d]}
+    households:
+      family: &house_a {members: [a, b, c, d], state_code: NM}
+  output:
+    # 8.102.520.12(C)(2) and 8.102.620.9(B)(4). 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction A in 2026 with the October payment increase
+  period: 2026
+  input: *home_a
+  output:
+    # 9 x ($549 - $262) + 3 x ($550 - $262).
+    nm_works: 3447.0000
+
+- name: Parent deduction A in 2024 with the July membership and rounding changes
+  period: 2024
+  input: *home_a
+  output:
+    # 6 x ($663 - $114 - $262.50) + 6 x ($549 - $262).
+    nm_works: 3441.0000
+
+- name: Parent deduction B with no grandparent income
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      d: {<<: *grandparent_a, social_security_retirement: 0}
+  output:
+    # 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction C with earnings for both parents
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 6000}
+      b: {<<: *second_parent, employment_income_before_lsr: 4800}
+  output:
+    # 12 x ($549 - ($500 - $225) / 2 - ($400 - $225) / 2).
+    nm_works: 3888.0000
+
+- name: Parent deduction D with earnings at the flat deduction
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 2700}
+  output:
+    # $225 monthly wages are fully deducted. 12 x $549.
+    nm_works: 6588.0000
+
+- name: Parent deduction E with one dollar of countable earnings
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      a: {<<: *first_parent, employment_income_before_lsr: 2724}
+  output:
+    # 12 x ($549 - ($227 - $225) / 2).
+    nm_works: 6576.0000
+
+- name: Parent deduction F with separate returns for the parents
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      b: {<<: *second_parent, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      ac: {members: [a, c]}
+      b: {members: [b]}
+      d: {members: [d]}
+  output:
+    # Both parents file. 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction G when only one parent is named
+  period: 2025
+  input:
+    <<: *home_a
+    people:
+      <<: *people_a
+      c: {<<: *second_parent, age: 4, person_id: 3, parent_1_id: 1}
+  output:
+    # All four remain in the case. 12 x ($663 - $114 - $262).
+    nm_works: 3444.0000
+
+- name: Parent deduction H counts both named parents without a grandparent
+  period: 2025
+  input:
+    people:
+      a:
+        age: 36
+        person_id: 1
+        employment_income_before_lsr: 9000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      b: *second_parent
+      c: *their_child
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units:
+      abc: {members: [a, b, c]}
+    spm_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: NM}
+  output:
+    # The child names both parents. 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Parent deduction for two named parents before a separate single parent family
+  period: 2025
+  input:
+    people:
+      <<: *people_a
+      e: &sole_parent {<<: *first_parent, age: 35, person_id: 11, parent_1_id: 12}
+      f: &sole_child {<<: *second_parent, age: 5, person_id: 13, parent_1_id: 11}
+      g: &sole_grandparent {<<: *grandparent_a, age: 70, person_id: 12, social_security_retirement: 0}
+    marital_units:
+      <<: *marital_a
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    tax_units:
+      <<: *returns_a
+      ef: {members: [e, f]}
+      g: {members: [g]}
+    spm_units:
+      pair: *unit_a
+      sole: &unit_sole {members: [e, f, g]}
+    households:
+      pair: *house_a
+      sole: &house_sole {members: [e, f, g], state_code: NM}
+  output:
+    # 12 x ($549 - $262) and 12 x ($439 - floor(($750 - $125) / 2)).
+    nm_works: [3444.0000, 1524.0000]
+
+- name: Parent deduction for a single parent family before two named parents
+  period: 2025
+  input:
+    people:
+      e: *sole_parent
+      f: *sole_child
+      g: *sole_grandparent
+      a: *first_parent
+      b: *second_parent
+      c: *their_child
+      d: *grandparent_a
+    marital_units:
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      ef: {members: [e, f]}
+      g: {members: [g]}
+      abc: {members: [a, b, c]}
+      d: {members: [d]}
+    spm_units:
+      sole: *unit_sole
+      pair: *unit_a
+    households:
+      sole: *house_sole
+      pair: *house_a
+  output:
+    # 12 x ($439 - $312) and 12 x ($549 - $262).
+    nm_works: [1524.0000, 3444.0000]
+
+- name: A teenager who files is a child and not a second parent
+  period: 2025
+  input: &teen_home
+    people: &teen_people
+      parent: &teen_parent {<<: *first_parent, parent_1_id: 5}
+      young: &teen_young {<<: *second_parent, age: 5, person_id: 2, parent_1_id: 1}
+      teen: &teen_filer {<<: *first_parent, age: 17, person_id: 3, parent_1_id: 1, employment_income_before_lsr: 1200}
+      elder: &teen_elder {<<: *grandparent_a, person_id: 5, social_security_retirement: 1800}
+    marital_units: &teen_marital
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+    tax_units: &teen_returns
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+    spm_units:
+      teen: &teen_unit {members: [parent, young, teen, elder]}
+    households:
+      teen: &teen_house {members: [parent, young, teen, elder], state_code: NM}
+  output:
+    # The grandmother and her pension are outside the case, and a minor's wages
+    # are exempt. One parent. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: A teenager who files beside a parent and no grandparent
+  period: 2025
+  input:
+    people:
+      parent: {<<: *first_parent, parent_1_id: 0}
+      young: *teen_young
+      teen: *teen_filer
+    marital_units:
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+    tax_units:
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+    spm_units:
+      teen: {members: [parent, young, teen]}
+    households:
+      teen: {members: [parent, young, teen], state_code: NM}
+  output:
+    # One parent. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: Two parents on one return whom different children name
+  period: 2025
+  input:
+    people: &split_people
+      a: *first_parent
+      b: *second_parent
+      c: &split_first {<<: *second_parent, age: 4, person_id: 3, parent_1_id: 1}
+      e: &split_second {<<: *second_parent, age: 7, person_id: 6, parent_1_id: 2}
+      d: &split_elder {<<: *grandparent_a, social_security_retirement: 1344}
+    marital_units: &split_marital
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      e: {members: [e]}
+      d: {members: [d]}
+    tax_units: &split_returns
+      abce: {members: [a, b, c, e]}
+      d: {members: [d]}
+    spm_units:
+      split: &split_unit {members: [a, b, c, e, d]}
+    households:
+      split: &split_house {members: [a, b, c, e, d], state_code: NM}
+  output:
+    # The grandparent is outside. 12 x ($663 - floor(($750 - $225) / 2)).
+    nm_works: 4812.0000
+
+- name: Split parents before a parent with a filing teenager
+  period: 2025
+  input:
+    people:
+      <<: [*split_people, *teen_people]
+      parent: {<<: *teen_parent, person_id: 11, parent_1_id: 15}
+      young: {<<: *teen_young, person_id: 12, parent_1_id: 11}
+      teen: {<<: *teen_filer, person_id: 13, parent_1_id: 11}
+      elder: {<<: *teen_elder, person_id: 15}
+    marital_units:
+      <<: [*split_marital, *teen_marital]
+    tax_units:
+      <<: [*split_returns, *teen_returns]
+    spm_units:
+      split: *split_unit
+      teen: *teen_unit
+    households:
+      split: *split_house
+      teen: *teen_house
+  output:
+    # 12 x ($663 - $262) and 12 x ($549 - $312).
+    nm_works: [4812.0000, 2844.0000]
+
+- name: A parent with a filing teenager before split parents
+  period: 2025
+  input:
+    people:
+      parent: {<<: *teen_parent, person_id: 11, parent_1_id: 15}
+      young: {<<: *teen_young, person_id: 12, parent_1_id: 11}
+      teen: {<<: *teen_filer, person_id: 13, parent_1_id: 11}
+      elder: {<<: *teen_elder, person_id: 15}
+      a: *first_parent
+      b: *second_parent
+      c: *split_first
+      e: *split_second
+      d: *split_elder
+    marital_units:
+      parent: {members: [parent]}
+      young: {members: [young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      e: {members: [e]}
+      d: {members: [d]}
+    tax_units:
+      parent: {members: [parent, young]}
+      teen: {members: [teen]}
+      elder: {members: [elder]}
+      abce: {members: [a, b, c, e]}
+      d: {members: [d]}
+    spm_units:
+      teen: *teen_unit
+      split: *split_unit
+    households:
+      teen: *teen_house
+      split: *split_house
+  output:
+    # 12 x ($549 - $312) and 12 x ($663 - $262).
+    nm_works: [2844.0000, 4812.0000]
+
+- name: A minor parent living with her own parent keeps the filer count
+  period: 2025
+  input:
+    people:
+      elder: {<<: *first_parent, age: 40, person_id: 1, parent_1_id: 0}
+      mother: {<<: *second_parent, age: 17, person_id: 2, parent_1_id: 1}
+      baby: {<<: *second_parent, age: 1, person_id: 3, parent_1_id: 2}
+    marital_units:
+      elder: {members: [elder]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+    tax_units:
+      family: {members: [elder, mother, baby]}
+    spm_units:
+      family: {members: [elder, mother, baby]}
+    households:
+      family: {members: [elder, mother, baby], state_code: NM}
+  output:
+    # One filer. 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: A grandmother who is another child's stepmother stays in the case
+  period: 2025
+  input:
+    people:
+      a: &step_parent {age: 35, person_id: 1, parent_1_id: 2}
+      b: &step_child {age: 5, person_id: 3, parent_1_id: 1}
+      c: &step_grandmother {age: 62, person_id: 2}
+      d: &step_grandfather {age: 64, person_id: 4}
+      e: {age: 10, person_id: 5, parent_1_id: 4}
+      f: *step_parent
+      g: *step_child
+      h: *step_grandmother
+      i: *step_grandfather
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      cd: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      hi: {members: [h, i]}
+    tax_units:
+      ab: {members: [a, b]}
+      cde: {members: [c, d, e]}
+      fg: {members: [f, g]}
+      hi: {members: [h, i]}
+    spm_units:
+      stepmother: {members: [a, b, c, d, e]}
+      grandparents: {members: [f, g, h, i]}
+    households:
+      stepmother: {members: [a, b, c, d, e], state_code: NM}
+      grandparents: {members: [f, g, h, i], state_code: NM}
+  output:
+    # 27-2B-3(K) NMSA. 12 x $775 for five. Without her husband's child both
+    # grandparents are outside. 12 x $439.
+    nm_works: [9300, 5268]

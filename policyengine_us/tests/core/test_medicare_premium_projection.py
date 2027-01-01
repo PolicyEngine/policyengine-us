@@ -25,12 +25,14 @@ exactly; update them from the next Trustees Report.
 
 Invariants:
 
-1. Source agreement (differential, model against published figures): for
-   2027-2035, the projections equal the 2026 Trustees Report's Part B
-   premium (Table V.E2), Part A premiums and deductible (Table V.E1) and
-   Part D IRMAA amounts (Table V.E4). The Part B IRMAA amounts are within
-   $0.30 of Table V.E3 through 2034 and $0.80 in 2035, where Table V.E3
-   implies a $360.90 standard premium against Table V.E2's $360.60.
+1. Source agreement (differential, model against published figures): 2027
+   holds CMS's announced amounts. For 2028-2035 the Part D IRMAA amounts
+   equal the 2026 Trustees Report's Table V.E4, and the Part B premium
+   (Table V.E2), Part A premiums and deductible (Table V.E1) and Part B
+   IRMAA amounts (Table V.E3) are within 1 percent of the Trustees figures:
+   they grow from CMS's 2027 amounts, which came in under the Trustees'
+   2027 projections (a $1,776 deductible against $1,788). Pin them exactly
+   again from the 2027 Trustees Report.
 2. Statutory rounding: in every projected year, the Part B premium and IRMAA
    amounts are multiples of 10 cents, the Part A premiums of $1 and the
    deductible of $4. A deductible midway between two multiples of $4 goes to
@@ -103,13 +105,18 @@ PART_B_SERIES = f"{CMS}.medicare_part_b_premium_per_enrollee"
 PART_A_SERIES = f"{CMS}.medicare_part_a_premium_per_enrollee"
 DEDUCTIBLE_SERIES = f"{CMS}.medicare_part_a_deductible"
 PART_D_SERIES = f"{CMS}.medicare_part_d_base_beneficiary_premium_per_enrollee"
-LAST_ANNOUNCED_YEAR = 2026
+LAST_ANNOUNCED_YEAR = 2027
+# The last year in which the Trustees series hold CMS's announced amounts.
+# From 2027 they hold the 2026 Trustees Report's projections.
+LAST_SERIES_ANNOUNCED_YEAR = 2026
 LAST_TRUSTEES_YEAR = 2035
 END_YEAR = 2100
 FILING_STATUSES = ("single", "joint", "head_of_household", "surviving_spouse")
 ALL_STATUSES = (*FILING_STATUSES, "separate")
 PROJECTED_YEARS = st.integers(LAST_ANNOUNCED_YEAR + 1, END_YEAR + 20)
 TRUSTEES_YEARS = range(LAST_ANNOUNCED_YEAR + 1, LAST_TRUSTEES_YEAR + 1)
+# The years the 2026 Trustees Report's tables cover.
+TRUSTEES_TABLE_YEARS = range(2027, LAST_TRUSTEES_YEAR + 1)
 
 
 def _at(parameter, year):
@@ -135,22 +142,22 @@ TRUSTEES_PART_A_DEDUCTIBLE = dict(
     )
 )
 TRUSTEES_PART_A_FULL_PREMIUM = dict(
-    zip(TRUSTEES_YEARS, (600, 629, 660, 694, 730, 767, 812, 862, 900))
+    zip(TRUSTEES_TABLE_YEARS, (600, 629, 660, 694, 730, 767, 812, 862, 900))
 )
 TRUSTEES_PART_A_REDUCED_PREMIUM = dict(
-    zip(TRUSTEES_YEARS, (330, 346, 363, 382, 402, 422, 447, 474, 495))
+    zip(TRUSTEES_TABLE_YEARS, (330, 346, 363, 382, 402, 422, 447, 474, 495))
 )
 # Table V.E2 (file page 213): standard monthly Part B premium and Part D base
 # beneficiary premium.
 TRUSTEES_PART_B_PREMIUM = dict(
     zip(
-        TRUSTEES_YEARS,
+        TRUSTEES_TABLE_YEARS,
         (209.5, 224.5, 238.5, 255.5, 272.1, 290.2, 313.6, 338.5, 360.6),
     )
 )
 TRUSTEES_PART_D_BASE_PREMIUM = dict(
     zip(
-        TRUSTEES_YEARS,
+        TRUSTEES_TABLE_YEARS,
         (41.33, 43.81, 46.44, 68.93, 71.27, 71.59, 74.01, 75.48, 77.81),
     )
 )
@@ -187,7 +194,7 @@ TRUSTEES_PART_D_IRMAA = {
 PART_B_IRMAA_MULTIPLES = (0.4, 1.0, 1.6, 2.2, 2.4)
 # CMS fact sheets "2020/2021/2022/2023 Medicare Parts A & B Premiums and
 # Deductibles": the unmarried amounts above which the 35, 50, 65 and 80
-# percent tiers begin. 2024-2026 are the YAML's published values.
+# percent tiers begin. 2024-2027 are the YAML's published values.
 CMS_UNMARRIED_AMOUNTS = {
     2020: (87_000, 109_000, 136_000, 163_000),
     2021: (88_000, 111_000, 138_000, 165_000),
@@ -196,6 +203,7 @@ CMS_UNMARRIED_AMOUNTS = {
     2024: (103_000, 129_000, 161_000, 193_000),
     2025: (106_000, 133_000, 167_000, 200_000),
     2026: (109_000, 137_000, 171_000, 205_000),
+    2027: (112_000, 141_000, 177_000, 212_000),
 }
 
 
@@ -210,37 +218,58 @@ def _thresholds(program, status, year):
 # 1. Source agreement.
 
 
+# Projections grow from CMS's 2027 amounts, so until the 2027 Trustees
+# Report replaces the rows above they sit within 1 percent of them.
+TRUSTEES_TOLERANCE = 0.01
+
+
+def test_2027_holds_cms_announced_amounts():
+    """91 FR 74570, 91 FR 74582 and 91 FR 74556 (November 19, 2026), and
+    CMS's 2027 fact sheet for the Part D amounts."""
+    assert _at(MEDICARE.part_b.base_premium, 2027) == pytest.approx(209.40)
+    assert _at(MEDICARE.part_a.deductible, 2027) == 1_776
+    assert _at(MEDICARE.part_a.full_premium, 2027) == 597
+    assert _at(MEDICARE.part_a.reduced_premium, 2027) == 328
+    single = _thresholds(MEDICARE.part_b, "single", 2027)
+    assert single == [0, 112_001, 141_001, 177_001, 212_001, 500_000]
+    for program, amounts in (
+        (MEDICARE.part_b, (83.70, 209.40, 335.00, 460.60, 502.40)),
+        (MEDICARE.part_d, (15.40, 39.70, 64.00, 88.30, 96.40)),
+    ):
+        for status in FILING_STATUSES:
+            paid = [_at(b.amount, 2027) for b in _brackets(program, status)[1:]]
+            assert paid == pytest.approx(amounts, abs=1e-9)
+
+
 @pytest.mark.parametrize("year", TRUSTEES_YEARS)
 def test_part_b_premium_is_the_trustees_projection(year):
     assert _at(MEDICARE.part_b.base_premium, year) == pytest.approx(
-        TRUSTEES_PART_B_PREMIUM[year], abs=1e-9
+        TRUSTEES_PART_B_PREMIUM[year], rel=TRUSTEES_TOLERANCE
     )
 
 
 @pytest.mark.parametrize("year", TRUSTEES_YEARS)
 def test_part_a_premiums_are_the_trustees_projection(year):
     assert _at(MEDICARE.part_a.full_premium, year) == pytest.approx(
-        TRUSTEES_PART_A_FULL_PREMIUM[year], abs=1e-9
+        TRUSTEES_PART_A_FULL_PREMIUM[year], rel=TRUSTEES_TOLERANCE
     )
     assert _at(MEDICARE.part_a.reduced_premium, year) == pytest.approx(
-        TRUSTEES_PART_A_REDUCED_PREMIUM[year], abs=1e-9
+        TRUSTEES_PART_A_REDUCED_PREMIUM[year], rel=TRUSTEES_TOLERANCE
     )
 
 
-@pytest.mark.parametrize("year", sorted(TRUSTEES_PART_A_DEDUCTIBLE))
+@pytest.mark.parametrize("year", TRUSTEES_YEARS)
 def test_part_a_deductible_is_the_trustees_figure(year):
-    """2026 is CMS's announced $1,736; later years are projections."""
     assert _at(MEDICARE.part_a.deductible, year) == pytest.approx(
-        TRUSTEES_PART_A_DEDUCTIBLE[year], abs=1e-9
+        TRUSTEES_PART_A_DEDUCTIBLE[year], rel=TRUSTEES_TOLERANCE
     )
 
 
 @pytest.mark.parametrize("year", TRUSTEES_YEARS)
 @pytest.mark.parametrize("status", FILING_STATUSES)
 def test_part_b_irmaa_is_within_cents_of_the_trustees_projection(status, year):
-    tolerance = (0.80 if year == LAST_TRUSTEES_YEAR else 0.30) + 1e-9
     amounts = [_at(b.amount, year) for b in _brackets(MEDICARE.part_b, status)[1:]]
-    assert amounts == pytest.approx(TRUSTEES_PART_B_IRMAA[year], abs=tolerance)
+    assert amounts == pytest.approx(TRUSTEES_PART_B_IRMAA[year], rel=TRUSTEES_TOLERANCE)
 
 
 @pytest.mark.parametrize("year", TRUSTEES_YEARS)
@@ -288,12 +317,12 @@ def test_new_series_transcribe_the_trustees_tables(path, values):
         assert _series(path, year) == value
 
 
-@pytest.mark.parametrize("year", range(2021, LAST_ANNOUNCED_YEAR + 1))
+@pytest.mark.parametrize("year", range(2021, LAST_SERIES_ANNOUNCED_YEAR + 1))
 def test_part_a_series_agrees_with_announced_premiums(year):
     assert _series(PART_A_SERIES, year) == _at(MEDICARE.part_a.full_premium, year)
 
 
-@pytest.mark.parametrize("year", range(2024, LAST_ANNOUNCED_YEAR + 1))
+@pytest.mark.parametrize("year", range(2024, LAST_SERIES_ANNOUNCED_YEAR + 1))
 def test_deductible_series_agrees_with_announced_deductibles(year):
     assert _series(DEDUCTIBLE_SERIES, year) == _at(MEDICARE.part_a.deductible, year)
 
@@ -316,12 +345,24 @@ def test_projected_amounts_are_rounded_as_published(year):
 # 3. Agreement with the uprater.
 
 
-@given(st.integers(2021, END_YEAR + 20))
+@given(st.integers(2021, LAST_SERIES_ANNOUNCED_YEAR))
 def test_part_b_premium_is_the_series_rounded_to_ten_cents(year):
     series = _series(PART_B_SERIES, year)
     premium = _at(MEDICARE.part_b.base_premium, year)
     assert premium == pytest.approx(round(series / 0.1) * 0.1, abs=1e-9)
     assert abs(premium - series) <= 0.05 + 1e-9
+
+
+@given(PROJECTED_YEARS)
+def test_projected_part_b_premium_grows_from_the_last_announced_one(year):
+    last = _at(MEDICARE.part_b.base_premium, LAST_ANNOUNCED_YEAR)
+    scaled = (
+        last
+        * _series(PART_B_SERIES, year)
+        / _series(PART_B_SERIES, LAST_ANNOUNCED_YEAR)
+    )
+    premium = _at(MEDICARE.part_b.base_premium, year)
+    assert premium == pytest.approx(round(scaled / 0.1) * 0.1, abs=1e-9)
 
 
 # 4. Proportionality.
@@ -408,16 +449,16 @@ def _deductible_tree(series_values):
 def test_projected_deductible_rounds_a_midpoint_up():
     """42 U.S.C. 1395e(b)(1) sends an amount midway between two multiples of
     $4 to the higher one. No Trustees year lands on a midpoint, so a small
-    series puts 2027 at $1,738, midway between $1,736 and $1,740, where
-    rounding half to even would give $1,736."""
+    series puts 2028 at $1,778, midway between $1,776 and $1,780, where
+    rounding half to even would give $1,776."""
     root, deductible = _deductible_tree(
-        {"2026-01-01": 1_736, "2027-01-01": 1_738, "2028-01-01": 1_745}
+        {"2027-01-01": 1_776, "2028-01-01": 1_778, "2029-01-01": 1_785}
     )
-    extend_medicare_part_a_deductible(root, end_year=2028)
-    assert _at(deductible, LAST_ANNOUNCED_YEAR) == 1_736
-    assert _at(deductible, 2027) == 1_740
-    assert _at(deductible, 2028) == 1_744
-    assert _at(deductible, 2100) == 1_744
+    extend_medicare_part_a_deductible(root, end_year=2029)
+    assert _at(deductible, LAST_ANNOUNCED_YEAR) == 1_776
+    assert _at(deductible, 2028) == 1_780
+    assert _at(deductible, 2029) == 1_784
+    assert _at(deductible, 2100) == 1_784
 
 
 # 5. Monotonicity.
@@ -612,8 +653,8 @@ def test_amounts_do_not_fall_when_cpi_u_falls():
 # 8. Precedence of published amounts.
 
 
-def _medicare_tree_with_2027_values():
-    """The IRMAA scales as loaded from YAML, with a 2027 value added to each
+def _medicare_tree_with_2028_values():
+    """The IRMAA scales as loaded from YAML, with a 2028 value added to each
     bracket, under a root that shares the system's CPI-U and Trustees
     series."""
     data = {}
@@ -636,7 +677,7 @@ def _medicare_tree_with_2027_values():
                     # pays no adjustment in any year.
                     if field == "threshold" or index > 0:
                         last = values[f"{LAST_ANNOUNCED_YEAR}-01-01"]
-                        values["2027-01-01"] = last + 1
+                        values["2028-01-01"] = last + 1
                     entry[field] = {"values": values}
                 brackets.append(entry)
             data[program]["irmaa"][status] = {
@@ -657,9 +698,9 @@ def _medicare_tree_with_2027_values():
 
 
 def test_published_values_take_precedence_and_later_years_follow_the_statute():
-    root, medicare = _medicare_tree_with_2027_values()
-    extend_medicare_irmaa_thresholds(root, end_year=2030)
-    extend_medicare_part_d_irmaa_amounts(root, end_year=2030)
+    root, medicare = _medicare_tree_with_2028_values()
+    extend_medicare_irmaa_thresholds(root, end_year=2031)
+    extend_medicare_part_d_irmaa_amounts(root, end_year=2031)
     for program in ("part_b", "part_d"):
         for status in ALL_STATUSES:
             built = _brackets(getattr(medicare, program), status)
@@ -667,15 +708,15 @@ def test_published_values_take_precedence_and_later_years_follow_the_statute():
             for index, (bracket, system_bracket) in enumerate(
                 zip(built, system_brackets)
             ):
-                assert _at(bracket.threshold, 2027) == (
+                assert _at(bracket.threshold, 2028) == (
                     _at(bracket.threshold, LAST_ANNOUNCED_YEAR) + 1
                 )
                 if program == "part_d" and index > 0:
-                    assert _at(bracket.amount, 2027) == (
+                    assert _at(bracket.amount, 2028) == (
                         _at(bracket.amount, LAST_ANNOUNCED_YEAR) + 1
                     )
-                # 2028 on is computed from the statute, as in the system.
-                for year in (2028, 2030):
+                # 2029 on is computed from the statute, as in the system.
+                for year in (2029, 2031):
                     assert _at(bracket.threshold, year) == _at(
                         system_bracket.threshold, year
                     )
@@ -685,9 +726,9 @@ def test_published_values_take_precedence_and_later_years_follow_the_statute():
                         )
 
 
-def _part_a_tree_with_2027_values(full_2027=611, reduced_2027=337):
+def _part_a_tree_with_2028_values(full_2028=640, reduced_2028=353):
     """The Part A premiums as loaded from YAML through the last announced
-    year, plus a stand-in CMS announcement for 2027 that no projection
+    year, plus a stand-in CMS announcement for 2028 that no projection
     produces (None leaves that premium unannounced), under a root that shares
     the system's Trustees series."""
     data = {}
@@ -699,10 +740,10 @@ def _part_a_tree_with_2027_values(full_2027=611, reduced_2027=337):
             if v.instant_str <= f"{LAST_ANNOUNCED_YEAR}-12-31"
         }
         data[name] = {"values": values}
-    if full_2027 is not None:
-        data["full_premium"]["values"]["2027-01-01"] = full_2027
-    if reduced_2027 is not None:
-        data["reduced_premium"]["values"]["2027-01-01"] = reduced_2027
+    if full_2028 is not None:
+        data["full_premium"]["values"]["2028-01-01"] = full_2028
+    if reduced_2028 is not None:
+        data["reduced_premium"]["values"]["2028-01-01"] = reduced_2028
     part_a = ParameterNode("gov.hhs.medicare.part_a", data=data)
     root = SimpleNamespace(
         gov=SimpleNamespace(
@@ -714,33 +755,33 @@ def _part_a_tree_with_2027_values(full_2027=611, reduced_2027=337):
 
 
 def test_published_part_a_premiums_take_precedence_and_later_years_grow_from_them():
-    root, part_a = _part_a_tree_with_2027_values()
-    extend_medicare_part_a_premiums(root, end_year=2030)
-    assert _at(part_a.full_premium, 2027) == 611
-    assert _at(part_a.reduced_premium, 2027) == 337
-    for year in (2028, 2030):
+    root, part_a = _part_a_tree_with_2028_values()
+    extend_medicare_part_a_premiums(root, end_year=2031)
+    assert _at(part_a.full_premium, 2028) == 640
+    assert _at(part_a.reduced_premium, 2028) == 353
+    for year in (2029, 2031):
         full = round_half_up(
-            611 / _series(PART_A_SERIES, 2027) * _series(PART_A_SERIES, year), 1
+            640 / _series(PART_A_SERIES, 2028) * _series(PART_A_SERIES, year), 1
         )
         assert _at(part_a.full_premium, year) == full
         assert _at(part_a.reduced_premium, year) == round_half_up(0.55 * full, 1)
-    assert _at(part_a.full_premium, 2100) == _at(part_a.full_premium, 2030)
+    assert _at(part_a.full_premium, 2100) == _at(part_a.full_premium, 2031)
 
 
 def test_reduced_part_a_premium_is_projected_from_its_own_last_published_year():
     """A year CMS published for only one of the two premiums keeps that
     published value, and the other premium is projected for it."""
-    # The full premium is announced for 2027 and the reduced one is not.
-    root, part_a = _part_a_tree_with_2027_values(reduced_2027=None)
-    extend_medicare_part_a_premiums(root, end_year=2030)
-    assert _at(part_a.full_premium, 2027) == 611
-    # 0.55 * 611 = 336.05.
-    assert _at(part_a.reduced_premium, 2027) == 336
-    # The reduced premium is announced for 2027 and the full one is not.
-    root, part_a = _part_a_tree_with_2027_values(full_2027=None)
-    extend_medicare_part_a_premiums(root, end_year=2030)
-    assert _at(part_a.reduced_premium, 2027) == 337
-    for year in (2028, 2030):
+    # The full premium is announced for 2028 and the reduced one is not.
+    root, part_a = _part_a_tree_with_2028_values(reduced_2028=None)
+    extend_medicare_part_a_premiums(root, end_year=2031)
+    assert _at(part_a.full_premium, 2028) == 640
+    # 0.55 * 640 = 352.
+    assert _at(part_a.reduced_premium, 2028) == 352
+    # The reduced premium is announced for 2028 and the full one is not.
+    root, part_a = _part_a_tree_with_2028_values(full_2028=None)
+    extend_medicare_part_a_premiums(root, end_year=2031)
+    assert _at(part_a.reduced_premium, 2028) == 353
+    for year in (2029, 2031):
         full = _at(part_a.full_premium, year)
         assert _at(part_a.reduced_premium, year) == round_half_up(0.55 * full, 1)
 

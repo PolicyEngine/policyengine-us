@@ -4,7 +4,8 @@ Each draw runs independent SPM units together, reusing one read-only system.
 We vary siblings, income tiers, enrollment, K-12 attendance and receipt months.
 The paired units hold their poverty ratios and poverty guidelines fixed
 when a child joins them. An explicit example covers every state and DC.
-With computed common tiers, household categories give every child free meals.
+With computed common tiers, household categories give every child free meals,
+from the month of SNAP through December when SNAP comes in one month.
 The last test reads each child's own category from a six-person
 Microsimulation, which the YAML runner cannot build.
 """
@@ -262,6 +263,11 @@ def _check(drawn_units, system):
         rtol=0,
     )
     sibling_results = {}
+    base_index = {
+        record["number"]: index
+        for index, record in enumerate(records)
+        if record["variant"] == "base"
+    }
     for index, record in enumerate(records):
         unit = record["unit"]
         variant = record["variant"]
@@ -274,6 +280,13 @@ def _check(drawn_units, system):
             f"{context}: household eligibility={household_categorical[index]}, "
             f"expected={household}"
         )
+        # SNAP in one month gives household categorical eligibility from
+        # that month through December. The other categories cover the year.
+        covered = (12 - MONTHS.index(unit["month"])) / 12 if variant == "snap" else 1
+        # The base variant has the unit's common tiers without a category.
+        base_common_tiers = {
+            meal: common_tiers[meal][base_index[record["number"]]] for meal in tiers
+        }
         region = unit["state"] if unit["state"] in ("AK", "HI") else "CONTIGUOUS_US"
         rates = RATES[region]
         daily_total = 0
@@ -298,14 +311,24 @@ def _check(drawn_units, system):
             if not situation["people"][name]["is_in_k12_school"][YEAR]:
                 continue
             school_children += 1
-            for meal, expected_tier in expected_tiers.items():
-                daily = rates[meal][expected_tier]
-                daily_total += daily
-                # Subtract the paid reimbursement once per child per meal.
-                annual = (daily - rates[meal]["PAID"]) * SCHOOL_DAYS
-                net += annual
-                free += annual if expected_tier == "FREE" else 0
-                reduced += annual if expected_tier == "REDUCED" else 0
+            # Before household eligibility starts, the child has the unit's
+            # tiers without it, or free meals through the child's own category.
+            tiers_before = {
+                meal: "FREE" if own_category else base_common_tiers[meal]
+                for meal in tiers
+            }
+            for share, meal_tiers in (
+                (covered, expected_tiers),
+                (1 - covered, tiers_before),
+            ):
+                for meal, tier in meal_tiers.items():
+                    daily = rates[meal][tier]
+                    daily_total += share * daily
+                    # Subtract the paid reimbursement once per child per meal.
+                    annual = share * (daily - rates[meal]["PAID"]) * SCHOOL_DAYS
+                    net += annual
+                    free += annual if tier == "FREE" else 0
+                    reduced += annual if tier == "REDUCED" else 0
         expected = {
             "school_meal_daily_subsidy": daily_total / school_children,
             "school_meal_net_subsidy": net,

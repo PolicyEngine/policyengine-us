@@ -9,7 +9,7 @@ class wi_ssp_countable_for_hud(Variable):
     unit = USD
     defined_for = StateCode.WI
     reference = (
-        "https://www.law.cornell.edu/cfr/text/24/5.609",
+        "https://www.ecfr.gov/current/title-24/section-5.609",
         "https://www.dhs.wisconsin.gov/publications/p20679-26-01.pdf#page=24",
         "https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-27pihn.pdf#page=81",
         # PDF pages 3-4

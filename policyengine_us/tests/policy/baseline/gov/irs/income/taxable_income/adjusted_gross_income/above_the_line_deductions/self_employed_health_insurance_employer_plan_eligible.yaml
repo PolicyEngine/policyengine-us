@@ -417,3 +417,39 @@
     self_employed_health_insurance_earned_income_limit: 60_000
     self_employed_health_insurance_ald_person: 0
     adjusted_gross_income: 66_000
+
+# offered_esi records an employer offer whether or not it is affordable for the
+# premium tax credit. Section 162(l)(2)(B) bars the deduction when the taxpayer
+# is eligible to participate in a subsidized employer plan, with no
+# affordability test, so an unaffordable offer still bars line 1.
+- name: An employer offer that is unaffordable for the premium tax credit still bars the deduction.
+  period: 2025
+  input:
+    is_self_employed: true
+    self_employment_income: 50_000
+    health_insurance_premiums: 6_000
+    offered_esi: true
+    esi_self_only_required_contribution: 9_000
+  output:
+    self_employed_health_insurance_employer_plan_eligible: true
+    self_employed_health_insurance_premiums: 0
+    self_employed_health_insurance_ald_person: 0
+    # Half of SE tax: 50,000 x 0.9235 x 0.153 / 2 = 3,532.3875.
+    # aca_magi = AGI = 50,000 - 3,532.3875 = 46,467.6125.
+    # 2025 line: 0.0902 x 46,467.6125 = 4,191.38; 9,000 exceeds it, so the
+    # offer does not bar the premium tax credit.
+    offered_aca_disqualifying_esi: false
+
+- name: No employer offer and no other coverage flags leave the deduction available.
+  period: 2025
+  input:
+    is_self_employed: true
+    self_employment_income: 50_000
+    health_insurance_premiums: 6_000
+    offered_esi: false
+  output:
+    self_employed_health_insurance_employer_plan_eligible: false
+    self_employed_health_insurance_premiums: 6_000
+    # Half of SE tax = 3,532.3875; earned income limit = 46,467.6125.
+    # The filer deducts min(6,000, 46,467.6125) = 6,000.
+    self_employed_health_insurance_ald_person: 6_000

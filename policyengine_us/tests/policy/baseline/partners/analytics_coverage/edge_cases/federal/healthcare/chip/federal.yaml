@@ -2,8 +2,9 @@
 # limit, FCEP unborn-child option at 207% FPL).
 # Key parameter math (2026, contiguous-US FPG for 3 = 15,960 + 2 x 5,680 = 27,320):
 #   TX CHIP child window: (1.38 older-child Medicaid limit, 2.06] x FPG
-#   TX per-capita separate CHIP = 522,954,572 / 359,047 = 1,456.51
-#     (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries)
+#   TX per-capita separate CHIP = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21
+#     (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+#     growth in CMS CHIP spending per enrollee from 2025 to 2026)
 - name: chip_eligible_child_age_18_at_183_pct_fpl (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -108,15 +109,16 @@
         is_medicaid_eligible: false
         # 50,000 / 27,320 = 1.830 FPL: above TX older-child Medicaid limit (1.38),
         # below TX CHIP limit (2.06), age 18 < 19 -> CHIP-eligible child.
-        # chip = TX per-capita separate CHIP = 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # chip = TX per-capita separate CHIP
+        # = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 12_729.07
-        premium_tax_credit: 12_729.07
+        aca_ptc: 12_181.14
+        premium_tax_credit: 12_181.14
 # Age boundary pin: identical household to the previous case but the child is 19,
 # at or above the CHIP max age (19) -> demographic-route ineligibility.
 - name: chip_age_19_no_longer_chip_eligible (federal)
@@ -229,8 +231,8 @@
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 18_840.21
-        premium_tax_credit: 18_840.21
+        aca_ptc: 18_078.55
+        premium_tax_credit: 18_078.55
 # Per-person gating within one household (family of 5, FPG = 15,960 + 4 x 5,680
 # = 38,680; 65,000 / 38,680 = 1.680 FPL is inside the TX CHIP window):
 #   child1: no disqualifier -> CHIP;
@@ -373,8 +375,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 1.680 FPL in (1.38, 2.06], no disqualifying coverage
-        # -> chip = 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # -> chip = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
@@ -407,8 +409,8 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 12_303.01
-        premium_tax_credit: 12_303.01
+        aca_ptc: 11_753.64
+        premium_tax_credit: 11_753.64
 # Income boundary, eligible side: 56,200 / 27,320 = 2.0571 <= 2.06 (TX limit).
 - name: chip_income_just_below_tx_206_pct_limit (federal)
   period: 2026
@@ -512,16 +514,16 @@
         msp_eligible: false
         medicaid: 0.0
         is_medicaid_eligible: false
-        # 2.0571 FPL <= 2.06 -> still eligible: chip = 522,954,572 / 359,047
-        # = 1,456.51 (TX limit = 2.06 x 27,320 = 56,279.20).
-        chip: 1_456.51
+        # 2.0571 FPL <= 2.06 -> still eligible (TX limit = 2.06 x 27,320 = 56,279.20):
+        # chip = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 11_799.75
-        premium_tax_credit: 11_799.75
+        aca_ptc: 11_249.00
+        premium_tax_credit: 11_249.00
 # Income boundary, ineligible side: 56,400 / 27,320 = 2.0644 > 2.06 (income route).
 - name: chip_income_just_above_tx_206_pct_limit (federal)
   period: 2026
@@ -632,8 +634,8 @@
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 16_733.07
-        premium_tax_credit: 16_733.07
+        aca_ptc: 16_012.40
+        premium_tax_credit: 16_012.40
 # TX FCEP (unborn-child) option: pregnant spouse's Medicaid household size counts
 # the unborn child (couple -> size 3, FPG 27,320). Her income level
 # 56,000 / 27,320 = 2.0498 sits between the TX pregnant Medicaid limit (2.03)
@@ -713,15 +715,15 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP]
-        # -> chip = TX per-capita 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # -> chip = TX per-capita 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 2  # PREGNANT_FCEP
         is_chip_eligible: true
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 2_406.29
-        premium_tax_credit: 2_406.29
+        aca_ptc: 2_146.03
+        premium_tax_credit: 2_146.03
 # Robustness: single parent with negative self-employment income. The Medicaid
 # income level floors at 0.0 FPL, routing both to Medicaid (TX parent limit 0.19,
 # young-child limit 1.49), so chip stays 0 and benefits are not inflated.
@@ -787,9 +789,10 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # Medicaid amounts are current-model calibration pins (state spending x
-        # SLCSP cost index); eligibility derives from 0.0 FPL <= 0.19 TX parent limit.
-        medicaid: 14_179.17
+        # Medicaid amounts use MACPAC FY 2024 Exhibit 22 state-by-cost-group
+        # anchors uprated to 2026 (TX parent $10,563.33, child $5,482.59);
+        # eligibility derives from 0.0 FPL <= 0.19 TX parent limit.
+        medicaid: 10_563.33
         is_medicaid_eligible: true
         chip: 0.0
         chip_category: 3  # NONE
@@ -802,7 +805,7 @@
         msp: 0.0
         msp_eligible: false
         # 0.0 FPL <= 1.49 TX young-child Medicaid limit -> Medicaid, not CHIP.
-        medicaid: 9_556.63
+        medicaid: 5_482.59
         is_medicaid_eligible: true
         chip: 0.0
         chip_category: 3  # NONE

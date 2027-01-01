@@ -54,3 +54,54 @@
     is_medicaid_eligible: false
   output:
     is_qi_eligible: false
+
+# 42 CFR 435.125(b) applies the Part A test of 42 CFR 435.123(b)(1): a QI must be
+# entitled to Medicare Part A. QI pays the Part B premium only, so a person who needs
+# premium Part A (42 CFR 406.20(b)) qualifies only once enrolled.
+#
+# Cases 5 to 7 use the household of msp_category Case 13. 2026 individual FPL:
+# $15,960 / 12 = $1,330 a month. QI band: at least 120% = $1,596 and below
+# 135% = $1,795.50. $20,640 pension: $20,640 / 12 - $20 = $1,700 countable.
+# 39 quarters is one short of premium-free Part A.
+
+- name: Case 5, Medicare enrollee without premium-free Part A is QI eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: true
+    pension_income: 20_640
+    is_medicaid_eligible: false
+    state_code: TX
+  output:
+    is_premium_free_part_a: false
+    is_qi_eligible:
+      2026-01: true
+
+- name: Case 6, person without premium-free Part A who is not enrolled is not QI eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 39
+    medicare_enrolled: false
+    pension_income: 20_640
+    is_medicaid_eligible: false
+    state_code: TX
+  output:
+    is_medicare_eligible: true
+    is_premium_free_part_a: false
+    is_qi_eligible:
+      2026-01: false
+
+- name: Case 7, person with premium-free Part A who is not enrolled is QI eligible.
+  period: 2026
+  input:
+    age: 70
+    medicare_quarters_of_coverage: 40
+    medicare_enrolled: false
+    pension_income: 20_640
+    is_medicaid_eligible: false
+    state_code: TX
+  output:
+    is_qi_eligible:
+      2026-01: true

@@ -110,12 +110,12 @@
   output:
     is_acp_eligible: true
 
-- name: Family with EBB is ineligible
+- name: Family with EBB keeps its annual ACP qualification
   period: 2022
   input:
     ebb: 1
   output:
-    is_acp_eligible: false
+    is_acp_eligible: true
 
 - name: Family reporting WIC receipt with a zero modeled benefit is eligible if income is above 200% of FPG
   period: 2022
@@ -206,3 +206,192 @@
     wic: 0
   output:
     is_acp_eligible: true
+
+# 47 U.S.C. 1752(a)(6)(B) requires approval for free or reduced-price meals.
+# The federal pandemic waivers served free meals to all students in 2022
+# without approving anyone.
+- name: Family above 200% of FPG whose schoolchild eats free under the federal meal waivers is ineligible in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+    # One household at 210% of FPG: above ACP's 200% limit and above the
+    # 185% reduced-price meal limit, so it is not approved for either tier.
+    fcc_fpg_ratio: 2.1
+    state_code: TX
+    school_meal_fpg_ratio: 2.1
+    meets_school_meal_categorical_eligibility: false
+    is_in_k12_school: true
+  output:
+    # (1.97 - 0.33 + 3.66 - 0.35) * 180 = 891.
+    free_school_meals: 891
+    is_acp_eligible: false
+
+- name: One month of a listed benefit makes a family above 200% of FPG eligible
+  period: 2022
+  # In June only: WIC; SSI; TANF on Tribal land; TANF elsewhere. The last family
+  # has none. July's value holds until December.
+  input:
+    fcc_fpg_ratio: [2.1, 2.1, 2.1, 2.1, 2.1]
+    is_on_tribal_land: [false, false, true, false, false]
+    lifeline: [0, 0, 0, 0, 0]
+    ebb: [0, 0, 0, 0, 0]
+    pell_grant: [0, 0, 0, 0, 0]
+    medicaid_enrolled: [false, false, false, false, false]
+    head_start: [0, 0, 0, 0, 0]
+    fdpir: [0, 0, 0, 0, 0]
+    snap: [0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0]
+    wic: [0, 0, 0, 0, 0]
+    receives_wic:
+      2022-06: [true, false, false, false, false]
+      2022-07: [false, false, false, false, false]
+    receives_ssi:
+      2022-06: [false, true, false, false, false]
+      2022-07: [false, false, false, false, false]
+    receives_tanf:
+      2022-06: [false, false, true, true, false]
+      2022-07: [false, false, false, false, false]
+  output:
+    # 47 U.S.C. 1752(a)(6): WIC is listed in (E). (A) adds the Lifeline lists,
+    # which hold SSI for every household and TANF on Tribal land.
+    is_acp_eligible: [true, true, true, false, false]
+
+- name: Family whose incomes with cents add to exactly 200% of FPG is eligible
+  period: 2023
+  input:
+    age: 40
+    employment_income: 28_023.88
+    taxable_interest_income: 303.99
+    dividend_income: 832.13
+    state_code: TX
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+  output:
+    # 28,023.88 + 303.99 + 832.13 = 29,160.00. The 2023 guideline for one person
+    # is $14,580, and 200% of it is $29,160.
+    is_acp_eligible: true
+
+- name: Family whose incomes with cents add to a cent above 200% of FPG is ineligible
+  period: 2023
+  input:
+    age: 40
+    employment_income: 28_023.88
+    taxable_interest_income: 303.99
+    dividend_income: 832.14
+    state_code: TX
+    lifeline: 0
+    snap: 0
+    head_start: false
+    fdpir: 0
+    tanf: 0
+    ebb: 0
+    medicaid_enrolled: false
+    pell_grant: 0
+    wic: 0
+    is_on_tribal_land: false
+  output:
+    # 28,023.88 + 303.99 + 832.14 = 29,160.01. The 2023 guideline for one person
+    # is $14,580, and 200% of it is $29,160.
+    is_acp_eligible: false
+
+- name: DC Alliance alone does not qualify above the ACP income limit
+  period: 2023
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    employment_income: [29_474, 29_160]
+    broadband_cost: [111, 111]
+  output:
+    medicaid_enrolled: [true, true]
+    is_federal_medicaid_immigration_status_eligible: [false, false]
+    lifeline: [0, 0]
+    # Only the second meets 2 x $14,580. All 12 months cover $111 / 12.
+    is_acp_eligible: [false, true]
+    acp: [0, 111]
+
+- name: DC Medicaid enrollment and federal status must belong to the same person in 2022
+  period: 2022
+  input:
+    people:
+      local1: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen1: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: false}
+      local2: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen2: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+    households:
+      home1: {members: [local1, citizen1], state_code: DC}
+      home2: {members: [local2, citizen2], state_code: DC}
+    spm_units:
+      unit1: {members: [local1, citizen1], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+      unit2: {members: [local2, citizen2], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+  output:
+    is_acp_eligible: [false, true]
+
+- name: DC Medicaid enrollment and federal status must belong to the same person in 2024
+  period: 2024
+  input:
+    people:
+      local1: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen1: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: false}
+      local2: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen2: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+    households:
+      home1: {members: [local1, citizen1], state_code: DC}
+      home2: {members: [local2, citizen2], state_code: DC}
+    spm_units:
+      unit1: {members: [local1, citizen1], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+      unit2: {members: [local2, citizen2], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+  output:
+    is_acp_eligible: [false, true]
+
+- name: DC Alliance with SNAP first reported before or after the ACP enrollment freeze
+  period: 2024
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    medicaid_enrolled: [true, true]
+    fcc_fpg_ratio: [2.1, 2.1]
+    broadband_cost: [600, 600]
+    snap: [0, 0]
+    receives_snap:
+      2024-01: [true, false]
+      2024-02: [false, false]
+      2024-03: [false, true]
+      2024-04: [false, false]
+  output:
+    # January precedes the February 8 freeze. March cannot start enrollment.
+    is_acp_eligible: [true, false]
+
+- name: DC Alliance does not mask an entered positive Lifeline award for one household
+  period: 2024
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    medicaid_enrolled: [true, true]
+    fcc_fpg_ratio: [2.1, 2.1]
+    broadband_cost: [600, 600]
+    snap: [0, 0]
+    lifeline: [111, 0]
+  output:
+    is_acp_eligible: [true, false]

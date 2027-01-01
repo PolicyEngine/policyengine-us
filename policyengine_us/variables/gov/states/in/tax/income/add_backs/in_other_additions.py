@@ -12,5 +12,9 @@ class in_other_additions(Variable):
         "Indiana other add-backs reported on Form IT-40, Schedule 1, Line 6 "
         "(Other Add-Backs), entered as a positive amount, excluding items PolicyEngine calculates separately."
     )
-    # PDF pages 13-16
-    reference = "https://forms.in.gov/Download.aspx?id=16915#page=13"
+    reference = (
+        # 2025 IT-40 booklet, Schedule 1, PDF pages 13-16
+        "https://forms.in.gov/Download.aspx?id=16915#page=13",
+        # 2026 IT-40 booklet, Schedule 1, PDF pages 13-15
+        "https://forms.in.gov/Download.aspx?id=17336#page=13",
+    )

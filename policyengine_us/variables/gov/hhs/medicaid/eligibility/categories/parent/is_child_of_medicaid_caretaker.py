@@ -14,8 +14,8 @@ class is_child_of_medicaid_caretaker(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.4",
-        "https://www.law.cornell.edu/cfr/text/42/435.110",
+        "https://www.ecfr.gov/current/title-42/section-435.4",
+        "https://www.ecfr.gov/current/title-42/section-435.110",
         "https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/NJ/NJ-13-0011-MM1.pdf#page=31",
     )
 

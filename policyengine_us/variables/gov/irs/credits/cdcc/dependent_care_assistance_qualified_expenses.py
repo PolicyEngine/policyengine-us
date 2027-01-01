@@ -9,8 +9,8 @@ class dependent_care_assistance_qualified_expenses(Variable):
     definition_period = YEAR
     default_value = 0
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/129#e_1",
-        "https://www.law.cornell.edu/uscode/text/26/21#b_2",
+        "https://uscode.house.gov/us/usc/t26/s129/#e-1",
+        "https://uscode.house.gov/us/usc/t26/s21/#b-2",
         # PDF pages 1 and 5: qualified expenses and Form 2441 line 16.
         "https://www.irs.gov/pub/irs-prior/i2441--2017.pdf#page=1",
         # PDF pages 2 and 5: qualified expenses and Form 2441 line 16.

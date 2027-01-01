@@ -1,0 +1,247 @@
+# One caretaker keeps the full $506 × 12 = $6,072.
+- name: One parent and two children with support paid to one child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf_countable_income: {2026-08: 50}
+    or_tanf: 6072
+
+# Two parents receive $621 × 12 - ($1,200 - $600) = $6,852.
+- name: Two parents and two children with support paid to one child
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, own_children_in_household: 2}
+      father: {age: 36, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [mother, father, first, second], state_code: OR}
+  output:
+    or_tanf: 6852
+
+# One caretaker receives $432 × 12 = $5,184.
+- name: Parent receives support for one child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1, child_support_received: 1200}
+      child: {age: 8}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf: 5184
+
+# One caretaker receives $506 × 12 = $6,072.
+- name: Parent receives support for two children
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2, child_support_received: 1200}
+      first: {age: 8}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: 6072
+
+# One caretaker receives $721 × 12 = $8,652.
+- name: One of four children receives all support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 4}
+      first: {age: 8, child_support_received: 2400}
+      second: {age: 5}
+      third: {age: 4}
+      fourth: {age: 2}
+    households:
+      home: {members: [parent, first, second, third, fourth], state_code: OR}
+  output:
+    or_tanf: 8652
+
+# Only half the wages reduce the grant, $506 × 12 - $168 / 2 = $5,988.
+- name: Working parent receives support for two children
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2, employment_income_before_lsr: 168, child_support_received: 1188}
+      first: {age: 8}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: 5988
+
+# One designated caretaker receives $432 × 12 = $5,184.
+- name: Grandmother cares for a grandchild receiving support
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, or_tanf_caretaker_relative_status: CARETAKER}
+      child: {age: 8, child_support_received: 1200}
+    households:
+      home: {members: [grandmother, child], state_code: OR}
+  output:
+    or_tanf: 5184
+
+# Two caretakers receive $506 × 12 - ($2,400 - $600) = $4,272.
+- name: Mother lives with her husband who is not the child's parent
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, own_children_in_household: 1}
+      husband: {age: 36, own_children_in_household: 0}
+      child: {age: 8, child_support_received: 2400}
+    marital_units:
+      couple: {members: [mother, husband]}
+      single: {members: [child]}
+    households:
+      home: {members: [mother, husband, child], state_code: OR}
+  output:
+    or_tanf: 4272
+
+# The two grants are $506 × 12 = $6,072 and $432 × 12 = $5,184.
+- name: A second home's allocation leaves the first grant unchanged
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+      other_parent: {age: 40, own_children_in_household: 1, child_support_received: 1200}
+      other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
+    spm_units:
+      unit: {members: [parent, first, second]}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+      other: {members: [other_parent, other_child], state_code: OR}
+  output:
+    or_tanf_countable_income: {2026-08: [50, 50]}
+    or_tanf: [6072, 5184]
+
+# ($416 + $50) × 12 = $5,592. Only the family one cent below gets $432 × 12.
+- name: Support still counts at the strict adjusted income limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, own_children_in_household: 1}
+      first: {age: 8, child_support_received: 5591.99}
+      b: {age: 35, own_children_in_household: 1}
+      second: {age: 8, child_support_received: 5592}
+      c: {age: 35, own_children_in_household: 1}
+      third: {age: 8, child_support_received: 5592.01}
+    spm_units:
+      below: {members: [a, first]}
+      at: {members: [b, second]}
+      above: {members: [c, third]}
+    households:
+      below: {members: [a, first], state_code: OR}
+      at: {members: [b, second], state_code: OR}
+      above: {members: [c, third], state_code: OR}
+  output:
+    or_tanf_eligible: {2026-08: [true, false, false]}
+    or_tanf: [5184, 0, 0]
+
+# The earlier rule also left support out of the grant: $432 in each month.
+- name: One caretaker around July 2022, when the rule was rewritten
+  period: 2022
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 8, child_support_received: 1200}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf: {2022-06: 432, 2022-07: 432, 2022-08: 432}
+
+# The archived rule for 2016 and 2021 pays the full $506 a month.
+- name: One caretaker with two children in 2016
+  period: 2016
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: {2016-06: 506}
+
+- name: One caretaker with two children in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+  output:
+    or_tanf: {2021-06: 506}
+
+# The only adult is the caretaker, $506 x 12 = $6,072 and $432 x 12 = $5,184.
+# Two adults without entries still count as two caretakers,
+# $621 x 12 - ($1,200 - $600) = $6,852.
+- name: Nobody entered who the parents are
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+      zero_parent: {age: 35, own_children_in_household: 0}
+      zero_first: {age: 8, child_support_received: 1200}
+      zero_second: {age: 5}
+      grandmother: {age: 60}
+      grandchild: {age: 8, child_support_received: 1200}
+      mother: {age: 35}
+      father: {age: 36}
+      third: {age: 8, child_support_received: 1200}
+      fourth: {age: 5}
+    tax_units:
+      blank: {members: [parent, first, second]}
+      zeros: {members: [zero_parent, zero_first, zero_second]}
+      grandmother: {members: [grandmother, grandchild]}
+      couple: {members: [mother, father, third, fourth]}
+    spm_units:
+      blank: {members: [parent, first, second]}
+      zeros: {members: [zero_parent, zero_first, zero_second]}
+      grandmother: {members: [grandmother, grandchild]}
+      couple: {members: [mother, father, third, fourth]}
+    households:
+      blank: {members: [parent, first, second], state_code: OR}
+      zeros: {members: [zero_parent, zero_first, zero_second], state_code: OR}
+      grandmother: {members: [grandmother, grandchild], state_code: OR}
+      couple: {members: [mother, father, third, fourth], state_code: OR}
+  output:
+    or_tanf: [6072, 6072, 5184, 6852]
+
+# $506 x 12 = $6,072 also beside a home that enters is_parent.
+- name: Another home's parent entry leaves the first grant unchanged
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 2}
+      first: {age: 8, child_support_received: 1200}
+      second: {age: 5}
+      other_parent: {age: 40, is_parent: true}
+      other_child: {age: 6}
+    tax_units:
+      unit: {members: [parent, first, second]}
+      other: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, first, second]}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, first, second], state_code: OR}
+      other: {members: [other_parent, other_child], state_code: OR}
+  output:
+    or_tanf: [6072, 5184]

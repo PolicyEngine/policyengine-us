@@ -47,8 +47,9 @@
     id_ctc_qualifying_children: 1
     id_ctc: 205
 
-- name: Idaho does not count a child aged 17 in 2021
-  # The 2021 federal expansion to age 17 is in IRC 24(i)(1), not 24(c).
+- name: Idaho counts a child aged 17 in 2021
+  # Former IRC 24(i)(2)(A), added by P.L. 117-2, sec. 9611, raised the age
+  # limit in IRC 24(c)(1) for 2021 only.
   period: 2021
   input:
     people:
@@ -66,4 +67,40 @@
         state_code: ID
   output:
     ctc_qualifying_children: 1
+    id_ctc_qualifying_children: 1
+
+- name: Idaho excludes a child aged 17 in 2020
+  period: 2020
+  input:
+    people:
+      parent: {age: 43, employment_income: 50_000}
+      child: {age: 17, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: ID}}
+  output:
     id_ctc_qualifying_children: 0
+    id_ctc: 0
+
+- name: Idaho excludes a child aged 18 in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 43, employment_income: 50_000}
+      child: {age: 18, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: ID}}
+  output:
+    id_ctc_qualifying_children: 0
+    id_ctc: 0
+
+- name: Idaho excludes a child aged 17 in 2022
+  period: 2022
+  input:
+    people:
+      parent: {age: 43, employment_income: 50_000}
+      child: {age: 17, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: ID}}
+  output:
+    id_ctc_qualifying_children: 0
+    id_ctc: 0

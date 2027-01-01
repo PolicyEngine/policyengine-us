@@ -2,18 +2,21 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
     dc_ccsp_is_second_youngest_child: true
     spm_unit_size: 2
   output:
-    dc_ccsp_second_child_copay: 20.4
+    # $36,000 exceeds 170% of $21,150. Second child full time: 10 × $1.12.
+    dc_ccsp_second_child_copay: 11.2
 
 - name: Case 2, size of 3, annual income $36000. 
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
@@ -26,6 +29,7 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: true
     childcare_attending_days_per_month: 10
@@ -38,10 +42,12 @@
   period: 2025-01
   absolute_error_margin: 0.2
   input:
+    state_code: DC
     dc_ccsp_countable_income: 3_000
     dc_ccsp_is_full_time: false
     childcare_attending_days_per_month: 10
     dc_ccsp_is_second_youngest_child: true
     spm_unit_size: 2
   output:
-    dc_ccsp_second_child_copay: 10.2
+    # $36,000 exceeds 170% of $21,150. Second child part time: 10 × $0.56.
+    dc_ccsp_second_child_copay: 5.6

@@ -8,7 +8,7 @@ class medicaid_is_tax_dependent(Variable):
         "Expected to be claimed as a tax dependent for Medicaid MAGI household rules"
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#f_2"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(2)"
 
     def formula(person, period, parameters):
         return (

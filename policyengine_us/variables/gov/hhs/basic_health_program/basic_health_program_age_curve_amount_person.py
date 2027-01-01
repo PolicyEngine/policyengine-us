@@ -7,7 +7,7 @@ class basic_health_program_age_curve_amount_person(Variable):
     label = "Basic Health Program age-curve reference premium"
     unit = USD
     definition_period = MONTH
-    defined_for = "basic_health_program_enrolled"
+    defined_for = "basic_health_program_federal_payment_eligible"
     reference = "https://www.cms.gov/cciio/programs-and-initiatives/health-insurance-market-reforms/state-rating"
 
     def formula(person, period, parameters):

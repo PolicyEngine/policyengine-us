@@ -41,8 +41,8 @@
     co_state_supplement_own_countable_income: 2_610
 
 - name: Case 3, the unused disregard does not reach earnings when SSI brings unearned income to $20.
-  # $5/month of interest and $200/month of earnings. The $20 disregard covers
-  # the $5 of interest (3.549(A)(2)(c)); gross unearned income including SSI
+  # $5/month of pension and $200/month of earnings. The $20 disregard covers
+  # the $5 of pension (3.549(A)(2)(c)); gross unearned income including SSI
   # is far above $20, so nothing reaches earnings (3.549(A)(2)(f)):
   # (200 - 65) / 2 = 67.50/month, or 810/year. SSI moves the unused $15 to
   # earnings: (200 - 65 - 15) / 2 = 60, or 720/year.
@@ -53,7 +53,7 @@
         age: 40
         is_disabled: true
         meets_ssi_disability_criteria: true
-        interest_income: 60
+        pension_income: 60
         employment_income: 2_400
     households:
       household:
@@ -64,8 +64,8 @@
     co_state_supplement_own_countable_income: 810
 
 - name: Case 4, the unused disregard reaches earnings when gross unearned income is under $20.
-  # $10/month of interest, $200/month of earnings and no SSI payment. The $20
-  # disregard covers the $10 of interest and the other $10 reduces earnings
+  # $10/month of pension, $200/month of earnings and no SSI payment. The $20
+  # disregard covers the $10 of pension and the other $10 reduces earnings
   # (3.549(A)(2)(f)): (200 - 65 - 10) / 2 = 62.50/month. Axiom's companion
   # test client_income_disregards_and_grant gives the same 62.50. The client
   # reports SSI receipt, so is an AND-CS client.
@@ -76,7 +76,7 @@
         age: 40
         is_ssi_disabled: true
         receives_ssi: true
-        interest_income: 120
+        pension_income: 120
         employment_income: 2_400
         ssi: 0
     households:
@@ -162,8 +162,8 @@
     co_state_supplement_own_countable_income: 2_610
 
 - name: Case 8, SSI under $20 reduces the disregard that reaches earnings.
-  # A single client with $5 of SSI, $3/month of interest and $300/month of
-  # earnings. The $20 disregard covers the $3 of interest (3.549(A)(2)(c)).
+  # A single client with $5 of SSI, $3/month of pension and $300/month of
+  # earnings. The $20 disregard covers the $3 of pension (3.549(A)(2)(c)).
   # Under 3.549(A)(2)(f) the client's $20 share less gross unearned income,
   # SSI included, reaches earnings: 20 - 3 - 5 = 12. Countable earned income
   # is (300 - 12 - 65) / 2 = 111.50; countable unearned income is 0.
@@ -173,7 +173,7 @@
       person:
         age: 40
         is_ssi_disabled: true
-        interest_income: 36
+        pension_income: 36
         employment_income: 3_600
         ssi:
           2026-01: 5
@@ -183,3 +183,27 @@
         state_code: CO
   output:
     co_state_supplement_own_countable_income: 111.5
+
+- name: Case 9, interest on countable resources is exempt.
+  # 3.520.786(K) exempts the unearned income SSA excludes, including interest
+  # on countable resources (20 CFR 416.1124(c)(22)). The client of Case 4 with
+  # $10/month of interest in place of the pension has no countable unearned
+  # income. A client whose only unearned income is SSI gets no disregard
+  # (3.549(A)(2)(c)(2)), so nothing reaches earnings:
+  # (200 - 65) / 2 = 67.50/month.
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: 40
+        is_ssi_disabled: true
+        receives_ssi: true
+        interest_income: 120
+        employment_income: 2_400
+        ssi: 0
+    households:
+      household:
+        members: [person]
+        state_code: CO
+  output:
+    co_state_supplement_own_countable_income: 67.5

@@ -1,0 +1,148 @@
+- name: Single filer above the $5,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions_person: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+    ct_subtractions: 5_000
+
+- name: Single filer at the $5,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions_person: 5_000
+  output:
+    # min(5,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Joint filers above the $10,000 cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: JOINT
+    able_contributions_person: 12_000
+  output:
+    # min(12,000, 10,000) = 10,000
+    ct_able_contribution_subtraction: 10_000
+
+- name: Joint filers under the cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: JOINT
+    able_contributions_person: 7_500
+  output:
+    # min(7,500, 10,000) = 7,500
+    ct_able_contribution_subtraction: 7_500
+
+- name: Qualifying surviving spouse gets the individual cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SURVIVING_SPOUSE
+    able_contributions_person: 7_000
+  output:
+    # Individual return: min(7,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Married filing separately gets the individual cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: SEPARATE
+    able_contributions_person: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: Head of household under the cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: HEAD_OF_HOUSEHOLD
+    able_contributions_person: 3_000
+  output:
+    # min(3,000, 5,000) = 3,000
+    ct_able_contribution_subtraction: 3_000
+
+- name: First year of the subtraction, 2024
+  period: 2024
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions_person: 6_000
+  output:
+    # min(6,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: No subtraction before 2024
+  period: 2023
+  input:
+    state_code: CT
+    filing_status: SINGLE
+    able_contributions_person: 3_000
+  output:
+    ct_able_contribution_subtraction: 0
+
+- name: Head of household above the cap in 2026
+  period: 2026
+  input:
+    state_code: CT
+    filing_status: HEAD_OF_HOUSEHOLD
+    able_contributions_person: 7_000
+  output:
+    # min(7,000, 5,000) = 5,000
+    ct_able_contribution_subtraction: 5_000
+
+- name: A dependent's own contributions do not count in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        employment_income: 70_000
+      dependent:
+        age: 24
+        is_tax_unit_dependent: true
+        employment_income: 5_000
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent]
+        state_code: CT
+  output:
+    # The cap is "for each individual taxpayer" and Line 48d subtracts "your
+    # contributions"; the dependent's $3,000 belongs on the dependent's return.
+    ct_able_contribution_subtraction: 0
+    ct_income_tax: 2_475
+
+- name: The head's contributions count and the dependent's do not in 2026
+  period: 2026
+  input:
+    people:
+      head:
+        age: 50
+        able_contributions_person: 2_000
+      dependent:
+        age: 24
+        is_tax_unit_dependent: true
+        able_contributions_person: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, dependent]
+        state_code: CT
+  output:
+    ct_able_contribution_subtraction: 2_000

@@ -7,5 +7,5 @@ class is_wic_at_nutritional_risk(Variable):
     definition_period = MONTH
     documentation = "Assessed as being at nutritional risk for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
     label = "At nutritional risk for WIC"
-    reference = "https://www.law.cornell.edu/uscode/text/42/1786#b_8"
+    reference = "https://uscode.house.gov/us/usc/t42/s1786/#b-8"
     default_value = True

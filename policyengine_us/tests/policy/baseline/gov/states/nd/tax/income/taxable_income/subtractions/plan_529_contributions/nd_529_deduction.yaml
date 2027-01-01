@@ -39,3 +39,14 @@
     investment_in_529_plan: 0
   output:
     nd_529_deduction: 0
+
+- name: Case 5, qualifying surviving spouse with contribution above cap.
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    state_code: ND
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 8_000
+  output:
+    # NDCC 57-38-30.3(2)(m) limits this to min($8,000, $5,000) = $5,000.
+    nd_529_deduction: 5_000

@@ -8,7 +8,7 @@ class residential_clean_energy_credit_potential(Variable):
     definition_period = YEAR
     documentation = "Residential clean energy tax credit"
     unit = USD
-    reference = "https://www.law.cornell.edu/uscode/text/26/25D"
+    reference = "https://uscode.house.gov/us/usc/t26/s25D/"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.residential_clean_energy

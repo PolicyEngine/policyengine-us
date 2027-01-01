@@ -10,7 +10,7 @@ class capital_gain_distributions(Variable):
     definition_period = YEAR
     reference = dict(
         title="26 U.S. Code § 852(b)(3) - capital gain dividends",
-        href="https://www.law.cornell.edu/uscode/text/26/852",
+        href="https://uscode.house.gov/us/usc/t26/s852/",
     )
     adds = [
         "schedule_d_capital_gain_distributions",

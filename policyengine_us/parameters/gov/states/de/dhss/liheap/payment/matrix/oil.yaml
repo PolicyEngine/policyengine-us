@@ -1,20 +1,28 @@
 description: Delaware provides these regular heating benefits for oil under the Low Income Home Energy Assistance Program.
 
 1:
+  2026-10-01: 2414
   2025-10-01: 2016
 2:
+  2026-10-01: 1560
   2025-10-01: 1724
 3:
+  2026-10-01: 934
   2025-10-01: 1432
 4:
+  2026-10-01: 649
   2025-10-01: 853
 5:
+  2026-10-01: 490
   2025-10-01: 570
 6:
+  2026-10-01: 389
   2025-10-01: 411
 7:
+  2026-10-01: 320
   2025-10-01: 311
 8:
+  2026-10-01: 304
   2025-10-01: 278
 
 metadata:
@@ -26,3 +34,5 @@ metadata:
   reference:
     - title: Delaware FY2026 Energy Assistance Program Benefit Matrix
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Delaware FY2027 Energy Assistance Program Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/DE_BenefitMatrix_Heating_2027.pdf#page=1

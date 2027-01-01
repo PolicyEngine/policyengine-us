@@ -1,0 +1,23 @@
+description: Pennsylvania sets each benefit table line's qualifying wages at the line's first highest-quarterly-wage entry plus $24, divided by this share, under the Unemployment Insurance program.
+
+values:
+  # Section 404(e)(2)(i)(B)(IV)(a): each Part C amount "shall be derived from
+  # the first entry on the same line in Part A, in accordance with the
+  # following formula: (First entry in Part A plus twenty-four dollars ($24)) x
+  # 100 divided by sixty-three (63)", rounded "to the next higher multiple of
+  # one dollar ($1)." All 548 Part C amounts of the 2026 table follow it (for
+  # example $1,688 gives $2,718). Clause (a) was last amended by Act 30 of 2021.
+  # The 2026 table applies to benefit years beginning on or after January 1,
+  # 2026.
+  2026-01-01: 0.63
+
+metadata:
+  unit: /1
+  label: Pennsylvania UI qualifying wage share
+  reference:
+    - title: "Pennsylvania Unemployment Compensation Law § 404(e)(2)(i)(B)(IV), 43 P.S. § 804(e)(2)(i)(B)(IV) (L&I 2022 reprint, not an official copy) #page 153-154"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dli/documents/uc/uc_law.pdf#page=153
+    - title: L&I notice, Table Specified for the Determination of Rate and Amount of Benefits, 56 Pa.B. 448 (January 17, 2026)
+      href: https://www.pacodeandbulletin.gov/Display/pabull?file=/secure/pabulletin/data/vol56/56-3/88.html
+    - title: PA L&I, Calculating the Weekly Benefit Rate (UC benefit guide)
+      href: https://www.pa.gov/agencies/dli/resources/for-claimants-workers/benefits-information/benefit-guide.html

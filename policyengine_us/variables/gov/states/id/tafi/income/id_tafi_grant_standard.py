@@ -14,16 +14,17 @@ class id_tafi_grant_standard(Variable):
     )
     defined_for = StateCode.ID
 
+    # Keep fractional cents from uprating until the payment is floored.
+    dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi
-        countable_earned = spm_unit("id_tafi_countable_earned_income", period)
-        countable_unearned = spm_unit("id_tafi_countable_unearned_income", period)
-        work_incentive = spm_unit("id_tafi_work_incentive_amount", period)
-
-        # With earned: work_incentive - earned; Without: maximum_grant
-        base = where(
-            countable_earned > 0,
-            work_incentive - countable_earned,
-            p.maximum_grant,
-        )
-        return max_(base - countable_unearned, 0)
+        earned = spm_unit("id_tafi_countable_earned_income", period)
+        unearned = spm_unit("id_tafi_countable_unearned_income", period)
+        table = spm_unit("id_tafi_work_incentive_amount", period)
+        # An annual cent of unearned income is $1/1,200 per month.
+        # Earnings already retain the precision of the annual sources.
+        earned = earned.astype(np.float64)
+        unearned = np.rint(unearned.astype(np.float64) * 1_200) / 1_200
+        table = np.round(table.astype(np.float64), 2)
+        return max_(where(earned > 0, table - earned, p.maximum_grant) - unearned, 0)

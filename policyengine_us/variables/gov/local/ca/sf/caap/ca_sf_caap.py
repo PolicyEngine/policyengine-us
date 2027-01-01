@@ -14,6 +14,8 @@ class ca_sf_caap(Variable):
         "https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_admin/0-0-0-65352",
         # CAAP Eligibility Manual (effective 2026-06-09), SEC. 20.7-24.
         "https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf#page=47",
+        # CAAP Eligibility Manual, section 99.1-3 (minimum grant).
+        "https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=558",
     )
     # This models the GA and PAES grant tiers (the PAES table is selected in
     # ca_sf_caap_max_grant via is_in_work_program). We don't track the
@@ -31,10 +33,6 @@ class ca_sf_caap(Variable):
     #   - The Mandatory Direct Rent Payment routing (SEC. 20.7-33); we treat the
     #     full grant as received by the household.
     #   - The episodic housing supplement and +$50 cash payments (Div 94-14.1).
-    #   - California State Disability Insurance (DIB) benefits, which the manual
-    #     counts as income but which have no PolicyEngine variable (we do not
-    #     substitute social_security_disability, which is the federal SSDI
-    #     program, not state DIB).
     #   - Mid-month grant proration (Manual pp.495-497); we compute a full
     #     monthly grant.
 
@@ -46,6 +44,10 @@ class ca_sf_caap(Variable):
         # self-employment income can be negative, which would otherwise inflate
         # the grant above the maximum (SEC. 20.7-21).
         grant_after_income = max_(max_grant - max_(countable_income, 0), 0)
+        if period.start.year >= 2025:
+            # Cash and in-kind support both come off the grant (Manual p. 163).
+            ceiling = spm_unit("ca_sf_caap_separate_cases", period)
+            grant_after_income = min_(grant_after_income, ceiling)
         # In-kind value of housing/utilities/meals is deducted from the grant
         # (SEC. 20.7-22(c)), not the income test.
         in_kind = spm_unit("ca_sf_caap_income_in_kind", period)
@@ -63,8 +65,9 @@ class ca_sf_caap(Variable):
         # all -- otherwise in-kind would paradoxically increase the benefit when
         # cash income alone already reduced the grant below $59.
         floor = min_(grant_after_income, p.special_allowance.floor)
-        return where(
+        grant = where(
             (in_kind > 0) & (cash_grant < floor),
             floor,
             cash_grant,
         )
+        return where(grant >= p.amount.minimum_payment, grant, 0)

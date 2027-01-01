@@ -7,11 +7,13 @@ class pa_liheap_income_limit(Variable):
     entity = SPMUnit
     definition_period = YEAR
     unit = USD
-    label = "Pennsylvania LIHEAP opening-season annual income limit"
+    label = "Pennsylvania LIHEAP annual income limit"
     defined_for = StateCode.PA
     reference = (
         "https://web.archive.org/web/20251016232745/https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/heating-assistance_liheap/2026-liheap-state-plan.pdf#page=10",
+        # PDF pages 9 and 35
         "https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/assistance/documents/heating-assistance_liheap/2027-liheap-state-plan.pdf#page=9",
+        "https://www.pa.gov/services/dhs/apply-for-the-low-income-home-energy-assistance-program-liheap",
     )
 
     def formula(spm_unit, period, parameters):
@@ -25,7 +27,7 @@ class pa_liheap_income_limit(Variable):
             parameters,
             year_lag=p.fpg_year_lag,
         )
-        # This annual opening-season snapshot matches FY2026 and FY2027.
-        # Pennsylvania updates guidelines midseason; annual inputs cannot
-        # select a later application-month limit. Earlier backfills are unverified.
+        # Calendar-year periods still use the January 1 limit. Rolling annual
+        # periods can select the later guideline by their start date (DHS
+        # effective February 1, 2026; FY2027 plan section 601.31).
         return where(size > 0, guideline * p.fpg_rate, 0)

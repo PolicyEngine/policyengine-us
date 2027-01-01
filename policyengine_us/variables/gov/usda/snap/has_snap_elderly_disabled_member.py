@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class has_snap_elderly_disabled_member(Variable):
@@ -14,13 +20,18 @@ class has_snap_elderly_disabled_member(Variable):
         "or disabled status."
     )
     reference = (
-        "https://www.law.cornell.edu/cfr/text/7/271.2",
-        "https://www.law.cornell.edu/cfr/text/7/273.1",
+        "https://www.ecfr.gov/current/title-7/section-271.2",
+        "https://www.ecfr.gov/current/title-7/section-273.1",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        elderly = person("is_usda_elderly", period.this_year)
+        threshold = parameters(period).gov.usda.elderly_age_threshold
+        elderly = where(
+            reported(person, "is_usda_elderly", period.this_year),
+            person("is_usda_elderly", period.this_year),
+            each_age_in_month(person, period) >= threshold,
+        )
         disabled = person("is_usda_disabled", period.this_year)
         excluded = person("is_snap_excluded_member", period)
         return spm_unit.any((elderly | disabled) & ~excluded)

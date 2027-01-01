@@ -5,6 +5,7 @@ class nc_lieap_is_daas_disabled(Variable):
     value_type = bool
     entity = Person
     definition_period = YEAR
+    defined_for = StateCode.NC
     label = "Meets North Carolina LIEAP DAAS disability criteria"
     documentation = (
         "Whether the person receives Division of Aging and Adult Services "

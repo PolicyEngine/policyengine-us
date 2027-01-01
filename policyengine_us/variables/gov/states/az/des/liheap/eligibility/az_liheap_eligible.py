@@ -9,15 +9,18 @@ class az_liheap_eligible(Variable):
     documentation = (
         "Arizona household with at least one citizen or qualified noncitizen "
         "member that is categorically or income eligible, has a counted energy "
-        "bill or energy included in its rent, and reports its heating fuel. The "
-        "subsidized-housing utility allowance test, the Tribal LIHEAP "
-        "first-apply rule and the bar on costs already paid by another program "
-        "have no inputs and are not modeled."
+        "bill or energy included in its rent, and reports its heating fuel. A "
+        "subsidized renter whose HUD utility reimbursement exceeds its energy "
+        "bill is not eligible. The Tribal LIHEAP first-apply rule and the bar "
+        "on costs already paid by another program have no inputs and are not "
+        "modeled."
     )
     reference = (
         # PDF pages 4-8, 33
         "https://des.az.gov/sites/default/files/dl/CCSD-LIHEAP-Policy.pdf#page=4",
         "https://liheapch.acf.gov/docs/2026/state-plans/AZ_Plan_2026.pdf#page=9",
+        # PDF pages 9, 11 (items 2.3 and 3.3)
+        "https://liheapch.acf.gov/docs/2027/state-plans/AZ_Plan_2027.pdf#page=9",
     )
     defined_for = StateCode.AZ
 
@@ -42,9 +45,18 @@ class az_liheap_eligible(Variable):
         # heating that pays for electricity still requires assistance.
         heating_type = spm_unit("heating_type", period)
         known_fuel = heating_type != heating_type.possible_values.UNSPECIFIED
+        # FY2027 plan items 2.3 and 3.3: "Renters living in subsidizing
+        # housing, who receive a utility reimbursement, are not eligible for
+        # LIHEAP if the amount of the reimbursement exceeds the amount of their
+        # monthly utility bill." Both amounts are annual totals of the monthly
+        # values here, so comparing them gives the monthly comparison.
+        reimbursement = spm_unit("hud_utility_reimbursement", period)
+        energy_cost = spm_unit("az_liheap_energy_cost", period)
+        reimbursement_within_bill = reimbursement <= energy_cost
         return (
             has_eligible_member
             & (categorically_eligible | income_eligible)
             & (has_energy_cost | heat_in_rent)
             & known_fuel
+            & reimbursement_within_bill
         )

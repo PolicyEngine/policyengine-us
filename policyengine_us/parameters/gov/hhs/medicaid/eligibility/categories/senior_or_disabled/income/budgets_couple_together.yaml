@@ -7,11 +7,11 @@ metadata:
   - state_code
   reference:
     - title: 42 CFR 435.601 - Application of financial eligibility methodologies
-      href: https://www.law.cornell.edu/cfr/text/42/435.601
+      href: https://www.ecfr.gov/current/title-42/section-435.601
     - title: 42 USC 1396a(r)(2) - Less restrictive income and resource methodologies
-      href: https://www.law.cornell.edu/uscode/text/42/1396a#r_2
+      href: https://uscode.house.gov/us/usc/t42/s1396a/
     - title: 20 CFR 416.1163 - How we deem income to you from your ineligible spouse
-      href: https://www.law.cornell.edu/cfr/text/20/416.1163
+      href: https://www.ecfr.gov/current/title-20/section-416.1163
     - title: 7 AAC 40.240 - Income and resources of spouses (Alaska)
       href: https://www.law.cornell.edu/regulations/alaska/7-AAC-40.240
     - title: AHCCCS Eligibility Policy Manual MA611 A - How to calculate income eligibility for SSI-MAO (Arizona)

@@ -15,7 +15,7 @@ class foreign_earned_income_exclusion_gross(Variable):
     )
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/911#a",
+        "https://uscode.house.gov/us/usc/t26/s911/#a",
         "https://www.irs.gov/pub/irs-prior/f2555--2025.pdf#page=3",
     ]
     adds = [

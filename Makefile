@@ -17,9 +17,9 @@ BATCH := python policyengine_us/tests/test_batched.py
 # overrides --workers below: test_batched.py then runs two batch subprocesses
 # per runner while its memory allows. Local runs keep the counts given here.
 TESTS := policyengine_us/tests
-# Run SPM construction/isolation tests in their own process on the existing
-# Microsimulation CI runner, before the dataset tests. Rest excludes these
-# files and runs every other Python test in REST_PYTHON_GROUPS below.
+# Run SPM construction/isolation tests in their own process on the SPM
+# runner before test_microsim.py. Rest excludes SPM, microsimulation and
+# policy/contrib, which all have separate selectors.
 REST_SPM_TESTS := $(TESTS)/core/test_spm_policy_family.py \
 	$(TESTS)/core/test_spm_simulation_isolation.py \
 	$(TESTS)/core/test_spm_system.py
@@ -52,7 +52,7 @@ REST_SPM_TESTS := $(TESTS)/core/test_spm_policy_family.py \
 # from its dry run and spreads their files over parallel runners by recent
 # CI times, splitting a long group into chunks. A process still runs files
 # of one group only, in this order, so none holds more than its group here.
-REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs core policy-parameters policy remaining-heavy remaining
+REST_PYTHON_GROUPS := cached-arrays heavy-a heavy-b core-heavy ss-calculator-engine ss-calculator-differential ss-history-engine ss-history-differential social-security-inputs ltss-batch4-a ltss-batch4-b ltss-batch6-a ltss-batch6-b ltss-batch7 ltss-batch8-a ltss-batch8-b ltss-batches per-capita-uprating repealed-deductions core policy-parameters policy reform-benefit-lists refundable-credits-denied remaining-heavy state-eitc-itin remaining
 REST_CACHED_ARRAY_TESTS := $(TESTS)/test_formulas_do_not_write_into_cached_arrays.py
 REST_HEAVY_A_TESTS := $(TESTS)/test_md_poverty_line_credit_invariants.py \
 	$(TESTS)/core/test_ald_determinism.py \
@@ -97,20 +97,69 @@ REST_SOCIAL_SECURITY_PIA_RATIO_INPUT_TESTS := $(TESTS)/core/test_ss_pia_ratio_in
 # a default Microsimulation only to read parameters. Release their heap before
 # the remaining policy tests, rather than stacking both in the 13.9 GB group.
 REST_POLICY_PARAMETER_TESTS := $(TESTS)/policy/baseline/parameters
-# The first four files retain three independent full systems (the two CTC
+# test_reform_benefit_lists.py builds a full system for each of four reforms,
+# one at a time. Local macOS run on a loaded host: 21 passed in 23.5 minutes
+# with 5.7 GiB peak RSS. Its own process keeps that heap apart from the systems
+# remaining-heavy retains (10.5 GiB peak RSS in release run 42082143005).
+REST_REFORM_BENEFIT_LIST_TESTS := $(TESTS)/test_reform_benefit_lists.py
+# test_refundable_credits_denied_in_reforms.py builds a full system for each
+# reform that rewrites the refundable total. Alone it takes 134 s and peaks at
+# 2.7 GB on a GitHub runner. In CI run 51313245730 one of those builds took four
+# minutes partway through a remaining chunk, and the next lost the runner, twice.
+REST_REFUNDABLE_CREDITS_DENIED_TESTS := $(TESTS)/test_refundable_credits_denied_in_reforms.py
+# The first five files retain four independent full systems (the two CTC
 # files share one). The last two use transient TX simulations and balance
 # elapsed time without warming the NY/AL pinned-system cache.
 REST_REMAINING_HEAVY_TESTS := $(TESTS)/test_niit_section_911_magi.py \
 	$(TESTS)/test_ctc_foreign_earned_income_exclusion.py \
 	$(TESTS)/test_ctc_foreign_earned_income_exclusion_property.py \
 	$(TESTS)/unit/test_medicaid_abd_ssi_rate_standard_properties.py \
+	$(TESTS)/test_spm_child_care_subsidy_invariants.py \
 	$(TESTS)/test_capital_gain_distributions_loss_limit.py \
 	$(TESTS)/test_schedule_d_filer_net_capital_gain.py
+# The Maryland and Maine 32(m) waiver tests simulate under eight reforms (six
+# EITC reforms, labor-supply responses and the education-credit SSN rule).
+# Local macOS/Python 3.14, four numeric threads, each file in its own
+# process: test_state_eitc_itin.py peaks at 7.6 GiB RSS (1.6 of it from the
+# labor-supply test) in 347 s, test_state_eitc_itin_property.py at 4.9 GiB in
+# 190 s. test_state_eitc_itin_inputs.py shares their households and runs current
+# law only, at 1.1 GiB in 22 s (Python 3.13).
+REST_STATE_EITC_ITIN_TESTS := $(TESTS)/test_state_eitc_itin.py \
+	$(TESTS)/test_state_eitc_itin_inputs.py \
+	$(TESTS)/test_state_eitc_itin_property.py
+# Isolate per-batch Medicaid LTSS invariant suites in their own processes so
+# their reformed systems do not stack onto core-1's heap or runtime budget.
+# Batches 4, 6 and 7 moved out of test_medicaid_ltss_financial_invariants.py
+# once it reached 63 minutes, longer than one shard can safely run.
+REST_LTSS_BATCH4_A_TESTS := $(TESTS)/core/test_medicaid_ltss_batch4_a_invariants.py
+REST_LTSS_BATCH4_B_TESTS := $(TESTS)/core/test_medicaid_ltss_batch4_b_invariants.py
+REST_LTSS_BATCH6_A_TESTS := $(TESTS)/core/test_medicaid_ltss_batch6_a_invariants.py
+REST_LTSS_BATCH6_B_TESTS := $(TESTS)/core/test_medicaid_ltss_batch6_b_invariants.py
+REST_LTSS_BATCH7_TESTS := $(TESTS)/core/test_medicaid_ltss_batch7_invariants.py
+REST_LTSS_BATCH8_A_TESTS := $(TESTS)/core/test_medicaid_ltss_batch8_a_invariants.py
+REST_LTSS_BATCH8_B_TESTS := $(TESTS)/core/test_medicaid_ltss_batch8_b_invariants.py
+REST_LTSS_BATCH_TESTS := $(TESTS)/core/test_medicaid_ltss_batch9_invariants.py
+# test_per_capita_uprating.py builds and retains many reformed systems and
+# parameter-tree clones. Local macOS runs of the file alone peaked at 6.2 GB
+# RSS in 26-29 minutes on a loaded host. In CI run 48378426555 the shard whose
+# core chunk held it lost its runner after 86 minutes against a 26-minute
+# plan. Its own process keeps that heap apart from the other core files'.
+REST_PER_CAPITA_UPRATING_TESTS := $(TESTS)/core/test_per_capita_uprating.py
+# test_repealed_above_the_line_deductions.py builds a reformed system in a module
+# fixture. Alone it takes 24 s on a GitHub runner. In CI run 51311713846 that
+# build ran for 14 minutes partway through a core chunk and lost the runner, twice.
+REST_REPEALED_DEDUCTIONS_TESTS := $(TESTS)/core/test_repealed_above_the_line_deductions.py
 REST_LISTED_TESTS := $(REST_CACHED_ARRAY_TESTS) $(REST_HEAVY_A_TESTS) $(REST_HEAVY_B_TESTS) \
 	$(REST_CORE_HEAVY_TESTS) $(REST_SS_CALCULATOR_ENGINE_TESTS) $(REST_SS_CALCULATOR_DIFFERENTIAL_TESTS) \
 	$(REST_SS_HISTORY_ENGINE_TESTS) $(REST_SS_HISTORY_DIFFERENTIAL_TESTS) \
 	$(REST_SOCIAL_SECURITY_INPUT_TESTS) $(REST_SOCIAL_SECURITY_PIA_RATIO_INPUT_TESTS) \
-	$(REST_POLICY_PARAMETER_TESTS) $(REST_REMAINING_HEAVY_TESTS)
+	$(REST_LTSS_BATCH4_A_TESTS) $(REST_LTSS_BATCH4_B_TESTS) $(REST_LTSS_BATCH6_A_TESTS) \
+	$(REST_LTSS_BATCH6_B_TESTS) $(REST_LTSS_BATCH7_TESTS) \
+	$(REST_LTSS_BATCH8_A_TESTS) $(REST_LTSS_BATCH8_B_TESTS) $(REST_LTSS_BATCH_TESTS) \
+	$(REST_PER_CAPITA_UPRATING_TESTS) $(REST_REPEALED_DEDUCTIONS_TESTS) \
+	$(REST_POLICY_PARAMETER_TESTS) $(REST_REFORM_BENEFIT_LIST_TESTS) \
+	$(REST_REFUNDABLE_CREDITS_DENIED_TESTS) $(REST_REMAINING_HEAVY_TESTS) \
+	$(REST_STATE_EITC_ITIN_TESTS)
 REST_IGNORES := $(addprefix --ignore=,$(TESTS)/policy/contrib $(TESTS)/microsimulation $(REST_SPM_TESTS))
 # $(call rest_pytest,<group>,<paths>,<more paths to ignore>) is the pytest
 # command for one group. With REST_REPORT_DIR set, each group writes its own
@@ -142,7 +191,8 @@ test: test-other-python-spm test-other-python-rest test-microsimulation test-pol
 # below keeps Make to one prerequisite at a time even under `make -j` or a
 # -j in MAKEFLAGS, and each target already runs --workers 1 (partners runs
 # two small batches at once), so at most one large batch is resident.
-# test_make_test_matches_ci.py keeps this list in step with CI.
+# test_make_test_matches_ci.py keeps this list in step with CI. List each
+# suite here, not CI's pairs of them, so that a suite missing from a pair shows.
 test-yaml: test-yaml-no-structural-states \
 	test-yaml-no-structural-other-irs \
 	test-yaml-no-structural-other-household \
@@ -161,6 +211,7 @@ test-yaml: test-yaml-no-structural-states \
 	test-yaml-structural-other-shard-2b \
 	test-yaml-structural-other-shard-3 \
 	test-yaml-structural-congress \
+	test-yaml-structural-refundable \
 	test-yaml-variables
 test-yaml-structural:
 	$(BATCH) $(TESTS)/policy/contrib --exclude states
@@ -180,6 +231,18 @@ test-yaml-structural-heavy-shard-3:
 	$(BATCH) $(TESTS)/policy/contrib/states --batches 1 --shard 3/4 --workers 1
 test-yaml-structural-heavy-shard-4:
 	$(BATCH) $(TESTS)/policy/contrib/states --batches 1 --shard 4/4 --workers 1
+# December medians: other-3 took 44 minutes, with the refundable credit files
+# that pair 4 has now, and other-1 took 31.
+# Leave SSA and other-1 separate. Pair each shorter route with a state
+# shard. Keep going after either target fails and propagate the failure.
+test-yaml-structural-pair-1:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-1 test-yaml-structural-other-shard-2a
+test-yaml-structural-pair-2:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-2 test-yaml-structural-other-shard-2b
+test-yaml-structural-pair-3:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-3 test-yaml-structural-congress
+test-yaml-structural-pair-4:
+	$(MAKE) --no-print-directory -k test-yaml-structural-heavy-shard-4 test-yaml-structural-refundable
 test-yaml-structural-other:
 	# Per-subdir so every remaining contrib folder runs in its own subprocess,
 	# instead of stacking ~20 light files into one ~13-min catch-all batch that
@@ -200,12 +263,13 @@ test-yaml-structural-other-shard-2b:
 	$(BATCH) $(TESTS)/policy/contrib/crfb --mode per-file --workers 1
 	$(BATCH) $(TESTS)/policy/contrib/harris --batches 1
 	$(BATCH) $(TESTS)/policy/contrib/treasury --batches 1
-test-yaml-structural-other-shard-3:
+test-yaml-structural-refundable:
 	# refundable_credit_conversion force-applies a reform per case; each distinct
 	# gov.contrib.* combination clones the full tax-benefit system (~5 GB peak/
 	# file). Per-file isolation frees each peak between files; --workers 1 keeps
 	# one peak resident at a time.
 	$(BATCH) $(TESTS)/policy/contrib/refundable_credit_conversion --mode per-file --workers 1
+test-yaml-structural-other-shard-3:
 	# SSA's COLA file measured about 11 GB locally. Override CI's worker setting
 	# as well as the CLI default so each file exits before the next one starts.
 	# SSA moved here from shard 1, which also runs the contrib Python tests:
@@ -245,13 +309,10 @@ test-yaml-no-structural-other-household:
 test-yaml-no-structural-other-contrib:
 	# ubi_center is microsim-heavy → per-file, one ~4 GB peak at a time.
 	$(BATCH) $(TESTS)/policy/baseline/contrib/ubi_center --mode per-file --workers 1
-	# baseline/contrib/states peaked 12.2 GB as a single per-subdir batch on
-	# CI run 28698452678, and its yamls sit two levels deep (states/ri/*/),
-	# so per-subdir here would still yield one big "ri" batch — per-file
-	# gives each reform yaml its own subprocess instead.
-	$(BATCH) $(TESTS)/policy/baseline/contrib/states --mode per-file --workers 1
-	# Other contrib subdirs (biden + any future folder) auto-fan out.
-	$(BATCH) $(TESTS)/policy/baseline/contrib --exclude ubi_center,states --mode per-subdir --workers 1
+	# Other baseline/contrib subdirs (trump + any future folder) auto-fan out.
+	# Tests that apply a structural reform belong under policy/contrib, where
+	# the selective runner maps reform changes and the structural shards run them.
+	$(BATCH) $(TESTS)/policy/baseline/contrib --exclude ubi_center --mode per-subdir --workers 1
 test-yaml-reform:
 	# Reforms are force-applied and deepcopy the full parameter tree
 	# (~5.5 GB peak/file for ctc_linear_phase_out and winship, measured).
@@ -263,8 +324,11 @@ test-yaml-reform:
 test-yaml-no-structural-other-hhs:
 	# hhs rides along with the baseline-contrib runner. As one process it
 	# peaked at 15.1 GB (CI run 38656284185); test_batched.py's memory budget
-	# continues it in a fresh subprocess past ~8 GB.
-	$(BATCH) $(TESTS)/policy/baseline/gov/hhs --batches 1
+	# continues it in a fresh subprocess past ~8 GB. Eight batches (was 4):
+	# on December 29, 2026 the second quarter, Medicaid eligibility, took
+	# 1,100 s on a fast runner and passed test_batched.py's 1,800 s limit for
+	# one batch on slower ones (CI jobs 162449104868 and 162487750266).
+	$(BATCH) $(TESTS)/policy/baseline/gov/hhs --batches 8
 # baseline contrib + gov/hhs share one CI runner. policy/reform no longer
 # rides along: its per-file peaks (~5.5-8 GB) plus this pair filled a job
 # past the safety margin, so reform gets its own runner.
@@ -320,7 +384,7 @@ test-yaml-no-structural-other-partners:
 # The old single-process test-other run was OOM-killed at ~94% on CI run
 # 28698452678: cumulative RSS from the python tests plus the
 # microsimulation suite in one pytest process exceeded the 16 GB runner.
-# The microsimulation suite stays in its own process/job to bound its peak.
+# Separate pytest processes release their heaps between suites.
 test-other-python:
 	pytest policyengine_us/tests/ --maxfail=0 --ignore=$(TESTS)/policy/contrib --ignore=$(TESTS)/microsimulation
 test-other-python-spm:
@@ -357,18 +421,52 @@ test-other-python-rest-social-security-inputs-compatibility:
 	$(call rest_pytest,social-security-inputs,$(REST_SOCIAL_SECURITY_INPUT_TESTS))
 test-other-python-rest-social-security-inputs-pia-ratio:
 	$(call rest_pytest,social-security-pia-ratio-inputs,$(REST_SOCIAL_SECURITY_PIA_RATIO_INPUT_TESTS))
+test-other-python-rest-ltss-batch4-a:
+	$(call rest_pytest,ltss-batch4-a,$(REST_LTSS_BATCH4_A_TESTS))
+test-other-python-rest-ltss-batch4-b:
+	$(call rest_pytest,ltss-batch4-b,$(REST_LTSS_BATCH4_B_TESTS))
+test-other-python-rest-ltss-batch6-a:
+	$(call rest_pytest,ltss-batch6-a,$(REST_LTSS_BATCH6_A_TESTS))
+test-other-python-rest-ltss-batch6-b:
+	$(call rest_pytest,ltss-batch6-b,$(REST_LTSS_BATCH6_B_TESTS))
+test-other-python-rest-ltss-batch7:
+	$(call rest_pytest,ltss-batch7,$(REST_LTSS_BATCH7_TESTS))
+test-other-python-rest-ltss-batch8-a:
+	$(call rest_pytest,ltss-batch8-a,$(REST_LTSS_BATCH8_A_TESTS))
+test-other-python-rest-ltss-batch8-b:
+	$(call rest_pytest,ltss-batch8-b,$(REST_LTSS_BATCH8_B_TESTS))
+test-other-python-rest-ltss-batches:
+	$(call rest_pytest,ltss-batches,$(REST_LTSS_BATCH_TESTS))
+test-other-python-rest-per-capita-uprating:
+	$(call rest_pytest,per-capita-uprating,$(REST_PER_CAPITA_UPRATING_TESTS))
+test-other-python-rest-repealed-deductions:
+	$(call rest_pytest,repealed-deductions,$(REST_REPEALED_DEDUCTIONS_TESTS))
 test-other-python-rest-core:
 	$(call rest_pytest,core,$(TESTS)/core,$(REST_LISTED_TESTS))
 test-other-python-rest-policy-parameters:
 	$(call rest_pytest,policy-parameters,$(REST_POLICY_PARAMETER_TESTS))
 test-other-python-rest-policy:
 	$(call rest_pytest,policy,$(TESTS)/policy,$(REST_LISTED_TESTS))
+test-other-python-rest-reform-benefit-lists:
+	$(call rest_pytest,reform-benefit-lists,$(REST_REFORM_BENEFIT_LIST_TESTS))
+test-other-python-rest-refundable-credits-denied:
+	$(call rest_pytest,refundable-credits-denied,$(REST_REFUNDABLE_CREDITS_DENIED_TESTS))
 test-other-python-rest-remaining-heavy:
 	$(call rest_pytest,remaining-heavy,$(REST_REMAINING_HEAVY_TESTS))
+test-other-python-rest-state-eitc-itin:
+	$(call rest_pytest,state-eitc-itin,$(REST_STATE_EITC_ITIN_TESTS))
 test-other-python-rest-remaining:
 	$(call rest_pytest,remaining,$(TESTS)/,$(REST_LISTED_TESTS) $(TESTS)/core $(TESTS)/policy)
-MICROSIMULATION_GROUPS := base social-security-current-law
+# Local callers still get the entire directory. CI pairs the expensive
+# population probe with SPM, in separate serial processes and JUnit files.
 test-microsimulation:
+	$(MAKE) --no-print-directory -k test-microsimulation-compatibility test-dataset
+test-spm-and-dataset:
+	$(MAKE) --no-print-directory -k test-other-python-spm test-dataset
+test-dataset:
+	pytest $(TESTS)/microsimulation/test_microsim.py --maxfail=0 $(if $(findstring --junitxml,$(PYTEST_ADDOPTS)),--junitxml=simulation-dataset.xml)
+MICROSIMULATION_GROUPS := base social-security-current-law
+test-microsimulation-compatibility:
 	@failed=""; for group in $(MICROSIMULATION_GROUPS); do \
 		$(MAKE) --no-print-directory test-microsimulation-$$group || failed="$$failed $$group"; \
 	done; \
@@ -376,7 +474,7 @@ test-microsimulation:
 test-microsimulation-base:
 	# Compatibility checks copy policy for differential/branch isolation. Keep
 	# their heaps separate on this existing runner (local differential peak 7 GB).
-	pytest $(TESTS)/microsimulation --maxfail=0 --ignore=$(TESTS)/microsimulation/test_social_security_current_law.py
+	pytest $(TESTS)/microsimulation --maxfail=0 --ignore=$(TESTS)/microsimulation/test_social_security_current_law.py --ignore=$(TESTS)/microsimulation/test_microsim.py
 test-microsimulation-social-security-current-law:
 	# Only the two probes need a country system. Avoid importing another through
 	# the empty parent conftest in the pytest process that compares their JSON.

@@ -1,0 +1,18 @@
+description: New Jersey sets the weekly benefit rate at this share of the average weekly wage under the Unemployment Insurance program.
+
+values:
+  # N.J.S.A. 43:21-3(c)(1): "With respect to an individual whose benefit year
+  # commences after September 30, 1984, his weekly benefit rate under each
+  # determination shall be 60% of his average weekly wage", computed to the
+  # next lower multiple of $1.00.
+  1984-10-01: 0.6
+
+metadata:
+  unit: /1
+  period: year
+  label: New Jersey UI weekly benefit rate share of average weekly wage
+  reference:
+    - title: N.J.S.A. 43:21-3(c)(1)
+      href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41223?f=templates$fn=document-frameset.htm
+    - title: NJDOL Division of Unemployment Insurance, How we calculate benefits
+      href: https://www.nj.gov/labor/myunemployment/before/about/calculator/index.shtml

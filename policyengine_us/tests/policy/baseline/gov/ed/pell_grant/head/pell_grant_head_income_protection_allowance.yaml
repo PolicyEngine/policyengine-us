@@ -1,0 +1,53 @@
+- name: Case 1, Formula A uses Table A2 plus the additional-member amount above six.
+  period: 2025
+  input:
+    pell_grant_formula: A
+    tax_unit_size: 8
+  output:
+    # 60,540 for six + 2 x 6,840
+    pell_grant_head_income_protection_allowance: 74_220
+
+- name: Case 2, Formula A family of three.
+  period: 2027
+  input:
+    pell_grant_formula: A
+    tax_unit_size: 3
+  output:
+    pell_grant_head_income_protection_allowance: 37_720
+
+- name: Case 3, Formula B unmarried.
+  period: 2025
+  input:
+    pell_grant_formula: B
+    tax_unit_married: false
+    tax_unit_size: 1
+  output:
+    pell_grant_head_income_protection_allowance: 17_890
+
+- name: Case 4, Formula B married.
+  period: 2026
+  input:
+    pell_grant_formula: B
+    tax_unit_married: true
+    tax_unit_size: 2
+  output:
+    pell_grant_head_income_protection_allowance: 29_350
+
+- name: Case 5, Formula C married uses Table C2 plus the additional-member amount.
+  period: 2025
+  input:
+    pell_grant_formula: C
+    tax_unit_married: true
+    tax_unit_size: 7
+  output:
+    # 96,150 for six + 10,860
+    pell_grant_head_income_protection_allowance: 107_010
+
+- name: Case 6, Formula C unmarried uses Table C3.
+  period: 2024
+  input:
+    pell_grant_formula: C
+    tax_unit_married: false
+    tax_unit_size: 2
+  output:
+    pell_grant_head_income_protection_allowance: 51_960

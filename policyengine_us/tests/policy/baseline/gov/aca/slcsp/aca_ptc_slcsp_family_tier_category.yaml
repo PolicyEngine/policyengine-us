@@ -307,3 +307,32 @@
   output:
     slcsp_family_tier_category: TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN
     aca_ptc_slcsp_family_tier_category: TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN
+
+- name: "2027 NY joint return with a T status spouse who pays a premium: the coverage family is one adult"
+  period: 2027-01
+  input:
+    people:
+      person_a:
+        age: 40
+        monthly_age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        pays_aca_premium: true
+      person_b:
+        age: 40
+        monthly_age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b]
+        state_code: NY
+        state_code_str: NY
+        slcsp_rating_area: 3
+        slcsp_age_0: 760
+  output:
+    slcsp_family_tier_category: TWO_ADULTS
+    aca_ptc_slcsp_family_tier_category: ONE_ADULT

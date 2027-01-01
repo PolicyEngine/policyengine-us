@@ -23,7 +23,7 @@ class wy_lieap_eligible(Variable):
         "https://www.law.cornell.edu/regulations/wyoming/agency-049/subagency-0024/chapter-1/049-1-Wyo-Code-R-SSSS-1-7",
         # Rule 8(b).
         "https://www.law.cornell.edu/regulations/wyoming/agency-049/subagency-0024/chapter-1/049-1-Wyo-Code-R-SSSS-1-8",
-        "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
     )
     defined_for = StateCode.WY
 

@@ -1,0 +1,32 @@
+description: Share of total Medicaid benefit spending for non-dually eligible disabled enrollees under age 65 attributable to non-institutional services, applied as a proxy scaling factor to remove institutional LTSS service outlays from state Exhibit 22 disabled per-enrollee anchors for community enrollees.
+metadata:
+  unit: /1
+  label: Non-institutional scaling factor for disabled Medicaid enrollees
+  reference:
+  # MedPAC and MACPAC Data Book: Beneficiaries Dually Eligible for Medicare and
+  # Medicaid (December 2025), Exhibit 16 (CY 2022, file page 38 / printed
+  # page 30) and Exhibit 28 (CY 2022, file page 63 / printed page 55), sha256
+  # a76b1cdc5a92462d0965dc98613530e0c6ae0b4410a037a1d42f93c6f0161388.
+  # Among full-benefit FFS non-dually eligible disabled Medicaid beneficiaries
+  # under age 65 (Exhibit 16), institutional LTSS services account for 11% of
+  # total Medicaid spending (all non-institutional services—inpatient hospital
+  # 12%, outpatient 20%, HCBS state plan 9%, HCBS waiver 24%, prescription
+  # drugs 16%, and managed care capitation 8%—sum to 89%). Stripping the 11%
+  # institutional LTSS service share yields 1 - 0.11 = 0.89.
+  # Proxy scope: Exhibit 22's state Disabled full-benefit anchor pools FFS,
+  # managed-care, and under-65 dual disabled enrollees; Exhibit 16 covers FFS
+  # non-dual disabled enrollees, and cross-checks closely against comprehensive
+  # managed-care duals under age 65 (Exhibit 28: 13% institutional LTSS ->
+  # 0.87). Removing the institutional service share while retaining the full
+  # denominator is exact when institutional users incur the cohort-average
+  # non-LTSS acute/HCBS spending, and avoids overstating community spending by
+  # dividing by (1 - 0.04) while leaving institutional users' acute outlays in
+  # the numerator. Retaining community HCBS (33% of FFS spending in Exhibit 16)
+  # is deliberate for the civilian non-institutionalized CPS frame, which
+  # includes community HCBS recipients without a survey HCBS flag; explicit
+  # HCBS_LTSS pricing applies only when receives_medicaid_long_term_care_services
+  # and medicaid_ltss_setting == HCBS are supplied.
+  - title: "Data Book - Beneficiaries Dually Eligible for Medicare and Medicaid (December 2025), Exhibits 16 and 28 | MedPAC and MACPAC #page 38,63"
+    href: https://www.macpac.gov/wp-content/uploads/2026/10/Dec25_MedPAC_MACPAC_DualsDataBook-WEB508-FINAL.pdf#page=38
+values:
+  2013-01-01: 0.89

@@ -34,8 +34,9 @@ class ky_liheap_cooling(Variable):
         # ranges for both columns, on the guideline year heating uses; the
         # cooling income limit alone uses the summer fact sheet's guideline,
         # so incomes above the printed ranges but within that limit take the
-        # top band. Subsidized households get heating's subsidized income
-        # points (candidate us-ky:liheap-subsidized-income-points).
+        # top band. Under 921 KAR 4:116 Sections 1(15) and 4(1)(c), cooling
+        # gives the lowest band the most points, as heating does. Assisted
+        # households get the reduced electric benefit for their own band.
         # The model pays one subsidy a year. Section 4(3)(a) allows one per
         # component period, and plan Section 1.1 offers cooling and summer
         # components only "if additional money is received", so a second

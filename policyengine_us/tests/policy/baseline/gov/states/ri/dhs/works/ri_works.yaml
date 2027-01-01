@@ -43,3 +43,117 @@
     state_code: RI
   output:
     ri_works: 0
+
+- name: Minimum payment and income eligibility for families of two.
+  period: 2026-01
+  input:
+    people:
+      below_parent:
+        age: 30
+        employment_income_before_lsr: 22_908
+      below_child:
+        age: 6
+      exact_parent:
+        age: 30
+        employment_income_before_lsr: 22_884
+      exact_child:
+        age: 6
+      zero_parent:
+        age: 30
+        employment_income_before_lsr: 23_124
+      zero_child:
+        age: 6
+      cents_parent:
+        age: 30
+        employment_income_before_lsr: 6_303.12
+        child_support_received: 8_890.44
+      cents_child:
+        age: 6
+    spm_units:
+      below:
+        members: [below_parent, below_child]
+        spm_unit_cash_assets: 5_000
+      exact:
+        members: [exact_parent, exact_child]
+        spm_unit_cash_assets: 5_000
+      zero:
+        members: [zero_parent, zero_child]
+        spm_unit_cash_assets: 5_000
+      cents:
+        members: [cents_parent, cents_child]
+        spm_unit_cash_assets: 5_000
+    households:
+      below:
+        members: [below_parent, below_child]
+        state_code: RI
+      exact:
+        members: [exact_parent, exact_child]
+        state_code: RI
+      zero:
+        members: [zero_parent, zero_child]
+        state_code: RI
+      cents:
+        members: [cents_parent, cents_child]
+        state_code: RI
+  output:
+    # Countable wages: ($1,909, $1,907, or $1,927 - $525) * 0.5
+    # Countable income with support: ($525.26 - $525) * 0.5 + ($740.87 - $50) = $691.
+    # Subtract countable income from $701: $9, $10, $0, and $10.
+    ri_works_payment_standard: [701, 701, 701, 701]
+    ri_works_countable_income: [692, 691, 701, 691]
+    ri_works_resource_eligible: [true, true, true, true]
+    ri_works_income_eligible: [true, true, false, true]
+    ri_works_eligible: [true, true, false, true]
+    ri_works: [0, 10, 0, 10]
+
+- name: A family of four receives $10 and receives zero at $9.50.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      other_parent:
+        age: 28
+      older_child:
+        age: 6
+      younger_child:
+        age: 5
+    spm_units:
+      family:
+        members: [parent, other_parent, older_child, younger_child]
+    households:
+      family:
+        members: [parent, other_parent, older_child, younger_child]
+        state_code: RI
+    axes:
+      - - name: employment_income_before_lsr
+          min: 29_820
+          max: 29_832
+          count: 2
+          period: 2026
+  output:
+    # ($2,485 - $525) * 0.5 = $980, so $990 - $980 = $10.
+    # ($2,486 - $525) * 0.5 = $980.50, so $990 - $980.50 = $9.50.
+    ri_works_payment_standard: [990, 990]
+    ri_works_countable_income: [980, 980.50]
+    ri_works_eligible: [true, true]
+    ri_works: [10, 0]
+
+- name: The monthly minimum starts in July 2008.
+  period: 2008-07
+  input:
+    state_code: RI
+    ri_works_eligible:
+      2008-06: true
+      2008-07: true
+    ri_works_payment_standard:
+      2008-06: 449
+      2008-07: 449
+    ri_works_countable_income:
+      2008-06: 440
+      2008-07: 440
+  output:
+    # $449 - $440 = $9 in both months. The $10 minimum applies from July.
+    ri_works:
+      2008-06: 9
+      2008-07: 0

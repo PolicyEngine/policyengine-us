@@ -6,7 +6,7 @@ class filer_meets_lifetime_learning_credit_identification_requirements(Variable)
     entity = TaxUnit
     label = "Filer meets Lifetime Learning Credit identification requirements"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/25A#g_1"
+    reference = "https://uscode.house.gov/us/usc/t26/s25A/#g-1"
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members

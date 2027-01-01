@@ -14,7 +14,7 @@ class above_the_line_deductions(Variable):
         "the dependent's own return, as their income is."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/62"
+    reference = "https://uscode.house.gov/us/usc/t26/s62/"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.ald

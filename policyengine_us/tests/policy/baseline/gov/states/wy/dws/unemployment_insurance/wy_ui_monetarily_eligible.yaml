@@ -1,0 +1,477 @@
+# W.S. 27-3-306(d). DWS memo EG-25-030 gives the $4,900 minimum "for 2025".
+# The parameter applies it from July 6, 2025. With the start day omitted, a
+# calendar-year period uses the amount in force on January 1, so period 2026
+# uses $4,900.
+- name: Base wages one dollar below the minimum
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_899
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $4,899 is below the $4,900 minimum (8% of the statewide average annual wage).
+    wy_ui_monetarily_eligible: false
+
+- name: Meets the wage floor and high-quarter multiplier exactly
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_900
+    wy_ui_high_quarter_wages: 3_500
+  output:
+    # $4,900 equals the minimum and $4,900 = 1.4 * $3,500.
+    wy_ui_monetarily_eligible: true
+
+- name: Wages in one quarter fail the high-quarter multiplier
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_000
+    wy_ui_high_quarter_wages: 5_000
+  output:
+    # $5,000 < 1.4 * $5,000 = $7,000, so one-quarter earners never qualify.
+    wy_ui_monetarily_eligible: false
+
+- name: Repeat claimant meets eight-WBA requalification exactly
+  period: 2026
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 9_555
+    wy_ui_high_quarter_wages: 6_825
+    wy_ui_received_benefits_in_prior_benefit_year: true
+    wy_ui_wages_since_prior_benefit_year: 2_184
+  output:
+    # WBA $273; 8 * $273 = $2,184.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_699
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2025 minimum: $4,700, derived from the $624 maximum WBA.
+    # $4,699 < $4,700, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2024-25 minimum
+  period: 2025
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 4_700
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $4,700 equals the minimum and $4,700 >= 1.4 * $3,000 = $4,200.
+    wy_ui_monetarily_eligible: true
+
+- name: Base wages one dollar below the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_049
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # January 1, 2027 minimum: $5,050, derived from the $671 maximum WBA.
+    # $5,049 < $5,050, so ineligible.
+    wy_ui_monetarily_eligible: false
+
+- name: Base wages equal to the 2026-27 minimum
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_base_period_wages: 5_050
+    wy_ui_high_quarter_wages: 3_000
+  output:
+    # $5,050 equals the minimum and $5,050 >= 1.4 * $3,000 = $4,200.
+    wy_ui_monetarily_eligible: true
+
+# A benefit year beginning Sunday, June 28, 2026 (day 179) keeps the $4,900
+# minimum; one beginning Sunday, July 5, 2026 (day 186) needs $5,050, which is
+# derived from the $671 maximum, not published.
+- name: Minimum base wages for benefit years beginning June 28 and July 5, 2026
+  period: 2026
+  input:
+    people:
+      june_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 179
+      july_claimant:
+        wy_ui_base_period_wages: 5_000
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [june_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      june_claimant:
+        # $5,000 >= $4,900 and $5,000 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        # $5,000 < $5,050.
+        wy_ui_monetarily_eligible: false
+
+# A floor in cents that float32 cannot hold exactly: Core stores wages as
+# float32, so $4,900.01 of wages meets a $4,900.01 floor for a claimant with
+# no start day and for one with a start day, in the same household.
+- name: Wages equal to a reformed floor in cents meet it on any start day
+  period: 2026
+  input:
+    gov.states.wy.dws.unemployment_insurance.eligibility.min_base_period_wages: 4_900.01
+    people:
+      blank_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+      july_claimant:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [blank_claimant, july_claimant]
+        state_code: WY
+  output:
+    people:
+      blank_claimant:
+        # $4,900.01 >= $4,900.01 and $4,900.01 >= 1.4 * $3,000 = $4,200.
+        wy_ui_monetarily_eligible: true
+      july_claimant:
+        wy_ui_monetarily_eligible: true
+
+# These cases exercise the wage-record consistency check and the benefits it gates.
+- name: Zero high quarter with $100,000 in base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 100_000
+        wy_ui_high_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $100,000 clears the $4,900 floor and 1.4 * $0, but H = $0 and B > 4H.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Zero high quarter with the fixture's base-period wages
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000
+        wy_ui_high_quarter_wages: 0
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $20,000 clears the $4,900 floor and 1.4 * $0, but H = $0 and B > 4H.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: One cent per quarter gives a consistent record below the wage floor
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 0.04
+        wy_ui_high_quarter_wages: 0.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # H = $0.01 is the smallest positive high quarter. B = 4 * $0.01 passes
+    # the record and ratio checks, but $0.04 < the $4,900 wage floor.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Base-period wages equal the high quarter but miss the statutory ratio
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 6_000
+        wy_ui_high_quarter_wages: 6_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = H = $6,000 fits the record and clears the floor, but is below
+    # 1.4 * $6,000 = $8,400.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Base-period wages one cent below the high quarter are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 5_999.99
+        wy_ui_high_quarter_wages: 6_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $5,999.99 clears the floor but is below H = $6,000 by a cent, and
+    # independently below the statutory ratio threshold of $8,400.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Four equal quarters meet the wage record ceiling exactly
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000
+        wy_ui_high_quarter_wages: 5_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = 4 * $5,000 = $20,000, above the $4,900 floor and 1.4 * $5,000 = $7,000.
+    wy_ui_monetarily_eligible: true
+    # floor(4% * $5,000) = $200, within the weekly limits.
+    wy_ui_weekly_benefit_amount: 200
+    # 26 * $200 = $5,200, below 30% * $20,000 = $6,000, so the cap is $5,200.
+    wy_ui: 5_200
+
+- name: Base-period wages one cent above the four-quarter ceiling are rejected
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 20_000.01
+        wy_ui_high_quarter_wages: 5_000
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # $20,000.01 clears the $4,900 floor and $7,000 ratio threshold, and
+    # no prior benefits were received. Only B > 4 * $5,000 rejects it.
+    wy_ui_monetarily_eligible: false
+    # Failed eligibility sets the weekly payment to $0.
+    wy_ui_weekly_payable: 0
+    # 26 * $0 = $0 paid.
+    wy_ui: 0
+
+- name: Four equal high-wage quarters fit within float32 rounding
+  period: 2026
+  input:
+    people:
+      claimant:
+        wy_ui_base_period_wages: 166_666.68
+        wy_ui_high_quarter_wages: 41_666.67
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [claimant]
+        state_code: WY
+  output:
+    # B = 4 * $41,666.67 = $166,666.68, above $4,900 and 1.4H (~$58,333.34).
+    # float32 stores B as $166,666.6875, exactly 4 * the stored H of
+    # $41,666.671875.
+    wy_ui_monetarily_eligible: true
+    # floor(4% * $41,666.67) = $1,666, capped at $651.
+    wy_ui_weekly_benefit_amount: 651
+    # 26 * $651 = $16,926, below 30% * $166,666.68, so the cap is $16,926.
+    wy_ui: 16_926
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        wy_ui_high_quarter_wages: 4_096.45
+        wy_ui_base_period_wages: 5_735.03
+      person2:
+        wy_ui_high_quarter_wages: 4_096.45
+        wy_ui_base_period_wages: 5_735.02
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 1.4 x 4,096.45 = 5,735.03, above the 4,900 minimum.
+    wy_ui_monetarily_eligible: [true, false]
+
+- name: Base-period wages with a fraction of a cent at the $4,900 minimum
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [2_500, 2_500]
+    wy_ui_base_period_wages: [4_899.996, 4_899.994]
+  output:
+    # $4,899.996 counts as $4,900.00, the minimum on January 1, 2026, and $4,899.994 as
+    # $4,899.99. Both are above 1.4 x 2,500 = 3,500.
+    wy_ui_monetarily_eligible: [true, false]
+
+- name: Wages since an earlier benefit year with a fraction of a cent at 8 times the WBA
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [6_825, 6_825]
+    wy_ui_base_period_wages: [13_650, 13_650]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true]
+    wy_ui_wages_since_prior_benefit_year: [2_183.996, 2_183.994]
+  output:
+    # WBA = 0.04 x 6,825 = 273; 8 x 273 = 2,184. $2,183.996 counts as $2,184.00 and
+    # $2,183.994 as $2,183.99.
+    wy_ui_monetarily_eligible: [true, false]
+
+- name: Base-period wages above $65,536 at 1.4 times the high quarter and a cent below
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [65_599.23, 65_599.23, 46_899, 46_899]
+    wy_ui_base_period_wages: [91_838.92, 91_838.93, 65_658.59, 65_658.60]
+  output:
+    # 1.4 * $65,599.23 = $91,838.922, which is not rounded down: $91,838.92 falls short
+    # and $91,838.93 reaches it. 1.4 * $46,899 = $65,658.60, a cent above $65,658.59.
+    wy_ui_monetarily_eligible: [false, true, false, true]
+
+- name: Repeat claimants at, below and above eight times the weekly amount
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [1_580, 1_580, 27_994.60, 3_815]
+    wy_ui_base_period_wages: [5_000, 5_000, 50_000, 8_000]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true, false]
+    wy_ui_wages_since_prior_benefit_year: [504, 503.99, 5_312, 1_216]
+  output:
+    # WBA = floor(0.04 * $1,580 = $63.20) = $63; 8 * $63 = $504, met by $504 but not by
+    # $503.99. 0.04 * $27,994.60 = $1,119.78, capped at $651; 8 * $651 = $5,208 < $5,312.
+    # The last claimant had no earlier benefits, so the test does not apply, though
+    # 8 * $152 = $1,216 is met.
+    wy_ui_monetarily_eligible: [true, false, true, true]
+
+- name: Repeat claimants at eight times the 2027 maximum and with a fraction of a cent
+  period: 2027
+  input:
+    state_code: [WY, WY, WY]
+    wy_ui_high_quarter_wages: [20_000, 20_000, 10_150.8545]
+    wy_ui_base_period_wages: [40_000, 40_000, 17_768.12]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true]
+    wy_ui_wages_since_prior_benefit_year: [5_367.99, 5_368, 3_247.9949]
+  output:
+    # 0.04 * $20,000 = $800, capped at the $671 in force on January 1, 2027:
+    # 8 * $671 = $5,368. The last claimant's 2026 amounts of $9,844 and $3,149.81 grow to
+    # these in 2027. WBA = floor(0.04 * $10,150.85 = $406.03) = $406; 8 * $406 = $3,248,
+    # and $3,247.9949 counts as $3,247.99.
+    wy_ui_monetarily_eligible: [false, true, false]
+
+- name: Exactly 1.4 times the high quarter with cents, a cent less, and with high wages
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY, WY]
+    wy_ui_high_quarter_wages: [3_607.25, 3_607.25, 119_838.75, 167_773.75, 100_000]
+    wy_ui_base_period_wages: [5_050.15, 5_050.14, 167_774.25, 234_883.25, 139_999.98]
+  output:
+    # 1.4 * $3,607.25 = $5,050.15, 1.4 * $119,838.75 = $167,774.25 and 1.4 * $167,773.75 =
+    # $234,883.25, all exact. 1.4 * $100,000 = $140,000, two cents above the last wages.
+    wy_ui_monetarily_eligible: [true, false, true, true, false]
+
+- name: Repeat claimants must also meet the wage tests
+  period: 2026
+  input:
+    state_code: [WY, WY, WY]
+    wy_ui_high_quarter_wages: [5_000, 2_000, 60_000]
+    wy_ui_base_period_wages: [6_000, 4_000, 100_000]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true, true]
+    wy_ui_wages_since_prior_benefit_year: [1_600, 640, 5_000]
+  output:
+    # $6,000 < 1.4 * $5,000 = $7,000, though $1,600 = 8 * $200. $4,000 < $4,900, though
+    # $640 = 8 * $80. $5,000 < 8 * $651 = $5,208, though the wage tests are met.
+    wy_ui_monetarily_eligible: [false, false, false]
+
+- name: 2026 pay carried to 2027, half a cent below eight times the weekly amount
+  period: 2027
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [9_208.528, 2_273.7852]
+    wy_ui_base_period_wages: [12_990.37, 5_117.86]
+    wy_ui_received_benefits_in_prior_benefit_year: [true, true]
+    wy_ui_wages_since_prior_benefit_year: [2_943.995, 719.995]
+  output:
+    # WBA=floor(4%*$9,208.53=$368.34)=$368 and floor(4%*$2,273.79=$90.95)=$90. $2,855.00 and
+    # $698.23 of 2026 pay grow to about these amounts. 2,943.995 is stored just above itself
+    # and counts as $2,944.00 = 8*$368. 719.995 is stored just below itself and counts as
+    # $719.99, below 8*$90 = $720.
+    wy_ui_monetarily_eligible: [true, false]
+
+- name: Wages above $65,536 less than a cent below 1.4 times, and one cent more
+  period: 2026
+  input:
+    state_code: [WY, WY]
+    wy_ui_high_quarter_wages: [67_115.51, 67_115.51]
+    wy_ui_base_period_wages: [93_961.71, 93_961.72]
+  output:
+    # 1.4 * $67,115.51 = $93,961.714, between the two.
+    wy_ui_monetarily_eligible: [false, true]
+
+# In binary floating point, 100 times this amount is not a whole number of cents. The
+# first two claimants have exactly $4,900.02, the last two a cent less, and one of each
+# has a start day.
+- name: Wages equal to a reformed floor whose cents don't multiply out, and a cent less
+  period: 2026
+  input:
+    gov.states.wy.dws.unemployment_insurance.eligibility.min_base_period_wages: 4_900.02
+    people:
+      blank_at:
+        wy_ui_base_period_wages: 4_900.02
+        wy_ui_high_quarter_wages: 3_000
+      july_at:
+        wy_ui_base_period_wages: 4_900.02
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+      blank_below:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+      july_below:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [blank_at, july_at, blank_below, july_below]
+        state_code: WY
+  output:
+    wy_ui_monetarily_eligible: [true, true, false, false]

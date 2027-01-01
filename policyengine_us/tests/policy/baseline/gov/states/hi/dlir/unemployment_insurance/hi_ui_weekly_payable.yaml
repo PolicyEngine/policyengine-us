@@ -1,0 +1,248 @@
+# Tests for the Hawaii UI weekly payable amount:
+#   HRS § 383-1: a week of less than full-time work is a week of
+#   unemployment only if wages payable are less than the WBA; else $0.
+#   HRS § 383-23: payable = WBA - (wages over $150), computed to the next
+#   higher multiple of $1.
+# References:
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0023.htm
+#   https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0001.htm
+#   https://labor.hawaii.gov/ui/faq/
+
+# WBA = 10,500 / 21 = $500; eligible (26 x 500 = 13,000 <= 20,000; 4 quarters).
+# Earnings 0 < 500; excess over $150 = 0 -> 500.
+- name: Case 1, no earnings pays the full weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 500
+        hi_ui_weekly_payable: 500
+
+# 150 < 500; excess = max(150 - 150, 0) = 0 -> 500.
+- name: Case 2, earnings exactly at the $150 disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 150
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 500
+
+# 151 < 500; excess = 1 -> 500 - 1 = 499.
+- name: Case 3, earnings one dollar above the disregard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 151
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 499
+
+# 200.50 < 500; excess = 50.50 -> 500 - 50.50 = 449.50 -> $450.
+- name: Case 4, cents round the benefit up to the next dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 200.5
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 450
+
+# 499 < 500; excess = 349 -> 500 - 349 = 151.
+- name: Case 5, earnings one dollar below the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 499
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 151
+
+# 500 is not less than 500, so the week is not a week of unemployment -> 0.
+- name: Case 6, earnings equal to the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 500
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 0
+
+# 800 >= 500 -> not unemployed -> 0.
+- name: Case 7, earnings above the weekly benefit amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 20_000
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 800
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 0
+
+# DLIR FAQ: earn $200 in a week with a $300 WBA and still receive $250.
+# WBA = 6,300 / 21 = $300; eligible (26 x 300 = 7,800 <= 10,000; 3 quarters).
+# 200 < 300; excess = 50 -> 300 - 50 = 250.
+- name: Case 8, DLIR FAQ worked example.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 6_300
+        hi_ui_base_period_wages: 10_000
+        hi_ui_quarters_with_wages: 3
+        hi_ui_gross_weekly_earnings: 200
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 300
+        hi_ui_weekly_payable: 250
+
+# WBA = 2,100 / 21 = $100; eligible (26 x 100 = 2,600 <= 2,600; 2 quarters).
+# Earnings 120 >= 100 -> not unemployed -> 0, although 120 is under $150.
+- name: Case 9, weekly benefit amount below the disregard, earnings above it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 2_100
+        hi_ui_base_period_wages: 2_600
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 120
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_benefit_amount: 100
+        hi_ui_weekly_payable: 0
+
+# 99 < 100; excess = max(99 - 150, 0) = 0 -> 100.
+- name: Case 10, weekly benefit amount below the disregard, earnings below it.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 2_100
+        hi_ui_base_period_wages: 2_600
+        hi_ui_quarters_with_wages: 2
+        hi_ui_gross_weekly_earnings: 99
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_weekly_payable: 100
+
+# 26 x 500 = 13,000 > 12,999 -> ineligible; defined_for gives 0.
+- name: Case 11, monetarily ineligible claimant gets nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 12_999
+        hi_ui_quarters_with_wages: 4
+        hi_ui_gross_weekly_earnings: 0
+    households:
+      household:
+        members: [person1]
+        state_code: HI
+  output:
+    people:
+      person1:
+        hi_ui_monetarily_eligible: false
+        hi_ui_weekly_payable: 0

@@ -1,0 +1,14 @@
+description: Missouri disregards at least this amount of weekly earnings before reducing the partial weekly benefit under the Unemployment Insurance program.
+
+values:
+  2007-01-01: 20
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Missouri UI minimum partial benefit earnings disregard
+  reference:
+    - title: RSMo § 288.060.3
+      href: https://revisor.mo.gov/main/OneSection.aspx?bid=33834&section=288.060
+    - title: Missouri Division of Employment Security Help Topics for Unemployed Workers
+      href: https://labor.mo.gov/des/unemployed-workers/help-topics

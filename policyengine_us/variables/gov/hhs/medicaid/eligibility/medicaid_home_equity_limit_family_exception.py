@@ -6,7 +6,7 @@ class medicaid_home_equity_limit_family_exception(Variable):
     entity = Person
     label = "Medicaid home equity limit family exception"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396p#f_2"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396p/#f-2"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.medicaid.eligibility.long_term_care

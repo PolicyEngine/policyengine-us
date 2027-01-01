@@ -1,0 +1,13 @@
+description: Missouri uses 19 rate regions in these months under the Child Care Subsidy program.
+values:
+  2024-07-01: true
+  2025-10-01: false
+metadata:
+  unit: bool
+  period: month
+  label: Missouri Child Care Subsidy 19-region rates in effect
+  reference:
+    - title: 2024 Child Care Subsidy Rates, Daytime Rates 2024 (effective July 1, 2024)
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2024/11/2024%20Child%20Care%20Subsidy%20Rates%20revised.xlsx
+    - title: Missouri DESE, Child Care Subsidy Rates and Sliding Fees (new rates apply to services in October 2025)
+      href: https://dese.mo.gov/childhood/child-care-subsidy/child-care-subsidy-rates-and-sliding-fees

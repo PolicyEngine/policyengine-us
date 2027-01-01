@@ -1,0 +1,7 @@
+Source: https://files.hawaii.gov/tax/forms/2025/n11ins.pdf#page=15
+Retrieved: 2026-11-30
+Source PDF SHA-256: 7160595e466b376ba9c14da1540d21532be9e05d48d01d877f5d953c85e4e4d4
+Extraction: pdftotext -raw -f 15 -l 15, single and separate filer bullet.
+
+• Married and filing a separate return, or Single, and
+your itemized deductions are more than $4,400.

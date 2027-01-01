@@ -20,17 +20,38 @@ from policyengine_us.data.dataset_schema import (
 
 
 # These formulas reduce or rank across every unit in the simulation, rather
-# than within a household: the Medicaid state aggregates sum by state, and the
-# income deciles rank with MicroSeries.decile_rank. Guard at calculation time
-# so parameter-selected and reform dependencies are covered too, including
-# calculations made in branches, and readers such as income_decile.
-_POPULATION_AGGREGATES = frozenset(
+# than within a household: the Medicaid state aggregates sum by state (or
+# state-and-valuation-cell), and the income deciles rank with
+# MicroSeries.decile_rank. Guard at calculation time so parameter-selected and
+# reform dependencies are covered too, including calculations made in branches,
+# and readers such as income_decile. Publicly exported so downstream batch
+# runners (e.g., Populace / Microcosm) can align their watched-variable lists
+# directly with policyengine-us.
+STATE_AGGREGATE_VARIABLES = frozenset(
     (
+        "medicaid_slcsp_relative_cost_index",
         "medicaid_slcsp_state_average_cost_index",
         "medicaid_slcsp_state_denominator",
+    )
+)
+BASELINE_BRANCH_READER_VARIABLES = frozenset(
+    (
+        "medicaid_slcsp_relative_cost_index",
+        "medicaid_slcsp_state_denominator",
+    )
+)
+POPULATION_AGGREGATE_VARIABLES = STATE_AGGREGATE_VARIABLES | frozenset(
+    (
         "household_income_decile",
         "spm_unit_income_decile",
     )
+)
+_POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
+# wa_pte_tax_exempt_social_security.py takes a zero entered for these amounts as
+# an answer only when the simulation holds one tax unit.
+_SINGLE_TAX_UNIT_INPUTS = (
+    "filer_tax_exempt_social_security",
+    "tax_exempt_social_security",
 )
 
 
@@ -245,6 +266,13 @@ class _EntityTables:
     def ids(self, entity):
         return getattr(self.years[0], entity)[f"{entity}_id"].to_numpy()
 
+    def stores(self, name):
+        return any(
+            name in getattr(year, entity)
+            for year in self.years
+            for entity in US_ENTITIES
+        )
+
     def chunk(self, masks):
         subsets = [
             USSingleYearDataset(
@@ -395,6 +423,9 @@ class _VariableCentricFile:
     def ids(self, entity):
         return self.structure[f"{entity}_id"]
 
+    def stores(self, name):
+        return name in self.arrays
+
     def chunk(self, masks):
         import h5py
 
@@ -463,6 +494,9 @@ def calculate_chunked(
     returns that value, since no formula runs. External claiming-tax-unit
     links, and a chunk holding exactly one of several marital units (which
     can pair SSI spouses differently), are rejected before any chunk is built.
+    So is a chunk holding exactly one of several tax units when the file stores
+    ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``: the
+    Washington property tax exemption can read a stored zero differently.
     Custom reform formulas must also be household-local: population
     reductions, ranking and random draws depending on population order are
     not supported.
@@ -509,6 +543,15 @@ def calculate_chunked(
             "A chunk holding exactly one marital unit can pair SSI spouses "
             "differently from the whole file (_ssi_spouses.py); use fewer "
             "chunks or different household_chunks."
+        )
+    stored = [name for name in _SINGLE_TAX_UNIT_INPUTS if source.stores(name)]
+    _, tax_units = np.unique(assignments[positions["tax_unit"]], return_counts=True)
+    if stored and len(positions["tax_unit"]) > 1 and (tax_units == 1).any():
+        raise ValueError(
+            "A chunk holding exactly one tax unit can read a stored zero of "
+            f"{' or '.join(stored)} differently from the whole file "
+            "(wa_pte_tax_exempt_social_security.py); use fewer chunks or "
+            "different household_chunks."
         )
     tables = {}
     variable_entities = {}

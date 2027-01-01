@@ -8,7 +8,7 @@ class nj_dependents_exemption(Variable):
     reference = (
         "https://law.justia.com/codes/new-jersey/title-54a/section-54a-3-1/",
         # 2025 NJ-1040 instructions, lines 10 and 11.
-        "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=9",
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=9",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
     )
     unit = USD

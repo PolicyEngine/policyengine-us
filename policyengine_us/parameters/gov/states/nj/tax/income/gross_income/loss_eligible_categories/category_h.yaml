@@ -12,4 +12,6 @@ metadata:
     # Net losses by category of income (page 9) and line 26, income from
     # estates and trusts (page 21).
     - title: "2025 NJ-1040 Instructions #page 9,21"
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf#page=9
+    - title: 2026 NJ-1040 instructions, net losses within a category
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=9

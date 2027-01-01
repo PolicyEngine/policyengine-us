@@ -52,7 +52,9 @@ def create_rent_relief_tax_credit() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             rent_relief_credit = tax_unit("rent_relief_tax_credit", period)
             return rent_relief_credit + previous_credits
 
@@ -65,15 +67,13 @@ def create_rent_relief_tax_credit() -> Reform:
 
 
 def create_rent_relief_tax_credit_reform(parameters, period, bypass: bool = False):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters,
+        period,
+        "gov.contrib.harris.rent_relief_act.rent_relief_credit.in_effect",
+    ):
         return create_rent_relief_tax_credit()
-
-    p = parameters(period).gov.contrib.harris.rent_relief_act.rent_relief_credit
-
-    if p.in_effect:
-        return create_rent_relief_tax_credit()
-    else:
-        return None
+    return None
 
 
 rent_relief_tax_credit = create_rent_relief_tax_credit_reform(None, None, bypass=True)

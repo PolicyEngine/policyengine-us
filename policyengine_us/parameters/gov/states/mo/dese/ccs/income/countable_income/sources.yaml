@@ -7,6 +7,7 @@ values:
     # Regular monthly survivor / RSDI benefits are counted; only death and
     # burial lump sums are excluded (Manual sec. 5.6.1).
     - social_security
+    - railroad_benefits_excluding_lump_sums
     - pension_income
     # PolicyEngine records military retirement separately from pension_income.
     - military_retirement_income
@@ -37,14 +38,16 @@ values:
     # subsidy, LIHEAP, SNAP value, HUD allowances, tribal funds, restitution
     # payments, educational grants/loans, etc.) are excluded automatically.
     #
-    # Provisions we don't model at the moment:
-    # - Manual sec. 5.6.3(2) exclusion of a school-attending child's earnings —
-    #   we don't filter income sources by the age of the earner.
+    # From May 2026, mo_ccs_countable_income excludes employment, self-
+    # employment and farm earnings of children under 18 attending school
+    # before summing these sources (Manual sec. 5.6.3(2), page 8).
 
 metadata:
   unit: list
   period: year
   label: Missouri Child Care Subsidy countable income sources
   reference:
+    - title: "Child Care Subsidy Eligibility Policy Manual §5.3(4)"
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/pdf/2026/05/Child%20Care%20Subsidy%20Eligibility%20Policy%20Manual_May%202026.pdf#page=9
     - title: 5 CSR 25-200.050(20) Definitions (Gross Income)
       href: https://www.law.cornell.edu/regulations/missouri/5-CSR-25-200-050

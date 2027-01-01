@@ -17,4 +17,4 @@ class is_snap_work_program_participant(Variable):
         "program participation."
     )
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/cfr/text/7/273.7#a_1"
+    reference = "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(a)(1)"

@@ -12,7 +12,8 @@ def create_mn_dependent_exemption() -> Reform:
         definition_period = YEAR
         reference = (
             "https://www.revisor.mn.gov/statutes/cite/290.0121",
-            "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1-inst-25.pdf#page=14",
+            "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=11",
+            "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf#page=14",
         )
         defined_for = StateCode.MN
 
@@ -21,7 +22,15 @@ def create_mn_dependent_exemption() -> Reform:
             p_baseline = parameters(period).gov.states.mn.tax.income.exemptions
 
             person = tax_unit.members
-            is_dependent = person("is_tax_unit_dependent", period)
+            # As in the baseline: under IRC 152(b)(1), a filer whom another
+            # taxpayer can claim as a dependent claims no dependents.
+            claimable_filer = tax_unit(
+                "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                period,
+            )
+            is_dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
+                claimable_filer
+            )
 
             # Age gate: when in effect, only dependents under the chosen age
             # receive the re-priced exemption; over-age dependents fall back to
@@ -40,6 +49,11 @@ def create_mn_dependent_exemption() -> Reform:
             # Pre-phase-out exemption base: young (or all) dependents priced at
             # the reform amount, over-age dependents kept at the baseline amount.
             exemptions = eligible_count * p.amount + older_count * p_baseline.amount
+            # M1 line 5 keeps the baseline amount for each eligible filer.
+            filers = p_baseline.filers_included * tax_unit(
+                "head_spouse_count_not_dependent_elsewhere", period
+            )
+            exemptions = exemptions + filers * p_baseline.amount
 
             # Preserve the baseline AGI phase-out exactly: scale the total by the
             # same stepped fraction above the filing-status AGI threshold.

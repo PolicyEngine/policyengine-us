@@ -1,0 +1,206 @@
+Source: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman05.pdf#page=52
+Pages 52, 53 and 57 (Sections 63-502.373 and .375, manual letter FS-06-04, effective November 1, 2006), fetched 2026-12-26, text extracted with pdftotext -layout (poppler).
+PDF SHA256: cc2c37a9046e041556deecf011f7e7b313c59f4c2bf38fb096a977e57f917e6c
+
+                                   FOOD STAMP REGULATIONS
+63-502 (Cont.)                    ELIGIBILITY DETERMINATIONS                                    Regulations
+
+63-502      INCOME, EXCLUSIONS AND DEDUCTIONS (Continued)                                           63-502
+
+                    (f)     Verification of utility expenses shall be made as specified in Sections 63-
+                            300.51(f) and 63-504.341.
+
+      .37   Shared Living Expense Deductions
+
+            Shared living expenses include allowable shelter, utility and/or dependent care expenses which
+            the Food Stamp eligible household member(s) shares with an excluded/ineligible household
+            member(s) or another household which may or may not be participating in the Food Stamp
+            Program.
+
+            .371    Treatment of a Food Stamp Household that Contains an Excluded Member(s)
+
+                    When the food stamp household lives with and shares utility expenses with an
+                    excluded/ineligible household member(s), the CWD shall not prorate the SUA.
+
+            .372    Treatment of Separate Households
+
+                    The food stamp household may live with another household(s) which may or may not
+                    participate in the Food Stamp Program. If these households share shelter and/or utility
+                    expenses, the CWD will allow expenses for each household. If the food stamp eligible
+                    household(s) is eligible for a utility allowance, it will receive the full allowance and
+                    there will be no pro-ration among eligible households.
+
+                    (a)     For the food stamp household(s), the CWD shall use the household's utility
+                            allowance and the household's actual shelter/rent expense to determine the
+                            shelter deduction, based on its household composition. Refer to Sections 63-
+                            502.373 and .374.
+
+            .373    Food Stamp Households with Excluded Members
+
+                    The CWD must identify which excluded members are contributors. Contributors are
+                    those household members who share the residence and the expense of that residence by
+                    paying or obligating money from their separate income or resources.
+
+                    (a)     IPV Disqualifications and/or Workfare/Work Sanctions
+
+                            If the food stamp household shares deductible expenses with members who are
+                            excluded because they are IPV disqualified or have been sanctioned for refusing
+                            to fulfill workfare or work requirements, the entire rent and utility allowance
+                            are counted as deductions for the Food Stamp household budget.
+
+
+
+
+                                    CALIFORNIA-DSS-MANUAL-FS
+MANUAL LETTER NO. FS-06-04                                                                Effective 11/1/06
+                                                 Page 254
+                                          (next page is page 257)
+
+                                FOOD STAMP REGULATIONS
+Regulations                    ELIGIBILITY DETERMINATIONS                                  63-502 (Cont.)
+
+63-502        INCOME, EXCLUSIONS AND DEDUCTIONS (Continued)                                       63-502
+
+                   (b)   Ineligible Noncitizens and/or SSN Disqualifications
+
+                         If the food stamp household members who are ineligible noncitizens or
+                         members excluded for SSN disqualification pay part or all of the deductible
+                         expenses, the expenses (excluding the utility allowance) will be prorated among
+                         all members and only the eligible members' share is counted as the deduction.
+                         Refer to MS 63-502.375 for instructions on how to prorate. Utility allowances
+                         shall not be pro-rated.
+
+                         (1)     If any ineligible noncitizen contributes to the household expenses, all
+                                 ineligible noncitizens of that household are counted in the proration. If
+                                 any SSN disqualified member contributes to the household expense, all
+                                 SSN disqualified members of that household are counted in the
+                                 proration.
+
+                         (2)     To be considered a contributor the ineligible noncitizen or SSN
+                                 disqualified member must actually be using his/her income or resources
+                                 to contribute. If s/he is acting solely as an agent or payee for another
+                                 household member, s/he would not be included in the proration.
+
+                                 (A)     Any of these members who have income must be included in
+                                         the proration of expenses.
+
+                                 HANDBOOK BEGINS HERE
+
+                         (3)     EXAMPLE: Household composition:
+
+                                 Father - an ineligible noncitizen, does not contribute to expenses
+                                 Mother - an eligible noncitizen receiving AFDC, contributes to
+                                 expenses
+                                 Two children receiving AFDC
+
+                                 The CWD would not consider the father in the proration calculation
+                                 solely based on his relationship with the mother. He is not calculated
+                                 into the proration because he does not contribute.
+
+                                  HANDBOOK ENDS HERE
+
+
+
+
+                                CALIFORNIA-DSS-MANUAL-FS
+MANUAL LETTER NO. FS-06-04                                                               Effective 11/1/06
+                                             Page 257
+
+                                    FOOD STAMP REGULATIONS
+Regulations                        ELIGIBILITY DETERMINATIONS                                 63-502 (Cont.)
+
+63-502        INCOME, EXCLUSIONS AND DEDUCTIONS (Continued)                                          63-502
+
+              .375   To prorate within the food stamp household, the CWD shall:
+
+                     (a)     Find the sum of contributors. The categories and treatment of contributors are
+                             as follows:
+
+                             (1)     Household members excluded for food stamps: Count all food stamp
+                                     eligible persons plus any person disqualified for IPV or workfare/work
+                                     sanction.
+
+                             (2)     Household members excluded due to noncitizen status or is SSN
+                                     disqualified: If one ineligible noncitizen contributes or has income,
+                                     count all ineligible noncitizens. If one SSN disqualified member
+                                     contributes or has income, count all SSN disqualified members.
+
+                             (3)     Household members excluded due to being an SSI recipient or excluded
+                                     student: Count only the person(s) contributing when the contribution
+                                     cannot be differentiated.
+
+                     (b)     Divide the total applicable expense by the total number of contributors found in
+                             (a) above to arrive at the pro rata share per person.
+
+                     (c)     Multiply the pro rata share from (b) above by the number of food stamp eligible
+                             persons and IPV or workfare/work sanctioned persons from (a)(1) above. This
+                             is the pro rata share of expenses to allow the food stamp eligible members.
+
+                                     HANDBOOK BEGINS HERE
+
+              .376   EXAMPLES
+
+                     NOTE:           The SUA figure used in the examples below is the Federal Fiscal Year
+                                     2004 figure. This section will not be amended to reflect adjustments to
+                                     the SUA, which can occur annually. CWDs will need to use the current
+                                     SUA figure when calculating deductions.
+
+                                      HANDBOOK CONTINUES
+
+
+
+
+                                    CALIFORNIA-DSS-MANUAL-FS
+MANUAL LETTER NO. FS-06-04                                                                 Effective 11/1/06
+                                                Page 260.1
+
+Source: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman06.pdf#page=52
+Page 52 (Section 63-503.442(c), manual letter FS-06-04, effective November 1, 2006), fetched 2026-12-26, text extracted with pdftotext -layout (poppler).
+PDF SHA256: cda8570079ff818da391088b39e44cb8786277a8a3aa17960deb61ca90e2683e
+
+                                  FOOD STAMP REGULATIONS
+63-503.442 (Cont.)               ELIGIBILITY DETERMINATIONS                                   Regulations
+
+63-503      DETERMINING HOUSEHOLD ELIGIBILITY AND BENEFIT LEVELS                                  63-503
+            (Continued)
+
+                     (c)   Deductible Expenses
+
+                           (1)     The earned income deduction shall apply to the prorated income earned
+                                   by such excluded members which is attributed to the household.
+
+                           (2)     The household's allowable shelter, and dependent care, expenses which
+                                   are paid in their entirety by the excluded member(s) shall be prorated
+                                   and only the Food Stamp eligible member'(s) pro rata share shall be
+                                   counted as a deduction.
+
+                           (3)     If such excluded member(s) shares allowable shelter, utility, dependent
+                                   care expenses, with the Food Stamp eligible household member(s),
+                                   deduct the excluded member's contribution from the applicable expense
+                                   and the net amount is the Food Stamp household's allowable deduction.
+                                    If the contributed amount cannot be differentiated (e.g., pooled
+                                   income), the Food Stamp household's deduction amount shall be
+                                   determined as specified in Section 63-502.36.
+
+                     (d)   Eligibility and Benefit Level
+
+                           Such excluded members shall not be included when determining their
+                           households' sizes for the purposes of:
+
+                           (1)     Assigning a benefit level to the household;
+
+                           (2)     Comparing the household's monthly income with the income eligibility
+                                   standards;
+
+                           (3)     Comparing the household's resources with the resource eligibility
+                                   limits; or,
+
+                           (4)     Determining the categorical eligibility of the remaining household
+                                   members as specified in Sections 63-301.7 and .82.
+
+
+
+
+                                  CALIFORNIA-DSS-MANUAL-FS
+MANUAL LETTER NO. FS-06-04                                                               Effective 11/1/06
+                                               Page 299

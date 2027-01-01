@@ -51,8 +51,8 @@
     co_state_supplement_countable_income: [4_680, 2_280]
 
 - name: Case 3, an SSI recipient's earnings get no share of the unearned income disregard.
-  # The spouse has $5/month of interest and $200/month of earnings. Their $10
-  # share of the $20 disregard covers the $5 of interest (3.549(A)(2)(c)). Their
+  # The spouse has $5/month of pension and $200/month of earnings. Their $10
+  # share of the $20 disregard covers the $5 of pension (3.549(A)(2)(c)). Their
   # gross unearned income, SSI included, is not under $20, so nothing reaches
   # earned income (3.549(A)(2)(f)): (200 - 65) / 2 = 67.50 a month, or 810 a
   # year.
@@ -68,7 +68,7 @@
         age: 52
         is_disabled: true
         meets_ssi_disability_criteria: true
-        interest_income: 60
+        pension_income: 60
         employment_income: 2_400
         is_tax_unit_spouse: true
     tax_units:

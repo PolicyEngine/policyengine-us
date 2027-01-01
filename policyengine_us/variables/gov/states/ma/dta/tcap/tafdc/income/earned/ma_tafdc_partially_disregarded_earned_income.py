@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
+    care_payers,
+)
 
 
 class ma_tafdc_partially_disregarded_earned_income(Variable):
@@ -9,7 +12,7 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-281",
-        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-275",  # (A)
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-275",  # (A), (B)(3)
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-500",  # (A)
         "https://eohhs.ehs.state.ma.us/DTA/PolicyOnline/BEACON5/%21SSL%21/WebHelp/TAFDC/Employment/Emp_DepCareExTAFDC.htm",
     )
@@ -40,7 +43,7 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
         dependent_care_deduction = person.spm_unit(
             "ma_tafdc_dependent_care_deduction", period
         )
-        payer = person("ma_tafdc_dependent_care_payer", period.this_year)
+        payer = care_payers(person, period)
         payer_count = person.spm_unit.sum(payer)
         share = np.divide(
             payer.astype(float),
@@ -48,7 +51,20 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
             out=np.zeros_like(earned_income_after_disregard, dtype=float),
             where=payer_count > 0,
         )
+        # Per 106 CMR 704.275(B)(3), the dependent care deduction is not
+        # applied to income from a renter, roomer, or boarder. It reduces only
+        # the member's other earned income, after the work-related expense
+        # deduction and the 50% disregard.
+        other_earned_income = gross_earned_income - person(
+            "ma_tcap_roomer_and_boarder_income", period
+        )
+        deductible_earned_income = (
+            max_(0, other_earned_income - work_related_deduction) * p.percentage
+        )
+        applied_dependent_care_deduction = min_(
+            dependent_care_deduction * share, deductible_earned_income
+        )
         return max_(
             0,
-            earned_income_after_disregard - dependent_care_deduction * share,
+            earned_income_after_disregard - applied_dependent_care_deduction,
         )

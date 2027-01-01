@@ -60,3 +60,117 @@
     is_head_start_income_eligible: true
   output:
     is_head_start_eligible: true
+
+- name: Case 8, a Washington child who turns three by August 31 moves to Preschool.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 2
+        head_start_age_at_public_school_cutoff: 3
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      person2:
+        age: 2
+        head_start_age_at_public_school_cutoff: 2
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: WA
+  output:
+    # At the WAC 392-335-010 cutoff, 3 meets the Preschool minimum and 2
+    # stays in Early Head Start under 45 CFR 1302.12(b)(1) and (2)(i).
+    is_head_start_eligible: [true, false]
+    is_early_head_start_eligible: [false, true]
+
+- name: Case 9, Washington children qualify through the compulsory age in completed years.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 6
+        # Unenrolled, so the general age in RCW 28A.225.010 applies (see .015).
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      person2:
+        age: 8
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      person3:
+        age: 8.5
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      person4:
+        age: 9
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+    households:
+      household1:
+        members: [person1, person2, person3, person4]
+        state_code: WA
+  output:
+    # 45 CFR 1302.12(b)(2)(ii) includes 6, 8 and 8.5 (8 completed years).
+    # Only 9 exceeds the limit of 8.
+    is_head_start_eligible: [true, true, true, false]
+
+- name: Case 10, a compulsory age alone does not qualify a two-year-old for Preschool.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 2
+        head_start_compulsory_school_age: 8
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+      person2:
+        age: 2
+        head_start_compulsory_school_age: 8
+        head_start_age_at_public_school_cutoff: 3
+        is_head_start_categorically_eligible: false
+        is_head_start_income_eligible: true
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: WA
+  output:
+    # Both are below 8, but only person2 meets the age-3 cutoff in
+    # 45 CFR 1302.12(b)(2)(i) and leaves Early Head Start under (b)(1).
+    is_head_start_eligible: [false, true]
+    is_early_head_start_eligible: [true, false]
+
+- name: Case 11, a Washington family receives only the Preschool value in the transition year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.simulation.include_head_start_benefits_in_net_income: true
+    people:
+      person1:
+        age: 30
+        employment_income: 15_000
+        is_head_start_categorically_eligible: false
+      person2:
+        age: 2
+        head_start_age_at_public_school_cutoff: 3
+        is_head_start_categorically_eligible: false
+    spm_units:
+      spm_unit1:
+        members: [person1, person2]
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: WA
+  output:
+    # Wages of 15,000 are below the two-person guideline of 15,960 + 5,680.
+    # Turning 3 by August 31 gives one Preschool slot under 45 CFR 1302.12(b).
+    is_head_start_eligible: [false, true]
+    # WA spending x CPI-U ratio / enrollment = 120,059,507 x (328.4 / 304.7)
+    # / 5,719 = 22,625.97. Early Head Start adds zero.
+    head_start: [0, 22_625.97]
+    early_head_start: [0, 0]
+    household_head_start_benefits: 22_625.97

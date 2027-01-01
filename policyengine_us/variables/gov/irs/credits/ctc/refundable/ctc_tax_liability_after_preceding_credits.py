@@ -18,7 +18,7 @@ class ctc_tax_liability_after_preceding_credits(Variable):
         # 26 U.S.C. 26(a): credits in this subpart are limited to regular tax
         # liability (26(b)(1): the tax imposed by chapter 1) plus the tax
         # imposed by section 55(a).
-        "https://www.law.cornell.edu/uscode/text/26/26#a",
+        "https://uscode.house.gov/us/usc/t26/s26/#a",
         # 2025 Instructions for Schedule 8812, Credit Limit Worksheet A: line 1
         # is the amount from Form 1040 line 18.
         "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf#page=4",

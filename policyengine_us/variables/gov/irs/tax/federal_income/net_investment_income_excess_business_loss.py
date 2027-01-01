@@ -22,8 +22,8 @@ class net_investment_income_excess_business_loss(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/1411#c_1_B",
-        "https://www.law.cornell.edu/uscode/text/26/461#l",
+        "https://uscode.house.gov/us/usc/t26/s1411/#c-1-B",
+        "https://uscode.house.gov/us/usc/t26/s461/#l",
         "https://www.ecfr.gov/current/title-26/section-1.1411-4#p-1.1411-4(f)",
         # Beneficiary reporting: code H is positive only for section 1291 fund,
         # CFC and QEF distributions that are NII but not taxable income.

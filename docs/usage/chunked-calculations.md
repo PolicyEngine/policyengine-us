@@ -70,11 +70,14 @@ Optional `household_chunks` provides arbitrary integer labels in
 partitions are skipped, including when chunks outnumber households.
 
 Exact calculation additionally requires every dependency to be local to a
-household. The current model has four formulas that reduce across every unit
-in the simulation: the Medicaid state reductions
-`medicaid_slcsp_state_average_cost_index` and `medicaid_slcsp_state_denominator`,
-and the rankers `household_income_decile` and `spm_unit_income_decile`, which
-call `MicroSeries.decile_rank` and would rank within the chunk. The helper
+household. The current model has five formulas that reduce across every unit
+in the simulation: the Medicaid state and state-by-cell reductions
+`medicaid_slcsp_relative_cost_index`, `medicaid_slcsp_state_average_cost_index`,
+and `medicaid_slcsp_state_denominator` (household-chunked `medicaid_cost`
+requires `medicaid_slcsp_relative_cost_index` to be precomputed and stored on
+the full dataset), and the rankers `household_income_decile` and
+`spm_unit_income_decile`, which call `MicroSeries.decile_rank` and would rank
+within the chunk. The helper
 rejects these at calculation time, including indirect dependencies such as
 `income_decile`, branches and reform baselines. The check runs in Core's
 period-consistency hook, just before a formula would run, so it adds no frames
@@ -85,7 +88,12 @@ claiming-tax-unit links crossing households are also rejected. The SSI spouse
 pairing also tests whether the whole simulation holds a single marital unit, so
 a chunk holding exactly one of several marital units can pair spouses
 differently from the whole file; such partitions are rejected before any chunk
-is built. A file that is a single marital unit is accepted. Custom reform
+is built. A file that is a single marital unit is accepted. The Washington
+property tax exemption (`wa_pte_tax_exempt_social_security`) takes a zero entered
+for `filer_tax_exempt_social_security` or `tax_exempt_social_security` as an
+answer only when the simulation holds one tax unit. If the file stores either
+amount, a chunk holding exactly one of several tax units is rejected in the same
+way. Amounts that the factory itself enters are not checked. Custom reform
 formulas remain the caller's responsibility: cross-household reductions,
 order-dependent random draws and other global dependencies are unsupported.
 These are calculation restrictions, not an assumption that every model variable

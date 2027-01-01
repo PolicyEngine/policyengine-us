@@ -26,6 +26,8 @@
   input:
     ny_tanf_eligible: true
     ny_tanf_need_standard: 800
+    # The grant reads the budgeted need, which is defined only for New York.
+    ny_tanf_budgeted_need: 800
     ny_tanf_countable_income: -1_000
   output:
     ny_tanf: 800

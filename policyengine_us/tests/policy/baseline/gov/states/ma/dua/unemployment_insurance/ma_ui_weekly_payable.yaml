@@ -1,0 +1,97 @@
+# $7,020 / 13 / 2 = $270 and $270 / 3 = $90, so full $270 is payable.
+- name: Earnings exactly at the disregard
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_high_quarter_wages: 7_020
+    ma_ui_quarters_with_wages: 2
+    ma_ui_gross_weekly_earnings: 90
+  output:
+    ma_ui_weekly_payable: 270
+
+# DUA worked example, https://www.mass.gov/info-details/working-while-receiving-unemployment-benefits.
+# $270 - ($120 - $90) = $240.
+- name: DUA part-time earnings example
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_high_quarter_wages: 7_020
+    ma_ui_quarters_with_wages: 2
+    ma_ui_gross_weekly_earnings: 120
+  output:
+    ma_ui_weekly_payable: 240
+
+# Earnings exceed the $90 disregard by $0.01; floor($270 - $0.01) = $269.
+- name: Earnings a cent above the disregard
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_high_quarter_wages: 7_020
+    ma_ui_quarters_with_wages: 2
+    ma_ui_gross_weekly_earnings: 90.01
+  output:
+    ma_ui_weekly_payable: 269
+
+# $359.99 - $90 = $269.99, less than $270; floor($0.01) + $25 = $25.
+- name: Allowance is payable when an eligible partial base payment rounds to zero
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_high_quarter_wages: 7_020
+    ma_ui_quarters_with_wages: 2
+    ma_ui_gross_weekly_earnings: 359.99
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_weekly_payable: 25
+
+# $360 - $90 = $270, exactly the $270 rate; no partial unemployment or allowance.
+- name: Disregarded earnings equal the weekly rate
+  period: 2026
+  input:
+    state_code: MA
+    ma_ui_monetarily_eligible: true
+    ma_ui_high_quarter_wages: 7_020
+    ma_ui_quarters_with_wages: 2
+    ma_ui_gross_weekly_earnings: 360
+    ma_ui_dependent_allowance: 25
+  output:
+    ma_ui_weekly_payable: 0
+
+# DUA employer handbook, PDF page 24, https://www.mass.gov/doc/the-employers-guide-to-unemployment-insurance/download#page=24.
+# $6,500 / 13 / 2 = $250; four children × $25 = $100; $250 + $100 = $350.
+- name: Employer handbook dependency allowance example
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 39
+        ma_ui_monetarily_eligible: true
+        ma_ui_high_quarter_wages: 6_500
+        ma_ui_quarters_with_wages: 2
+      child1:
+        age: 4
+        is_tax_unit_dependent: true
+      child2:
+        age: 7
+        is_tax_unit_dependent: true
+      child3:
+        age: 10
+        is_tax_unit_dependent: true
+      child4:
+        age: 13
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [claimant, child1, child2, child3, child4]
+    households:
+      household:
+        state_code: MA
+        members: [claimant, child1, child2, child3, child4]
+  output:
+    people:
+      claimant:
+        ma_ui_weekly_payable: 350

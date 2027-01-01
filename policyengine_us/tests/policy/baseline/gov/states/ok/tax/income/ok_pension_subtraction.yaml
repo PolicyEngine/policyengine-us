@@ -418,3 +418,50 @@
     # Head: $3,000 401(k) distributions, under the $10,000 limit = $3,000
     # Parent: dependent (older than the head) = $0
     ok_pension_subtraction: 3_000
+
+- name: OK pension subtraction - 2026 - a Form 4972 lump sum counts toward the $10,000 limit
+  period: 2026
+  input:
+    people:
+      head:
+        age: 66
+    tax_units:
+      tax_unit:
+        members: [head]
+        form_4972_lumpsum_distributions: 15_000
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    # 68 O.S. 2353(10) and Schedule 511-B line B3 add the lump sum back.
+    ok_additions: 15_000
+    # 68 O.S. 2358(E)(13)(c)(6) counts lump-sum distributions under IRC
+    # 402(e) as retirement benefits, and the line B3 note says the amount
+    # added back "may qualify": min(10,000, 15,000) = 10,000. The model gave
+    # 0 before.
+    ok_pension_subtraction: 10_000
+
+- name: OK pension subtraction - 2026 - a Form 4972 lump sum shares the head's limit with the head's pension
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        taxable_pension_income: 6_000
+      spouse:
+        is_tax_unit_spouse: true
+        age: 66
+        taxable_pension_income: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        form_4972_lumpsum_distributions: 8_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: OK
+  output:
+    # Head: min(10,000, 6,000 + 8,000) = 10,000. Spouse: 3,000.
+    ok_pension_subtraction: 13_000

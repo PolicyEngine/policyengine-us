@@ -1,0 +1,44 @@
+description: PolicyEngine projects each covered reported Social Security retirement benefit from its data year by the benefit formula, cost-of-living adjustments and claiming rules, and grows each other reported retirement benefit with a data-year amount from a year no later than the scoring year, and no survivor, dependent or disability amount in that year, by the average retired-worker benefit, rather than with total benefits per capita, if this is true.
+# With this switch on, the data-year projection accepts only the input shapes
+# its contract names
+# (policyengine_us/tools/social_security/data_year_projection.py)
+# and refuses any other with one error. A record it does not project grows
+# from a positive data-year amount, reported for a year no later than the
+# scoring year, by the change in the December average retired-worker benefit
+# (SSA's actuals, then CBO's projection). It does not grow if it has a
+# survivor, dependent or disability amount in the data year where the
+# simulation holds that year.
+# With the switch off, a run is main's run,
+# except where a data-year input is stored. Then each of these raises: a
+# data-year input stored other than for a calendar year as finite,
+# nonnegative floats (whole numbers for the data year and data-year age); a
+# data-year amount or age without a data year; a record with a positive
+# data-year amount and no positive public amount for the year, which nothing
+# would pay; and birth_year or any calendar-year or date input the Social
+# Security levers read, stored for any period the calculating branch can
+# read. A change dated after January 1 applies to calendar years and their
+# months from the next January 1, because annual formulas read the switch on
+# the first day of their year. Keep this false by default.
+# In years without reweighting to population totals by age and sex,
+# projected and grown records would grow by statute or by the average benefit
+# while the population and the other components keep per-capita growth.
+# Without that reweighting, projected retired-worker benefits from 2024
+# would grow about 9 percent less than CBO's total Social Security benefits
+# by 2029 and 17 percent less by 2036 (inferred, not a model run: CBO's
+# projected total population growth 1.031
+# (calibration.gov.census.populations.total) x Stage 1 mean growth 1.198,
+# with the claiming factor held at each age, = 1.235 against CBO's 1.3604,
+# and 1.053 x 1.496 = 1.575 against 1.8884).
+values:
+  0000-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Project reported Social Security retirement benefits from the data year
+  reference:
+    - title: 42 U.S.C. 415(a)(1)(B), (b)(3), (i) - Primary insurance amount, average indexed monthly earnings and cost-of-living increases
+      href: https://www.law.cornell.edu/uscode/text/42/415#a_1_B
+    - title: 42 U.S.C. 402(q), (w) - Reduction for early retirement and delayed retirement credits
+      href: https://www.law.cornell.edu/uscode/text/42/402#q
+    - title: 42 U.S.C. 416(l) - Retirement age
+      href: https://www.law.cornell.edu/uscode/text/42/416#l

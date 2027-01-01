@@ -9,13 +9,30 @@ class nd_tanf_countable_earned_income_person(Variable):
     definition_period = MONTH
     reference = (
         "https://www.nd.gov/dhs/policymanuals/40019/400_19_105_25.htm",
-        "https://www.law.cornell.edu/regulations/north-dakota/N-D-A-C-75-02-1.2-51",
+        # PDF pages 33-34 and 36-37
+        "https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=33",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_15_30.htm",
     )
     defined_for = StateCode.ND
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nd.dhs.tanf.income.deductions
         gross_earned = person("tanf_gross_earned_income", period)
+
+        # Students' earnings are excluded, except those of minor parents
+        # (N.D.A.C. 75-02-01.2-45). The manual reads a minor parent as one who
+        # has never married. At 18 the student must be due to finish before 19.
+        age = person("age_in_month", period)
+        is_minor = age < p.student_earned_income_exclusion_age_limit - 1
+        minor_parent = person("nd_tanf_is_minor_parent", period)
+        finishes_in_time = person("nd_tanf_expected_to_finish_school_before_19", period)
+        excluded = (
+            person("nd_tanf_is_full_time_student", period)
+            & (age < p.student_earned_income_exclusion_age_limit)
+            & (is_minor | finishes_in_time)
+            & ~minor_parent
+        )
+        gross_earned = where(excluded, 0, gross_earned)
 
         # Standard Employment Expense: max(27%, $180) per person with earnings
         has_earnings = gross_earned > 0

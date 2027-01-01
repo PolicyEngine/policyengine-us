@@ -1,8 +1,8 @@
 # Medicaid MAGI household size (42 CFR 435.603(b) and (f)). A pregnant person
 # counts herself plus her expected children in her own household. In another
-# member's household she counts as the state elects (S10 of each state plan):
-# California and New Jersey count her expected children too; states not yet
-# researched count her as one person. See medicaid_household_pregnancies.
+# member's household she counts as the state elects on page S10 of its state
+# plan: herself, herself plus one, or herself plus her expected children. See
+# medicaid_household_pregnancies.
 - name: Case 1, Kansas joint filers with one child count the pregnancy only in the pregnant member's household.
   period: 2025
   input:
@@ -456,3 +456,86 @@
     # 3,141.75 is within it.
     medicaid_income_level: [1.37998, 1.37998]
     medicaid_category: [ADULT, PREGNANT]
+
+# 42 CFR 435.603(f)(1) gives a taxpayer "who expects to file a tax return" the
+# tax household: the taxpayer and everyone they claim. Section (f)(3) covers
+# those who "do not expect to file a Federal tax return": the household is the
+# person, their spouse and their children under 19. A parent whose dependent
+# is 22 therefore has a household of 2 when filing and 1 when not.
+- name: Case 16, a self-employed parent who must file counts a 22-year-old dependent.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        self_employment_income: 5_000
+      person2:
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    marital_units:
+      marital_unit:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    # Net earnings from self-employment: $5,000 x 0.9235 = $4,617.50, over
+    # $400, so 26 U.S.C. 6017 requires a return. Gross income of $5,000 is
+    # under the $23,625 head of household standard deduction.
+    tax_unit_is_filer: true
+    medicaid_uses_non_filer_rules: [false, false]
+    medicaid_household_size: [2, 2]
+    # Income is $5,000 less half of the self-employment tax: $4,617.50 x 15.3%
+    # / 2 = $353.24, leaving $4,646.76. The 2025 guideline for 2 is $15,650 +
+    # $5,500 = $21,150. $4,646.76 / $21,150 = 0.2197.
+    medicaid_income_level: [0.2197, 0.2197]
+
+- name: Case 17, a parent with the same amount of wages need not file and does not count that dependent.
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 5_000
+      person2:
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+    marital_units:
+      marital_unit:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        would_file_taxes_voluntarily: false
+        would_file_if_eligible_for_refundable_credit: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    tax_unit_is_filer: false
+    # The dependent keeps the household of the parent who claims them (42 CFR
+    # 435.603(f)(2)).
+    medicaid_uses_non_filer_rules: [true, false]
+    medicaid_household_size: [1, 2]
+    # $5,000 / $15,650 = 0.3195 for the parent, and $5,000 / $21,150 = 0.2364
+    # for the dependent.
+    medicaid_income_level: [0.3195, 0.2364]

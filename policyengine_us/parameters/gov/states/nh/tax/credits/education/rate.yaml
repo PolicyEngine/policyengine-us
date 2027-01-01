@@ -1,23 +1,25 @@
-description: New Hampshire's Education Tax Credit equals this share of charitable donations, depending on the amount.
+description: New Hampshire applies this rate to approved scholarship contributions, with a per-taxpayer credit cap of 10% of the $5,100,000 program-year aggregate limit since July 2018.
 metadata:
   threshold_unit: currency-USD
   rate_unit: /1
   threshold_period: year
   type: marginal_rate
-  label: New Hampshire Education Tax Credit 
-  reference: 
-    - title: TITLE V- TAXATION - CHAPTER 77-G - EDUCATION TAX CREDIT - Section 77-G:3
-      href: https://law.justia.com/codes/new-hampshire/title-v/chapter-77-g/section-77-g-3/ 
-    - title: The NH Education Tax Credit Program
-      href: https://www.revenue.nh.gov/taxes-glance/tax-credit-programs/nh-education-tax-credit-program
-    - title: New Hampshire ED-02 Form 
-      href: https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/ed-02-form.pdf#page=1
+  label: New Hampshire Education Tax Credit
+  reference:
+    - title: RSA 77-G:3 Contributions to Scholarship Organizations
+      href: https://gc.nh.gov/rsa/html/V/77-G/77-G-3.htm
+    - title: RSA 77-G:4 Tax Credits
+      href: https://gc.nh.gov/rsa/html/V/77-G/77-G-4.htm
+    - title: 2018 HB 1686
+      href: https://gc.nh.gov/legislation/2018/HB1686.html
+    - title: New Hampshire Education Tax Credit administrative rules
+      href: https://gc.nh.gov/rules/state_agencies/rev3200.html
 brackets:
-  - threshold:  
+  - threshold:
       2013-01-01: 0
     rate:
       2013-01-01: 0.85
-  - threshold:  
+  - threshold:
       2013-01-01: 600_000
     rate:
       2013-01-01: 0

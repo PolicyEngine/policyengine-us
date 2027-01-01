@@ -1,0 +1,59 @@
+- name: Regular part is the whole-dollar WBA when the allowance is fractional
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 2_486
+        me_ui_second_high_quarter_wages: 2_486
+        me_ui_base_period_wages: 8_814
+        weeks_unemployed: 28
+      child1:
+        age: 5
+        is_tax_unit_dependent: true
+      child2:
+        age: 6
+        is_tax_unit_dependent: true
+      child3:
+        age: 7
+        is_tax_unit_dependent: true
+      child4:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: ME
+  output:
+    # WBA $113; allowance 0.75 * $113 = $84.75; weekly payable
+    # floor($197.75) = $197, of which the regular part is $113.
+    me_ui_weekly_payable: [197, 0, 0, 0, 0]
+    me_ui_weekly_regular_payable: [113, 0, 0, 0, 0]
+- name: Partial benefit with cents is rounded down
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 200.5
+    weeks_unemployed: 10
+  output:
+    # floor($400 - ($200.50 - $123)) = floor($322.50) = $322.
+    me_ui_weekly_regular_payable: 322
+- name: Excess earnings leave no regular benefit
+  period: 2026
+  input:
+    state_code: ME
+    me_ui_high_quarter_wages: 8_800
+    me_ui_second_high_quarter_wages: 8_800
+    me_ui_base_period_wages: 20_000
+    me_ui_gross_weekly_earnings: 523
+    weeks_unemployed: 10
+  output:
+    # $523 >= $400 + $123, so nothing is payable.
+    me_ui_weekly_regular_payable: 0

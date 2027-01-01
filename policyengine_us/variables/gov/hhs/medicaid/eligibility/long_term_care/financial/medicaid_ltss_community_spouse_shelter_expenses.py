@@ -13,4 +13,4 @@ class medicaid_ltss_community_spouse_shelter_expenses(Variable):
         "allowable for the minimum monthly maintenance needs allowance. The "
         "model does not determine which housing or utility costs qualify."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"

@@ -734,3 +734,241 @@
   output:
     selected_marketplace_plan_premium_proxy: 7_000
     aca_ptc_coverage_family_premium: 3_500
+
+- name: New York shared policy splits on a supplied coverage-family benchmark
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The coverage family's benchmark: 2,000 a month.
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: NY
+        # One adult's benchmark: 1,000 a month.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the supplied 2,000 benchmark against the other
+    # adult's 1,000, so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 24_000
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000
+
+- name: Vermont shared policy splits on a supplied coverage-family benchmark without supplied payers
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 41
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        # The coverage family's benchmark: 2,000 a month.
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        # One adult's benchmark: 1,000 a month.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the supplied 2,000 benchmark against the other
+    # adult's 1,000, so the tax family gets 12,000 * 2 / 3 = 8,000 and uses
+    # 8,000 of the 9,000 credit.
+    aca_ptc_slcsp: 24_000
+    aca_ptc_coverage_family_premium: 8_000
+    used_aca_ptc: 8_000
+
+- name: Vermont child-only benchmark changes the shared split without supplied payers
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+      other:
+        age: 10
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: false
+    tax_units:
+      tax_unit:
+        members: [covered, other]
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+        monthly_selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered, other]
+        state_code: VT
+        # One adult's benchmark, and now one child-only benchmark: 1,000 a
+        # month each.
+        slcsp_age_0: 12_000
+  output:
+    # 26 CFR 1.36B-3(h)(1): the adult's 1,000 benchmark against the child's
+    # 1,000, so the tax family gets 12,000 / 2 = 6,000 and uses 6,000 of the
+    # 9,000 credit.
+    aca_ptc_coverage_family_premium: 6_000
+    used_aca_ptc: 6_000
+
+- name: Vermont keeps the whole premium when every enrollee is in the tax family and a benchmark is supplied
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+    tax_units:
+      tax_unit:
+        members: [covered]
+        aca_ptc_slcsp: 24_000
+        aca_ptc: 9_000
+        selected_marketplace_plan_premium_proxy: 12_000
+    households:
+      household:
+        members: [covered]
+        state_code: VT
+  output:
+    # No enrollee is outside the tax family, so it keeps the whole premium
+    # and uses the whole 9,000 credit.
+    aca_ptc_coverage_family_premium: 12_000
+    used_aca_ptc: 9_000
+
+- name: "2027 joint return with a T status spouse on the policy: half the premium is the coverage family's, and it caps the credit"
+  # 26 U.S.C. 36B(e)(1)(A) takes the barred spouse's part out of the selected
+  # plan's premium too. Same age, so the same benchmark: half of $4,000. The
+  # credit before the cap is $8,018.88 - 8.66% of $54,100 = $3,333.82.
+  absolute_error_margin: 0.01
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        selected_marketplace_plan_premium_proxy: 4_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    aca_ptc: 3_333.82
+    aca_ptc_coverage_family_premium: 2_000
+    used_aca_ptc: 2_000
+
+- name: Texas shared policy splits by the model's own prices when only the coverage-family benchmark is supplied
+  # 26 CFR 1.36B-3(h)(1) and 26 U.S.C. 36B(e)(1)(A). Couple 1, both 40: equal
+  # prices, so half of $4,000. Couple 2, 40 and 60: Texas uses the federal age
+  # curve, 1.278 at 40 and 2.714 at 60, so 4,000 x 1.278 / 3.992 = 1,280.56.
+  # The supplied $8,018.88 is the first spouse's benchmark in both.
+  period: 2027
+  absolute_error_margin: 0.05
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person3:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+      person4:
+        age: 60
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        pays_aca_premium: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        aca_ptc_slcsp: 8_018.88
+        selected_marketplace_plan_premium_proxy: 4_000
+      tax_unit2:
+        members: [person3, person4]
+        aca_magi: 54_100
+        tax_unit_is_filer: true
+        filing_status: JOINT
+        aca_ptc_slcsp: 8_018.88
+        selected_marketplace_plan_premium_proxy: 4_000
+    households:
+      household1:
+        members: [person1, person2]
+        state_code: TX
+      household2:
+        members: [person3, person4]
+        state_code: TX
+  output:
+    aca_ptc: [3_333.82, 3_333.82]
+    aca_ptc_coverage_family_premium: [2_000, 1_280.56]
+    used_aca_ptc: [2_000, 1_280.56]

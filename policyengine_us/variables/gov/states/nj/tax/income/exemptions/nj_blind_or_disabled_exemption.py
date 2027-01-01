@@ -16,7 +16,7 @@ class nj_blind_or_disabled_exemption(Variable):
         # Determine whether spouse is eligible.
         joint = filing_status == filing_status.possible_values.JOINT
 
-        # Then get the NJ blind ir disabled exemptions part of the parameter tree.
+        # Then get the NJ blind or disabled exemptions part of the parameter tree.
         p = parameters(period).gov.states.nj.tax.income.exemptions.blind_or_disabled
 
         # Get the individual blind status and disabled.
@@ -27,11 +27,12 @@ class nj_blind_or_disabled_exemption(Variable):
         head_eligible = (blind_head | disabled_head).astype(int)
 
         # Get the individual's spouse blind status and disabled.
-        blind_spouse = tax_unit("blind_spouse", period) * joint
+        blind_spouse = tax_unit("blind_spouse", period)
         disabled_spouse = tax_unit("disabled_spouse", period)
 
-        # Check if the individual spouse's eligiblity.
-        spouse_eligible = (blind_spouse | disabled_spouse).astype(int)
+        # NJ-1040 line 8: the spouse's exemption, whether for blindness or
+        # disability, is available only on a joint return.
+        spouse_eligible = ((blind_spouse | disabled_spouse) & joint).astype(int)
 
         # Calculate total blind exemption.
         return (head_eligible + spouse_eligible) * p.amount

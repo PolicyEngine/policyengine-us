@@ -1,0 +1,14 @@
+description: Missouri requires at least this amount of high quarter wages under the high quarter eligibility test for the Unemployment Insurance program.
+
+values:
+  2008-01-01: 1_500
+
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Missouri UI minimum high quarter wages
+  reference:
+    - title: RSMo § 288.030.1(22)(b)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+    - title: Missouri Division of Employment Security Information for Workers
+      href: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.always_on import counted_birth_years
 
 
 class ss_retirement_age_adjustment_factor(Variable):
@@ -19,7 +20,6 @@ class ss_retirement_age_adjustment_factor(Variable):
 
     def formula(person, period, parameters):
         claiming_age = person("ss_claiming_age", period)
-        age = person("age", period)
         fra_months = person("ss_full_retirement_age_months", period)
 
         # Convert claiming age to months
@@ -36,13 +36,15 @@ class ss_retirement_age_adjustment_factor(Variable):
 
         # Marginal rate scale: 5/9% first 36 months, 5/12% beyond
         total_reduction = p.early_retirement.reduction_rates.calc(months_early)
-        early_factor = max_(0, 1 - total_reduction)
+        # The rates are fractions of a percent (5/900 and 5/1200 a month), so
+        # the sum can miss the exact share in the last binary digit.
+        early_factor = max_(0, np.round(1 - total_reduction, 12))
 
         # Delayed retirement credit (when months_from_fra > 0)
         is_delayed = months_from_fra > 0
 
         # Get birth year for credit rate lookup
-        birth_year = period.start.year - age
+        birth_year = counted_birth_years(person, period)
 
         # Credits accrue only for months before the maximum age (70), except
         # that months before 1984 ran to age 72 (42 USC 402(w)(2)(A),

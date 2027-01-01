@@ -13,9 +13,9 @@ class estate_income_would_be_qualified(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#c",
-        "https://www.law.cornell.edu/uscode/text/26/662",
-        "https://www.law.cornell.edu/cfr/text/26/1.199A-6#d",
+        "https://uscode.house.gov/us/usc/t26/s199A/#c",
+        "https://uscode.house.gov/us/usc/t26/s662/",
+        "https://www.ecfr.gov/current/title-26/section-1.199A-6#p-1.199A-6(d)",
         "https://www.irs.gov/pub/irs-pdf/i1041sk1.pdf#page=4",
     )
     default_value = False

@@ -14,6 +14,7 @@
 - name: Case 1, eligible individual receives full supplement.
   period: 2024
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # PNA = $75/month, Federal reduced SSI = $30/month
@@ -23,6 +24,7 @@
 - name: Case 2, not eligible receives zero.
   period: 2024
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: false
   output:
     tx_ssi_state_supplement: 0
@@ -30,6 +32,7 @@
 - name: Case 3, eligible individual in 2023 with lower PNA.
   period: 2023
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # PNA = $60/month (2006-2023), Federal reduced SSI = $30/month
@@ -39,6 +42,7 @@
 - name: Case 4, 1998, before the supplement began.
   period: 1998
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # H-1500: before Sept. 1, 1999 the PNA was $30, equal to the reduced
@@ -48,6 +52,7 @@
 - name: Case 5, 1999, supplement starts September 1.
   period: 1999
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # Jan.-Aug.: $30 - $30 = $0; Sept.-Dec.: $45 - $30 = $15
@@ -57,6 +62,7 @@
 - name: Case 6, 2000, $45 PNA all year.
   period: 2000
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # SSA, State Assistance Programs for SSI Recipients, January 2002 (Texas):
@@ -67,6 +73,7 @@
 - name: Case 7, 2001, supplement rises to $30 on September 1.
   period: 2001
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # DHS Revision Notice 02-1: PNA $60 effective Sept. 1, 2001; "the state
@@ -77,6 +84,7 @@
 - name: Case 8, 2002, $60 PNA all year.
   period: 2002
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # DHS Medicaid Eligibility Handbook Item 3231 (40 TAC 15.450(h)):
@@ -87,6 +95,7 @@
 - name: Case 9, 2003, supplement falls to $15 on September 1.
   period: 2003
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # H.B. 2292 (2003) Section 2.207 and Item 3231 (Revision 03-7): PNA $45
@@ -97,6 +106,7 @@
 - name: Case 10, 2005, $45 PNA all year.
   period: 2005
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # SSA January 2005 (Texas): combined $45, state $15.
@@ -106,6 +116,7 @@
 - name: Case 11, 2006, PNA restored to $60 on January 1.
   period: 2006
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # SSA January 2006 (Texas): combined $60, state $30.
@@ -115,6 +126,7 @@
 - name: Case 12, 2011, $30 supplement despite SSA's $60 listing.
   period: 2011
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # SSA's January 2007-2011 Texas tables list a $60 state supplement
@@ -128,6 +140,7 @@
 - name: Case 13, 2026, $75 PNA.
   period: 2026
   input:
+    state_code: TX
     tx_ssi_state_supplement_eligible: true
   output:
     # H-6000 (Revision 26-1): "HHSC supplements the reduced SSI payment
@@ -223,6 +236,7 @@
 - name: Case 17, 1988-07.
   period: 1988-07
   input:
+    state_code: {1988: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # First modeled month: PNA $30 equals the reduced federal benefit.
@@ -231,6 +245,7 @@
 - name: Case 18, 1999-08.
   period: 1999-08
   input:
+    state_code: {1999: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # Last month before the supplement began.
@@ -239,6 +254,7 @@
 - name: Case 19, 1999-09.
   period: 1999-09
   input:
+    state_code: {1999: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # 25 TexReg 558: $15 supplement retroactive to Sept. 1, 1999.
@@ -247,6 +263,7 @@
 - name: Case 20, 2001-08.
   period: 2001-08
   input:
+    state_code: {2001: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # Last month of the $45 PNA.
@@ -255,6 +272,7 @@
 - name: Case 21, 2001-09.
   period: 2001-09
   input:
+    state_code: {2001: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # DHS Revision Notice 02-1: $30 effective Sept. 1, 2001.
@@ -263,6 +281,7 @@
 - name: Case 22, 2003-08.
   period: 2003-08
   input:
+    state_code: {2003: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # Last month of the $60 PNA.
@@ -271,6 +290,7 @@
 - name: Case 23, 2003-09.
   period: 2003-09
   input:
+    state_code: {2003: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # H.B. 2292 Section 2.207: $45 PNA from Sept. 1, 2003.
@@ -279,6 +299,7 @@
 - name: Case 24, 2005-12.
   period: 2005-12
   input:
+    state_code: {2005: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # Last month of the $45 PNA.
@@ -287,6 +308,7 @@
 - name: Case 25, 2006-01.
   period: 2006-01
   input:
+    state_code: {2006: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # PNA restored to $60 on Jan. 1, 2006.
@@ -295,6 +317,7 @@
 - name: Case 26, 2023-12.
   period: 2023-12
   input:
+    state_code: {2023: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # Last month of the $60 PNA.
@@ -303,6 +326,7 @@
 - name: Case 27, 2024-01.
   period: 2024-01
   input:
+    state_code: {2024: TX}
     tx_ssi_state_supplement_eligible: true
   output:
     # IL 2023-45: $45 from January 2024.

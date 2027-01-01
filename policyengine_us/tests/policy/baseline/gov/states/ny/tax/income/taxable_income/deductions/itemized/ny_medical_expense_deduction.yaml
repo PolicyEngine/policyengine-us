@@ -150,9 +150,10 @@
     ny_medical_expense_deduction: 100_000
     # Worksheet line 1 = 150,000 + 100,000 = 250,000.
     ny_itemized_deductions_max: 250_000
-    # Line 2 = NY medical 100,000; line 3 = 150,000; line 4 = 0.80 * 150,000
-    # = 120,000. Line 8 = 0.03 * (5,000,000 - 340,700) = 139,779.
-    # Reduction = min(120,000, 139,779) = 120,000. Excluding the federal
+    # Line 2 = NY medical 100,000; line 3 = 150,000 + A (the sales tax table
+    # amount); the 80% limb binds, so Worksheet 2's ratio is 0.8 and the part
+    # left on allowed deductions is 0.80 * 150,000 = 120,000 whatever A is.
+    # Line 8 = 0.03 * (5,000,000 - 340,700) = 139,779. Excluding the federal
     # medical deduction (225,000) instead would leave line 3 = 25,000 and a
     # 20,000 reduction.
     ny_itemized_deductions_phase_out: 120_000

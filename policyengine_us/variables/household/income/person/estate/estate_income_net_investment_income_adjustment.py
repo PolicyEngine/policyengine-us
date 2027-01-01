@@ -23,6 +23,6 @@ class estate_income_net_investment_income_adjustment(Variable):
     reference = (
         "https://www.irs.gov/pub/irs-prior/i1041sk1--2024.pdf#page=4",
         "https://www.irs.gov/pub/irs-prior/i8960--2024.pdf#page=11",
-        "https://www.law.cornell.edu/cfr/text/26/1.1411-3#e_5",
+        "https://www.ecfr.gov/current/title-26/section-1.1411-3#p-1.1411-3(e)(5)",
         "https://www.irs.gov/pub/irs-prior/i1041--2025.pdf#page=38",
     )

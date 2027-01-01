@@ -274,9 +274,10 @@
     is_aca_ptc_eligible: [true]
     ca_premium_subsidy_eligible: true
     # Fully-derived chain (verified by running this file):
-    #   aca_magi_fraction 1.57, slcsp 6_254.73, aca_ptc 5_138.72,
+    #   aca_magi_fraction 1.57, slcsp 6_254.73, aca_ptc 5_138.08 (the federal
+    #   applicable percentage rounded to 0.01%, 26 CFR 1.36B-3(g)(1)),
     #   pct 0.03526 -> ca_premium_subsidy =
-    #   max(0, 6_254.73 - 5_138.72 - 0.03526 * 24_650) = 246.85.
+    #   max(0, 6_254.73 - 5_138.08 - 0.03526 * 24_650) = 247.49.
     # The derived residual is positive (federal APTC does NOT fully cover the
     # benchmark in this band), so no slcsp injection is needed.
-    ca_premium_subsidy: 246.85
+    ca_premium_subsidy: 247.49

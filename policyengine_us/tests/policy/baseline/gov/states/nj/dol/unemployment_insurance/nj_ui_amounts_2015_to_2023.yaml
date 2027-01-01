@@ -1,0 +1,287 @@
+- name: A new claim reaches the 2015 weekly maximum.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $646. 26 x $646 = $16796.
+    nj_ui: 16796
+
+- name: A new claim reaches the 2016 weekly maximum.
+  period: 2016
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $657. 26 x $657 = $17082.
+    nj_ui: 17082
+
+- name: A new claim reaches the 2017 weekly maximum.
+  period: 2017
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $677. 26 x $677 = $17602.
+    nj_ui: 17602
+
+- name: A new claim reaches the 2018 weekly maximum.
+  period: 2018
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $681. 26 x $681 = $17706.
+    nj_ui: 17706
+
+- name: A new claim reaches the 2019 weekly maximum.
+  period: 2019
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $696. 26 x $696 = $18096.
+    nj_ui: 18096
+
+- name: A new claim reaches the 2020 weekly maximum.
+  period: 2020
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $713. 26 x $713 = $18538.
+    nj_ui: 18538
+
+- name: A new claim reaches the 2021 weekly maximum.
+  period: 2021
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $731. 26 x $731 = $19006.
+    nj_ui: 19006
+
+- name: A new claim reaches the 2022 weekly maximum.
+  period: 2022
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $804. 26 x $804 = $20904.
+    nj_ui: 20904
+
+- name: A new claim reaches the 2023 weekly maximum.
+  period: 2023
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $830. 26 x $830 = $21580.
+    nj_ui: 21580
+
+- name: A new claim reaches the 2024 weekly maximum.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $854. 26 x $854 = $22204.
+    nj_ui: 22204
+
+- name: A new claim reaches the 2025 weekly maximum.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $875. 26 x $875 = $22750.
+    nj_ui: 22750
+
+- name: A new claim reaches the 2026 weekly maximum.
+  period: 2026
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $905. 26 x $905 = $23530.
+    nj_ui: 23530
+
+- name: A new claim reaches the 2027 weekly maximum.
+  period: 2027
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52_000
+    weeks_unemployed: 26
+  output:
+    # 60% of $2,000 exceeds $937. 26 x $937 = $24362.
+    nj_ui: 24362
+
+- name: Twenty weeks meet the 2019 base week threshold.
+  period: 2019
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 3_440.00
+    weeks_unemployed: 10
+  output:
+    # 20 x $172 = $3,440. 10 x floor(0.60 x $172) = $1,030.
+    nj_ui: 1030
+
+- name: One cent below the 2019 base week threshold.
+  period: 2019
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 3_439.99
+    weeks_unemployed: 10
+  output:
+    # $3,439.99 < 20 x $172.
+    nj_ui: 0
+
+- name: Nineteen weeks meet the 2019 alternative earnings test.
+  period: 2019
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 19
+    nj_ui_base_period_wages: 8_600.00
+    weeks_unemployed: 10
+  output:
+    # 10 x floor(0.60 x $8,600 / 19) = $2,710.
+    nj_ui: 2710
+
+- name: One cent below the 2019 alternative earnings test.
+  period: 2019
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 19
+    nj_ui_base_period_wages: 8_599.99
+    weeks_unemployed: 10
+  output:
+    # 19 < 20 and $8,599.99 < $8,600.
+    nj_ui: 0
+
+- name: A December 31 start keeps the 2023 base week amount.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5400
+    weeks_unemployed: 12
+    unemployment_insurance_benefit_year_start_day: -1
+  output:
+    # $270 >= $260. 12 x 0.60 x $270 = $1,944.
+    nj_ui: 1944
+
+- name: A January 1 start uses the 2024 base week amount.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 5400
+    weeks_unemployed: 12
+    unemployment_insurance_benefit_year_start_day: 1
+  output:
+    # $270 < $283.
+    nj_ui: 0
+
+- name: An October 8 start keeps the 2023 maximum.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -85
+    unemployment_insurance_benefits_already_paid: 9960
+  output:
+    # 26 x $830 - $9,960 = $11,620, less than 20 x $830.
+    nj_ui: 11620
+
+- name: A January 1 start ignores prior payments.
+  period: 2024
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 1
+    unemployment_insurance_benefits_already_paid: 9960
+  output:
+    # 20 x $854 = $17,080.
+    nj_ui: 17080
+
+- name: A 2016 continuation uses the 2015 schedule.
+  period: 2016
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -1
+  output:
+    # 26 x $646 = $16,796.
+    nj_ui: 16796
+
+- name: A 2015 continuation keeps the 2014 weekly maximum.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -1
+  output:
+    # N.J.A.C. 12:15-1.2(a) uses the claim start. 26 x $636 = $16,536.
+    nj_ui: 16536
+
+- name: A continuing claim and a new claim in 2015 have different caps.
+  period: 2015
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: -60
+        unemployment_insurance_benefits_already_paid: 0
+      new:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 1
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      first:
+        members: [continuing]
+        state_code: NJ
+      second:
+        members: [new]
+        state_code: NJ
+  output:
+    # $1,200 exceeds both caps. 26 x $636 = $16,536 and 26 x $646 = $16,796.
+    nj_ui: [16536, 16796]

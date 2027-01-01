@@ -1,0 +1,15 @@
+description: New Jersey limits its childless earned income tax credit age expansion to filers whose completed age is at most this value.
+metadata:
+  period: year
+  unit: year
+  label: New Jersey EITC age expansion maximum age
+  reference:
+    - title: P.L. 2020, c.98, section 1a(4)
+      href: https://pub.njleg.state.nj.us/Bills/2020/PL20/98_.HTM
+    - title: 2020 NJ-1040 Instructions (line 58)
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2020/1040i.pdf#page=43
+    - title: P.L. 2021, c.130, section 1a(4)
+      href: https://pub.njleg.state.nj.us/Bills/2020/PL21/130_.HTM
+values:
+  2020-01-01: 24
+  2021-01-01: .inf

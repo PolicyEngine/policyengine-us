@@ -239,3 +239,43 @@
     # Social Security 10,000 - 5,350 = 4,650. Total 45,000; the dependent's
     # taxable Social Security is counted once.
     ny_household_gross_income: 45_000
+
+# Line 9 counts federal AGI as New York recomputes it (Form IT-201 line 19a),
+# without the 2020 charitable deduction for non-itemizers (Tax Law 607(a)).
+- name: 2020, a dependent's CARES Act charitable deduction is added back
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 30_000
+        taxable_interest_income: 4_000
+        tax_exempt_interest_income: 6_700
+        charitable_cash_donations_50_pct_orgs: 300
+    marital_units:
+      filer_unit:
+        members: [filer]
+      mother_unit:
+        members: [mother]
+    tax_units:
+      tax_unit:
+        members: [filer, mother]
+    households:
+      household:
+        members: [filer, mother]
+        state_code: NY
+  output:
+    # The mother's own return: taxable Social Security 0.5 x (4,000 - 300 +
+    # 6,700 + 15,000 - 25,000) = 200; AGI 4,000 - 300 + 200 = 3,900.
+    dependent_adjusted_gross_income: [0, 3_900]
+    # Line 9: 50,000 + 3,900 + 300 = 54,200. Line 11: 30,000 - 200 = 29,800.
+    # Line 15: 6,700 of tax-exempt interest. The total equals her receipts,
+    # 30,000 + 4,000 + 6,700, plus the filer's 50,000.
+    ny_household_gross_income: 90_700

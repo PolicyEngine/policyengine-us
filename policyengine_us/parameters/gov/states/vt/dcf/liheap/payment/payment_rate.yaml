@@ -1,23 +1,30 @@
 description: Vermont pays this share of the base benefit as the ratable benefit under the Low Income Home Energy Assistance Program.
-# ESTIMATE. DCF sets the payment rate by procedure each season (33 V.S.A.
-# 2605(c); rule 2914(a)(8)) and does not publish it: P-2914B sends staff to the
-# ACCESS system for the current rate. 0.51 is inferred from the FFY2026 plan's
-# $2,089 maximum benefit, which equals floor(4,552 x 0.90 x 0.51), the largest
-# standard heating cost times the top heat cost percentage; 51% is the only
-# whole percent that reproduces it. P-2914D's worked example uses 29% for
-# training only. DCF had not set the 2026-27 rate by September 16, 2026, and on
+# ESTIMATES. DCF sets the payment rate by procedure (33 V.S.A. 2605(c);
+# rule 2914(a)(8)). P-2914B sends staff to ACCESS for the current rate,
+# which can change by issuance. Fair Hearing A-11/25-1310 documents 48%
+# for the November 12, 2025 issuance. Use this as the 2025-26 seasonal proxy
+# (model year 2026), dated to the documented issuance rather than a verified
+# season-wide effective date. Retain the previous 51% estimate before the
+# documented issuance and from October 2026. It was inferred from the
+# FFY2026 plan's $2,089 maximum benefit (floor(4,552 x 0.90 x 0.51)).
+# P-2914D's worked example uses 29% for training only.
+# DCF had not set the 2026-27 rate by September 16, 2026, and on
 # October 23, 2026 the Emergency Board funded a larger 2026-27 benefit for oil
 # and kerosene households (about 62 percent of estimated heating need, against
-# about 45 percent in 2025-26) without publishing a rate, so 0.51 carries
-# forward as an unverified estimate.
+# about 45 percent in 2025-26) without publishing a rate, so 0.51 is retained
+# as an unverified estimate for 2026-27 and later years.
 values:
   2025-10-01: 0.51
+  2025-11-12: 0.48
+  2026-10-01: 0.51
 
 metadata:
   unit: /1
   period: year
   label: Vermont LIHEAP payment rate
   reference:
+    - title: "Vermont Human Services Board Fair Hearing A-11/25-1310, benefit calculation #page 2,4-5"
+      href: https://outside.vermont.gov/agency/AHSHSB/Orders/Documents/2026/FH-A-11-25-1310%20Order.pdf#page=2
     - title: Vermont FY2026 LIHEAP State Plan, Section 2.6
       href: https://liheapch.acf.gov/docs/2026/state-plans/VT_Plan_2026.pdf#page=10
     - title: Vermont DCF Procedure P-2914B, Payment Rate

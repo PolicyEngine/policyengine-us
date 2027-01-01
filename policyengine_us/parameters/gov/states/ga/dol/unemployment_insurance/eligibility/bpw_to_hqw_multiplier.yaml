@@ -1,0 +1,15 @@
+description: Georgia requires total base-period wages to be at least this multiple of high-quarter wages under the Unemployment Insurance program's regular calculation.
+
+values:
+  1992-01-01: 1.5
+
+metadata:
+  label: Georgia UI standard base-period wage multiplier
+  unit: /1
+  reference:
+    - title: "O.C.G.A. § 34-8-193(a)"
+      href: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-%28v26%29-pdf.pdf#page=67
+    - title: "Georgia Department of Labor Unemployment Insurance Claimant Handbook"
+      href: https://dol.georgia.gov/document/unemployment-benefits/ui-claimant-handbook/download#page=14
+    - title: "Ga. L. 1991, p. 139, § 1 (HB 303)"
+      href: https://dlg.usg.edu/record/dlg_zlgl_515836355

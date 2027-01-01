@@ -2,7 +2,7 @@ description: South Carolina caps the retirement deduction at this amount, based 
 
 metadata:
   threshold_unit: year
-  amount_unit: currency_USD
+  amount_unit: currency-USD
   type: single_amount
   reference:
     - title: SC 1040 tax form instructions (2025)

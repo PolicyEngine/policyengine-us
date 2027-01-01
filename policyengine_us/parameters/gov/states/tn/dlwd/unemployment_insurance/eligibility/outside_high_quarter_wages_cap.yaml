@@ -1,0 +1,21 @@
+description: Tennessee caps the minimum earnings required outside the highest base period quarter at this amount for monetary eligibility under the Unemployment Insurance program.
+
+# SA0415 (2021) re-enacted subsection (d), including this test, effective
+# December 1, 2023 (Section 4). That re-enactment date, not the original
+# enactment date, starts this parameter. US DOL's January 2023 Significant
+# Provisions already list the test; the original enactment date was not
+# located, so tn_ui_monetarily_eligible starts in 2026.
+values:
+  2023-12-01: 900
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Tennessee UI cap on required outside high quarter wages
+  reference:
+    - title: Tenn. Code Ann. § 50-7-301(d)(3)(C)
+      href: https://www.capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf#page=292
+    - title: Tennessee Department of Labor and Workforce Development - Do I Qualify?
+      href: https://www.tn.gov/content/tn/workforce/unemployment/apply-for-benefits-redirect-2/do-i-qualify.html
+    - title: 2021 Senate Amendment SA0415 to HB1039
+      href: https://capitol.tn.gov/Bills/112/Amend/SA0415.pdf#page=12

@@ -1,0 +1,10 @@
+description: The Congressional Budget Office's option limits the reduction in income tax liability from itemized deductions to this share of their total value.
+values:
+  2027-01-01: 0.22
+metadata:
+  unit: /1
+  period: year
+  label: CBO itemized deduction value cap rate
+  reference:
+    - title: CBO, Options for Reducing the Deficit, 2027 to 2036, Option 40, Eliminate or Limit Itemized Deductions
+      href: https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf#page=58

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_gross_self_employment_income_person import (
+    partnership_profit,
+)
 
 
 class snap_work_requirement_weekly_earnings(Variable):
@@ -21,14 +24,15 @@ class snap_work_requirement_weekly_earnings(Variable):
         "are not reported). Before-labor-supply-response inputs avoid a "
         "SNAP to labor supply to SNAP cycle, and self-employment losses are "
         "floored at zero as in snap_gross_self_employment_income_person. "
+        "Earnings include a partner's nonpassive share of business profit. "
         "Known limitation: under annual averaging, a part-year worker whose "
         "annual earnings reach the federal minimum wage x 30 hours x 52 "
         "weeks ($11,310 at $7.25 an hour) is exempt in every month of the "
         "year."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#d_2",
-        "https://www.law.cornell.edu/cfr/text/7/273.7#b_1_vii",
+        "https://uscode.house.gov/us/usc/t7/s2015/#d-2",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(vii)",
     )
 
     def formula(person, period, parameters):
@@ -36,6 +40,7 @@ class snap_work_requirement_weekly_earnings(Variable):
             max_(person("employment_income_before_lsr", period), 0)
             + max_(person("self_employment_income_before_lsr", period), 0)
             + max_(person("sstb_self_employment_income_before_lsr", period), 0)
+            + partnership_profit(person, period)
         )
         if parameters(period).gov.simulation.snap_work_tests_average_over_year:
             return earnings / WEEKS_IN_YEAR

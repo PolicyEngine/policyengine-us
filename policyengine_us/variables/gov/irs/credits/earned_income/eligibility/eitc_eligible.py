@@ -8,10 +8,10 @@ class eitc_eligible(Variable):
     label = "Eligible for EITC"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_A",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-A",
         # No EITC for an individual who claims the benefits of section 911.
-        "https://www.law.cornell.edu/uscode/text/26/32#c_1_C",
-        "https://www.law.cornell.edu/uscode/text/26/32#d",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-1-C",
+        "https://uscode.house.gov/us/usc/t26/s32/#d",
         # Former section 32(c)(1)(F), struck from 2021.
         "https://www.govinfo.gov/content/pkg/USCODE-2015-title26/html/USCODE-2015-title26-subtitleA-chap1-subchapA-partIV-subpartC-sec32.htm",
     )
@@ -32,6 +32,7 @@ class eitc_eligible(Variable):
             & investment_income_eligible
             & filers_has_ssn
             & ~claims_section_911
+            & ~tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
             & tax_unit("eitc_marital_eligible", period)
         )
         # Former section 32(c)(1)(F), through 2020: "No credit shall be

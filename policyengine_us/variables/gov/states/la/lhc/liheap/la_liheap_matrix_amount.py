@@ -31,8 +31,8 @@ class la_liheap_matrix_amount(Variable):
         # be negative; the floor keeps their burden band inside the matrix.
         energy_cost = max_(spm_unit("la_liheap_energy_cost", period), 0)
         # Annual cost over annual income stands in for the application-month
-        # bill over 30-day income. Heat included in unsubsidized rent counts
-        # only separately billed energy, so its band is a lower bound.
+        # bill over 30-day income. The energy cost includes the rental unit's
+        # heating and cooling cost when the rent covers it.
         has_income = income > 0
         burden = np.divide(
             energy_cost,
@@ -53,10 +53,9 @@ class la_liheap_matrix_amount(Variable):
         # Administration, so Social Security disability benefits and SSI receipt
         # also place a member in the group: SSI goes only to people who are aged
         # (65 or older), blind or disabled, and aged recipients already qualify
-        # by age.
-        receives_ssi = (add(person, period, ["ssi"]) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
+        # by age. Proof is shown at application, and the application month is not
+        # an input, so SSI in any month counts.
+        receives_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         disabled = (
             person("is_disabled", period)
             | (person("social_security_disability", period) > 0)

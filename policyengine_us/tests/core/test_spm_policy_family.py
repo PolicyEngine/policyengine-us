@@ -32,6 +32,7 @@ from policyengine_core.parameters import ParameterNode
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
+from policyengine_us.spm import ForeignParameterTreeError
 from policyengine_us.system import system
 
 
@@ -55,14 +56,27 @@ def earning_household():
 class ReplaceParameterRoot(Reform):
     def apply(self):
         def replace(parameters):
-            parameters = parameters.clone()
             parameters.gov.irs.deductions.standard.amount.SINGLE.update(
                 period="2024", value=100_000
             )
-            # A public modifier may return an ordinary core root, without the
-            # country adapter's per-simulation root subclass.
+            # A modifier must return the tree it is handed, but may return it
+            # as an ordinary core root, without the country adapter's
+            # per-simulation root subclass.
             parameters.__class__ = ParameterNode
             return parameters
+
+        self.modify_parameters(replace)
+
+
+class ReturnsAClonedRoot(Reform):
+    def apply(self):
+        def replace(parameters):
+            clone = parameters.clone()
+            clone.gov.irs.deductions.standard.amount.SINGLE.update(
+                period="2024", value=100_000
+            )
+            clone.__class__ = ParameterNode
+            return clone
 
         self.modify_parameters(replace)
 
@@ -100,6 +114,28 @@ def test_detached_branch_clone_preserves_inherited_inputs_and_private_reform(
         detached.calculate("income_tax", 2024), reference.calculate("income_tax", 2024)
     )
     for member, expected in zip((original, middle, leaf), before):
+        np.testing.assert_array_equal(member.calculate("income_tax", 2024), expected)
+
+
+@pytest.mark.parametrize("route", ["apply_reform", "construction"])
+def test_a_modifier_that_returns_a_cloned_root_is_refused(route):
+    """A modifier that returns a clone of the tree it is handed, rather than
+    that tree, is refused (``ForeignParameterTreeError``), on a detached
+    branch clone and at construction; the simulations the clone came from
+    keep their results."""
+    if route == "construction":
+        with pytest.raises(ForeignParameterTreeError):
+            Simulation(situation=earning_household(), reform=ReturnsAClonedRoot)
+        return
+    original = Simulation(situation=earning_household())
+    leaf = original.get_branch("middle").get_branch("leaf")
+    before = [
+        member.calculate("income_tax", 2024).copy() for member in (original, leaf)
+    ]
+    detached = leaf.clone()
+    with pytest.raises(ForeignParameterTreeError):
+        detached.apply_reform(ReturnsAClonedRoot)
+    for member, expected in zip((original, leaf), before):
         np.testing.assert_array_equal(member.calculate("income_tax", 2024), expected)
 
 

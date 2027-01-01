@@ -8,9 +8,9 @@ class qbid_amount(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#b_1",
-        "https://www.law.cornell.edu/cfr/text/26/1.199A-1#d_2",
-        "https://www.law.cornell.edu/uscode/text/26/199A#d_3",
+        "https://uscode.house.gov/us/usc/t26/s199A/#b-1",
+        "https://www.ecfr.gov/current/title-26/section-1.199A-1#p-1.199A-1(d)(2)",
+        "https://uscode.house.gov/us/usc/t26/s199A/#d-3",
         "https://www.irs.gov/pub/irs-prior/p535--2018.pdf",
         "https://www.irs.gov/pub/irs-pdf/f8995.pdf",
         "https://www.irs.gov/pub/irs-pdf/f8995a.pdf",
@@ -77,7 +77,14 @@ class qbid_amount(Variable):
         non_sstb_gross_final = where(is_sstb_legacy, 0, non_sstb_gross)
         sstb_gross_final = sstb_gross + where(is_sstb_legacy, non_sstb_gross, 0)
 
-        has_non_sstb = (non_sstb_gross_final != 0) | (non_sstb_qbi_final != 0)
+        # Two offsetting businesses can have zero combined QBI.
+        second_qbi = where(
+            is_sstb_legacy, 0, person("second_business_qualified_income", period)
+        )
+        first_qbi = non_sstb_qbi_final - second_qbi
+        has_non_sstb = (
+            (non_sstb_gross_final != 0) | (first_qbi != 0) | (second_qbi != 0)
+        )
         has_sstb = (sstb_gross_final != 0) | (sstb_qbi != 0)
         has_mixed_categories = has_non_sstb & has_sstb
 
@@ -123,6 +130,19 @@ class qbid_amount(Variable):
             ),
         )
 
+        # Allocate only what remains after the SSTB allocation. A legacy
+        # SSTB has no non-SSTB wages or property available to either business.
+        second_wages = max_(
+            0, min_(non_sstb_w2_wages, person("second_business_w2_wages", period))
+        )
+        second_property = max_(
+            0,
+            min_(
+                non_sstb_b_property,
+                person("second_business_unadjusted_basis_property", period),
+            ),
+        )
+
         def full_cap(w2_wages, b_property):
             wage_cap = w2_wages * p.max.w2_wages.rate  # Worksheet 12-A, line 5
             alt_cap = (  # Worksheet 12-A, line 9
@@ -139,10 +159,13 @@ class qbid_amount(Variable):
         # a tax unit dependent's businesses are on the dependent's own return,
         # so they are netted alone and never offset the filer's.
         eligible_sstb_qbi = sstb_qbi * applicable_rate
-        positive_non_sstb = max_(0, non_sstb_qbi_final)
+        positive_first = max_(0, first_qbi)
+        positive_second = max_(0, second_qbi)
         positive_sstb = max_(0, eligible_sstb_qbi)
-        own_positive = positive_non_sstb + positive_sstb
-        own_losses = max_(0, -non_sstb_qbi_final) + max_(0, -eligible_sstb_qbi)
+        own_positive = positive_first + positive_second + positive_sstb
+        own_losses = (
+            max_(0, -first_qbi) + max_(0, -second_qbi) + max_(0, -eligible_sstb_qbi)
+        )
         is_dependent = person("is_tax_unit_dependent", period)
         filer = ~is_dependent
         total_positive = where(
@@ -158,9 +181,17 @@ class qbid_amount(Variable):
             where=total_positive > 0,
         )
 
+        # Reg. 1.199A-1(d)(2)(iv) limits each business before summing.
         non_sstb_component = qbi_component(
-            positive_non_sstb * retained_share,
-            full_cap(non_sstb_w2_wages, non_sstb_b_property),
+            positive_first * retained_share,
+            full_cap(
+                non_sstb_w2_wages - second_wages,
+                non_sstb_b_property - second_property,
+            ),
+            1,
+        ) + qbi_component(
+            positive_second * retained_share,
+            full_cap(second_wages, second_property),
             1,
         )
         sstb_component = qbi_component(

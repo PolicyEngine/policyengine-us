@@ -1,0 +1,80 @@
+description: CBO's February 2026 baseline projection of disabled workers entering and leaving the Disability Insurance rolls, by calendar year.
+# Source capture: cbo.gov returns 403 to scripts, so values were read from the
+# Internet Archive capture of the same PDF, retrieved 2026-12-07:
+# https://web.archive.org/web/20260310154428/https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf
+# sha256 cce780880e9e16c427c5a9c5afd594da894dc8cd2d00bb79c79958550dd69483
+metadata:
+  propagate_metadata_to_children: true
+  # Counts and averages, not national totals: never an uprating path, and
+  # never divided by population (see README.md).
+  national_total: false
+  unit: person
+  period: year
+  reference:
+    - title: CBO, Social Security Disability Insurance, February 2026 baseline projections
+      href: https://www.cbo.gov/system/files/2026-02/51307-2026-02-ssdi.pdf#page=2
+start_of_year:
+  metadata:
+    label: DI disabled workers, start of year
+  values:
+    2025-01-01: 7_231_000
+    2026-01-01: 7_178_000
+    2027-01-01: 7_273_000
+    2028-01-01: 7_309_000
+    2029-01-01: 7_335_000
+    2030-01-01: 7_352_000
+    2031-01-01: 7_369_000
+    2032-01-01: 7_389_000
+    2033-01-01: 7_405_000
+    2034-01-01: 7_448_000
+    2035-01-01: 7_510_000
+    2036-01-01: 7_585_000
+awards:
+  metadata:
+    label: DI disabled-worker awards
+  values:
+    2025-01-01: 696_000
+    2026-01-01: 830_000
+    2027-01-01: 867_000
+    2028-01-01: 872_000
+    2029-01-01: 860_000
+    2030-01-01: 860_000
+    2031-01-01: 857_000
+    2032-01-01: 845_000
+    2033-01-01: 857_000
+    2034-01-01: 848_000
+    2035-01-01: 855_000
+    2036-01-01: 858_000
+exits:
+  # CBO prints exits as negative numbers; stored here as positive counts.
+  metadata:
+    label: DI disabled-worker exits
+  values:
+    2025-01-01: 750_000
+    2026-01-01: 735_000
+    2027-01-01: 831_000
+    2028-01-01: 845_000
+    2029-01-01: 843_000
+    2030-01-01: 842_000
+    2031-01-01: 837_000
+    2032-01-01: 829_000
+    2033-01-01: 814_000
+    2034-01-01: 785_000
+    2035-01-01: 781_000
+    2036-01-01: 789_000
+end_of_year:
+  metadata:
+    label: DI disabled workers, end of year
+  values:
+    2025-01-01: 7_178_000
+    2026-01-01: 7_273_000
+    2027-01-01: 7_309_000
+    2028-01-01: 7_335_000
+    2029-01-01: 7_352_000
+    2030-01-01: 7_369_000
+    2031-01-01: 7_389_000
+    2032-01-01: 7_405_000
+    2033-01-01: 7_448_000
+    2034-01-01: 7_510_000
+    2035-01-01: 7_585_000
+    2036-01-01: 7_655_000

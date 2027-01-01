@@ -65,3 +65,102 @@
         state_code: OK
   output:
     ok_ccs_eligible_child: false
+
+- name: Case 6, the pause affects a previously approved child only at renewal.
+  period: 2026-01
+  input:
+    people:
+      child: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family:
+        members: [child]
+        ok_ccs_certified_assets: {2025-10: 0, 2026-10: 0}
+    households:
+      family: {members: [child], state_code: {2025: OK, 2026: OK}}
+  output:
+    # The October award continues for twelve months, through September.
+    ok_ccs_eligible_child: {2025-11: true, 2026-09: true, 2026-10: false}
+
+- name: Case 7, the January reopening covers ages six through eight.
+  period: 2026-01
+  input:
+    people:
+      preschooler: {age: {2025: 4, 2026: 5}}
+      younger: {age: {2025: 6, 2026: 7}}
+      older: {age: {2025: 7, 2026: 8}}
+      oldest: {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family:
+        members: &children [preschooler, younger, older, oldest]
+        ok_ccs_certified_assets: {2025-11: 0, 2026-01: 0}
+    households:
+      family: {members: *children, state_code: {2025: OK, 2026: OK}}
+  output:
+    ok_ccs_eligible_child:
+      2025-11: [true, false, false, false]
+      2026-01: [true, true, true, false]
+
+- name: Case 8, the pause exceptions apply to individual children at application.
+  period: 2026-01
+  input:
+    people:
+      ordinary: {age: 9}
+      foster: {age: 10, is_in_foster_care: true}
+      adopted: {age: 11, ok_ccs_financial_exemption: ADOPTED_FROM_FOSTER_CARE}
+      disabled: {age: 12, is_disabled: true}
+      unhoused: {age: 10, is_homeless_child: true}
+    spm_units:
+      family:
+        members: &siblings [ordinary, foster, adopted, disabled, unhoused]
+        ok_ccs_certified_assets: 0
+    households:
+      family: {members: *siblings, state_code: OK}
+  output:
+    ok_ccs_eligible_child: [false, true, true, true, true]
+
+- name: Case 9, emergency assistance can exempt a child but ordinary TANF alone cannot.
+  period: 2026-01
+  input:
+    people:
+      child: {age: 10, ok_ccs_school_age_pause_exception: EMERGENCY_TANF}
+      other_child: {age: 10}
+    spm_units:
+      emergency:
+        members: [child]
+        ok_ccs_certified_assets: 0
+      ordinary:
+        members: [other_child]
+        is_tanf_enrolled: true
+        ok_ccs_certified_assets: 0
+    households:
+      emergency: {members: [child], state_code: OK}
+      ordinary: {members: [other_child], state_code: OK}
+  output:
+    ok_ccs_eligible_child: [true, false]
+
+- name: Case 10, November requires an approved special needs rate for the disability exception.
+  period: 2025-11
+  input:
+    people:
+      disabled:
+        age: {2025: 10}
+        is_disabled: {2025: true}
+      approved:
+        age: {2025: 10}
+        is_disabled: {2025: true}
+        ok_ccs_school_age_pause_exception: SPECIAL_NEEDS_RATE
+      emergency:
+        age: {2025: 10}
+        ok_ccs_school_age_pause_exception: EMERGENCY_TANF
+      adoption:
+        age: {2025: 10}
+        ok_ccs_school_age_pause_exception: ADOPTION
+    spm_units:
+      family:
+        members: &applicants [disabled, approved, emergency, adoption]
+        ok_ccs_certified_assets: 0
+    households:
+      family: {members: *applicants, state_code: {2025: OK}}
+  output:
+    # Emergency TANF joins the exceptions in January. Adoption already qualifies.
+    ok_ccs_eligible_child: [false, true, false, true]

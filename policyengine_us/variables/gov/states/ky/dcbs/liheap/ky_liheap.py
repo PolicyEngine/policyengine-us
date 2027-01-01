@@ -21,6 +21,10 @@ def ky_liheap_points_amount(spm_unit, period, parameters, fuel_points, fpg):
     band = 0
     for rate in p.income_bands:
         band = band + (income > np.ceil(monthly_fpg * rate))
+    # The FY2025 and FY2026 workbooks reverse the income bands in their
+    # assisted housing formulas. That conflicts with 921 KAR 4:116 Section
+    # 4(1)(c). Both schedules give the lowest band the most points before
+    # the assisted housing reduction under Section 4(1)(e).
     income_points = where(
         subsidized,
         p.income_points.subsidized.calc(band),
@@ -58,13 +62,10 @@ class ky_liheap(Variable):
         types = fuel.possible_values
         fuel_points = p.fuel_points[fuel]
         coal_adjustment = (fuel == types.COAL) * p.coal_adjustment.calc(size)
-        # Reproduces every heating cell of the FY2026 "rev benefit income
-        # range" and FY2025 "subsidy benefits" worksheets, including the
-        # two-person coal exception and the reversed subsidized income points
-        # that conflict with 921 KAR 4:116 Section 4(1)(c) (see
-        # income_points/subsidized). The FY2026 sheet uses 2025 guidelines
-        # despite its stale title and matches the plan's $15-$250 range; the
-        # conditional "if no funding FFY26" sheet is not used.
+        # Both workbooks apply the two-person coal adjustment. The FY2026
+        # "rev benefit income range" sheet uses the 2025 guidelines despite
+        # its title and matches the plan's $15-$250 range. We exclude the
+        # conditional "if no funding FFY26" sheet.
         amount = ky_liheap_points_amount(
             spm_unit,
             period,

@@ -68,3 +68,98 @@
     # gov.local.md.flat_rate has no UNKNOWN key; the formula falls back to
     # ALLEGANY_COUNTY_MD. Before the fix this raised ParameterNotFoundError.
     md_applicable_local_tax_rate: 0.0303
+
+- name: Montgomery County uses its flat rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+  output:
+    md_applicable_local_tax_rate: 0.032
+
+- name: Montgomery County uses its lowest marginal rate at any income (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+    md_taxable_income: 200_000
+  output:
+    # § 10-704(a)(2)(i): "the county's lowest marginal income tax rate"
+    md_applicable_local_tax_rate: 0.027
+
+- name: A reform to the flat rate does not stack on the lowest marginal rate (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.flat_rate.MONTGOMERY_COUNTY_MD: 0.035
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    md_applicable_local_tax_rate: 0.027
+
+- name: A reform that starts the graduated schedule early sets the applicable rate (2026)
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[0].rate: 0.02
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    md_applicable_local_tax_rate: 0.02
+
+- name: A reform whose lowest marginal rate is not the first sets the rate and the county credits (2027)
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[1].rate: 0.025
+    people:
+      parent:
+        age: 30
+        employment_income: 10_000
+      child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 200
+        md_taxable_income: 15_000
+        md_must_file: true
+        is_eligible_md_poverty_line_credit: true
+    households:
+      household:
+        members: [parent, child]
+        state_code_str: MD
+        county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # § 10-704(a)(2)(i): lowest of 2.70%, 2.50% and 3.30%
+    md_applicable_local_tax_rate: 0.025
+    # 200 * 10 * 0.025 = 50, below the county tax of 15,000 * 0.027 = 405
+    md_local_eitc: 50
+    # min(10,000 * 0.025, 405 - 50) = min(250, 355) = 250
+    md_local_poverty_line_credit: 250
+
+- name: A reform whose lowest Anne Arundel County rate is not the first sets the applicable rate (2025)
+  period: 2025
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.anne_arundel_county.tax.income.single[1].rate: 0.025
+    state_code_str: MD
+    county_str: ANNE_ARUNDEL_COUNTY_MD
+  output:
+    # Lowest of 2.70%, 2.50% and 3.20%
+    md_applicable_local_tax_rate: 0.025
+
+- name: A bracket that an infinite threshold switches off does not set the lowest rate (2027)
+  period: 2027
+  absolute_error_margin: 0.0001
+  input:
+    gov.local.md.montgomery_county.tax.income.rates[0].rate: 0.032
+    gov.local.md.montgomery_county.tax.income.rates[1].threshold: .inf
+    state_code_str: MD
+    county_str: MONTGOMERY_COUNTY_MD
+  output:
+    # The 3.00% bracket starts at infinity, so the lowest of 3.20% and 3.30%
+    md_applicable_local_tax_rate: 0.032

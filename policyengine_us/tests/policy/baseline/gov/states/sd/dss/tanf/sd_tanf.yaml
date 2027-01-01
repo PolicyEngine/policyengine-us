@@ -59,3 +59,56 @@
     # Benefit: 701 - 701 = 0
     # Edge case: exactly at threshold
     sd_tanf: 0
+
+- name: Child-only grants at ten dollars and just above retain their amounts.
+  period: 2017
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      aunt: {age: 35, person_id: 1, employment_income_before_lsr: 13_200}
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 91
+        parent_2_id: 92
+        survivor_benefits: 4_428
+      other_aunt: {age: 35, person_id: 3, employment_income_before_lsr: 13_200}
+      other_child:
+        age: 8
+        person_id: 4
+        parent_1_id: 93
+        parent_2_id: 94
+        survivor_benefits: 4_427.88
+    tax_units:
+      first: {members: [aunt, child]}
+      second: {members: [other_aunt, other_child]}
+    spm_units:
+      first: {members: [aunt, child]}
+      second: {members: [other_aunt, other_child]}
+    households:
+      first: {members: [aunt, child], state_code: SD}
+      second: {members: [other_aunt, other_child], state_code: SD}
+  output:
+    # ARSD 67:10:05:05. $379 - $369 = $10 and $379 - $368.99 = $10.01.
+    sd_tanf_eligible: {2017-01: [true, true]}
+    sd_tanf_payment_standard: {2017-01: [379, 379]}
+    sd_tanf: {2017-01: [10, 10.01]}
+
+- name: A child with survivor benefits retains the balance of the 2024 child-only grant.
+  period: 2024
+  input:
+    people:
+      aunt: {age: 35, person_id: 1, employment_income_before_lsr: 13_200}
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 91
+        parent_2_id: 92
+        survivor_benefits: 4_440
+    households:
+      home: {members: [aunt, child], state_code: SD}
+  output:
+    # ARSD 67:10:01:05 and 67:10:05:05. Only the child's $370 per month counts.
+    # 12 x ($432 - $370) = $744.
+    sd_tanf_countable_income: {2024-01: 370}
+    sd_tanf: 744

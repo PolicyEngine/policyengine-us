@@ -10,8 +10,8 @@ class income_tax_main_rates(Variable):
     definition_period = YEAR
     label = "Income tax main rates"
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/1",
-        "https://www.law.cornell.edu/uscode/text/26/911#f_1_A",
+        "https://uscode.house.gov/us/usc/t26/s1/",
+        "https://uscode.house.gov/us/usc/t26/s911/#f-1-A",
         "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf#page=37",
     ]
     unit = USD

@@ -5,6 +5,7 @@ class nc_lieap_bank_account_exclusions(Variable):
     value_type = float
     entity = Person
     definition_period = YEAR
+    defined_for = StateCode.NC
     quantity_type = STOCK
     unit = USD
     label = "North Carolina LIEAP excluded bank-account funds"
