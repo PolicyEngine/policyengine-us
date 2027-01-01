@@ -5,6 +5,8 @@ from policyengine_us.tools.section_911 import section_911_gross_exclusion
 from policyengine_us.variables.gov.aca.individual_shared_responsibility.individual_shared_responsibility_household_income import (
     cents,
     claimed_dependent_elsewhere,
+    entered_2014,
+    gross_capital_gains,
     gross_income_2014,
     input_rows,
 )
@@ -56,6 +58,7 @@ class individual_shared_responsibility_payment(Variable):
         "https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=7",
         "https://www.irs.gov/pub/irs-prior/i8965--2018.pdf#page=16",
         "https://www.irs.gov/pub/irs-drop/n-14-76.pdf#page=3",
+        "https://www.irs.gov/pub/irs-prior/i8965--2014.pdf#page=6",
     )
 
     def formula_2014_01_01(tax_unit, period, parameters):
@@ -107,7 +110,14 @@ class individual_shared_responsibility_payment(Variable):
         # also exempts the household based on the filers' gross income.
         if period.start.year == 2014:
             filer = ~person("is_tax_unit_dependent", period)
-            gross = filer * gross_income_2014(person, period, parameters)
+            # Form 8965, p. 6 counts gains before losses for this exemption.
+            # Household income above still uses the net gain.
+            gross = gross_income_2014(person, period, parameters)
+            netted = max_(0, cents(person("capital_gains", period)))
+            gross = gross + cents(gross_capital_gains(person, period)) - netted
+            gross = filer * cents(
+                entered_2014(person, period, "irs_gross_income", gross / 100)
+            )
         else:
             gross = cents(person("irs_gross_income", period))
         gross_income = (
