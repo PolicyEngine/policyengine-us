@@ -414,3 +414,189 @@
   period: 2018
   input: *pair
   output: {la_fitap: {"2018-02": 122}} # 1223(A), one child at the pre-2022 rate.
+
+- name: Siblings hold support for included children in 2018
+  keywords: [fitap_closing]
+  period: 2018
+  input: &held
+    <<: *linked
+    people: &holders
+      p: *mother
+      c: &beneficiary {<<: *linked_child, child_support_for_beneficiary: 2160, child_support_holder_id: 3}
+      s: &holder {<<: *other, age: 17, parent_1_id: 1, child_support_received: 2160}
+      q: *q
+      d: &beneficiary2 {<<: *dependent, child_support_for_beneficiary: 2160, child_support_holder_id: 6}
+      t: *grown
+  # B-620-8 and B-641-1. Both holders pass on 180, leaving 188 - 180 < 10.
+  output: {la_fitap: [0, 0]}
+
+- name: Siblings hold support for included children in 2021
+  keywords: [fitap_closing]
+  period: 2021
+  input: *held
+  output: {la_fitap: [0, 0]} # 188 - 180 < 10.
+
+- name: Siblings hold support for included children in 2022
+  keywords: [fitap_closing]
+  period: 2022
+  input: *held
+  output: {la_fitap: [2352, 2352]} # 12 x (376 - 180).
+
+- name: Parents hold support for excluded siblings in 2018
+  keywords: [fitap_closing]
+  period: 2018
+  input: &parents_hold
+    <<: *linked
+    people: &parents_paid
+      p: &paid_parent {<<: *mother, child_support_received: 2160}
+      c: *linked_child
+      s: &excluded_teen {<<: *holder, child_support_received: 0, child_support_for_beneficiary: 2160, child_support_holder_id: 1}
+      q: {<<: *q, child_support_received: 2160}
+      d: *dependent
+      t: {<<: *unpaid, child_support_for_beneficiary: 2160, child_support_holder_id: 4}
+  output: {la_fitap: [2256, 2256]} # B-620-8 excludes all support, 12 x 188.
+
+- name: Parents hold support for excluded siblings in 2021
+  keywords: [fitap_closing]
+  period: 2021
+  input: *parents_hold
+  output: {la_fitap: [2256, 2256]} # 12 x 188.
+
+- name: Parents hold support for excluded siblings in 2022
+  keywords: [fitap_closing]
+  period: 2022
+  input: *parents_hold
+  output: {la_fitap: [4512, 4512]} # 12 x 376.
+
+- name: Siblings split support while a parent has a pension and support for both children
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *held
+    people:
+      <<: *holders
+      p: {<<: *paid_parent, survivor_benefits: 600}
+      c: {<<: *beneficiary, child_support_holder_id: 1, child_support_for_beneficiary: 960}
+      s: {<<: *excluded_teen, child_support_for_beneficiary: 1200}
+      d: {<<: *beneficiary2, child_support_for_beneficiary: 1200}
+  # B-620-8 counts 80 plus 50 pension in the first home and only 100 in the second.
+  output: {la_fitap: [2952, 3312]} # 12 x [376 - 130, 376 - 100].
+
+- name: Shared parent rules out sibling filers aged 17 and 18
+  keywords: [fitap_closing]
+  period: 2022
+  input: &shared
+    <<: *linked
+    people: &partial
+      p: *mother
+      c: {<<: *linked_child, parent_2_id: 0}
+      s: &young_filer {<<: *filer, parent_1_id: 1}
+      q: *q
+      d: {<<: *dependent, parent_2_id: 0}
+      t: &older_filer {<<: *eighteen, person_id: 6, parent_2_id: 4}
+    tax_units: {p: *p_unit, sc: *sc, q: {members: [q]}, td: {members: [t, d]}}
+  output: {la_fitap: [4512, 4512]} # 1229(G) excludes both wages, 12 x 376.
+
+- name: Shared parent rules out sibling filers with survivor benefits
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *shared
+    people:
+      <<: *partial
+      s: {<<: *young_filer, own_children_in_household: 0, employment_income_before_lsr: 0, survivor_benefits: 2160}
+      t: {<<: *older_filer, own_children_in_household: 0, employment_income_before_lsr: 0, survivor_benefits: 2160}
+  output: {la_fitap: [4512, 4512]} # 1229(G) excludes both pensions, 12 x 376.
+
+- name: Shared parent rules out sibling filers aged 16 and 19
+  keywords: [fitap_closing]
+  period: 2023
+  input:
+    <<: *shared
+    people:
+      <<: *partial
+      s: {<<: *young_filer, age: 16}
+      t: {<<: *older_filer, age: 19}
+  output: {la_fitap: [4512, 4512]} # 1229(G) and C-120, 12 x 376.
+
+- name: No included child remains after the status exclusion
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *citizen
+      child: {<<: *child, immigration_status: UNDOCUMENTED, child_support_received: 2160}
+  output: {la_fitap: 0} # Sections 1203 and 1223 require a qualifying child.
+
+- name: No included child remains when both siblings receive pensions
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: *mother
+      child: {<<: *child, immigration_status: UNDOCUMENTED, survivor_benefits: 3600}
+      other: {<<: *sibling, survivor_benefits: 3600}
+  output: {la_fitap: 0} # Sections 1203 and 1223, neither child qualifies.
+
+- name: Siblings hold support just before the 2018 filing unit rule
+  keywords: [fitap_closing]
+  period: 2017
+  input: *held
+  output: {la_fitap: {"2017-12": [60, 60]}} # 240 - 180.
+
+- name: Siblings hold support the year after the filing unit rule begins
+  keywords: [fitap_closing]
+  period: 2019
+  input: *held
+  output: {la_fitap: [0, 0]} # 188 - 180 < 10.
+
+- name: Siblings hold support the year after the grant doubles
+  keywords: [fitap_closing]
+  period: 2023
+  input: *held
+  output: {la_fitap: [2352, 2352]} # 12 x (376 - 180).
+
+- name: Support held for a child leaves the minimum or one cent less
+  keywords: [fitap_closing]
+  period: 2021
+  input:
+    <<: *held
+    people:
+      <<: *holders
+      c: {<<: *beneficiary, child_support_for_beneficiary: 2136}
+      d: {<<: *beneficiary2, child_support_for_beneficiary: 2136.12}
+  output: {la_fitap: [120, 0]} # 188 - [178, 178.01] leaves [10, 9.99].
+
+- name: Support held for a child leaves one cent above the minimum
+  keywords: [fitap_closing]
+  period: 2021
+  input:
+    <<: *held
+    people:
+      <<: *holders
+      c: {<<: *beneficiary, child_support_for_beneficiary: 2135.88}
+      d: {<<: *beneficiary2, child_support_holder_id: 3}
+  # 188 - 177.99 rounds down to 10. ID 3 is in the other home.
+  output: {la_fitap: [120, 2256]}
+
+- name: Without parent IDs an aunt and a parent have the same entries
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent, survivor_benefits: 2160}
+      child: *child
+  output: {la_fitap: 768} # Presumed parent, 12 x (244 - 180). An aunt is due 12 x 244.
+
+- name: Without parent IDs a housemate and a second parent have the same entries
+  keywords: [fitap_closing]
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *adults
+      other: {<<: *other, survivor_benefits: 2160}
+  output: {la_fitap: 2352} # Presumed parent, 12 x (376 - 180). A housemate leaves 12 x 376.
