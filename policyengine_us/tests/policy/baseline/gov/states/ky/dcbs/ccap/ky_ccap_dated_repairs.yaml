@@ -31,3 +31,34 @@
     # Only $133,039.92 qualifies for 20 x ($41 - $25).
     ky_ccap_income_eligible: [true, false]
     ky_ccap: [320.0000, 0.0000]
+
+- name: Two reported parents in 2018 with and without a working grandmother.
+  period: 2018
+  input: &grand
+    people:
+      dad: &dad {age: 35, tax_unit_role_input: HEAD, ky_ccap_is_applicant_or_responsible_adult: 1, employment_income: 20_500, weekly_hours_worked_before_lsr: 35}
+      mom: &mom {age: 33, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 1, employment_income: 2_400, weekly_hours_worked_before_lsr: 5}
+      gran: {age: 65, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 3_200, weekly_hours_worked_before_lsr: 8}
+      kid: &kid {<<: *child, tax_unit_role_input: DEPENDENT}
+      dad2: *dad
+      mom2: *mom
+      kid2: *kid
+    tax_units: &returns
+      with_gran: &four {members: [dad, mom, gran, kid]}
+      parents: &three {members: [dad2, mom2, kid2]}
+    spm_units: *returns
+    households:
+      with_gran: {<<: *four, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      parents: {<<: *three, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output: &parent_pay
+    # August 2016 Section 7(2): ($20,500 + $2,400) / 12 = $1,908.3333
+    # for three. One child costs $9/day, leaving 240 x ($41 - $9).
+    ky_ccap_copay: {2018-01: [180.0000, 180.0000]}
+    ky_ccap: [7_680.0000, 7_680.0000]
+
+- name: The 2018 parents without a grandmother come first.
+  period: 2018
+  input:
+    <<: *grand
+    spm_units: {parents: *three, with_gran: *four}
+  output: *parent_pay
