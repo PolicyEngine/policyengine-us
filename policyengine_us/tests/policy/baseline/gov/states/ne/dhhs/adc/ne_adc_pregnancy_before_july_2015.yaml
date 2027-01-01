@@ -215,7 +215,7 @@
   # January on.
   output: *two_all_year
 
-- name: A pregnant 17-year-old qualifies as a child
+- name: A pregnant 17-year-old alone qualifies only through the unborn child
   period: 2015
   absolute_error_margin: 0.01
   input:
@@ -223,10 +223,10 @@
     people:
       woman: {<<: *april, age: {2015: 17}}
   output:
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: true}
     # By law $1,464: 4 × $366. Alone in the home she isn't a dependent child
     # herself (468 NAC 2-006.01), so aid starts with the unborn child in month six.
-    ne_adc: {2015: 3_693.30}  # 6 × $297.55 + 2 × $222 + 4 × $366
+    ne_adc: {2015: 1_464}
 
 - name: April pregnancy in 2016 still qualifies from September
   period: 2016
@@ -584,7 +584,7 @@
     # birthday, counts.
     ne_adc: {2015: 3_515}
 
-- name: P - A pregnant teenager qualifies herself until turning 18 in July
+- name: P - A pregnant teenager alone turns 18 in July and qualifies in September
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -599,10 +599,10 @@
     tax_units:
       tax: {members: [woman]}
   output:
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: true}
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: true}
     # By law $1,464: 4 × $366. Alone in the home a 17-year-old isn't a dependent
     # child herself (468 NAC 2-006.01), so nothing is due before month six.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366
+    ne_adc: {2015: 1_464}
 
 - name: Q - Yearly age 18 applies when monthly age is missing
   keywords: [monthly_age]
