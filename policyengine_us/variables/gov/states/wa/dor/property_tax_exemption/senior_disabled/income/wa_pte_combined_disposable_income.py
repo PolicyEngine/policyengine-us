@@ -53,7 +53,13 @@ def dependent_losses(person, period, irs):
         if name in sources:
             amount = annual_amount(person, name, period)
             profits = profits + max_(0, amount)
-            losses = losses + max_(0, -amount)
+            loss = max_(0, -amount)
+            if name == "rental_income":
+                # A loss suspended under IRC 469 never lowered the AGI.
+                suspended = "dependent_suspended_rental_loss"
+                suspended = annual_amount(person, suspended, period)
+                loss = max_(0, loss - max_(0, suspended))
+            losses = losses + loss
     allowed = min_(losses, profits + threshold)
     if "capital_gains" in sources:
         gains = annual_amount(person, "capital_gains", period)
@@ -62,6 +68,12 @@ def dependent_losses(person, period, irs):
                 0, annual_amount(person, "non_sch_d_capital_gains", period)
             )
         cap = limits.capital.max
+        # An entered marital status sets the IRC 1211(b) limit in the AGI.
+        status = person("dependent_marital_status", period)
+        values = status.possible_values
+        separate = where(
+            status == values.UNSPECIFIED, separate, status == values.MARRIED
+        )
         allowed = allowed + min_(
             max_(0, -gains), where(separate, cap["SEPARATE"], cap["SINGLE"])
         )

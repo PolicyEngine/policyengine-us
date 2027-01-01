@@ -1,0 +1,37 @@
+- name: A claimant who is a dependent gets back only the losses that lowered the adjusted gross income
+  # RCW 84.36.383(7)(b) adds back the losses that adjusted gross income deducts.
+  # Each claimant has $30,000 of exempt interest, and $30,000 - $7,500 = $22,500:
+  # claimant1: a $5,000 rental loss lowers AGI by $5,000.
+  # claimant2: $2,000 of it is suspended (IRC 469), so $3,000 lowers AGI.
+  # claimant3: all of it is suspended, so AGI is $0.
+  # claimant4: a married person deducts $1,500 of a $4,000 capital loss (IRC 1211(b)).
+  # claimant5: an unmarried person deducts $3,000 of it.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      child1: &child {age: 63, employment_income: 70_000}
+      claimant1: &claimant {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, rental_income: -5_000}
+      child2: *child
+      claimant2: {<<: *claimant, dependent_suspended_rental_loss: 2_000}
+      child3: *child
+      claimant3: {<<: *claimant, dependent_suspended_rental_loss: 5_000}
+      child4: *child
+      claimant4: {<<: *claimant, rental_income: 0, short_term_capital_gains: -4_000, dependent_marital_status: MARRIED}
+      child5: *child
+      claimant5: {<<: *claimant, rental_income: 0, short_term_capital_gains: -4_000, dependent_marital_status: UNMARRIED}
+    tax_units:
+      unit1: {members: [child1, claimant1]}
+      unit2: {members: [child2, claimant2]}
+      unit3: {members: [child3, claimant3]}
+      unit4: {members: [child4, claimant4]}
+      unit5: {members: [child5, claimant5]}
+    households:
+      home1: {members: [child1, claimant1], state_code: WA}
+      home2: {members: [child2, claimant2], state_code: WA}
+      home3: {members: [child3, claimant3], state_code: WA}
+      home4: {members: [child4, claimant4], state_code: WA}
+      home5: {members: [child5, claimant5], state_code: WA}
+  output:
+    dependent_adjusted_gross_income: [0, -5_000, 0, -3_000, 0, 0, 0, -1_500, 0, -3_000]
+    wa_pte_combined_disposable_income: [22_500, 22_500, 22_500, 22_500, 22_500]

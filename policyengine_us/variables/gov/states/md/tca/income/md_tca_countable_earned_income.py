@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.md.tca.income.md_tca_gross_earned_income import (
     budget_earnings,
+    earnings_in_cents,
 )
 
 
@@ -34,7 +35,7 @@ class md_tca_countable_earned_income(Variable):
 
 def countable_earnings(spm_unit, period, parameters, wage_rate):
     p = parameters(period).gov.states.md.tca.income
-    wages, business = wages_and_business(spm_unit.members, period, p)
+    wages, business = wages_and_business(spm_unit.members, period, parameters)
     after_disregard = spm_unit.sum(wages) * (1 - wage_rate) + spm_unit.sum(business) * (
         1 - p.deductions.earned.self_employment
     )
@@ -44,7 +45,7 @@ def countable_earnings(spm_unit, period, parameters, wage_rate):
 def members_countable_earnings(spm_unit, period, parameters, earnings, wage_rate):
     """Split the unit's countable earnings among its earners."""
     p = parameters(period).gov.states.md.tca.income
-    wages, business = wages_and_business(spm_unit.members, period, p)
+    wages, business = wages_and_business(spm_unit.members, period, parameters)
     after_disregard = wages * (1 - spm_unit.project(wage_rate)) + business * (
         1 - p.deductions.earned.self_employment
     )
@@ -55,14 +56,10 @@ def members_countable_earnings(spm_unit, period, parameters, earnings, wage_rate
     return after_disregard * spm_unit.project(left)
 
 
-def wages_and_business(person, period, p):
+def wages_and_business(person, period, parameters):
+    p = parameters(period).gov.states.md.tca.income
     gross = person("md_tca_gross_earned_income", period)
-    # Net profit proxies for gross receipts. Limit the business portion to
-    # included earnings and assign any rounding remainder to wages.
-    profit = add(
-        person,
-        period.this_year,
-        ["self_employment_income", "sstb_self_employment_income"],
-    )
-    business = min_(max_(budget_earnings(profit, p), 0), max_(gross, 0))
+    # Limit the business portion to included earnings. Wages get the remainder.
+    _, business_cents = earnings_in_cents(person, period, parameters)
+    business = min_(budget_earnings(business_cents, p), max_(gross, 0))
     return gross - business, business
