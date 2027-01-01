@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    dependent_line_1e,
+)
 
 
 def entered(population, name, period):
@@ -36,6 +39,7 @@ def california_income(spm_unit, period, parameters):
     # Mirror FCC gross income before storage as float32 can lose a cent.
     person = spm_unit.members
     dependent = person("is_tax_unit_dependent", period)
+    dependent_care = dependent_line_1e(person, period, parameters)
     total = np.zeros(person.count, dtype=np.int64)
     for source in parameters(period).gov.irs.gross_income.sources:
         amount = cents(max_(0, add(person, period, [source])))
@@ -45,6 +49,8 @@ def california_income(spm_unit, period, parameters):
                 own += cents(max_(0, add(person, period, [component])))
             if source == "taxable_social_security":
                 own = cents(person("dependent_taxable_social_security", period))
+            elif source == "taxable_dependent_care_benefits":
+                own = cents(dependent_care)
             elif source == "capital_gains":
                 gains = cents(max_(0, person("long_term_capital_gains", period)))
                 gains += cents(max_(0, person("short_term_capital_gains", period)))
@@ -81,7 +87,7 @@ def california_income(spm_unit, period, parameters):
         0,
         cents(person("employment_income", period))
         - cents(person("irs_employment_income", period))
-        - cents(where(dependent, 0, taxed_care)),
+        - cents(where(dependent, dependent_care, taxed_care)),
     )
     for source in (
         "tax_exempt_pension_income",
@@ -109,7 +115,9 @@ def lifeline_ratio(spm_unit, period):
     ratio = spm_unit("fcc_fpg_ratio", period)
     supplied = entered(spm_unit, "fcc_fpg_ratio", period)
     if period.start.year >= 2025 and supplied.any() and not supplied.all():
-        income = np.round(add(spm_unit, period, ["fcc_gross_income_person"]), 2)
+        # Round by member before adding, as in fcc_fpg_ratio.
+        amounts = spm_unit.members("fcc_gross_income_person", period)
+        income = spm_unit.sum(np.round(np.float64(amounts), 2))
         calculated = income / spm_unit("spm_unit_fpg", period)
         ratio = where(supplied, ratio, calculated.astype(np.float32))
     return ratio, supplied

@@ -59,6 +59,9 @@ EXPECTED = {
     "disability_benefits": EMPLOYMENT,
     "tax_exempt_disability_benefits": EMPLOYMENT,
     "disability_benefits_before_minimum_retirement_age": EMPLOYMENT,
+    "disability_benefits_from_federal_plan": EMPLOYMENT,
+    "disability_benefits_from_state_or_local_plan": EMPLOYMENT,
+    "disability_benefits_from_military_plan": EMPLOYMENT,
     "self_employed_pension_contributions_desired": SELF_EMPLOYMENT,
     "self_employment_income_without_material_participation": SELF_EMPLOYMENT,
     # Components of capital gains.
@@ -94,6 +97,9 @@ EXPECTED = {
     "other_health_insurance_premiums": ESI,
     # Premiums for plans bought directly.
     "health_insurance_premiums": DIRECT_PURCHASE,
+    # The part of those premiums that an S corporation pays, plus any long-term
+    # care insurance premiums it pays.
+    "s_corp_shareholder_health_insurance_premiums": DIRECT_PURCHASE,
     # Long-term care insurance premiums, whose deductible limits follow
     # medical care prices.
     "long_term_health_insurance_premiums": MEDICAL_CPI,
