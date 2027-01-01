@@ -221,12 +221,16 @@ def _entered_arrangement(person, period, months):
 
     An entry leaves everybody without one UNSETTLED in its month. ``months``
     are the entries to go back through for them, the newest first. Without any
-    entry this is what the formula below reads for ``period``.
+    entry this is what the formula below reads for ``period``. In a certified
+    month MEDICAID_FACILITY counts as no entry, because Minn. Stat. 256D.44
+    subd. 4 keeps the home amount.
     """
     rows = np.arange(person.count)
+    certified = person("ssi_temporary_institutionalization_applies", period)
     # Index the original enum array so comparisons retain the enum type.
     newest = person("mn_msa_living_arrangement", period)[rows]
     LA = newest.possible_values
+    newest[certified & (newest == LA.MEDICAID_FACILITY)] = LA.UNSETTLED.index
     spouse = _ssi_spouse_index(person, period)
     for month in months or [period]:
         missing = newest == LA.UNSETTLED
@@ -239,6 +243,7 @@ def _entered_arrangement(person, period, months):
             & LA.is_couple(entered[max_(spouse, 0)])
         )
         newest[missing] = entered[where(share, spouse, rows)][missing]
+        newest[certified & (newest == LA.MEDICAID_FACILITY)] = LA.UNSETTLED.index
     return newest
 
 
@@ -249,10 +254,17 @@ def _in_care(person, period):
 
 
 def _stay_in_year(person, period):
-    """Whether anybody in the SPM unit is in care in any month of the year."""
+    """Whether anybody in the SPM unit has a stay, certified or not, in the year."""
     months = period.this_year.get_subperiods(MONTH)
     return person.spm_unit.any(
-        np.any([_in_care(person, month) for month in months], axis=0)
+        np.any(
+            [
+                _in_care(person, month)
+                | person("ssi_temporary_institutionalization_applies", month)
+                for month in months
+            ],
+            axis=0,
+        )
     )
 
 
@@ -394,8 +406,9 @@ class mn_msa_living_arrangement(Variable):
         "over. A Medicaid facility stay counts by month. Enter "
         "is_in_medicaid_facility for the months in care or enter "
         "MEDICAID_FACILITY and the home arrangement again on discharge. "
-        "A month in care ends a couple arrangement for both spouses: the one at "
-        "home counts as an individual, alone or with others as the couple did. "
+        "In a month of care a couple arrangement counts for neither spouse: the "
+        "one at home counts as an individual, alone or with others as the couple "
+        "did. It counts again once both are home. "
         "Enter ssi_temporary_institutionalization_applies for a certified "
         "stay of at most three months, which keeps the home amount. "
         "If somebody in an SPM unit has a stay in the year, nobody there needs "

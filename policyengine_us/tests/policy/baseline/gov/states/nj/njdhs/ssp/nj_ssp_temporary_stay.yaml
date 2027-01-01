@@ -1,0 +1,260 @@
+# A protected temporary stay (ssi_temporary_institutionalization_applies) keeps
+# the supplement of the home. SSA pays New Jersey's supplement, and "the State
+# supplement payable for the months of TI benefits is the same as that which
+# would be payable if the recipient were physically residing in their last
+# permanent living arrangement" (POMS SI 00520.140 F.4; 42 U.S.C.
+# 1382(e)(1)(G); 20 CFR 416.2040(c)).
+# 2026 amounts: $31.25 alone or with others, $25.35 per couple, $152.99 with
+# only an ineligible spouse, $150.05 in congregate care, $44.31 in the
+# household of another, $20 in a Medicaid institution.
+- name: Person living alone keeps the supplement of the home in a protected stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    nj_ssp_living_arrangement: LIVING_ALONE_OR_WITH_OTHERS
+    ssi: 994
+    nj_ssp: 31.25
+
+- name: Protection through March of a year in a Medicaid institution
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    # The last protected month pays 31.25, the month after it 20.
+    nj_ssp: {2026-03: 31.25, 2026-04: 20}
+
+- name: Protected stay through March, home from April
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: false}
+    ssi_medicaid_pays_majority_of_care: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: false}
+    ssi_temporary_institutionalization_applies: {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    nj_ssp: {2026-01: 31.25, 2026-03: 31.25, 2026-04: 31.25, 2026-12: 31.25}
+
+- name: Stay without protection pays the Medicaid institution rate, also when false is entered
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: {2026: false}
+  output:
+    nj_ssp_living_arrangement: MEDICAID_INSTITUTION
+    ssi: 30
+    nj_ssp: 20
+
+- name: Protected stay in a public hospital that Medicaid does not mostly pay for
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    # 20 CFR 416.212(b) also covers people whom 416.211(a) would leave out.
+    nj_ssp: 31.25
+
+- name: Congregate care keeps its rate while the resident is in the hospital
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    nj_ssp_care_setting: CONGREGATE_CARE
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    nj_ssp_living_arrangement: CONGREGATE_CARE
+    nj_ssp: 150.05
+
+- name: Home in another person's household
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    ssi_lives_in_another_persons_household: true
+    ssi_receives_shelter_from_others_in_household: true
+    ssi_others_pay_all_meals: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    # 994 x 2 / 3 = 662.6667.
+    ssi: 662.6667
+    nj_ssp: 44.31
+
+- name: Social Security above the federal rate in a protected stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 70
+    social_security_retirement: 12_360
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    # 12,360 / 12 - 20 = 1,010, which is 16 above 994, and 31.25 - 16 = 15.25.
+    ssi: 0
+    nj_ssp: 15.25
+
+- name: Disabled child in a protected stay that private insurance mostly pays for
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: NJ
+    age: 12
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_private_insurance_helps_pay_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+  output:
+    ssi: 994
+    nj_ssp: 31.25
+
+- name: Couple while one spouse is in a protected stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_temporary_institutionalization_applies: true
+      person2:
+        age: 70
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    # 1,491 / 2 = 745.50 each. 25.35 / 2 = 12.675, which SSA rounds up to 12.68.
+    ssi: [745.5, 745.5]
+    nj_ssp: [12.68, 12.68]
+
+- name: Protected stay of a person living only with an ineligible spouse
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_temporary_institutionalization_applies: true
+      person2:
+        age: 60
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NJ
+  output:
+    nj_ssp_living_arrangement: [LIVING_ONLY_WITH_INELIGIBLE_SPOUSE, LIVING_ONLY_WITH_INELIGIBLE_SPOUSE]
+    nj_ssp: [152.99, 0]
+
+- name: Two homes in one calculation, protected stay first
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_temporary_institutionalization_applies: true
+      person2:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    tax_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    spm_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: NJ
+      household2:
+        members: [person2]
+        state_code: NJ
+  output:
+    ssi: [994, 30]
+    nj_ssp: [31.25, 20]
+
+- name: Two homes in one calculation, protected stay second
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_temporary_institutionalization_applies: true
+    marital_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    tax_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    spm_units:
+      unit1:
+        members: [person1]
+      unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: NJ
+      household2:
+        members: [person2]
+        state_code: NJ
+  output:
+    ssi: [30, 994]
+    nj_ssp: [20, 31.25]

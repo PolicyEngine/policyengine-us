@@ -1,0 +1,10 @@
+description: Utah excludes up to this amount of monthly earnings from a nursing home resident's Medicaid contribution.
+values:
+  2026-01-01: 125
+metadata:
+  unit: currency-USD
+  period: month
+  label: Utah Medicaid nursing home earned income deduction
+  reference:
+    - title: Utah Department of Health and Human Services, Medicaid nursing home information
+      href: https://medicaid-documents.dhhs.utah.gov/Documents/pdfs/Medicaid_nursing_home_information.pdf#page=6

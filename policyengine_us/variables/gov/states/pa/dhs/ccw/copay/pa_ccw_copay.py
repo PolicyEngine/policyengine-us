@@ -12,11 +12,6 @@ class pa_ccw_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         # Copayment is per family, not per child (55 Pa. Code 3042.91(c)-(d)).
-        # The actual copay is a lookup table in Appendix B, but the exact
-        # formula PA DHS uses to generate it is not published. This
-        # approximation uses the 5%/7% caps as the rate, which overestimates
-        # copay by $4-35/month within the eligibility range — conservative
-        # (understates the benefit families would actually receive).
         p = parameters(period).gov.states.pa.dhs.ccw.copay
         adjusted_income = spm_unit("pa_ccw_adjusted_income", period.this_year)
         fpg = spm_unit("spm_unit_fpg", period.this_year)
@@ -24,6 +19,21 @@ class pa_ccw_copay(Variable):
 
         low_income = adjusted_income <= fpg * p.low_income_threshold
         rate = where(low_income, p.low_income_max_rate, p.max_rate)
-        weekly_copay = max_(round_(adjusted_income * rate / WEEKS_IN_YEAR), p.minimum)
+        # § 3042.98(a)-(b): the income limit caps the Appendix B amount.
+        # Use the limit alone for dates and sizes outside the available charts.
+        weekly_limit = round_(adjusted_income * rate / WEEKS_IN_YEAR)
+        weekly_copay = weekly_limit
+        if p.chart_applies:
+            size = spm_unit("spm_unit_size", period.this_year)
+            # Restore cents before comparing to thresholds such as $65,918.01.
+            income = np.round(adjusted_income.astype(np.float64), 2)
+            sizes = range(1, 13)
+            chart_amount = select(
+                [size == n for n in sizes],
+                [p.chart[f"size_{n}"].calc(income) for n in sizes],
+                default=weekly_limit,
+            )
+            weekly_copay = min_(chart_amount, weekly_limit)
+        weekly_copay = max_(weekly_copay, p.minimum)
         weekly_copay = where(is_homeless, 0, weekly_copay)
         return weekly_copay * WEEKS_IN_YEAR / MONTHS_IN_YEAR

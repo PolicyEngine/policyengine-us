@@ -841,3 +841,112 @@
     # $1,055 - ($745.50 + $300 - $20) = $29.50 for the spouse. The resident's
     # $129.50 is above half a couple's $111.
     mn_msa_person: [55.50, 29.50, 0]
+
+- name: A certified stay in December entered as MEDICAID_FACILITY keeps the couple's aid
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-12: MEDICAID_FACILITY}, ssi_temporary_institutionalization_applies: {2026-12: true}}
+      spouse: {age: 73, social_security_retirement: 2_640}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # Both get SSI, so $1,582 - ($1,491 - $20) = $111 for the couple.
+    mn_msa_person: {2026-12: [55.50, 55.50]}
+
+- name: A certified stay entered as MEDICAID_FACILITY adds no aid for a resident who lives with a child
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 73
+        mn_msa_living_arrangement: {2026-02: MEDICAID_FACILITY, 2026-05: INDIVIDUAL_LIVING_WITH_OTHERS}
+        ssi_temporary_institutionalization_applies: *spring
+      child: *adult_child
+    marital_units:
+      resident: {members: [resident]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [resident, child]}
+    households:
+      home: {members: [resident, child], state_code: MN}
+  output:
+    mn_msa: 0  # $755.33 is below $994 - $20
+
+- name: The arrangement entered before a certified stay counts during it
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 73
+        mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS, 2026-02: MEDICAID_FACILITY, 2026-05: INDIVIDUAL_LIVING_WITH_OTHERS}
+        ssi_temporary_institutionalization_applies: *spring
+      roommate: *adult_child
+    marital_units: &resident_and_roommate
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+    tax_units: *resident_and_roommate
+    spm_units: *resident_and_roommate
+    households:
+      home: {members: [resident, roommate], state_code: MN}
+  output:
+    mn_msa: [0, 0]  # As above, in the home and in care.
+
+- name: MEDICAID_FACILITY counts from the first month without a certificate
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-02: MEDICAID_FACILITY}, ssi_temporary_institutionalization_applies: *spring}
+      spouse: *no_income
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa_person: {2026-04: [55.50, 55.50], 2026-05: [102, 81]}
+
+- name: A neighbor's entry from February leaves a couple's aid in a certified December stay
+  period: 2026
+  input:
+    people:
+      resident: &certified_december {age: 73, is_in_medicaid_facility: {2026-12: true}, ssi_temporary_institutionalization_applies: {2026-12: true}}
+      spouse: *no_income
+      neighbor: *neighbor
+    marital_units: *pair_and_neighbor
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households: *pair_then_next_door
+  output:
+    mn_msa: [1_332, 972]  # 12 x $111 and 12 x $81
+
+- name: The neighbor comes before the couple with a certified December stay
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *certified_december
+      spouse: *no_income
+    marital_units: *neighbor_and_pair
+    tax_units: *neighbor_and_pair
+    spm_units: *neighbor_and_pair
+    households: *next_door_then_pair
+  output:
+    mn_msa: [972, 1_332]
+
+- name: A couple with a roommate in an SPM unit of their own gets a couple's aid in the year of a certified stay
+  period: 2026
+  input:
+    people:
+      resident: *certified_december
+      spouse: *no_income
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    mn_msa: [1_332, 0]  # As a separate household, 12 x $111.
