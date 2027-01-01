@@ -21,3 +21,29 @@
     # PAO-44(1). $27,000 < $139,313 × .84 × .36 = $42,128.25.
     # With a parent marker retain $27,000 + $18,000 = $45,000.
     wa_eceap: [0, 15_638.0000, 0, 0, 0, 0]
+
+- name: A named teenage parent's railroad annuity counts but Social Security does not.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 17, person_id: 1, employment_income: {2025: 20_000}, railroad_benefits: {2025: 10_000}}
+      child: {age: 1, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      other: {age: 17, person_id: 3, employment_income: {2025: 20_000}, social_security: {2025: 10_000}}
+      toddler: {age: 1, person_id: 4, wa_eceap_parent_or_guardian_1_id: 3}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, toddler]}
+    spm_units:
+      first: {members: [parent, child], tanf: {2025: 0}}
+      second: {members: [other, toddler], tanf: {2025: 0}}
+    households:
+      first: {members: [parent, child], state_code: WA}
+      second: {members: [other, toddler], state_code: WA}
+  output:
+    # PAO-45(4)(h). $20,000 + $10,000 = $30,000 exceeds $21,640 × 1.30
+    # but falls below $139,313 × .68 × .50 from July. $20,000 passes both.
+    # $23,645 / 12 = $1,970.4167 monthly, or $11,822.50 for July–December.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 1_970.4167]
+      2026-07: [0, 1_970.4167, 0, 1_970.4167]
