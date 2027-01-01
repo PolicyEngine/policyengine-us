@@ -7,6 +7,7 @@ from policyengine_us.tools.geography.county_helpers import (
     load_county_fips_dataset,
     map_county_string_to_enum,
     readable_text,
+    state_fips_by_state_code,
 )
 
 
@@ -60,6 +61,26 @@ class county(Variable):
 
         county_fips = readable_text(county_fips)
         known_fips = county_fips != ""
+        # A dataset can retain a county code after a move. Without a state
+        # input, the model's default California is no evidence of a move.
+        if (
+            simulation.is_over_dataset
+            and known_fips.any()
+            and any(
+                simulation.get_holder(name).get_input_periods(simulation.branch_name)
+                for name in ("state_code", "state_name", "state_fips", "state_code_str")
+            )
+        ):
+            state = household("state_code", period).decode_to_str()
+            prefix = pd.Series(state).map(state_fips_by_state_code())
+            codes = pd.Series(county_fips)
+            foreign = (
+                prefix.notna()
+                & codes.str.fullmatch(r"[0-9]{5}")
+                & (codes.str[:2] != prefix)
+            )
+            known_fips &= ~foreign.to_numpy()
+
         if not known_fips.any():
             return household("first_county_in_state", period)
 
