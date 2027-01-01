@@ -118,25 +118,32 @@ def dependent_count(person, period, p):
     # In a home with parent IDs, a married minor who names nobody there can
     # still be meant.
     settled_minor = newly_married & (at_home | ~person.household.any(named))
-    # A step-parent can be close in age, so measure from the older spouse,
-    # who can also file alone or be missing from the entered roles.
-    oldest = where(filer, tax_unit.max(where(filer, age, 0)), age)
-    oldest = max_(oldest, person.marital_unit.max(age))
+    # A step-parent can be close in age. Look for an older spouse even if
+    # roles are missing or both spouses report living together on separate
+    # returns. An older age here can only make the count less certain.
+    together = tax_unit("cohabitating_spouses", year)
+    oldest = max_(tax_unit.max(age), person.marital_unit.max(age))
+    oldest = max_(
+        oldest, where(together, person.household.max(where(together, age, 0)), 0)
+    )
     eligible = person.household.sum(possible) - possible.astype(int)
     ineligible = np.zeros(person.count, dtype=int)
     ambiguous = np.zeros(person.count, dtype=bool)
+    rows = np.arange(person.count)
     for member in household_member_indices(person):
         old_enough = (age[member] < age) & (oldest - age[member] >= PARENT_AGE_GAP)
-        excluded = (member >= 0) & ~child[member] & old_enough
+        # The unnamed count already excludes everyone who names the claimant.
+        unlinked = (first[member] != rows) & (second[member] != rows)
+        excluded = (member >= 0) & ~child[member] & old_enough & unlinked
         ineligible += excluded
         # Recognizing a minor's marriage cannot by itself invalidate a count.
         # Still include that minor when checking whether the total covers everyone.
         ambiguous |= excluded & ~settled_minor[member]
-    clear = ~ambiguous | (own >= eligible + ineligible)
-    use_total = (unnamed > 0) & ~person.household.any(absent_parent) & clear
     # The unnamed children come on top of those who name the claimant.
     linked = linked_child_count(person, year, child)
     others = eligible - linked_child_count(person, year, possible)
+    clear = ~ambiguous | (unnamed >= others + ineligible)
+    use_total = (unnamed > 0) & ~person.household.any(absent_parent) & clear
     claimant_count = where(
         use_total, max_(claimant_count, linked + min_(unnamed, others)), claimant_count
     )

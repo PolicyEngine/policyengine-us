@@ -2065,3 +2065,123 @@
       home: {members: [father, mother, five, grandmother, baby], state_code: AK}
   output:
     ak_ui: [8360, 0, 0, 0, 0]  # 1 + 1 = 2. 20 x ($370 + 2 x $24).
+
+- name: An adult daughter without parent IDs leaves the count unclear
+  keywords: [adult_daughter]
+  period: 2026
+  input: &three_generations
+    people: &three_generation_family
+      claimant: {<<: *young, age: 45, own_children_in_household: 2}
+      spouse: {age: 46, person_id: 2}
+      ten: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      daughter: {age: 22, person_id: 4}
+      baby: {age: 0, person_id: 5, parent_1_id: 4}
+    tax_units:
+      couple: {members: [claimant, spouse, ten]}
+      daughter: {members: [daughter, baby]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      ten: {members: [ten]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    households:
+      home: {members: [claimant, spouse, ten, daughter, baby], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # Only the ten-year-old is certain. 20 x ($370 + $24).
+
+- name: An adult daughter naming the claimant fills the count
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *three_generation_family
+      daughter: {age: 22, person_id: 4, parent_1_id: 1}
+  output:
+    ak_ui: [7880, 0, 0, 0, 0]  # The daughter is over 17. 20 x ($370 + $24).
+
+- name: Spouses filing separately report living together without marital units
+  keywords: [adult_daughter]
+  period: 2026
+  input: &apart_together
+    people: *step_grand_family
+    tax_units:
+      claimant: {members: [claimant], cohabitating_spouses: true}
+      spouse: {members: [spouse], cohabitating_spouses: true}
+      daughter: {members: [daughter, baby]}
+    households: &step_home
+      home: {members: [claimant, spouse, daughter, baby], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # The daughter or the baby could be counted. 20 x $370.
+
+- name: Separate filers eleven years older leave only the baby
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    <<: *apart_together
+    people:
+      <<: *step_grand_family
+      spouse: {age: 35, person_id: 2}
+  output:
+    ak_ui: [7880, 0, 0, 0]  # 35 - 24 = 11. 20 x ($370 + $24).
+
+- name: A separate filer twelve years older leaves the count unclear
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    <<: *apart_together
+    people:
+      <<: *step_grand_family
+      spouse: {age: 36, person_id: 2}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 36 - 24 = 12. Either could be counted. 20 x $370.
+
+- name: A separate filer thirteen years older leaves the count unclear
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    <<: *apart_together
+    people:
+      <<: *step_grand_family
+      spouse: {age: 37, person_id: 2}
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 37 - 24 = 13. Either could be counted. 20 x $370.
+
+- name: A stepfamily on one couple return without marital units stands alone
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    people: *step_grand_family
+    tax_units: *step_grand_returns
+    households: *step_home
+  output:
+    ak_ui: [7400, 0, 0, 0]  # 45 - 24 = 21. Either could be counted. 20 x $370.
+
+- name: A stepfamily without marital units comes before a home that enters its spouse
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    people:
+      <<: *step_grand_family
+      other_head: *other_head
+      other_spouse: *other_spouse
+    tax_units: *step_and_other_returns
+    households: *step_and_other_homes
+  output:
+    ak_ui: [7400, 0, 0, 0, 0, 0]  # Same ambiguity as alone. 20 x $370.
+
+- name: A stepfamily without marital units comes after a home that enters its spouse
+  keywords: [adult_daughter]
+  period: 2026
+  input:
+    people:
+      other_head: *other_head
+      other_spouse: *other_spouse
+      claimant: *step_claimant
+      spouse: *step_spouse
+      daughter: *step_daughter
+      baby: *step_baby
+    tax_units: *step_and_other_returns
+    households: *step_and_other_homes
+  output:
+    ak_ui: [0, 0, 7400, 0, 0, 0]  # Same ambiguity as alone. 20 x $370.
