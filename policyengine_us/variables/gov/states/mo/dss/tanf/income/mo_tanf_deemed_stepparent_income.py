@@ -101,7 +101,9 @@ class mo_tanf_deemed_stepparent_income(Variable):
             )
             in_unit = payable[other] & (spm_id[other] == spouse_unit)
             dependents += (other >= 0) & (other != rows) & claimable & ~in_unit
-        size = 1 + dependents
+        # A reported total also covers claimable relatives the links miss.
+        reported = person("mo_tanf_stepparent_dependent_count", period)
+        size = 1 + where(reported >= 0, reported, dependents)
         need = p.standard_of_need
         allowance = need.amount[min_(size, need.base_table_max_size)] + (
             max_(size - need.base_table_max_size, 0) * need.additional_person_increment

@@ -9,22 +9,53 @@ def _annual_pay(person, period, variable):
     return person(f"{variable}_before_lsr", period)
 
 
+def _monthly_entry(person, period, variable):
+    """Identify explicit monthly zeros before Core fills other people's rows."""
+    simulation = person.simulation
+    holder = simulation.get_holder(variable)
+    branch = holder._branch_storing(period, simulation.branch_name)
+    # The shared Holder hook records full set_input writes under their
+    # original period, and removes the marker when a branch drops its input.
+    if (branch, period) in getattr(holder, "_ltss_set_inputs", ()):
+        return True
+    entry = getattr(holder, "_ut_ccap_rows", {}).get((branch, str(period)))
+    if entry is None:
+        return False
+    stride, rows = entry
+    return np.isin(np.arange(person.count) % stride, list(rows))
+
+
 def _reported_work(person, period, hours_variable, pay_variable):
     simulation = person.simulation
     if not has_input_for_period(simulation, hours_variable, period):
         return -1, 0
-    hours = person(hours_variable, period)
     if not has_input_for_period(simulation, pay_variable, period):
-        return hours, 0
-    return hours, person(pay_variable, period)
+        return -1, 0
+    # Missing hours are negative. Core divides genuine annual totals over
+    # the year. A yearly zero or an untraceable zero may be a website default.
+    hours = person(hours_variable, period)
+    pay = person(pay_variable, period)
+    paid_or_reported = (pay != 0) | _monthly_entry(person, period, pay_variable)
+    return where(paid_or_reported, hours, -1), pay
 
 
-def _meets_wage_floor(pay, hours, minimum_wage):
-    required_pay = np.asarray(hours, dtype=np.float64) * minimum_wage
-    # Allow for float32 input precision without rounding the wage floor
-    # to a whole cent or accepting a cent less than required.
-    rounding_error = min_(abs(required_pay) * np.finfo(np.float32).eps, 0.005)
-    return np.asarray(pay, dtype=np.float64) >= required_pay - rounding_error
+def _hours(value):
+    # Recover e.g. 15.13 only if it gives the same stored hours. Keep
+    # finer schedules intact instead of rounding the required wage.
+    stored = np.asarray(value)
+    hours = stored.astype(np.float64)
+    hundredths = np.round(hours, 2)
+    return where(hundredths.astype(stored.dtype) == stored, hundredths, hours)
+
+
+def _cents(value):
+    return np.rint(np.asarray(value, dtype=np.float64) * 100)
+
+
+def _pays_the_minimum(pay, required):
+    # Wages come in whole cents. So pay less than half a cent under hours times
+    # the minimum wage is enough, and binary arithmetic can't fail exact pay.
+    return np.rint((required - pay) * 1_000) < 5
 
 
 def _annual_work_hours(
@@ -35,36 +66,32 @@ def _annual_work_hours(
     recent_business_hours,
     has_business_records,
 ):
-    hours = max_(person("weekly_hours_worked_before_lsr", year), 0)
+    hours = max_(_hours(person("weekly_hours_worked_before_lsr", year)), 0)
     weeks_worked = person("weeks_worked", year)
     # Zero also represents missing weeks in the annual input.
     weeks = where(weeks_worked > 0, weeks_worked, WEEKS_IN_YEAR)
-    wages = np.round(_annual_pay(person, year, "employment_income").astype(float), 2)
-    business_profit = (
-        np.round(_annual_pay(person, year, "self_employment_income").astype(float), 2)
-        + np.round(
-            _annual_pay(person, year, "sstb_self_employment_income").astype(float), 2
-        )
-        + np.round(
-            person("partnership_self_employment_net_earnings", year).astype(float), 2
-        )
-        + np.round(person("farm_operations_income", year).astype(float), 2)
+    wage_cents = _cents(_annual_pay(person, year, "employment_income"))
+    profit_cents = (
+        _cents(_annual_pay(person, year, "self_employment_income"))
+        + _cents(_annual_pay(person, year, "sstb_self_employment_income"))
+        + _cents(person("partnership_self_employment_net_earnings", year))
+        + _cents(person("farm_operations_income", year))
     )
 
-    reported_business_hours = person("ut_ccap_weekly_self_employment_hours", year)
+    reported_business_hours = _hours(
+        person("ut_ccap_weekly_self_employment_hours", year)
+    )
     # Manual 330-2 tests each parent. With only an annual total schedule,
     # retain the combined rate without letting business losses offset wages.
-    combined_pay = max_(wages, 0) + max_(business_profit, 0)
-    has_employee_work = (wages != 0) | (current_employee_hours > 0)
-    has_business_work = (business_profit != 0) | (
+    combined_pay = (max_(wage_cents, 0) + max_(profit_cents, 0)) / 100
+    has_employee_work = (wage_cents != 0) | (current_employee_hours > 0)
+    has_business_work = (profit_cents != 0) | (
         has_business_records & (recent_business_hours > 0)
     )
     has_split = (reported_business_hours >= 0) & (reported_business_hours <= hours)
     annual_only = (current_employee_hours < 0) & np.logical_not(has_business_records)
     combined = ~has_split & (annual_only | (has_employee_work & has_business_work))
-    combined_meets_floor = (
-        np.round(combined_pay - hours.astype(float) * weeks * minimum_wage, 2) >= 0
-    )
+    combined_meets_floor = _pays_the_minimum(combined_pay, hours * weeks * minimum_wage)
     business_hours = where(
         has_split,
         reported_business_hours,
@@ -73,19 +100,24 @@ def _annual_work_hours(
     employee_hours = hours - business_hours
     return (
         combined,
+        has_employee_work & has_business_work,
         employee_hours,
         business_hours,
         where(
             where(
                 combined,
                 combined_meets_floor,
-                _meets_wage_floor(wages, employee_hours * weeks, minimum_wage),
+                _pays_the_minimum(
+                    wage_cents / 100, employee_hours * weeks * minimum_wage
+                ),
             ),
             employee_hours,
             0,
         ),
         where(
-            _meets_wage_floor(business_profit, business_hours * weeks, minimum_wage),
+            _pays_the_minimum(
+                profit_cents / 100, business_hours * weeks * minimum_wage
+            ),
             business_hours,
             0,
         ),
@@ -99,7 +131,7 @@ def _qualifying_work_hours(person, period, parameters):
     )
     # R986-700-709(2)(c) and manual 426-8 use the full three-month period.
     has_business_records = True
-    business_profit = 0
+    business_cents = 0
     required_pay = 0
     business_hours = 0
     for offset in (1, 2, 3):
@@ -111,15 +143,15 @@ def _qualifying_work_hours(person, period, parameters):
             "ut_ccap_self_employment_profit",
         )
         has_business_records = has_business_records & (hours >= 0)
-        hours = np.asarray(hours, dtype=np.float64)
-        business_profit = business_profit + np.round(
-            np.asarray(profit, dtype=np.float64), 2
-        )
+        hours = _hours(hours)
+        # Recover cents per monthly source before adding profits and losses.
+        business_cents = business_cents + _cents(profit)
         required_pay = required_pay + hours * parameters(month).gov.dol.minimum_wage
         business_hours = business_hours + hours
 
     (
         combined,
+        mixed_work,
         usual_employee_hours,
         usual_business_hours,
         annual_employee_hours,
@@ -132,18 +164,29 @@ def _qualifying_work_hours(person, period, parameters):
         business_hours,
         has_business_records,
     )
-    # Manual 620-1 uses 4.3 weeks. A short month alone does not reduce
-    # the usual schedule during certification (manual 330-2).
+    # R986-700-709(2)(a)-(b) tests average weekly hours. Convert records
+    # using manual 620-1 only when the source has no usual schedule.
     weeks = parameters(
         period
     ).gov.states.ut.dwf.ccap.rates.participation_hours.weeks_per_month
-    employee_hours = np.asarray(employee_hours, dtype=np.float64)
+    employee_hours = _hours(employee_hours)
+    employee_pay = _cents(employee_pay) / 100
+    # A current week replaces the usual week only inside a complete,
+    # minimum-wage-qualified record. A mixed job still needs its annual split.
+    current = -1
+    if has_input_for_period(person.simulation, "ut_ccap_current_weekly_hours", period):
+        current = person("ut_ccap_current_weekly_hours", period)
+    use_current = (current >= 0) & ~mixed_work
     employee_qualifying_hours = where(
         ~combined & (employee_hours >= 0),
         where(
             (employee_hours > 0)
-            & _meets_wage_floor(employee_pay, employee_hours, minimum_wage),
-            max_(usual_employee_hours, employee_hours / weeks),
+            & _pays_the_minimum(employee_pay, employee_hours * minimum_wage),
+            select(
+                [use_current, usual_employee_hours > 0],
+                [current, usual_employee_hours],
+                default=employee_hours / weeks,
+            ),
             0,
         ),
         annual_employee_hours,
@@ -152,8 +195,13 @@ def _qualifying_work_hours(person, period, parameters):
     business_qualifying_hours = where(
         ~combined & has_business_records,
         where(
-            (business_hours > 0) & _meets_wage_floor(business_profit, required_pay, 1),
-            max_(usual_business_hours, business_hours / (3 * weeks)),
+            (business_hours > 0)
+            & _pays_the_minimum(business_cents / 100, required_pay),
+            select(
+                [use_current, usual_business_hours > 0],
+                [current, usual_business_hours],
+                default=business_hours / (3 * weeks),
+            ),
             0,
         ),
         annual_business_hours,
@@ -168,7 +216,16 @@ class ut_ccap_activity_eligible(Variable):
     documentation = (
         "Whether the parents work enough hours, each at the federal minimum wage or "
         "more, or meet the approved-activity test. A blank weeks_worked counts as "
-        "52 weeks, so enter the weeks of a parent who worked only part of the year."
+        "52 weeks, so enter the weeks of a parent who worked only part of the year. "
+        "At application and annual review, use current job hours and pay or all "
+        "three prior months of business hours and net profits for the wage test. "
+        "Incomplete records use annual earnings, combined for mixed work without "
+        "a usable split. Enter unpaid months explicitly because yearly zero pay "
+        "can be a default. For a single source, report a changed average week "
+        "in ut_ccap_current_weekly_hours. Otherwise report usual weekly hours. "
+        "From April 2026, report enrollment for each covered month (or the "
+        "whole year if applicable) and mark the review month. Participation "
+        "is protected between reviews."
     )
     definition_period = MONTH
     defined_for = StateCode.UT
@@ -177,6 +234,7 @@ class ut_ccap_activity_eligible(Variable):
         "https://jobs.utah.gov/Infosource/eligibilitymanual/600_Issuances_and_Payments/620-1_Needs_Test_-_ESCC.htm",
         "https://jobs.utah.gov/customereducation/services/childcare/occsubsidyfact.pdf#page=1",
         "https://jobs.utah.gov/customereducation/services/childcare/employmentsupport.html",
+        "https://jobs.utah.gov/Infosource/eligibilitymanual/Obsolete_Policy/Obsolete_300/O330/Obsolete_330-2_%284_1_26_to_7_31_26%29__ESCC_Participation.htm",
         "https://jobs.utah.gov/Infosource/eligibilitymanual/300_Participation_Requirements/330-2_ESCC_Participation.htm",
         "https://rules.utah.gov/wp-content/uploads/uac20_01.pdf#page=280",
     )
@@ -232,4 +290,16 @@ class ut_ccap_activity_eligible(Variable):
         # not individually modeled, such as the education and training
         # pathway (R986-700-711).
         meets_ccdf = spm_unit("meets_ccdf_activity_test", period.this_year)
-        return hours_eligible | meets_ccdf
+        eligible = hours_eligible | meets_ccdf
+        # Manual 330-2 protects the determination for 365 days. Use reported
+        # status rather than inferring a review from a change in earnings.
+        if period.start >= (2026, 4, 1) and has_input_for_period(
+            spm_unit.simulation, "ut_ccap_enrolled", period
+        ):
+            enrolled = spm_unit("ut_ccap_enrolled", period)
+            if has_input_for_period(
+                spm_unit.simulation, "ut_ccap_at_redetermination", period
+            ):
+                enrolled = enrolled & ~spm_unit("ut_ccap_at_redetermination", period)
+            return eligible | enrolled
+        return eligible

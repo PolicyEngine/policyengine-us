@@ -1,0 +1,166 @@
+Source: https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf#page=32
+Pages 32-32, text extracted with pdftotext (poppler), reading order.
+PDF SHA256: b455baa84d406c7f4e6375c652bf7026c710947eb944d66f10b7e67902ed6d1f
+
+Mark Box:
+
+IT-540 (Page 1 of 4)
+
+IMPORTANT!
+
+2024 LOUISIANA RESIDENT
+
+Name
+Change
+Decedent
+Filing
+Spouse
+Decedent
+Address
+Change
+Amended
+Return
+
+You must enter your SSN below in the same
+order as shown on your federal return.
+
+Your legal first name
+
+Init. Last name
+
+Suffix
+
+If joint return, spouse’s name
+
+Init. Last name
+
+Suffix
+
+Your
+SSN
+Spouse’s
+SSN
+
+Present home address (number and street including rural route)
+
+Unit Type
+
+Number
+
+City, Town, or APO
+
+State
+
+ZIP
+
+Area code and daytime telephone number
+
+Foreign Nation, if not United States (Do not abbreviate.)
+
+NOL
+Carryback
+
+MM D D Y Y Y Y
+
+MM D D Y Y Y Y
+
+MM D D Y Y Y Y
+
+MM D D Y Y Y Y
+
+Your Date of Birth
+
+Spouse’s Date of Birth
+
+Decedent’s Date of Death
+
+Spouse’s Date of Death
+
+6 EXEMPTIONS:
+
+FILING STATUS: Enter the appropriate number in the
+filing status box. It must agree with your federal return.
+Enter a “1” in box if single.
+
+6A
+
+X Yourself
+
+65 or
+older
+
+Blind
+
+Spouse
+
+65 or
+older
+
+Blind
+
+Enter a “2” in box if married filing jointly.
+6B
+
+Enter a “3” in box if married filing separately.
+
+Qualifying
+Surviving
+Spouse
+
+Total of
+6A & 6B
+
+Enter a “4” in box if head of household.
+If the qualifying person is not your dependent, enter name here.
+
+Enter a “5” in box if qualifying surviving spouse.
+If the qualifying person is not your dependent, enter name here.
+
+6C DEPENDENTS – Enter dependent information below. If you have more than six dependents, attach a statement to your return with the
+required information. Enter the number of dependents claimed on Federal Form 1040 or 1040-SR in the boxes here.
+
+First Name
+
+Last Name
+
+Social Security Number
+
+IMPORTANT!
+All four (4) pages of this return MUST be mailed
+in together along with your W-2s and completed
+schedules. Please paperclip. Do not staple.
+
+Relationship to You
+
+6C
+
+Birth Date (mm/dd/yyyy)
+
+6D
+
+EXEMPTIONS – Total of 6A, 6B, and 6C
+
+6D
+
+6E
+
+DEPENDENTS FOR CERTAIN ADOPTIONS DEDUCTION –
+Enter the number of dependents included on Line 6C for whom
+you are claiming the Deduction for Certain Adoptions.
+
+6E
+
+Enter name here. _________________________________
+6F
+
+TOTAL EXEMPTIONS – Subtract Line 6E from Line 6D.
+
+6F
+
+FOR OFFICE USE ONLY
+Field
+Flag
+
+62501
+
+

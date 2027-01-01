@@ -1,0 +1,16 @@
+description: Credit on Oklahoma Form 511-CR line 16 includes the current award and any available carryover after the first year of the credit.
+values:
+  0001-01-01: []
+  2026-01-01:
+    - ok_faculty_preceptor_credit_awarded
+  2027-01-01:
+    - ok_faculty_preceptor_credit_awarded
+    - ok_faculty_preceptor_credit_carryover
+metadata:
+  unit: list
+  label: Oklahoma faculty preceptor credit components
+  reference:
+    - title: 68 O.S. 2357.409(B)-(D)
+      href: https://www.oscn.net/applications/OCISWeb/DeliverDocument.asp?CiteID=495803
+    - title: "2026 Form 511-CR, line 16 #page 1,5"
+      href: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/tax-credits/511-CR.pdf#page=1

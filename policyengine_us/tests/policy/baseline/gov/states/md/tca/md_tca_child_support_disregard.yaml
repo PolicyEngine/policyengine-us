@@ -1,0 +1,923 @@
+- name: Parent on SSI with two children and $1200 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1200}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Parent on SSI with two children and $2399.88 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 2399.88}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Parent on SSI with two children and $2400 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 2400}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Parent on SSI with two children and $2400.12 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 2400.12}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Parent on SSI with two children and $2412 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 2412}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7332
+
+- name: Parent on SSI with two children and $3600 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 3600}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 6144
+
+- name: Parent on SSI with two children and $4800 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 4800}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 4944
+
+- name: Parent on SSI with two children and $6000 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 6000}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 3744
+
+- name: Parent on SSI with one child and $1199.88 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1199.88}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Parent on SSI with one child and $1200 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Parent on SSI with one child and $1200.12 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1200.12}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Parent on SSI with one child and $1212 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1212}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4164
+
+- name: Parent on SSI with one child and $1800 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 1800}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 3576
+
+- name: Parent on SSI with one child and $2400 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 2400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 2976
+
+- name: Parent on SSI with one child and $3600 annual support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 3600}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 1776
+
+- name: Citizen parent and one child with $1200 support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 1200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Citizen parent and one child with $2400 support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 2400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 6144
+
+- name: Citizen parent and two children with $2400 support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 2400}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 9276
+
+- name: Citizen parent and two children with $3600 support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 3600}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 8076
+
+- name: Support recorded on the only child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 5, child_support_received: 1200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Undocumented parent and two citizen children.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, child_support_received: 2400}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 7344
+
+- name: Undocumented parent and one citizen child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, child_support_received: 3600}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 1776
+
+- name: Support after the disregard equals the two-person standard.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, child_support_received: 9744}
+      child: {age: 5}
+      sibling: {age: 8}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    # $812 - $200 = $612. Manual 903.3 denies the grant at equality.
+    md_tca: 0
+
+- name: Parent and older child on SSI with support recorded on the parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 3000}
+      child: {age: 5}
+      sibling: {age: 10, ssi: 3600}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Parent and older child on SSI with support recorded on the younger child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600}
+      child: {age: 5, child_support_received: 3000}
+      sibling: {age: 10, ssi: 3600}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 2376
+
+- name: Parent and older child on SSI with support recorded on the older child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600}
+      child: {age: 5}
+      sibling: {age: 10, ssi: 3600, child_support_received: 3000}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Parent on SSI with an undocumented older child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 3600, child_support_received: 3000}
+      child: {age: 5}
+      sibling: {age: 10, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MD}
+  output:
+    md_tca: 4176
+
+- name: Baby receives support directly beside a nonfiling young parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, immigration_status: UNDOCUMENTED, is_tax_unit_head: false, is_tax_unit_spouse: false, own_children_in_household: 1}
+      child: {age: 1, child_support_received: 3600}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 1776
+
+- name: Pension beginning in July.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, taxable_pension_income: 2400, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4944
+
+- name: Pension beginning in July beside annual income and monthly totals.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, taxable_pension_income: 2400, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}}
+      child1: {age: 5}
+      parent2: {age: 35, taxable_pension_income: 2400}
+      child2: {age: 5}
+      parent3: {age: 35, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child3: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    md_tca: [4944, 4944, 6144]
+
+- name: Support beginning in July.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 3000, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4944
+
+- name: Support beginning in July beside annual income and monthly totals.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 3000, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+      child1: {age: 5}
+      parent2: {age: 35, taxable_pension_income: 2400}
+      child2: {age: 5}
+      parent3: {age: 35, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child3: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    md_tca: [4944, 4944, 6144]
+
+- name: Annual pension alone.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, taxable_pension_income: 2400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4944
+
+- name: Annual pension alone beside annual income and monthly totals.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, taxable_pension_income: 2400}
+      child1: {age: 5}
+      parent2: {age: 35, taxable_pension_income: 2400}
+      child2: {age: 5}
+      parent3: {age: 35, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child3: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    md_tca: [4944, 4944, 6144]
+
+- name: Annual pension with twelve zero totals.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, taxable_pension_income: 2400, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 4944
+
+- name: Annual pension with twelve zero totals beside annual income and monthly totals.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, taxable_pension_income: 2400, tanf_gross_unearned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child1: {age: 5}
+      parent2: {age: 35, taxable_pension_income: 2400}
+      child2: {age: 5}
+      parent3: {age: 35, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child3: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+      home3: {members: [parent3, child3], state_code: MD}
+  output:
+    md_tca: [4944, 4944, 6144]
+
+- name: Separate pension and alimony cents leave the applicant below the standard.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7852, taxable_pension_income: 1546.8, alimony_income: 1.2}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 1464
+
+- name: Drop cents separately for pension and child support.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, taxable_pension_income: 1206}
+      child: {age: 5, child_support_received: 1206}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MD}
+  output:
+    md_tca: 6144
+
+- name: Parent on SSI with two children in 2019-06.
+  period: 2019-06
+  input:
+    people:
+      parent: {age: {2019: 35}, ssi: 300, child_support_received: {2019: 3600}}
+      child: {age: {2019: 5}}
+      sibling: {age: {2019: 8}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2019: MD}}
+  output:
+    md_tca: 409
+
+- name: Parent on SSI with two children in 2019-07.
+  period: 2019-07
+  input:
+    people:
+      parent: {age: {2019: 35}, ssi: 300, child_support_received: {2019: 3600}}
+      child: {age: {2019: 5}}
+      sibling: {age: {2019: 8}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2019: MD}}
+  output:
+    md_tca: 609
+
+- name: Parent on SSI with two children in 2022-10.
+  period: 2022-10
+  input:
+    people:
+      parent: {age: {2022: 35}, ssi: 300, child_support_received: {2022: 3600}}
+      child: {age: {2022: 5}}
+      sibling: {age: {2022: 8}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2022: MD}}
+  output:
+    md_tca: 627
+
+- name: Parent on SSI with two children in 2022-11.
+  period: 2022-11
+  input:
+    people:
+      parent: {age: {2022: 35}, ssi: 300, child_support_received: {2022: 3600}}
+      child: {age: {2022: 5}}
+      sibling: {age: {2022: 8}}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2022: MD}}
+  output:
+    md_tca: 475
+
+- name: One child with $7200 annual support in 2027-06.
+  period: 2027-06
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 7200}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 112
+
+- name: One child with $7200 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 7200}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 162
+
+- name: One child with $7200 annual support in 2028-07.
+  period: 2028-07
+  input:
+    people:
+      parent: {age: {2028: 35}, child_support_received: {2028: 7200}}
+      child: {age: {2028: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2028: MD}}
+  output:
+    md_tca: 312
+
+- name: One child with $7200 annual support in 2029-07.
+  period: 2029-07
+  input:
+    people:
+      parent: {age: {2029: 35}, child_support_received: {2029: 7200}}
+      child: {age: {2029: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2029: MD}}
+  output:
+    md_tca: 462
+
+- name: One child with $7200 annual support in 2030-07.
+  period: 2030-07
+  input:
+    people:
+      parent: {age: {2030: 35}, child_support_received: {2030: 7200}}
+      child: {age: {2030: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2030: MD}}
+  output:
+    md_tca: 612
+
+- name: One child with $4800 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 4800}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 312
+
+- name: One child with $4848 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 4848}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 309
+
+- name: One child with $4799.88 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 4799.88}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 313
+
+- name: One child with $4800.12 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 4800.12}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 312
+
+- name: One child with $4812 annual support in 2027-07.
+  period: 2027-07
+  input:
+    people:
+      parent: {age: {2027: 35}, child_support_received: {2027: 4812}}
+      child: {age: {2027: 5}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2027: MD}}
+  output:
+    md_tca: 312
+
+- name: Only one of two unrelated families receives support.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 2400}
+      child1: {age: 5}
+      parent2: {age: 35}
+      child2: {age: 5}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      home1: {members: [parent1, child1], state_code: MD}
+      home2: {members: [parent2, child2], state_code: MD}
+  output:
+    md_tca: [6144, 7344]
+
+- name: Pregnancy does not add a child but a full-time secondary student under 19 does.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 3600, is_tax_unit_head: true}
+      child1: {age: 5}
+      other1: {age: 25, is_pregnant: true, is_tax_unit_spouse: false}
+      parent2: {age: 35, child_support_received: 3600, is_tax_unit_head: true}
+      child2: {age: 5}
+      other2: {age: 18, is_full_time_student: true, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent3: {age: 35, child_support_received: 9480, is_tax_unit_head: true}
+      child3: {age: 5}
+      other3: {age: 25, is_pregnant: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+      unit2: {members: [parent2, child2, other2]}
+      unit3: {members: [parent3, child3, other3]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+      home2: {members: [parent2, child2, other2], state_code: MD}
+      home3: {members: [parent3, child3, other3], state_code: MD}
+  output:
+    # 12 x ($773 - $300 + $100 or $200). At $790, pay 12 x ($773 - $790 + $100).
+    md_tca: [6876, 8076, 996]
+
+- name: SSI recipients report their own support or collect for the eligible child.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 0, is_tax_unit_head: true}
+      child1: {age: 5}
+      other1: {age: 19, child_support_received: 3600, md_tca_support_for_self: true, ssi: 3600}
+      parent2: {age: 35, child_support_received: 0, is_tax_unit_head: true}
+      child2: {age: 5}
+      other2: {age: 18, child_support_received: 3600, md_tca_support_for_self: true, ssi: 3600}
+      parent3: {age: 35, child_support_received: 3600, is_tax_unit_head: true, ssi: 3600}
+      child3: {age: 5}
+      other3: {age: 25}
+      parent4: {age: 35, child_support_received: 3600, is_tax_unit_head: true, md_tca_support_for_self: false, ssi: 3600}
+      child4: {age: 5}
+      other4: {age: 25}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+      unit2: {members: [parent2, child2, other2]}
+      unit3: {members: [parent3, child3, other3]}
+      unit4: {members: [parent4, child4, other4]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+      home2: {members: [parent2, child2, other2], state_code: MD}
+      home3: {members: [parent3, child3, other3], state_code: MD}
+      home4: {members: [parent4, child4, other4], state_code: MD}
+  output:
+    # Own support leaves 12 x $612. For the child pay 12 x ($612 - $300 + $100).
+    md_tca: [7344, 7344, 4944, 4944]
+
+- name: SSI parent collecting for two children under the 2020 rules.
+  period: 2020
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 3600, is_tax_unit_head: true, ssi: 3600}
+      child1: {age: 5}
+      other1: {age: 8}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+  output:
+    # Before the verified exclusion, 12 x ($727 - $300 + $200).
+    md_tca: 7524
+
+- name: Secondary pupil with no full-time entries.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: Secondary pupil beside a full-time adult in another home.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      adult2: {age: 35, is_full_time_student: true}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [adult2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [adult2], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: [8076, 0]
+
+- name: Secondary pupil with a full-time parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, is_full_time_student: true}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: SSI parent with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # The beneficiary is unknown. Count no support and pay 12 x $348.
+    md_tca: 4176
+
+- name: Support attribution flags with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: true}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: false}
+      child2: {age: 4}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+  output:
+    # Neither flag identifies a particular child. Both units receive 12 x $348.
+    md_tca: [4176, 4176]
+
+- name: Secondary school allowance around the age limit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 17, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child2: {age: 10}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent3: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child3: {age: 10}
+      pupil3: {age: 19, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+      unit3: {members: [parent3, child3, pupil3], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+      home3: {members: [parent3, child3, pupil3], state_code: MD}
+  output:
+    # At 19 the allowance falls from $200 to $100 for this three-person unit.
+    md_tca: [8076, 8076, 6876]

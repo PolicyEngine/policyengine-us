@@ -1149,3 +1149,42 @@ def test_is_married_axis_preserves_initial_student_split_alongside_age_sweep():
         ],
     ]
     assert _fallback_pairs(people, axes=axes) == []
+
+
+def test_complete_residence_history_preserves_mapping_identity():
+    units = {
+        "a": {"members": ["a", "b"], "marital_unit_lived_apart": {"2025": True}},
+        "c": {"members": ["c", "d"]},
+    }
+    situation = {"marital_units": units}
+    result = infer_missing_marital_units(situation)
+    assert result is situation
+    assert result["marital_units"] is units
+
+
+def test_filling_residence_history_leaves_supplied_units_unchanged():
+    key = "marital_unit_lived_apart"
+    situation = {
+        "marital_units": {
+            "a": {"members": ["a", "b"], key: True},
+            "c": {"members": ["c", "d"], key: {"2026": False}},
+        }
+    }
+    original = deepcopy(situation)
+    units = infer_missing_marital_units(situation, "2025")["marital_units"]
+    assert situation == original
+    assert units["a"] == {"members": ["a", "b"], key: {"2025": True, "2026": True}}
+    assert units["c"] == original["marital_units"]["c"]
+
+
+def test_residence_history_respects_each_explicit_change():
+    key = "marital_unit_lived_apart"
+    situation = {
+        "marital_units": {
+            "a": {"members": ["a", "b"], key: {2024: True, 2026: False}},
+            "c": {"members": ["c", "d"], key: {"2025": False, "2027": True}},
+        }
+    }
+    units = infer_missing_marital_units(situation)["marital_units"]
+    assert units["a"][key] == {2024: True, "2025": True, 2026: False, "2027": False}
+    assert units["c"][key] == {"2025": False, "2026": False, "2027": True}

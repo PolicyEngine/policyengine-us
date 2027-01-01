@@ -250,3 +250,249 @@
           2026: NJ
   output:
     nj_ssp: [12.68, 12.68, 31.25]
+
+- name: NJ SSP distinguishes one, two and zero applicants in separate homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 65}
+      b: {age: 65, takes_up_ssi_if_eligible: false}
+      c: {age: 65}
+      d: {age: 65}
+      e: {age: 65, takes_up_ssi_if_eligible: false}
+      f: {age: 65, takes_up_ssi_if_eligible: false}
+      g: {age: 65, takes_up_ssi_if_eligible: false}
+      h: {age: 65}
+      i: {age: 65}
+      j: {age: 65, takes_up_ssi_if_eligible: false}
+      k: {age: 30}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+      other: {members: [k]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+      third: {members: [e, f], state_code: NJ}
+      fourth: {members: [g, h], state_code: NJ}
+      fifth: {members: [i, j, k], state_code: NJ}
+  output:
+    # J.2: C pays 12 x 152.99 in either order. Two applicants each
+    # get 12 x 12.68. With a third resident, B pays 12 x 31.25.
+    nj_ssp: [1_835.88, 0, 152.16, 152.16, 0, 0, 0, 1_835.88, 375, 0, 0]
+
+- name: NJ SSP keeps facility priority and the deemed income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 65
+        ssi_federal_living_arrangement: {2026-01: MEDICAL_TREATMENT_FACILITY}
+      b: {age: 65, takes_up_ssi_if_eligible: false}
+      c:
+        age: 65
+        is_ssi_spousal_deeming_applies_monthly: {2026-01: true}
+        ssi_income_deemed_from_ineligible_spouse_monthly: {2026-01: 100}
+        ssi_countable_income_monthly: {2026-01: 1_004}
+        ssi_amount_if_eligible: {2026-01: 994}
+      d: {age: 65, takes_up_ssi_if_eligible: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # Facility rate 20. Own income 904 leaves the full C rate,
+    # capped at 152.99 - (1,004 - 994) after deeming.
+    nj_ssp: {2026-01: [20, 0, 142.99, 0]}
+
+- name: NJ SSP income tests when a spouse declines in either position
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &applicant {age: 70}
+      b: &declines {age: 70, takes_up_ssi_if_eligible: false}
+      c: &first_cent {age: 70, social_security_retirement: 12_168.12}
+      d: *declines
+      e: &partial {age: 70, social_security_retirement: 13_008}
+      f: *declines
+      g: &minimum {age: 70, social_security_retirement: 14_003.76}
+      h: *declines
+      i: &cutoff {age: 70, social_security_retirement: 14_003.88}
+      j: *declines
+      k: &above {age: 70, social_security_retirement: 18_436.20}
+      l: *declines
+      m: &shared {age: 70, social_security_retirement: 9_984}
+      n: &shared_declines {age: 70, social_security_retirement: 9_984, takes_up_ssi_if_eligible: false}
+      o: *applicant
+      p: *applicant
+      q: *shared_declines
+      r: *shared
+      s: *declines
+      t: *above
+      u: *declines
+      v: *cutoff
+      w: *declines
+      x: *minimum
+      y: *declines
+      z: *partial
+      aa: *declines
+      ab: *first_cent
+      ac: *declines
+      ad: *applicant
+    marital_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+      six: {members: [k, l]}
+      seven: {members: [m, n]}
+      eight: {members: [o, p]}
+      nine: {members: [q, r]}
+      ten: {members: [s, t]}
+      eleven: {members: [u, v]}
+      twelve: {members: [w, x]}
+      thirteen: {members: [y, z]}
+      fourteen: {members: [aa, ab]}
+      fifteen: {members: [ac, ad]}
+    households:
+      one: {members: [a, b], state_code: NJ}
+      two: {members: [c, d], state_code: NJ}
+      three: {members: [e, f], state_code: NJ}
+      four: {members: [g, h], state_code: NJ}
+      five: {members: [i, j], state_code: NJ}
+      six: {members: [k, l], state_code: NJ}
+      seven: {members: [m, n], state_code: NJ}
+      eight: {members: [o, p], state_code: NJ}
+      nine: {members: [q, r], state_code: NJ}
+      ten: {members: [s, t], state_code: NJ}
+      eleven: {members: [u, v], state_code: NJ}
+      twelve: {members: [w, x], state_code: NJ}
+      thirteen: {members: [y, z], state_code: NJ}
+      fourteen: {members: [aa, ab], state_code: NJ}
+      fifteen: {members: [ac, ad], state_code: NJ}
+  output:
+    # SI 01415.058 J and SI 01320.430 C.3–4. Subtract the larger excess
+    # over $994 alone or $1,491 together after one $20 exclusion.
+    # $0, $1,014.01 and $1,084 leave 12 x ($152.99 less $0, $.01 or $70).
+    # $1,166.98 leaves $.01, raised to $1 (SI 02001.005). $1,166.99
+    # and $1,536.35 exhaust the payment. Twice $832 less $20 exceeds
+    # $1,491 by $153. Two applicants each get 12 x $12.68 ($25.35 / 2).
+    nj_ssp: [
+      1_835.88, 0, 1_835.76, 0, 995.88, 0, 12, 0, 0, 0, 0, 0, 0, 0,
+      152.16, 152.16,
+      0, 0, 0, 0, 0, 0, 0, 12, 0, 995.88, 0, 1_835.76, 0, 1_835.88
+    ]
+
+- name: NJ SSP income tests with separate claims and one spouse declining
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &claims {age: 70, social_security_retirement: 9_984, ssi_claim_is_joint: false}
+      b: &separate_declines {age: 70, social_security_retirement: 9_984, ssi_claim_is_joint: false, takes_up_ssi_if_eligible: false}
+      c: *separate_declines
+      d: *claims
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+  output:
+    # SI 01320.430 C.4 still applies. 2 x 832 - 20 - 1,491 > 152.99.
+    nj_ssp: [0, 0, 0, 0]
+
+- name: NJ SSP income tests at the individual and combined limits
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 12_167.88}
+      b: *declines
+      c: {age: 70, social_security_retirement: 12_168}
+      d: *declines
+      e: {age: 70, social_security_retirement: 14_004}
+      f: *declines
+      g: *shared
+      h: {age: 70, social_security_retirement: 8_147.88, takes_up_ssi_if_eligible: false}
+      i: *shared
+      j: {age: 70, social_security_retirement: 8_148, takes_up_ssi_if_eligible: false}
+      k: *shared
+      l: {age: 70, social_security_retirement: 8_148.12, takes_up_ssi_if_eligible: false}
+      m: *shared
+      n: {age: 70, social_security_retirement: 9_983.76, takes_up_ssi_if_eligible: false}
+      o: *shared
+      p: {age: 70, social_security_retirement: 9_983.88, takes_up_ssi_if_eligible: false}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+      sixth: {members: [k, l]}
+      seventh: {members: [m, n]}
+      eighth: {members: [o, p]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+      third: {members: [e, f], state_code: NJ}
+      fourth: {members: [g, h], state_code: NJ}
+      fifth: {members: [i, j], state_code: NJ}
+      sixth: {members: [k, l], state_code: NJ}
+      seventh: {members: [m, n], state_code: NJ}
+      eighth: {members: [o, p], state_code: NJ}
+  output:
+    # SI 01320.430 C.3–4. Full 12 x 152.99 through 994 + 20 alone,
+    # zero at 1,167. With $832 each month from the claimant, the other
+    # spouse can have 1,491 + 20 - 832 = 679 before the first cent lost.
+    # At 831.98 the last cent pays $1 each month, at 831.99 it is gone.
+    nj_ssp: [1_835.88, 0, 1_835.88, 0, 0, 0, 1_835.88, 0, 1_835.88, 0, 1_835.76, 0, 12, 0, 0, 0]
+
+- name: NJ SSP income tests preserve care and household rates when a spouse declines
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 70, nj_ssp_care_setting: CONGREGATE_CARE}
+      b: *declines
+      c: {age: 70, nj_ssp_care_setting: RESIDENTIAL_HEALTH_CARE}
+      d: *declines
+      e: {age: 70, ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD}
+      f: *declines
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: NJ}
+      second: {members: [c, d], state_code: NJ}
+      third: {members: [e, f], state_code: NJ}
+  output:
+    # SI 01415.058 J.2.a. 12 x 150.05, 210.05 or 44.31.
+    nj_ssp: [1_800.60, 0, 2_520.60, 0, 531.72, 0]
+
+- name: NJ SSP income tests after one month in a facility
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a:
+        age: 70
+        ssi_federal_living_arrangement: {2026-01: MEDICAL_TREATMENT_FACILITY}
+      b: *declines
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NJ}
+  output:
+    # SI 01415.058 J.2.a. One month at 20 plus 11 x 152.99.
+    nj_ssp: [1_702.89, 0]

@@ -11,6 +11,7 @@ class wa_pte_reported_combined_disposable_income(Variable):
         "Enter the assessment year's combined disposable income for the claimant, "
         "spouse or domestic partner and occupying co-owners after deductions. "
         "Enter 0 for zero income. The model reserves negative zero for missing reports. "
+        "The bill estimate uses it in place of the collection year's income. "
         "Enter it for every collection year. An amount entered for an earlier "
         "year is not a report for a later one, and the model never raises it. "
         "The amount is held in single precision, so a small enough fraction of a "

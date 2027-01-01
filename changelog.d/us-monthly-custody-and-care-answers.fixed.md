@@ -1,1 +1,0 @@
-Custody now applies only to the months reported. A 62-year-old Coloradan with no income and custody only in January 2026 now gets $11,352 in Old Age Pension instead of $0 or $11,352 depending on another household's entry. Someone in custody all year who reports only January now gets $11,352 instead of the correct $0. Enter the whole year for full-year custody.

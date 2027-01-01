@@ -229,3 +229,23 @@
     # The same $4,000 of property tax as the case above with real estate tax
     # alone, so the same result.
     me_itemized_deductions_pre_phaseout: 41_621.621622
+
+# 2026 Form 1040ES-ME worksheet, line 6a:
+# https://www1.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/26_1040es_fillable.pdf#page=2
+- name: Maine itemized deduction is capped at $37,100 before medical expenses in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    tax_unit_itemizes: true
+    total_itemized_taxable_income_deductions: 45_000
+    itemized_deductions_less_salt: 45_000
+    itemized_taxable_income_deductions_reduction: 0
+    salt_deduction: 0
+    state_and_local_sales_or_income_tax: 0
+    medical_expense_deduction: 5_000
+    real_estate_taxes: 0
+  output:
+    # $45,000 - $5,000 medical = $40,000, capped at $37,100; plus $5,000.
+    me_itemized_deductions_pre_phaseout: 42_100

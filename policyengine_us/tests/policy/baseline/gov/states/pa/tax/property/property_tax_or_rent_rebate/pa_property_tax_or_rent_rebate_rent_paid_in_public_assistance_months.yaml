@@ -254,3 +254,115 @@
     # 20% x 4,800 = 960 and 20% x 2,400 = 480.
     pa_property_tax_or_rent_rebate_countable_rent: [4_800, 2_400]
     pa_property_tax_or_rent_rebate: [960, 480]
+
+- name: Spouses report combined rent for each claimant's own six assistance months.
+  period: 2026
+  input:
+    people:
+      split:
+        age: 68
+        employment_income: 3_600
+        rent: 2100
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 2100
+      split_spouse:
+        age: 60
+        rent: 2100
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 2100
+      split_child: {age: 8, ssi: 0, pa_ssp: 0, real_estate_taxes: 0}
+      common:
+        age: 68
+        employment_income: 3_600
+        rent: 4200
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4200
+      common_spouse:
+        age: 60
+        rent: 0
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4200
+      common_child: {age: 8, ssi: 0, pa_ssp: 0, real_estate_taxes: 0}
+      disjoint:
+        age: 68
+        employment_income: 3_600
+        rent: 4200
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4200
+      disjoint_spouse:
+        age: 60
+        rent: 0
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 0
+      disjoint_child: {age: 8, ssi: 0, pa_ssp: 0, real_estate_taxes: 0}
+    tax_units:
+      split: {members: [split, split_spouse, split_child], filing_status: JOINT}
+      common: {members: [common, common_spouse, common_child], filing_status: JOINT}
+      disjoint: {members: [disjoint, disjoint_spouse, disjoint_child], filing_status: JOINT}
+    spm_units:
+      split: {members: [split, split_spouse, split_child], tanf: 600}
+      common: {members: [common, common_spouse, common_child], tanf: 600}
+      disjoint: {members: [disjoint, disjoint_spouse, disjoint_child], tanf: 600}
+    households:
+      split: {members: [split, split_spouse, split_child], state_code: PA}
+      common: {members: [common, common_spouse, common_child], state_code: PA}
+      disjoint: {members: [disjoint, disjoint_spouse, disjoint_child], state_code: PA}
+  output:
+    # All three couples are in the $1,000 band.
+    # Split payments: one pays during the shared months and one outside.
+    # Both enter 2,100, leaving 4,200 - 2,100 = 2,100. At 20%, that pays 420.
+    # Common months: one pays all 4,200 then. Both exclude it, leaving zero.
+    # Disjoint months: all rent falls in the first claimant's months.
+    # The same entries would be wrong for separate shares in shared months.
+    # Here 20% x max(0, 4,200) = 840.
+    pa_property_tax_or_rent_rebate_countable_rent: [2_100, 0, 4_200]
+    pa_property_tax_or_rent_rebate: [420, 0, 840]
+
+- name: A Philadelphia renter without a subsidy uses actual rent for both annual rent and line 3.
+  period: 2026
+  input:
+    people:
+      renter:
+        age: 70
+        taxable_private_pension_income: 15_600
+        ssi: 0
+        pa_ssp: 0
+        real_estate_taxes: 0
+        pre_subsidy_rent: 9_600
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4_800
+    spm_units:
+      unit:
+        members: [renter]
+        takes_up_housing_assistance_if_eligible: false
+    households:
+      home:
+        members: [renter]
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+        # HUD uses the county FIPS code to look up local limits.
+        county_fips: "42101"
+  output:
+    # 9,600 - 4,800 = 4,800. At 15,600 income, min(770, 20% x 4,800) = 770.
+    housing_assistance: 0
+    rent: 9_600
+    pa_property_tax_or_rent_rebate_countable_rent: 4_800
+    pa_property_tax_or_rent_rebate: 770

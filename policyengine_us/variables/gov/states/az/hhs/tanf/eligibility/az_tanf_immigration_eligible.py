@@ -21,7 +21,9 @@ class az_tanf_continuous_residence_start(Variable):
     label = "Start of continuous physical presence for Arizona TANF"
     documentation = (
         "Supply the date of physical entry with continuous presence through "
-        "qualification. This can precede the date qualified status began."
+        "qualification. Enter it for a parent who has lived in the US since "
+        "before August 22, 1996 and became a permanent resident less than "
+        "five years ago."
     )
     definition_period = YEAR
     default_value = date.max
@@ -35,12 +37,16 @@ class az_tanf_immigration_bar_exception(Variable):
     documentation = (
         "Supply true only for verified TANF immigration eligibility this month, "
         "such as refugee-equivalent humanitarian parole or military connection. "
+        "Also enter true for a permanent resident previously admitted as a "
+        "refugee, granted asylum or withholding of deportation, or admitted "
+        "as a Cuban or Haitian entrant or an Amerasian immigrant. "
         "For a person outside the qualified statuses, verify independent "
         "refugee-equivalent eligibility. Neither TPS nor ordinary parole suffices."
     )
     definition_period = MONTH
     reference = (
         "https://dbmefaapolicy.azdes.gov/FAA3/CA_Qualified_Noncitizens.html",
+        "https://uscode.house.gov/us/usc/t8/s1613/#b-1",
         "https://www.congress.gov/117/plaws/publ128/PLAW-117publ128.pdf#page=8",
     )
 

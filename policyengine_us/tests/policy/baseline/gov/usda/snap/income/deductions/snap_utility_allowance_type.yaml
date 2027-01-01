@@ -543,3 +543,20 @@
       2022-09: 852
     snap_limited_utility_allowance:
       2022-09: 0
+
+# Georgia's limited allowance applies from fiscal year 2016, the first one researched,
+# not only from October 2021. A telephone and a water bill qualify, and the allowance
+# includes the telephone.
+- name: Georgia gives the limited allowance for a telephone and a water bill in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: GA
+    phone_expense: 600
+    water_expense: 420
+  output:
+    snap_utility_allowance_type:
+      2020-01: LUA
+    snap_utility_allowance:
+      2020-01: 329
