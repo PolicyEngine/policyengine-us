@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    outside_family,
+)
 
 
 class ok_ccs_countable_income(Variable):
@@ -29,7 +32,10 @@ class ok_ccs_countable_income(Variable):
         )
         # Verified, legally binding child support paid by a household member to
         # or for a non-household member is deducted (OAC 340:40-7-13).
-        child_support_paid = add(spm_unit, period, ["child_support_expense"])
+        included = ~outside_family(person, period, parameters)
+        child_support_paid = spm_unit.sum(
+            included * person("child_support_expense", period)
+        )
         adjusted_income = max_(
             gross_income - minor_earned_income - child_support_paid, 0
         )

@@ -191,3 +191,104 @@
   output:
     # Twelve months at $228 versus January at $281.
     ok_ccs: [2_736.0000, 281.0000]
+
+- name: Family income excludes a grown sibling's wages at the zero copay.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 16_800}
+      c: *young
+      e: &worker {age: 20, person_id: 3, parent_1_id: 1, is_parent: false, employment_income: 4_800}
+    spm_units:
+      renewing: &working
+        members: [p, c, e]
+        ok_ccs_activity_eligible: true
+        ok_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households: {first: *three}
+  output:
+    # OAC 340:40-7-6(b) leaves two people and $1,400 a month.
+    # C-4 and C-4-B give 12 * (20 * $41.30 - $0).
+    ok_ccs: 9_912.0000
+
+- name: Family income excludes a grown sibling earning $1,200 a month.
+  period: 2027
+  input:
+    people:
+      p: &earner {<<: *named_parent, employment_income: 36_000}
+      c: *young
+      e: &sibling {<<: *worker, employment_income: 14_400}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size two at $3,000 a month pays $210. 12 * ($826 - $210).
+    ok_ccs: 7_392.0000
+
+- name: Family income excludes a grown sibling earning more than the parent.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 24_000}
+      c: *young
+      e: {<<: *worker, employment_income: 30_000}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size two at $2,000 a month pays $142. 12 * ($826 - $142).
+    ok_ccs: 8_208.0000
+
+- name: Family income exceeds the renewal limit with an unpaid grown sibling.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 50_400}
+      c: *young
+      e: {<<: *worker, employment_income: 0}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # $4,200 exceeds $3,829 from February. January pays $826 - $223.
+    ok_ccs: 603.0000
+
+- name: Family income includes a grown child who is a parent.
+  period: 2027
+  input:
+    people: {p: *earner, c: *young, e: {<<: *sibling, is_parent: true}}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size three at $4,200 pays $276. 12 * ($826 - $276).
+    ok_ccs: 6_600.0000
+
+- name: Family income retains wages when parent status is missing.
+  period: 2027
+  input:
+    people:
+      q: &second_earner {<<: *other_parent, employment_income: 36_000}
+      d: &second_child {<<: *child, person_id: 5}
+      f: &unreported {age: 20, person_id: 6, parent_1_id: 4, employment_income: 14_400}
+    spm_units: {other: &other_working {<<: *working, members: [q, d, f]}}
+    households: {second: *other_three}
+  output:
+    # Keep size three and $4,200. 12 * ($826 - $276).
+    ok_ccs: 6_600.0000
+
+- name: Family income excludes only the first family's known nonparent.
+  period: 2027
+  input:
+    people: {p: *earner, c: *young, e: *sibling, q: *second_earner, d: *second_child, f: *unreported}
+    spm_units: {renewing: *working, other: *other_working}
+    households: {first: *three, second: *other_three}
+  output:
+    # Twelve months at $616 and $550 respectively.
+    ok_ccs: [7_392.0000, 6_600.0000]
+
+- name: Family income excludes only the second family's known nonparent.
+  period: 2027
+  input:
+    people: {q: *second_earner, d: *second_child, f: *unreported, p: *earner, c: *young, e: *sibling}
+    spm_units: {other: *other_working, renewing: *working}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $550 and $616 respectively.
+    ok_ccs: [6_600.0000, 7_392.0000]
