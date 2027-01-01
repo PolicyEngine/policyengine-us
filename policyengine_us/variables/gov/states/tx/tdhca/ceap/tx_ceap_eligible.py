@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import liheap_smi_limit
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
     reported,
@@ -50,8 +51,18 @@ class tx_ceap_eligible(Variable):
         # SMI-based limit (FY 2024 only, removed in FY 2025+)
         # per FY 2024 State Plan Section 2.1 vs FY 2025 State Plan Section 2.1
         uses_smi = p.uses_smi_threshold
-        state_median_income = spm_unit("hhs_smi", period)
-        smi_limit = where(uses_smi, state_median_income * p_hhs.smi_limit, 0)
+        smi_limit = 0
+        if uses_smi:
+            # 10 TAC 6.309(c)(2) uses the same qualified household size
+            # for the median income test as for the poverty guideline.
+            state = spm_unit.household("state_code_str", period)
+            smi_limit = where(
+                spm_unit.any(~qualified),
+                liheap_smi_limit(
+                    spm_unit.sum(qualified), state, p_hhs.smi_limit, period, parameters
+                ),
+                spm_unit("hhs_smi", period) * p_hhs.smi_limit,
+            )
 
         income_limit = max_(fpg_limit, smi_limit)
         income_eligible = income <= income_limit

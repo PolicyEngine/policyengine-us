@@ -9,7 +9,9 @@ def ceap_qualified(spm_unit, period, parameters):
         # March 9. Use the year-end list for the indivisible annual benefit.
         p = parameters(period.stop).gov.dhs.immigration
         status = spm_unit.members("immigration_status", period)
-        return qualified | np.isin(status.decode_to_str(), p.qualified_noncitizen_status)
+        return qualified | np.isin(
+            status.decode_to_str(), p.qualified_noncitizen_status
+        )
     return qualified
 
 
