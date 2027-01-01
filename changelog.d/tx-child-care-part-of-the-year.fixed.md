@@ -1,0 +1,1 @@
+Texas child care aid counts the year's child care bill and the parent's fee only in the months with care when the new monthly input `tx_ccs_care_in_month` marks the months without it. A Dallas parent earning $30,000 with two children in care and a $2,000 bill for January through April 2027 then receives $1,546.94 instead of $640.83.
