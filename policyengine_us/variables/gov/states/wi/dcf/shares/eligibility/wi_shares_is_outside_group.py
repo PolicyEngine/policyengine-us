@@ -47,6 +47,21 @@ class wi_shares_is_outside_group(Variable):
         spouse = person.marital_unit.any(parent) | (
             filer & person.tax_unit.any(filer & parent)
         )
+        # Separate returns can identify a couple without a joint marital
+        # unit. With more than two adults the reports may not identify a pair.
+        reports_spouse = (
+            ~child
+            & filer
+            & (person.marital_unit.nb_persons() == 1)
+            & person.tax_unit("cohabitating_spouses", year)
+        )
+        spouse = spouse | (
+            reports_spouse
+            & (unit.sum(~child) == 2)
+            & (unit.sum(reports_spouse) == 2)
+            & unit.any(parent & reports_spouse)
+            & ~person.tax_unit.any(parent)
+        )
         first = person("parent_1_id", year)
         second = person("parent_2_id", year)
         both = (first != 0) & (second != 0) & (first != second)
