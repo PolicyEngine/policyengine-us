@@ -23,6 +23,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
     married_dependent,
 )
+from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
+    head_or_spouse_candidates,
+)
 
 
 def dependent_spouse_residence(person, period):
@@ -337,11 +340,18 @@ def medicaid_non_filer_member_sum(person, period, values):
     counted = (first != named_first) | (second != named_second)
     counted &= medicaid_step_parent_index(person, period) < 0
     claimed = medicaid_claimed_by_absent_parent(person, period) | counted
-    # Another home's role entries can leave this return without a filer. Its
-    # oldest member then files, as is_tax_unit_head assumes without entries.
+    # Another home's role entries can leave this return without a filer.
+    # Infer the oldest candidate and the next oldest outside Medicaid's
+    # child age range so a dependent grandmother cannot displace the parent.
     filer = person("is_tax_unit_head_or_spouse", period)
-    age = person("age", period)
-    filer = filer | (~person.tax_unit.any(filer) & (age == person.tax_unit.max(age)))
+    missing_filer = ~person.tax_unit.any(filer)
+    if np.any(missing_filer):
+        age = person("age", period)
+        candidate = head_or_spouse_candidates(person, period)
+        head = person.get_rank(person.tax_unit, -age, candidate) == 0
+        other = candidate & ~head & ~child
+        spouse = person.get_rank(person.tax_unit, -age, other) == 0
+        filer = filer | (missing_filer & (head | spouse))
     # A child whom the return claims from another one counts as listed on it.
     claimed_from_another = medicaid_external_claimed_sum(
         person, period, person.tax_unit("tax_unit_id", period), unlinked_child

@@ -509,3 +509,145 @@
   output:
     people:
       baby: {medicaid_household_size: 3, medicaid_household_income: 19_000, is_medicaid_eligible: true}
+
+# 42 CFR 435.603(f)(2)(ii) and (f)(3)(iii). The toddler counts both parents
+# and the 16-year-old sibling, excluding the grandmother. In Ohio in 2026,
+# $47,000 + $19,000 = $66,000 is below 12 x ($5,665 + $138) = $69,636.
+# Ohio's MACPAC child cost with CMS growth is $4,767.07 x 16,486 / 15,474
+# x 13,082 / 12,442 = $5,340.0851, stored as $5,340.08496 ($5,340.08).
+- name: A dependent grandmother on the mother's return beside a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home_first
+    people:
+      mother: &mother {person_id: 1, age: 36, employment_income: 47_000}
+      father: &father {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 19_000}
+      grandmother: &grandmother {person_id: 3, age: 62, is_tax_unit_dependent: true}
+      teenager: &teenager {person_id: 4, age: 16, is_tax_unit_dependent: true}
+      toddler: &toddler {person_id: 5, age: 3, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      next_head: &next_head {person_id: 11, age: 40, is_tax_unit_head: true}
+      next_spouse: &next_spouse {person_id: 12, age: 38, is_tax_unit_spouse: true}
+    tax_units:
+      first: &first {members: [mother, grandmother, teenager, toddler]}
+      second: &second {members: [father]}
+      next: &couple {members: [next_head, next_spouse]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+      next: *couple
+    families:
+      home: &home {members: [mother, father, grandmother, teenager, toddler]}
+      next: *couple
+    spm_units:
+      home: *home
+      next: *couple
+    households:
+      home: &oh_home {members: [mother, father, grandmother, teenager, toddler], state_code: OH}
+      next: &oh_next {members: [next_head, next_spouse], state_code: OH}
+  output: &covered
+    people:
+      toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000.0000, is_medicaid_eligible: true, medicaid: 5_340.0800}
+
+- name: A dependent grandmother on the mother's return after a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &couple_first
+    people:
+      next_head: *next_head
+      next_spouse: *next_spouse
+      mother: *mother
+      father: *father
+      grandmother: *grandmother
+      teenager: *teenager
+      toddler: *toddler
+    tax_units:
+      next: *couple
+      first: *first
+      second: *second
+    marital_units:
+      next: *couple
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+    families:
+      next: *couple
+      home: *home
+    spm_units:
+      next: *couple
+      home: *home
+    households:
+      next: *oh_next
+      home: *oh_home
+  output: *covered
+
+- name: A dependent grandmother on the mother's return with no other home
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &alone
+    people: &family_members
+      mother: *mother
+      father: *father
+      grandmother: *grandmother
+      teenager: *teenager
+      toddler: *toddler
+    tax_units:
+      first: *first
+      second: *second
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+    families:
+      home: *home
+    spm_units:
+      home: *home
+    households:
+      home: *oh_home
+  output: *covered
+
+- name: A dependent grandmother on the mother's return with only the father entered as head
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *alone
+    people:
+      <<: *family_members
+      father: {<<: *father, is_tax_unit_head: true, is_tax_unit_spouse: false}
+  output: *covered
+
+- name: A grandmother on the mother's return without dependent entries beside a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_first
+    people:
+      mother: *mother
+      father: *father
+      grandmother: &older {person_id: 3, age: 62}
+      teenager: &sibling {person_id: 4, age: 16}
+      toddler: &child {person_id: 5, age: 3, parent_1_id: 1, has_esi: false}
+      next_head: *next_head
+      next_spouse: *next_spouse
+  output: *covered
+
+- name: A grandmother on the mother's return without dependent entries after a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      next_head: *next_head
+      next_spouse: *next_spouse
+      mother: *mother
+      father: *father
+      grandmother: *older
+      teenager: *sibling
+      toddler: *child
+  output: *covered
