@@ -1,0 +1,1 @@
+Arkansas School Readiness Assistance now excludes adults identified as neither parents nor their spouses from income, activity and family size. A full-time student living with her father can receive $9,240 a year for her toddler in 2026 even if he earns $90,000.

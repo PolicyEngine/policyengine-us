@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.ade.oec.sra.income.ar_sra_countable_income import (
+    sra_adult,
+)
 
 
 class is_ar_sra_li_activity_eligible(Variable):
@@ -12,7 +15,7 @@ class is_ar_sra_li_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ar.ade.oec.sra.eligibility
         person = spm_unit.members
-        is_adult = person("age", period.this_year) >= p.adult_age_threshold
+        is_adult = sra_adult(person, period, parameters)
         hours = person("weekly_hours_worked", period.this_year)
         # FSU §4.1.5.4 converts full-time college (12+ credits @ 2.5 hr/credit ≥ 30 hr)
         # into work-equivalent; K-12 students excluded (rule applies to post-secondary).

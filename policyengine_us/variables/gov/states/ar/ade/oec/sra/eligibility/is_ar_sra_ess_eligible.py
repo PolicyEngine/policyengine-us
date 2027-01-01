@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.ade.oec.sra.income.ar_sra_countable_income import (
+    sra_adult,
+)
 
 
 class is_ar_sra_ess_eligible(Variable):
@@ -18,7 +21,7 @@ class is_ar_sra_ess_eligible(Variable):
         in_track = was_tea & (ar_tea == 0) & within_window
         in_year_1 = months_since <= p.ess_year_1_window_months
         person = spm_unit.members
-        is_adult = person("age", period.this_year) >= p.adult_age_threshold
+        is_adult = sra_adult(person, period, parameters)
         hours = person("weekly_hours_worked", period.this_year)
         adult_hours = where(is_adult, hours, 0)
         max_adult_hours = spm_unit.max(adult_hours)

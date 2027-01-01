@@ -1,4 +1,6 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -33,6 +35,47 @@ def _raises_child(person, period):
     return ~minor & person.marital_unit.any(parent)
 
 
+def _excluded_adult(person, period, parameters):
+    # FSU §4.1: other adults "may be considered a separate eligibility group".
+    # Keep the whole unit if a child has no identified adult in the unit.
+    year = period.this_year
+    p = parameters(period).gov.states.ar.ade.oec.sra
+    adult = person("age", year) >= p.eligibility.adult_age_threshold
+    if not p.in_effect:
+        return np.zeros(person.count, dtype=bool)
+    child = person("is_child", year) & person("is_ar_sra_age_eligible", period)
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    linked = (first >= 0) & adult[first] & (unit[first] == unit)
+    linked |= (second >= 0) & adult[second] & (unit[second] == unit)
+    identified = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~linked)
+    # A missing count leaves a possible co-parent unless both parents are
+    # known or the links identify this adult as the parent's own parent.
+    raises = _raises_child(person, period)
+    grandparent = linked_child_count(person, year, raises) > 0
+    both_known = ~person.spm_unit.any(child & ((first < 0) | (second < 0)))
+    count_known = reported(person, "own_children_in_household", year)
+    return adult & identified & ~raises & (grandparent | both_known | count_known)
+
+
+def sra_adult(person, period, parameters):
+    p = parameters(period).gov.states.ar.ade.oec.sra.eligibility
+    adult = person("age", period.this_year) >= p.adult_age_threshold
+    return adult & ~_excluded_adult(person, period, parameters)
+
+
+def sra_smi(spm_unit, period, parameters):
+    """Adjust the calculated family size, respecting a supplied SMI."""
+    year = period.this_year
+    monthly = spm_unit("hhs_smi", period)
+    size = spm_unit("spm_unit_size", year)
+    excluded = spm_unit.sum(_excluded_adult(spm_unit.members, period, parameters))
+    factor = smi_size_factor(size - excluded, year, parameters)
+    original = smi_size_factor(size, year, parameters)
+    adjusted = (monthly * (factor / original)).astype(monthly.dtype)
+    return where(reported(spm_unit, "hhs_smi", year), monthly, adjusted)
+
+
 class ar_sra_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -50,7 +93,7 @@ class ar_sra_countable_income(Variable):
         p = parameters(period).gov.states.ar.ade.oec.sra
         # FSU §4.3.2 excludes children's SSI and Social Security; mask by adult status.
         person = spm_unit.members
-        is_adult = person("age", period.this_year) >= p.eligibility.adult_age_threshold
+        is_adult = sra_adult(person, period, parameters)
         per_person_components = [person(source, period) for source in p.income.sources]
         per_person_income = sum(per_person_components)
         if p.in_effect:
