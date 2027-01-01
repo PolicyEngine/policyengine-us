@@ -49,7 +49,10 @@ def regional_market_rate_payment(person, period, parameters):
     if hours.any():
         hourly = rate_ceiling(person, period, parameters, "PART_TIME_HOURLY")
         weekly = rate_ceiling(person, period, parameters, "FULL_TIME_WEEKLY")
-        ceiling += min_(hours * hourly, weekly) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        # Of the adjustments, only those for special needs cover hourly rates.
+        adjustment = adjustment_factor(person, period, parameters, "HOURLY")
+        extra = min_(hours * hourly, weekly) * adjustment
+        ceiling += extra * WEEKS_IN_YEAR / MONTHS_IN_YEAR
     # WIC 10374.5(k)(1)(B): a month of daily payments stays within the full-time
     # monthly ceiling. (k)(2) sets no such limit on care paid by the week. Days
     # that don't belong to a known schedule are paid as entered.

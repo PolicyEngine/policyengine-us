@@ -597,6 +597,25 @@
     # (309.93 + 7.5 * 14.11) * 52 / 12.
     ca_calworks_child_care: 1_801.61
 
+- name: The adjustments for special needs cover the hours beyond 52.5 and the evening one doesn't.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, earned_income: 12_000}
+      disabled: {age: 3, ca_calworks_child_care_time_category: DAILY, ca_calworks_child_care_factor_category: SEVERELY_DISABLED, childcare_hours_per_day: 12, childcare_days_per_week: 5}
+      evenings: {age: 3, ca_calworks_child_care_time_category: DAILY, ca_calworks_child_care_factor_category: EVENING_AND_WEEKEND_I, childcare_hours_per_day: 12, childcare_days_per_week: 5}
+      long_week: {age: 3, ca_calworks_child_care_time_category: DAILY, ca_calworks_child_care_factor_category: SEVERELY_DISABLED, childcare_hours_per_day: 13, childcare_days_per_week: 7}
+    spm_units:
+      spm_unit: {members: [parent, disabled, evenings, long_week], ca_tanf: 100, spm_unit_pre_subsidy_childcare_expenses: 216_000}
+    households:
+      household: {members: [parent, disabled, evenings, long_week], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # (309.93 + 7.5 * 14.11) * 1.5 * 52 / 12, and (309.93 * 1.25 + 7.5 * 14.11) * 52 / 12.
+    # 38.5 extra hours are worth more than the full-time week, which is their limit:
+    # 2 * 309.93 * 1.5 * 52 / 12.
+    ca_calworks_child_care_payment: [0, 2_702.41, 2_137.36, 4_029.09]
+
 - name: Hourly care goes by the hours a week when no hours a day are entered.
   period: 2019-02
   absolute_error_margin: 0.01
