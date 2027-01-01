@@ -11,6 +11,7 @@
       payer: &dependent
         age: 26
         person_id: 2
+        weekly_hours_worked: 20
         is_tax_unit_dependent: true
         pre_subsidy_childcare_expenses: 12_000
       infant: &linked_child
