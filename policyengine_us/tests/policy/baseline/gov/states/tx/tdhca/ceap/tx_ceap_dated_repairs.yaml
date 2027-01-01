@@ -115,3 +115,46 @@
   output:
     tx_ceap_countable_income: [25_000.0000, 22_565.2000, 24_797.1000]
     tx_ceap: [0.0000, 1_200.0000, 0.0000]
+
+# 10 TAC 6.309(c)(1)-(2). Both wages count. 14,000 + 9,940 equals
+# 1.5 x 15,960 = 23,940, so the 1,200 tier applies. One more dollar
+# from the undocumented partner puts the household over the limit.
+- name: Disabled citizen and working undocumented partner one dollar over the limit
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: &above {age: 40, immigration_status: UNDOCUMENTED, employment_income: 9_941}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *abu}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
+
+- name: Mixed households above and at the one-person limit
+  period: 2026
+  input:
+    people:
+      a: *worker
+      b: *above
+      c: *worker
+      d: &at {age: 40, immigration_status: UNDOCUMENTED, employment_income: 9_940}
+    tax_units: {ab: *abt, cd: *cdt}
+    spm_units: {ab: *abu, cd: *cdu}
+    households: {ab: *abh, cd: *cdh}
+  output:
+    tx_ceap_countable_income: [23_941.0000, 23_940.0000]
+    tx_ceap_eligible: [false, true]
+    tx_ceap: [0.0000, 1_200.0000]
+
+- name: Mixed households at and above the one-person limit
+  period: 2026
+  input:
+    people: {c: *worker, d: *at, a: *worker, b: *above}
+    tax_units: {cd: *cdt, ab: *abt}
+    spm_units: {cd: *cdu, ab: *abu}
+    households: {cd: *cdh, ab: *abh}
+  output:
+    tx_ceap_eligible: [true, false]
+    tx_ceap: [1_200.0000, 0.0000]
