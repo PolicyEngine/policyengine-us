@@ -158,3 +158,40 @@
     households: {other: *other, home: *home}
   output:
     oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Unflagged adult child beside a claimed adult who fails the income test
+  period: 2025
+  input:
+    people: &mixed_roles
+      h: &worker {age: 50, employment_income: 24_000}
+      s: *spouse
+      c: &child {age: 25}
+      i: *parent
+      t: *spouse
+      d: {<<: *adult, is_tax_unit_dependent: true}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    # R.C. 5747.022 gives 3 x $20 in A and (3 - 1) x $20 in B.
+    oh_exemption_credit_potential: [60.0000, 40.0000]
+
+- name: Unflagged adult child after a claimed adult who fails the income test
+  period: 2025
+  input:
+    people: *mixed_roles
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit_potential: [40.0000, 60.0000]
+
+- name: Unflagged adult child with no other household
+  period: 2025
+  input:
+    people: {h: *worker, s: *spouse, c: *child}
+    tax_units: {a: *parents}
+    households: {home: *family}
+  output:
+    # $34,000 - 3 x $2,400 = $26,800. Tax after both credits is
+    # ($342.0026 + 2.75% x $750 - 3 x $20) x 85% = $257.23346.
+    oh_exemption_credit: 60.0000
+    oh_income_tax: 257.2335
