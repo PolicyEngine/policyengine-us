@@ -28,6 +28,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligible_resident_parent import (
+    _ssi_has_ineligible_resident_parent,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
 )
@@ -115,7 +118,7 @@ def ssi_parental_deemed_income(
         deeming_children = (
             _ssi_parental_deeming_child(person, year)
             & ~person("ssi_resource_deeming_waiver", period)
-            & person("ssi_has_ineligible_resident_parent", year)
+            & _ssi_has_ineligible_resident_parent(person, period)
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
         if federal_recipients:

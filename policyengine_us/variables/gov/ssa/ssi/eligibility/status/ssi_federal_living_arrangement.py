@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligible_resident_parent import (
+    _ssi_has_ineligible_resident_parent,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
 )
@@ -40,9 +43,7 @@ class ssi_federal_living_arrangement(Variable):
         in_another_household = person("ssi_lives_in_another_persons_household", period)
 
         # 20 CFR 416.1160(d) and 416.1165 require the child's own parent.
-        has_ineligible_parent = person(
-            "ssi_has_ineligible_resident_parent", period.this_year
-        )
+        has_ineligible_parent = _ssi_has_ineligible_resident_parent(person, period)
         # Under 416.1132(b)(3) a parent whose income SSI deems is never the
         # other person. When that parent lives there too, 416.1148 still
         # applies the one-third reduction or the presumed value.
