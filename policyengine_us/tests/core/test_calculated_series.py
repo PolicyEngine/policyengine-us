@@ -137,7 +137,7 @@ def test_a_price_index_reform_is_not_an_observation():
 
     C-CPI-U set to its own value for January 2030 alone changes nothing, and
     CPI-U raised from January 2030 leaves Oregon's and Montana's indexes for
-    2028, which read CPI-U before 2030, as they are.
+    the years that read CPI-U before 2030 as they are.
     """
     years = range(2025, 2101)
     own_value = system.parameters.get_child(C_CPI_U)("2030-01-01")
@@ -154,6 +154,21 @@ def test_a_price_index_reform_is_not_an_observation():
         assert _values_by_year(raised.parameters, path, before) == (
             _values_by_year(system.parameters, path, before)
         ), path
+
+
+def test_a_reform_to_a_later_august_is_not_a_published_one():
+    """The C-CPI-U medical care index grows with CBO's projection after the
+    last published August, 2026. A reform from January 2030 doesn't make the
+    Augusts of 2027 to 2029 published, so the tax years that read them keep
+    their values."""
+    august = "gov.bls.cpi.c_cpi_u_medical_care_august"
+    index = "gov.irs.indexing.medical_care_c_cpi_u"
+    higher = 1.2 * system.parameters.get_child(august)("2026-08-01")
+    raised = system.derive_reform_system({august: {"2030-01-01.2100-12-31": higher}})
+    years = range(2025, 2031)
+    assert _values_by_year(raised.parameters, index, years) == (
+        _values_by_year(system.parameters, index, years)
+    )
 
 
 class AddsAnAmountThatGrowsPerPerson(Reform):
