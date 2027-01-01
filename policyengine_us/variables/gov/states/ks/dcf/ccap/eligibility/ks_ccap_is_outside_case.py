@@ -4,6 +4,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
+    possible_parent,
 )
 
 # Imputation assumptions, not statutory age limits. Use the same gap for
@@ -62,14 +63,17 @@ def case_membership(person, period, *, partners_only=False):
     )
     # A minor or incapacitated parent may need another adult on the case.
     infer = unit.any(child) & ~unit.any(named & needs_help)
-    other_children = person("own_children_in_household", year) > linked_child_count(
-        person, year
-    )
-    primary = (
-        named | (~child & other_children) | (status == status.possible_values.CARETAKER)
-    )
+    primary = named | (status == status.possible_values.CARETAKER)
+    if not partners_only:
+        # A count can mean a grown child, so it brings no partner into the work test.
+        primary |= ~child & (
+            person("own_children_in_household", year) > linked_child_count(person, year)
+        )
     for row in group_member_indices(unit):
         primary |= ~child & filer & (row >= 0) & (tax == tax[row]) & unlinked[row]
+    if partners_only:
+        # Somebody entered as outside the case brings no partner into it either.
+        primary &= ~outside
 
     def spouse(row):
         return (marital == marital[row]) | (filer & filer[row] & (tax == tax[row]))
@@ -89,10 +93,21 @@ def case_membership(person, period, *, partners_only=False):
     two_adults = (home.sum(~child) == 2) & (home.sum(grown_partner) == 1)
     head = head | (two_adults & ~home.any(head) & ~child & ~partner)
     applicant |= ~child & head & unit.any(applicant & partner)
+    # 4410 keeps a child's own parent in the family, whoever the caretaker
+    # is. If a younger adult may be the parent of a child who names none,
+    # the head's partner doesn't settle the family and nobody is left out.
+    own_parent = (
+        ~(child | applicant | partner)
+        & possible_parent(person, year)
+        & (age < unit.max(where(applicant, age, -1)))
+    )
+    settled = ~(unit.any(own_parent) & unit.any(unlinked))
     # The entered partner of an applicant who is the head belongs to it too.
-    applicant |= ~child & partner & unit.any(applicant & head)
+    applicant |= ~child & partner & unit.any(applicant & head) & settled
     if partners_only:
-        return partner & applicant
+        # 4410 counts a couple if one of the two is the child's caretaker. The
+        # partner isn't tested if somebody else is the parent or the caretaker.
+        return partner & applicant & ~unit.any(primary & ~head & ~partner)
 
     # Siblings may share an absent parent. Compare the IDs themselves.
     ids = (person("parent_1_id", year), person("parent_2_id", year))
