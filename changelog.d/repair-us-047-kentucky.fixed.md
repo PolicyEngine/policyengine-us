@@ -1,3 +1,0 @@
-Kentucky K-TAP now uses reported qualifying employment months for the 50% deduction and honors an adult's first two elected six-month earnings exclusions.
-Kentucky SNAP now reserves the higher gross income limit from June 2018 through April 2020 for households whose members were all elderly or disabled. In every state with such a rule, an ineligible student or noncitizen and a person with a SNAP work sanction no longer count as members. An adult past the SNAP time limit still counts.
-Hawaii TANF now uses the identified applicant's weekly or monthly hours for adult care, and Vermont Reach Up caps reported care costs separately for each claimant.
