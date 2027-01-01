@@ -52,11 +52,11 @@ class ss_retirement_age_adjustment_factor(Variable):
         # to the later of age 70 and the start of 1984, capped at age 72.
         # Increment months also begin no earlier than January 1971, the first
         # month after December 1970 under 402(w)(2)(A).
-        # The formula knows only the birth year, so each birth is taken as
-        # January 2, the first day of a POMS RS 00615.692E birth-date row.
-        # Other birth dates can differ from that chart: 1913 births get 61 to
-        # 73 months by date (72 here), and a January 1 birth belongs to the
-        # prior year's row, so January 1, 1955 gets 48 months (46 here).
+        # The formula goes by the birth year and takes each birth as January 2,
+        # the first day of a POMS RS 00615.692E birth-date row. An entered
+        # January 1 birthday counts in the year before (counted_birth_years).
+        # Other birth dates can differ from that chart: births from January 2,
+        # 1913 through January 1, 1914 get 72 down to 61 months (72 here).
         delayed = p.delayed_retirement
         months_at_start = (delayed.start_year - birth_year) * MONTHS_IN_YEAR
         first_month = max_(fra_months, months_at_start)
