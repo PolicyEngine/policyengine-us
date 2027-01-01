@@ -30,6 +30,25 @@ def monthly_report(person, name, period, stored):
     return np.asarray([0 if x is None else x for x in values], dtype=np.int32)
 
 
+def protection_marks(person, period):
+    """Carry each person's foster status forward until their next answer."""
+    name = "is_in_foster_care"
+    foster = person("is_in_foster_care", period)
+    simulation = person.simulation
+    if simulation.tax_benefit_system.auto_carry_over_input_variables:
+        inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+        # Core carries the latest whole array. In sparse household records
+        # a blank in a later array must not cancel an earlier true answer.
+        for when in sorted(inputs, key=lambda p: p.start):
+            if when.start > period.start:
+                break
+            answers = entered_values(person, name, when)
+            if answers is not None:
+                supplied = np.array([x is not None for x in answers])
+                foster = np.where(supplied, np.asarray(answers, dtype=bool), foster)
+    return foster | person("receives_or_needs_protective_services", period.this_year)
+
+
 def care_role(person, period):
     name = "ky_ccap_is_applicant_or_responsible_adult"
     stored = person("ky_ccap_is_applicant_or_responsible_adult", period)

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import family_total
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_total,
+    protection_marks,
+)
 from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility._limit import (
     cents,
     income_limit,
@@ -50,9 +53,7 @@ class ky_ccap_income_eligible(Variable):
         within_limit = cents(eligibility_income) <= cents(limit)
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        marked = person("is_in_foster_care", period) | person(
-            "receives_or_needs_protective_services", period.this_year
-        )
+        marked = protection_marks(person, period)
         if (period.start.year, period.start.month) < (2019, 6):
             is_protection_permanency = spm_unit.any(marked)
         else:

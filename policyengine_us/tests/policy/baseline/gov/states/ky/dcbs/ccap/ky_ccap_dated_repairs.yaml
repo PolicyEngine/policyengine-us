@@ -89,3 +89,57 @@
     # Only the family at $133,040 receives 12 x $320.
     ky_ccap_income_eligible: {2020-01: [false, true]}
     ky_ccap: [0.0000, 3_840.0000]
+
+- name: A January foster placement alongside a February placement in another family.
+  period: 2025
+  input: &placements
+    people: &foster_people
+      jan: &earner {<<: *working, employment_income: 72_000}
+      young: *child
+      older: &january {<<: *child, age: 8, is_in_foster_care: {2025-01: true}}
+      feb: *earner
+      small: *child
+      big: &february {<<: *child, age: 8, is_in_foster_care: {2025-02: true}}
+    tax_units: &families
+      first: &jan {members: [jan, young, older]}
+      second: &feb {members: [feb, small, big]}
+    spm_units: *families
+    households:
+      first: &jan_home {<<: *jan, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      second: {<<: *feb, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $6,000 > $5,210 in January. Sections 5 and 8 waive the fee and
+    # limit from placement. $18,720 / 12 = $1,560 = 20 x ($41 + $37).
+    # February placement pays 11 x $1,560 = $17,160.
+    ky_ccap:
+      2025-01: [1_560.0000, 0.0000]
+      2025-02: [1_560.0000, 1_560.0000]
+      2025-12: [1_560.0000, 1_560.0000]
+
+- name: The February foster placement comes first beside the January placement.
+  period: 2025
+  input:
+    <<: *placements
+    people: {feb: *earner, small: *child, big: *february, jan: *earner, young: *child, older: *january}
+    spm_units: {second: *feb, first: *jan}
+  output:
+    # $17,160 / 11 = $18,720 / 12 = $1,560 per covered month.
+    ky_ccap:
+      2025-01: [0.0000, 1_560.0000]
+      2025-02: [1_560.0000, 1_560.0000]
+      2025-12: [1_560.0000, 1_560.0000]
+
+- name: A January foster placement ends with an explicit February no.
+  period: 2025
+  input: &alone
+    people:
+      jan: *earner
+      young: *child
+      older: {<<: *january, is_in_foster_care: {2025-01: true, 2025-02: false}}
+    tax_units: &only {first: *jan}
+    spm_units: *only
+    households: {first: *jan_home}
+  output:
+    # One protected month plus October to December below $6,005.
+    # $1,560 + 3 x ($1,560 - 20 x $17) = $5,220.
+    ky_ccap: 5_220.0000
