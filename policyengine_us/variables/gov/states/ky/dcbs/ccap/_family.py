@@ -49,7 +49,10 @@ def protection_marks(person, period):
     # Section 5 covers the applicant's family, not unrelated residents.
     member = person("ky_ccap_is_family_member", period)
     services = person("receives_or_needs_protective_services", period.this_year)
-    return member & (foster | services)
+    # A foster child may have a separate return with no adult claimant.
+    adult = person("age_in_month", period) >= 18
+    child_only_return = ~person.tax_unit.any(adult)
+    return (member & (foster | services)) | (foster & child_only_return)
 
 
 def care_role(person, period):
