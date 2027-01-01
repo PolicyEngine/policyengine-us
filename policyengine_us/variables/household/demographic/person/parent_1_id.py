@@ -28,5 +28,8 @@ class parent_1_id(Variable):
         "person_id, and when any tax unit spans households or any "
         "medicaid_claiming_tax_unit_id is set, person ids must be distinct "
         "across the whole simulation. An id that matches two members of one "
-        "household or tax unit breaks this contract and resolves to neither."
+        "household or tax unit breaks this contract and resolves to neither. "
+        "For Minnesota's newborn care credit, enter a grandchild's actual "
+        "parent's nonzero ID even if absent. Without parent IDs the model "
+        "assumes the newborn is the filers' own child."
     )

@@ -339,13 +339,22 @@
   output:
     ok_tanf_dependent_care_deduction: {2026-01: 175}
 
-- name: A charge on a child of 13 can be the family's bill
+- name: A charge on a child of 13 beside a child in free care has one limit
   period: 2026
   input:
     <<: *home
     people: {<<: *people, younger: &thirteen {<<: *paid, age: 13}}
   output:
-    # Nobody is known to be in care, so the limits stay together at $350.
+    # The sibling's care is free, so the bill can only be for the child of 13.
+    ok_tanf_dependent_care_deduction: {2026-01: 175}
+
+- name: A charge on a child of 13 can be the family's bill
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, younger: *thirteen, older: *older}
+  output:
+    # Nothing says whose care the bill pays for, so the limits stay together at $350.
     ok_tanf_dependent_care_deduction: {2026-01: 350}
 
 - name: A charge for a child of 13 unable to care for themselves is their own
@@ -460,3 +469,252 @@
   output:
     ok_tanf_dependent_care_deduction: {2026-01: [175, 150, 340]}
     ok_tanf: [864, 744, 3_852]
+
+# One person's entry of care_expenses stores 0 for everybody else in the run. The second
+# family enters the adult's $175 a month as pre_subsidy_care_expenses.
+- name: Another family's care_expenses entry doesn't take away this adult's bill
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      disabled1: &entered_bill {age: 35, is_tax_unit_dependent: false, is_incapable_of_self_care: true, care_expenses: 1_200}
+      child1: &claimed_three {age: 3, is_tax_unit_dependent: true}
+      adult: *parent
+      disabled2: &unentered_bill {age: 35, is_tax_unit_dependent: false, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2_100}
+      child2: *claimed_three
+    tax_units: {a: &pair_a {members: [parent, disabled1, child1]}, b: &pair_b {members: [adult, disabled2, child2]}}
+    spm_units:
+      a: &pair_a_unit {<<: *pair_a, is_tanf_enrolled: false, child_care_subsidies: 0}
+      b: &pair_b_unit {<<: *pair_b, is_tanf_enrolled: false, child_care_subsidies: 0, spm_unit_pre_subsidy_childcare_expenses: 4_200}
+    households: {a: &pair_a_home {<<: *pair_a, state_code: OK}, b: &pair_b_home {<<: *pair_b, state_code: OK}}
+  output:
+    # $100, and $175 for the adult plus $175 of the child's $350.
+    ok_tanf_dependent_care_deduction: {2026-01: [100, 350]}
+    # $292 - $395 + $100 isn't positive. ($292 - $45) x 12.
+    ok_tanf: [0, 2_964]
+
+- name: The adult's bill also counts if the family without that entry comes first
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      disabled2: *unentered_bill
+      child2: *claimed_three
+      parent: *parent
+      disabled1: *entered_bill
+      child1: *claimed_three
+    tax_units: {b: *pair_b, a: *pair_a}
+    spm_units: {b: *pair_b_unit, a: *pair_a_unit}
+    households: {b: *pair_b_home, a: *pair_a_home}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: [350, 100]}
+    ok_tanf: [2_964, 0]
+
+# An entry of shares_childcare_bill stores false for everybody else in the run.
+- name: Another family's shares_childcare_bill entry leaves this family's bill with its child
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      paid1: &named_paid {age: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, shares_childcare_bill: true}
+      free1: &named_free {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0, shares_childcare_bill: false}
+      adult: *parent
+      disabled2: &adult_bill_of_300 {<<: *unentered_bill, pre_subsidy_care_expenses: 3_600}
+      baby2: &claimed_one {age: 1, is_tax_unit_dependent: true}
+    tax_units: {a: &named_a {members: [parent, paid1, free1]}, b: &blank_b {members: [adult, disabled2, baby2]}}
+    spm_units:
+      a: &named_a_unit {<<: *named_a, is_tanf_enrolled: false, child_care_subsidies: 0}
+      b: &blank_b_unit {<<: *blank_b, is_tanf_enrolled: false, child_care_subsidies: 0, spm_unit_pre_subsidy_childcare_expenses: 2_160}
+    households: {a: &named_a_home {<<: *named_a, state_code: OK}, b: &blank_b_home {<<: *blank_b, state_code: OK}}
+  output:
+    # $175 of $200. And $175 of the adult's $300 plus $180 for the child of one.
+    ok_tanf_dependent_care_deduction: {2026-01: [175, 355]}
+    ok_tanf: [864, 3_024]  # ($292 - $220) x 12, ($292 - $40) x 12
+
+- name: The family's bill also stays with its child if that family comes first
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      disabled2: *adult_bill_of_300
+      baby2: *claimed_one
+      parent: *parent
+      paid1: *named_paid
+      free1: *named_free
+    tax_units: {b: *blank_b, a: *named_a}
+    spm_units: {b: *blank_b_unit, a: *named_a_unit}
+    households: {b: *blank_b_home, a: *named_a_home}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: [355, 175]}
+    ok_tanf: [3_024, 864]
+
+- name: A family bill keeps both limits beside a family that only names who shares its bill
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      named1: {<<: *claimed_three, shares_childcare_bill: true}
+      other1: {age: 7, is_tax_unit_dependent: true, shares_childcare_bill: false}
+      adult: *parent
+      first: *first
+      second: *older
+    tax_units: {a: &only_named {members: [parent, named1, other1]}, b: *other}
+    spm_units: {a: {<<: *pooled, members: [parent, named1, other1]}, b: *bill}
+    households: {a: {<<: *house, members: [parent, named1, other1]}, b: *other_house}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: [175, 350]}
+    ok_tanf: [864, 2_964]
+
+- name: An older child claimed on another return keeps the deduction beside an adult in free care
+  period: 2026
+  input:
+    <<: *claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: *incapacitated
+      child: {<<: *claimed_child, age: 13}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 150}
+    ok_tanf: 744  # ($292 - $230) x 12
+
+- name: So does one of 17 who cannot care for themselves
+  period: 2026
+  input:
+    <<: *claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: *incapacitated
+      child: {<<: *claimed_child, age: 17, is_incapable_of_self_care: true}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 150}
+    ok_tanf: 744
+
+- name: A family bill for an older child claimed on another return counts too
+  period: 2026
+  input:
+    <<: *claimed_elsewhere
+    people:
+      parent: *earner
+      other_parent: *incapacitated
+      child: {age: 14, is_tax_unit_dependent: false}
+    spm_units:
+      family: {<<: *couple_unit, spm_unit_pre_subsidy_childcare_expenses: 1_800}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 150}
+    ok_tanf: 744
+
+- name: A sibling of 14 claimed on another return adds no limit to the family bill
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: *claimed_three
+      older: {age: 14, is_tax_unit_dependent: false}
+    spm_units: {family: *pooled}
+  output: *single_charge
+
+- name: A sibling in free care whom another return claims adds no limit to a charge on a child of 13
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: *thirteen
+      older: &free_elsewhere {<<: *free, is_tax_unit_dependent: false}
+  output: *single_charge
+
+- name: Nor to a bill that the parent reports
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: 4_200}
+      younger: *claimed_three
+      older: *free_elsewhere
+  output: *single_charge
+
+- name: shares_childcare_bill names the one child whose care the family bill pays for
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *claimed_three, shares_childcare_bill: true}
+      older: {age: 7, is_tax_unit_dependent: false, shares_childcare_bill: false}
+    spm_units: {family: *pooled}
+  output: *single_charge
+
+- name: A child with a charge of their own who takes no share of the bill keeps a limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *at_limit, shares_childcare_bill: false}
+      older: {<<: *older, pre_subsidy_childcare_expenses: 1_200, shares_childcare_bill: true}
+  output:
+    ok_tanf_dependent_care_deduction: {2026-01: 275}  # $175 + $100
+    ok_tanf: 2_064
+
+- name: A bill for a child of 3 and a sibling of 14 claimed on another return counts beside an adult in free care
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      partner: &free_adult {age: 35, is_tax_unit_dependent: false, is_incapable_of_self_care: true}
+      younger: {<<: *claimed_three, shares_childcare_bill: true}
+      older: {age: 14, is_tax_unit_dependent: false, shares_childcare_bill: true}
+    tax_units: {family: &and_partner {members: [parent, partner, younger, older]}}
+    spm_units: {family: {<<: *pooled, members: [parent, partner, younger, older]}}
+    households: {family: {<<: *house, members: [parent, partner, younger, older]}}
+  output:
+    # The bill is $175 for each child, and each amount is at the limit.
+    ok_tanf_dependent_care_deduction: {2026-01: 350}
+
+- name: A bill on a parent claimed as a dependent still counts for two children entered as free
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      grandparent: *grandparent
+      parent: *claimed_parent
+      younger: {<<: *young_child, pre_subsidy_childcare_expenses: 0}
+      older: *free
+  output:
+    # The zeros and the parent's bill contradict each other. The result stays at $340.
+    ok_tanf_dependent_care_deduction: {2026-01: 340}
+
+- name: One cent of a sibling's care without a charge keeps the minimum payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: 9_408.24}
+      younger: {<<: *paid, pre_subsidy_childcare_expenses: 600}
+      older: *older
+    spm_units: {family: {<<: *unit, childcare_expenses: 600.12}}
+  output:
+    # ($784.02 - $120) / 2 - $50.01 = $282. $292 - $282 is the minimum of $10.
+    ok_tanf: 120
+
+- name: A family bill above the one charge shows that a charge is missing
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: *three_hundred
+      older: *older
+    spm_units:
+      family:
+        <<: *members
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 5_400
+        child_care_subsidies: 1_800
+        childcare_expenses: 3_600
+  output:
+    # $450 less a subsidy of $150. The family can be paying $150 for each child.
+    ok_tanf_dependent_care_deduction: {2026-01: 300}
+    ok_tanf: 2_364  # ($292 - $95) x 12

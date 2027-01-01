@@ -8,7 +8,10 @@ class vt_personal_exemptions(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.VT
-    reference = "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2022.pdf"
+    reference = (
+        "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2022.pdf",
+        "https://legislature.vermont.gov/statutes/section/32/151/05811",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.vt.tax.income.exemption
@@ -27,8 +30,11 @@ class vt_personal_exemptions(Variable):
         filer_is_dependent = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        dependents = where(
-            filer_is_dependent, 0, tax_unit("tax_unit_count_dependents", period)
+        person = tax_unit.members
+        lost = person("is_tax_unit_dependent", period) & ~person(
+            "meets_irc_152_dependent_tests", period
         )
+        counted = tax_unit("tax_unit_count_dependents", period) - tax_unit.sum(lost)
+        dependents = where(filer_is_dependent, 0, max_(0, counted))
         total_exemption_count = eligible_count + dependents
         return total_exemption_count * p.personal
