@@ -41,14 +41,15 @@ class la_ui_meets_base_period_test(Variable):
         # Wages carried from an earlier year grew with incomes, so they have
         # fractions of a cent. Those of a claim that began last year stay as entered.
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
-        entered = (start_day < 0) | all(
+        all_entered = all(
             has_input_for_period(person.simulation, name, period)
             for name in ("la_ui_base_period_wages", "la_ui_high_quarter_wages")
         )
+        have_grown = (start_day >= 0) & (not all_entered)
         # Keep the dollar comparisons for them, and where storage can lose a
         # whole cent.
         return wage_record_fits & where(
-            (not entered)
+            have_grown
             | (reading_error_cents(bpw) > 0)
             | (reading_error_cents(hqw) > 0),
             (bpw >= p.eligibility.min_base_period_wages)
