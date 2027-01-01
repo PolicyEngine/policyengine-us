@@ -106,6 +106,9 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # From age 18 the parent's own activity can replace the license holder's.
     both = spm_unit.project(verified) | (active[teen_row] & ~minor[teen_row])
     plan = spm_unit.project(_unit_activity(spm_unit, period))
+    # Another home's is_tanf_enrolled entry blanks reported receipt.
+    own_tanf = reported(spm_unit, "is_tanf_enrolled", period)
+    parent_plan = plan | spm_unit.project(~own_tanf & spm_unit("receives_tanf", period))
     # MS 450.1. A blank school answer defaults to attendance for a minor.
     # The child's certificate preserves eligibility across a parent's birthday.
     age = each_age_in_month(person, period)
@@ -121,7 +124,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         parent_age = where(certified, min_(age[parent], january[parent]), age[parent])
         pupil = (parent_age < limit) & (k12[parent] | ~answered[parent])
         parents_ok = parents_ok & (
-            (parent < 0) | covered[parent] | pupil | plan[parent]
+            (parent < 0) | covered[parent] | pupil | parent_plan[parent]
         )
     with_license = (both & parents_ok) | plan
     without_license = (result & parents_ok) | plan

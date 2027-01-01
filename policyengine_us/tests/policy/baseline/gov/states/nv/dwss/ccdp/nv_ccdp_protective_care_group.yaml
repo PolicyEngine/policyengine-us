@@ -584,3 +584,67 @@
     people: {<<: *birthday_people, teen: *eighteen}
   # No minor month and no adult activity, 0 x $600.
   output: {nv_ccdp: 0.0000}
+
+- name: The second parent reports TANF receipt in a separate unit.
+  keywords: &cash [second_parent_tanf]
+  period: 2026
+  input: &receipt
+    <<: *split
+    people: {<<: *people, partner: &twenty {<<: *partner, age: 20}}
+    spm_units: {a: *family, b: &recipient {<<: *other, receives_tanf: true}}
+  # POC 410 covers the second parent. Only the toddler's unit gets 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: A neighbor reports TANF enrollment after the second parent reports receipt.
+  keywords: *cash
+  period: 2026
+  input: &cash_neighbors
+    <<: *neighbors
+    people: &cash_people {<<: *mixed, partner: *twenty}
+    spm_units: {a: *family, b: *recipient, c: &enrolled {<<: *second, is_tanf_enrolled: true}, d: *last}
+  # Receipt covers the first partner and work covers the other, 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: A neighbor reports TANF enrollment before the second parent reports receipt.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *reverse
+    people: {<<: *reversed, partner: *twenty}
+    spm_units: {c: *enrolled, d: *last, a: *family, b: *recipient}
+  # Work and TANF still qualify the respective homes for 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The second parent's TANF receipt counts beside an enrolled neighbor in 2024.
+  keywords: *cash
+  period: 2024
+  input: *cash_neighbors
+  # $7,000 monthly wages bar ordinary aid through June, then 6 x $600 each.
+  output: {nv_ccdp: [3600.0000, 0.0000, 3600.0000, 0.0000]}
+
+- name: A neighbor's TANF enrollment cannot cover an inactive second parent.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *cash_neighbors
+    spm_units: {a: *family, b: *other, c: *enrolled, d: *last}
+  # MS 219 leaves the first family 0 months and the working family 12 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The second parent's explicit non-enrollment overrides TANF receipt.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *receipt
+    spm_units: {a: *family, b: {<<: *recipient, is_tanf_enrolled: false}}
+  # No POC 410 referral or other activity for the second parent, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The second parent's TANF receipt counts beside an enrolled neighbor without a recorded license in the first home.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *cash_neighbors
+    people: {<<: *cash_people, worker: {person_id: 1, age: 35, employment_income: 84_000}}
+  # The pupil works and TANF covers the partner. Both homes get 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
