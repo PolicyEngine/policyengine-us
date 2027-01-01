@@ -101,10 +101,9 @@ def ssi_spousal_child_allocation_total(
     )
     linked_child = has_parent_ids(person, period)
     if not include_siblings:
-        # Mississippi Chapter 400.11: a birth sibling may also be the
-        # couple's adopted child. Infer adoption only if one parent's
-        # remaining count covers every possible child, even those whose
-        # own income leaves no allocation.
+        # Mississippi Chapter 400.11: a sibling or stepsibling may also
+        # be an adopted child. Include candidates whose income leaves
+        # no allocation when checking whether the count identifies them.
         remaining = person(
             "own_children_in_household", period.this_year
         ) - linked_child_count(person, period)
@@ -123,6 +122,10 @@ def ssi_spousal_child_allocation_total(
                 & (second[safe] != own_index)
             )
         covers_children = (candidates > 0) & (remaining >= candidates)
+        unresolved = np.zeros(person.count, dtype=int)
+        common_cents = np.zeros(person.count)
+        equal = np.ones(person.count, dtype=bool)
+        annual_cents = np.rint(allocation.astype(np.float64) * MONTHS_IN_YEAR * 100)
     total = np.zeros(person.count)
     for child in household_member_indices(person):
         safe = np.maximum(child, 0)
@@ -144,12 +147,22 @@ def ssi_spousal_child_allocation_total(
         sibling = include_siblings & has_spouse & (shares_parent | names_parent_spouse)
         if not include_siblings:
             # The spouse's row refers to the same household member.
-            sibling = (
+            related = shares_parent | names_parent_spouse
+            possible = (
                 has_spouse
+                & (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
                 & children[safe]
-                & (shares_parent | shares_parent[safe_spouse])
-                & (covers_children | covers_children[safe_spouse])
+                & (related | related[safe_spouse])
+                & ~named
+                & ~named_spouse
             )
+            sibling = possible & (covers_children | covers_children[safe_spouse])
+            unknown = possible & ~sibling
+            equal &= ~unknown | (unresolved == 0) | (common_cents == annual_cents[safe])
+            common_cents = where(unknown, annual_cents[safe], common_cents)
+            unresolved += unknown
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
@@ -160,4 +173,17 @@ def ssi_spousal_child_allocation_total(
             & where(linked_child[safe], named | named_spouse | sibling, presumed)
         )
         total += where(counts, allocation[safe], 0)
+    if not include_siblings:
+        # A partial count fixes the total only if every candidate is an
+        # unresolved sibling with the same allocation. Two parents' counts
+        # can overlap, so neither identifies how many distinct children qualify.
+        partial = (
+            (remaining > 0)
+            & (remaining[safe_spouse] <= 0)
+            & (remaining < candidates)
+            & (candidates == unresolved)
+            & equal
+        )
+        count = where(partial, remaining, 0)
+        total += (count + count[safe_spouse]) * common_cents / (100 * MONTHS_IN_YEAR)
     return total

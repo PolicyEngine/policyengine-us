@@ -567,3 +567,196 @@
   output:
     # $40,060 is below $1,340 x 12 x 2.5. $40,050 equals $16,020 x 2.5.
     ms_wd_earned_income_eligible: [true, true, true, true]
+
+- name: Case 32, sibling count for two of three equal allocations beside an unrelated family.
+  period: 2026-06
+  input: &three_siblings
+    people: &three_people
+      worker: {<<: *adopter, own_children_in_household: {2026: 2}}
+      spouse: *other_adult
+      minor: *eight
+      middle: {<<: *eight, person_id: {2026: 4}}
+      youngest: {<<: *eight, person_id: {2026: 5}}
+      other_worker: *other_worker
+      other_spouse: *spouse
+      sibling: *sibling
+    marital_units:
+      <<: *a_units
+      second: {members: [middle]}
+      third: {members: [youngest]}
+      other_couple: {members: [other_worker, other_spouse]}
+      other_single: {members: [sibling]}
+    tax_units:
+      first: {members: [worker, spouse, minor, middle, youngest]}
+      second: {members: [other_worker, other_spouse, sibling]}
+    households:
+      first: {members: [worker, spouse, minor, middle, youngest], state_code: {2026: MS}}
+      second: {members: [other_worker, other_spouse, sibling], state_code: {2026: MS}}
+  output:
+    # Sections 400.06, 400.11 and 400.12: 1500 + 1200 - 50 - 2 x (1491 - 994).
+    # The unrelated couple still has 1700 + 1000 - 50.
+    ms_wd_countable_unearned_income: [1656.0000, 1656.0000, 0.0000, 0.0000, 0.0000, 2650.0000, 2650.0000, 0.0000]
+
+- name: Case 33, sibling count for two of three equal allocations in 2016.
+  period: 2016-06
+  input:
+    people:
+      worker:
+        age: {2016: 30}
+        person_id: {2016: 1}
+        parent_1_id: {2016: 9}
+        own_children_in_household: {2016: 2}
+        employment_income: {2016: 12_000}
+        monthly_hours_worked: {2016: 50}
+        meets_ssi_disability_criteria: {2016: true}
+        is_disabled: {2016: true}
+        disability_benefits: {2016: 19_188}
+      spouse: {age: {2016: 30}, person_id: {2016: 2}, disability_benefits: {2016: 13_212}}
+      minor: &child16 {age: {2016: 8}, person_id: {2016: 3}, parent_1_id: {2016: 9}}
+      middle: {<<: *child16, person_id: {2016: 4}}
+      youngest: {<<: *child16, person_id: {2016: 5}}
+    marital_units:
+      <<: *a_units
+      second: {members: [middle]}
+      third: {members: [youngest]}
+    tax_units:
+      first: {members: [worker, spouse, minor, middle, youngest]}
+    households:
+      home: {members: [worker, spouse, minor, middle, youngest], state_code: {2016: MS}}
+  output:
+    # 1599 + 1101 - 50 - 2 x (1100 - 733).
+    ms_wd_countable_unearned_income: [1916.0000, 1916.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Case 34, sibling count identifies the only stepsibling as adopted.
+  period: 2026-06
+  input: &step_home
+    people: &step_people
+      worker: *adopter
+      spouse: *other_adult
+      minor: {<<: *eight, parent_1_id: {2026: 10}}
+      parent: {age: {2026: 50}, person_id: {2026: 9}}
+      stepparent: {age: {2026: 50}, person_id: {2026: 10}}
+    marital_units:
+      <<: *a_units
+      parents: {members: [parent, stepparent]}
+    tax_units:
+      couple: {members: [worker, spouse]}
+      parents: {members: [parent, stepparent, minor]}
+    households:
+      home: {members: [worker, spouse, minor, parent, stepparent], state_code: {2026: MS}}
+  output:
+    # 1500 + 1200 - 50 - (1491 - 994).
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Case 35, sibling count of zero leaves the stepsibling out.
+  period: 2026-06
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      worker: {<<: *adopter, own_children_in_household: {2026: 0}}
+  output:
+    # 1500 + 1200 - 50.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Case 36, sibling count cannot identify which child has income.
+  period: 2026-06
+  input: &two_siblings
+    people: &pair
+      worker: *adopter
+      spouse: *other_adult
+      minor: *eight
+      second: &second_child {<<: *eight, person_id: {2026: 4}, disability_benefits: {2026: 6_000}}
+    marital_units:
+      <<: *a_units
+      second_unit: {members: [second]}
+    tax_units:
+      first: {members: [worker, spouse, minor, second]}
+    households:
+      home: {members: [worker, spouse, minor, second], state_code: {2026: MS}}
+  output:
+    # Without the adoptive parent's ID, retain 2700 - 50. The second child
+    # has 500 - 50 and no allocation. The first would give 497 if adopted.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 450.0000]
+
+- name: Case 37, sibling count from each adult may describe the same child.
+  period: 2026-06
+  input:
+    <<: *two_siblings
+    people:
+      <<: *pair
+      spouse: {<<: *other_adult, own_children_in_household: {2026: 1}}
+      second: {<<: *eight, person_id: {2026: 4}}
+  output:
+    # Only a second parent ID could distinguish one adoption from two.
+    # Retain the unresolved budget of 2700 - 50.
+    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 0.0000]
+
+- name: Case 38, sibling count with spouse income one cent below two allocations.
+  period: 2026-06
+  input:
+    <<: *three_siblings
+    people:
+      <<: *three_people
+      spouse: {<<: *other_adult, disability_benefits: {2026: 11_927.88}}
+  output:
+    # 1500 - 50 + max(0, 993.99 - 994).
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0.0000, 0.0000, 0.0000, 2650.0000, 2650.0000, 0.0000]
+
+- name: Case 39, sibling count with spouse income equal to two allocations.
+  period: 2026-06
+  input:
+    <<: *three_siblings
+    people:
+      <<: *three_people
+      spouse: {<<: *other_adult, disability_benefits: {2026: 11_928}}
+  output:
+    # 1500 - 50 + max(0, 994 - 994).
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0.0000, 0.0000, 0.0000, 2650.0000, 2650.0000, 0.0000]
+
+- name: Case 40, sibling count with spouse income one cent above two allocations.
+  period: 2026-06
+  input:
+    <<: *three_siblings
+    people:
+      <<: *three_people
+      spouse: {<<: *other_adult, disability_benefits: {2026: 11_928.12}}
+  output:
+    # 1500 - 50 + max(0, 994.01 - 994).
+    ms_wd_countable_unearned_income: [1450.0100, 1450.0100, 0.0000, 0.0000, 0.0000, 2650.0000, 2650.0000, 0.0000]
+
+- name: Case 41, sibling count with one cent less annual income for the second child.
+  period: 2026-06
+  input:
+    <<: *two_siblings
+    people:
+      <<: *pair
+      minor: &with_income {<<: *eight, disability_benefits: {2026: 1_200}}
+      second: {<<: *second_child, disability_benefits: {2026: 1_199.99}}
+  output:
+    # Annual allocations of 5964 - 1200 and 5964 - 1199.99 differ.
+    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Case 42, sibling count with identical reduced allocations.
+  period: 2026-06
+  input:
+    <<: *two_siblings
+    people:
+      <<: *pair
+      minor: *with_income
+      second: {<<: *second_child, disability_benefits: {2026: 1_200}}
+  output:
+    # Either child gives 1491 - 994 - 1200 / 12.
+    ms_wd_ineligible_child_allocations: [397.0000, 397.0000, 0.0000, 0.0000]
+
+- name: Case 43, sibling count with one cent more annual income for the second child.
+  period: 2026-06
+  input:
+    <<: *two_siblings
+    people:
+      <<: *pair
+      minor: *with_income
+      second: {<<: *second_child, disability_benefits: {2026: 1_200.01}}
+  output:
+    # Annual allocations of 5964 - 1200 and 5964 - 1200.01 differ.
+    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000]
