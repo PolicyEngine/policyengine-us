@@ -250,6 +250,7 @@ class meets_snap_categorical_eligibility(Variable):
             )
         # Oklahoma identifies adults outside the grant from October 2015.
         # Only SNAP members without SSI break the all-members cash test.
+        ok_partial_case = spm_unit.filled_array(False)
         if period.start >= (2015, 10, 1):
             oklahoma = spm_unit.household("state_code_str", period) == "OK"
             if oklahoma.any():
@@ -259,7 +260,8 @@ class meets_snap_categorical_eligibility(Variable):
                     & ~person("is_snap_excluded_member", period)
                     & ~receives_ssi
                 )
-                without_cash = without_cash | (oklahoma & spm_unit.any(outside_ok))
+                ok_partial_case = oklahoma & spm_unit.any(outside_ok)
+                without_cash = without_cash | ok_partial_case
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
@@ -282,11 +284,13 @@ class meets_snap_categorical_eligibility(Variable):
             receives = add(spm_unit, period, [program]) > 0
             if program == "is_tanf_non_cash_eligible":
                 # Once one home enters this month, Core stores false for the
-                # others. A home without an entry keeps its calculated answer.
+                # others. An Oklahoma home whose grant doesn't cover everybody
+                # keeps its calculated answer. Any other home keeps the stored one.
                 entered = reported(spm_unit, program, period)
-                if entered.any():
+                blank = ok_partial_case & receives_tanf_cash & ~entered
+                if entered.any() and blank.any():
                     calculated = passes_non_cash_tests(spm_unit, period)
-                    receives = where(entered, receives, calculated)
+                    receives = where(blank, calculated, receives)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash
             receives_qualifying_benefit = receives_qualifying_benefit | receives

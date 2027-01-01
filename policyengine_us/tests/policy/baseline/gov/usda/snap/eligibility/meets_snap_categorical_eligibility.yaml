@@ -783,7 +783,7 @@
   output:
     # $5,000 of savings fails the $2,250 limit, so only the noncash route counts.
     # Gross income of $500 + $1,000 + $35 = $1,535 passes its test in the blank
-    # months too: 130% of $20,420 / 12 is $2,212.
+    # months too: 130% of $20,420 / 12, rounded up, is $2,213.
     snap_countable_resources: {2018-03: [5_000, 5_000], 2018-09: [5_000, 5_000]}
     meets_snap_asset_test: {2018-03: [false, false], 2018-09: [false, false]}
     meets_snap_categorical_eligibility: {2018-03: [true, true], 2018-09: [true, true]}
@@ -820,3 +820,80 @@
     # The first home enters false for every month. The second leaves them blank.
     meets_snap_categorical_eligibility: {2018-03: [false, true], 2018-09: [false, true]}
     snap: [0, 234]
+
+- name: An entered false in another home gives no SNAP to a family without a partial grant
+  period: 2018
+  input:
+    people:
+      parent5: &over_limit
+        age: 35
+        employment_income_before_lsr: 43_200
+        weekly_hours_worked_before_lsr: 40
+        bank_account_assets: 5_000
+        is_disabled: false
+        ssi: *zero_monthly
+        receives_ssi: *no_monthly
+      older5: &schoolchild {age: 8, is_disabled: false, ssi: *zero_monthly, receives_ssi: *no_monthly}
+      younger5: *schoolchild
+      parent6: *over_limit
+      older6: *schoolchild
+      younger6: *schoolchild
+    families:
+      family5: &five {members: [parent5, older5, younger5]}
+      family6: &six {members: [parent6, older6, younger6]}
+    marital_units:
+      adult5: {members: [parent5]}
+      first5: {members: [older5]}
+      second5: {members: [younger5]}
+      adult6: {members: [parent6]}
+      first6: {members: [older6]}
+      second6: {members: [younger6]}
+    tax_units: {return5: *five, return6: *six}
+    spm_units:
+      entry: &gross_entered
+        <<: *five
+        takes_up_tanf_if_eligible: false
+        takes_up_snap_if_eligible: true
+        is_tanf_non_cash_eligible: *no_monthly
+        snap_gross_income: {
+          2018-01: 3_600, 2018-02: 3_600, 2018-03: 3_600,
+          2018-04: 3_600, 2018-05: 3_600, 2018-06: 3_600,
+          2018-07: 3_600, 2018-08: 3_600, 2018-09: 3_600,
+          2018-10: 3_600, 2018-11: 3_600, 2018-12: 3_600}
+      blank: &left_blank
+        <<: *six
+        takes_up_tanf_if_eligible: false
+        takes_up_snap_if_eligible: true
+    households:
+      home5: &home_five {<<: *five, state_code: OK}
+      home6: &home_six {<<: *six, state_code: OK}
+  output:
+    # Wages of $3,600 a month are above 130% of $20,420 / 12, rounded up to $2,213,
+    # and $5,000 of savings is above $2,250. Neither home gets cash aid.
+    meets_snap_categorical_eligibility: {2018-09: [false, false]}
+    snap: [0, 0]
+
+- name: The family without a partial grant gets no SNAP in the other order either
+  period: 2018
+  input:
+    people:
+      parent6: *over_limit
+      older6: *schoolchild
+      younger6: *schoolchild
+      parent5: *over_limit
+      older5: *schoolchild
+      younger5: *schoolchild
+    families: {family6: *six, family5: *five}
+    marital_units:
+      adult6: {members: [parent6]}
+      first6: {members: [older6]}
+      second6: {members: [younger6]}
+      adult5: {members: [parent5]}
+      first5: {members: [older5]}
+      second5: {members: [younger5]}
+    tax_units: {return6: *six, return5: *five}
+    spm_units: {blank: *left_blank, entry: *gross_entered}
+    households: {home6: *home_six, home5: *home_five}
+  output:
+    meets_snap_categorical_eligibility: {2018-09: [false, false]}
+    snap: [0, 0]
