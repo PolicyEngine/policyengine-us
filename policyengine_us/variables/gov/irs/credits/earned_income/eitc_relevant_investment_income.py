@@ -101,10 +101,7 @@ class eitc_relevant_investment_income(Variable):
         # supplied that total. So a net_capital_gains amount supplied for the
         # tax unit is not read.
         person = tax_unit.members
-        # A child whose dependency claim was released files a return of their own.
-        filer = on_federal_return(person, period) & ~person(
-            "eitc_dependency_claim_released", period
-        )
+        filer = on_federal_return(person, period)
         filer_gains = tax_unit.sum(filer * person_schedule_d_gains(person, period))
         # Capital gain distributions (Form 1099-DIV box 2a) are not negative,
         # so each filer's input is floored at zero, as in irs_gross_income.

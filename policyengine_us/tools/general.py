@@ -457,14 +457,18 @@ def earliest_input_year(simulation):
 
 def on_federal_return(person, period):
     """Count related nondependents even when spouse roles are incomplete."""
+    # Releasing the claim leaves the child's wages (IRC 73(a)) and other
+    # income outside the custodial parent's return.
+    related = person("is_related_to_head_or_spouse", period) & ~person(
+        "eitc_dependency_claim_released", period
+    )
     return ~person("is_tax_unit_dependent", period) & (
-        person("is_related_to_head_or_spouse", period)
-        | person("is_tax_unit_head_or_spouse", period)
+        related | person("is_tax_unit_head_or_spouse", period)
     )
 
 
 def unrelated_nonfiler(person, period):
-    """An unrelated member who is neither a filer nor a dependent."""
+    """An unrelated member or released child who is neither filer nor dependent."""
     return ~on_federal_return(person, period) & ~person("is_tax_unit_dependent", period)
 
 
