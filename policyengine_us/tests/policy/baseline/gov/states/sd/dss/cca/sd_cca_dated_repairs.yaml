@@ -53,3 +53,57 @@
       child2: *pupil
   output:
     sd_cca: [4_800.0000, 4_354.0000]
+
+- name: An enrolled parent with a protected infant and an eight-year-old renews in July.
+  period: 2025
+  input: &renewal
+    people: &siblings
+      parent: &single {<<: *worker, employment_income: 52_000}
+      infant: &infant {<<: *toddler, age: 0.5, childcare_hours_per_week: 40}
+      child: &older {<<: *home, age: 8}
+    tax_units:
+      first: &three {members: [parent, infant, child]}
+    spm_units:
+      first: &renewing
+        <<: *three
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_at_redetermination: {2025-07: true}
+        sd_cca_certified_copay: {2025-01: 13, 2025-02: 13, 2025-03: 13, 2025-04: 13, 2025-05: 13, 2025-06: 13, 2025-07: 19, 2025-08: 19, 2025-09: 19, 2025-10: 19, 2025-11: 19, 2025-12: 19}
+    households:
+      first: &sd {<<: *three, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # July fee = floor(5% * ($52,000 * 96% - $26,650 * 170%) / 12) = $19.
+    # $3,600 - 6 * $13 - 6 * $19.
+    sd_cca: 3_408.0000
+
+- name: Only the first parent has an assigned fee at renewal.
+  period: 2025
+  input: &renewal_pair
+    people:
+      <<: *siblings
+      parent2: *single
+      infant2: *infant
+      child2: *older
+    tax_units:
+      first: *three
+      second: &three2 {members: [parent2, infant2, child2]}
+    spm_units:
+      first: *renewing
+      second: &unassigned {<<: *three2, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      first: *sd
+      second: &sd2 {<<: *three2, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # No ordinary care shown in the other family, 12 * $300.
+    sd_cca: [3_408.0000, 3_600.0000]
+
+- name: Only the second parent has an assigned fee at renewal.
+  period: 2025
+  input:
+    <<: *renewal_pair
+    spm_units:
+      first: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+      second: {<<: *renewing, members: [parent2, infant2, child2]}
+  output:
+    sd_cca: [3_600.0000, 3_408.0000]
