@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_
     federal_medicaid_immigration_status_eligible,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
-    medicaid_pays_facility_care,
+    facility_care_closes_qi,
     other_medicaid_buy_in,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
@@ -35,7 +35,7 @@ def covered_premium(
             "pa_spouse_without_medicaid_as_couple", month
         )
         qi_is_closed = qi_is_closed | (
-            care_excludes_qi & medicaid_pays_facility_care(person, month)
+            care_excludes_qi & facility_care_closes_qi(person, month)
         )
         eligible_for_coverage = (
             enrolled
@@ -66,7 +66,7 @@ class msp_part_b_premium_coverage(Variable):
     Medicare Savings Program. Other aged or disabled Medicaid excludes QI,
     but leaves QMB and SLMB intact, each at the state's own income limit.
     Retain QI-band premium coverage for Illinois pending clarification of
-    SMIB coverage.
+    SMIB coverage, for residents whose care Medicaid doesn't pay.
 
     Medicaid payment for nursing home care closes QI in Illinois too, whose
     SMIB program lists no group that fits these residents. States that pay

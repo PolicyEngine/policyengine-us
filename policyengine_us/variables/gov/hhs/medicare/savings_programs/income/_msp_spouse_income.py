@@ -21,6 +21,35 @@ def msp_spouses_are_individuals(
     return individual | msp_spouse_value(individual, spouse)
 
 
+def msp_spouse_lives_in_facility(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    setting = person("medicaid_ltss_setting", period)
+    in_facility = (
+        person("ssi_lives_in_medical_treatment_facility", period)
+        | person("is_in_medicaid_facility", period)
+        | (setting == setting.possible_values.INSTITUTIONAL)
+    )
+    return msp_spouse_value(in_facility, spouse)
+
+
+def msp_resident_is_apart(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    # 42 U.S.C. 1396r-5(b)(1): in a month in which one spouse lives in a
+    # medical institution and the other doesn't, no income of the spouse at
+    # home counts for the resident, who is tested alone (42 CFR
+    # 435.602(a)(2)(iii)). A stay entered as temporary keeps the ordinary
+    # test, because (h)(1) asks for 30 days in a row.
+    in_facility = person("ssi_lives_in_medical_treatment_facility", period) | person(
+        "is_in_medicaid_facility", period
+    )
+    temporary = person("ssi_temporary_institutionalization_applies", period)
+    return (
+        in_facility & ~temporary & ~msp_spouse_lives_in_facility(person, period, spouse)
+    )
+
+
 def msp_spouses_combine_income(
     person: Population, period: Period, spouse: ArrayLike
 ) -> ArrayLike:
@@ -29,11 +58,13 @@ def msp_spouses_combine_income(
     # treats people in the SSI-related poverty-level groups "as individuals or,
     # if both members of a couple were eligible, as a couple", so a couple with
     # one spouse on Medicare is not tested together, even an eligible SSI couple.
+    # A nursing home resident is tested alone. The spouse at home still isn't.
     is_medicare_eligible = person("is_medicare_eligible", period.this_year)
     return (
         is_medicare_eligible
         & msp_spouse_value(is_medicare_eligible, spouse)
         & ~msp_spouses_are_individuals(person, period, spouse)
+        & ~msp_resident_is_apart(person, period, spouse)
     )
 
 
@@ -66,17 +97,8 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     )
     earned_left = max_(spouse_earned - max_(allocations - spouse_unearned, 0), 0)
     unearned_left = max_(spouse_unearned - allocations, 0)
-    # 42 U.S.C. 1396r-5(b)(1): in a month in which one spouse lives in a
-    # medical institution and the other doesn't, no income of the spouse at
-    # home counts for the resident. A stay entered as temporary keeps the
-    # ordinary test, because (h)(1) asks for 30 days in a row.
-    in_facility = person("ssi_lives_in_medical_treatment_facility", period) | person(
-        "is_in_medicaid_facility", period
-    )
-    resident = in_facility & ~person(
-        "ssi_temporary_institutionalization_applies", period
-    )
-    counts = ~(resident & ~msp_spouse_value(in_facility, spouse))
+    # No income of the spouse at home counts for a resident.
+    counts = ~msp_resident_is_apart(person, period, spouse)
     return earned_left * counts, unearned_left * counts
 
 

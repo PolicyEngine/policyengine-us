@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_spouse_lives_in_facility,
+    msp_spouses_combine_income,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 
 
 class has_aged_or_disabled_medicaid_besides_msp(Variable):
@@ -57,12 +64,28 @@ def medicaid_pays_facility_care(person, month):
 
     That person has Medicaid, whichever route opened it. The model has no
     route for nursing homes, so no eligibility test above shows it. A resident
-    entered as enrolled in Medicaid has it too. A missing entry also reads as
-    false, so a false entry says nothing.
+    entered as enrolled in Medicaid or as receiving it has it too. A missing
+    entry also reads as false, so a false entry says nothing.
     """
     year = month.this_year
-    pays = person("ssi_medicaid_pays_majority_of_care", month)
+    pays = person("ssi_medicaid_pays_majority_of_care", month) | person(
+        "receives_medicaid", year
+    )
     if has_input_for_period(person.simulation, "medicaid_enrolled", year):
         pays = pays | person("medicaid_enrolled", year)
     resident = person("ssi_lives_in_medical_treatment_facility", month)
     return (resident & pays) | person("is_in_medicaid_facility", month)
+
+
+def facility_care_closes_qi(person, month):
+    """Whether Medicaid that pays for facility care closes QI this month.
+
+    Two Medicare spouses who both live in facilities are still tested together.
+    Under 42 CFR 435.602(a)(2)(iii) each counts alone, which puts most of them
+    in QMB or SLMB. Closing QI would take that help away, so it stays open.
+    """
+    spouse = _ssi_spouse_index(person, month.this_year)
+    tested_together = msp_spouses_combine_income(
+        person, month, spouse
+    ) & msp_spouse_lives_in_facility(person, month, spouse)
+    return medicaid_pays_facility_care(person, month) & ~tested_together

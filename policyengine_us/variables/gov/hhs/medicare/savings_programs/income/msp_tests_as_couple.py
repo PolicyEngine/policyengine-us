@@ -40,7 +40,8 @@ class msp_tests_as_couple(Variable):
     income against the one-person guideline is the stricter test is tested alone,
     which gives the less generous of the two tiers. A medical treatment facility
     that separates a couple also leaves each spouse tested alone (416.414(b)(3)),
-    unless both are on Medicare, when the model still tests them together. Spouses
+    unless both are on Medicare. Then only the resident is tested alone (42 U.S.C.
+    1396r-5(b)(1)), and the spouse at home is still tested as a couple. Spouses
     whom a Pennsylvania care home separates are tested alone from the next month
     (pa_ssp_spouse_is_individual). A person with no co-resident spouse
     (_ssi_spouse_index) is always tested alone.

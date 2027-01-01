@@ -39,7 +39,8 @@ class msp_countable_income(Variable):
 
     For married couples where both spouses are Medicare-eligible, both spouses'
     incomes are combined before exclusions are applied, and the $20 exclusion is
-    taken once on the combined income.
+    taken once on the combined income. A resident of a medical institution whose
+    spouse lives at home is tested alone (42 U.S.C. 1396r-5(b)(1)).
 
     A spouse who is not on Medicare and is eligible for SSI (20 CFR 416.1801(c))
     is not an ineligible spouse, so nothing is deemed from that spouse and the
