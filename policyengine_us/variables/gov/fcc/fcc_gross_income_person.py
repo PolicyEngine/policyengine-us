@@ -35,6 +35,18 @@ def gross_income_with_dependents(person, period, parameters, excluded_sources=()
     return where(dependent, max_(filer_income, own), filer_income)
 
 
+def gross_with_unrelated_adults(person, period, parameters):
+    # irs_gross_income leaves out an unrelated adult who files no return. Their
+    # own sources count, or an entered total if that is higher.
+    stored = person("irs_gross_income", period)
+    try:
+        individual = individual_gross_income(person, period, parameters)
+    except (KeyError, ParameterNotFoundError):
+        # Some parameters are missing before 2015. An entered total still counts.
+        individual = stored
+    return np.round(np.float64(max_(stored, individual)), 2)
+
+
 def reported_amount(person, name, period):
     if has_input_for_period(person.simulation, name, period):
         return np.round(np.float64(person(name, period)), 2)
@@ -91,6 +103,7 @@ class fcc_gross_income_person(Variable):
         "irs_gross_income unset or enter complete individual totals including "
         "Social Security but excluding SSI. When historical parameters are "
         "missing, dependent wages and known Social Security form a floor. "
+        "An unrelated adult who files no return counts too. "
         "From 2016 use annual tax gross, including taxable Social Security and "
         "known taxable dependent care benefits on the person's own return. "
         "Losses do not offset positive sources."
@@ -139,7 +152,7 @@ class fcc_gross_income_person(Variable):
     def formula_2012(person, period, parameters):
         dependent = person("is_tax_unit_dependent", period)
         entered = has_input_for_period(person.simulation, "irs_gross_income", period)
-        gross = np.round(np.float64(person("irs_gross_income", period)), 2)
+        gross = gross_with_unrelated_adults(person, period, parameters)
         filer = gross
         try:
             own, benefits = historical_dependent_income(

@@ -18,7 +18,8 @@ class fcc_fpg_ratio(Variable):
         return income / spm_unit("spm_unit_fpg", period)
 
     def formula_2012(spm_unit, period, parameters):
-        # Recover each member's cents before adding stored float32 amounts.
+        # Round each member's stored float32 amount before adding. Below $131,072
+        # that gives back the exact cents. Above it an amount can be a cent off.
         amounts = spm_unit.members("fcc_gross_income_person", period)
         income = spm_unit.sum(np.round(np.float64(amounts), 2))
         fpg = spm_unit("spm_unit_fpg", period)

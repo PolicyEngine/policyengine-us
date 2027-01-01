@@ -1011,3 +1011,127 @@
   output:
     # The 1000 is already included in the 4000.
     fcc_gross_income_person: [20000, 1000, 20000, 4000]
+
+# 47 CFR 54.400(f) and (h), 2015 edition: income of "all members of a household",
+# which "may include related and unrelated persons". The limit for two people is
+# 1.35 x 15,930 = 21,505.50.
+- name: An unrelated adult who files no return counts first
+  period: 2015
+  input:
+    people:
+      over_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      over_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      over: {members: [over_filer, over_other]}
+      under: {members: [under_filer, under_other]}
+    families:
+      over: {members: [over_filer, over_other]}
+      under: {members: [under_filer, under_other]}
+    spm_units:
+      over: {members: [over_filer, over_other], phone_cost: 360, snap: 0}
+      under: {members: [under_filer, under_other], phone_cost: 360, snap: 0}
+    households:
+      over: {members: [over_filer, over_other], state_code: NV}
+      under: {members: [under_filer, under_other], state_code: NV}
+  output:
+    # 24,000 and 21,000.
+    irs_gross_income: [12000, 0, 12000, 0]
+    fcc_gross_income_person: [12000, 12000, 12000, 9000]
+    lifeline: [0, 111]
+
+- name: An unrelated adult who files no return counts last
+  period: 2015
+  input:
+    people:
+      under_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      under_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, ssi: 0, medicaid_enrolled: false}
+      over_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+      over_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      under: {members: [under_filer, under_other]}
+      over: {members: [over_filer, over_other]}
+    families:
+      under: {members: [under_filer, under_other]}
+      over: {members: [over_filer, over_other]}
+    spm_units:
+      under: {members: [under_filer, under_other], phone_cost: 360, snap: 0}
+      over: {members: [over_filer, over_other], phone_cost: 360, snap: 0}
+    households:
+      under: {members: [under_filer, under_other], state_code: NV}
+      over: {members: [over_filer, over_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000, 12000, 12000]
+    lifeline: [111, 0]
+
+- name: An unrelated adult counts beside the filer's entered total
+  period: 2015
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, irs_gross_income: 12000, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 12000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    # The other adult's blank entry is stored as zero. Their wages still count.
+    fcc_gross_income_person: [12000, 12000]
+    lifeline: 0
+
+- name: An unrelated adult's entered total counts if it is higher
+  period: 2015
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 9000, irs_gross_income: 9000, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, irs_gross_income: 13000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [9000, 13000]
+    lifeline: 0
+
+- name: An unrelated adult who files no return in 2014
+  period: 2014
+  input:
+    people:
+      home_filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 12000, taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0, ssi: 0, medicaid_enrolled: false}
+      home_other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, employment_income: 9000, taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_filer, home_other]}
+    families:
+      home: {members: [home_filer, home_other]}
+    spm_units:
+      home: {members: [home_filer, home_other], phone_cost: 360, snap: 0}
+    households:
+      home: {members: [home_filer, home_other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000]
+
+- name: An unrelated adult's entered total counts with missing tax parameters
+  period: 2014
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, irs_gross_income: 12000}
+      other: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false, irs_gross_income: 9000}
+    tax_units:
+      home: {members: [filer, other]}
+    families:
+      home: {members: [filer, other]}
+    spm_units:
+      home: {members: [filer, other]}
+    households:
+      home: {members: [filer, other], state_code: NV}
+  output:
+    fcc_gross_income_person: [12000, 9000]
