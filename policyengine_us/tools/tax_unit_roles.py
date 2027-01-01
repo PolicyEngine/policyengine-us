@@ -1,5 +1,9 @@
 """Complete unambiguous tax roles before Core defaults missing inputs."""
 
+from policyengine_us.variables.gov.states.unemployment_compensation import (
+    unemployment_compensation,
+)
+
 from .marital_units import (
     _ADULT_AGE,
     _Ambiguous,
@@ -28,6 +32,52 @@ _PAY = (
     "sstb_self_employment_income_before_lsr",
     "farm_operations_income",
 )
+# Role completion has no parameter tree. These are the non-pay sources in
+# gov/irs/gross_income/sources.yaml and their individual inputs, excluding
+# Social Security. Only reported amounts are available before simulation.
+_OTHER_INCOME = {
+    "irs_gross_income",
+    "taxable_dependent_care_benefits",
+    "taxable_strike_benefits",
+    "partnership_s_corp_income",
+    "farm_rent_income",
+    "other_net_gain_gross_income",
+    "capital_gains",
+    "short_term_capital_gains",
+    "long_term_capital_gains",
+    "long_term_capital_gains_before_response",
+    "non_sch_d_capital_gains",
+    "taxable_interest_income",
+    "rental_income",
+    "dividend_income",
+    "ordinary_dividend_income",
+    "qualified_dividend_income",
+    "non_qualified_dividend_income",
+    "taxable_pension_income",
+    "taxable_private_pension_income",
+    "taxable_public_pension_income",
+    "taxable_disability_benefits",
+    "debt_relief",
+    "estate_income",
+    "taxable_unemployment_compensation",
+    "total_unemployment_compensation",
+    unemployment_compensation.__name__,
+    "illicit_income",
+    "taxable_retirement_distributions",
+    "taxable_ira_distributions",
+    "taxable_401k_distributions",
+    "taxable_sep_distributions",
+    "taxable_403b_distributions",
+    "keogh_distributions",
+    "taxable_roth_conversions",
+    "miscellaneous_income",
+    "gambling_winnings",
+    "ak_permanent_fund_dividend",
+    "taxable_ak_energy_relief",
+    "taxable_alimony_income",
+    "salt_refund_income",
+    "military_retirement_income",
+}
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):
@@ -367,7 +417,16 @@ def _couple_files_instead(name, couple, people, earners, swept, year, default_pe
         other is not None and own_age < other for other in map(age, couple)
     )
     if name not in earners:
-        return younger or bool(couple & earners)
+        if younger or not couple & earners:
+            return younger
+        # The older adult may be the filer. Leave the gross income test
+        # under 26 USC 152(d)(1)(B) to the formulas that know the exemption.
+        return not any(
+            round(_to_age_number(amount) or 0, 2) > 0
+            for variable in _OTHER_INCOME.intersection(people[name])
+            for start, amount in _dated_values(people[name], variable, default_period)
+            if start is None or start.year == year
+        )
     student = _is_true(value(name, "is_full_time_student", False)) or _is_true(
         value(name, "is_full_time_college_student", False)
     )

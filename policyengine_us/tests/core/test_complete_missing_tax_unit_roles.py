@@ -523,3 +523,74 @@ def test_adult_without_pay_needs_a_listed_tax_unit(listed):
         situation["tax_units"] = {"family": {"members": list(people)}}
     result = complete_missing_tax_unit_roles(situation, "2025")["people"]["older"]
     assert ("is_tax_unit_dependent" in result) is listed
+
+
+@pytest.mark.parametrize("other", [None, "first", "last"])
+@pytest.mark.parametrize(
+    "income, dependent",
+    [
+        ({}, True),
+        ({"taxable_private_pension_income": 96_000}, False),
+        ({"taxable_interest_income": 1}, False),
+        ({"social_security_retirement": 12_000}, True),
+        ({"ssi_reported": 12_000}, True),
+    ],
+)
+def test_older_parent_with_a_working_couple(other, income, dependent):
+    people = {
+        "earner": {"age": 45, "employment_income": 190_000},
+        "spouse": {"age": 43},
+        "parent": {"age": 71, **income},
+    }
+    marriages = {
+        "couple": {"members": ["earner", "spouse"]},
+        "parent": {"members": ["parent"]},
+    }
+    # Trigger completion either on this return or only on the unrelated one.
+    if other is None:
+        people["child"] = {"age": 8, "is_tax_unit_dependent": True}
+        marriages["child"] = {"members": ["child"]}
+    units = {"family": {"members": list(people)}}
+    if other:
+        people["other"] = {"age": 50, "is_tax_unit_dependent": False}
+        marriages["other"] = {"members": ["other"]}
+        units["other"] = {"members": ["other"]}
+        if other == "first":
+            people = {"other": people["other"], **people}
+            marriages = {"other": marriages["other"], **marriages}
+            units = {"other": units["other"], **units}
+    situation = {
+        "people": people,
+        "marital_units": marriages,
+        "tax_units": units,
+        "households": deepcopy(units),
+    }
+    result = complete_missing_tax_unit_roles(situation, "2026")["people"]
+    if dependent:
+        assert result["parent"]["is_tax_unit_dependent"] == {"2026": True}
+    else:
+        assert "is_tax_unit_dependent" not in result["parent"]
+    if other:
+        assert result["other"]["is_tax_unit_dependent"] is False
+
+
+@pytest.mark.parametrize(
+    "age, interest, dependent",
+    [
+        (44, 0.01, True),
+        (45, 0.01, False),
+        (46, 0.01, False),
+        (46, 0, True),
+        (46, -0.01, True),
+    ],
+)
+def test_other_income_at_the_older_spouses_age(age, interest, dependent):
+    people = {
+        "first": {"age": 45, "employment_income": 190_000, "is_tax_unit_head": True},
+        "second": {"age": 43, "is_tax_unit_spouse": True},
+        "relative": {"age": age, "taxable_interest_income": interest},
+        "child": {"age": 8, "is_tax_unit_dependent": True},
+    }
+    situation = {"people": people, "tax_units": {"family": {"members": list(people)}}}
+    result = complete_missing_tax_unit_roles(situation, "2026")["people"]["relative"]
+    assert ("is_tax_unit_dependent" in result) is dependent
