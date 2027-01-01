@@ -151,7 +151,8 @@
       separate: {members: [grandfather]}
     spm_units: {unit: {members: &extended_members [parent, first, second, grandfather], spm_unit_cash_assets: 500}}
     households: {home: {members: *extended_members, state_code: GA}}
-  # No parental earnings. Preserve the four-person maximum of 12 × 330.
+  # No parental earnings. The model counts four people, 12 × 330 = 3,960.
+  # Section 1205 leaves the grandfather out of the size too, 12 × 280.
   output: {ga_tanf: 3_960}
 
 - name: Only the parent is linked to the children
@@ -387,7 +388,7 @@
   # His profit stays out. 12 × 280 = 3,360 for three people.
   output: {ga_tanf: 3_360}
 
-- name: The filer's child count makes him the parent
+- name: The filer counts two children, one more than the grown dependent
   period: 2026
   input:
     <<: *generations
@@ -524,3 +525,242 @@
     households: {farm: *farm_home, return: *his_home}
   # The reverse order changes only the order of the awards.
   output: {ga_tanf: [2_088, 3_360]}
+
+- name: A sister's child count comes before the aunt who claims the family
+  period: 2026
+  input: &sisters
+    people: &claimed_sister
+      aunt: &aunt {age: 40, farm_operations_income: 30_000}
+      sister: &sister {age: 35, is_tax_unit_dependent: true, own_children_in_household: 2}
+      first: *older
+      second: *younger
+    marital_units: &single
+      one: {members: [aunt]}
+      two: {members: [sister]}
+      three: {members: [first]}
+      four: {members: [second]}
+    tax_units: {return: {members: &sister_home [aunt, sister, first, second]}}
+    spm_units: {unit: {members: *sister_home, spm_unit_cash_assets: 500, is_tanf_enrolled: true}}
+    households: {home: {members: *sister_home, state_code: GA}}
+  # The sister is the parent, and the aunt's profit stays out. The model counts
+  # four people, 12 × 330 = 3,960. Section 1205 leaves the aunt out of the
+  # size too, and 12 × 280 would be 3,360.
+  output: {ga_tanf: 3_960}
+
+- name: A sister's count that leaves a child over makes the filer its parent
+  period: 2026
+  input:
+    <<: *sisters
+    people:
+      <<: *claimed_sister
+      aunt: {age: 40, farm_operations_income: 6_000}
+      sister: {age: 35, is_tax_unit_dependent: true, own_children_in_household: 1}
+  # Each sister has one of the children. 12 × (500 - (500 - 250)) = 3,000.
+  output: {ga_tanf: 3_000}
+
+- name: A grandfather's count of one is the grown parent without parent IDs
+  period: 2026
+  input: &counted
+    people: &counted_people
+      filer: {age: 62, own_children_in_household: 1, farm_operations_income: 30_000}
+      parent: {age: 35}
+      first: *older
+      second: *younger
+    marital_units: *alone
+    tax_units:
+      his: {members: [filer]}
+      hers: {members: [parent, first, second]}
+    spm_units: {unit: {members: *claimed_members, spm_unit_cash_assets: 500}}
+    households: {home: {members: *claimed_members, state_code: GA}}
+  # His one child can be the parent of 35. His profit stays out, and the model
+  # counts four people. 12 × 330 = 3,960. By section 1205 it's 12 × 280.
+  output: {ga_tanf: 3_960}
+
+- name: A grandfather's count of one beside a parent whose ID names an absent mother
+  period: 2026
+  input:
+    <<: *counted
+    people:
+      filer: {age: 62, person_id: 31, own_children_in_household: 1, farm_operations_income: 30_000}
+      parent: {age: 35, person_id: 32, parent_1_id: 99}
+      first: {<<: *older, person_id: 33}
+      second: {<<: *younger, person_id: 34}
+  # The ID leaves the father open, and that can be the grandfather. 12 × 330.
+  output: {ga_tanf: 3_960}
+
+- name: A grandfather's count of two includes one of the children
+  period: 2026
+  input:
+    <<: *counted
+    people:
+      <<: *counted_people
+      filer: {age: 62, own_children_in_household: 2, farm_operations_income: 30_000}
+  # One grown child leaves one more. 30,000 / 12 = 2,500 is above the ceiling.
+  output: {ga_tanf: 0}
+
+- name: An aunt's home before a parent without any count
+  period: 2026
+  input:
+    people:
+      <<: *claimed_sister
+      earner: &earner {age: 35, farm_operations_income: 6_000}
+      third: {age: 8}
+      fourth: {age: 6}
+    marital_units: &all_single
+      <<: *single
+      five: {members: [earner]}
+      six: {members: [third]}
+      seven: {members: [fourth]}
+    tax_units:
+      return: &aunts {members: *sister_home}
+      other: &others {members: [earner, third, fourth]}
+    spm_units:
+      return: &aunts_unit {<<: *aunts, spm_unit_cash_assets: 500}
+      other: &others_unit {<<: *others, spm_unit_cash_assets: 500}
+    households:
+      return: &aunts_home {<<: *aunts, state_code: GA}
+      other: &others_home {<<: *others, state_code: GA}
+  # Each as alone: 12 × 330 and 12 × (424 - (500 - 250)).
+  output: {ga_tanf: [3_960, 2_088]}
+
+- name: A parent without any count before an aunt's home
+  period: 2026
+  input:
+    people:
+      earner: *earner
+      third: {age: 8}
+      fourth: {age: 6}
+      aunt: *aunt
+      sister: *sister
+      first: *older
+      second: *younger
+    marital_units: *all_single
+    tax_units: {other: *others, return: *aunts}
+    spm_units: {other: *others_unit, return: *aunts_unit}
+    households: {other: *others_home, return: *aunts_home}
+  # The reverse order changes only the order of the awards.
+  output: {ga_tanf: [2_088, 3_960]}
+
+- name: Another home's adult entry leaves a grandfather's home as it is
+  period: 2026
+  input:
+    people:
+      filer: {age: 52, farm_operations_income: 30_000}
+      parent: {age: 30, is_tax_unit_dependent: true}
+      first: {age: 9, is_tax_unit_dependent: true}
+      second: {age: 8, is_tax_unit_dependent: true}
+      earner: {<<: *earner, is_adult: true}
+      third: {age: 8}
+      fourth: {age: 6}
+    marital_units:
+      <<: *alone
+      five: {members: [earner]}
+      six: {members: [third]}
+      seven: {members: [fourth]}
+    tax_units:
+      return: *his
+      other: *others
+    spm_units:
+      return: *his_unit
+      other: *others_unit
+    households:
+      return: *his_home
+      other: *others_home
+  # As alone, 12 × 280 = 3,360: the parent of 30 stands between them in age.
+  output: {ga_tanf: [3_360, 2_088]}
+
+- name: Two parents who apply with farm profit below the standard of need
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *two_parents, parent: {age: 35, farm_operations_income: 5_988}}
+  # Section 1605, step 7: 499 < 500. 500 - (499 - 250) = 251. 12 × 251 = 3,012.
+  output: {ga_tanf: 3_012}
+
+- name: Two parents who apply with farm profit at the standard of need
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *two_parents, parent: &at_need {age: 35, farm_operations_income: 6_000}}
+  # Section 1605, step 7: 500 isn't below 500 before the work deduction.
+  output: {ga_tanf: 0}
+
+- name: Two enrolled parents with farm profit at the standard of need
+  period: 2026
+  input:
+    <<: *working
+    people: {<<: *two_parents, parent: *at_need}
+    spm_units: {unit: {members: *pair, spm_unit_cash_assets: 500, is_tanf_enrolled: true}}
+  # No trial budget for a family that already gets TANF. 12 × (500 - 250).
+  output: {ga_tanf: 3_000}
+
+- name: Care costs come off before an applicant's trial budget
+  period: 2026
+  input:
+    <<: *working
+    people:
+      <<: *two_parents
+      parent: {age: 35, farm_operations_income: 6_600}
+      second: {age: 6, pre_subsidy_childcare_expenses: 720}
+    spm_units: {unit: {members: *pair, spm_unit_cash_assets: 500, child_care_subsidies: 0}}
+  # 550 - 60 = 490 < 500. 500 - (550 - 250 - 60) = 260. 12 × 260 = 3,120.
+  output: {ga_tanf: 3_120}
+
+- name: One parent with farm profit at the standard of need has no trial budget yet
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 5_088}}
+  # 5,088 / 12 = 424. 12 × (424 - (424 - 250)) = 3,000. By section 1605,
+  # step 7, an applicant gets nothing. Wages are treated the same way.
+  output: {ga_tanf: 3_000}
+
+- name: Applicants before an enrolled family with the same farm profit
+  period: 2026
+  input:
+    people:
+      parent: *at_need
+      partner: {age: 34}
+      first: {age: 8}
+      second: {age: 6}
+      enrolled: *at_need
+      spouse: {age: 34}
+      third: {age: 8}
+      fourth: {age: 6}
+    marital_units: &two_couples
+      couple: {members: [parent, partner]}
+      first: {members: [first]}
+      second: {members: [second]}
+      enrolled: {members: [enrolled, spouse]}
+      third: {members: [third]}
+      fourth: {members: [fourth]}
+    tax_units:
+      new: &new {members: *pair}
+      old: &old {members: [enrolled, spouse, third, fourth]}
+    spm_units:
+      new: &new_unit {<<: *new, spm_unit_cash_assets: 500}
+      old: &old_unit {<<: *old, spm_unit_cash_assets: 500, is_tanf_enrolled: true}
+    households:
+      new: &new_home {<<: *new, state_code: GA}
+      old: &old_home {<<: *old, state_code: GA}
+  # Each as alone.
+  output: {ga_tanf: [0, 3_000]}
+
+- name: An enrolled family before applicants with the same farm profit
+  period: 2026
+  input:
+    people:
+      enrolled: *at_need
+      spouse: {age: 34}
+      third: {age: 8}
+      fourth: {age: 6}
+      parent: *at_need
+      partner: {age: 34}
+      first: {age: 8}
+      second: {age: 6}
+    marital_units: *two_couples
+    tax_units: {old: *old, new: *new}
+    spm_units: {old: *old_unit, new: *new_unit}
+    households: {old: *old_home, new: *new_home}
+  # The reverse order changes only the order of the awards.
+  output: {ga_tanf: [3_000, 0]}
