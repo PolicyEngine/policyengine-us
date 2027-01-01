@@ -370,3 +370,45 @@
     ut_homeowner_renter_relief_pre_one_claimant_eligible: [true, false, false]
     ut_homeowners_credit: [835.0000, 0.0000, 0.0000]
     ut_renters_credit: [0.0000, 0.0000, 0.0000]
+
+- name: Utah closing - four generations with two children and one resident parent
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: {2024: 69, 2025: 70}
+        employment_income: {2024: 6_000, 2025: 6_000}
+        ssi: {2024: 0, 2025: 0}
+        rent: 16_000
+        real_estate_taxes: 1_600
+      sibling:
+        age: {2024: 67, 2025: 68}
+        employment_income: {2024: 13_000, 2025: 13_000}
+        parent_1_id: {2024: 3, 2025: 3}
+        ssi: {2024: 0, 2025: 0}
+      parent:
+        age: {2024: 88, 2025: 89}
+        employment_income: {2024: 3_000, 2025: 3_000}
+        person_id: {2024: 3, 2025: 3}
+        parent_2_id: {2024: 4, 2025: 4}
+        is_parent_of_filer_or_spouse: {2024: true, 2025: true}
+        own_children_in_household: {2024: 2, 2025: 2}
+        ssi: {2024: 0, 2025: 0}
+      oldest:
+        age: {2024: 107, 2025: 108}
+        person_id: {2024: 4, 2025: 4}
+        ssi: {2024: 0, 2025: 0}
+    tax_units:
+      a: {members: [claimant]}
+      b: {members: [sibling]}
+      c: {members: [parent]}
+      d: {members: [oldest]}
+    households:
+      home: {members: [claimant, sibling, parent, oldest], state_code: {2024: UT, 2025: UT}}
+  output:
+    # Utah Code 59-2a-101(15)(b). Both children exclude the parent,
+    # leaving 6,000 + 13,000. The older two count all 22,000.
+    # The 2025 cap of 1,245 binds for 16,000 x 8.5% = 1,360 and 1,600 tax.
+    ut_homeowner_renter_relief_candidate_income: [19_000.0000, 19_000.0000, 22_000.0000, 22_000.0000]
+    ut_renters_credit: [1_245.0000, 0.0000, 0.0000, 0.0000]
+    ut_homeowners_credit: [1_245.0000, 0.0000, 0.0000, 0.0000]

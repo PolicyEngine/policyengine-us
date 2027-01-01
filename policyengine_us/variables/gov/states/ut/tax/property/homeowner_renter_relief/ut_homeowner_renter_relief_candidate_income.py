@@ -16,8 +16,8 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
     defined_for = StateCode.UT
     documentation = (
         "Parent IDs can identify ancestors of either spouse across returns. "
-        "A flagged parent whose children account for every other resident "
-        "is a parent of each. A flag with no resolved filer link keeps its "
+        "A flagged parent's children can account for all other residents "
+        "except their own parents. A flag with no resolved filer link keeps its "
         "household-wide exclusion for other returns. A partial link alone "
         "cannot distinguish siblings from unrelated filers."
     )
@@ -50,9 +50,13 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             & (person.marital_unit.min(homes) == person.marital_unit.max(homes))
             & ~person.marital_unit.any(paired_with_parent)
         )
-        parent_of_all_others = parent_flag & (
-            person("own_children_in_household", period)
-            == person.household.nb_persons() - 1
+        # The two resolved slots identify distinct residents. Neither
+        # can be a child of the person who named them as a parent.
+        possible_children = (
+            person.household.nb_persons() - 1 - (parents[0] >= 0) - (parents[1] >= 0)
+        )
+        all_children_known = parent_flag & (
+            person("own_children_in_household", period) == possible_children
         )
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
         units = tax_unit.members_entity_id
@@ -62,7 +66,12 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             for ancestor in ancestors:
                 related = related | (ancestor == member)
             related = related | (couple & person.marital_unit.any(related))
-            related = related | (parent_of_all_others[member] & (member != rows))
+            related = related | (
+                all_children_known[member]
+                & (member != rows)
+                & (parents[0][member] != rows)
+                & (parents[1][member] != rows)
+            )
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
             excluded = related | (flagged[member] & (same_unit | ~linked[member]))
