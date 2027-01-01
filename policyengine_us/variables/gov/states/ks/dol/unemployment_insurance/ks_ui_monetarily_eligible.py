@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     reading_error_cents,
     ui_wage_record_fits,
 )
+from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
 
 
 class ks_ui_monetarily_eligible(Variable):
@@ -15,7 +16,9 @@ class ks_ui_monetarily_eligible(Variable):
     A claimant who falls short of ks_ui_meets_requalifying_test can lose wages
     under the same section. Both tests then use the wages left, entered
     in the three inputs whose names end in "after_removal", and the weekly
-    benefit amount they give. As the model reads the law, the full record need
+    benefit amount they give. If the total left is the full total, no wages were
+    lost, and any other of the three that is left blank comes from the full
+    record (read_wages_left). As the model reads the law, the full record need
     not meet the two tests, and a claimant who meets the requalifying test
     keeps the full record, even if it is the one that fails.
 
@@ -71,9 +74,13 @@ class ks_ui_monetarily_eligible(Variable):
         high = person("ks_ui_high_quarter_wages", period)
         total = person("ks_ui_base_period_wages", period)
         quarters = person("ks_ui_quarters_with_wages", period)
-        high_left = person("ks_ui_high_quarter_wages_after_removal", period)
-        total_left = person("ks_ui_base_period_wages_after_removal", period)
-        quarters_left = person("ks_ui_quarters_with_wages_after_removal", period)
+        total_left, high_left, quarters_left = read_wages_left(
+            person,
+            period,
+            "ks_ui_base_period_wages",
+            "ks_ui_high_quarter_wages",
+            "ks_ui_quarters_with_wages",
+        )
         # The wages that the claim rests on.
         high_used = where(meets_test, high, high_left)
         total_used = where(meets_test, total, total_left)

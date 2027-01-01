@@ -1,0 +1,506 @@
+- name: Two families that each enter one month's net income keep their own fees
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      january_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      january_child: &month_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      february_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      february_child: {<<: *month_child}
+    tax_units:
+      january: {members: [january_worker, january_child]}
+      february: {members: [february_worker, february_child]}
+    spm_units:
+      january:
+        members: [january_worker, january_child]
+        <<: &month_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+        ma_ccfa_countable_income: {2026-01: 4000}
+      february:
+        members: [february_worker, february_child]
+        <<: *month_family
+        ma_ccfa_countable_income: {2026-02: 4000}
+    households:
+      january: {members: [january_worker, january_child], state_code: MA}
+      february: {members: [february_worker, february_child], state_code: MA}
+  output:
+    # $48,000 / 12 = $4,000 for two. To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    # $9,600 - 9 × $180.0785 - 3 × $176.8585 = $7,448.7180, as for each family by itself.
+    ma_ccfa_total_copay:
+      2026-01: [180.0785, 180.0785]
+      2026-02: [180.0785, 180.0785]
+      2026-12: [176.8585, 176.8585]
+    ma_ccfa: [7448.7180, 7448.7180]
+
+- name: The same two families in the other order
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      february_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      february_child: &reversed_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      january_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      january_child: {<<: *reversed_child}
+    tax_units:
+      february: {members: [february_worker, february_child]}
+      january: {members: [january_worker, january_child]}
+    spm_units:
+      february:
+        members: [february_worker, february_child]
+        <<: &reversed_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+        ma_ccfa_countable_income: {2026-02: 4000}
+      january:
+        members: [january_worker, january_child]
+        <<: *reversed_family
+        ma_ccfa_countable_income: {2026-01: 4000}
+    households:
+      february: {members: [february_worker, february_child], state_code: MA}
+      january: {members: [january_worker, january_child], state_code: MA}
+  output:
+    # $48,000 / 12 = $4,000 for two. To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    # $9,600 - 9 × $180.0785 - 3 × $176.8585 = $7,448.7180, as for each family by itself.
+    ma_ccfa_total_copay:
+      2026-01: [180.0785, 180.0785]
+      2026-02: [180.0785, 180.0785]
+      2026-12: [176.8585, 176.8585]
+    ma_ccfa: [7448.7180, 7448.7180]
+
+- name: Another family's net income doesn't change who is within the income limit
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_limit_worker: {age: 35, employment_income_before_lsr: 95928, weekly_hours_worked_before_lsr: 30}
+      at_limit_child: &limit_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      january_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      january_child: {<<: *limit_child}
+      above_limit_worker: {age: 35, employment_income_before_lsr: 95928.12, weekly_hours_worked_before_lsr: 30}
+      above_limit_child: {<<: *limit_child}
+    tax_units:
+      at_limit: {members: [at_limit_worker, at_limit_child]}
+      january: {members: [january_worker, january_child]}
+      above_limit: {members: [above_limit_worker, above_limit_child]}
+    spm_units:
+      at_limit:
+        members: [at_limit_worker, at_limit_child]
+        <<: &limit_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+      january:
+        members: [january_worker, january_child]
+        <<: *limit_family
+        ma_ccfa_countable_income: {2026-01: 4000}
+      above_limit:
+        members: [above_limit_worker, above_limit_child]
+        <<: *limit_family
+    households:
+      at_limit: {members: [at_limit_worker, at_limit_child], state_code: MA}
+      january: {members: [january_worker, january_child], state_code: MA}
+      above_limit: {members: [above_limit_worker, above_limit_child], state_code: MA}
+  output:
+    # The limit for two is $7,994 to September and $8,273 from October.
+    # $95,928 / 12 = $7,994: 12 × ($800 - 7% × $7,994) = $2,885.0400.
+    # $95,928.12 / 12 = $7,994.01: 3 × ($800 - 7% × $7,994.01) = $721.2579.
+    ma_ccfa: [2885.0400, 7448.7180, 721.2579]
+
+- name: Another worker's monthly income leaves both neighbors' fees alone
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      before_child: &worker_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      entered_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30,
+          ma_ccfa_countable_income_person: {2026-01: 4000}}
+      entered_child: {<<: *worker_child}
+      after_worker: {age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      after_child: {<<: *worker_child}
+    tax_units:
+      before: {members: [before_worker, before_child]}
+      entered: {members: [entered_worker, entered_child]}
+      after: {members: [after_worker, after_child]}
+    spm_units:
+      before:
+        members: [before_worker, before_child]
+        <<: &worker_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+      entered:
+        members: [entered_worker, entered_child]
+        <<: *worker_family
+      after:
+        members: [after_worker, after_child]
+        <<: *worker_family
+    households:
+      before: {members: [before_worker, before_child], state_code: MA}
+      entered: {members: [entered_worker, entered_child], state_code: MA}
+      after: {members: [after_worker, after_child], state_code: MA}
+  output:
+    # $48,000 / 12 = $4,000 for two. To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    # $9,600 - 9 × $180.0785 - 3 × $176.8585 = $7,448.7180.
+    # $36,000: $9,600 - 9 × ($3,000 - $1,763) × 6.25% - 3 × ($3,000 - $1,803) × 5.8% = $8,695.9095.
+    ma_ccfa: [7448.7180, 7448.7180, 8695.9095]
+
+- name: Another family's entered fee sets no lower limit for the neighbors
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      before_child: &fee_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      entered_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      entered_child: {<<: *fee_child, ma_ccfa_copay_person: {2026-01: 600}}
+      base_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      base_child: {<<: *fee_child}
+      after_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      after_child: {<<: *fee_child}
+    tax_units:
+      before: {members: [before_worker, before_child]}
+      entered: {members: [entered_worker, entered_child]}
+      base: {members: [base_worker, base_child]}
+      after: {members: [after_worker, after_child]}
+    spm_units:
+      before:
+        members: [before_worker, before_child]
+        <<: &fee_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+      entered:
+        members: [entered_worker, entered_child]
+        <<: *fee_family
+      base:
+        members: [base_worker, base_child]
+        <<: *fee_family
+        ma_ccfa_base_copay: {2026-01: 600}
+      after:
+        members: [after_worker, after_child]
+        <<: *fee_family
+    households:
+      before: {members: [before_worker, before_child], state_code: MA}
+      entered: {members: [entered_worker, entered_child], state_code: MA}
+      base: {members: [base_worker, base_child], state_code: MA}
+      after: {members: [after_worker, after_child], state_code: MA}
+  output:
+    # To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    ma_ccfa_total_copay:
+      2026-02: [180.0785, 180.0785, 180.0785, 180.0785]
+      2026-12: [176.8585, 176.8585, 176.8585, 176.8585]
+
+- name: A first month without a fee still limits the later fees
+  period: 2026
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      guideline_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      guideline_child: &first_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      above_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      above_child: {<<: *first_child}
+      waived_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      waived_child: {<<: *first_child}
+    tax_units:
+      guideline: {members: [guideline_worker, guideline_child]}
+      above: {members: [above_worker, above_child]}
+      waived: {members: [waived_worker, waived_child]}
+    spm_units:
+      guideline:
+        members: [guideline_worker, guideline_child]
+        <<: &first_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+        ma_ccfa_countable_income: {2026-01: 1762.50}
+      above:
+        members: [above_worker, above_child]
+        <<: *first_family
+        ma_ccfa_countable_income: {2026-01: 1764}
+      waived:
+        members: [waived_worker, waived_child]
+        <<: *first_family
+        is_tanf_enrolled: {2026-01: true}
+    households:
+      guideline: {members: [guideline_worker, guideline_child], state_code: MA}
+      above: {members: [above_worker, above_child], state_code: MA}
+      waived: {members: [waived_worker, waived_child], state_code: MA}
+  output:
+    # The guideline for two is $21,150 / 12 = $1,762.50, on the chart $1,763.
+    # ($1,764 - $1,763) × 4% = $0.0400. The waiver of January lasts, too.
+    ma_ccfa_total_copay:
+      2026-01: [0, 0.0400, 0]
+      2026-02: [0, 0.0400, 0]
+
+- name: The fee cap uses the parents' own monthly income when it is entered
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      steady_worker: {age: 35, employment_income_before_lsr: 102000, weekly_hours_worked_before_lsr: 30,
+          child_support_expense: 12000}
+      steady_child: &gross_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      ending_worker: {age: 35, employment_income_before_lsr: 108000, weekly_hours_worked_before_lsr: 30,
+          child_support_expense: 12000, ma_ccfa_countable_income_person: {2026-01: 9000, 2026-02: 9000,
+          2026-03: 9000, 2026-04: 9000, 2026-05: 9000, 2026-06: 9000, 2026-07: 9000, 2026-08: 9000,
+          2026-09: 9000, 2026-10: 9000, 2026-11: 9000, 2026-12: 9000}}
+      ending_child: {<<: *gross_child}
+      lower_worker: {age: 35, employment_income_before_lsr: 102000, weekly_hours_worked_before_lsr: 30,
+          child_support_expense: 12000, ma_ccfa_countable_income_person: {2026-01: 8500, 2026-02: 8500,
+          2026-03: 8500, 2026-04: 8500, 2026-05: 8500, 2026-06: 8500, 2026-07: 8500, 2026-08: 8500,
+          2026-09: 8500, 2026-10: 8500, 2026-11: 8500, 2026-12: 8500}}
+      lower_child: {<<: *gross_child}
+      last_worker: {age: 35, employment_income_before_lsr: 102000, weekly_hours_worked_before_lsr: 30,
+          child_support_expense: 12000}
+      last_child: {<<: *gross_child}
+    tax_units:
+      steady: {members: [steady_worker, steady_child]}
+      ending: {members: [ending_worker, ending_child]}
+      lower: {members: [lower_worker, lower_child]}
+      last: {members: [last_worker, last_child]}
+    spm_units:
+      steady:
+        members: [steady_worker, steady_child]
+        <<: &gross_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ma_ccfa_countable_income: {2026-01: 6500, 2026-02: 6500, 2026-03: 6500, 2026-04: 6500, 2026-05: 6500, 2026-06: 6500,
+          2026-07: 8500, 2026-08: 8500, 2026-09: 8500, 2026-10: 8500, 2026-11: 8500, 2026-12: 8500}
+      ending:
+        members: [ending_worker, ending_child]
+        <<: *gross_family
+        ma_ccfa_countable_income: {2026-01: 7000, 2026-02: 7000, 2026-03: 7000, 2026-04: 7000, 2026-05: 7000, 2026-06: 7000,
+          2026-07: 9000, 2026-08: 9000, 2026-09: 9000, 2026-10: 9000, 2026-11: 9000, 2026-12: 9000}
+      lower:
+        members: [lower_worker, lower_child]
+        <<: *gross_family
+        ma_ccfa_countable_income: {2026-01: 6500, 2026-02: 6500, 2026-03: 6500, 2026-04: 6500, 2026-05: 6500, 2026-06: 6500,
+          2026-07: 8500, 2026-08: 8500, 2026-09: 8500, 2026-10: 8500, 2026-11: 8500, 2026-12: 8500}
+      last:
+        members: [last_worker, last_child]
+        <<: *gross_family
+        ma_ccfa_countable_income: {2026-01: 6500, 2026-02: 6500, 2026-03: 6500, 2026-04: 6500, 2026-05: 6500, 2026-06: 6500,
+          2026-07: 8500, 2026-08: 8500, 2026-09: 8500, 2026-10: 8500, 2026-11: 8500, 2026-12: 8500}
+    households:
+      steady: {members: [steady_worker, steady_child], state_code: MA}
+      ending: {members: [ending_worker, ending_child], state_code: MA}
+      lower: {members: [lower_worker, lower_child], state_code: MA}
+      last: {members: [last_worker, last_child], state_code: MA}
+  output:
+    # From July the net income of $8,500 or $9,000 is over the limit for two.
+    # Entered pay of $9,000: 6 × ($800 - 7% × $9,000) = $1,020.
+    # Entered pay of $8,500: 6 × ($800 - 7% × $8,500) = $1,230.
+    # Only net income: 6 × ($800 - 7% × ($6,500 + $12,000 / 12)) = $1,650.
+    ma_ccfa_total_copay: {2026-01: [525, 630, 595, 525]}
+    ma_ccfa: [1650, 1020, 1230, 1650]
+
+- name: A parent who arrives counts in the size beside an entered yearly size
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before_worker: {age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      before_child: &arrival_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      arrival_worker: {age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30,
+          own_children_in_household: 1}
+      arrival_other: {age: 36, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 30,
+          own_children_in_household: {2025: 0, 2026-07: 1}}
+      arrival_child: {<<: *arrival_child}
+      after_worker: {age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      after_child: {<<: *arrival_child}
+    tax_units:
+      before: {members: [before_worker, before_child]}
+      arrival: {members: [arrival_worker, arrival_child]}
+      arrival_other: {members: [arrival_other]}
+      after: {members: [after_worker, after_child]}
+    spm_units:
+      before:
+        members: [before_worker, before_child]
+        <<: &arrival_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+      arrival:
+        members: [arrival_worker, arrival_other, arrival_child]
+        <<: *arrival_family
+        ma_ccfa_family_size: 2
+      after:
+        members: [after_worker, after_child]
+        <<: *arrival_family
+    households:
+      before: {members: [before_worker, before_child], state_code: MA}
+      arrival: {members: [arrival_worker, arrival_other, arrival_child], state_code: MA}
+      after: {members: [after_worker, after_child], state_code: MA}
+  output:
+    # $3,000 for two: ($3,000 - $1,763) × 6.25% = $77.3125, from October ($3,000 - $1,803) × 5.8% = $69.4260.
+    # $9,600 - 9 × $77.3125 - 3 × $69.4260 = $8,695.9095.
+    # From July $54,000 / 12 = $4,500 for three: ($4,500 - $2,221) × 7.6% = $173.2040,
+    # from October ($4,500 - $2,277) × 7.15% = $158.9445.
+    # $9,600 - 6 × $77.3125 - 3 × $173.2040 - 3 × $158.9445 = $8,139.6795.
+    ma_ccfa_family_size_in_month:
+      2026-06: [2, 2, 2]
+      2026-07: [2, 3, 2]
+    ma_ccfa: [8695.9095, 8139.6795, 8695.9095]
+
+- name: A roster in one family leaves another family's monthly answer in place
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      before_child: &roster_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      monthly_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30,
+          own_children_in_household: 1, ma_ccfa_is_parent_in_month: {2026-01: true, 2026-02: true,
+          2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      monthly_other: {age: 36, own_children_in_household: 1, ma_ccfa_is_parent_in_month: {2026-01: false, 2026-02: false,
+          2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      monthly_child: {<<: *roster_child}
+      roster_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30,
+          ma_ccfa_is_parent: true}
+      roster_child: {<<: *roster_child}
+      after_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      after_child: {<<: *roster_child}
+    tax_units:
+      before: {members: [before_worker, before_child]}
+      monthly: {members: [monthly_worker, monthly_child]}
+      monthly_other: {members: [monthly_other]}
+      roster: {members: [roster_worker, roster_child]}
+      after: {members: [after_worker, after_child]}
+    spm_units:
+      before:
+        members: [before_worker, before_child]
+        <<: &roster_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+      monthly:
+        members: [monthly_worker, monthly_other, monthly_child]
+        <<: *roster_family
+      roster:
+        members: [roster_worker, roster_child]
+        <<: *roster_family
+      after:
+        members: [after_worker, after_child]
+        <<: *roster_family
+    households:
+      before: {members: [before_worker, before_child], state_code: MA}
+      monthly: {members: [monthly_worker, monthly_other, monthly_child], state_code: MA}
+      roster: {members: [roster_worker, roster_child], state_code: MA}
+      after: {members: [after_worker, after_child], state_code: MA}
+  output:
+    # $48,000 / 12 = $4,000 for two. To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    # $9,600 - 9 × $180.0785 - 3 × $176.8585 = $7,448.7180, as for each family by itself.
+    ma_ccfa_total_copay:
+      2026-01: [180.0785, 180.0785, 180.0785, 180.0785]
+      2026-02: [180.0785, 180.0785, 180.0785, 180.0785]
+      2026-12: [176.8585, 176.8585, 176.8585, 176.8585]
+    ma_ccfa: [7448.7180, 7448.7180, 7448.7180, 7448.7180]
+
+- name: One family's monthly parent answer leaves both neighbors' parents in place
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      before_child: &answer_child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      monthly_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30,
+          ma_ccfa_is_parent_in_month: {2026-01: true}}
+      monthly_child: {<<: *answer_child}
+      after_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      after_child: {<<: *answer_child}
+    tax_units:
+      before: {members: [before_worker, before_child]}
+      monthly: {members: [monthly_worker, monthly_child]}
+      after: {members: [after_worker, after_child]}
+    spm_units:
+      before:
+        members: [before_worker, before_child]
+        <<: &answer_family
+          spm_unit_pre_subsidy_childcare_expenses: 9600
+          ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+            2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+          ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+            2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01',
+            2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+      monthly:
+        members: [monthly_worker, monthly_child]
+        <<: *answer_family
+      after:
+        members: [after_worker, after_child]
+        <<: *answer_family
+    households:
+      before: {members: [before_worker, before_child], state_code: MA}
+      monthly: {members: [monthly_worker, monthly_child], state_code: MA}
+      after: {members: [after_worker, after_child], state_code: MA}
+  output:
+    # $48,000 / 12 = $4,000 for two. To September ($4,000 - $1,763) × 8.05% = $180.0785.
+    # From October ($4,000 - $1,803) × 8.05% = $176.8585.
+    # $9,600 - 9 × $180.0785 - 3 × $176.8585 = $7,448.7180, as for each family by itself.
+    ma_ccfa_total_copay:
+      2026-01: [180.0785, 180.0785, 180.0785]
+      2026-02: [180.0785, 180.0785, 180.0785]
+      2026-12: [176.8585, 176.8585, 176.8585]
+    ma_ccfa: [7448.7180, 7448.7180, 7448.7180]
+
+- name: One parent and one child count as two in 2014
+  period: 2014
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: MA}
+  output:
+    # The age limits for care start in 2015. The size alone needs none.
+    ma_ccfa_family_size_in_month: {2014-03: 2}
+
+- name: One parent and one child count as two in 2015
+  period: 2015
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: MA}
+  output:
+    # The same size in the first year that the model computes.
+    ma_ccfa_family_size_in_month: {2015-03: 2}

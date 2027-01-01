@@ -172,7 +172,8 @@ class employer_state_payroll_premium_deduction_share(Variable):
         "state paid family and medical leave funds, federal law treats an "
         "employer's payment of the employee share as the employee's wages "
         "(Rev. Rul. 2025-4; Notice 2026-6). The model applies this to "
-        "Maryland FAMLI only. Values outside 0 to 1 are treated as the "
+        "Maryland FAMLI and, as income from 2025 and payroll wages from "
+        "2026, to Colorado FAMLI. Values outside 0 to 1 are treated as the "
         "nearer bound."
     )
     unit = "/1"
