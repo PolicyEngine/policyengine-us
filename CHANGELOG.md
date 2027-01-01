@@ -1,3 +1,11 @@
+## [2.306.37] - 2027-01-01
+
+### Fixed
+
+- Fix Pennsylvania’s single Property Tax/Rent Rebate for spouses sharing a home on separate returns. In 2026, spouses who split $4,200 of rent and had the same six assistance months, with $2,100 of that rent in them, get $420 instead of $0. Two $1,000 claims become one $1,000 rebate if the spouses are listed in one marital unit or `cohabitating_spouses` is true, and their claim incomes are equal, only one is within the limit, or one is named as the claimant. A 64-year-old paying rent with a 65-year-old spouse at $43,000 combined income receives $380. Counting sales and wages to the cent restores $380 at exactly $50,080. Gross income or adjusted gross income entered for one return no longer replaces the income counted for another return's rebate. See Taxpayer Relief Act §§1303, 1304(c)(2) and 1305(d)(2), 61 Pa. Code §§401.41, 401.52 and 401.54, 2025 PA-1000 booklet pp. 9, 11 and 22, and 56 Pa.B. 4456.
+  The designated spouse’s own assistance months apply. Without a designation, the only spouse within the income limit claims, and at equal incomes the model assumes the larger qualifying rent. When two separate returns share one claim, a dependent's rent and property tax count only if the dependent lives with the claimant and is under 18 or could be a claimant.
+
+
 ## [2.306.36] - 2027-01-01
 
 ### Fixed
