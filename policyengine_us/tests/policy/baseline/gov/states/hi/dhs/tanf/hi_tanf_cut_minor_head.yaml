@@ -1,6 +1,6 @@
-# HAR 17-678-3.01(b)(1) and 17-656.1-2. Drop cents at each step.
-# Three people in 2026: floor(1,590 x .62) = 985, floor(985 x .8) = 788.
-# In 2009 and 2022: floor(1,590 x .48) = 763, floor(763 x .8) = 610.
+# HAR 17-678-3.01(b)(1) and 17-656.1-2. Cents drop once, from the total (17-678-5).
+# Three people in 2026: floor(1,590 x .62) = 985, floor(1,590 x .62 x .8) = 788.
+# In 2009 and 2022: floor(1,590 x .48) = 763, floor(1,590 x .48 x .8) = 610.
 - name: Without a head only the pupil must work
   period: 2026
   input: &teens
@@ -188,7 +188,7 @@
     households:
       a: {members: [parent, child], state_code: HI}
   output:
-    hi_tanf: 7_524  # 12 x floor(floor(1,265 x .62) x .8) = 12 x 627
+    hi_tanf: 7_524  # 12 x floor(1,265 x .62 x .8) = 12 x 627
 
 - name: The school leaver is excused in only the first family
   period: 2026
