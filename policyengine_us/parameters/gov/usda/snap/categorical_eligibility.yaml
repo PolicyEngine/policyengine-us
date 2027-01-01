@@ -6,12 +6,6 @@ values:
     - is_tanf_non_cash_eligible
     - tanf
     - ks_tanf_withheld_snap_eligible
-  # The earliest version of Louisiana's E-280-SNAP that was checked.
-  2025-10-01:
-    - ssi
-    - is_tanf_non_cash_eligible
-    - tanf
-    - ks_tanf_withheld_snap_eligible
     - la_snap_cash_aid_covers_household
 
 metadata:
