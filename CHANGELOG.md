@@ -1,3 +1,20 @@
+## [2.305.17] - 2027-01-01
+
+### Fixed
+
+- Alabama's itemized deductions now include federal self-employment tax paid during the year for earlier years when entered as `al_self_employment_tax_paid_for_earlier_years`. For a parent with $40,000 in wages and a 16-year-old child, entering $4,238.87 paid in 2025 for a business that closed in 2024 reduces Alabama income tax from $1,607 to $1,395.06.
+- Florida's Temporary Cash Assistance now gives rent entered for the current year priority over pre-subsidy rent carried over from an earlier year. A parent with one child, $900 in prior-year gross rent, $14,400 in rent for 2026 and $1,200 reported for January now receives $2,892 in 2026 instead of $1,979.
+- When another return supplies dependent answers, a filer's own gifts and real estate taxes count again if the filer cannot be a dependent, as for a 54-year-old parent with a $96,000 pension and a married child aged 18 ($8,700 of state and local taxes in 2026 instead of $1,500).
+  Payments by a 39-year-old partner earning $70,000 also count again when the owner enters `is_tax_unit_spouse: false` only for themselves ($7,900 a year instead of $1,500), so enter `is_tax_unit_spouse: false` for a brother or sister on the return and `is_tax_unit_dependent: true` for a dependent who pays taxes or gives.
+- Hawaii now counts need-based VA pensions in full when using November and December income to calculate January and February care home supplements.
+- Count qualified battered noncitizens and people with T status or a prima facie T application for Medicaid and CHIP after the five-year wait through September 2026 and without the wait where states cover lawfully residing children or pregnant people. This can also increase Medicare premium assistance and Lifeline benefits, and it can reduce premium tax credits for people who now count for Medicaid or CHIP.
+- Correct two expected amounts in tests of cash aid (TANF): in Virginia for a home with a grandmother and a mother who each have a child, and in D.C. for a parent and a pupil who both work. No calculation changes.
+- For 2015 through 2020, Alabama itemized deductions now exclude dependents’ employee Social Security, Medicare and self-employment taxes and use the filers’ earlier-year self-employment tax payment when entered.
+- From 2025, Vermont's earned income tax credit pays the full federal credit to filers whose child dependents are all too old to be qualifying children, if the children are entered as persons or `eitc_child_count` is entered.
+  Vermont's medical deduction also leaves out the fees entered in `vt_excluded_continuing_care_fees` for tax years 2019 to 2024.
+- Count both parents' savings and apply the two-parent SSI resource allowance through the month their child turns 18 when monthly ages and household child counts identify both parents. This can change 2026 SSI by up to $11,928 in either direction for a child receiving the full federal rate.
+
+
 ## [2.305.16] - 2027-01-01
 
 ### Fixed

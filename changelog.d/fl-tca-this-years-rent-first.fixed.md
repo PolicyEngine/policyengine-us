@@ -1,1 +1,0 @@
-Florida's Temporary Cash Assistance now gives rent entered for the current year priority over pre-subsidy rent carried over from an earlier year. A parent with one child, $900 in prior-year gross rent, $14,400 in rent for 2026 and $1,200 reported for January now receives $2,892 in 2026 instead of $1,979.

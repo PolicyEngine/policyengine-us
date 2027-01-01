@@ -1,1 +1,0 @@
-Count both parents' savings and apply the two-parent SSI resource allowance through the month their child turns 18 when monthly ages and household child counts identify both parents. This can change 2026 SSI by up to $11,928 in either direction for a child receiving the full federal rate.
