@@ -10,6 +10,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
@@ -111,6 +112,22 @@ def adults_who_care_for(person, period, parameters, cared_for):
     return adult & heads_and_spouses_with(person, period, cared_for)
 
 
+def reports_unlinked_child(person, period, unlinked_child):
+    """Adults whose own-child count covers a child who names no parent.
+
+    Unmarried parents can file separately. The count must cover everybody at
+    home who is at least 12 years younger, so a grandparent who reports only
+    a grown child isn't taken for the grandchild's parent.
+    """
+    age = person("age_in_month", period)
+    own = person("own_children_in_household", period.this_year)
+    possible = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        possible += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+    youngest = person.spm_unit.min(where(unlinked_child, age, np.inf))
+    return (own > 0) & (own >= possible) & (age - youngest >= PARENT_AGE_GAP)
+
+
 def tafdc_comes_first(person, period):
     """Whether a person is a parent whose family can get TAFDC.
 
@@ -123,7 +140,8 @@ def tafdc_comes_first(person, period):
     the same household as the dependent child" in the TAFDC unit, whoever
     claims the child. Use the child's reported parents when available. Only
     for a child without links do we infer parents from tax and marital roles.
-    This proxy misses unmarried parents filing separately.
+    Unmarried parents who file separately count if each reports the child
+    in own_children_in_household.
     """
     _, _, tafdc_child = children_in_home(person, period)
     unlinked_child = tafdc_child & ~has_parent_ids(person, period.this_year)
@@ -133,6 +151,7 @@ def tafdc_comes_first(person, period):
         head_or_spouse
         | ((spouse >= 0) & head_or_spouse[max_(spouse, 0)])
         | parents_named_by(person, period, tafdc_child)
+        | reports_unlinked_child(person, period, unlinked_child)
     )
     # Compare whole cents, as the grant does.
     tafdc_cents = np.rint(person.spm_unit("ma_tafdc_if_claimed", period) * 100)

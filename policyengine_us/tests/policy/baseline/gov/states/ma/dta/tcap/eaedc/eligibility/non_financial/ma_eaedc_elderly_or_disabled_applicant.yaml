@@ -388,3 +388,118 @@
     ma_eaedc_elderly_or_disabled_applicant:
       2026-02: false
       2026-03: true
+
+- name: Separate returns with no parent IDs and a nonparent in another home
+  keywords: [ma_tcap_unit_membership]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: &first {age: 48, own_children_in_household: 1, rent: 12_000, unemployment_compensation: 10_644}
+      second: &second {age: 47, own_children_in_household: 1, is_disabled: true, is_ssi_eligible: false}
+      young: &young {age: 6}
+      claimant: &claimant {<<: *first, age: 43, unemployment_compensation: 10_560}
+      other: &other {<<: *second, age: 42, own_children_in_household: 0}
+      older: &older {age: 9}
+    tax_units:
+      first: {members: [first, young]}
+      second: {members: [second]}
+      claimant: {members: [claimant, older]}
+      other: {members: [other]}
+    marital_units: &singles
+      first: {members: [first]}
+      second: {members: [second]}
+      young: {members: [young]}
+      claimant: {members: [claimant]}
+      other: {members: [other]}
+      older: {members: [older]}
+    spm_units:
+      parents: &parents {members: &family [first, second, young], ma_eaedc_living_arrangement: A}
+      control: &control {members: &others [claimant, other, older], ma_eaedc_living_arrangement: A}
+    households:
+      parents: &parents_home {members: *family, state_code: MA}
+      control: &control_home {members: *others, state_code: MA}
+  output:
+    # 704.305(A)(1)(b) includes both parents. Chapter 117A §3 bars EAEDC.
+    # 12 × ($901 - $887) + $500 in September = $668.
+    # The nonparent gets 11 × $441.10. September pays $901 - $880 + $500.
+    ma_eaedc_elderly_or_disabled_applicant:
+      2026-05: [false, false, false, false, true, false]
+    ma_tafdc: [668.0000, 521.0000]
+    ma_eaedc: [0.0000, 4852.1000]
+
+- name: Separate returns with the nonparent home first
+  keywords: [ma_tcap_unit_membership]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant: *claimant
+      other: *other
+      older: *older
+      first: *first
+      second: *second
+      young: *young
+    tax_units:
+      claimant: {members: [claimant, older]}
+      other: {members: [other]}
+      first: {members: [first, young]}
+      second: {members: [second]}
+    marital_units: *singles
+    spm_units: {control: *control, parents: *parents}
+    households: {control: *control_home, parents: *parents_home}
+  output:
+    # Same annual amounts in reverse order.
+    ma_eaedc_elderly_or_disabled_applicant:
+      2026-05: [false, true, false, false, false, false]
+    ma_tafdc: [521.0000, 668.0000]
+    ma_eaedc: [4852.1000, 0.0000]
+
+- name: Separate returns with both parents reporting the nine-year-old
+  keywords: [ma_tcap_unit_membership]
+  period: 2026
+  input:
+    people:
+      claimant: *claimant
+      other: {<<: *other, own_children_in_household: 1}
+      older: *older
+    tax_units:
+      claimant: {members: [claimant, older]}
+      other: {members: [other]}
+    marital_units:
+      claimant: {members: [claimant]}
+      other: {members: [other]}
+      older: {members: [older]}
+    spm_units: {parents: *control}
+    households: {parents: *control_home}
+  output:
+    # Chapter 117A §3 leaves only 12 × ($901 - $880) + $500.
+    ma_tafdc: 752.0000
+    ma_eaedc: 0.0000
+
+- name: Separate returns with a grandmother reporting only her adult daughter
+  keywords: [ma_tcap_unit_membership]
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: {age: {2026: 70}, own_children_in_household: {2026: 1}, is_ssi_eligible: false}
+      daughter: {<<: *well_parent, rent: {2026: 12_000}, own_children_in_household: {2026: 1}}
+      child: *six_hundred
+    tax_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter, child]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: &generations [grandmother, daughter, child], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *generations, state_code: {2026: MA}}
+  output:
+    # One child reported for two younger people does not identify a parent
+    # of the grandchild. Arrangement A pays $441.10 - $0, above $901 - $600.
+    ma_eaedc_elderly_or_disabled_applicant: [true, false, false]
+    ma_tafdc: 0.0000
+    ma_eaedc: 441.1000
