@@ -270,3 +270,36 @@
       third: {<<: *gold, members: [c]}
   output:
     assigned_ct_covered_connecticut: [4_249.2384, 0.0000, 0.0000]
+
+- name: October benchmark couple pays the quoted cents beside a full-year couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couples
+    tax_units:
+      first: &rounded
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *fall
+          2026-10: 4_075.24
+          2026-11: 4_075.24
+          2026-12: 4_075.24
+      second: *annual
+  output:
+    # 558 x (3.7556 + 3.5477) = 4,075.2414. The actual quote is
+    # 4,075.24 x 3, and the other couple pays 12 x 1,000.
+    assigned_ct_covered_connecticut: [12_225.7200, 12_000.0000]
+
+- name: Full-year couple beside an October benchmark couple paying quoted cents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couples
+    tax_units:
+      first: {<<: *annual, members: [a, b]}
+      second: {<<: *rounded, members: [c, d]}
+  output:
+    # 12 x 1,000 and 3 x 4,075.24.
+    assigned_ct_covered_connecticut: [12_000.0000, 12_225.7200]

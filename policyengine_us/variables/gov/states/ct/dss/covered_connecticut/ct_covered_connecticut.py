@@ -144,7 +144,10 @@ class ct_covered_connecticut(Variable):
             # and a reform that removes the credit.
             contribution = (slcsp_annual - aca_ptc) / MONTHS_IN_YEAR
             credit = where(aca_ptc > 0, max_(0, benchmark - contribution), 0)
-            price = where(family >= 0, family, benchmark * price_ratio)
+            # Keep the quoted cents when the plan matches the benchmark.
+            quoted = use_months & (price_ratio == 1) & (entered >= 0)
+            price = where(quoted, entered, benchmark * price_ratio)
+            price = where(family >= 0, family, price)
             monthly = where(covered, max_(0, price - credit), 0)
             # Undated Medicaid months can only reduce the months left.
             count = covered.sum(axis=0)
@@ -163,7 +166,16 @@ class ct_covered_connecticut(Variable):
         tpa = parameters(period).gov.states.ct.ahct.temporary_premium_assistance
         if tpa.in_effect and not federal_credit_abolished(parameters, period):
             return where(some_qualify, residual, plan_residual)
-        premium = person("slcsp_age_curve_amount_person", period, options=[ADD])
+        if tpa.in_effect:
+            # With no federal credit the share applies to the full premium.
+            # Accumulate monthly prices in double precision before dividing.
+            premium = np.sum(
+                [person("slcsp_age_curve_amount_person", month) for month in months],
+                axis=0,
+                dtype=np.float64,
+            )
+        else:
+            premium = person("slcsp_age_curve_amount_person", period, options=[ADD])
         credit_premium = tax_unit.sum(premium * has_credit)
         qualifying_premium = tax_unit.sum(premium * qualifies)
         share = np.divide(
