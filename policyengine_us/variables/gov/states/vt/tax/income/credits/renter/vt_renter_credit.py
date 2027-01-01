@@ -121,7 +121,8 @@ class vt_renter_credit(Variable):
             default=0,
         )
         # The renter credit may not exceed the statutory maximum (32 V.S.A.
-        # 6066(b)(1)); 2026 Vt. Act 169 raises this for claim year 2027 only.
+        # 6066(b)(1)). Act 169 raises it only for taxable year 2026
+        # (claim year 2027).
         capped_credit = min_(credit_value, p.max_credit)
         unrounded = capped_credit * (1 - shared_residence_reduction)
         # 6066(c)(2): the claimant "may not be a person claimed as a dependent
