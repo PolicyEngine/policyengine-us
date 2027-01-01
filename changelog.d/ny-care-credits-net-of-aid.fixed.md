@@ -1,0 +1,1 @@
+Fixed New York State and New York City care credits for families whose itemized bills show that a subsidy reduced qualifying care. The credits now exclude a nonqualifying teen's care and count the qualifying child's net cost.

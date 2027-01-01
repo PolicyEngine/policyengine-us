@@ -1,0 +1,73 @@
+# IT-216 lines 3a and 23. Only the three-year-old's $500 net
+# charge counts for NYC. $500 x .31 x 1.10 x .75 = $127.875.
+# Under 45 CFR 98.20(a)(1) a court-supervised teen could receive
+# the aid. Preserve the estimate of half of $2,500 for that home.
+- name: City age boundary beside a teen who could receive aid
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &parent {age: 35, employment_income: 23000}
+      a1: &three {age: 3, pre_subsidy_childcare_expenses: 1000}
+      a2: &teen {age: 14, pre_subsidy_childcare_expenses: 2000}
+      b: *parent
+      b1: &four {age: 4, pre_subsidy_childcare_expenses: 1000}
+      b2: *teen
+      c: *parent
+      c1: &two {age: 2, pre_subsidy_childcare_expenses: 1000}
+      c2: &supervised {age: 14, pre_subsidy_childcare_expenses: 2000, is_under_court_supervision: true}
+    families:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2], child_care_subsidies: 500}
+      b: {members: [b, b1, b2], child_care_subsidies: 500}
+      c: {members: [c, c1, c2], child_care_subsidies: 500}
+    households:
+      a: {members: [a, a1, a2], state_code: NY, in_nyc: true}
+      b: {members: [b, b1, b2], state_code: NY, in_nyc: true}
+      c: {members: [c, c1, c2], state_code: NY, in_nyc: true}
+  output:
+    ny_cdcc: [170.5000, 170.5000, 852.5000]
+    nyc_cdcc_age_restricted_expenses: [500.0000, 0.0000, 1250.0000]
+    nyc_cdcc: [127.8750, 0.0000, 319.6875]
+
+- name: Possible teen aid first leaves the other city returns unchanged
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *parent
+      c1: *two
+      c2: *supervised
+      b: *parent
+      b1: *four
+      b2: *teen
+      a: *parent
+      a1: *three
+      a2: *teen
+    families:
+      c: {members: [c, c1, c2]}
+      b: {members: [b, b1, b2]}
+      a: {members: [a, a1, a2]}
+    tax_units:
+      c: {members: [c, c1, c2]}
+      b: {members: [b, b1, b2]}
+      a: {members: [a, a1, a2]}
+    spm_units:
+      c: {members: [c, c1, c2], child_care_subsidies: 500}
+      b: {members: [b, b1, b2], child_care_subsidies: 500}
+      a: {members: [a, a1, a2], child_care_subsidies: 500}
+    households:
+      c: {members: [c, c1, c2], state_code: NY, in_nyc: true}
+      b: {members: [b, b1, b2], state_code: NY, in_nyc: true}
+      a: {members: [a, a1, a2], state_code: NY, in_nyc: true}
+  output:
+    ny_cdcc: [852.5000, 170.5000, 170.5000]
+    nyc_cdcc_age_restricted_expenses: [1250.0000, 0.0000, 500.0000]
+    nyc_cdcc: [319.6875, 0.0000, 127.8750]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
+    ny_childcare_allocation,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     childcare_charge_allocation,
 )
@@ -37,8 +40,21 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         mask = children > 0
         qualifying_child_share[mask] = qualifying_children[mask] / children[mask]
         estimated = tax_unit_childcare_expenses * qualifying_child_share
-        _, exact, _ = childcare_charge_allocation(tax_unit, period)
-        if np.any(exact):
-            charge = person("pre_subsidy_childcare_expenses", period)
-            return where(exact, tax_unit.sum(charge * qualifying_child), estimated)
-        return estimated
+        allocation = childcare_charge_allocation(tax_unit, period)
+        usable, exact, _ = allocation
+        if not np.any(usable):
+            return estimated
+        charge = person("pre_subsidy_childcare_expenses", period)
+        line_3a, net_known = ny_childcare_allocation(tax_unit, period, allocation)
+        # If qualifying bills straddle the age limit, line 3a alone
+        # cannot tell us how much aid went to each age group.
+        billed = (charge > 0) & person("is_cdcc_eligible", period)
+        younger = tax_unit.any(billed & qualifying_child)
+        older = tax_unit.any(billed & ~qualifying_child)
+        known_share = net_known & ~(younger & older)
+        under_four = where(
+            exact,
+            tax_unit.sum(charge * qualifying_child),
+            where(known_share, younger * line_3a, estimated),
+        )
+        return where(usable, min_(under_four, line_3a), estimated)
