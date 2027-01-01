@@ -4,6 +4,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 
 
+def _ct_countable_earnings_monthly(earned_monthly, parameters, period):
+    # UPM 5045.10 keeps the unearned disregard separate from wages.
+    p = parameters(period).gov.ssa.ssi.income.exclusions
+    return max_(earned_monthly - p.earned, 0) * (1.0 - p.earned_share)
+
+
 def _apply_ct_husky_c_exclusions(
     earned_income: ArrayLike,
     unearned_income: ArrayLike,
@@ -11,13 +17,12 @@ def _apply_ct_husky_c_exclusions(
     parameters: ParameterNode,
     period: Period,
 ) -> ArrayLike:
-    p = parameters(period).gov.ssa.ssi.income.exclusions
     earned_monthly = earned_income / MONTHS_IN_YEAR
     unearned_monthly = unearned_income / MONTHS_IN_YEAR
 
     return (
         max_(unearned_monthly - income_disregard, 0)
-        + max_(earned_monthly - p.earned, 0) * (1.0 - p.earned_share)
+        + _ct_countable_earnings_monthly(earned_monthly, parameters, period)
     ) * MONTHS_IN_YEAR
 
 

@@ -249,3 +249,113 @@
   output:
     medicaid_optional_senior_or_disabled_countable_income: [0, 0, 8_580, 8_580]
     is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
+
+# UPM 5030.15 A and 5045.10. Each spouse keeps up to $511 monthly
+# of unearned income and $65 plus half the rest of their own wages.
+- name: Working spouses in Connecticut cannot share unused exclusions.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 14_760, employment_income: 4_800}
+      b: {age: 70, social_security_retirement: 6_000, employment_income: 2_400}
+      c: {age: 70, social_security_retirement: 14_760, employment_income: 7_200}
+      d: {age: 70, social_security_retirement: 6_000}
+      e: {age: 70, social_security_retirement: 14_760, employment_income: 4_800}
+      f: {age: 70, social_security_retirement: 6_000, employment_income: 700}
+    marital_units:
+      both: {members: [a, b]}
+      one: {members: [c, d]}
+      small: {members: [e, f]}
+    tax_units:
+      both: {members: [a, b]}
+      one: {members: [c, d]}
+      small: {members: [e, f]}
+    households:
+      both: {members: [a, b], state_code: CT}
+      one: {members: [c, d], state_code: CT}
+      small: {members: [e, f], state_code: CT}
+  output:
+    # All three count $14,760 - $6,132 + $0 = $8,628 before wages.
+    # Add ($4,800 - $780 + $2,400 - $780) / 2 = $2,820,
+    # ($7,200 - $780) / 2 = $3,210 or ($4,800 - $780) / 2 + $0 = $2,010.
+    # Divide $11,448, $11,838 and $10,638 equally between spouses.
+    medicaid_optional_senior_or_disabled_countable_income: [5724.0000, 5724.0000, 5919.0000, 5919.0000, 5319.0000, 5319.0000]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false, true, true]
+
+- name: Working spouses in Connecticut followed by a Florida couple.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &first {age: 70, social_security_retirement: 14_760, employment_income: 4_800}
+      b: &second {age: 70, social_security_retirement: 6_000, employment_income: 2_400}
+      c: *first
+      d: *second
+    marital_units:
+      ct: {members: [a, b]}
+      fl: {members: [c, d]}
+    tax_units:
+      ct: {members: [a, b]}
+      fl: {members: [c, d]}
+    households:
+      ct: {members: [a, b], state_code: CT}
+      fl: {members: [c, d], state_code: FL}
+  output:
+    # CT counts $11,448 as above. Florida applies SSI exclusions once
+    # per couple, $20,760 - 12 x $20 + ($7,200 - 12 x $65) / 2 = $23,730.
+    medicaid_optional_senior_or_disabled_countable_income: [5724.0000, 5724.0000, 11865.0000, 11865.0000]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
+
+- name: Working spouses in Connecticut preceded by a Florida couple.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *first
+      b: *second
+      c: *first
+      d: *second
+    marital_units:
+      fl: {members: [a, b]}
+      ct: {members: [c, d]}
+    tax_units:
+      fl: {members: [a, b]}
+      ct: {members: [c, d]}
+    households:
+      fl: {members: [a, b], state_code: FL}
+      ct: {members: [c, d], state_code: CT}
+  output:
+    # Same $23,730 and $11,448 divided by two, in reverse order.
+    medicaid_optional_senior_or_disabled_countable_income: [11865.0000, 11865.0000, 5724.0000, 5724.0000]
+    is_optional_senior_or_disabled_income_eligible: [false, false, true, true]
+
+- name: Working spouses in Connecticut one cent below, at and above the modeled limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *first
+      b: {age: 70, social_security_retirement: 6_000, employment_income: 3_024.28}
+      c: *first
+      d: {age: 70, social_security_retirement: 6_000, employment_income: 3_024.30}
+      e: *first
+      f: {age: 70, social_security_retirement: 6_000, employment_income: 3_024.32}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    tax_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: CT}
+      at: {members: [c, d], state_code: CT}
+      above: {members: [e, f], state_code: CT}
+  output:
+    # $8,628 + $2,010 + (second wage - $780) / 2 gives $11,760.14,
+    # $11,760.15 and $11,760.16. Split equally. The model uses
+    # 0.57535 x $20,440 = $11,760.154. The guide's $980 x 12 excludes all three.
+    medicaid_optional_senior_or_disabled_countable_income: [5880.0700, 5880.0700, 5880.0750, 5880.0750, 5880.0800, 5880.0800]
+    is_optional_senior_or_disabled_income_eligible: [true, true, true, true, false, false]

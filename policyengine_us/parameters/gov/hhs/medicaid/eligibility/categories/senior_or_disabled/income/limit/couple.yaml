@@ -34,7 +34,8 @@ CT:
   2021-01-01: 0.98
   # $11,352 a year (143% of the cash aid for two) / $19,720.
   2023-01-01: 0.57566
-  # $2,002 less the couple disregard of $1,022, x 12 = $11,760 / $20,440.
+  # The May 2024 guide gives ($2,002 - $1,022) x 12 = $11,760.
+  # The rounded share below gives 0.57535 x $20,440 = $11,760.154.
   2024-01-01: 0.57535
   2025-01-01: 0.64
 DE:
