@@ -151,3 +151,43 @@
   output:
     # Twelve months at $550 versus one at $603.
     ok_ccs: [6_600.0000, 603.0000]
+
+- name: A four-year-old in part-time care lives with a grown nonparent sibling.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: &part_time {<<: *young, childcare_hours_per_day: 4}
+      e: *student
+    spm_units: {siblings: *siblings}
+    households: {first: *three}
+  output:
+    # C-4-B part time pays 20 * $25.20. Size two pays $223 and
+    # fails renewal at $4,200 > $3,829. January alone pays $281.
+    ok_ccs: 281.0000
+
+- name: A nonparent sibling first cannot settle another student's unknown parent status.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: *part_time
+      e: *student
+      q: *other_parent
+      d: &other_part {<<: *part_time, person_id: 5}
+      f: &unknown {age: 20, person_id: 6, parent_1_id: 4, is_full_time_college_student: true}
+    spm_units: {siblings: *siblings, uncertain: *generations}
+    households: {first: *three, second: *other_three}
+  output:
+    # Without a parent answer keep size three. 12 * ($504 - $276).
+    ok_ccs: [281.0000, 2_736.0000]
+
+- name: An unknown student first leaves a part-time child's nonparent sibling excluded.
+  period: 2027
+  input:
+    people: {q: *other_parent, d: *other_part, f: *unknown, p: *named_parent, c: *part_time, e: *student}
+    spm_units: {uncertain: *generations, siblings: *siblings}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $228 versus January at $281.
+    ok_ccs: [2_736.0000, 281.0000]
