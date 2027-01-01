@@ -13,6 +13,7 @@ class id_other_subtractions(Variable):
         "Form 39R, Part B, Line 23 (Other subtractions), entered as a positive amount. "
         "Do not include state tax refunds, U.S. government interest, military pay/retirement, "
         "Social Security, dependent care, retirement/aged deductions, capital gains, "
-        "workers' compensation, 529 contributions, or health insurance, which PolicyEngine computes separately."
+        "workers' compensation, 529 contributions, health insurance, or long-term care "
+        "insurance, which PolicyEngine computes separately."
     )
     reference = "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=50"
