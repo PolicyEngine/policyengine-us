@@ -1,3 +1,11 @@
+## [2.306.28] - 2027-01-01
+
+### Fixed
+
+- CalWORKs now pays a mixed-status family the lesser of the family maximum less countable income and the maximum for the members receiving aid, if the entries show who belongs to the family and no yearly maximum is entered. In Los Angeles in 2026, an undocumented parent with a citizen child and no income receives $8,847 a year instead of $5,605.50, and a citizen parent whose only child is undocumented receives nothing instead of $5,605.50. A pupil of 18 entered as studying part time does not qualify a mixed-status family. If a pregnant person has no child at home, the undocumented father of the unborn child raises the family maximum only if he has income. Monthly CalWORKs earnings entered for one household no longer erase the yearly wages of another. The yearly earnings of a child entered as a full-time pupil, under 18 or of 18 in secondary school, no longer count as income.
+- Deduct net operating losses carried into the year from federal adjusted gross income. Enter each filer's remaining balance each year, split between losses before 2018 and later losses. From 2021, later losses generally offset up to 80% of remaining taxable income. For a single filer earning $50,000 in 2025, a $10,000 carryforward reduces annual federal tax by $1,200. State additions and relief programs account for the federal deduction separately. Iowa still adds back losses from 2023 onward, and Washington senior and disabled homeowner relief can count lower income.
+
+
 ## [2.306.27] - 2027-01-01
 
 ### Fixed
