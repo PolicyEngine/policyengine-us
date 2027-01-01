@@ -1,6 +1,10 @@
 # nj_ccap: SPMUnit, float, MONTH
-# Cap each reported child charge at that child's rate, or cap a pooled bill
-# at the sum of the rates. Subtract one family copay and floor at zero.
+# With complete charges and care schedules, cap each covered child's charge
+# at that child's rate. For a pooled bill or a larger bill covering missing
+# details, deduct known uncovered care and cap the rest at the covered rates.
+# During reduced hours, keep main's zero if the bill cannot distinguish
+# authorized from unauthorized care. Enter pre_subsidy_childcare_expenses
+# by child to resolve the split. Deduct one family copay and floor at zero.
 #
 # 2026 FPG: first_person = 15_960, additional = 5_680
 #   Family of 2: 21_640; Family of 3: 27_320
@@ -476,7 +480,8 @@
       e: {members: [p5, i5, s5], state_code: NJ}
   output:
     # CC-230 (03/26): min(2_000, 1_591.66) + min(300, 596.77) - 125.
-    # With no complete breakdown keep min(2_300, 1_591.66 + 596.77) - 125.
+    # Without a complete split keep main's min(2_300, 1_591.66 + 596.77) - 125.
+    # Enter pre_subsidy_childcare_expenses for both children to settle the split.
     nj_ccap: {2026-09: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]}
 
 - name: NJ breakdown, only the uncovered sibling reports a charge.
