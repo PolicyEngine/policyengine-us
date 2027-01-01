@@ -180,3 +180,173 @@
       child: *only
   # School covers twelve and six minor months respectively at $600.
   output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+# MS 216.4.3.1 keeps the pair together. Under MS 306.48 wages count
+# from July. $250/month passes, $3,000/month exceeds the two-person
+# limit. At $600/month the awards cover twelve and six months.
+- name: July birthdays with lower wages first.
+  keywords: &closing [foster_activity]
+  period: 2025
+  input:
+    <<: *pair
+    people: &jobs
+      worker: *worker
+      teen: &job {<<: *teen, monthly_age: *july}
+      child: *only
+      adult: *worker
+      pupil: &high {<<: *job, employment_income: 36_000}
+      baby: *only
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+- name: July birthdays with higher wages first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair_back
+    people: &jobs_back
+      adult: *worker
+      pupil: *high
+      baby: *only
+      worker: *worker
+      teen: *job
+      child: *only
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+# Ordinary income bars January to June. Work covers December after
+# school eligibility ends, so both homes get July to December at $600.
+- name: A working pupil turns 18 in December before a younger neighbor.
+  keywords: *closing
+  period: 2024
+  input:
+    <<: *pair
+    people: {<<: *jobs, teen: &dec {<<: *teen, monthly_age: {2024-12: 18}}, pupil: *young}
+  output: {nv_ccdp: [3600.0000, 3600.0000]}
+
+- name: The younger neighbor comes before the December birthday.
+  keywords: *closing
+  period: 2024
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *dec, pupil: *young}
+  output: {nv_ccdp: [3600.0000, 3600.0000]}
+
+# The license holder's $24,000 does not enter the foster group's
+# income or copay. Both homes get 12 x $600.
+- name: A working pupil with a July birthday lives with a lower-paid license holder.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *jobs
+      worker: &lower {<<: *worker, employment_income: 24_000}
+      teen: &summer {<<: *teen, monthly_age: {2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      pupil: *young
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+- name: The lower-paid license holder comes second.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, worker: *lower, teen: *summer, pupil: *young}
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+# MS 216.4.2 and 219 require the license holder's activity while
+# the pupil is a minor. Only the adult months qualify, 6 x $600.
+- name: Inactive license holders with the July birthday first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair
+    people: {<<: *jobs, worker: &idle {<<: *worker, employment_income: 0}, adult: *idle, pupil: *teen}
+  output: {nv_ccdp: [3600.0000, 0.0000]}
+
+- name: Inactive license holders with the 17-year-old first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, worker: *idle, adult: *idle, pupil: *teen}
+  output: {nv_ccdp: [0.0000, 3600.0000]}
+
+# MS 219, 430 and 460. Only the second parent with a plan qualifies.
+# Twelve months at $600 in 2026, six from July in 2024.
+- name: A separate unit reports the second parent's plan first.
+  keywords: *closing
+  period: 2026
+  input: &planned
+    <<: *neighbors
+    people: {<<: *mixed, employed: *partner}
+    spm_units: {<<: *four, b: &plan {<<: *other, meets_ccdf_activity_test: true}}
+  output: {nv_ccdp: [7200.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: The second parent without a plan comes first.
+  keywords: *closing
+  period: 2026
+  input: &planned_back
+    <<: *reverse
+    people: {<<: *reversed, employed: *partner}
+    spm_units: {<<: *back, b: *plan}
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: A separate unit reports the second parent's plan first in 2024.
+  keywords: *closing
+  period: 2024
+  input: *planned
+  output: {nv_ccdp: [3600.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: The parent without a plan comes first in 2024.
+  keywords: *closing
+  period: 2024
+  input: *planned_back
+  output: {nv_ccdp: [0.0000, 0.0000, 3600.0000, 0.0000]}
+
+# MS 450.1 covers only the minor pupil, 12 x $600. At 18 or 19,
+# school alone does not qualify, regardless of a neighbor's age input.
+- name: An 18-year-old pupil lives alone with the license holder and toddler.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: &eighteen {<<: *young, age: 18}}
+  output: {nv_ccdp: 0.0000}
+
+- name: An 18-year-old pupil precedes a neighbor entering monthly ages.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *jobs
+      teen: *eighteen
+      pupil: &explicit
+        <<: *young
+        age_in_month: {
+          2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17,
+          2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 17}
+  output: {nv_ccdp: [0.0000, 7200.0000]}
+
+- name: A neighbor entering monthly ages precedes an 18-year-old pupil.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *eighteen, pupil: *explicit}
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: A 19-year-old pupil precedes a neighbor entering monthly ages.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *jobs, teen: &nineteen {<<: *young, age: 19}, pupil: *explicit}
+  output: {nv_ccdp: [0.0000, 7200.0000]}
+
+- name: A neighbor entering monthly ages precedes a 19-year-old pupil.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *nineteen, pupil: *explicit}
+  output: {nv_ccdp: [7200.0000, 0.0000]}

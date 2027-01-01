@@ -52,7 +52,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     child = nv_ccdp_child_in_month(person, period, parameters)
     # A foster teenager's child shares the group but keeps the ordinary
     # activity test unless a foster license is recorded in the home.
-    served, _ = child_of_foster_teen(person, period, parameters)
+    served, teen_row = child_of_foster_teen(person, period, parameters)
     served = served & placed
     placed = placed & ~served
     foster = person("is_in_foster_care", period)
@@ -99,10 +99,12 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # MS 216.4.3.1 asks the foster parents on the license, and MS 219 and 450.1
     # each parent at home. A plan, a referral or cash aid covers the unit as before.
     has_license = spm_unit.project(spm_unit.any(licensed))
-    both = spm_unit.project(verified)
+    # From age 18 the parent's own activity can replace the license holder's.
+    both = spm_unit.project(verified) | (active[teen_row] & ~minor[teen_row])
+    plan = spm_unit.project(_unit_activity(spm_unit, period))
     for parent in co_resident_parent_indices(person, year):
-        both = both & ((parent < 0) | covered[parent])
-    with_license = both | spm_unit.project(_unit_activity(spm_unit, period))
+        both = both & ((parent < 0) | covered[parent] | plan[parent])
+    with_license = both | plan
     return where(served & has_license, with_license, result) | waiver
 
 

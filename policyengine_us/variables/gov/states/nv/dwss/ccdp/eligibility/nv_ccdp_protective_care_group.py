@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -65,9 +68,9 @@ class nv_ccdp_protective_care_group(Variable):
 def _eligibility_age(person, period):
     # 45 CFR 98.21(a), MS 210 and 211: a birthday cannot end an open
     # certificate. Use January as the earliest observed month this year.
-    age = person("age_in_month", period)
+    age = each_age_in_month(person, period)
     certified = person.spm_unit("nv_ccdp_in_certification_period", period)
-    january = person("age_in_month", period.this_year.first_month)
+    january = each_age_in_month(person, period.this_year.first_month)
     return where(certified, min_(age, january), age)
 
 
@@ -82,7 +85,11 @@ def child_of_foster_teen(person, period, parameters):
     year = period.this_year
     p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
     foster = person("is_in_foster_care", period)
-    teen = foster & foster_parent_is_minor(person, period, parameters)
+    # Keep the annual foster group when the parent turns 18. Activity
+    # and the school wage exemption use the parent's monthly age.
+    teen = foster & (
+        person("is_child", year) | foster_parent_is_minor(person, period, parameters)
+    )
     units = person.spm_unit.reference_entity.members_entity_id
     row = np.full(person.count, -1)
     for parent in co_resident_parent_indices(person, year):
