@@ -31,18 +31,25 @@ def _claimed_second_parent(person, period, child):
         ],
     )
     receives_ssi = il_tanf_receives_ssi(person, period)
+    disability = (person("social_security_disability", year) > 0) | (
+        person("social_security_disability_reported", year) > 0
+    )
+    social_security = person("social_security", year)
     outside = (
         receives_ssi
-        | (person("social_security_disability", year) > 0)
-        | (person("social_security_disability_reported", year) > 0)
-        | ((person("social_security", year) > 0) & (other_kinds <= 0))
+        | disability
+        | ((social_security > 0) & (other_kinds <= 0))
         | (person("railroad_benefits", year) > 0)
         | (person("veterans_benefits", year) > 0)
     )
+    # An entered Social Security total can hide a disability payment.
+    # Keep the existing unit size when the budget omits that benefit.
+    hidden_disability = disability & (social_security <= 0)
     dependent = (
         person("is_tax_unit_dependent", period)
         & ~person("il_tanf_eligible_child", period)
         & ~outside
+        & ~person.spm_unit.any(hidden_disability)
     )
     filer = person("is_tax_unit_head_or_spouse", period)
     returns = person.tax_unit.reference_entity.members_entity_id
