@@ -367,8 +367,11 @@
   output:
     ca_tanf_receives_capi: [true, false]
     ca_tanf: 0  # No child.
-    # January, a month that the county pays with or without its limit of three months.
-    ca_ala_general_assistance: 336  # Until spousal income is counted.
+    # At 66 with no qualifying quarters or income, only the parent gets
+    # January CAPI of $994 + $239.94 = $1,233.94. GA Regulations 9-4-1.1
+    # and 9-5-1.56 count it for both spouses. It exceeds both the $336
+    # single and $548 couple limits, so 9-5-1.6 leaves no grant.
+    ca_ala_general_assistance: 0.0000
 
 - name: 8. Pension exhausts CAPI exactly
   period: 2026
