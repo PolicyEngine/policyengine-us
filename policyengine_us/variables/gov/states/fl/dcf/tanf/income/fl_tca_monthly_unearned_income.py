@@ -1,7 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    can_be_parent,
+    entered_units,
     gets_ssi,
     ids_show_sibling,
+    is_outside_group,
     with_linked_families,
     young_family_is_split,
 )
@@ -29,7 +32,11 @@ class fl_tca_monthly_unearned_income(Variable):
     support, which is the income of the child it is for. Support entered on a
     parent or other adult is taken for the children in the home. If it can be
     for a child in the unit and for one outside it, fl_tca_is_in_filing_unit
-    leaves nobody out by default, so all income counts. So enter support on each
+    leaves nobody out by default. In a family joined by parent IDs, a minor
+    on SSI who cannot be a parent still keeps their own income outside the
+    calculation (DCF 1820.0903 and 2220.0409). The same holds in one SPM
+    unit with one adult if no minor can be a parent, everyone is a citizen
+    or legal immigrant and the child is outside the group. Enter support on each
     child it is for. Support entered on a minor child is that child's own, so it
     doesn't count if the child is outside the unit. But a minor who is at least
     13 years older than another minor child can be that child's parent, and then
@@ -112,8 +119,36 @@ class fl_tca_monthly_unearned_income(Variable):
         receives_ssi = gets_ssi(person, period)
         in_parts = receives_ssi | person.spm_unit.any(child_outside & receives_ssi)
         in_parts &= ~young_family_is_split(person, period, parameters)
+        # An uncertain payment on a parent doesn't change who owns a child's
+        # benefit. Check the original units of this family's members only.
+        original = entered_units(person)
+        joined = person.spm_unit.min(original) != person.spm_unit.max(original)
+        # With one adult and no minor who can be a parent, an uncertain payment
+        # on the adult doesn't change whose income a child on SSI has.
+        family = person.spm_unit
+        legal = person("is_citizen_or_legal_immigrant", period.this_year)
+        one_adult = (
+            (family.sum(~minor_child) == 1)
+            & ~family.any(minor_child & can_be_parent(person, period, minor_child))
+            & ~family.any(~legal)
+            & ~young_family_is_split(person, period, parameters)
+            & is_outside_group(person, period, parameters)
+        )
+        excluded = (
+            (joined | one_adult)
+            & receives_ssi
+            & own_support
+            & minor_child
+            & ~can_be_parent(person, period, minor_child)
+        )
         return select(
-            [in_unit & (own_support | ~in_parts), in_unit, own_support, in_parts],
-            [income, income - support + support_for_unit, 0, support_for_unit],
+            [
+                excluded,
+                in_unit & (own_support | ~in_parts),
+                in_unit,
+                own_support,
+                in_parts,
+            ],
+            [0, income, income - support + support_for_unit, 0, support_for_unit],
             default=support,
         )

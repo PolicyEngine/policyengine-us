@@ -374,3 +374,34 @@
   output:
     # Continuing eligibility pays $205 x 52 with no copay.
     mn_child_care_subsidies: 10660
+
+- name: A Hennepin parent earning $55,000 enters under the October 2025 schedule.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+        employment_income: {2025: 55000, 2026: 55000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+      first:
+        age: {2025: 0, 2026: 1}
+        childcare_hours_per_week: {2025: 40, 2026: 40}
+        mn_ccap_provider_type: {2025: CHILD_CARE_CENTER, 2026: CHILD_CARE_CENTER}
+      second:
+        age: {2025: 0, 2026: 1}
+        childcare_hours_per_week: {2025: 40, 2026: 40}
+        mn_ccap_provider_type: {2025: CHILD_CARE_CENTER, 2026: CHILD_CARE_CENTER}
+    spm_units:
+      unit:
+        members: [parent, first, second]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 24000, 2026: 24000}
+    households:
+      home:
+        members: [parent, first, second]
+        state_code: {2025: MN, 2026: MN}
+        county: {2025: HENNEPIN_COUNTY_MN, 2026: HENNEPIN_COUNTY_MN}
+  output:
+    # $54,360 < $55,000 <= $56,850. The October 13 entry limit applies
+    # all month, but the October 1 fee is still $123 x 26 / 12 = $266.50.
+    # From November DHS-6413N gives $24,000 / 12 - $102 x 26 / 12 = $1,779.
+    mn_ccap: {2025-09: 0, 2025-10: 1733.50, 2025-11: 1779, 2025-12: 1779, 2026-01: 1779}

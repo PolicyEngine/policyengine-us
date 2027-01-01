@@ -4,6 +4,7 @@
     is_disabled: false
     is_tax_unit_dependent: true
     age: 12
+    co_ccap_child_activity_eligible: true
     state_code: CO
   output:
     co_ccap_child_eligible: 
@@ -15,6 +16,7 @@
     is_disabled: false
     is_tax_unit_dependent: true
     age: 13
+    co_ccap_child_activity_eligible: true
     state_code: CO
   output:
     co_ccap_child_eligible: 
@@ -26,6 +28,7 @@
     is_disabled: true
     is_tax_unit_dependent: true
     age: 18
+    co_ccap_child_activity_eligible: true
     state_code: CO
   output:
     co_ccap_child_eligible: 
@@ -37,6 +40,7 @@
     is_disabled: true
     is_tax_unit_dependent: true
     age: 19
+    co_ccap_child_activity_eligible: true
     state_code: CO
   output:
     co_ccap_child_eligible: 
@@ -48,6 +52,7 @@
     is_disabled: false
     is_tax_unit_dependent: true
     age: 12
+    co_ccap_child_activity_eligible: true
     state_code: CO
   output:
     co_ccap_child_eligible:

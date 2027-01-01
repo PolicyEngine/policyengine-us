@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 
 
 class mi_ccap_eligible_child(Variable):
@@ -44,7 +47,16 @@ class mi_ccap_eligible_child(Variable):
         full_time_student = in_secondary_school | person(
             "is_full_time_student", period.this_year
         )
-        graduating_student = high_school_student & full_time_student
+        # Only an entry for this pupil shows part-time attendance. Somebody
+        # else's entry fills this row with false. An enrolled child stays
+        # eligible for the whole 12-month certification period (BEM 703 p.1).
+        part_time = entered_for(
+            person, "is_full_time_student", period.this_year
+        ) & ~person("is_full_time_student", period.this_year)
+        enrolled = person.spm_unit("mi_ccap_enrolled", period)
+        graduating_student = (
+            high_school_student & full_time_student & (enrolled | ~part_time)
+        )
         age_eligible = (
             (age < p.child_age_limit)
             | (extended_status & (age < p.disabled_child_age_limit))
@@ -60,7 +72,6 @@ class mi_ccap_eligible_child(Variable):
             income_eligible = person.spm_unit("mi_ccap_income_eligible", period)
             income_waived = person("mi_ccap_child_income_waived", period)
             # Enrollment can establish a request for care before any billing.
-            enrolled = person.spm_unit("mi_ccap_enrolled", period)
             eligible = (
                 eligible & (in_care | enrolled) & (income_eligible | income_waived)
             )

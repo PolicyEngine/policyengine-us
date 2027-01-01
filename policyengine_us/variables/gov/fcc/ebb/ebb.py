@@ -5,14 +5,70 @@ def monthly_broadband_cost(spm_unit, period, month):
     estimate = (
         max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
     )
-    # Ignore carried-forward bills. Within an input array, -1 means missing.
-    if not has_input_for_period(
-        spm_unit.simulation, "fcc_monthly_broadband_cost", month
-    ):
+    # Count only exact inputs. A carried-forward stock is not another bill.
+    simulation = spm_unit.simulation
+    variable = "fcc_monthly_broadband_cost"
+    entered_total = 0
+    entered_count = 0
+    positive_count = 0
+    bill = -1
+    for billing_month in period.get_subperiods(MONTH):
+        if not has_input_for_period(simulation, variable, billing_month):
+            continue
+        value = spm_unit(variable, billing_month).astype(np.float64)
+        amount = where(value >= 0, np.round(value, 2), -1)
+        entered_total = entered_total + max_(amount, 0)
+        entered_count = entered_count + (amount >= 0)
+        positive_count = positive_count + (amount > 0)
+        if billing_month == month:
+            bill = amount
+
+    if not np.any(entered_count):
         return estimate
-    bill = spm_unit("fcc_monthly_broadband_cost", month).astype(np.float64)
-    lifeline = spm_unit("lifeline", period).astype(np.float64) / MONTHS_IN_YEAR
-    return where(bill >= 0, max_(np.round(bill, 2) - lifeline, 0), estimate)
+
+    annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
+    lifeline = spm_unit("lifeline", period).astype(np.float64)
+    # Some homes enter only the yearly cost after Lifeline.
+    annual_cost = where(
+        (annual_cost <= 0) & (estimate > 0),
+        estimate.astype(np.float64) * MONTHS_IN_YEAR + lifeline,
+        annual_cost,
+    )
+    # Avoid counting a floating-point remainder as another service month.
+    remaining = max_(np.round(annual_cost - entered_total, 2), 0)
+    blanks = MONTHS_IN_YEAR - entered_count
+    bill = where(bill >= 0, bill, remaining / max_(blanks, 1))
+    service_months = positive_count + where(remaining > 0, blanks, 0)
+
+    monthly_limit = spm_unit("fcc_monthly_lifeline_limit", period)
+    deduction = min_(monthly_limit, lifeline / max_(service_months, 1))
+    return where(entered_count > 0, max_(bill - deduction, 0), estimate)
+
+
+class fcc_monthly_lifeline_limit(Variable):
+    value_type = float
+    dtype = np.float64
+    entity = SPMUnit
+    definition_period = YEAR
+    quantity_type = STOCK
+    unit = USD
+    label = "Monthly Lifeline deduction limit for EBB and ACP"
+    documentation = (
+        "The federal monthly amount, with the supplement on Tribal lands, or the "
+        "monthly rate implied by annual Lifeline when higher, before limiting the "
+        "deduction to service months."
+    )
+    reference = (
+        "https://www.govinfo.gov/content/pkg/FR-2012-03-02/pdf/2012-4978.pdf#page=17",
+        "https://www.law.cornell.edu/cfr/text/47/54.403",
+    )
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.fcc.lifeline.amount
+        tribal = spm_unit.household("is_on_tribal_land", period)
+        federal = p.standard + tribal * p.rural_tribal_supplement
+        lifeline = spm_unit("lifeline", period).astype(np.float64)
+        return max_(federal, lifeline / MONTHS_IN_YEAR)
 
 
 def monthly_ebb_discount(spm_unit, period, parameters, fcc, tribal, monthly_cost):
@@ -53,11 +109,13 @@ class ebb(Variable):
 
     def formula(spm_unit, period, parameters):
         tribal = spm_unit.household("is_on_tribal_land", period)
+        first = spm_unit("ebb_first_month", period)
         total = 0
-        for month in period.get_subperiods(MONTH):
+        for number, month in enumerate(period.get_subperiods(MONTH), 1):
             monthly_cost = monthly_broadband_cost(spm_unit, period, month)
             fcc = parameters(month.stop).gov.fcc
-            total = total + monthly_ebb_discount(
+            discount = monthly_ebb_discount(
                 spm_unit, period, parameters, fcc, tribal, monthly_cost
             )
+            total = total + where(first <= number, discount, 0)
         return total
