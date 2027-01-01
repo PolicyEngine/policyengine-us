@@ -108,3 +108,54 @@
     # Both returns use the same 1,000 on line 8.
     id_health_insurance_premiums_itemized_overlap: [1_000.0000, 500.0000]
     id_long_term_care_premiums_subtraction: [2_000.0000, 2_000.0000]
+
+- name: Itemizer reports only part of a care premium in the medical subtotal
+  period: 2025
+  input:
+    people:
+      a: &care {age: 62, long_term_health_insurance_premiums: 4_000}
+    tax_units:
+      first: &split
+        members: [a]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_long_term_care_premiums: 1_000
+    households: {one: *home_a}
+  output:
+    # Line 12 = 7,000 - 40,000 * 7.5% = 4,000.
+    # Line 15 = 4,000 - min(1,000, 4,000).
+    id_long_term_care_premiums_subtraction: 3_000.0000
+
+- name: Itemizers report a partial premium, no breakdown and an explicit zero
+  period: 2025
+  input:
+    people: {a: *care, b: *care, c: *care}
+    tax_units:
+      first: *split
+      second: &unsplit
+        members: [b]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+      third: &zero
+        <<: *split
+        members: [c]
+        itemized_medical_expenses_long_term_care_premiums: 0
+    households:
+      one: *home_a
+      two: *home_b
+      three: &home_c {members: [c], state_code: ID}
+  output:
+    # From 4,000 subtract 1,000 reported, 4,000 estimated or zero reported.
+    id_long_term_care_premiums_subtraction: [3_000.0000, 0.0000, 4_000.0000]
+
+- name: Itemizers report zero care premiums, no breakdown and a partial premium
+  period: 2025
+  input:
+    people: {c: *care, b: *care, a: *care}
+    tax_units: {first: *zero, second: *unsplit, third: *split}
+    households: {one: *home_c, two: *home_b, three: *home_a}
+  output:
+    # The middle return still uses all 4,000 on Schedule A.
+    id_long_term_care_premiums_subtraction: [4_000.0000, 0.0000, 3_000.0000]

@@ -97,6 +97,16 @@ def long_term_care_amounts(tax_unit, period, parameters):
 
         # Line 2 excludes premiums already deducted on line 14.
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
+        # An entered Schedule A split already excludes premiums on line 14.
+        # Keep the estimate for returns with no split, even in a mixed batch.
+        care_component = "itemized_medical_expenses_long_term_care_premiums"
+        supplied = reported(tax_unit, "itemized_medical_expenses", period) & reported(
+            tax_unit, care_component, period
+        )
+        if supplied.any():
+            schedule_a_care = where(
+                supplied, max_(0, tax_unit(care_component, period)), schedule_a_care
+            )
         # Line 12 is line 6 less line 8, the amount used for health insurance.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
         health = health_premiums_line_8(tax_unit, period)
