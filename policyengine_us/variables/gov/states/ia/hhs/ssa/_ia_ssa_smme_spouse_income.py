@@ -51,7 +51,9 @@ def ia_ssa_smme_spouse_income(person, period):
     (416.1161(a)(27); issue 10521)."""
     earned = person("ssi_earned_income", period)
     unearned = person("ssi_unearned_income", period)
-    exclusion = person("ssi_blind_or_disabled_working_student_exclusion", period)
+    exclusion = person(
+        "ssi_blind_or_disabled_working_student_exclusion_monthly", period
+    )
     not_ineligible = ia_ssa_smme_spouse_is_not_ineligible(person, period)
     spouse_exclusion = ia_ssa_spouse_value(person, period, exclusion) * not_ineligible
     spouse_earned = max_(

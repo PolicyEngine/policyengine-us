@@ -68,7 +68,7 @@ class ia_ssa_smme_countable_income(Variable):
         # the couple's presumed maximum value are not modeled.
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         unearned = person("ssi_unearned_income", period) + person(

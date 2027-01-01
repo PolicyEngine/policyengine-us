@@ -36,7 +36,7 @@ class va_ag_countable_income(Variable):
         # requires SSI policy; the model keeps the SSI exclusion.
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         # Chapter I section 24.1.1 excludes interest and dividends earned on

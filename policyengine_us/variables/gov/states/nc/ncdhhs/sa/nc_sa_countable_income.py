@@ -31,7 +31,7 @@ class nc_sa_countable_income(Variable):
         # $20 exclusion does not apply to a VA pension based on need.
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         # SA-3210 IV.B.4 allows qualifying impairment-related costs required for work.
