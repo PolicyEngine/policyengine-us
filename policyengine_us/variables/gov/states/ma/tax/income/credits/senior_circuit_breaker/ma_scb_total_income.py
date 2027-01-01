@@ -6,7 +6,7 @@ class ma_scb_eaedc(Variable):
     entity = TaxUnit
     label = "EAEDC received by the Massachusetts Senior Circuit Breaker filers"
     unit = USD
-    definition_period = MONTH
+    definition_period = YEAR
     defined_for = StateCode.MA
     reference = (
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section6"
@@ -16,12 +16,17 @@ class ma_scb_eaedc(Variable):
         # Section 6(k)(1) counts the taxpayer's cash assistance. A joint
         # grant covers both spouses once, but each can have a separate grant.
         person = tax_unit.members
-        filer = person("is_tax_unit_head_or_spouse", period.this_year)
-        grant = person("ma_eaedc_member_grant", period)
-        separate = person("ma_eaedc_separate_applicant", period)
-        own = tax_unit.sum(where(filer & separate, grant, 0))
-        joint = tax_unit.max(where(filer & ~separate, grant, 0))
-        return own + joint
+        filer = person("is_tax_unit_head_or_spouse", period)
+        # Membership can change during the year. Count each payment with
+        # the assistance unit in effect that month.
+        total = np.zeros(tax_unit.count, dtype=np.float64)
+        for month in period.get_subperiods(MONTH):
+            grant = person("ma_eaedc_member_grant", month)
+            separate = person("ma_eaedc_separate_applicant", month)
+            own = tax_unit.sum(where(filer & separate, grant, 0))
+            joint = tax_unit.max(where(filer & ~separate, grant, 0))
+            total = total + own + joint
+        return total
 
 
 class ma_scb_total_income(Variable):
