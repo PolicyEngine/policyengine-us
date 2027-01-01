@@ -481,3 +481,306 @@
       parent: {<<: *jobless, employment_income: 4_300.01}
   # $4,300.01 > $4,300 after excluding all $100.004.
   output: *single2020
+
+# IRC 86 caps taxable survivor benefits at 85% x $1,000 = $850 here.
+# IRC 219 allows the uncovered child's $100 contribution in full.
+# Each starts from $149,990 + $8.004 + $1.9939 = $149,999.9979
+# after adding $850 to $149,140 wages or deducting $100 from $150,090.
+# IRC 85(c) excludes $10,200 below $150,000. At whole cents, single tax
+# is $14,605.50 + 24% x ($150,000 - $12,400 - $85,525) = $27,103.50.
+- name: Survivor benefits just below the exclusion limit
+  keywords: &limits [dependent_income_limits]
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: &survivor {<<: *recipient, employment_income: 149_140, social_security_survivors: 1_000}
+  output: &excluded_tax
+    dependent_income_tax: [0.0000, 27_103.5000]
+
+- name: IRA deduction just below the exclusion limit
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      child: &saver {<<: *recipient, employment_income: 150_090, traditional_ira_contributions: 100}
+  output: *excluded_tax
+
+- name: New York counts full compensation just below the relative limit
+  keywords: *limits
+  period: 2020
+  input: &ny_relative
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &ny_parent {<<: *uc, employment_income: 4_199.993, unemployment_compensation: 100.006}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    # NY Tax Law 607(a), 616(a): $4,199.993 + $100.006 = $4,299.999
+    # below $4,300, so one exemption of $1,000. Federal income is $4,199.993.
+    ny_exemptions: 1_000.0000
+
+# IRC 61 and 152(d): $3,809.987 + $120.006 + $120.006 net rent
+# + $0.01 deducted expenses = $4,050.009, above $4,050 for either payment.
+# Single tax on $72,000 - $6,350 - $4,050 = $61,600 is
+# $932.50 + 15% x $28,625 + 25% x ($61,600 - $37,950) = $11,138.75.
+- name: Strike pay and net rent above the relative limit
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &renter
+        <<: *parent
+        employment_income: 3_809.987
+        strike_benefits: 120.006
+        rental_income: 120.006
+        expenses_deducted_from_business_and_rental_income: 0.01
+  output: &single2017
+    income_tax_before_credits: 11_138.7500
+
+- name: Unemployment and net rent above the relative limit
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *relative
+    people:
+      filer: *filer
+      parent: &rent_uc {<<: *renter, strike_benefits: 0, unemployment_compensation: 120.006}
+  output: *single2017
+
+# The same IRC 85(c) calculation in each order. With $8.004 strike pay,
+# interest of $1.986, $1.996 and $2.006 gives $149,999.99, $150,000
+# and $150,000.01. Only the last two include the $10,200 in income.
+# At the tie the tax rises by 24% x $10,200 = $2,448.
+- name: Survivor and IRA households around the exclusion limit
+  keywords: *limits
+  period: 2020
+  input: &four
+    people:
+      f1: *adult
+      p1: *survivor
+      f2: *adult
+      p2: &ira_tie {<<: *saver, taxable_interest_income: 1.996}
+      f3: *adult
+      p3: &ss_under {<<: *survivor, taxable_interest_income: 1.986}
+      f4: *adult
+      p4: &ira_over {<<: *saver, taxable_interest_income: 2.006}
+    marital_units:
+      a: {members: [f1]}
+      b: {members: [p1]}
+      c: {members: [f2]}
+      d: {members: [p2]}
+      e: {members: [f3]}
+      f: {members: [p3]}
+      g: {members: [f4]}
+      h: {members: [p4]}
+    tax_units:
+      one: {members: [f1, p1]}
+      two: {members: [f2, p2]}
+      three: {members: [f3, p3]}
+      four: {members: [f4, p4]}
+    households:
+      one: {members: [f1, p1], state_code: TX}
+      two: {members: [f2, p2], state_code: TX}
+      three: {members: [f3, p3], state_code: TX}
+      four: {members: [f4, p4], state_code: TX}
+  output: &uc_forward
+    taxable_unemployment_compensation: [0.0000, 0.0000, 0.0000, 10_200.0000, 0.0000, 0.0000, 0.0000, 10_200.0000]
+
+- name: Survivor and IRA households around the exclusion limit in reverse
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *four
+    people:
+      f1: *adult
+      p1: *ira_over
+      f2: *adult
+      p2: *ss_under
+      f3: *adult
+      p3: *ira_tie
+      f4: *adult
+      p4: *survivor
+  output: &uc_reverse
+    taxable_unemployment_compensation: [0.0000, 10_200.0000, 0.0000, 0.0000, 0.0000, 10_200.0000, 0.0000, 0.0000]
+
+- name: IRA and survivor households around the exclusion limit
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *four
+    people:
+      f1: *adult
+      p1: *saver
+      f2: *adult
+      p2: &ss_tie {<<: *survivor, taxable_interest_income: 1.996}
+      f3: *adult
+      p3: &ira_under {<<: *saver, taxable_interest_income: 1.986}
+      f4: *adult
+      p4: &ss_over {<<: *survivor, taxable_interest_income: 2.006}
+  output: *uc_forward
+
+- name: IRA and survivor households around the exclusion limit in reverse
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *four
+    people:
+      f1: *adult
+      p1: *ss_over
+      f2: *adult
+      p2: *ira_under
+      f3: *adult
+      p3: *ss_tie
+      f4: *adult
+      p4: *saver
+  output: *uc_reverse
+
+# NY Tax Law 607(a) and 616(a): adding $100.006 gives $4,299.999,
+# $4,300, $4,299.99 and $4,300.01. Only totals below $4,300 qualify.
+- name: New York relative limit with fractional unemployment
+  keywords: *limits
+  period: 2020
+  input: &four_ny
+    <<: *four
+    people:
+      f1: *filer
+      p1: *ny_parent
+      f2: *filer
+      p2: &ny_tie {<<: *ny_parent, employment_income: 4_199.994}
+      f3: *filer
+      p3: &ny_under {<<: *ny_parent, employment_income: 4_199.984}
+      f4: *filer
+      p4: &ny_over {<<: *ny_parent, employment_income: 4_200.004}
+    households:
+      one: {members: [f1, p1], state_code: NY}
+      two: {members: [f2, p2], state_code: NY}
+      three: {members: [f3, p3], state_code: NY}
+      four: {members: [f4, p4], state_code: NY}
+  output:
+    ny_exemptions: [1_000.0000, 0.0000, 1_000.0000, 0.0000]
+
+- name: New York relative limit with fractional unemployment in reverse
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *four_ny
+    people:
+      f1: *filer
+      p1: *ny_over
+      f2: *filer
+      p2: *ny_under
+      f3: *filer
+      p3: *ny_tie
+      f4: *filer
+      p4: *ny_parent
+  output:
+    ny_exemptions: [0.0000, 1_000.0000, 0.0000, 1_000.0000]
+
+# Both sources plus gross rent add $240.022. Wages of $3,809.968,
+# $3,809.978 and $3,809.988 give $4,049.99, $4,050 and $4,050.01.
+# Only the first qualifies. HOH on $72,000 - $9,350 - 2 x $4,050
+# gives $1,335 + 15% x $37,450 + 25% x ($54,550 - $50,800) = $7,890.
+- name: Strike pay and unemployment around the relative limit with net rent
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *four
+    people:
+      f1: *filer
+      p1: *renter
+      f2: *filer
+      p2: &rent_under {<<: *rent_uc, employment_income: 3_809.968}
+      f3: *filer
+      p3: &rent_tie {<<: *renter, employment_income: 3_809.978}
+      f4: *filer
+      p4: &rent_over {<<: *rent_uc, employment_income: 3_809.988}
+  output: &rent_forward
+    income_tax_before_credits: [11_138.7500, 7_890.0000, 11_138.7500, 11_138.7500]
+
+- name: Strike pay and unemployment around the relative limit with net rent in reverse
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *four
+    people:
+      f1: *filer
+      p1: *rent_over
+      f2: *filer
+      p2: *rent_tie
+      f3: *filer
+      p3: *rent_under
+      f4: *filer
+      p4: *renter
+  output: &rent_reverse
+    income_tax_before_credits: [11_138.7500, 11_138.7500, 7_890.0000, 11_138.7500]
+
+- name: Unemployment and strike pay around the relative limit with net rent
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *four
+    people:
+      f1: *filer
+      p1: *rent_uc
+      f2: *filer
+      p2: &strike_under {<<: *renter, employment_income: 3_809.968}
+      f3: *filer
+      p3: &uc_rent_tie {<<: *rent_uc, employment_income: 3_809.978}
+      f4: *filer
+      p4: &strike_over {<<: *renter, employment_income: 3_809.988}
+  output: *rent_forward
+
+- name: Unemployment and strike pay around the relative limit with net rent in reverse
+  keywords: *limits
+  period: 2017
+  input:
+    <<: *four
+    people:
+      f1: *filer
+      p1: *strike_over
+      f2: *filer
+      p2: *uc_rent_tie
+      f3: *filer
+      p3: *strike_under
+      f4: *filer
+      p4: *rent_uc
+  output: *rent_reverse
+
+# The same $27,103.50 below the cutoff in either order. At the tie
+# IRC 85(c) adds $10,200 x 24% = $2,448 to the child's tax.
+- name: Taxes just below and at the exclusion limit
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *three
+    people:
+      f1: *adult
+      p1: *survivor
+      f2: *adult
+      p2: *saver
+      f3: *adult
+      p3: *ss_tie
+  output:
+    dependent_income_tax: [0.0000, 27_103.5000, 0.0000, 27_103.5000, 0.0000, 29_551.5000]
+
+- name: Taxes just below and at the exclusion limit in reverse
+  keywords: *limits
+  period: 2020
+  input:
+    <<: *three
+    people:
+      f1: *adult
+      p1: *ss_tie
+      f2: *adult
+      p2: *saver
+      f3: *adult
+      p3: *survivor
+  output:
+    dependent_income_tax: [0.0000, 29_551.5000, 0.0000, 27_103.5000, 0.0000, 27_103.5000]
