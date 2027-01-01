@@ -1,0 +1,1 @@
+From September 2021, Hawaii's child care co-payment uses the same income as the eligibility test for a month that a household leaves blank while another household enters it. In 2026 a mother who earns $38,400 and enters her income for December only gets $4,512 a year instead of $6,976.
