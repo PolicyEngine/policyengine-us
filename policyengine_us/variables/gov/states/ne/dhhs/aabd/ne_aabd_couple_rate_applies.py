@@ -47,7 +47,7 @@ class ne_aabd_couple_rate_applies(Variable):
     def formula(person, period):
         return _ssi_couple_lives_independently(person, period)
 
-    def formula_2021_01_01(person, period):
+    def formula_2021_01_01(person, period, parameters):
         year = period.this_year
         arrangement = person("ne_aabd_living_arrangement", period)
         independent = arrangement == arrangement.possible_values.INDEPENDENT
@@ -57,7 +57,9 @@ class ne_aabd_couple_rate_applies(Variable):
         shared = (_ssi_couple_total(person, year, independent) == 2) | (
             _ssi_couple_total(person, year, unlicensed) == 2
         )
-        state_candidate = shared & _ne_aabd_meets_non_ssi_conditions(person, period)
+        state_candidate = shared & _ne_aabd_meets_non_ssi_conditions(
+            person, period, parameters
+        )
         both_state_candidates = _ssi_couple_total(person, year, state_candidate) == 2
 
         # 469 NAC 3-004.02(B)(iv) combines eligible independent spouses.

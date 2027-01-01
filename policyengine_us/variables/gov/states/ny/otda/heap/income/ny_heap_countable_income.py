@@ -15,7 +15,8 @@ class ny_heap_countable_income(Variable):
         "https://otda.ny.gov/programs/heap/HEAP-manual.pdf#page=37",
     )
     documentation = (
-        "Under 18 NYCRR 393.4(b), January approximates the application month. "
+        "18 NYCRR 393.4(b) governs household membership. January approximates "
+        "the application month under 18 NYCRR 393.4(c). "
         "Count twelve times positive January SSI, otherwise annual SSI. Other "
         "sources contribute one twelfth of annual income per month. Reporting SSI "
         "receipt alone can count a member and trigger the supplement without "

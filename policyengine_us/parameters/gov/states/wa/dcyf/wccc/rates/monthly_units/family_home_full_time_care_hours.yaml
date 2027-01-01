@@ -1,0 +1,13 @@
+description: Washington requires at least this many monthly hours of scheduled care with one licensed family home for a full-time unit under the Working Connections Child Care program.
+values:
+  # Preserve earlier estimates before the first modeled rate schedule.
+  0000-01-01: 0
+  2023-07-01: 110
+
+metadata:
+  unit: hour
+  period: month
+  label: Washington WCCC monthly care hours for full-time family home care
+  reference:
+    - title: WAC 110-15-0190(4), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190

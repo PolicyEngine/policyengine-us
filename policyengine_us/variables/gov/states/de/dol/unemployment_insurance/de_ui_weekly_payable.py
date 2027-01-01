@@ -2,26 +2,18 @@ from policyengine_us.model_api import *
 
 
 class de_ui_weekly_payable(Variable):
-    """Benefit paid for a week under 19 Del. C. § 3313(m): the weekly benefit
-    amount less the part of the week's payable wages that exceeds the greater
-    of $10 or 50% of the weekly benefit amount, rounded down to the next whole
-    dollar. Under § 3302(26) a claimant whose wages reach the weekly benefit
-    amount plus that allowance is not unemployed for the week; the formula
-    gives zero there too. Section 3302(26) also excludes any full-time week;
-    the formula does not test hours because weeks_unemployed counts only
-    weeks of unemployment, so the earnings it sees must come from an
-    otherwise qualifying week of less than full-time work. Such weeks include
-    a week after a layoff from a full-time job in which the claimant
-    continues unchanged work at a separate part-time job (Delaware DOL
-    employer FAQs), and can include a week after a cut in established
-    part-time hours (Annand v. Unemployment Insurance Appeal Board, Del.
-    Super. Ct. 2011).
-    For example, a $100 weekly benefit amount and $60 in payable part-time
-    wages give $100 - ($60 - $50) = $90. 19 DE Admin. Code 1202 § 22.1
-    supplies the definition for the partial claim procedure of a worker
-    still attached to the employer, and ordinary fluctuations in an
-    as-needed schedule do not establish eligibility by themselves (Sheene v.
-    Unemployment Insurance Appeal Board, Del. Super. Ct. 2023).
+    documentation = """
+    Benefit paid for one week: the weekly benefit amount less the part of the
+    week's payable wages above the greater of $10 or 50% of the weekly benefit
+    amount, with any fraction of a dollar dropped (19 Del. C. § 3313(m)). For
+    example, a $100 weekly benefit amount and $60 of part-time wages give $100
+    - ($60 - $50) = $90.
+
+    Under § 3302(26) a claimant whose wages reach the weekly benefit amount
+    plus that allowance is not unemployed for the week, and the formula gives
+    zero there too. § 3302(26) also leaves out any full-time week. The formula
+    does not test hours, because weeks_unemployed counts only weeks of
+    unemployment. de_ui says which weeks those are.
     """
 
     value_type = float
@@ -40,9 +32,9 @@ class de_ui_weekly_payable(Variable):
         "https://regulations.delaware.gov/api/AdminCode/title19/1202/d27f654d-b58c-4057-95cc-ff7e8c264e59#page=10",
         # Partial benefits after a full-time layoff with a continuing part-time job
         "https://labor.delaware.gov/divisions/unemployment-insurance/employer-faqs/",
-        # Annand v. Unemployment Insurance Appeal Board (2011), reduced part-time hours
+        # Del. Super. Ct., C.A. No. S10A-05-003 (2011), reduced hours
         "https://courts.delaware.gov/opinions/download.aspx?ID=157380#page=4",
-        # Sheene v. Unemployment Insurance Appeal Board (2023), as-needed hours
+        # Del. Super. Ct., C.A. No. N23A-02-001 (2023), as-needed hours
         "https://courts.delaware.gov/Opinions/Download.aspx?id=348980#page=7",
     )
 
