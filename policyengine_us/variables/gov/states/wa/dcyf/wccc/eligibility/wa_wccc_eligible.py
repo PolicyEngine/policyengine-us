@@ -33,6 +33,8 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("sstb_self_employment_income", year) != 0)
         | (person("farm_operations_income", year) != 0)
         | (person("partnership_self_employment_net_earnings", year) != 0)
+        # WAC 110-15-0045(1)(b) includes self-employment even at break-even.
+        | person("is_self_employed", year)
         | (person("weekly_hours_worked_before_lsr", year) > 0)
         | (person("hours_worked_last_week", year) > 0)
         | (person("monthly_hours_worked", year) > 0)
@@ -41,10 +43,17 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("medicaid_community_engagement_work_program_hours", year) > 0)
         | (
             add(
-                person, year, ["is_in_work_program", "is_snap_work_program_participant"]
+                person,
+                year,
+                [
+                    "is_in_work_program",
+                    "is_snap_work_program_participant",
+                    "is_complying_with_tanf_work_requirements",
+                ],
             )
             > 0
         )
+        | person("is_snap_workfare_participant", year)
         | person("is_snap_employment_training_student", year)
         | person("is_snap_employment_training_or_work_incentive_student", year)
         | person("is_federal_work_study_participant", year)
