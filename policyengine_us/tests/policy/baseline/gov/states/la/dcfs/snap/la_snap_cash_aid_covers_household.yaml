@@ -194,3 +194,37 @@
     la_snap_cash_aid_covers_household: false
     snap_countable_resources: 400
     meets_snap_categorical_eligibility: true
+
+- name: The $6 family says that it isn't enrolled
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        is_tanf_enrolled: {2026: false}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: The $6 family says that it takes FITAP up and enters $0
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        takes_up_tanf_if_eligible: {2026: true}
+        tanf: {2026: 0}
+  output:
+    la_snap_cash_aid_covers_household: true
+
+- name: An entered tanf_if_takes_up of $0 doesn't speak against aid
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        tanf_if_takes_up: {2026: 0}
+  output:
+    la_snap_cash_aid_covers_household: true
