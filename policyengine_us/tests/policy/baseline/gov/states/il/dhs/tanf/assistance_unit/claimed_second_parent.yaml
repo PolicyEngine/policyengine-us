@@ -1460,3 +1460,118 @@
     people: {other: *other_ssi, filer: *worker_zero, child: *five}
   output:
     il_tanf: [0.0000, 3846.0000]
+
+# 42 USC 1382a(b): 640 + 500 - 20 > 994. No SSI, and 1,140 > 631.
+- name: Mixed totals with a pension that exhausts SSI before the entered totals
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &survivor_parent
+        <<: *filer
+        age: 35
+        meets_ssi_disability_criteria: true
+        military_retirement_pay_survivors: 7680
+        taxable_private_pension_income: 6000
+      child: *five
+      other: &both_totals {<<: *other_ssi, pension_income: 7200}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+- name: Mixed totals with a pension that exhausts SSI after the entered totals
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *both_totals, filer: *survivor_parent, child: *five}
+  output:
+    il_tanf: [0.0000, 0.0000]
+
+# 994 - (640 + 350 - 20) = 24 SSI. PM 08-01-07-c leaves the child
+# alone in the case for 9 x 342 + 3 x 350 = 4,128.
+- name: Mixed totals with a pension leaving positive SSI before the entered totals
+  period: 2026
+  input:
+    <<: *lone_first
+    people:
+      filer: &small_pension {<<: *survivor_parent, taxable_private_pension_income: 4200}
+      child: *five
+      other: *both_totals
+  output:
+    il_tanf: [4128.0000, 0.0000]
+
+- name: Mixed totals with a pension leaving positive SSI after the entered totals
+  period: 2026
+  input:
+    <<: *lone_last
+    people: {other: *both_totals, filer: *small_pension, child: *five}
+  output:
+    il_tanf: [0.0000, 4128.0000]
+
+# Monthly pension at zero SSI is 994 + 20 - 640 = 374. One cent below
+# leaves SSI and a child-only grant. At and above it, income exceeds 631.
+- name: Mixed totals with monthly pensions one cent below, at and one cent above the SSI cutoff
+  period: 2026
+  input:
+    people:
+      low: {<<: *survivor_parent, taxable_private_pension_income: 4487.88}
+      low_child: *five
+      exact: {<<: *survivor_parent, person_id: 4, taxable_private_pension_income: 4488}
+      exact_child: {<<: *five, parent_1_id: 4}
+      high: {<<: *survivor_parent, person_id: 5, taxable_private_pension_income: 4488.12}
+      high_child: {<<: *five, parent_1_id: 5}
+      other: *both_totals
+    marital_units:
+      a: {members: [low]}
+      b: {members: [low_child]}
+      c: {members: [exact]}
+      d: {members: [exact_child]}
+      e: {members: [high]}
+      f: {members: [high_child]}
+      g: *alone
+    tax_units:
+      a: &below {members: [low, low_child]}
+      b: &at {members: [exact, exact_child]}
+      c: &above {members: [high, high_child]}
+      d: *alone
+    spm_units:
+      a: {<<: *below, is_tanf_enrolled: *months}
+      b: {<<: *at, is_tanf_enrolled: *months}
+      c: {<<: *above, is_tanf_enrolled: *months}
+      d: *alone
+    households:
+      a: {<<: *below, state_code: IL}
+      b: {<<: *at, state_code: IL}
+      c: {<<: *above, state_code: IL}
+      d: *alone_house
+  output:
+    il_tanf: [4128.0000, 0.0000, 0.0000, 0.0000]
+
+# PM 08-01-07-c: 3,312 / 12 = 276 exceeds both 777 - 617 = 160 and
+# 797 - 631 = 166. Disregard it below 994. Two get 9 x 617 + 3 x 631.
+- name: Mixed totals with a disabled filer before the Social Security total
+  period: 2026
+  input:
+    <<: *family_first
+    people:
+      filer: &disabled_filer
+        <<: *filer
+        age: 35
+        social_security_disability_reported: 3312
+        takes_up_ssi_if_eligible: false
+      partner: &claimed_partner {<<: *partner, age: 31}
+      child: &shared_five {<<: *child, age: 5}
+      other: &ss_neighbor {<<: *second_filer, age: 35, social_security: 1200}
+  output:
+    il_tanf: [7446.0000, 0.0000]
+
+- name: Mixed totals with a disabled filer after the Social Security total
+  period: 2026
+  input:
+    <<: *family_last
+    people:
+      other: *ss_neighbor
+      filer: *disabled_filer
+      partner: *claimed_partner
+      child: *shared_five
+  output:
+    il_tanf: [0.0000, 7446.0000]
