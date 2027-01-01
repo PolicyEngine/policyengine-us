@@ -41,14 +41,15 @@ def _may_have_need_reason(person, period):
     """Whether entries leave open that a parent has a need reason."""
     year = period.this_year
     # Study or training, a disability and treatment (BEM 703 pp. 6-12). Another
-    # family's direct entry of social_security_disability stores zero here, so
-    # the reported amount counts too.
+    # family's direct entry of is_full_time_student or social_security_disability
+    # stores zero here, so the school entry and the reported amount count too.
     signs = [
         person(name, year) > 0
         for name in (
             "is_full_time_college_student",
             "is_part_time_college_student",
             "is_in_secondary_school",
+            "is_in_k12_school",
             "four_year_college_student",
             "technical_institution_student",
             "weekly_snap_work_program_hours",
@@ -63,6 +64,7 @@ def _may_have_need_reason(person, period):
         person(name, period)
         for name in (
             "is_in_work_program",
+            "is_snap_work_program_participant",
             "is_in_substance_use_treatment_program",
             "receives_ssi",
         )
@@ -77,9 +79,11 @@ def _may_have_need_reason(person, period):
 
 
 def names_idle_parent(person, period, asked, has_need_reason):
-    """Children in care who name a parent without a need reason beside one who is asked.
+    """Children in care who name a parent without a need reason.
 
-    An enrolled family keeps its aid until the certification ends (BEM 703 p. 1).
+    Their other parent is asked, or lives elsewhere while another child is in
+    care too. An enrolled family keeps its aid until the certification ends
+    (BEM 703 p. 1).
     """
     year = period.this_year
     units = person.spm_unit.reference_entity.members_entity_id
@@ -88,12 +92,20 @@ def names_idle_parent(person, period, asked, has_need_reason):
     idle = ~asked & ~has_need_reason & ~_may_have_need_reason(person, period)
     idle &= person("age", year) >= 18
     idle &= ~person.spm_unit("mi_ccap_enrolled", period)
+    id_1 = person("parent_1_id", year)
+    id_2 = person("parent_2_id", year)
+    both_ids = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
     found = np.zeros(person.count, dtype=bool)
+    lone = np.zeros(person.count, dtype=bool)
     for own, other in ((first, second), (second, first)):
-        pair = in_care & (own >= 0) & (other >= 0)
-        pair = pair & (units[own] == units) & (units[other] == units)
-        found |= pair & idle[own] & asked[other]
-    return found
+        mine = in_care & (own >= 0) & (units[own] == units) & idle[own]
+        found |= mine & (other >= 0) & (units[other] == units) & asked[other]
+        lone |= mine & both_ids & (other < 0)
+    # BEM 703 p. 4 asks the parents separately for each child. Without another
+    # child in care the family keeps its aid, because the entries don't show
+    # whether a working relative is the guardian.
+    beside = person.spm_unit.any(in_care & ~lone)
+    return found | (lone & beside)
 
 
 def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason):

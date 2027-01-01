@@ -48,3 +48,31 @@
     state_code: TX
   output:
     co_omnisalud_income_eligible: false
+
+- name: Directly supplied Medicaid income levels still determine eligibility in 2027
+  period: 2027
+  input:
+    people:
+      lower: {medicaid_income_level: 1.0}
+      higher: {medicaid_income_level: 1.5}
+    households:
+      home: {members: [lower, higher], state_code: CO}
+  output:
+    co_omnisalud_income_eligible: [true, false]
+
+- name: Prior guideline applied to supplied 2024 Medicaid income levels
+  period: 2024
+  input:
+    people:
+      lower: {medicaid_income_level: 1.45}
+      higher: {medicaid_income_level: 1.46}
+    tax_units:
+      first: {members: [lower]}
+      second: {members: [higher]}
+    households:
+      first: {members: [lower], state_code: CO}
+      second: {members: [higher], state_code: CO}
+  output:
+    # 1.45 and 1.46 times $15,060 give $21,837 and $21,987.60.
+    # Only the first is below 150% of $14,580 = $21,870.
+    co_omnisalud_income_eligible: [true, false]

@@ -1,0 +1,406 @@
+- name: Washington counts monthly pay beside an explicitly excluded student
+  period: 2026
+  input: &base
+    people:
+      worker: &worker
+        age: 40
+        immigration_status: CITIZEN
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 15_600
+        monthly_employment_income:
+          2026-01: 1600
+          2026-02: 1600
+          2026-03: 1600
+          2026-04: 1600
+          2026-05: 1600
+          2026-06: 1600
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      student: &excluded
+        age: 22
+        immigration_status: REFUGEE
+        years_since_us_entry: 0
+        is_part_time_college_student: true
+        is_snap_ineligible_student: true
+    tax_units: &returns
+      worker_unit: {members: [worker]}
+      student_unit: {members: [student]}
+    spm_units:
+      home: &home
+        members: [worker, student]
+        wa_rca: &grant
+          2026-01: 450
+          2026-02: 450
+          2026-03: 450
+          2026-04: 450
+          2026-05: 450
+          2026-06: 450
+          2026-07: 450
+          2026-08: 450
+          2026-09: 450
+          2026-10: 450
+          2026-11: 450
+          2026-12: 450
+    households: &households
+      home: &wa {members: [worker, student], state_code: WA}
+  output:
+    # 7 CFR 273.11(d)(1) excludes the grant. Under 273.10(c)(2)(i),
+    # June net = 1600 x .8 - 209 = 1071, so 298 - 322 gives the $24 floor.
+    # July net = 800 - 209 = 591, giving 298 - 178 = 120.
+    # October net = 800 - 217 = 583, giving 306 - 175 = 131.
+    # 6 x 24 + 3 x 120 + 3 x 131 = 897.
+    snap_counts_pay_by_month: true
+    snap: {2026: 897, 2026-06: 24, 2026-07: 120, 2026-10: 131}
+
+- name: A part-time student with no exception has the same exclusion
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: &student
+        age: 22
+        immigration_status: REFUGEE
+        years_since_us_entry: 0
+        is_part_time_college_student: true
+  output:
+    # No child under 12 and no other exception. 6 x 24 + 3 x 120 + 3 x 131.
+    snap_counts_pay_by_month: true
+    snap: 897
+
+- name: Washington can determine monthly pay in 2023 without reading SNAP pay
+  period: 2023
+  input:
+    people:
+      worker:
+        <<: *worker
+        monthly_employment_income: {2023-01: 1600, 2023-02: 1600, 2023-03: 1600, 2023-04: 1600, 2023-05: 1600, 2023-06: 1600, 2023-07: 1000, 2023-08: 1000, 2023-09: 1000, 2023-10: 1000, 2023-11: 1000, 2023-12: 1000}
+      student: *student
+    tax_units: *returns
+    spm_units:
+      home:
+        members: [worker, student]
+        wa_rca: {2023-01: 450, 2023-02: 450, 2023-03: 450, 2023-04: 450, 2023-05: 450, 2023-06: 450, 2023-07: 450, 2023-08: 450, 2023-09: 450, 2023-10: 450, 2023-11: 450, 2023-12: 450}
+    households: *households
+  output:
+    # 6 x (1600 + 1000) = 15,600 and the only recipient is excluded.
+    snap_counts_pay_by_month: true
+
+- name: Washington energy assistance increases the June 2024 allotment
+  period: 2024
+  input:
+    people:
+      worker:
+        <<: *worker
+        age: 57
+        employment_income: 8_400
+        monthly_employment_income: {2024-01: 1200, 2024-02: 1200, 2024-03: 1200, 2024-04: 1200, 2024-05: 1200, 2024-06: 1200, 2024-07: 200, 2024-08: 200, 2024-09: 200, 2024-10: 200, 2024-11: 200, 2024-12: 200}
+      student: {<<: *excluded, age: 27}
+    tax_units: *returns
+    spm_units:
+      home:
+        members: [worker, student]
+        wa_rca: {2024-01: 450, 2024-02: 450, 2024-03: 450, 2024-04: 450, 2024-05: 450, 2024-06: 450, 2024-07: 450, 2024-08: 450, 2024-09: 450, 2024-10: 450, 2024-11: 450, 2024-12: 450}
+    households: *households
+  output:
+    # June income = 1200 x .8 - 198 = 762. Washington's annual energy
+    # payment gives the $483 utility allowance. Excess = 483 - 381 = 102.
+    # 30% rounded up falls from 229 to 198 on $660 net, adding $31 to $62.
+    # 200 x .8 is below the deduction. 6 x 93 + 3 x 291 + 3 x 292 = 2307.
+    snap_counts_pay_by_month: true
+    snap: {2024: 2307, 2024-06: 93, 2024-07: 291, 2024-10: 292}
+
+- name: Twenty hours of work meets the student exception
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, weekly_hours_worked_before_lsr: 20}
+  output: &counted
+    # $450 x 1/2 = $225 counts. Net = 1300 x .8 + 225 - 209 = 1056
+    # (1048 from October). Both give the minimum, 9 x 24 + 3 x 25 = 291.
+    snap_counts_pay_by_month: false
+    snap: 291
+
+- name: Nineteen hours falls short of the work exception
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, weekly_hours_worked_before_lsr: 19}
+  output:
+    # 19 < 20, so the grant contributes zero.
+    snap_counts_pay_by_month: true
+    snap: 897
+
+- name: A nonstudent refugee keeps the yearly average
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {age: 27, immigration_status: REFUGEE, years_since_us_entry: 0}
+  # Half the grant counts, giving 9 x 24 + 3 x 25.
+  output: *counted
+
+- name: One of two grant recipients is a nonstudent
+  period: 2026
+  input: &shared
+    people:
+      worker: *worker
+      student: *excluded
+      other: {age: 30, immigration_status: REFUGEE, years_since_us_entry: 0}
+    tax_units:
+      <<: *returns
+      other_unit: {members: [other]}
+    spm_units:
+      home: {members: [worker, student, other], wa_rca: *grant}
+    households:
+      home: {members: [worker, student, other], state_code: WA}
+  # 450 / 2 x .5 = 112.50 counts. Net rounds to 944 then 936.
+  # 298 - 284 is below the floor and 306 - 281 = 25. Total = 291.
+  output: *counted
+
+- name: A possible member keeps the entire grant for the pay check
+  period: 2026
+  input: *shared
+  output:
+    # One of two recipients qualifies, so retain all $450 before proration.
+    wa_rca_for_possible_snap_member: {2026-06: 450.0000}
+
+- name: Only an excluded student receives the grant
+  period: 2026
+  input: *base
+  output:
+    # Zero possible recipients x $450.
+    wa_rca_for_possible_snap_member: {2026-06: 0.0000}
+
+- name: A child of eleven leaves the parent exception unresolved
+  period: 2026
+  input: &with_child
+    people: &family
+      worker:
+        <<: *worker
+        person_id: 1
+        employment_income: 72_000
+        monthly_employment_income: {2026-01: 6000, 2026-02: 6000, 2026-03: 6000, 2026-04: 6000, 2026-05: 6000, 2026-06: 6000, 2026-07: 6000, 2026-08: 6000, 2026-09: 6000, 2026-10: 6000, 2026-11: 6000, 2026-12: 6000}
+      student: {<<: *student, person_id: 2}
+      child: &child {age: 11, person_id: 3, parent_1_id: 1, immigration_status: CITIZEN}
+    tax_units:
+      worker_unit: {members: [worker, child]}
+      student_unit: {members: [student]}
+    spm_units:
+      home: {members: [worker, student, child], wa_rca: *grant}
+    households:
+      home: {members: [worker, student, child], state_code: WA}
+  output:
+    # 11 < 12, so retain the $450 without asking about pay.
+    wa_rca_for_possible_snap_member: {2026-06: 450.0000}
+    snap_counts_pay_by_month: false
+
+- name: A child of twelve cannot trigger the parent exception
+  period: 2026
+  input:
+    <<: *with_child
+    people:
+      <<: *family
+      child: {<<: *child, age: 12}
+  output:
+    # 12 is outside the exception, leaving zero possible recipients.
+    wa_rca_for_possible_snap_member: {2026-06: 0.0000}
+    snap_counts_pay_by_month: true
+
+- name: A student of 49 remains subject to the student restriction
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, age: 49}
+  output:
+    # 49 < 50, so no grant counts.
+    snap_counts_pay_by_month: true
+    snap: 897
+
+- name: A student of 50 meets the age exception
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, age: 50}
+  # At 50 half the grant counts, giving 9 x 24 + 3 x 25.
+  output: *counted
+
+- name: A disabled student meets the disability exception
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, is_disabled: true}
+  # Half the grant counts, giving 9 x 24 + 3 x 25.
+  output: *counted
+
+- name: Federal work-study meets the student exception
+  period: 2026
+  input:
+    <<: *base
+    people:
+      worker: *worker
+      student: {<<: *student, is_federal_work_study_participant: true}
+  # Half the grant counts, giving 9 x 24 + 3 x 25.
+  output: *counted
+
+- name: A student entry does not affect workers in Washington and Oregon
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      student: *excluded
+      washington: *worker
+      oregon: *worker
+    tax_units:
+      <<: *returns
+      second: &second {members: [washington]}
+      third: &third {members: [oregon]}
+    spm_units:
+      home: *home
+      second: &no_grant {members: [washington], wa_rca: 0}
+      third: *third
+    households:
+      home: *wa
+      second: &alone {members: [washington], state_code: WA}
+      third: &oregon {members: [oregon], state_code: OR}
+  output: &independent
+    # No countable grant in any home. Each gets 6 x 24 + 3 x 120 + 3 x 131.
+    snap_counts_pay_by_month: [true, true, true]
+    snap: [897, 897, 897]
+
+- name: The same three households in reverse order
+  period: 2026
+  input:
+    people:
+      oregon: *worker
+      washington: *worker
+      worker: *worker
+      student: *excluded
+    tax_units:
+      third: *third
+      second: *second
+      worker_unit: {members: [worker]}
+      student_unit: {members: [student]}
+    spm_units:
+      third: *third
+      second: *no_grant
+      home: *home
+    households:
+      third: *oregon
+      second: *alone
+      home: *wa
+  # Each still gets 6 x 24 + 3 x 120 + 3 x 131.
+  output: *independent
+
+- name: A grant and an exclusion through June count the pay by month
+  period: 2024
+  input:
+    people:
+      worker: &two_halves
+        age: 57
+        immigration_status: CITIZEN
+        employment_income: 18_600
+        monthly_employment_income: {2024-01: 2250, 2024-02: 2250, 2024-03: 2250, 2024-04: 2250, 2024-05: 2250, 2024-06: 2250, 2024-07: 850, 2024-08: 850, 2024-09: 850, 2024-10: 850, 2024-11: 850, 2024-12: 850}
+      student: &first_half {<<: *student, is_snap_ineligible_student: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true}}
+    tax_units: *returns
+    spm_units:
+      home: &grant_first {members: [worker, student], wa_rca: {2024-01: 450, 2024-02: 450, 2024-03: 450, 2024-04: 450, 2024-05: 450, 2024-06: 450, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}}
+    households: *households
+  output:
+    # June net = 2250 x .8 - 198 = 1602, so the $23 floor. In July
+    # 850 x .8 - 198 = 482 less the excess 483 - 241 = 242 leaves 240,
+    # and 291 - 72 = 219. From July the student is out by the half-time rule.
+    snap_counts_pay_by_month: true
+    snap: {2024-06: 23, 2024-07: 219}
+
+- name: Two homes that enter the exclusion in opposite halves keep the average
+  period: 2024
+  input:
+    people:
+      worker: *two_halves
+      student: *first_half
+      worker_b: *two_halves
+      student_b: &second_half {<<: *student, is_snap_ineligible_student: {2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    tax_units:
+      <<: *returns
+      worker_b_unit: &worker_b_unit {members: [worker_b]}
+      student_b_unit: &student_b_unit {members: [student_b]}
+    spm_units:
+      home: *grant_first
+      home_b: &grant_second {members: [worker_b, student_b], wa_rca: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 450, 2024-08: 450, 2024-09: 450, 2024-10: 450, 2024-11: 450, 2024-12: 450}}
+    households:
+      home: *wa
+      home_b: &wa_b {members: [worker_b, student_b], state_code: WA}
+  output:
+    # Each home's entry stores false for the other's six blank months, where
+    # SNAP then counts the student. Pay by month would add to that error.
+    snap_counts_pay_by_month: [false, false]
+
+- name: The two homes with opposite halves in reverse order
+  period: 2024
+  input:
+    people:
+      worker_b: *two_halves
+      student_b: *second_half
+      worker: *two_halves
+      student: *first_half
+    tax_units:
+      worker_b_unit: *worker_b_unit
+      student_b_unit: *student_b_unit
+      <<: *returns
+    spm_units: {home_b: *grant_second, home: *grant_first}
+    households: {home_b: *wa_b, home: *wa}
+  output:
+    snap_counts_pay_by_month: [false, false]
+
+- name: An excluded student's pay does not fill a teacher's unpaid summer
+  period: 2024
+  input: &teacher
+    people: &teacher_people
+      worker: &teaches
+        age: 57
+        immigration_status: CITIZEN
+        employment_income: 21_600
+        monthly_employment_income: {2024-01: 2400, 2024-02: 2400, 2024-03: 2400, 2024-04: 2400, 2024-05: 2400, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 2400, 2024-10: 2400, 2024-11: 2400, 2024-12: 2400}
+      student: &earning
+        <<: *excluded
+        employment_income: 1_200
+        monthly_employment_income: {2024-01: 100, 2024-02: 100, 2024-03: 100, 2024-04: 100, 2024-05: 100, 2024-06: 100, 2024-07: 100, 2024-08: 100, 2024-09: 100, 2024-10: 100, 2024-11: 100, 2024-12: 100}
+    tax_units: *returns
+    spm_units:
+      home: {members: [worker, student], wa_rca: {2024-01: 450, 2024-02: 450, 2024-03: 450, 2024-04: 450, 2024-05: 450, 2024-06: 450, 2024-07: 450, 2024-08: 450, 2024-09: 450, 2024-10: 450, 2024-11: 450, 2024-12: 450}}
+    households: *households
+  output:
+    # 7 CFR 273.10(c)(3)(ii) averages the contract. 1800 x .8 - 198 = 1242
+    # net (1236 from October) leaves the $23 floor, 12 x 23 = 276.
+    snap_counts_pay_by_month: false
+    snap: 276
+
+- name: A dollar of the worker's own pay in each summer month counts by month
+  period: 2024
+  input:
+    <<: *teacher
+    people:
+      <<: *teacher_people
+      worker:
+        <<: *teaches
+        employment_income: 21_603
+        monthly_employment_income: {2024-01: 2400, 2024-02: 2400, 2024-03: 2400, 2024-04: 2400, 2024-05: 2400, 2024-06: 1, 2024-07: 1, 2024-08: 1, 2024-09: 2400, 2024-10: 2400, 2024-11: 2400, 2024-12: 2400}
+  output:
+    # 9 x 2400 + 3 x 1 = 21,603, with pay in every month.
+    snap_counts_pay_by_month: true
