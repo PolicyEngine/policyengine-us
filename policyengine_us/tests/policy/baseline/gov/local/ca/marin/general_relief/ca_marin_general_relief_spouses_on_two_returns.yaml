@@ -286,3 +286,180 @@
   # Two homes above $400, then $636 x 6 and ($387 - $275) x 6.
   output:
     ca_marin_general_relief: [0.0000, 0.0000, 3816.0000, 672.0000]
+
+- name: Residence - spouses listed together lived apart throughout 2025
+  period: 2025
+  input:
+    <<: *both
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+  # Section II.H and the July increase give one person $200 then $400.
+  # The applicant's $700 exceeds both limits. Section II.G allows $600.
+  output:
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit:
+      2025-06: 200.0000
+      2025-07: 400.0000
+    ca_marin_general_relief_personal_property_limit: {2025-07: 600.0000}
+
+- name: Residence - separation reported only by the other spouse
+  period: 2026
+  input:
+    <<: *both
+    people:
+      a: *saver
+      b: {<<: *other, is_separated: true}
+  # Sections 4.6 and 4.7 give the applicant the single limits.
+  # Savings of $700 exceed $400, so no month pays.
+  output: &apart_limits
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 600.0000}
+
+- name: Residence - a decree separates spouses even on one return
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+    people:
+      a: {<<: *saver, is_separated_under_decree: true}
+      b: *other
+  # The same single limits apply and $700 exceeds $400.
+  output: *apart_limits
+
+- name: Residence - only one family reports a spouse in custody through September
+  period: 2026
+  input:
+    people:
+      a: *saver
+      b:
+        <<: *other
+        receives_ssi: true
+        ssi: 0
+        is_incarcerated:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+      c: *saver
+      d: *other
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units: &two_families
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    families: *two_families
+    spm_units: *two_families
+  # $700 > $400 until October, then $700 <= $800. Only a applies.
+  # Sections 1.3 and 1.5 give 3 x $387 = $1,161 and 6 x $636 = $3,816.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-09: [400.0000, 800.0000]
+      2026-10: [800.0000, 800.0000]
+    ca_marin_general_relief_personal_property_limit:
+      2026-09: [600.0000, 1200.0000]
+      2026-10: [1200.0000, 1200.0000]
+    ca_marin_general_relief:
+      2026-09: [0.0000, 0.0000]
+      2026-10: [387.0000, 0.0000]
+      2026: [1161.0000, 3816.0000]
+
+- name: Residence - single and couple asset limits to the cent
+  period: 2026
+  input: &thresholds
+    people:
+      a: {<<: *adult, bank_account_assets: 399.99, personal_property: 599.99}
+      b: {<<: *other, is_separated: true}
+      c: {<<: *adult, bank_account_assets: 400, personal_property: 600}
+      d: {<<: *other, is_separated: true}
+      e: {<<: *adult, bank_account_assets: 400.01, personal_property: 600.01}
+      f: {<<: *other, is_separated: true}
+      g: {<<: *adult, bank_account_assets: 799.99, personal_property: 1199.99}
+      h: *other
+      i: {<<: *adult, bank_account_assets: 800, personal_property: 1200}
+      j: *other
+      k: {<<: *adult, bank_account_assets: 800.01, personal_property: 1200.01}
+      l: *other
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+      third: {<<: *home, members: [e, f]}
+      fourth: {<<: *home, members: [g, h]}
+      fifth: {<<: *home, members: [i, j]}
+      sixth: {<<: *home, members: [k, l]}
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    marital_units: &six_pairs
+      <<: *two_families
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+      sixth: {members: [k, l]}
+    families: *six_pairs
+    spm_units: *six_pairs
+  # Sections II.G and II.H with the July increase allow up to $400/$600
+  # for one or twice those amounts for two. Only a cent over fails.
+  output:
+    ca_marin_general_relief_liquid_asset_eligible:
+      2026-01: [true, true, false, true, true, false]
+    ca_marin_general_relief_personal_property_eligible:
+      2026-01: [true, true, false, true, true, false]
+
+- name: Residence - June 2025 savings limits to the cent
+  period: 2025
+  input:
+    <<: *thresholds
+    people:
+      a: {<<: *adult, bank_account_assets: 199.99}
+      b: {<<: *other, is_separated: true}
+      c: {<<: *adult, bank_account_assets: 200}
+      d: {<<: *other, is_separated: true}
+      e: {<<: *adult, bank_account_assets: 200.01}
+      f: {<<: *other, is_separated: true}
+      g: {<<: *adult, bank_account_assets: 399.99}
+      h: *other
+      i: {<<: *adult, bank_account_assets: 400}
+      j: *other
+      k: {<<: *adult, bank_account_assets: 400.01}
+      l: *other
+  # Section II.H allows $200 for one and 2 x $200 for two through June.
+  output:
+    ca_marin_general_relief_liquid_asset_eligible:
+      2025-06: [true, true, false, true, true, false]
+
+- name: Residence - different homes reported for the last six months only
+  period: 2026
+  input:
+    <<: *both
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: true}
+  # July through December are the reported months apart. Before July
+  # the couple limits are twice the single limits of $400 and $600.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-06: 800.0000
+      2026-07: 400.0000
+    ca_marin_general_relief_personal_property_limit:
+      2026-06: 1200.0000
+      2026-07: 600.0000
