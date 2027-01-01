@@ -437,3 +437,39 @@
     # 1.35 and 1.50 x $15,650 include equality. California covers $22,000
     # in January ($23,400 limit). An explicit false leaves November SNAP.
     lifeline_first_month: [1, 1, 11, 1, 1, 11, 1, 11]
+
+- name: Covered bills for January and July starts together in 2024
+  period: 2024
+  input: &two_starts
+    age: [39, 39]
+    state_code: [OH, OH]
+    is_lifeline_eligible: [true, true]
+    lifeline_first_month: [1, 7]
+    broadband_cost: [60, 60]
+    phone_cost: [0, 0]
+    fcc_monthly_broadband_cost:
+      2024-01: &no_service [0, 0]
+      2024-02: *no_service
+      2024-03: *no_service
+      2024-04: *no_service
+      2024-05: *no_service
+      2024-06: *no_service
+  output:
+    # The full year keeps min($60, $111). July starts get 6 x min($10, $9.25).
+    lifeline: [60.0000, 55.5000]
+
+- name: Covered bills for January and July starts together in 2025
+  period: 2025
+  input:
+    <<: *two_starts
+    fcc_monthly_broadband_cost: {2025-01: *no_service, 2025-02: *no_service, 2025-03: *no_service, 2025-04: *no_service, 2025-05: *no_service, 2025-06: *no_service}
+  output:
+    lifeline: [55.5000, 55.5000] # Both get 6 x min($10, $9.25)
+
+- name: Covered bills for January and July starts together in 2026
+  period: 2026
+  input:
+    <<: *two_starts
+    fcc_monthly_broadband_cost: {2026-01: *no_service, 2026-02: *no_service, 2026-03: *no_service, 2026-04: *no_service, 2026-05: *no_service, 2026-06: *no_service}
+  output:
+    lifeline: [55.5000, 55.5000] # Both get 6 x min($10, $9.25)
