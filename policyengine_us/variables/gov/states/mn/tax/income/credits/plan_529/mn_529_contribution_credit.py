@@ -35,9 +35,9 @@ def own_dependents(tax_unit, period):
     )
     named = tax_unit.project(tax_unit.any(filer))
     # Core fills blank flags with false when another return supplies one.
-    # Keep explicit roles for anyone outside the named filers.
+    # A child's flag does not specify the roles of the marital pair.
     blank = (
-        ~tax_unit.project(tax_unit.any(entered & ~filer))
+        ~(entered & ~filer)
         & ~person.tax_unit("tax_unit_roles_supplied", period)
         & ~person("is_separated", period)
     )

@@ -393,3 +393,38 @@
   output:
     # 1,749.45 - .50 x [0, 900, 899.99].
     mn_income_tax_before_refundable_credits: [1749.4500, 1299.4500, 1299.4550]
+
+- name: Minnesota families with a nonspouse flag on the child or on the 529 payer
+  period: 2026
+  input: &child_flags
+    people:
+      a: &earner44 {age: 44, employment_income: 60_000}
+      b: &saver40 {age: 40, investment_in_529_plan_indv: 1_000}
+      c: &child9 {age: 9, is_tax_unit_spouse: false}
+      d: *earner44
+      e: {<<: *saver40, is_tax_unit_spouse: false}
+      f: {age: 9}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    tax_units: &flag_returns
+      child: &child_flag {members: [a, b, c]}
+      payer: &payer_flag {members: [d, e, f]}
+    spm_units: *flag_returns
+    households:
+      first: {members: [a, b, c], state_code: MN}
+      second: {members: [d, e, f], state_code: MN}
+  output:
+    # M1529 line 1 counts the spouse's $1,000 x 50%, but no nonfiler payment.
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: Minnesota families with a nonspouse flag on the 529 payer or on the child
+  period: 2026
+  input:
+    <<: *child_flags
+    tax_units: {payer: *payer_flag, child: *child_flag}
+  output:
+    # 50% x [0, 1,000] up to $500.
+    mn_529_contribution_credit: [0.0000, 500.0000]
