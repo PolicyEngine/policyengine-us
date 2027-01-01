@@ -530,3 +530,23 @@
     # c: pre_subsidy_childcare_expenses on the authorized child resolves it.
     # Only that place qualifies under section 2.5, so 3_000 / 12 - 100 = 150.
     nj_ccap: {2026-09: [100.0000, 0.0000, 150.0000]}
+
+- name: NJ breakdown, full-time sibling with a charge but no attendance entries.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000, weekly_hours_worked_before_lsr: 35}
+      older: {age: 4, is_tax_unit_dependent: true, nj_ccap_time_category: FULL_TIME, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 2_400}
+      younger: {age: 3, is_tax_unit_dependent: true, nj_ccap_time_category: FULL_TIME, pre_subsidy_childcare_expenses: 10_800}
+    tax_units:
+      family: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], nj_ccap_enrolled: false, nj_ccap_copay: {2026-09: 100}, spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      family: {members: [parent, older, younger], state_code: NJ}
+  output:
+    # Both charges fall below the CC-230 (03/26) full-time rate. Under
+    # 10:15-9.1(k), 2_400 / 12 + 10_800 / 12 - 100 = 1_000.
+    # Main's pooled result agrees. Care hours or days settle the missing schedule.
+    nj_ccap: {2026-09: 1_000.0000}

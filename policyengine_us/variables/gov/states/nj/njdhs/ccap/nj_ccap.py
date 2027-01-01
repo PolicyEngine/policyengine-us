@@ -56,9 +56,14 @@ class nj_ccap(Variable):
             & spm_unit.any(in_care & ~active & ~reported)
         )
         itemized = spm_unit.any(reported & in_care)
+        eligible_child = person("nj_ccap_eligible_child", period)
         # Keep the pooled estimate if a larger bill covers unpriced care.
-        incomplete = spm_unit.any(receiving_care & ~reported) & (
-            family_bill > spm_unit.sum(charges)
+        incomplete = (
+            spm_unit.any(receiving_care & ~reported)
+            & (family_bill > spm_unit.sum(charges))
+        ) | (
+            spm_unit.any(eligible_child & reported & (charges > 0) & ~in_care)
+            & (family_bill > spm_unit.sum(where(in_care, max_(charges, 0), 0)))
         )
         uncovered_charges = spm_unit.sum(
             where(reported & in_care & ~receiving_care, max_(charges, 0), 0)
