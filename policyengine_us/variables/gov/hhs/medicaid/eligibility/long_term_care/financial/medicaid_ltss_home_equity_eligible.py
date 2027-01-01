@@ -5,23 +5,28 @@ from policyengine_us.tools.ltss_inputs import (
 from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
-def state_home_equity_limit(state, p, *, annual=False):
+def state_home_equity_limit(state, p, *, annual=False, by_fips=False):
     """Non-agricultural limit at the date of the supplied parameters."""
-    states = state.possible_values
     maximum = float(p.home_equity.limit)
     floor = min(float(p.home_equity.minimum_limit), maximum)
     # TX MEPD Appendix XXXI and DE DSSM 20320.7.B/E use the federal floor.
     # Keep the annual maximum outside the confirmed elections. The monthly
     # LTSS screen retains its existing treatment of other jurisdictions.
-    if annual:
-        use_floor = (state == states.TX) | (state == states.DE)
+    if by_fips:
+        use_floor = (state == 48) | (state == 10)
+        wyoming = state == 56
     else:
-        use_floor = ~(
-            (state == states.WA) | (state == states.NJ) | (state == states.CO)
-        )
+        states = state.possible_values
+        wyoming = state == states.WY
+        if annual:
+            use_floor = (state == states.TX) | (state == states.DE)
+        else:
+            use_floor = ~(
+                (state == states.WA) | (state == states.NJ) | (state == states.CO)
+            )
     # SPA WY-26-0004 raises Wyoming's election on July 1, 2026.
     return np.where(
-        state == states.WY,
+        wyoming,
         min(float(p.financial.wy.home_equity.limit), maximum),
         np.where(use_floor, floor, maximum),
     )

@@ -65,8 +65,21 @@ class is_medicaid_long_term_care_home_equity_eligible(Variable):
         limit = p.home_equity.limit
         exempt = np.zeros(person.count, dtype=bool)
         if period.start.year >= 2026 and np.any(receives_long_term_care):
-            state = person.household("state_code", period)
-            limit = state_home_equity_limit(state, p, annual=True)
+            # FIPS 60, 64 and 68 have no state name. Read FIPS directly
+            # unless the household supplied a code or name of its own.
+            household = person.household.reference_entity
+            named = reported(household, "state_code", period) | reported(
+                household, "state_name", period
+            )
+            fips = person.household("state_fips", period)
+            limit = state_home_equity_limit(fips, p, annual=True, by_fips=True)
+            if np.any(named):
+                state = person.household("state_code", period)
+                limit = where(
+                    household.project(named),
+                    state_home_equity_limit(state, p, annual=True),
+                    limit,
+                )
             # A missing month ends uninterrupted coverage. Only January counts.
             exempt = person(
                 "medicaid_ltss_grandfathered_pre_2006_home_equity", period.first_month

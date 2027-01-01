@@ -535,3 +535,90 @@
   output:
     # 42 USC 1396p(f)(1) restricts only long-term care services.
     is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
+
+# CMS 2026 minimum under 42 USC 1396p(f)(1). $700,000 is $52,000 below
+# $752,000. Each owner passes even without a corresponding state name.
+- name: Annual FIPS screen in American Samoa alone
+  period: 2026
+  input: &island_owner
+    age: 70
+    receives_medicaid_long_term_care_services: true
+    home_equity: 700_000
+    state_fips: 60
+  output: &below_floor
+    is_medicaid_long_term_care_home_equity_eligible: true
+
+- name: Annual FIPS screen in Micronesia alone
+  period: 2026
+  input: {<<: *island_owner, state_fips: 64}
+  output: *below_floor
+
+- name: Annual FIPS screen in the Marshall Islands alone
+  period: 2026
+  input: {<<: *island_owner, state_fips: 68}
+  output: *below_floor
+
+- name: Annual FIPS screen in Texas and three homes without state names
+  period: 2026
+  input:
+    people:
+      texan: &in_care {age: 70, receives_medicaid_long_term_care_services: true, home_equity: 700_000}
+      samoa: *in_care
+      micronesia: *in_care
+      marshall: *in_care
+    households:
+      tx: &texas_home {members: [texan], state_fips: 48}
+      as: &samoa_home {members: [samoa], state_fips: 60}
+      fm: &micronesia_home {members: [micronesia], state_fips: 64}
+      mh: &marshall_home {members: [marshall], state_fips: 68}
+    marital_units: {}
+  output: &all_below
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true]
+
+- name: Annual FIPS screen with Texas last
+  period: 2026
+  input:
+    people: {marshall: *in_care, micronesia: *in_care, samoa: *in_care, texan: *in_care}
+    households: {mh: *marshall_home, fm: *micronesia_home, as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output: *all_below
+
+# An owner outside care passes regardless of equity under 1396p(f)(1).
+- name: Annual FIPS screen in Texas beside an owner outside care
+  period: 2026
+  input:
+    people: {texan: *in_care, samoa: *outside_care}
+    households: {tx: *texas_home, as: *samoa_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true]
+
+- name: Annual FIPS screen with the owner outside care first
+  period: 2026
+  input:
+    people: {samoa: *outside_care, texan: *in_care}
+    households: {as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true]
+
+# Texas MEPD Appendix XXXI. $900,000 exceeds $752,000 by $148,000.
+- name: Annual FIPS screen keeps the Texas limit beside American Samoa
+  period: 2026
+  input:
+    people:
+      texan: &above_texas {<<: *in_care, home_equity: 900_000}
+      samoa: *in_care
+    households: {tx: *texas_home, as: *samoa_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+- name: Annual FIPS screen keeps the Texas limit with American Samoa first
+  period: 2026
+  input:
+    people: {samoa: *in_care, texan: *above_texas}
+    households: {as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]
