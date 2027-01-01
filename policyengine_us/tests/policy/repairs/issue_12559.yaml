@@ -171,3 +171,160 @@
   output:
     # 434 × 1 twice, because no child qualifies, and 4,573 × 0.38.
     vt_eitc: [434, 1_737.74, 434]
+
+# When one person enters an answer, Core stores false for everybody who didn't.
+# The next returns must come out as they do alone.
+- name: One return enters that its child qualifies and two others leave it blank
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent {age: 35}
+      child_a: {<<: &child {age: 10, is_tax_unit_dependent: true}, is_eitc_qualifying_child: true}
+      parent_b: *parent
+      child_b: *child
+      parent_c: &older {age: 55}
+      son: &son {age: 30, is_tax_unit_dependent: true}
+    tax_units:
+      a: &return_a {members: [parent_a, child_a], eitc: 3_060}
+      b: &return_b {members: [parent_b, child_b], eitc: 3_060}
+      c: &return_c {members: [parent_c, son], eitc: 649}
+    households:
+      a: &home_a {members: [parent_a, child_a], state_code: VT}
+      b: &home_b {members: [parent_b, child_b], state_code: VT}
+      c: &home_c {members: [parent_c, son], state_code: VT}
+  output:
+    # 3,060 × 0.38 twice, and 649 × 1 because the son of 30 is too old.
+    vt_eitc: [1_162.80, 1_162.80, 649]
+
+- name: The same three returns in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_c: *older
+      son: *son
+      parent_b: *parent
+      child_b: *child
+      parent_a: *parent
+      child_a: {<<: *child, is_eitc_qualifying_child: true}
+    tax_units: {c: *return_c, b: *return_b, a: *return_a}
+    households: {c: *home_c, b: *home_b, a: *home_a}
+  output:
+    vt_eitc: [649, 1_162.80, 1_162.80]
+
+- name: Another return enters the general qualifying child answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, is_irs_qualifying_child: true}
+      parent_b: *parent
+      child_b: *child
+    tax_units: {a: *return_a, b: *return_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    vt_eitc: [1_162.80, 1_162.80]  # 3,060 × 0.38
+
+- name: Another return enters the age test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, is_qualifying_child_dependent: true}
+      parent_b: *parent
+      child_b: *child
+    tax_units: {a: *return_a, b: *return_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    vt_eitc: [1_162.80, 1_162.80]  # 3,060 × 0.38
+
+- name: Another return enters that its child's number counts for the credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, eitc_identification_accepted: true}
+      parent_b: *parent
+      child_b: *child
+    tax_units: {a: *return_a, b: *return_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    vt_eitc: [1_162.80, 1_162.80]  # 3,060 × 0.38
+
+- name: Another return enters the identification test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, meets_eitc_identification_requirements: true}
+      parent_b: *parent
+      child_b: *child
+    tax_units: {a: *return_a, b: *return_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    vt_eitc: [1_162.80, 1_162.80]  # 3,060 × 0.38
+
+- name: Another return enters a number valid for work
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, has_ssn_valid_for_work: true}
+      parent_b: *parent
+      child_b: *child
+    tax_units: {a: *return_a, b: *return_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    vt_eitc: [1_162.80, 1_162.80]  # 3,060 × 0.38
+
+- name: A pupil of 19, a disabled son and a disabled grandmother beside an entered answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, is_eitc_qualifying_child: true, is_full_time_student: true}
+      parent_b: *parent
+      child_b: {age: 19, is_tax_unit_dependent: true, is_in_secondary_school: true}
+      parent_c: *older
+      son: {<<: *son, is_permanently_and_totally_disabled: true}
+      parent_d: *parent
+      grandmother:
+        age: 80
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        is_parent_of_filer_or_spouse: true
+    tax_units:
+      a: *return_a
+      b: *return_b
+      c: {members: [parent_c, son], eitc: 3_060}
+      d: {members: [parent_d, grandmother], eitc: 649}
+    households:
+      a: *home_a
+      b: *home_b
+      c: *home_c
+      d: {members: [parent_d, grandmother], state_code: VT}
+  output:
+    # A pupil under 24 and a disabled son of any age qualify, a parent doesn't.
+    vt_eitc: [1_162.80, 1_162.80, 1_162.80, 649]
+
+- name: An entered no for the older son doesn't take the younger child out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *older
+      son: {<<: *son, is_eitc_qualifying_child: false}
+      child: *child
+    tax_units:
+      unit: {members: [parent, son, child], eitc: 3_060}
+    households:
+      home: {members: [parent, son, child], state_code: VT}
+  output:
+    vt_eitc: 1_162.80  # 3,060 × 0.38

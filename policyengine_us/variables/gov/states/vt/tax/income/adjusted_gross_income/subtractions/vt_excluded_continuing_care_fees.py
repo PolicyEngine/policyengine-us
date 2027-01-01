@@ -17,6 +17,7 @@ class vt_excluded_continuing_care_fees(Variable):
         "entrance fees or recurring monthly payments above the applicable federal "
         "long-term care insurance premium limit. Only fees to a "
         "continuing-care community that Vermont regulates under 8 V.S.A. "
-        "chapter 151 count. Enter zero for payments within the limit and, "
-        "after a one-time entrance fee, for each later year in the calculation."
+        "chapter 151 count. Enter zero for payments within the limit. An amount "
+        "entered for one year carries into later years of the calculation, so enter "
+        "each later year's own amount, or zero."
     )
