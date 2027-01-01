@@ -1,20 +1,39 @@
 import numpy as np
 from policyengine_us.model_api import where
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility.mi_ccap_child_income_waived import (
     _filing_apart,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
-def has_need_reason(person, year):
-    """Work, approved full-time study or protective services (BEM 703 pp. 5-14)."""
-    return (
+def has_need_reason(person, period, parameters):
+    """Work, approved study or protective services (BEM 703 pp. 5-14)."""
+    year = period.this_year
+    reason = (
         (person("weekly_hours_worked_before_lsr", year) > 0)
         | person("is_full_time_student", year)
         | person("receives_or_needs_protective_services", year)
     )
+    # Approved hours of part-time study or training count too, as in
+    # mi_ccap_activity_eligible (BEM 703 pp. 9-12).
+    p = parameters(period).gov.states.mi.mdhhs.ccap.authorized_hours
+    if p.school_hours_count:
+        reason = reason | (person("mi_ccap_weekly_school_hours", year) > 0)
+    return reason
+
+
+def _entered_in_group(person, period):
+    """People whom an entry of false keeps in the program group.
+
+    As in mi_ccap_authorized_hours, it stands for a legal guardian or foster
+    parent, whom BEM 703 p. 4 asks for a reason too.
+    """
+    name = "mi_ccap_is_outside_program_group"
+    return reported(person, name, period) & ~person(name, period)
 
 
 def _or_entered_spouse(person, year, condition):
@@ -132,6 +151,7 @@ def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason
         | (filing_apart & person.spm_unit.any(filing_apart & named))
     )
     outside = person("mi_ccap_is_outside_program_group", period)
+    belongs |= _entered_in_group(person, period)
     leaves = outside | (spm_unit.project(settled) & ~belongs)
     # Keep the original test if no head or spouse would remain.
     remains = spm_unit.any(head_or_spouse & ~leaves)
@@ -171,4 +191,12 @@ def own_parents_have_need_reason(person, period, has_need_reason):
         adult = at_home & (units[index] == units) & (age[index] >= 18)
         has_parent |= adult
         eligible = eligible & (~at_home | (adult & ~idle_couple[index]))
-    return eligible & has_parent
+    # An idle guardian in the group ends the aid. A parent isn't a guardian.
+    guardian = (
+        head_or_spouse
+        & idle
+        & _entered_in_group(person, period)
+        & (linked_child_count(person, year, age < 18) == 0)
+        & (person("own_children_in_household", year) == 0)
+    )
+    return eligible & has_parent & ~person.spm_unit.any(guardian)

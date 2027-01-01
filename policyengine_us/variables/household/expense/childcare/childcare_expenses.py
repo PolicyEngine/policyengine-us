@@ -12,6 +12,9 @@ from policyengine_us.variables.gov.hhs.ccdf.child_care_subsidies_above_provider_
 from policyengine_us.variables.gov.hhs.ccdf.regular_child_care_charges_providers_absorb import (
     REGULAR_CARE_WRITE_OFFS,
 )
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_charges_above_rate import (
+    dc_subsidy_agrees,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
 )
@@ -76,10 +79,30 @@ def reported_childcare_expenses(spm_unit, period):
             raise ValueError(
                 "The reform and baseline SPM-unit populations do not match."
             )
-    change = 0
-    for name in SUBSIDIES_AND_WRITE_OFFS:
-        change += spm_unit(name, period) - spm_unit.current_law(name, period)
-    return reported - change
+    subsidy, absorbed = SUBSIDIES_AND_WRITE_OFFS
+    payment = spm_unit(subsidy, period)
+    baseline_payment = spm_unit.current_law(subsidy, period)
+    change = payment - baseline_payment
+    absorbed_change = spm_unit(absorbed, period) - spm_unit.current_law(
+        absorbed, period
+    )
+    # A positive annual entry that doesn't match DC's monthly payments
+    # leaves the provider's share unknown. Comparing it with a known share
+    # would turn missing information into a change in the family's bill.
+    # Zero means no aid, and repeal ends the provider's obligation.
+    compare = (absorbed_change != 0) & (payment > 0) & (baseline_payment > 0)
+    if np.any(compare):
+        compare &= spm_unit.household("state_code", period) == StateCode.DC
+    if np.any(compare):
+        # The state payment goes to zero under either form of repeal,
+        # even when a separate national total was supplied.
+        compare &= spm_unit("dc_child_care_subsidies", period) > 0
+        baseline = simulation.current_law_simulation().populations["spm_unit"]
+        known = dc_subsidy_agrees(spm_unit, period, payment) & dc_subsidy_agrees(
+            baseline, period, baseline_payment
+        )
+        absorbed_change = where(compare & ~known, 0, absorbed_change)
+    return reported - (change + absorbed_change)
 
 
 class childcare_expenses(Variable):

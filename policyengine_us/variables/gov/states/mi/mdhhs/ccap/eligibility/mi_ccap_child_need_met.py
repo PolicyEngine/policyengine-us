@@ -25,5 +25,5 @@ class mi_ccap_child_need_met(Variable):
         p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
         if not p.need_reasons_by_child:
             return person.filled_array(False)
-        reason = has_need_reason(person, period.this_year)
+        reason = has_need_reason(person, period, parameters)
         return own_parents_have_need_reason(person, period, reason)

@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility._need_reason
     has_need_reason,
     names_idle_parent,
 )
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 
 
 class mi_ccap_eligible_child(Variable):
@@ -48,7 +51,16 @@ class mi_ccap_eligible_child(Variable):
         full_time_student = in_secondary_school | person(
             "is_full_time_student", period.this_year
         )
-        graduating_student = high_school_student & full_time_student
+        # Only an entry for this pupil shows part-time attendance. Somebody
+        # else's entry fills this row with false. An enrolled child stays
+        # eligible for the whole 12-month certification period (BEM 703 p.1).
+        part_time = entered_for(
+            person, "is_full_time_student", period.this_year
+        ) & ~person("is_full_time_student", period.this_year)
+        enrolled = person.spm_unit("mi_ccap_enrolled", period)
+        graduating_student = (
+            high_school_student & full_time_student & (enrolled | ~part_time)
+        )
         age_eligible = (
             (age < p.child_age_limit)
             | (extended_status & (age < p.disabled_child_age_limit))
@@ -64,7 +76,6 @@ class mi_ccap_eligible_child(Variable):
             income_eligible = person.spm_unit("mi_ccap_income_eligible", period)
             income_waived = person("mi_ccap_child_income_waived", period)
             # Enrollment can establish a request for care before any billing.
-            enrolled = person.spm_unit("mi_ccap_enrolled", period)
             eligible = (
                 eligible & (in_care | enrolled) & (income_eligible | income_waived)
             )
@@ -79,7 +90,7 @@ class mi_ccap_eligible_child(Variable):
             outside = person("mi_ccap_is_outside_program_group", period)
             asked = person("is_tax_unit_head_or_spouse", year) & ~outside
             idle_parent = names_idle_parent(
-                person, period, asked, has_need_reason(person, year)
+                person, period, asked, has_need_reason(person, period, parameters)
             )
             activity_test = person.spm_unit("meets_ccdf_activity_test", year)
             eligible = eligible & (activity_test | ~idle_parent)

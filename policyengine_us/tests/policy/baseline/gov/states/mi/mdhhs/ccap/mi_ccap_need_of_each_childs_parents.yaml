@@ -604,3 +604,131 @@
       <<: *claimed_people
       father: {<<: *dependent, is_snap_work_program_participant: true}
   output: *both_children
+
+# BEM 703 pp. 9-12 accept approved part-time study and training.
+- name: A claimed father with approved hours of study keeps the aid for both children
+  period: 2025
+  input:
+    <<: *claimed
+    people:
+      <<: *claimed_people
+      father: {<<: *dependent, mi_ccap_weekly_school_hours: 12}
+  output: *both_children
+
+- name: A mother with approved hours of study qualifies the child who isn't the idle father's
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      mother:
+        person_id: 1
+        age: 30
+        weekly_hours_worked_before_lsr: 0
+        is_full_time_student: false
+        mi_ccap_weekly_school_hours: 30
+  output:
+    # 30 x 2 + 10 = 70 hours, authorized as 80 and paid as 90.
+    # $9.60 x 90 x 26 / 12 for the older child.
+    mi_ccap: {2025-01: 1_872.0000}
+    mi_ccap_eligible_child: {2025-01: [false, false, true, false]}
+
+- name: The mother's five hours count from April beside her idle mother and a brother with forty
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, parent_1_id: 5, weekly_hours_worked_before_lsr: 5}
+      brother: {<<: *father, parent_1_id: 5, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      grandmother: {<<: *grandmother, person_id: 5}
+      older: *older
+    tax_units:
+      family: {members: [mother, older]}
+      brother: {members: [brother]}
+      grandmother: {members: [grandmother]}
+    marital_units:
+      m: {members: [mother]}
+      b: {members: [brother]}
+      g: {members: [grandmother]}
+      o: {members: [older]}
+    spm_units:
+      unit: &relatives_home {members: [mother, brother, grandmother, older]}
+    households:
+      home: {<<: *relatives_home, state_code: MI}
+  output:
+    # BEM 703 p. 4 asks neither the idle grandmother nor the brother. March
+    # still pays his 90 hours, $9.60 x 90 x 26 / 12. April pays the mother's
+    # 5 x 2 + 10 = 20 as 30 hours, $9.60 x 30 x 26 / 12.
+    mi_ccap: {2026-03: 1_872.0000, 2026-04: 624.0000}
+
+# BEM 703 p. 4 lists legal guardians and foster parents. Entering false for
+# mi_ccap_is_outside_program_group keeps one in the group.
+- name: An idle guardian entered as part of the group beside a home with an idle brother
+  period: 2026
+  input: &guardians
+    people:
+      mother: *mother
+      guardian: &guardian
+        <<: *grandmother
+        person_id: 5
+        mi_ccap_is_outside_program_group: {2026-04: false, 2026-10: false}
+      older: *older
+      m2: &m5 {<<: *mother, person_id: 6}
+      brother: &idle_brother {<<: *father, person_id: 7}
+      o2: &o5 {<<: *older, person_id: 8, parent_1_id: 6}
+    tax_units:
+      family: {members: [mother, older]}
+      guardian: {members: [guardian]}
+      family2: {members: [m2, o2]}
+      brother: {members: [brother]}
+    marital_units:
+      m: {members: [mother]}
+      g: {members: [guardian]}
+      o: {members: [older]}
+      m2: {members: [m2]}
+      b: {members: [brother]}
+      o2: {members: [o2]}
+    spm_units:
+      unit: &guardians_home {members: [mother, guardian, older]}
+      other: &brothers_home {members: [m2, brother, o2]}
+    households:
+      home: {<<: *guardians_home, state_code: MI}
+      second: {<<: *brothers_home, state_code: MI}
+  output:
+    # Nothing with the idle guardian, $9.60 x 90 x 26 / 12 with the brother.
+    mi_ccap: {2026-04: [0.0000, 1_872.0000], 2026-10: [0.0000, 1_872.0000]}
+
+- name: The home with the idle brother comes first
+  period: 2026
+  input:
+    <<: *guardians
+    people:
+      m2: *m5
+      brother: *idle_brother
+      o2: *o5
+      mother: *mother
+      guardian: *guardian
+      older: *older
+    spm_units:
+      other: *brothers_home
+      unit: *guardians_home
+    households:
+      second: {<<: *brothers_home, state_code: MI}
+      home: {<<: *guardians_home, state_code: MI}
+  output:
+    # $9.60 x 90 x 26 / 12 with the brother, nothing with the idle guardian.
+    mi_ccap: {2026-04: [1_872.0000, 0.0000], 2026-10: [1_872.0000, 0.0000]}
+
+- name: A guardian who works one hour keeps the aid
+  period: 2026
+  input:
+    <<: *guardians
+    people:
+      mother: *mother
+      guardian: {<<: *guardian, weekly_hours_worked_before_lsr: 1}
+      older: *older
+      m2: *m5
+      brother: *idle_brother
+      o2: *o5
+  output:
+    # Everybody asked has a reason, and the mother's 90 hours are the longest.
+    mi_ccap: {2026-04: [1_872.0000, 1_872.0000]}
