@@ -38,9 +38,11 @@ class msp_countable_income(Variable):
     3. 50% of remaining earned income excluded
 
     Two Medicare spouses normally combine income before taking one federal
-    $20 exclusion. When exactly one is in qualifying medical care, each uses
-    their own income and exclusion for that month. When both are in care,
-    the couple computation continues (20 CFR 416.414(b)(2)-(3)).
+    $20 exclusion. In a month in which one spouse lives in a medical facility and
+    the other at home, each uses their own income and exclusion (42 CFR
+    435.602(a)(2)(iii), 42 U.S.C. 1396r-5(b)(1)). When both are in facilities, the
+    couple computation continues, unless SSI pays exactly one of them as a
+    resident (20 CFR 416.414(b)(2)-(3)).
 
     A spouse who is not on Medicare and is eligible for SSI (20 CFR 416.1801(c))
     is not an ineligible spouse, so nothing is deemed from that spouse and the
