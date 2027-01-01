@@ -59,8 +59,9 @@ def left_out_of_income(tax_unit, period):
     # An entered gross income or AGI already holds the whole income.
     own_gross = reported(person, "irs_gross_income", period)
     left_out = where(own_gross, 0, left_out)
-    # Only the deduction for filers born before 1946 reads the parts of a pension.
-    # The others read the total, so they don't deduct a pension missing from it.
+    # Tier one reads the pension parts. The tier three military retirement
+    # calculations also use the tier one amount, but apply their own caps
+    # for missing pensions before this adjustment.
     reads_parts = tax_unit("mi_retirement_benefits_deduction_tier_one_eligible", period)
     if has_input_for_period(person.simulation, "irs_gross_income", period):
         # Core fills a spouse's missing gross income with zero, so a pension that
