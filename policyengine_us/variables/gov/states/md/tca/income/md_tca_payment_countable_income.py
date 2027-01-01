@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_earned_
     countable_earnings,
 )
 from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_income import (
-    net_countable_income,
+    income_before_unit_support,
 )
 
 
@@ -26,26 +26,38 @@ class md_tca_payment_countable_income(Variable):
         rate = parameters(period).gov.states.md.tca.income.deductions.earned.recipient
         earnings = countable_earnings(spm_unit, period, parameters, rate)
         unearned = spm_unit("md_tca_countable_unearned_income", period)
-        # The applicant and recipient disregards differ only for counted
-        # earnings. Without any, the income of the eligibility test sets the
-        # payment, so an entered countable amount counts here too.
-        gross = spm_unit.members("md_tca_gross_earned_income", period)
-        return where(
-            spm_unit.any(gross != 0),
-            earnings + unearned,
-            spm_unit("md_tca_countable_income", period),
-        )
+        tested = spm_unit("md_tca_countable_earned_income", period)
+        return adjusted_total(spm_unit, period, earnings - tested, earnings + unearned)
 
     def formula_2022_12_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.md.tca.income.deductions.earned
         rate = spm_unit.filled_array(p.recipient)
         earnings = countable_earnings(spm_unit, period, parameters, rate)
-        # Support paid and the share of an undocumented member's income apply
-        # to the payment too (COMAR 07.03.03.13 A(3) and E(3)(d)). The income
-        # of the eligibility test already has them.
-        gross = spm_unit.members("md_tca_gross_earned_income", period)
-        return where(
-            spm_unit.any(gross != 0),
-            net_countable_income(spm_unit, period, parameters, earnings, rate),
-            spm_unit("md_tca_countable_income", period),
+        # Compare before unit support so its zero floor cannot hide the
+        # wage adjustment when the entered total includes other income.
+        test_rate = where(
+            spm_unit("is_tanf_enrolled", period), p.recipient, p.applicant
         )
+        tested, _ = income_before_unit_support(
+            spm_unit,
+            period,
+            parameters,
+            spm_unit("md_tca_countable_earned_income", period),
+            test_rate,
+        )
+        payment, unit_support = income_before_unit_support(
+            spm_unit, period, parameters, earnings, rate
+        )
+        net_payment = payment - min_(unit_support, max_(payment, 0))
+        return adjusted_total(spm_unit, period, payment - tested, net_payment)
+
+
+def adjusted_total(spm_unit, period, change, payment):
+    total = spm_unit("md_tca_countable_income", period)
+    # Preserve unitemized income. A zero beside earnings may be input padding.
+    adjusted = where(
+        spm_unit("is_tanf_enrolled", period), total, max_(total + change, 0)
+    )
+    adjusted = where(total == 0, payment, adjusted)
+    gross = spm_unit.members("md_tca_gross_earned_income", period)
+    return where(spm_unit.any(gross != 0), adjusted, total)

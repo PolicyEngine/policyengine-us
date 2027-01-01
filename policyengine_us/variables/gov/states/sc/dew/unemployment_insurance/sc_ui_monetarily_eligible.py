@@ -31,8 +31,8 @@ class sc_ui_monetarily_eligible(Variable):
         base_period = whole_cents(person("sc_ui_base_period_wages", period))
         # § 41-27-310: all three requirements must be met. Positive wages
         # and the 1.5x high-quarter test imply wages in at least two quarters.
-        meets_high_quarter = high_quarter >= p.min_high_quarter_wages * 100
-        meets_base_period = base_period >= p.min_base_period_wages * 100
+        meets_high_quarter = high_quarter >= whole_cents(p.min_high_quarter_wages)
+        meets_base_period = base_period >= whole_cents(p.min_base_period_wages)
         meets_multiplier = reaches_multiple(
             base_period, p.base_period_wages_multiplier, high_quarter
         )

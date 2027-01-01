@@ -19,7 +19,9 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
     the basic standard deduction plus the additions for age, but not
     blindness, and gross income equal to that amount requires a return. From
     2026, with a zero exemption amount, a married individual filing separately
-    must file even with no gross income.
+    must file even with no gross income. A filer with gross income whose
+    spouse heads another return counts as filing separately even if the
+    filing status says single, unless they have an EITC qualifying child.
     That test applies to every filer, including one who can be claimed as a
     dependent (with the section 63(c)(5) limited basic standard deduction),
     and section 6012(a)(1)(C) adds that filer's unearned income and standard
@@ -74,7 +76,10 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
             0 if p.income.exemption.suspended else p.income.exemption.amount
         )
         filing_status = tax_unit("filing_status", period)
-        separate = filing_status == filing_status.possible_values.SEPARATE
+        separate = (filing_status == filing_status.possible_values.SEPARATE) | (
+            tax_unit("eitc_childless_filer_with_spouse_on_another_return", period)
+            & (gross_income > 0)
+        )
         head_can_be_claimed = tax_unit("head_is_dependent_elsewhere", period)
         spouse_can_be_claimed = tax_unit("spouse_is_dependent_elsewhere", period)
 

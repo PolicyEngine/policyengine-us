@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    tax_unit_parent_indices,
 )
 
 
@@ -54,27 +55,33 @@ def _value_by_positive_id(target_id, member_id, values, selector):
     return where(matched, selected_values[safe_index], result)
 
 
+def _absent_parent_on_return(person, period):
+    """A named parent files on this return from a different home."""
+    home = person.household.reference_entity.members_entity_id
+    filer = person("is_tax_unit_head_or_spouse", period)
+    absent = np.zeros(person.count, dtype=bool)
+    for parent in tax_unit_parent_indices(person, period):
+        absent |= (parent >= 0) & filer[parent] & (home[parent] != home)
+    return absent
+
+
 def medicaid_in_current_tax_household(person, period):
-    """Count the filer's own dependents and retain spouses (42 CFR 435.603(f))."""
+    """Count the filer's dependents under 42 CFR 435.603(f)(1)."""
     known = person("medicaid_has_known_claiming_tax_unit", period)
+    outside = person("claimed_as_dependent_on_another_return", period)
+    exception = person("medicaid_tax_dependent_exception_non_custodial_parent", period)
+    # From January 2014, (f)(2)(iii) changes the child's household. Keep
+    # the child on an absent parent's return unless another claim overrides
+    # it. With no evidence of that placement retain the resident default.
+    if period.start.year >= 2014 and np.any(exception & ~known & ~outside):
+        exception = exception & ~_absent_parent_on_return(person, period)
     claimed_elsewhere = person("is_tax_unit_dependent", period) & where(
         known,
         person("medicaid_claiming_tax_unit_id", period)
         != person.tax_unit("tax_unit_id", period),
-        person("claimed_as_dependent_on_another_return", period)
-        | person("medicaid_tax_dependent_exception_non_custodial_parent", period),
+        outside | exception,
     )
-    if not np.any(claimed_elsewhere):
-        return ~claimed_elsewhere
-
-    # Use actual membership since distinct units can both have a default id of 0.
-    unit = person.tax_unit.reference_entity.members_entity_id
-    spouses_together = (
-        (person.marital_unit.nb_persons() == 2)
-        & person.marital_unit.all(person("age", period) >= 18)
-        & (person.marital_unit.min(unit) == person.marital_unit.max(unit))
-    )
-    return ~claimed_elsewhere | spouses_together
+    return ~claimed_elsewhere
 
 
 def medicaid_external_claimed_sum(person, period, target_tax_unit_id, values):
@@ -103,7 +110,7 @@ def medicaid_claiming_tax_unit_value(person, period, values):
     )
 
 
-def medicaid_known_claim_by_named_parent(person, period):
+def medicaid_known_claim_by_named_parent(person, period, absent_only=False):
     """Resolve parent ids against a known claiming tax unit elsewhere.
 
     Returns two person arrays: whether a known claiming tax unit other than
@@ -111,7 +118,8 @@ def medicaid_known_claim_by_named_parent(person, period):
     parent the person's ids name. An id matches the head's or spouse's
     person_id wherever they live, unless it names a co-resident, in which
     case that co-resident must be the head or spouse. Both are false for
-    everyone when no parent id is set.
+    everyone when no parent id is set. With absent_only, match only the
+    named parent who does not live with the child.
 
     Matching a claimant elsewhere by person_id relies on the id contract in
     _parent_links: with a known claiming tax unit, person ids must be
@@ -150,6 +158,38 @@ def medicaid_known_claim_by_named_parent(person, period):
             named = named | (
                 (parent_id != 0)
                 & (parent_id == claimant_id)
-                & ((home < 0) | home_is_claimant)
+                & ((home < 0) | (home_is_claimant & (not absent_only)))
             )
     return claimed_elsewhere, claimed_elsewhere & named
+
+
+def medicaid_claimed_by_absent_parent(person, period):
+    """Apply (f)(2)(iii) only when one named parent lives with the child."""
+    first, second = co_resident_parent_indices(person, period)
+    one_home = (first >= 0) != (second >= 0)
+    if not np.any(one_home):
+        return one_home
+    external, absent = medicaid_known_claim_by_named_parent(
+        person, period, absent_only=True
+    )
+    # A joint claim by both parents is not a claim only by the absent
+    # parent (1 TAC 366.1107(d)(3)). Without an ID use the listed return.
+    resident = np.maximum(first, second)
+    unit = person.tax_unit.reference_entity.members_entity_id
+    on_return = where(
+        person("medicaid_has_known_claiming_tax_unit", period),
+        person.tax_unit("tax_unit_id", period)[resident]
+        == person("medicaid_claiming_tax_unit_id", period),
+        unit[resident] == unit,
+    )
+    resident_claims = on_return & person("is_tax_unit_head_or_spouse", period)[resident]
+    current = person("is_tax_unit_dependent", period) & (
+        person("medicaid_has_known_claiming_tax_unit", period)
+        | ~person("claimed_as_dependent_on_another_return", period)
+    )
+    return (
+        one_home
+        & ~resident_claims
+        & person("medicaid_non_filer_child_age_eligible", period)
+        & where(external, absent, current & _absent_parent_on_return(person, period))
+    )
