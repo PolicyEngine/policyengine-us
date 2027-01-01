@@ -1,0 +1,1 @@
+From 2024 on, Texas energy aid counts a military survivor annuity once when it also appears in `pension_survivors`. In 2026, a 62-year-old widow with a $21,000 annuity in both entries gets up to $1,200 a year. The Medicare Part B premium withheld from Social Security no longer counts as income there.
