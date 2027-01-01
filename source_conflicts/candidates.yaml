@@ -21865,6 +21865,34 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:chplus-free-coverage-limit
+  program: chip
+  years:
+    from: 2022
+    type: calendar
+  question: Does a New York family with income above 222 and below 223 percent of the poverty level owe a Child Health Plus premium?
+  sources:
+  - kind: statute
+    citation: N.Y. Public Health Law 2510(9)(e)(i) and (ii)
+    url: https://www.nysenate.gov/legislation/laws/PBH/2510
+  - kind: guidance
+    citation: NY State of Health, 2026 Income Levels for Medicaid, Child Health Plus and Essential Plan
+    url: https://info.nystateofhealth.ny.gov/sites/default/files/2026%20Income%20Levels_for%20Medicaid,%20CHPlus%20&%20EP.pdf
+  - kind: agency-practice
+    citation: New York State Department of Health, Child Health Plus, Eligibility and Cost, revised February 2026
+    url: https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm
+  readings:
+    statute: From October 1, 2022 no payment is required for children "whose family household income is less than two hundred twenty-three percent of the non-farm federal poverty level".
+    other: The chart lists "Free CHPlus" at "< 222% FPL" and the "$15 Premium" at ">222% to 250% FPL". The Department's table ends free insurance for a family of four at $6,105 a month, which is 222 percent.
+  example: In 2026 a couple with two school-age children and $73,400 in wages is at 222.4 percent. The statute charges nothing. The chart charges $30 a month, or $360 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/family_cap.yaml
+    prs: []
+  state: ruled
+  note: PolicyEngine follows the statute. The two limits are $330 of yearly income apart for a family of four in 2026.
 - id: us-ny:child-care-credit-self-employment-earned-income
   program: income-tax
   years:
