@@ -21,9 +21,11 @@ class ny_real_property_tax_credit_property_market_value(Variable):
         "filer's assessment for a missing or nonpositive share. "
         "Confirm ny_real_property_tax_credit_same_home_shares to include other "
         "members' positive shares in that home. They count only if the head "
-        "or joint spouse reports a positive share, assessment or real estate "
-        "taxes of their own on the return. Without confirmation, only "
-        "filers' shares count. Supply the full total for mixed properties "
+        "or joint spouse reports a positive home share, assessment or real "
+        "estate taxes of their own. A positive medicaid_ltss_home_ownership_share "
+        "also establishes ownership. With no explicit total, the estimate "
+        "cannot fall below that owner's medicaid_ltss_home_market_value "
+        "in any month with a positive share. Supply the full total for mixed properties "
         "or shares held outside the return."
     )
     reference = (
@@ -44,9 +46,9 @@ class ny_real_property_tax_credit_same_home_shares(Variable):
         "if all primary residence shares on this return are in the claimants' "
         "home. A shared address or dependent status alone does not establish "
         "shared ownership. Other members' positive shares count only if the "
-        "head or joint spouse reports a positive share, assessment or real "
-        "estate taxes of their own on the return. False leaves ownership "
-        "unconfirmed."
+        "head or joint spouse reports a positive home share (including an "
+        "LTSS ownership share), assessment or real estate taxes of their own. "
+        "False excludes other members' shares."
     )
     reference = (
         "https://www.nysenate.gov/legislation/laws/TAX/606",  # (e)(7)(C)
