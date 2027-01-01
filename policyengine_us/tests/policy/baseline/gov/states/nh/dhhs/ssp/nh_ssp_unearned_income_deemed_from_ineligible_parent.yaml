@@ -1451,11 +1451,26 @@
     <<: *apart
     people:
       <<: *named
-      child: {<<: *november, age: 17}
+      child: {<<: *november, age: 17, parent_2_id: 99}
   output:
-    # The one-parent budget still gives 11 x 559 + 994 and 11 x 7 + 27.
+    # One parent lives with the child, so 11 x 559 + 994 and 11 x 7 + 27.
     ssi: [0, 0, 7_143]
     nh_ssp: [0, 0, 104]
+
+- name: Both parents on separate returns earn too much through November at yearly age 17
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *apart
+    people:
+      a: {<<: *earner, employment_income: 72_000}
+      b: *resident
+      child: {<<: *november, age: 17}
+  output:
+    # (6,000 - 85) / 2 - 1,491 = 1,466.50 > 1,014, and more with one parent's
+    # 994. So only December pays, 994 and 27.
+    ssi: [0, 0, 994]
+    nh_ssp: [0, 0, 27]
 
 - name: Both named parents in the same tax unit
   period: 2026
