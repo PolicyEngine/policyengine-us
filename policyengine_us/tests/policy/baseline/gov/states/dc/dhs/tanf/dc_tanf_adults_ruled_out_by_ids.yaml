@@ -1,0 +1,290 @@
+- name: Case 1, both parent IDs rule out the mother's brother.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35}
+      child: &child {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      adult: &brother {age: 30, person_id: 3}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [mother, child, adult]}
+    households:
+      residence: {members: [mother, child, adult], state_code: DC}
+  # Section 4-205.15(d) excludes the brother. All $160/month is disregarded.
+  output: {dc_tanf: 7_548.0000}  # 12 x 629
+
+- name: Case 2, the brother's wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: &worker {<<: *brother, employment_income: 18_000, weekly_hours_worked: 40}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 without his $1,500/month
+
+- name: Case 3, the brother's savings do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: &saver {<<: *brother, bank_account_assets: 3_500}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 without his $3,500
+
+- name: Case 4, a college student of 20 is too old for section 4-205.15(a)(2).
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &one_return
+    <<: *home
+    people:
+      <<: *people
+      adult: &student {age: 20, person_id: 3, is_tax_unit_dependent: true, is_full_time_college_student: true, parent_1_id: 1, parent_2_id: 98}
+    tax_units:
+      family: {members: [mother, child, adult]}
+  output: {dc_tanf: 7_548.0000}  # Mother and younger child, 12 x 629
+
+- name: Case 5, the grown daughter outside college has no work requirement in this unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people:
+      <<: *people
+      adult: {age: 20, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 98}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 without a sanction
+
+- name: Case 6, the grown student's wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people:
+      <<: *people
+      adult: {<<: *student, employment_income: 12_000}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 without her $1,000/month
+
+- name: Case 7, the brother's hours cannot meet the enrolled mother's work rule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, weekly_hours_worked: 20}
+      adult: {<<: *brother, weekly_hours_worked: 15}
+    spm_units:
+      unit: {members: [mother, child, adult], is_tanf_enrolled: true}
+  # With a child of 8 she needs 30 hours. Her 20 hours leave a 6% sanction.
+  output: {dc_tanf: 7_095.1200}  # 12 x 629 x 0.94
+
+- name: Case 8, without parent IDs the adult claiming an unrelated child on SSI could be the father.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &without_ids
+    people: &unrelated
+      mother: {age: 35, employment_income: 1_920, weekly_hours_worked: 35, own_children_in_household: 1}
+      child: {age: 8, is_tax_unit_dependent: true}
+      adult: {age: 30, bank_account_assets: 3_200}
+      other: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, ssi: 9_600}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult, other]}
+    spm_units:
+      unit: {members: [mother, child, adult, other]}
+    households:
+      residence: {members: [mother, child, adult, other], state_code: DC}
+  # The mother's count alone cannot distinguish her brother (12 x $629)
+  # from the father, who joins under section 4-205.15(a)(1). Keep the
+  # published result until the child's second parent ID settles it.
+  # His $3,200 exceeds $3,000.
+  output: {dc_tanf: 0.0000}
+
+- name: Case 9, one ID leaves open whether the brother is the father.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &open
+    <<: *home
+    people: &possible
+      <<: *people
+      child: {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+  output: {dc_tanf: 9_636.0000}  # 12 x 803 for three
+
+- name: Case 10, the possible father's wages count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *possible, adult: *worker}
+  output: {dc_tanf: 0.0000}  # $1,660/month exceeds the applicant income limit
+
+- name: Case 11, the possible father's savings count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *possible, adult: *saver}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000
+
+- name: Case 12, the second ID names the father at home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &parents
+      <<: *people
+      child: {<<: *child, parent_2_id: 3}
+  output: {dc_tanf: 9_636.0000}  # 12 x 803 for three
+
+- name: Case 13, the named father's savings count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *parents, adult: *saver}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000
+
+- name: Case 14, a pregnant sister can qualify independently.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *brother, is_pregnant: true}
+  output: {dc_tanf: 9_636.0000}  # Model keeps three, 12 x 803
+
+- name: Case 15, a separately filing stepparent joins under section 4-205.15(a)(1A).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 36, person_id: 3}
+    marital_units:
+      couple: {members: [mother, adult]}
+      minor: {members: [child]}
+  output: {dc_tanf: 9_636.0000}  # 12 x 803 for three
+
+- name: Case 16, neither parent lives with the grandmother and her son.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, age: 58}
+      child: {<<: *child, parent_1_id: 98}
+  output: {dc_tanf: 9_636.0000}  # Model keeps three possible members, 12 x 803
+
+- name: Case 18, without a count or IDs the possible parent's savings count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *without_ids
+    people: &no_count
+      <<: *unrelated
+      mother: {age: 35, employment_income: 1_920, weekly_hours_worked: 35}
+  output: {dc_tanf: 0.0000}  # $3,200 > $3,000
+
+- name: Case 19, without a count or IDs the possible parent stays in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *without_ids
+    people: {<<: *no_count, adult: {age: 30}}
+  output: {dc_tanf: 9_636.0000}  # 12 x 803 for three
+
+- name: Case 20, explicit zero counts do not override both IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, own_children_in_household: 0}
+      child: {<<: *child, own_children_in_household: 0}
+      adult: {<<: *brother, own_children_in_household: 0}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two
+
+- name: Case 21, parent IDs apply only within each home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m1: *mother
+      c1: *child
+      a1: *brother
+      m2: &m2 {<<: *mother, person_id: 21}
+      c2: &c2 {age: 8, person_id: 22, is_tax_unit_dependent: true, parent_1_id: 21}
+      a2: &a2 {<<: *brother, person_id: 23}
+      m3: &m3 {<<: *mother, person_id: 31}
+      c3: &c3 {<<: *child, person_id: 32, parent_1_id: 31, parent_2_id: 93}
+      a3: &a3 {<<: *worker, person_id: 33}
+      m4: &m4 {<<: *mother, age: 58, person_id: 41}
+      c4: &c4 {<<: *child, person_id: 42, parent_1_id: 94, parent_2_id: 95}
+      a4: &a4 {<<: *brother, person_id: 43}
+    tax_units:
+      family1: {members: [m1, c1]}
+      separate1: {members: [a1]}
+      family2: {members: [m2, c2]}
+      separate2: {members: [a2]}
+      family3: {members: [m3, c3]}
+      separate3: {members: [a3]}
+      family4: {members: [m4, c4]}
+      separate4: {members: [a4]}
+    spm_units:
+      unit1: {members: [m1, c1, a1]}
+      unit2: {members: [m2, c2, a2]}
+      unit3: {members: [m3, c3, a3]}
+      unit4: {members: [m4, c4, a4]}
+    households:
+      home1: {members: [m1, c1, a1], state_code: DC}
+      home2: {members: [m2, c2, a2], state_code: DC}
+      home3: {members: [m3, c3, a3], state_code: DC}
+      home4: {members: [m4, c4, a4], state_code: DC}
+  # 12 x 629 with a brother ruled out, 12 x 803 with one ID or neither parent home.
+  output: {dc_tanf: [7_548.0000, 9_636.0000, 7_548.0000, 9_636.0000]}
+
+- name: Case 22, reversing the homes preserves each family's result.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m4: *m4
+      c4: *c4
+      a4: *a4
+      m3: *m3
+      c3: *c3
+      a3: *a3
+      m2: *m2
+      c2: *c2
+      a2: *a2
+      m1: *mother
+      c1: *child
+      a1: *brother
+    tax_units:
+      family4: {members: [m4, c4]}
+      separate4: {members: [a4]}
+      family3: {members: [m3, c3]}
+      separate3: {members: [a3]}
+      family2: {members: [m2, c2]}
+      separate2: {members: [a2]}
+      family1: {members: [m1, c1]}
+      separate1: {members: [a1]}
+    spm_units:
+      unit4: {members: [m4, c4, a4]}
+      unit3: {members: [m3, c3, a3]}
+      unit2: {members: [m2, c2, a2]}
+      unit1: {members: [m1, c1, a1]}
+    households:
+      home4: {members: [m4, c4, a4], state_code: DC}
+      home3: {members: [m3, c3, a3], state_code: DC}
+      home2: {members: [m2, c2, a2], state_code: DC}
+      home1: {members: [m1, c1, a1], state_code: DC}
+  # 12 x 803 for grandmother and possible father, 12 x 629 for each other home.
+  output: {dc_tanf: [9_636.0000, 7_548.0000, 9_636.0000, 7_548.0000]}

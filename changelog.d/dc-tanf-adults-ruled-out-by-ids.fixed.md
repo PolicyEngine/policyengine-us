@@ -1,0 +1,1 @@
+D.C. TANF now excludes an adult when a parent lives at home and both parent IDs for every child rule out that adult. For a mother, her child and her brother, annual TANF changes from $9,636 to $7,548 if he has no income and from $0 to $7,548 if he earns $1,500 a month.
