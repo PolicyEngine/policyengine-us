@@ -40,17 +40,18 @@ def ga_liheap_has_electric_vendor_route(spm_unit, period):
     all-in-rent class is rent that "includes utilities with no separate bill
     for heating/cooling costs". This route, like a bill for the main heating
     fuel, therefore takes precedence over the all-utilities direct payment,
-    which keeps renters with no separate bill. The FY2024 matrix note ("The
-    main fuel type is not always where the benefit is applied") pays the
-    main-fuel amount when the benefit goes to the electric bill. The FY2025
-    and FY2026 matrices keep the asterisk on "main heating fuel type*" but
-    print no note, so the FY2024 note is carried forward. The pre-subsidy bill
+    which keeps renters with no separate bill. The FY2024 and FY2027 matrix
+    note ("The main fuel type is not always where the benefit is applied")
+    pays the main-fuel amount when the benefit goes to the electric bill. The
+    FY2025 and FY2026 matrices keep the asterisk on "main heating fuel type*"
+    but print no note, so the note is applied to them too. The pre-subsidy bill
     matches heating_expense and avoids the program-dependent subsidies in
     electricity_expense.
     Manual pages 4, 57, 82 and 89:
     https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=4
-    FY2024 matrix:
+    FY2024 and FY2027 matrices:
     https://liheapch.acf.gov/docs/2024/benefits-matricies/GA_BenefitMatrix_2024.pdf
+    https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx
     """
     return (
         spm_unit("heat_expense_included_in_rent", period)

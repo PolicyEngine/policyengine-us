@@ -33,8 +33,6 @@ brackets:
         2024-01-01: 622
         2025-01-01: 637
         2026-01-01: 656
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 25_000
     amount:
@@ -43,8 +41,6 @@ brackets:
         2024-01-01: 414
         2025-01-01: 424
         2026-01-01: 437
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 50_000
     amount:
@@ -53,8 +49,6 @@ brackets:
         2024-01-01: 207
         2025-01-01: 212
         2026-01-01: 218
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 75_000
     amount:
@@ -63,8 +57,6 @@ brackets:
         2024-01-01: 103
         2025-01-01: 106
         2026-01-01: 109
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 100_000
     amount:
@@ -73,8 +65,6 @@ brackets:
         2024-01-01: 77
         2025-01-01: 79
         2026-01-01: 82
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 200_000
     amount:
@@ -83,8 +73,6 @@ brackets:
         2024-01-01: 51
         2025-01-01: 53
         2026-01-01: 54
-      metadata:
-        uprating: gov.irs.uprating
   - threshold:
       2023-01-01: 350_000
     amount:
@@ -92,5 +80,3 @@ brackets:
         2023-01-01: 25
         2025-01-01: 26
         2026-01-01: 27
-      metadata:
-        uprating: gov.irs.uprating

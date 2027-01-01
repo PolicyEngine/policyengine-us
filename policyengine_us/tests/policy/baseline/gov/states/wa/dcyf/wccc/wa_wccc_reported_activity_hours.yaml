@@ -1,0 +1,243 @@
+# WAC 110-15-0190. Adams County preschool center half days cost $26.59.
+# Ten days x 12 months pay $3,190.80. At 110 hours, 30 pay $9,572.40.
+- name: A student can report monthly activity without weekly work hours.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a1: &worker {age: 35, employment_income: 18_000, weekly_hours_worked_before_lsr: 16, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      b1: &second {age: 29, employment_income: 18_000, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 109.99}
+      c1: &center {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 10}
+      a2: *worker
+      b2: {<<: *second, wa_wccc_approved_activity_hours: 110}
+      c2: *center
+      a3: *worker
+      b3: {<<: *second, wa_wccc_approved_activity_hours: 110.01}
+      c3: *center
+      a4: &single {age: 35, employment_income: 18_000, is_part_time_college_student: true}
+      c4: *center
+      a5: {<<: *single, wa_wccc_approved_activity_hours: -1}
+      c5: *center
+      a6: {<<: *single, wa_wccc_approved_activity_hours: 109.99}
+      c6: *center
+      a7: {<<: *single, wa_wccc_approved_activity_hours: 110}
+      c7: *center
+    tax_units:
+      below: {members: &one [a1, b1, c1]}
+      at: {members: &two [a2, b2, c2]}
+      above: {members: &three [a3, b3, c3]}
+      blank: {members: &four [a4, c4]}
+      default: {members: &five [a5, c5]}
+      single_below: {members: &six [a6, c6]}
+      single_at: {members: &seven [a7, c7]}
+    spm_units:
+      below: &bill {members: *one, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      at: {<<: *bill, members: *two}
+      above: {<<: *bill, members: *three}
+      blank: {<<: *bill, members: *four}
+      default: {<<: *bill, members: *five}
+      single_below: {<<: *bill, members: *six}
+      single_at: {<<: *bill, members: *seven}
+    households:
+      below: &adams {members: *one, state_code: WA, county_str: ADAMS_COUNTY_WA}
+      at: {<<: *adams, members: *two}
+      above: {<<: *adams, members: *three}
+      blank: {<<: *adams, members: *four}
+      default: {<<: *adams, members: *five}
+      single_below: {<<: *adams, members: *six}
+      single_at: {<<: *adams, members: *seven}
+  output:
+    wa_child_care_subsidies: [3190.80, 9572.40, 9572.40, 9572.40, 9572.40, 3190.80, 9572.40]
+
+- name: Shared activity hours apply on joint and separate returns.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: {<<: *worker, wa_wccc_approved_activity_hours: 40}
+      q1: {<<: *second, weekly_hours_worked_before_lsr: 16, wa_wccc_approved_activity_hours: 40}
+      k1: *center
+      p2: *worker
+      q2: {<<: *second, weekly_hours_worked_before_lsr: 16, wa_wccc_approved_activity_hours: 110}
+      k2: *center
+      p3: {<<: *worker, wa_wccc_approved_activity_hours: 52}
+      q3: {age: 29, employment_income: 12_000, weekly_hours_worked_before_lsr: 12}
+      k3: *center
+      p4: {<<: *worker, wa_wccc_approved_activity_hours: 17}
+      q4: {age: 29, employment_income: 3_600, weekly_hours_worked_before_lsr: 4}
+      k4: {<<: *center, childcare_attending_days_per_month: 8}
+    tax_units:
+      forty: {members: &forty [p1, q1, k1]}
+      full: {members: &full [p2, q2, k2]}
+      student3: {members: [p3, k3]}
+      other3: {members: [q3]}
+      student4: {members: [p4, k4]}
+      other4: {members: [q4]}
+    spm_units:
+      forty: {<<: *bill, members: *forty}
+      full: {<<: *bill, members: *full}
+      twelve: {<<: *bill, members: &twelve [p3, q3, k3]}
+      four: {<<: *bill, members: &few [p4, q4, k4]}
+    households:
+      forty: {<<: *adams, members: *forty}
+      full: {<<: *adams, members: *full}
+      twelve: {<<: *adams, members: *twelve}
+      four: {<<: *adams, members: *few}
+  output:
+    # Eight half days x $26.59 x 12 = $2,552.64.
+    wa_child_care_subsidies: [3190.80, 9572.40, 3190.80, 2552.64]
+
+- name: Two unrelated families report activity independently.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      student: *worker
+      child: *center
+      other: &unreported {<<: *single, weekly_hours_worked_before_lsr: 16}
+      dependent: *center
+    tax_units: &returns
+      first: {members: &first [student, child]}
+      second: {members: &other [other, dependent]}
+    spm_units: &expenses
+      first: {<<: *bill, members: *first}
+      second: {<<: *bill, members: *other}
+    households: &homes
+      first: {<<: *adams, members: *first}
+      second: {<<: *adams, members: *other}
+  output:
+    wa_child_care_subsidies: [9572.40, 3190.80]
+
+- name: All parents enter the default for the whole year.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      student: &default {<<: *unreported, wa_wccc_approved_activity_hours: -1}
+      child: *center
+      other: *default
+      dependent: *center
+    tax_units: *returns
+    spm_units: *expenses
+    households: *homes
+  output:
+    wa_child_care_subsidies: [3190.80, 3190.80]
+
+- name: A family home needs 110 hours of scheduled care as well as activity.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: *worker
+      c1: &half {<<: *center, wa_wccc_provider_type: FAMILY_HOME}
+      p2: *worker
+      c2: &day {<<: *half, wa_wccc_day_type: FULL_DAY}
+      p3: *worker
+      c3: {<<: *day, childcare_hours_per_day: 10.99}
+      p4: *worker
+      c4: {<<: *day, childcare_hours_per_day: 11}
+      p5: *worker
+      c5: {<<: *day, childcare_hours_per_day: 11.01}
+      p6: *worker
+      c6: {<<: *day, childcare_attending_days_per_month: 21}
+      p7: *worker
+      c7: {<<: *day, childcare_attending_days_per_month: 22}
+      p8: *worker
+      c8: {<<: *day, childcare_attending_days_per_month: 23}
+      p9: *worker
+      c9: {<<: *half, age: 8, wa_wccc_day_type: PARTIAL_DAY}
+    tax_units:
+      half: {members: &h1 [p1, c1]}
+      full: {members: &h2 [p2, c2]}
+      below: {members: &h3 [p3, c3]}
+      at: {members: &h4 [p4, c4]}
+      above: {members: &h5 [p5, c5]}
+      days21: {members: &h6 [p6, c6]}
+      days22: {members: &h7 [p7, c7]}
+      days23: {members: &h8 [p8, c8]}
+      school: {members: &h9 [p9, c9]}
+    spm_units:
+      half: &home_bill {members: *h1, spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      full: {<<: *home_bill, members: *h2}
+      below: {<<: *home_bill, members: *h3}
+      at: {<<: *home_bill, members: *h4}
+      above: {<<: *home_bill, members: *h5}
+      days21: {<<: *home_bill, members: *h6}
+      days22: {<<: *home_bill, members: *h7}
+      days23: {<<: *home_bill, members: *h8}
+      school: {<<: *home_bill, members: *h9}
+    households:
+      half: {<<: *adams, members: *h1}
+      full: {<<: *adams, members: *h2}
+      below: {<<: *adams, members: *h3}
+      at: {<<: *adams, members: *h4}
+      above: {<<: *adams, members: *h5}
+      days21: {<<: *adams, members: *h6}
+      days22: {<<: *adams, members: *h7}
+      days23: {<<: *adams, members: *h8}
+      school: {<<: *adams, members: *h9}
+  output:
+    # 12 months x $25.57 per half day, $51.14 per full day or $45 per partial day.
+    # Ten 11-hour days or 22 days of at least five hours qualify for 22 units.
+    wa_child_care_subsidies: [3068.40, 6136.80, 6136.80, 13500.96, 13500.96, 12887.28, 13500.96, 13500.96, 5400]
+
+- name: Monthly entries for summer study end in August.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: &summer {<<: *worker, wa_wccc_approved_activity_hours: {2026-06: 110, 2026-07: 110, 2026-08: 110}}
+      child: *center
+    tax_units:
+      summer: {members: &course [parent, child]}
+    spm_units:
+      summer: {<<: *bill, members: *course}
+    households:
+      summer: {<<: *adams, members: *course}
+  output:
+    # Nine months at $265.90 and three at $797.70.
+    wa_child_care_subsidies: 4786.2000
+
+- name: Monthly entries for other families leave the summer subsidy unchanged.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: *summer
+      child: *center
+      parent2: *worker
+      child2: *center
+      parent3: {<<: *worker, wa_wccc_approved_activity_hours: {2026-09: 110, 2026-10: 110, 2026-11: 110, 2026-12: 110}}
+      child3: *center
+    tax_units:
+      summer: {members: *course}
+      year: {members: &annual [parent2, child2]}
+      fall: {members: &fall [parent3, child3]}
+    spm_units:
+      summer: {<<: *bill, members: *course}
+      year: {<<: *bill, members: *annual}
+      fall: {<<: *bill, members: *fall}
+    households:
+      summer: {<<: *adams, members: *course}
+      year: {<<: *adams, members: *annual}
+      fall: {<<: *adams, members: *fall}
+  output:
+    # Three, twelve and four months at $797.70. Other months pay $265.90.
+    wa_child_care_subsidies: [4786.2000, 9572.4000, 5318.0000]
+
+- name: Monthly entries alongside annual hours replace them through year end.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {<<: *worker, wa_wccc_approved_activity_hours: {2026: 110, 2026-09: 40}}
+      child: *center
+    tax_units:
+      year: {members: *course}
+    spm_units:
+      year: {<<: *bill, members: *course}
+    households:
+      year: {<<: *adams, members: *course}
+  output:
+    # Eight months at $797.70 and four at $265.90.
+    wa_child_care_subsidies: 7445.2000
