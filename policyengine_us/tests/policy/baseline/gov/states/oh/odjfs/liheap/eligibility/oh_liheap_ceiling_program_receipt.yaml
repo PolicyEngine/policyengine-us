@@ -240,7 +240,8 @@
     <<: *base
     people: &parent_home
       <<: *people
-      child: &own_child {<<: *child, parent_1_id: 0, parent_2_id: 0}
+      a: &parent {<<: *adult, person_id: 41}
+      child: &own_child {<<: *child, parent_1_id: 41, parent_2_id: 0}
   output: *denied23
 
 # 50,000 + 27,540 = 77,540 is within (B), so pay 931 without any program.
@@ -296,9 +297,10 @@
           2023-05: ANOTHER_PERSONS_HOUSEHOLD
   output: *denied23
 
-# The program ends on May 31. Income is 50,000 + 28,140 = 78,140 <= 81,602.
-# North: 931 x 1.06 = 986.86, rounded to 987.
-- name: SNAP in May opens the 2023 limit in Cuyahoga County
+# 8624(b)(2)(A) is about households that "are receiving" SNAP. This one did if
+# it applied in May and didn't if it applied before. The entries don't say, so
+# (B) stays: 50,000 + 28,140 = 78,140 > 77,540, so pay 0.
+- name: SNAP in May alone leaves the 2023 federal ceiling in Cuyahoga County
   period: 2023
   input: &may
     <<: *none
@@ -310,8 +312,8 @@
     households:
       home: {<<: *home, county: CUYAHOGA_COUNTY_OH}
   output:
-    oh_liheap_income_limit: 81_602
-    oh_liheap: 987
+    oh_liheap_income_limit: 77_540
+    oh_liheap: 0
 
 # Nobody received SNAP by May 31. 78,140 > 77,540, so pay 0.
 - name: SNAP from June doesn't open the 2023 limit
@@ -590,5 +592,5 @@
   period: 2023
   input:
     <<: *adult_ssi
-    people: {<<: *adult_home, a: *adult, child: {<<: *own_child, age: 18}}
+    people: {<<: *adult_home, a: *parent, child: {<<: *own_child, age: 18}}
   output: *paid23
