@@ -1,0 +1,1 @@
+Allow each applicant to report current monthly household income for MAGI Medicaid and CHIP eligibility. Use the child's report for Missouri and Alabama CHIP premium bands while keeping the annual federal cap. In 2026 a Missouri parent and child earning $58,000 a year pay $300 instead of $2,406 a year when the child reports $2,900 a month.
