@@ -581,7 +581,8 @@
       home: {members: [child, parent], state_code: {2026: MD}}
   output:
     # SSI counts August's own amount: ($5,000 - $85) / 2 - $994 = $1,463.50.
-    # That leaves no SSI, and without a federal payment Maryland pays nothing.
+    # That leaves no SSI. With no other federal benefit, paid or pending, entered
+    # for the child, Maryland pays nothing (COMAR 07.03.07.03 A and G).
     ssi_unearned_income_deemed_from_ineligible_parent_monthly: [1_463.50, 0]
     # COMAR 07.03.07.07 and .08 count a person's own income. The child has none.
     # The parent's own: ($5,000 - $85) / 2 = $2,457.50.
