@@ -1906,3 +1906,72 @@
   output:
     # Same budgets in reverse order, 12 x $23 and 12 x $60.
     al_ssp: [276.0000, 0.0000, 720.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly bank interest
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: &saver
+        <<: *helped_member
+        social_security_retirement: 8568
+        interest_income: 96
+      spouse: *helped_spouse
+  output:
+    # $714 + $96/12 + $994/3 + $20 - $20 - $994 = $59.33 excess.
+    # One general exclusion for the budget leaves 12 x ($60 - $59).
+    al_ssp: [12.0000, 0.0000]
+
+- name: March member with interest beside a member without investment income
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *saver
+      spouse: *helped_spouse
+      helped: &no_interest
+        <<: *helped_member
+        social_security_retirement: 8568
+      partner: *helped_spouse
+    marital_units: *march_units
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: *helped_home
+  output:
+    # Without interest the excess falls from $59.33 to $51.33.
+    # Annual payments are 12 x $1 and 12 x ($60 - $51).
+    al_ssp: [12.0000, 0.0000, 108.0000, 0.0000]
+
+- name: March member without investment income first and bank interest second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *no_interest
+      partner: *helped_spouse
+      member: *saver
+      spouse: *helped_spouse
+    marital_units: *reversed_march_units
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $9 and 12 x $1.
+    al_ssp: [108.0000, 0.0000, 12.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly dividends
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member:
+        <<: *no_interest
+        dividend_income: 96
+      spouse: *helped_spouse
+  output:
+    # Dividends also add $96/12 to $51.33 excess, leaving 12 x $1.
+    al_ssp: [12.0000, 0.0000]

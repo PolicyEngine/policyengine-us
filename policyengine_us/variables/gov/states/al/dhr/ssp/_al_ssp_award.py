@@ -54,7 +54,8 @@ def _in_kind_cents(person, period, parameters):
 def _income_cents(person, period, parameters):
     # Round each annual source before combining sources or spouses.
     year = period.this_year
-    sources = parameters(year).gov.ssa.ssi.income.sources
+    income = parameters(year).gov.ssa.ssi.income
+    sources = income.sources
 
     def cents(name):
         return _annual_cents(person(name, year))
@@ -65,6 +66,10 @@ def _income_cents(person, period, parameters):
         earned = earned + cents(name)
     unearned = 0
     for name in sources.unearned:
+        unearned = unearned + cents(name)
+    # Alabama counts interest and dividends under the budget's single
+    # general exclusion. Add them only when SSI omits them from its list.
+    for name in income.exclusions.unearned_sources:
         unearned = unearned + cents(name)
 
     # Core fills omitted rows of a supplied total with zero. Keep those
