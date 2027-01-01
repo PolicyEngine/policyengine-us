@@ -14,6 +14,16 @@ def filer_social_security_addition(tax_unit, period, dependent):
     return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
 
 
+def filer_social_security_addition_person(person, period, dependent):
+    """Allocate the return's net addition in proportion to untaxed benefits."""
+    untaxed = max_(
+        0,
+        person("social_security", period) - person("taxable_social_security", period),
+    )
+    amount = filer_social_security_addition(person.tax_unit, period, dependent)
+    return amount * filer_share(person, period, untaxed)
+
+
 def household_energy_relief(tax_unit, period, parameters, family, outside):
     """The energy relief that magi_household_income leaves out for a tax family.
 
