@@ -8,12 +8,24 @@ class va_medical_expense_deduction(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "From 2024, Virginia deducts medical expenses above 10% of conformity "
-        "income (Va. Code § 58.1-301(B)(6)). If an entered federal deduction "
-        "under 26 USC § 213(a) implies expenses more than $1 above those "
-        "entered, Virginia uses the implied expenses."
+        "Only Virginia returns receive this deduction. From 2024, Virginia "
+        "Schedule A deducts expenses above 10% of conformity income under "
+        "Va. Code § 58.1-301(B)(6). A positive federal deduction plus 7.5% "
+        "of nonnegative AGI implies expenses under 26 USC § 213(a). Use "
+        "that estimate if no positive expenses are listed or it exceeds "
+        "listed expenses by more than $1. At zero income this restores a "
+        "$1 deduction. A Maryland return with $100,000 of wages, $2,000 of "
+        "expenses and an $8,000 federal deduction no longer shows $5,500 "
+        "in Virginia deductions. Neither example changes tax paid. Correct "
+        "missing income or a stale federal deduction in the inputs."
     )
-    reference = "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1"
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-301/",
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1",
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1",
+        "https://uscode.house.gov/us/usc/t26/s213/",
+    )
+    defined_for = StateCode.VA
 
     def formula(tax_unit, period, parameters):
         return tax_unit("medical_expense_deduction", period)
@@ -36,9 +48,10 @@ class va_medical_expense_deduction(Variable):
         implied_expenses = where(
             federal_deduction > 0, federal_deduction + federal_floor, 0
         )
-        # Allow a dollar for rounding when Core computes the federal deduction.
-        expenses = where(
-            implied_expenses > medical_expenses + 1, implied_expenses, medical_expenses
+        # Allow for rounding only when there are expenses to compare.
+        use_implied = (medical_expenses <= 0) | (
+            implied_expenses > medical_expenses + 1
         )
+        expenses = where(use_implied, implied_expenses, medical_expenses)
         conformity_agi = max_(tax_unit("va_conformity_agi", period), 0)
         return max_(expenses - virginia_floor * conformity_agi, 0)

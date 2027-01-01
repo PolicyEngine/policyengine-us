@@ -276,3 +276,132 @@
     # = 12.60, below 85.56. Exclusion also zeros a supplied wage base.
     ny_paid_family_leave_2018_covered_wages: [10_000, 0, 10_000, 0, 0]
     ny_employee_paid_family_leave_contribution: [12.60, 0, 12.60, 0, 0]
+
+- name: New York resumes coverage when a worker enters false in 2026 after exclusion in 2025.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: NY, 2026: NY}
+    age: {2025: 35, 2026: 35}
+    employment_income: {2025: 60_000, 2026: 110_000}
+    employer_state_payroll_premium_deduction_share: {2025: 1, 2026: 1}
+    ny_paid_family_leave_employment_excluded: {2025: true, 2026: false}
+  output:
+    ny_paid_family_leave_taxable_wages: {2025: 0, 2026: 110_000}
+    # min(110,000 * 0.00432, 411.91) = min(475.20, 411.91).
+    ny_employee_paid_family_leave_contribution: {2025: 0, 2026: 411.91}
+
+- name: New York applies each household's own answer for 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 60_000, 2026: 110_000}
+        employer_state_payroll_premium_deduction_share: {2025: 1, 2026: 1}
+        ny_paid_family_leave_employment_excluded: {2025: true, 2026: false}
+      excluded:
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 60_000, 2026: 110_000}
+        employer_state_payroll_premium_deduction_share: {2025: 1, 2026: 1}
+        ny_paid_family_leave_employment_excluded: {2025: true, 2026: true}
+    households:
+      second: {members: [covered], state_code: {2025: NY, 2026: NY}}
+      third: {members: [excluded], state_code: {2025: NY, 2026: NY}}
+  output:
+    ny_paid_family_leave_taxable_wages:
+      2025: [0, 0]
+      2026: [110_000, 0]
+    # The covered worker pays min(110,000 * 0.00432, 411.91).
+    # The excluded worker has no covered wages and pays zero.
+    ny_employee_paid_family_leave_contribution:
+      2025: [0, 0]
+      2026: [411.91, 0]
+
+- name: New York covers both households when both enter false.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 110_000, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: false}
+      b: {age: 35, employment_income: 110_000, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: false}
+    households:
+      first: {members: [a], state_code: NY}
+      second: {members: [b], state_code: NY}
+  output:
+    # Each worker reaches the cap because 110,000 * 0.00432 = 475.20.
+    ny_employee_paid_family_leave_contribution: [411.91, 411.91]
+
+- name: New York assumes coverage for both households with no exclusions entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 110_000, employer_state_payroll_premium_deduction_share: 1}
+      b: {age: 35, employment_income: 110_000, employer_state_payroll_premium_deduction_share: 1}
+    households:
+      first: {members: [a], state_code: NY}
+      second: {members: [b], state_code: NY}
+  output:
+    # Each worker reaches the cap because 110,000 * 0.00432 = 475.20.
+    ny_employee_paid_family_leave_contribution: [411.91, 411.91]
+
+- name: New York resumes coverage when a worker enters false in 2027 after exclusion in 2026.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: NY, 2027: NY}
+    age: {2026: 35, 2027: 35}
+    employment_income: {2026: 60_000, 2027: 110_000}
+    employer_state_payroll_premium_deduction_share: {2026: 1, 2027: 1}
+    ny_paid_family_leave_employment_excluded: {2026: true, 2027: false}
+  output:
+    ny_paid_family_leave_taxable_wages: {2026: 0, 2027: 110_000}
+    # min(110,000 * 0.00452, 451.81) = min(497.20, 451.81).
+    ny_employee_paid_family_leave_contribution: {2026: 0, 2027: 451.81}
+
+- name: New York resumes coverage under both 2018 wage limits when workers enter false after exclusion in 2017.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      weekly: {age: 35, employment_income: 10_000, weeks_worked: 52, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: {2017: true, 2018: false}}
+      osc: {age: 35, employment_income: 10_000, weeks_worked: 52, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: {2017: true, 2018: false}, ny_paid_family_leave_2018_osc_annual_cap_applies: true}
+    households:
+      first: {members: [weekly], state_code: {2017: NY, 2018: NY}}
+      second: {members: [osc], state_code: {2017: NY, 2018: NY}}
+  output:
+    # 10,000 / 52 < 1,305.92 and 10,000 * 0.00126 = 12.60 < 85.56.
+    ny_paid_family_leave_2018_covered_wages: [10_000, 10_000]
+    ny_employee_paid_family_leave_contribution: [12.60, 12.60]
+
+- name: New York shop workers with and without a valid waiver covering all jobs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      waived: {age: 35, employment_income: 15_000, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: true}
+      covered: {age: 35, employment_income: 15_000, employer_state_payroll_premium_deduction_share: 1, ny_paid_family_leave_employment_excluded: false}
+    households:
+      first: {members: [waived], state_code: NY}
+      second: {members: [covered], state_code: NY}
+  output:
+    # Only the covered worker pays 15,000 * 0.00432 = 64.80.
+    ny_paid_family_leave_taxable_wages: [0, 15_000]
+    ny_employee_paid_family_leave_contribution: [0, 64.80]
+
+- name: New York carries forward a 2025 exclusion when the employer stays outside Paid Family Leave and 2026 is blank.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: NY, 2026: NY}
+    age: {2025: 35, 2026: 35}
+    employment_income: {2025: 60_000, 2026: 110_000}
+    employer_state_payroll_premium_deduction_share: {2025: 1, 2026: 1}
+    ny_paid_family_leave_employment_excluded: {2025: true}
+  output:
+    # The employer stays outside the program, so covered wages are zero
+    # in both years and the 2026 contribution is 0 * 0.00432 = 0.
+    ny_paid_family_leave_taxable_wages: {2025: 0, 2026: 0}
+    ny_employee_paid_family_leave_contribution: {2025: 0, 2026: 0}

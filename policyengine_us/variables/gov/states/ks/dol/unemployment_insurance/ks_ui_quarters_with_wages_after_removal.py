@@ -8,8 +8,9 @@ class ks_ui_quarters_with_wages_after_removal(Variable):
     out.
 
     Used only for a claimant who falls short of ks_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the number in ks_ui_quarters_with_wages here too.
+    Left at zero, that claimant gets nothing, unless the total left is all of
+    ks_ui_base_period_wages. Then the law took nothing away, and this figure is
+    that of the full record.
 
     A later year without its own value keeps the last number entered.
 

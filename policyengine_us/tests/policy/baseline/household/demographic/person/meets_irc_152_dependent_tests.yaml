@@ -1,0 +1,392 @@
+- name: Vermont adult child above the income limit in the second bracket
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &vt
+    people: &people
+      head: &head {age: 45, employment_income: 80_000}
+      spouse: &spouse {age: 47, employment_income: 40_000}
+      relative: &adult {age: 26, employment_income: 16_000, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [head, spouse]}
+      single: {members: [relative]}
+    tax_units:
+      unit: {members: &members [head, spouse, relative]}
+    households:
+      home: {members: *members, state_name: VT}
+  output:
+    # $16,000 exceeds $5,200. Only the two filers get $5,300 each.
+    meets_irc_152_dependent_tests: [false, false, false]
+    vt_personal_exemptions: 10_600
+    # 120,000 - 15,300 - 10,600. Tax = 82,500 x 3.35% + 11,600 x 6.6%.
+    vt_taxable_income: 94_100
+    vt_income_tax_before_non_refundable_credits: 3_529.35
+
+- name: Vermont adult child above the income limit in the first bracket
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *vt
+    people: &lower
+      head: {<<: *head, employment_income: 60_000}
+      spouse: {<<: *spouse, employment_income: 20_000}
+      relative: *adult
+  output:
+    # (80,000 - 15,300 - 2 x 5,300) x 3.35%.
+    vt_personal_exemptions: 10_600
+    vt_taxable_income: 54_100
+    vt_income_tax_before_non_refundable_credits: 1_812.35
+
+- name: Virginia excludes the adult child from personal exemptions
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &va
+    <<: *vt
+    people: *lower
+    households: &virginia
+      home: {members: *members, state_name: VA}
+  output:
+    # 80,000 - 17,500 - 2 x 930. Tax = 720 + 43,640 x 5.75%.
+    va_personal_exemption: 1_860
+    va_taxable_income: 60_640
+    va_income_tax_before_non_refundable_credits: 3_229.30
+
+- name: Ohio excludes the adult child before the joint filing credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *vt
+    people:
+      <<: *lower
+      head: {<<: *head, employment_income: 50_000}
+    households: &ohio
+      home: {members: *members, state_name: OH}
+  output:
+    # 70,000 - 2 x 2,150. Tax = 342 + (65,700 - 26,050) x 2.75%.
+    oh_personal_exemptions: 4_300
+    oh_taxable_income: 65_700
+    oh_income_tax_before_non_refundable_credits: 1_432.38
+
+- name: One cent below the 2025 gross income limit
+  period: 2025
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5199.99}}
+  output:
+    # 5,199.99 < 5,200 gives 3 x 5,300.
+    vt_personal_exemptions: 15_900
+
+- name: Exactly at the 2025 gross income limit
+  period: 2025
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5200}}
+  output:
+    # 5,200 is not below 5,200. Only 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: One cent above the 2025 gross income limit
+  period: 2025
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5200.01}}
+  output:
+    # 5,200.01 > 5,200 gives 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: One cent below the 2026 gross income limit
+  period: 2026
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5299.99}}
+  output:
+    # 5,299.99 < 5,300 gives 3 x 5,400.
+    vt_personal_exemptions: 16_200
+
+- name: Exactly at the 2026 gross income limit
+  period: 2026
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5300}}
+  output:
+    # 5,300 fails the strict limit, leaving 2 x 5,400.
+    vt_personal_exemptions: 10_800
+
+- name: One cent below the 2027 gross income limit
+  period: 2027
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5499.99}}
+  output:
+    # 5,499.99 < 5,500 gives 3 x 5,600.
+    vt_personal_exemptions: 16_800
+
+- name: Exactly at the 2027 gross income limit
+  period: 2027
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *adult, employment_income: 5500}}
+  output:
+    # 5,500 fails the strict limit, leaving 2 x 5,600.
+    vt_personal_exemptions: 11_200
+
+- name: A parent's taxable pension counts toward gross income
+  period: 2025
+  input:
+    <<: *vt
+    people:
+      <<: *people
+      relative:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        taxable_private_pension_income: 12_000
+  output:
+    # 12,000 > 5,200 gives 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: Filers provide less than half of a parent's support
+  period: 2025
+  input:
+    <<: *vt
+    people:
+      <<: *people
+      relative: &supported
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_costs: 20_000
+        care_and_support_payments_from_tax_filer: 6_000
+  output:
+    # 6,000 / 20,000 = 30%, leaving 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: Filers provide more than half of a parent's support
+  period: 2025
+  input:
+    <<: *vt
+    people:
+      <<: *people
+      relative: {<<: *supported, care_and_support_payments_from_tax_filer: 12_000}
+  output:
+    # 12,000 / 20,000 = 60% and no income gives 3 x 5,300.
+    vt_personal_exemptions: 15_900
+
+- name: Unanswered school questions with the older child first
+  period: 2025
+  input: &pair
+    people: &pair_people
+      head: *head
+      spouse: *spouse
+      relative: *adult
+      head2: *head
+      spouse2: *spouse
+      young: &young {<<: *adult, age: 20}
+    marital_units:
+      couple: {members: [head, spouse]}
+      single: {members: [relative]}
+      couple2: {members: [head2, spouse2]}
+      single2: {members: [young]}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [head2, spouse2, young]}
+    families: *units
+    spm_units: *units
+    households:
+      first: {members: *members, state_name: VT}
+      second: {members: *others, state_name: VT}
+  output:
+    # Age 26 fails, age 20 may be a student. Multiply [2, 3] by 5,300.
+    vt_personal_exemptions: [10_600, 15_900]
+
+- name: Unanswered school questions with the younger child first
+  period: 2025
+  input:
+    <<: *pair
+    people: {<<: *pair_people, relative: *young, young: *adult}
+  output:
+    # Only the first child may be a student. Multiply [3, 2] by 5,300.
+    vt_personal_exemptions: [15_900, 10_600]
+
+- name: The older child's negative school answer leaves the second home alone
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      relative: &not_student {<<: *adult, is_full_time_student: false}
+  output:
+    # The second child still counts. Multiply [2, 3] by 5,300.
+    vt_personal_exemptions: [10_600, 15_900]
+
+- name: The older child's negative school answer leaves the first home alone
+  period: 2025
+  input:
+    <<: *pair
+    people: {<<: *pair_people, relative: *young, young: *not_student}
+  output:
+    # The first child still counts. Multiply [3, 2] by 5,300.
+    vt_personal_exemptions: [15_900, 10_600]
+
+- name: Vermont reform at the baseline amount excludes the adult child
+  period: 2025
+  reforms: policyengine_us.reforms.states.vt.dependent_exemption.vt_dependent_exemption_reform.vt_dependent_exemption_reform
+  input:
+    <<: *vt
+    gov.contrib.states.vt.dependent_exemption.in_effect: true
+    gov.contrib.states.vt.dependent_exemption.amount: 5_300
+  output:
+    # Two filers and no eligible dependents give 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: Virginia reform at the baseline amount excludes the adult child
+  period: 2025
+  reforms: policyengine_us.reforms.states.va.dependent_exemption.va_dependent_exemption_reform.va_dependent_exemption_reform
+  input:
+    <<: *va
+    gov.contrib.states.va.dependent_exemption.in_effect: true
+    gov.contrib.states.va.dependent_exemption.amount: 930
+  output:
+    # Two filers and no eligible dependents give 2 x 930.
+    va_personal_exemption: 1_860
+
+- name: An explicit negative school answer at age 20
+  period: 2025
+  input:
+    <<: *vt
+    people: {<<: *people, relative: {<<: *not_student, age: 20}}
+  output:
+    # No student exception and 16,000 > 5,200 gives 2 x 5,300.
+    vt_personal_exemptions: 10_600
+
+- name: Vermont keeps an entered dependent count without a person record
+  period: 2025
+  input:
+    people: {head: *head, spouse: *spouse}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      unit: {members: [head, spouse], tax_unit_count_dependents: 1}
+    households:
+      home: {members: [head, spouse], state_name: VT}
+  output:
+    # No observed failures, so (2 + 1) x 5,300.
+    vt_personal_exemptions: 15_900
+
+- name: Vermont retains children, possible students, disabled adults and a parent with only Social Security
+  period: 2025
+  input: &controls
+    people:
+      a1: *head
+      b1: *spouse
+      minor: {<<: *adult, age: 17}
+      a2: *head
+      b2: *spouse
+      student: {<<: *young, is_full_time_student: true}
+      a3: *head
+      b3: *spouse
+      unknown: *young
+      a4: *head
+      b4: *spouse
+      permanent: {<<: *adult, is_permanently_and_totally_disabled: true}
+      a5: *head
+      b5: *spouse
+      disabled: {<<: *adult, is_disabled: true}
+      a6: *head
+      b6: *spouse
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 20_000
+    marital_units:
+      couple1: {members: [a1, b1]}
+      single1: {members: [minor]}
+      couple2: {members: [a2, b2]}
+      single2: {members: [student]}
+      couple3: {members: [a3, b3]}
+      single3: {members: [unknown]}
+      couple4: {members: [a4, b4]}
+      single4: {members: [permanent]}
+      couple5: {members: [a5, b5]}
+      single5: {members: [disabled]}
+      couple6: {members: [a6, b6]}
+      single6: {members: [parent]}
+    tax_units: &six
+      u1: {members: &one [a1, b1, minor]}
+      u2: {members: &two [a2, b2, student]}
+      u3: {members: &three [a3, b3, unknown]}
+      u4: {members: &four [a4, b4, permanent]}
+      u5: {members: &five [a5, b5, disabled]}
+      u6: {members: &sixth [a6, b6, parent]}
+    families: *six
+    spm_units: *six
+    households:
+      h1: {members: *one, state_name: VT}
+      h2: {members: *two, state_name: VT}
+      h3: {members: *three, state_name: VT}
+      h4: {members: *four, state_name: VT}
+      h5: {members: *five, state_name: VT}
+      h6: {members: *sixth, state_name: VT}
+  output:
+    # Half of 20,000 is below 25,000. Each home keeps 3 x 5,300.
+    people:
+      parent:
+        dependent_taxable_social_security: 0
+    vt_personal_exemptions: [15_900, 15_900, 15_900, 15_900, 15_900, 15_900]
+
+- name: Virginia retains the same six dependents
+  period: 2025
+  input:
+    <<: *controls
+    households:
+      h1: {members: *one, state_name: VA}
+      h2: {members: *two, state_name: VA}
+      h3: {members: *three, state_name: VA}
+      h4: {members: *four, state_name: VA}
+      h5: {members: *five, state_name: VA}
+      h6: {members: *sixth, state_name: VA}
+  output:
+    # Three exemptions per return at 930 each.
+    va_personal_exemption: [2_790, 2_790, 2_790, 2_790, 2_790, 2_790]
+
+- name: Ohio retains the same six dependents
+  period: 2025
+  input:
+    <<: *controls
+    households:
+      h1: {members: *one, state_name: OH}
+      h2: {members: *two, state_name: OH}
+      h3: {members: *three, state_name: OH}
+      h4: {members: *four, state_name: OH}
+      h5: {members: *five, state_name: OH}
+      h6: {members: *sixth, state_name: OH}
+  output:
+    # At 120,000 of income each return gets 3 x 1,900.
+    oh_personal_exemptions: [5_700, 5_700, 5_700, 5_700, 5_700, 5_700]
+
+- name: Vermont keeps its earlier treatment in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *vt
+  output:
+    # 3 x 5,100. Tax = 79,950 x 3.35% + 9,900 x 6.6%.
+    vt_personal_exemptions: 15_300
+    state_income_tax: 3_331.73
+
+- name: Virginia keeps its earlier treatment in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *vt, households: *virginia}
+  output:
+    # 3 x 930. Tax = 720 + 83,210 x 5.75% - 657.50 spouses tax adjustment.
+    va_personal_exemption: 2_790
+    state_income_tax: 4_847.08
+
+- name: Ohio keeps its earlier treatment in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *vt, households: *ohio}
+  output:
+    # 3 x 1,900. Tax = (360.69 + 73,950 x 2.75% + 14,300 x 3.5%) x 95%.
+    oh_personal_exemptions: 5_700
+    state_income_tax: 2_750.08

@@ -802,3 +802,50 @@
   output:
     ctc_qualifying_children: 0
     ut_ctc: 1_000
+
+- name: A two-year-old qualifies only from the first year of Utah's child tax credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2022: 35, 2023: 35, 2024: 35}
+        employment_income: {2022: 40_000, 2023: 40_000, 2024: 40_000}
+      child:
+        age: {2022: 2, 2023: 2, 2024: 2}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: UT, 2023: UT, 2024: UT}
+  output:
+    # Section 59-10-1047 starts in 2024. Earlier tax remains due in full.
+    # In 2024, $40,000 < $43,000, so min($1,000, $268.70 due) offsets all tax.
+    ut_ctc_potential: {2022: 0, 2023: 0, 2024: 1_000}
+    ut_ctc: {2022: 0, 2023: 0, 2024: 268.70}
+    ut_income_tax: {2022: 801.03, 2023: 479.40, 2024: 0}
+
+- name: Utah's first child tax credit includes ages one through three
+  period: 2024
+  input:
+    people:
+      p0: {age: 35, employment_income: 40_000}
+      c0: {age: 0}
+      p1: {age: 35, employment_income: 40_000}
+      c1: {age: 1}
+      p3: {age: 35, employment_income: 40_000}
+      c3: {age: 3}
+      p4: {age: 35, employment_income: 40_000}
+      c4: {age: 4}
+    tax_units:
+      t0: {members: [p0, c0]}
+      t1: {members: [p1, c1]}
+      t3: {members: [p3, c3]}
+      t4: {members: [p4, c4]}
+    households:
+      h0: {members: [p0, c0], state_code: UT}
+      h1: {members: [p1, c1], state_code: UT}
+      h3: {members: [p3, c3], state_code: UT}
+      h4: {members: [p4, c4], state_code: UT}
+  output:
+    # $1,000 per child aged at least one and under four, before the tax cap.
+    ut_ctc_potential: [0, 1_000, 1_000, 0]
