@@ -61,9 +61,9 @@ def earnings_and_profit(person, period, parameters):
     # One distinct month establishes a total for this person's reported
     # months only. All listed sources are annual.
     if np.any(reported):
-        yearly_cents = sum(
-            np.rint(person(source, year).astype(np.float64) * 100) for source in sources
-        )
+        yearly_cents = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            yearly_cents += np.rint(person(source, year).astype(np.float64) * 100)
         source_cents = np.rint(yearly_cents / MONTHS_IN_YEAR)
         distinct = np.zeros(person.count, dtype=bool)
         for month in year.get_subperiods(MONTH):
