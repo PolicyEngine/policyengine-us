@@ -1,4 +1,3 @@
-from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 
@@ -9,7 +8,8 @@ class ut_fep_child_support_deduction(Variable):
     label = "Child support deducted for Utah FEP"
     documentation = (
         "Calculated result, not an input. Deduct the year's child support "
-        "only when all adults appear to belong to the case. From March 2009 an "
+        "only when all adults appear to belong to the case. From 2008 exclude "
+        "each SSI recipient's share. From March 2009 an "
         "amount in ut_fep_child_support_paid, zero included, counts for its "
         "month. The other months share the rest of the year's support."
     )
@@ -24,26 +24,17 @@ class ut_fep_child_support_deduction(Variable):
     def formula(spm_unit, period, parameters):
         in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
         if period.start.year >= 2008:
-            in_case = in_case & ~ssi_in_month(spm_unit, period)
+            person = spm_unit.members
+            allowed = spm_unit.project(in_case) & ~person(
+                "ut_fep_left_out_for_ssi", period
+            )
+            return spm_unit.sum(
+                where(allowed, person("child_support_expense", period), 0)
+            )
         return where(in_case, add(spm_unit, period, ["child_support_expense"]), 0)
 
     def formula_2009_03_01(spm_unit, period, parameters):
         return support_cents(spm_unit, period) / 100
-
-
-def ssi_in_month(spm_unit, period):
-    # R986-200-205(2)(a). Match entitlement and take-up on the same person.
-    person = spm_unit.members
-    receipt = person("receives_ssi", period)
-    try:
-        paid = person("ssi", period) > 0
-        entitled = person("ssi_if_takes_up", period) > 0
-        take_up = person("takes_up_ssi_if_eligible", period.this_year)
-        receipt = receipt | paid | (entitled & take_up)
-    except ParameterNotFoundError:
-        # Historical SSI parameters can be missing. Keep reported receipt.
-        pass
-    return spm_unit.any(receipt)
 
 
 def cents(amount):
@@ -56,7 +47,8 @@ def cents(amount):
 def support_cents(spm_unit, period):
     person = spm_unit.members
     in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
-    allowed = spm_unit.project(in_case & ~ssi_in_month(spm_unit, period))
+    # R986-200-205(2)(a) excludes only the SSI recipient's annual share.
+    allowed = spm_unit.project(in_case) & ~person("ut_fep_left_out_for_ssi", period)
     entered, share = months_without_entry(person, period)
     paid = cents(person("ut_fep_child_support_paid", period))
     return spm_unit.sum(where(entered, paid, where(allowed, share, 0)))

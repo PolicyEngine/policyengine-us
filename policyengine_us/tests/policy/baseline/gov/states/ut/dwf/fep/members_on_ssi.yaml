@@ -493,3 +493,76 @@
   output:
     # Two people count, and $1,320 / 12 = $110 of pension comes off.
     ut_fep: 5052  # 12 * (531 - 110)
+
+- name: Dated repair - unmarried support payer whose co-parent receives SSI
+  period: 2026
+  input: &coparents
+    people: &adults
+      payer: &payer {age: 35, employment_income: 7200, child_support_expense: 1200, own_children_in_household: 1}
+      other: &recipient {age: 36, receives_ssi: true, own_children_in_household: 1}
+      kid: &kid {age: 5}
+    marital_units: &single
+      p: {members: [payer]}
+      o: {members: [other]}
+      k: {members: [kid]}
+    spm_units: {one: &one {members: [payer, other, kid]}}
+    households: {one: &ut_one {<<: *one, state_code: UT}}
+  # R986-200-205(2)(a) excludes only the recipient. 600 - 100 - 100 < 456.
+  # 12 * (531 - (600 - 100) / 2 + 100) = 4,572.
+  output: {ut_fep: 4572.0000}
+
+- name: Dated repair - support payer with only child on SSI
+  period: 2026
+  input: &child_ssi
+    people: &pair
+      parent: {age: 35, employment_income: 4200, child_support_expense: 1200}
+      child: {age: 5, receives_ssi: true}
+    spm_units: {two: &two {members: [parent, child]}}
+    households: {two: &ut_two {<<: *two, state_code: UT}}
+  # One person counts. 12 * (383 - (350 - 100) / 2 + 100) = 4,296.
+  output: {ut_fep: 4296.0000}
+
+- name: Dated repair - SSI recipient pays the support
+  period: 2026
+  input:
+    <<: *coparents
+    people:
+      <<: *adults
+      payer: {<<: *payer, child_support_expense: 0}
+      other: {<<: *recipient, child_support_expense: 1200}
+  # No deduction for the excluded payer. 600 - 100 >= 456.
+  output: {ut_fep: 0.0000}
+
+- name: Dated repair - co-parent on SSI before child on SSI
+  period: 2026
+  input: &together
+    people: {<<: [*adults, *pair]}
+    marital_units: {<<: *single, a: {members: [parent]}, b: {members: [child]}}
+    spm_units: {one: *one, two: *two}
+    households: {one: *ut_one, two: *ut_two}
+  output: {ut_fep: [4572.0000, 4296.0000]}  # 12 * 381, 12 * 358.
+
+- name: Dated repair - child on SSI before co-parent on SSI
+  period: 2026
+  input: &reversed
+    <<: *together
+    spm_units: {two: *two, one: *one}
+    households: {two: *ut_two, one: *ut_one}
+  output: {ut_fep: [4296.0000, 4572.0000]}  # 12 * 358, 12 * 381.
+
+- name: Dated repair - unmarried payer under the 2021 standard
+  period: 2021
+  input: *coparents
+  output: {ut_fep: {2021-01: 249.0000}}  # 399 - 250 + 100.
+
+- name: Dated repair - unmarried payer first under the 2021 standard
+  period: 2021
+  input: *together
+  # 399 - 250 + 100 and 288 - 125 + 100.
+  output: {ut_fep: {2021-01: [249.0000, 263.0000]}}
+
+- name: Dated repair - unmarried payer last under the 2021 standard
+  period: 2021
+  input: *reversed
+  # 288 - 125 + 100 and 399 - 250 + 100.
+  output: {ut_fep: {2021-01: [263.0000, 249.0000]}}
