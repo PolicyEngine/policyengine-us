@@ -1,0 +1,372 @@
+# Which months of SNAP, Ohio Works First and SSI open 42 USC 8624(b)(2)(A).
+# It is about households that "are receiving" the aid. The season ends on May 31
+# (2022-2023 Guidelines, E-1, page 5) and the month of the application isn't an
+# entry. Aid in each month from January to May opens it. Aid in some of them only
+# leaves the ceiling of (B).
+# 2023: floor(1.75 x (13,590 + 7 x 4,720)) = 81,602 or the ceiling of 77,540.
+# 2024: 1.75 x (14,580 + 7 x 5,140) = 88,480 or the ceiling of 82,886.
+# Franklin County: (731.50 - 150 x 1.33) x 1.75 = 931 in 2023.
+# Cuyahoga County: 931 x 1.06 = 986.86, rounded to 987, in 2023.
+# 2024: (475 - 150 x 0.76) x 1.75 = 631.75, rounded to 632.
+
+# No entry about SNAP. The model works out a benefit from January to May:
+# 50,000 + 27,940 = 77,940 <= 81,602, so pay 931.
+- name: SNAP that the model works out
+  period: 2023
+  input: &calculated
+    people: &people
+      elder: &elder {age: 60, immigration_status: CITIZEN, ssi: 0, employment_income: 50_000}
+      worker: &worker {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income: 27_940}
+      a: &adult {age: 35, immigration_status: CITIZEN, ssi: 0}
+      b: *adult
+      c: *adult
+      d: *adult
+      e: *adult
+      child: &child {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 0}
+    spm_units:
+      unit: &open
+        members: &members [elder, worker, a, b, c, d, e, child]
+        heating_type: PROPANE
+        heating_expense: 1_200
+        oh_pipp_plus_enrolled: false
+    households:
+      home: &home
+        members: *members
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output: {oh_liheap_countable_income: 77_940, oh_liheap_income_limit: 81_602, oh_liheap: 931}
+
+# The home's own answer goes before the model's: 77,940 > 77,540, so pay 0.
+- name: A yearly answer that the home gets no SNAP
+  period: 2023
+  input:
+    <<: *calculated
+    spm_units: {unit: {<<: *open, receives_snap: false}}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+- name: Monthly answers that the home gets no SNAP
+  period: 2023
+  input:
+    <<: *calculated
+    spm_units:
+      unit: {<<: *open, receives_snap: {2023-01: false, 2023-02: false, 2023-03: false, 2023-04: false, 2023-05: false}}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+# The answer counts without an amount: 77,940 <= 81,602, so pay 931.
+- name: An answer that the home gets SNAP
+  period: 2023
+  input:
+    <<: *calculated
+    spm_units: {unit: {<<: *open, takes_up_snap_if_eligible: false, receives_snap: true}}
+  output: {oh_liheap_income_limit: 81_602, oh_liheap: 931}
+
+# 50,000 + 33,286 = 83,286 <= 88,480, so pay 632.
+- name: SNAP that the model works out in 2024
+  period: 2024
+  input: &calculated24
+    <<: *calculated
+    people: {<<: *people, worker: {<<: *worker, employment_income: 33_286}}
+  output: {oh_liheap_income_limit: 88_480, oh_liheap: 632}
+
+# 83,286 > 82,886, so pay 0.
+- name: An answer that the home gets no SNAP in 2024
+  period: 2024
+  input:
+    <<: *calculated24
+    spm_units: {unit: {<<: *open, receives_snap: false}}
+  output: {oh_liheap_income_limit: 82_886, oh_liheap: 0}
+
+# The second home's no says nothing about the first: 931, then 0.
+- name: SNAP that the model works out beside a home without SNAP
+  period: 2023
+  input:
+    people: &two
+      <<: *people
+      elder2: *elder
+      worker2: *worker
+      a2: *adult
+      b2: *adult
+      c2: *adult
+      d2: *adult
+      e2: *adult
+      child2: *child
+    spm_units:
+      first: *open
+      second: &no_snap2 {<<: *open, members: &members2 [elder2, worker2, a2, b2, c2, d2, e2, child2], receives_snap: false}
+    households:
+      first: *home
+      second: &home2 {<<: *home, members: *members2}
+  output: {oh_liheap_income_limit: [81_602, 77_540], oh_liheap: [931, 0]}
+
+# The same homes in the other order: 0, then 931.
+- name: A home without SNAP beside SNAP that the model works out
+  period: 2023
+  input:
+    people: *two
+    spm_units:
+      first: {<<: *open, receives_snap: false}
+      second: {<<: *open, members: *members2}
+    households: {first: *home, second: *home2}
+  output: {oh_liheap_income_limit: [77_540, 81_602], oh_liheap: [0, 931]}
+
+# Neither home gets SNAP. The second enters its net income, and Core stores a
+# net income of zero for the first. That isn't SNAP receipt:
+# 50,000 + 32,887 = 82,887 > 82,886, so pay 0.
+- name: No SNAP beside a home that enters its SNAP net income
+  period: 2024
+  input:
+    people: &adults
+      elder: *elder
+      worker: &worker24 {<<: *worker, employment_income: 32_887}
+      a: *adult
+      b: *adult
+      c: *adult
+      d: *adult
+      e: *adult
+      f: *adult
+      elder2: *elder
+      worker2: *worker24
+      a2: *adult
+      b2: *adult
+      c2: *adult
+      d2: *adult
+      e2: *adult
+      f2: *adult
+    spm_units:
+      first: &adults1 {<<: *open, members: &eight [elder, worker, a, b, c, d, e, f]}
+      second: &adults2 {<<: *open, members: &eight2 [elder2, worker2, a2, b2, c2, d2, e2, f2], takes_up_snap_if_eligible: false, snap_net_income: {2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 3000, 2024-05: 3000}}
+    households: &adult_homes
+      first: {<<: *home, members: *eight}
+      second: {<<: *home, members: *eight2}
+  output: &none24 {oh_liheap_income_limit: [82_886, 82_886], oh_liheap: [0, 0]}
+
+- name: No SNAP after a home that enters its SNAP net income
+  period: 2024
+  input:
+    people: *adults
+    spm_units:
+      first: {<<: *adults2, members: *eight}
+      second: {<<: *adults1, members: *eight2}
+    households: *adult_homes
+  output: *none24
+
+# SNAP of 100 in each month from January to May:
+# 50,000 + 28,140 = 78,140 <= 81,602, so pay 987.
+- name: SNAP that ends after May
+  period: 2023
+  input: &months
+    <<: *calculated
+    people: &people78 {<<: *people, worker: &worker78 {<<: *worker, employment_income: 28_140}}
+    spm_units:
+      unit: {<<: *open, tanf: 0, snap: {2023-01: 100, 2023-02: 100, 2023-03: 100, 2023-04: 100, 2023-05: 100, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}}
+    households: {home: &north {<<: *home, county: CUYAHOGA_COUNTY_OH}}
+  output: &north_paid {oh_liheap_income_limit: 81_602, oh_liheap: 987}
+
+# It may have applied in April without SNAP: 78,140 > 77,540, so pay 0.
+- name: SNAP that ends in March
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, tanf: 0, snap: {2023-01: 100, 2023-02: 100, 2023-03: 100, 2023-04: 0, 2023-05: 0, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}}
+  output: &north_none {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+# One program follows the other, so each month from January to May has aid.
+- name: SNAP until March and Ohio Works First from April
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, snap: {2023-01: 100, 2023-02: 100, 2023-03: 100, 2023-04: 0, 2023-05: 0, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}, oh_owf: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 500, 2023-05: 500, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}}
+  output: *north_paid
+
+- name: Ohio Works First from January to May
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, takes_up_snap_if_eligible: false, oh_owf: {2023-01: 500, 2023-02: 500, 2023-03: 500, 2023-04: 500, 2023-05: 500, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}}
+  output: *north_paid
+
+# The season is over when the grant starts: 78,140 > 77,540, so pay 0.
+- name: Ohio Works First from June
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, takes_up_snap_if_eligible: false, oh_owf: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 0, 2023-06: 500, 2023-07: 500, 2023-08: 500, 2023-09: 500, 2023-10: 500, 2023-11: 500, 2023-12: 500}}
+  output: *north_none
+
+- name: Answers that the home gets TANF from January to May
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, snap: 0, receives_tanf: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: false, 2023-07: false, 2023-08: false, 2023-09: false, 2023-10: false, 2023-11: false, 2023-12: false}}
+  output: *north_paid
+
+- name: Answers that the home gets TANF from June
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit: {<<: *open, snap: 0, receives_tanf: {2023-01: false, 2023-02: false, 2023-03: false, 2023-04: false, 2023-05: false, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+  output: *north_none
+
+# The answers by month go before the amount for the year. The home has none for
+# January to May, so nothing shows aid then: 78,140 > 77,540, so pay 0.
+- name: A yearly amount of TANF with answers from June only
+  period: 2023
+  input:
+    <<: *months
+    spm_units:
+      unit:
+        <<: *open
+        snap: 0
+        tanf: 3_500
+        receives_tanf: {2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}
+  output: *north_none
+
+# 8624(i)(3) and 1382c(f)(2): the child is 17 and lives with a parent until
+# November. 50,000 + 25,640 + 5 x 500 = 78,140 > 77,540, so pay 0.
+- name: SSI of a child who turns 18 in November and lives with a parent
+  period: 2023
+  input: &seventeen
+    people: &home17
+      <<: *people
+      worker: &worker75 {<<: *worker, employment_income: 25_640}
+      a: &parent {<<: *adult, person_id: 41}
+      child: &child17
+        <<: *child
+        age: 18
+        monthly_age: {2023-01: 17, 2023-02: 17, 2023-03: 17, 2023-04: 17, 2023-05: 17, 2023-06: 17, 2023-07: 17, 2023-08: 17, 2023-09: 17, 2023-10: 17, 2023-11: 18, 2023-12: 18}
+        parent_1_id: 41
+        parent_2_id: 98
+        ssi: &ssi_months {2023-01: 500, 2023-02: 500, 2023-03: 500, 2023-04: 500, 2023-05: 500, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}
+    spm_units: {unit: &closed {<<: *open, snap: 0, tanf: 0}}
+    households: {home: *north}
+  output: {<<: *north_none, oh_liheap_countable_income: 78_140}
+
+# The same child is 18 all year: 78,140 <= 81,602, so pay 987.
+- name: SSI of a child who is 18 all year and lives with a parent
+  period: 2023
+  input:
+    <<: *seventeen
+    people:
+      <<: *home17
+      child: {<<: *child17, monthly_age: {2023-01: 18, 2023-02: 18, 2023-03: 18, 2023-04: 18, 2023-05: 18, 2023-06: 18, 2023-07: 18, 2023-08: 18, 2023-09: 18, 2023-10: 18, 2023-11: 18, 2023-12: 18}}
+  output: *north_paid
+
+# The child turns 18 in March. In January and February the SSI doesn't count.
+- name: SSI of a child who turns 18 in March and lives with a parent
+  period: 2023
+  input:
+    <<: *seventeen
+    people:
+      <<: *home17
+      child: {<<: *child17, monthly_age: {2023-01: 17, 2023-02: 17, 2023-03: 18, 2023-04: 18, 2023-05: 18, 2023-06: 18, 2023-07: 18, 2023-08: 18, 2023-09: 18, 2023-10: 18, 2023-11: 18, 2023-12: 18}}
+  output: *north_none
+
+# The second home's adult has the same SSI and no monthly age: 0, then 987.
+- name: SSI of a child who turns 18 in November beside SSI of an adult
+  period: 2023
+  input:
+    people: &two_ssi
+      <<: *two
+      worker: *worker75
+      a: *parent
+      child: *child17
+      worker2: *worker75
+      a2: {<<: *adult, ssi: *ssi_months}
+    spm_units:
+      first: *closed
+      second: {<<: *closed, members: *members2}
+    households:
+      first: *north
+      second: &north2 {<<: *north, members: *members2}
+  output: {oh_liheap_income_limit: [77_540, 81_602], oh_liheap: [0, 987]}
+
+# The same homes in the other order: 987, then 0.
+- name: SSI of an adult beside SSI of a child who turns 18 in November
+  period: 2023
+  input:
+    people: *two_ssi
+    spm_units:
+      first: {<<: *closed, members: *members2}
+      second: *closed
+    households: {first: *north2, second: *north}
+  output: {oh_liheap_income_limit: [81_602, 77_540], oh_liheap: [987, 0]}
+
+# Nobody knows whether this child lives with a parent: 50,000 + 27,541 =
+# 77,541 > 77,540, so pay 0.
+- name: SSI of a child without parent IDs
+  period: 2023
+  input:
+    <<: *calculated
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: 27_541}
+      child: {<<: *child, ssi: 6_000, parent_1_id: 0, parent_2_id: 0}
+    spm_units: {unit: *closed}
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+# 8624(i)(1) leaves out SSI that is reduced in the facility. 1382(e)(1)(G) keeps
+# the full rate in a short stay. 50,000 + 25,041 + 5 x 500 = 77,541 <= 81,602, so
+# pay 931.
+- name: SSI that continues in full during a short medical stay
+  period: 2023
+  input: &facility
+    <<: *calculated
+    people: &facility_home
+      <<: *people
+      worker: &worker77 {<<: *worker, employment_income: 25_041}
+      a: &short_stay
+        <<: *adult
+        ssi: *ssi_months
+        ssi_lives_in_medical_treatment_facility: &season {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true}
+        ssi_medicaid_pays_majority_of_care: *season
+        ssi_temporary_institutionalization_applies: *season
+    spm_units: {unit: *closed}
+  output: {oh_liheap_countable_income: 77_541, oh_liheap_income_limit: 81_602, oh_liheap: 931}
+
+# Without that protection the SSI is reduced: 77,541 > 77,540, so pay 0.
+- name: SSI that is reduced during a medical stay
+  period: 2023
+  input:
+    <<: *facility
+    people:
+      <<: *facility_home
+      a: &reduced
+        <<: *adult
+        ssi: *ssi_months
+        ssi_lives_in_medical_treatment_facility: *season
+        ssi_medicaid_pays_majority_of_care: *season
+  output: {oh_liheap_income_limit: 77_540, oh_liheap: 0}
+
+# The second home answers that its SSI isn't reduced. Core stores the same
+# answer for the first. The first home's SSI stays reduced: 0, then 931.
+- name: Reduced SSI beside a home that answers that its SSI is not reduced
+  period: 2023
+  input:
+    people: &facility_first
+      <<: *two
+      worker: *worker77
+      a: *reduced
+      worker2: *worker77
+      a2: {<<: *adult, ssi: *ssi_months, ssi_medical_facility_rate_applies: {2023-01: false, 2023-02: false, 2023-03: false, 2023-04: false, 2023-05: false}}
+    spm_units:
+      first: *closed
+      second: {<<: *closed, members: *members2}
+    households: {first: *home, second: *home2}
+  output: {oh_liheap_income_limit: [77_540, 81_602], oh_liheap: [0, 931]}
+
+# The same homes in the other order: 931, then 0.
+- name: SSI that is not reduced beside a home with reduced SSI
+  period: 2023
+  input:
+    people: *facility_first
+    spm_units:
+      first: {<<: *closed, members: *members2}
+      second: *closed
+    households: {first: *home2, second: *home}
+  output: {oh_liheap_income_limit: [81_602, 77_540], oh_liheap: [931, 0]}
