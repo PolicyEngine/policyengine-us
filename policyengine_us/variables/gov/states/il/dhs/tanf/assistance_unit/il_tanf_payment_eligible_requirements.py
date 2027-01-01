@@ -27,8 +27,12 @@ def il_tanf_receives_ssi(person, period):
     paid = person("ssi", period) > 0
     if has_input_for_period(person.simulation, "ssi", period):
         # One entered amount stores zero for everybody who enters none.
+        # The calculated payment can itself overlook an unentered total.
+        payment = person("ssi_if_takes_up", period) - person(
+            "il_tanf_hidden_ssi_countable_income", period
+        )
         calculated = person("takes_up_ssi_if_eligible", period.this_year) & (
-            person("ssi_if_takes_up", period) > 0
+            np.round(payment, 2) > 0
         )
         paid = where(reported(person, "ssi", period), paid, calculated)
     return paid | person("receives_ssi", period)

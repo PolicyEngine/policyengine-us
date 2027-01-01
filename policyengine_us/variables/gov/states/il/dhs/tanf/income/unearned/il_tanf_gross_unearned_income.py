@@ -3,6 +3,9 @@ from policyengine_us.tools.social_security_benefit_levers import (
     benefit_with_levers,
     government_pension_offsets,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
+    ssi_countable_income,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
 )
@@ -79,6 +82,35 @@ def _hidden_amount(person, name, year):
     if np.all(blank):
         return missing
     return where(blank, _own_amount(person, name, year) + missing, 0)
+
+
+class il_tanf_hidden_ssi_countable_income(Variable):
+    value_type = float
+    dtype = np.float64
+    entity = Person
+    label = "SSI countable income hidden by another person's entered total for Illinois TANF"
+    unit = USD
+    definition_period = MONTH
+    defined_for = StateCode.IL
+    reference = "https://www.law.cornell.edu/uscode/text/42/1382a#b"
+
+    def formula(person, period, parameters):
+        sources = parameters(period).gov.ssa.ssi.income.sources.unearned
+        hidden = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            hidden += _hidden_amount(person, source, period.this_year)
+        if not np.any(hidden):
+            return hidden
+
+        # Apply SSI exclusions once to the combined income. Only the change
+        # in countable income reduces the calculated payment.
+        visible = person("ssi_marital_unearned_income", period)
+        return ssi_countable_income(
+            person,
+            period,
+            parameters,
+            unearned_income=visible + hidden / MONTHS_IN_YEAR,
+        ) - ssi_countable_income(person, period, parameters)
 
 
 class il_tanf_gross_unearned_income(Variable):
