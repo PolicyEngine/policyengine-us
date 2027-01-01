@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claimed_by_absent_parent,
+    medicaid_external_claimed_sum,
     medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -22,6 +23,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
     married_dependent,
+)
+from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
+    head_or_spouse_candidates,
 )
 
 
@@ -328,6 +332,23 @@ def _spouse_rule(person, period, first, second):
     return is_spouse
 
 
+def _count_is_filled(person, period, first, second):
+    """Whether children matched by a reported count account for all of it.
+
+    ``first`` and ``second`` are medicaid_parent_indices. No other child in
+    the family is then left for the parent whom the count identified.
+    """
+    step = medicaid_step_parent_index(person, period)
+    matched = np.zeros(person.count, dtype=bool)
+    children = np.zeros(person.count, dtype=int)
+    for named, parent in zip(
+        co_resident_parent_indices(person, period), (first, second)
+    ):
+        children += np.bincount(parent[parent >= 0], minlength=person.count)
+        matched[parent[(parent >= 0) & (named < 0) & (step < 0)]] = True
+    return matched & (children >= person("own_children_in_household", period))
+
+
 def medicaid_non_filer_member_sum(person, period, values):
     """Sum ``values`` once over each person's MAGI non-filer household.
 
@@ -342,11 +363,18 @@ def medicaid_non_filer_member_sum(person, period, values):
     Links identify parents, children and siblings. Parents are
     medicaid_parent_indices: the co-resident parents the ids name, plus the
     established spouse of a lone named co-resident parent, since 42 CFR
-    435.603(b) counts step relatives. Siblings share a nonzero parent id,
+    435.603(b) counts step relatives. Remaining child counts can identify
+    a second parent for one child or a complete set of children with blank
+    slots after accounting for a reported parent of the filer or spouse.
+    Several slots are filled only if younger adults in the same family
+    at home cannot explain the remaining count. Parent IDs settle doubts.
+    Siblings share a nonzero parent id,
     including an absent parent's, or a co-resident parent, including an
-    inferred step parent. A child-age person without ids is unlinked. The original family-level proxy still relates unlinked children
+    inferred step parent. A child-age person without ids is unlinked.
+    The original family-level proxy still relates unlinked children
     to each other and to unlinked parents in their family (parents some of
-    whose children no id names). So a parent that a child count reports is
+    whose children no id names, unless matched children fill the count).
+    So a parent that a child count reports is
     never erased, though moving a household onto this rule can remove another
     family's legacy over-count, such as an adult's child-age sibling.
     The proxy leaves out in-laws (in_law_rule).
@@ -366,14 +394,38 @@ def medicaid_non_filer_member_sum(person, period, values):
     unlinked_child = child & ~has_parent_ids(person, period)
     # The parent at home of a child whom the absent parent claims may list a
     # younger child without ids. A count of zero is then a blank, not a count.
-    claimed = medicaid_claimed_by_absent_parent(person, period)
-    unlinked_parents = unlinked_parent(person, period) | (
-        person("is_tax_unit_head_or_spouse", period)
+    # The same holds for a child whose other parent only a count shows.
+    first, second = medicaid_parent_indices(person, period)
+    named_first, named_second = co_resident_parent_indices(person, period)
+    counted = (first != named_first) | (second != named_second)
+    counted &= medicaid_step_parent_index(person, period) < 0
+    claimed = medicaid_claimed_by_absent_parent(person, period) | counted
+    # Another home's role entries can leave this return without a filer.
+    # Infer the oldest candidate and the next oldest outside Medicaid's
+    # child age range so a dependent grandmother cannot displace the parent.
+    filer = person("is_tax_unit_head_or_spouse", period)
+    missing_filer = ~person.tax_unit.any(filer)
+    if np.any(missing_filer):
+        age = person("age", period)
+        candidate = head_or_spouse_candidates(person, period)
+        head = person.get_rank(person.tax_unit, -age, candidate) == 0
+        other = candidate & ~head & ~child
+        spouse = person.get_rank(person.tax_unit, -age, other) == 0
+        filer = filer | (missing_filer & (head | spouse))
+    # A child whom the return claims from another one counts as listed on it.
+    claimed_from_another = medicaid_external_claimed_sum(
+        person, period, person.tax_unit("tax_unit_id", period), unlinked_child
+    )
+    has_blank_count = (
+        filer
         & (person("own_children_in_household", period) == 0)
         & (linked_child_count(person, period, claimed) > 0)
-        & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
+        & (person.tax_unit.any(unlinked_child & ~filer) | (claimed_from_another > 0))
     )
-    first, second = medicaid_parent_indices(person, period)
+    unlinked_parents = has_blank_count | (
+        unlinked_parent(person, period)
+        & ~_count_is_filled(person, period, first, second)
+    )
     family = person.family.reference_entity.members_entity_id
 
     def unlinked_parent_family(parent):

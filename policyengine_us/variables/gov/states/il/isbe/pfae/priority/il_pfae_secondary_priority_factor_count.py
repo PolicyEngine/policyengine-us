@@ -25,8 +25,8 @@ class il_pfae_secondary_priority_factor_count(Variable):
         )
 
         # Factor 7: Teen parent at birth of first child
-        # Parent was under 20 when first child was born
-        was_teen_parent = spm_unit("il_isbe_was_teen_parent_at_first_birth", period)
+        # The child's own parent was under 20 when their first child was born
+        was_teen_parent = person("il_isbe_own_parent_was_teen_at_first_birth", period)
 
         # Factor 8: Child or parent born outside US
         born_outside_us = person("is_born_outside_us", period)
