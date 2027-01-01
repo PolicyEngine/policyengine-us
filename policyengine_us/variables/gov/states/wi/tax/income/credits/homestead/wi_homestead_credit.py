@@ -24,6 +24,10 @@ class wi_homestead_credit(Variable):
         p = parameters(period).gov.states.wi.tax.income.credits
         uncapped_ptax = tax_unit("wi_homestead_property_tax", period)
         capped_ptax = min_(p.homestead.property_tax.max, uncapped_ptax)
+        # Schedule H, Schedule 3, lines 3-6: prorate after applying the cap.
+        months = tax_unit("wi_homestead_works_months", period)
+        remaining = MONTHS_IN_YEAR - clip(months, 0, MONTHS_IN_YEAR)
+        capped_ptax = capped_ptax * remaining / MONTHS_IN_YEAR
         hincome = tax_unit("wi_homestead_income", period)
         phase_out_start = p.homestead.phase_out.start
         phase_out_rate = p.homestead.phase_out.rate

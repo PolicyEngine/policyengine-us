@@ -1,8 +1,31 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_attainment_month,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_ssp_couple import (
     nh_ssp_spouse,
     spouse_value,
 )
+
+
+def _paid_share_of_month(person, period, parameters):
+    """Share of the grant that He-W 670.04 pays in the month of turning 65.
+
+    A half month is paid only if the person is 65 for all of it. He-W
+    642.02(a) goes by the birthday. SSI counts from the day before it, so a
+    birthday on the 1st falls into the month after the one SSI names.
+    """
+    # He-W 642.02 in this version took effect on February 27, 2024.
+    if (period.start.year, period.start.month) < (2024, 3):
+        return 1
+    year = period.this_year
+    day = person("social_security_birth_day", year)
+    if not np.any(day > 0):
+        return 1
+    attained = ssi_age_attainment_month(person, period, parameters)
+    turning = (day > 0) & (period.start.month == attained)
+    second_half = (day >= 2) & (day <= 16)
+    return where(turning, where(second_half, 0.5, 0), 1)
 
 
 class nh_ssp(Variable):
@@ -12,10 +35,15 @@ class nh_ssp(Variable):
     definition_period = MONTH
     unit = USD
     defined_for = "nh_ssp_eligible"
+    documentation = (
+        "In the month a person turns 65, the birth month and day determine "
+        "which half months qualify for payment. Without a birth day, the "
+        "whole month is paid."
+    )
     reference = (
         # PDF pages 14-16
         "https://www.medicaid.gov/medicaid/spa/downloads/NH-26-0001.pdf#page=14",
-        "https://gc.nh.gov/rules/state_agencies/he-w600.html",
+        "https://gc.nh.gov/rules/state_agencies/he-w600.html",  # He-W 642.02(a) and 670.04(c), (d) and (i).
         "https://www.dhhs.nh.gov/sr_htm/html/sr_26-01_dated_01_26.htm",
     )
 
@@ -50,4 +78,7 @@ class nh_ssp(Variable):
         # Applicant spouses split the couple's grant.
         eligible = person("nh_ssp_eligible", period)
         recipients = eligible.astype(int) + spouse_value(eligible, spouse, False)
-        return grant / max_(recipients, 1)
+        share = _paid_share_of_month(person, period, parameters)
+        # A spouse who gets the aid already keeps the group's grant for the month.
+        share = where(spouse_value(eligible, spouse, False), 1, share)
+        return grant * share / max_(recipients, 1)

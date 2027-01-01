@@ -345,6 +345,7 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 (state == states.PA)
                 & (pathway != pathways.INSTITUTIONAL_MEDICALLY_NEEDY)
                 & (assistance_unit_size == 1),
+                (state == states.UT) & (assistance_unit_size == 1),
             ],
             [
                 p.va.resources.families_and_children_18_to_20_unmarried,
@@ -357,6 +358,9 @@ class medicaid_ltss_csra_resource_eligible(Variable):
                 p.ri.resources.individual,
                 p.pa.resources.mno_individual,
                 p.pa.resources.nmp_individual,
+                parameters(
+                    period
+                ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.assets.limit.individual.UT,
             ],
             default=0,
         )
