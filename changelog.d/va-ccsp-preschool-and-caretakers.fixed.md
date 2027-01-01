@@ -2,4 +2,4 @@ For a five-year-old, Virginia CCSP now starts the school-age center rate on Augu
 
 For other caretakers who first apply, the test against the lower of 250% of the poverty guideline and 85% of the median income now tells income at the limit from income a cent above it, unless a single entry is too large to keep the cent. The three-person example gains $3,690 in 2025 at $66,625. The nine-person example loses $3,240 in 2024 at $145,174.31. Keep family enrollment true during certification and enter 0 on a child already too old at determination, 1 for a child reaching the limit during certification, or -1 for the monthly family fallback.
 
-When only some families enter their monthly income, the others keep their calculated income in the income test and the copayment.
+From August 2023, when only some families enter their monthly income, the others keep their calculated income in the income test and the copayment.
