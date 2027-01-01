@@ -188,3 +188,79 @@
   absolute_error_margin: 0.001
   input: *reverse_flags
   output: {wa_cascade_care_savings: [2220.0000, 0.0000]}
+
+- name: Bronze buyer with monthly quotes beside a bronze buyer without a quote
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      quoted: &quoted
+        members: [a]
+        selected_marketplace_plan_category: BRONZE
+        lcbp: {2027-01: 75, 2027-02: 75, 2027-03: 75, 2027-04: 75, 2027-05: 75, 2027-06: 75, 2027-07: 75, 2027-08: 75, 2027-09: 75, 2027-10: 75, 2027-11: 75, 2027-12: 75}
+      unquoted: &unquoted {members: [b], selected_marketplace_plan_category: BRONZE}
+  # PY2027 Section 4(2)(c) and Section 5: 12 * 75 versus 12 * 185.
+  output: {wa_cascade_care_savings: [900.0000, 2220.0000]}
+
+- name: Unquoted bronze buyer before a buyer with monthly bronze quotes
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {unquoted: *unquoted, quoted: *quoted}
+  output: {wa_cascade_care_savings: [2220.0000, 900.0000]}
+
+- name: Buyers paying fifty dollars or zero before a large December premium in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      low: &low
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 50, 2026-02: 50, 2026-03: 50, 2026-04: 50, 2026-05: 50, 2026-06: 50, 2026-07: 50, 2026-08: 50, 2026-09: 50, 2026-10: 50, 2026-11: 50, 2026-12: 2450}
+      zero: &zero
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 900}
+  # 11 * 50 + 250 versus 11 * 0 + 250.
+  output: {wa_cascade_care_savings: [800.0000, 250.0000]}
+
+- name: December-only premium before the fifty-dollar buyer in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {zero: *zero, low: *low}
+  output: {wa_cascade_care_savings: [250.0000, 800.0000]}
+
+- name: Buyers with fifty-dollar, free and missing months in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &three
+    people: {a: *adult, b: *adult, c: *adult}
+    households:
+      first: *home
+      second: {<<: *home, members: [b]}
+      third: {<<: *home, members: [c]}
+    tax_units:
+      low: &low27
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 50, 2027-02: 50, 2027-03: 50, 2027-04: 50, 2027-05: 50, 2027-06: 50, 2027-07: 50, 2027-08: 50, 2027-09: 50, 2027-10: 50, 2027-11: 50, 2027-12: 2450}
+      zero: &zero27
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 900}
+      missing: &missing27
+        members: [c]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 75, 2027-02: 75, 2027-03: 75, 2027-04: 75, 2027-05: 75, 2027-06: 75, 2027-07: 75, 2027-08: 75, 2027-09: 75, 2027-10: 75, 2027-11: 75}
+  # December is capped at $185 in all three homes. Add 11 * 50,
+  # 11 * 0 and 11 * 75 respectively.
+  output: {wa_cascade_care_savings: [735.0000, 185.0000, 1010.0000]}
+
+- name: Buyer missing December before the free and fifty-dollar months in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *three
+    tax_units: {missing: *missing27, zero: *zero27, low: *low27}
+  output: {wa_cascade_care_savings: [1010.0000, 185.0000, 735.0000]}

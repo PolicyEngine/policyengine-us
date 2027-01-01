@@ -44,7 +44,7 @@ def state_premium(tax_unit, period, parameters):
     return where(reprice, prices, federal)
 
 
-def entered_plan_premium(tax_unit, period, benchmarks):
+def entered_plan_premium(tax_unit, period, benchmarks, parameters):
     # Calculating a plan price would read enrollment, which depends on this aid.
     annual = premium_input(tax_unit, "selected_marketplace_plan_premium_proxy", period)
     monthly = np.stack(
@@ -55,6 +55,20 @@ def entered_plan_premium(tax_unit, period, benchmarks):
             for month in period.get_subperiods(MONTH)
         ]
     )
+    # PY2027 Section 4(2)(c): use the bronze quote for an unpriced
+    # month. A zero quote counts only on the return that supplied it.
+    p = parameters(period).gov.states.wa.wahbe.cascade_care_savings
+    category = tax_unit("selected_marketplace_plan_category", period)
+    bronze = category == category.possible_values.BRONZE
+    if p.bronze_plan_qualifies and bronze.any():
+        for index, month in enumerate(period.get_subperiods(MONTH)):
+            quoted = reported(tax_unit, "lcbp", month)
+            if quoted.any():
+                monthly[index] = where(
+                    bronze & quoted & (monthly[index] < 0),
+                    tax_unit("lcbp", month),
+                    monthly[index],
+                )
     prices = where(monthly >= 0, min_(monthly, benchmarks), benchmarks)
     return annual, prices, monthly
 
@@ -137,7 +151,9 @@ class wa_cascade_care_savings(Variable):
         share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
         benchmarks = state_premium(tax_unit, period, parameters)
         premium = benchmarks.sum(axis=0) * share
-        plan, prices, monthly = entered_plan_premium(tax_unit, period, benchmarks)
+        plan, prices, monthly = entered_plan_premium(
+            tax_unit, period, benchmarks, parameters
+        )
         # Without dates for family Medicaid, retain the annual calculation
         # unless the premium schedule identifies the Marketplace months.
         complete = (monthly >= 0).all(axis=0)
