@@ -6,6 +6,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
     _ssi_couple_total,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+    ssi_payment_deferred,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_living_arrangement import (
     NEAABDLivingArrangement,
 )
@@ -50,6 +54,7 @@ def ssi_budget(person, period, parameters):
         & (_ssi_spouse_index(person, year) < 0)
         & (person("ssi_resources_deemed_from_ineligible_parent", period) == 0)
         & person("is_ssi_aged_blind_disabled", year)
+        & ssi_age_reached(person, period, parameters)
         & (
             (status == status.possible_values.CITIZEN)
             | person("is_ssi_qualified_noncitizen", year)
@@ -62,10 +67,12 @@ def ssi_budget(person, period, parameters):
     )
 
 
-def _ne_aabd_meets_non_ssi_conditions(person, period):
+def _ne_aabd_meets_non_ssi_conditions(person, period, parameters):
     year = period.this_year
     return (
         person("is_ssi_aged_blind_disabled", year)
+        # 469 NAC 2-005.01(A): the aged qualify at 65, in the month they reach it.
+        & ssi_age_reached(person, period, parameters)
         & person("is_citizen_or_legal_immigrant", year)
         & (~person("is_incarcerated", period) | person("ne_aabd_hospitalized", period))
         & ~separate_budget(person, period)
@@ -101,6 +108,8 @@ def _ssi_payable(person, period, parameters, spouse):
     wages_only = (
         reported
         & person("is_ssi_eligible", period)
+        # An age-based claim is first paid the month after a person reaches 65.
+        & np.logical_not(ssi_payment_deferred(person, period, parameters))
         & (person("ssi_earned_income", year) == person("employment_income", year))
         & (person("ssi_marital_unearned_income", period) == 0)
         & (person("ne_aabd_monthly_unearned_income", period) <= 0)
@@ -189,7 +198,7 @@ class ne_aabd_eligible(Variable):
         meets_resource_test = available <= np.floor(limit * 100)
 
         candidate = _ne_aabd_meets_non_ssi_conditions(
-            person, period
+            person, period, parameters
         ) & _state_entries_complete(person, period, parameters, spouse, spouse_row)
         need = annual_need_cents(person, period, parameters)
         income = annual_countable_cents(person, period, parameters)
