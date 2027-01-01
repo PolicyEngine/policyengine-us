@@ -120,12 +120,13 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     )
     removed = where(resolved, relatives, 0)
     size -= removed
-    unit_income = annual_cents(
-        person.spm_unit("wi_works_countable_income", period)[parent]
-    )
-    # An entered unit total can exceed the amounts of its members.
-    extra_income = max_(unit_income - person.spm_unit.sum(adult_income)[parent], 0)
-    income = where(resolved, own_income + extra_income, unit_income) + outside_income
+    unit_income = annual_cents(person.spm_unit("wi_works_countable_income", period))
+    # Only countable sources can explain an entered total. A dependent's
+    # earnings cannot offset the unallocated income of either unit.
+    countable = where(children, child_income, adult_income)
+    extra_income = max_(unit_income - person.spm_unit.sum(countable), 0)
+    income = where(resolved, own_income + extra_income[parent], unit_income[parent])
+    income += outside_income + where(other_known, extra_income[other], 0)
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
     # Cash entered for a unit can exceed the accounts of its members.

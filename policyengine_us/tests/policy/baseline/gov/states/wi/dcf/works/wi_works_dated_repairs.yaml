@@ -61,6 +61,56 @@
   # $30,000 < $30,647.50, so 12 x $653 for the parent living with the child.
   output: {wi_works: [7836.0000, 0.0000]}
 
+- name: Teen wages do not reduce the applicant's reported unit income
+  period: 2026
+  input: &teen
+    <<: *split
+    people: &teen_people
+      a: *parent
+      c: {<<: *linked, age: 16, employment_income: 6000}
+      b: {age: 36, person_id: 3, employment_income: 19200}
+    spm_units:
+      ac:
+        <<: *ac
+        wi_works_countable_income: {2026-01: 1350, 2026-02: 1350, 2026-03: 1350, 2026-04: 1350, 2026-05: 1350, 2026-06: 1350, 2026-07: 1350, 2026-08: 1350, 2026-09: 1350, 2026-10: 1350, 2026-11: 1350, 2026-12: 1350}
+      b: *b
+  # Manual 3.2.7 excludes teen wages. $1,350 x 12 + $19,200 = $35,400 > $31,418.
+  output: {wi_works: [0.0000, 0.0000]}
+
+- name: Teen wages without a reported unit total
+  period: 2026
+  input:
+    <<: *teen
+    spm_units: *units
+  # Only $19,200 counts, below $30,647.50. 12 x $653.
+  output: {wi_works: [7836.0000, 0.0000]}
+
+- name: Other parent's unit total counts alongside the child's survivor benefits
+  period: 2026
+  input:
+    people:
+      a: &daughter {<<: *parent, parent_1_id: 4}
+      c: {<<: *linked, age: 16, survivor_benefits: 22200}
+      b: &idle {age: 36, person_id: 3}
+      g: {age: 64, person_id: 4, employment_income: 16800}
+    marital_units: &extended
+      <<: *separate
+      g: &g {members: [g]}
+    tax_units: &returns
+      <<: *units
+      g: *g
+    spm_units:
+      acg: &acg {members: [a, c, g]}
+      b:
+        <<: *b
+        wi_works_countable_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1200, 2026-12: 1200}
+    families:
+      f: &abcg {members: [a, b, c, g]}
+    households:
+      h: {<<: *abcg, state_code: WI}
+  # Exclude grandmother's $16,800. $22,200 + 12 x $1,200 = $36,600 > $31,418.
+  output: {wi_works: [0.0000, 0.0000]}
+
 - name: Farmer reports zero earnings through September
   period: 2026
   input:
