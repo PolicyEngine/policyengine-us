@@ -3,6 +3,32 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+)
+
+
+class meets_dependent_income_or_age_test_for_itemized_payments(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = YEAR
+    label = "Meets a dependent income or age test for itemized payments"
+    reference = "https://uscode.house.gov/us/usc/t26/s152/"
+
+    def formula(person, period, parameters):
+        # At or above the exemption amount, only a qualifying child
+        # can be claimed. Disability removes the child's age limit.
+        p = parameters(period).gov.irs
+        limits = p.dependent.ineligible_age
+        student = person("is_full_time_student", period)
+        age = person("age", period)
+        income = person("irs_gross_income", period).astype(np.float64)
+        limit = np.rint(100 * p.income.exemption.amount)
+        return (
+            (np.rint(100 * income) < limit)
+            | (age < where(student, limits.student, limits.non_student))
+            | person("is_permanently_and_totally_disabled", period)
+        )
 
 
 def payment_dependents(tax_unit, period):
@@ -59,8 +85,9 @@ def payment_dependents(tax_unit, period):
     earned_cents = np.rint(100 * person("earned_income", period).astype(np.float64))
     status = tax_unit("filing_status", period)
     statuses = status.possible_values
+    status_entered = reported(tax_unit, "filing_status", period)
     not_a_couple = (
-        reported(tax_unit, "filing_status", period)
+        status_entered
         & tax_unit.any(spouse)
         & (status != statuses.JOINT)
         & (status != statuses.SEPARATE)
@@ -70,7 +97,31 @@ def payment_dependents(tax_unit, period):
         & (age >= head_age)
         & ((earned_cents >= 1) | tax_unit.project(not_a_couple))
     )
-    use_roles = complete | ((filer_cents > other_cents) & ~older_filer)
+    claimable = person(
+        "meets_dependent_income_or_age_test_for_itemized_payments", period
+    )
+    # An older member may file and claim both inferred filers unless
+    # they filed a joint return.
+    open_return = (
+        tax_unit.any(~filer & (age >= head_age) & ~claimable)
+        & tax_unit.all(~filer | claimable)
+        & ~(status_entered & (status == statuses.JOINT))
+    )
+    # A false spouse answer for the head alone leaves the partner unknown.
+    flag = "is_tax_unit_spouse"
+    if has_input_for_period(simulation, flag, period):
+        partner = (
+            ~filer
+            & ~claimable
+            & (np.abs(head_age - age) < PARENT_AGE_GAP)
+            & ~reported(person, flag, period)
+        )
+        open_return |= (
+            tax_unit.any(partner)
+            & ~tax_unit.any(spouse | person("is_separated", period))
+            & ~status_entered
+        )
+    use_roles = complete | ((filer_cents > other_cents) & ~older_filer & ~open_return)
     return where(tax_unit.project(~keeps & use_roles), ~filer, dependent)
 
 

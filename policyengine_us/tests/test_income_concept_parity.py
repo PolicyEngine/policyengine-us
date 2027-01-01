@@ -201,7 +201,7 @@ CENSUS_EXCLUDED = {
     "assigned_nm_puente_health_premium_assistance": HEALTH,
     "assigned_ri_rimap": HEALTH,
     "basic_health_program": HEALTH,
-    "co_omnisalud": HEALTH,
+    "assigned_co_omnisalud": HEALTH,
     "assigned_ct_covered_connecticut": HEALTH,
     "assigned_ma_connector_care": HEALTH,
     "assigned_md_premium_assistance": HEALTH,
@@ -301,7 +301,7 @@ CBO_EXCLUDED = {
     "assigned_nm_puente_health_premium_assistance": OUTSIDE_CBO,
     "assigned_ri_rimap": OUTSIDE_CBO,
     "basic_health_program": OUTSIDE_CBO,
-    "co_omnisalud": OUTSIDE_CBO,
+    "assigned_co_omnisalud": OUTSIDE_CBO,
     "assigned_ct_covered_connecticut": OUTSIDE_CBO,
     "assigned_ma_connector_care": OUTSIDE_CBO,
     "assigned_md_premium_assistance": OUTSIDE_CBO,
@@ -529,7 +529,7 @@ RULED_READS = {
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
-    "al_ssp": {"employment_income", "ssi"},
+    "al_ssp": {"ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -553,7 +553,19 @@ RULED_READS = {
     "co_state_supplement": {"ssi"},
     # Through support_decisions, which tests the support at each renewal.
     "co_tanf": {"child_support_received"},
-    "ct_tfa": {"child_support_received"},
+    # Only child support is read by name. The rest are names in the table that
+    # the helper for a household's own entries uses to find wages and gains.
+    "ct_tfa": {
+        "child_support_received",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
         "employer_medicare_tax",
@@ -572,8 +584,10 @@ RULED_READS = {
     },
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
-    # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {"social_security", "ssi"},
+    # November and December (_hi_oss_budget_month.py). A need-based veterans
+    # pension is taken out of unearned income and counted in full, without the
+    # general exclusion. All of it reduces the payment, so no source counts twice.
+    "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     # Idaho restores a farm loss that SSI takes off other income. Idaho and
