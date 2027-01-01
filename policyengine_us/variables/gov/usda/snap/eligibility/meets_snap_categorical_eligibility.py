@@ -243,11 +243,11 @@ class meets_snap_categorical_eligibility(Variable):
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
         # IDAPA 16.03.04.178 asks for TAFI, AABD or SSI for everybody. Beside a paid TAFI
-        # grant, somebody outside the TAFI family has none of them, so the ordinary tests
-        # decide. Section .179 names an ineligible legal noncitizen, not an undocumented
-        # relative. A student whom SNAP leaves out isn't tested, because 7 CFR 273.11(d)
-        # leaves out the student's money too. Neither is a resident of an institution
-        # (7 CFR 273.2(j)(2)(ix)(D)).
+        # grant, somebody outside the TAFI family may have AABD or SSI. If not, the
+        # ordinary tests decide. Section .179 names an ineligible legal noncitizen, not
+        # an undocumented relative. A student whom SNAP leaves out isn't tested, because
+        # 7 CFR 273.11(d) leaves out the student's money too. Neither is a resident of an
+        # institution (7 CFR 273.2(j)(2)(ix)(D)).
         outside_tafi = (
             outside_paid_tafi_family(person, period, parameters) & ~receives_ssi
         )
@@ -278,7 +278,6 @@ class meets_snap_categorical_eligibility(Variable):
             )
         # Oklahoma identifies adults outside the grant from October 2015.
         # Only SNAP members without SSI break the all-members cash test.
-        ok_partial_case = spm_unit.filled_array(False)
         if period.start >= (2015, 10, 1):
             oklahoma = spm_unit.household("state_code_str", period) == "OK"
             if oklahoma.any():
@@ -288,8 +287,7 @@ class meets_snap_categorical_eligibility(Variable):
                     & ~person("is_snap_excluded_member", period)
                     & ~receives_ssi
                 )
-                ok_partial_case = oklahoma & spm_unit.any(outside_ok)
-                without_cash = without_cash | ok_partial_case
+                without_cash = without_cash | (oklahoma & spm_unit.any(outside_ok))
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
@@ -312,10 +310,10 @@ class meets_snap_categorical_eligibility(Variable):
             receives = add(spm_unit, period, [program]) > 0
             if program == "is_tanf_non_cash_eligible":
                 # Once one home enters this month, Core stores false for the
-                # others. An Oklahoma home whose grant doesn't cover everybody
-                # keeps its calculated answer. Any other home keeps the stored one.
+                # others. A home whose grant doesn't cover everybody keeps its
+                # calculated answer. Any other home keeps the stored one.
                 entered = reported(spm_unit, program, period)
-                blank = ok_partial_case & receives_tanf_cash & ~entered
+                blank = without_cash & receives_tanf_cash & ~entered
                 if entered.any() and blank.any():
                     calculated = passes_non_cash_tests(spm_unit, period)
                     receives = where(blank, calculated, receives)

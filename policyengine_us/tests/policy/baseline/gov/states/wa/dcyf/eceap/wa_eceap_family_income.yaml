@@ -329,7 +329,7 @@
       2026-01: [false, false]
       2026-02: [true, true]
 
-- name: Only the caregiver reports a prior-year age, so the child's lookback benefit counts.
+- name: Only the caregiver reports a prior-year age, and a child of four was a child the year before.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -348,16 +348,15 @@
     households:
       home: {members: [parent, child], state_code: WA}
   output:
-    # PAO-45(1), (4)(h): child status is read in the 2025 income year, where
-    # the child's age is not supplied and defaults to 40. $25,000 wages +
-    # $5,000 + $20,000 Social Security = $50,000, above the $34,103.82
-    # January 2026 two-person limit and the $47,366.42 risk ceiling. The
-    # next case supplies the child's 2025 age.
+    # PAO-45(1), (4)(h): somebody of four in 2026 was a child in 2025 too, so
+    # the $20,000 issued to the child stays out. $25,000 wages + $5,000 adult
+    # Social Security = $30,000 < $139,313 × 0.68 × 0.36 = $34,103.82, as in the
+    # next case, which supplies the child's 2025 age. Slot: $15,638 / 12.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
     wa_eceap_income_eligible:
-      2026-01: [false, false]
+      2026-01: [true, true]
     wa_eceap:
-      2026-01: [0, 0]
+      2026-01: [0, 1_303.17]
 
 - name: Both family members report prior-year ages for the ECEAP lookback.
   period: 2026
@@ -446,7 +445,7 @@
     wa_eceap:
       2026-01: [0, 0, 1_303.17]
 
-- name: Neither family member reports a prior-year age, so the child's lookback benefit counts.
+- name: Neither family member reports a prior-year age, and a child of four was a child the year before.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -465,14 +464,14 @@
     households:
       home: {members: [parent, child], state_code: WA}
   output:
-    # PAO-45(1), (4)(h): 2026 ages do not carry back, so both 2025 ages
-    # default to 40 and the child's benefit counts. $25,000 + $5,000 +
-    # $20,000 = $50,000, above $34,103.82 and the $47,366.42 risk ceiling.
+    # PAO-45(1), (4)(h): somebody of four in 2026 was a child in 2025 too, so
+    # the child's $20,000 stays out and the parent's $5,000 counts. $25,000 +
+    # $5,000 = $30,000 < $34,103.82. Slot: $15,638 / 12 = $1,303.17.
     # https://www.dcyf.wa.gov/sites/default/files/pdf/eceap/2025-26-ECEAP-Performance-Standards.pdf#page=49
     wa_eceap_income_eligible:
-      2026-01: [false, false]
+      2026-01: [true, true]
     wa_eceap:
-      2026-01: [0, 0]
+      2026-01: [0, 1_303.17]
 
 - name: A sibling who is 18 at application with no prior-year age has Social Security counted.
   period: 2026

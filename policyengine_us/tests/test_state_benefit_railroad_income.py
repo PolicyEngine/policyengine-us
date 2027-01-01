@@ -477,12 +477,6 @@ GA_TANF = (
     "1318). These lists reached main after this pull request's last review "
     "round, so a follow-up adds railroad benefits to them."
 )
-IA_FIP = (
-    "Employees' Manual 4-E, page 29, counts railroad retirement as unearned "
-    "income: what the person receives, plus the Medicare premium. This list "
-    "reached main after this pull request's reviews, so a follow-up adds railroad "
-    "benefits to it. PolicyEngine/policyengine-us#13199 tracks it."
-)
 _STATES = "parameters/gov/states/"
 _COUNTY = "parameters/gov/local/ca/"
 _STATE_CODE = "variables/gov/states/"
@@ -513,7 +507,6 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
-    _STATES + "ia/dhs/fip/income/unearned.yaml": IA_FIP,
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
@@ -540,10 +533,9 @@ NO_RAILROAD_INCOME = {
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
     _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
-    # Read both with the per-applicant income rules that
+    # Read it with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
-    _STATE_CODE + "wa/dcyf/eceap/wa_eceap_income_eligible.py": ECEAP,
     # PAO-44(2)(b) names SSI, "Social Security Survivor Benefits (SSA) or Social
     # Security Disability Insurance (SSDI)" for a child in kinship care.
     _STATES + "wa/dcyf/eceap/kinship_care_income_sources.yaml": SOCIAL_SECURITY_ONLY,
@@ -559,6 +551,9 @@ NO_RAILROAD_INCOME = {
     "ca_ala_general_assistance_exempt_from_time_limit.py": SIGNAL,
     _STATE_CODE + "az/des/liheap/points/az_liheap_energy_need_points.py": SIGNAL,
     _STATE_CODE + "ca/chhs/wdp/eligibility/ca_wdp_disability_eligible.py": SIGNAL,
+    # LAC 28:CLXV.509.A.5.a: receipt of "Social Security Administration disability
+    # benefits" excuses a parent from work and training.
+    _STATE_CODE + "la/ldoe/ccap/eligibility/la_ccap_activity_eligible.py": SIGNAL,
     # 20 CFR 416.1161(a)(24) leaves out the impairment-related work expenses of an
     # ineligible spouse or parent who "receives disability benefits under title II
     # of the Act".
@@ -583,6 +578,11 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/smib/eligibility/il_smib_eligible.py": SOCIAL_SECURITY_ONLY,
     _STATE_CODE + "in/ihcda/eap/in_eap.py": SIGNAL,
     _STATE_CODE + "in/ihcda/eap/in_eap_separate_household.py": SIGNAL,
+    _STATE_CODE + "la/dcfs/fitap/eligibility/la_fitap_eligible.py": (
+        "The formula names Social Security only to exclude what an SSI recipient "
+        "receives. The income itself comes from the federal TANF cash income "
+        "list, which has no railroad benefits."
+    ),
     _STATE_CODE + "la/dcfs/fitap/income/la_fitap_countable_income.py": (
         "The formula names Social Security only to exclude what an SSI recipient "
         "receives. The income itself comes from the federal TANF cash income "
@@ -947,6 +947,10 @@ FEDERAL_GAPS = {
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
     "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
+    "aca_ptc_before_filing_gate_by_month": (
+        "Monthly credit before the return: California's premium subsidy"
+    ),
+    "aca_ptc_for_marketplace_months": "Credit for Marketplace months: WA Cascade Care",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -958,7 +962,7 @@ FEDERAL_GAPS = {
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
     # The share reads which members are Marketplace enrollees.
     "marketplace_share_of_year_outside_family_medicaid": (
-        "Marketplace months after family Medicaid: Covered Connecticut"
+        "Marketplace months after family Medicaid: Covered Connecticut, WA Cascade Care"
     ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
@@ -1003,6 +1007,9 @@ NOT_A_GAP = {
     ),
     "enrolls_in_aca_marketplace": (
         "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
+    "selected_marketplace_plan_premium_proxy": (
+        "Plan price: WA Cascade Care reads only an entered price"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
@@ -1411,3 +1418,28 @@ def test_r5_retains_a_gap_in_an_earlier_formula(monkeypatch):
         {seed, carrier},
         {"example_seed", "example_carrier", "example_reader"},
     )
+
+
+@pytest.mark.parametrize("after_build", [False, True])
+def test_la_ccap_claimed_parent_monthly_ssi(after_build):
+    """February SSI overrides January's no even when supplied by set_input."""
+    folder = PACKAGE / "tests/policy/baseline/gov/states/la/ldoe/ccap"
+    cases = yaml.safe_load((folder / "la_ccap_claimed_parent.yaml").read_text())
+    situation = next(
+        case["input"] for case in cases if case["name"].startswith("Case 1,")
+    )
+    parent = situation["people"]["parent"]
+    parent["is_in_work_program"] = {"2026-01": False}
+    parent["receives_ssi"] = {"2026-01": False}
+    months = [f"2026-{month:02}" for month in range(2, 13)]
+    if not after_build:
+        parent["receives_ssi"].update(dict.fromkeys(months, True))
+    simulation = Simulation(situation=situation)
+    if after_build:
+        receives = [name == "parent" for name in situation["people"]]
+        for month in months:
+            simulation.set_input("receives_ssi", month, receives)
+
+    # Section 509.A.5.a waives the hours test from February with SSI.
+    # January pays nothing, then 11 x 22 days x $31.50 = $7,623.
+    assert simulation.calculate_add("la_ccap", 2026).item() == 7_623.0000
