@@ -1,5 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states._newest_entry import newest_entry
+
+
+def latest_year(population, name, period):
+    """Date each home's own balance, including an explicit zero."""
+    simulation = population.simulation
+    periods = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    year = np.zeros(population.count, dtype=int)
+    for entry in sorted(periods):
+        if entry.start <= period.start:
+            year = where(reported(population, name, entry), entry.start.year, year)
+    return year
 
 
 class ca_oc_general_relief_countable_vehicle_value(Variable):
@@ -24,18 +36,30 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         net_value = balance("household_vehicles_value") - balance(
             "household_vehicles_debt"
         )
-        # Section 60.4.c tests the net value. Use the equity where somebody
-        # entered it, and the value less the debt otherwise.
-        equity = where(
-            reported_equity > 0, reported_equity, round_to_cents(max_(net_value, 0))
-        )
+
+        def home_year(name):
+            years = home.project(latest_year(home, name, period))
+            return spm_unit.value_from_first_person(years)
+
+        # Section 60.4.c tests net value. A newer valuation replaces old
+        # equity, but direct equity still takes precedence for the same year.
+        value_year = home_year("household_vehicles_value")
+        equity_year = home_year("household_vehicles_equity")
+        use_equity = (reported_equity > 0) & (equity_year >= value_year)
+        equity = where(use_equity, reported_equity, round_to_cents(max_(net_value, 0)))
         exempt_equity = round_to_cents(
             newest_entry(spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period)
         )
         # One vehicle worth no more than the limit is excluded, and one worth
         # more counts in full. Use the aggregate as a proxy for one vehicle
         # when individual vehicle values are unavailable.
-        exempt_equity = where(exempt_equity >= 0, exempt_equity, equity)
+        exempt_year = latest_year(
+            spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period
+        )
+        one_vehicle = spm_unit.household("household_vehicles_owned", period) == 1
+        newer = where(use_equity, equity_year, value_year) > exempt_year
+        keep_exemption = (exempt_equity >= 0) & ~(one_vehicle & newer)
+        exempt_equity = where(keep_exemption, exempt_equity, equity)
         exemption = where(
             exempt_equity <= p.vehicle_exclusion, min_(exempt_equity, equity), 0
         )

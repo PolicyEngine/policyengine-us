@@ -221,3 +221,66 @@
     # 9,558.28 - 4,908.28 = 4,650.00 and 9,558.28 - 4,908.27 = 4,650.01.
     ca_oc_general_relief_countable_vehicle_value: [0, 4_650.01]
     ca_oc_general_relief: [4_260, 0]
+
+- name: Dated balances for a costly car, financed car, exempt car and sold car beside unchanged older equity
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult, d: *adult, e: *adult}
+    tax_units: &returns
+      a: &a {members: [a]}
+      b: &b {members: [b]}
+      c: &c {members: [c]}
+      d: &d {members: [d]}
+      e: &e {members: [e]}
+    marital_units: *returns
+    spm_units:
+      a: &ua {<<: *a, ca_tanf: 0}
+      b: &ub {<<: *b, ca_tanf: 0}
+      c: &uc {<<: *c, ca_tanf: 0, ca_oc_general_relief_exempt_vehicle_equity: {2025: 0}}
+      d: &ud {<<: *d, ca_tanf: 0}
+      e: &ue {<<: *e, ca_tanf: 0}
+    households:
+      a: &costly
+        members: [a]
+        in_oc: true
+        household_vehicles_owned: 1
+        household_vehicles_value: 6_000
+        household_vehicles_debt: 0
+        household_vehicles_equity: {2025: 4_000}
+      b: &financed
+        <<: *costly
+        members: [b]
+        household_vehicles_value: 5_000
+        household_vehicles_debt: 1_000
+        household_vehicles_equity: {2025: 4_800}
+      c: &exempt
+        members: [c]
+        in_oc: true
+        household_vehicles_owned: 1
+        household_vehicles_value: 4_000
+      d: &sold
+        <<: *costly
+        members: [d]
+        household_vehicles_owned: 0
+        household_vehicles_value: 0
+        household_vehicles_equity: {2025: 5_000}
+      e: &older {<<: *equity_2025, members: [e]}
+  output:
+    # 6,000 exceeds both limits. 5,000 - 1,000 and 4,000 each fall
+    # below 4,650. The sale leaves 0, and e retains equity of 4,600.
+    # Each eligible adult gets 12 x 355 = 4,260.
+    ca_oc_general_relief_countable_vehicle_value: [6000.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    ca_oc_general_relief: [0.0000, 4260.0000, 4260.0000, 4260.0000, 4260.0000]
+
+- name: Dated balances in reverse with older equity first and the costly car last
+  period: 2026
+  input:
+    people: {e: *adult, d: *adult, c: *adult, b: *adult, a: *adult}
+    tax_units: &reverse {e: *e, d: *d, c: *c, b: *b, a: *a}
+    marital_units: *reverse
+    spm_units: {e: *ue, d: *ud, c: *uc, b: *ub, a: *ua}
+    households: {e: *older, d: *sold, c: *exempt, b: *financed, a: *costly}
+  output:
+    # Only 6,000 exceeds 4,650. The others receive 12 x 355.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 0.0000, 0.0000, 0.0000, 6000.0000]
+    ca_oc_general_relief: [4260.0000, 4260.0000, 4260.0000, 4260.0000, 0.0000]
