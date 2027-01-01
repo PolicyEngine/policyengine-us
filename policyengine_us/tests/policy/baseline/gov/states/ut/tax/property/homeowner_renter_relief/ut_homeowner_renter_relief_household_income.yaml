@@ -300,3 +300,73 @@
     # Each excludes 25,000 from 51,000. No historical rate is asserted.
     ut_homeowner_renter_relief_selected_claimant: [true, false, false, true]
     ut_homeowner_renter_relief_household_income: [26_000, 26_000]
+
+- name: Utah closing - entered renter income before wages
+  period: 2025
+  input:
+    people:
+      first: {age: 70, rent: 12_000, ssi: 0}
+      second: {age: 70, rent: 12_000, employment_income: 19_000, ssi: 0}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      reported:
+        members: [first]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 28_000, 2025: 28_000}
+      wages: {members: [second], state_code: UT}
+  output:
+    # TC-90CB 2025. At 28,000 and 19,000 respectively, 12,000 times
+    # 5.5% and 8.5% gives 660 and 1,020, below caps of 835 and 1,245.
+    ut_renters_credit: [660.0000, 1_020.0000]
+
+- name: Utah closing - wages before entered renter income
+  period: 2025
+  input:
+    people:
+      first: {age: 70, rent: 12_000, employment_income: 19_000, ssi: 0}
+      second: {age: 70, rent: 12_000, ssi: 0}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      wages: {members: [first], state_code: UT}
+      reported:
+        members: [second]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 28_000, 2025: 28_000}
+  output:
+    # TC-90CB 2025. 12,000 x 8.5% = 1,020 and 12,000 x 5.5% = 660.
+    ut_renters_credit: [1_020.0000, 660.0000]
+
+- name: Utah closing - entered totals for owners and an over-limit renter
+  period: 2025
+  input:
+    people:
+      owner: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+      high: {age: 70, real_estate_taxes: 1_300, ssi: 0}
+      renter: {age: 70, rent: 12_000, ssi: 0}
+    tax_units:
+      a: {members: [owner]}
+      b: {members: [high]}
+      c: {members: [renter]}
+    households:
+      first:
+        members: [owner]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 28_000, 2025: 28_000}
+      second:
+        members: [high]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 47_000, 2025: 47_000}
+      third:
+        members: [renter]
+        state_code: {2024: UT, 2025: UT}
+        ut_homeowner_renter_relief_household_income: {2024: 47_000, 2025: 47_000}
+  output:
+    # Utah 2025 schedule. At 28,000, min(1,300, 835) = 835.
+    # Both 47,000 entries exceed 44,221 and fail before selection.
+    ut_homeowner_renter_relief_pre_one_claimant_eligible: [true, false, false]
+    ut_homeowners_credit: [835.0000, 0.0000, 0.0000]
+    ut_renters_credit: [0.0000, 0.0000, 0.0000]

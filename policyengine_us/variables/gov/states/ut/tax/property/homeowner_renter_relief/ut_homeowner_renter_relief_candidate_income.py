@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -29,7 +30,7 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
         flagged = parent_flag | person("is_grandparent_of_filer_or_spouse", period)
         parents = co_resident_parent_indices(person, period)
         if not np.any(flagged | (parents[0] >= 0) | (parents[1] >= 0)):
-            return tax_unit.value_from_first_person(person.household.sum(income))
+            return claimant_income(tax_unit, period, person.household.sum(income))
 
         # Resolve two generations, keeping missing links out of both steps.
         ancestors = list(parents)
@@ -68,4 +69,19 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             own_filer = same_unit & filer[member]
             counted = (member >= 0) & (own_filer | ~excluded)
             total = total + income[member] * counted
-        return tax_unit.value_from_first_person(total)
+        return claimant_income(tax_unit, period, total)
+
+
+def claimant_income(tax_unit, period, calculated):
+    household = tax_unit.members.household.reference_entity
+    name = "ut_homeowner_renter_relief_household_income"
+    entered = reported(household, name, period)
+    # A calculated report depends on claimant selection. Read only an input
+    # array, keeping the calculated totals for homes with blank entries.
+    if np.any(entered):
+        calculated = where(
+            household.project(entered),
+            household.project(household(name, period)),
+            calculated,
+        )
+    return tax_unit.value_from_first_person(calculated)
