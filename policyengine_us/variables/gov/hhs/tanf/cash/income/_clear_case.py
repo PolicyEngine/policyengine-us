@@ -1,7 +1,28 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 # A person this much older than a child could be the child's parent.
 PARENT_AGE_GAP = 12
+
+
+def unless_total_entered(person, total, period, amount):
+    """Leave the amount out for a person whose total for the month was entered.
+
+    Core stores zero for everybody without an entry (policyengine-core#810), so an
+    input above zero is always an entry. A person's own zero counts beside an
+    amount above zero in another month of the year.
+    """
+    if not has_input_for_period(person.simulation, total, period):
+        return amount
+    own_zero = reported(person, total, period) & (
+        add(person, period.this_year, [total]) > 0
+    )
+    return where((person(total, period) > 0) | own_zero, 0, amount)
 
 
 def income_is_in_case(person, year):
@@ -10,7 +31,9 @@ def income_is_in_case(person, year):
     It is false for somebody on SSI. It is also false for everybody in a home
     without a child, with two tax returns, with a person besides the head and
     spouse who is old enough to be a child's parent, or with a grandparent who
-    raises a grandchild. Somebody there may be outside the case.
+    raises a grandchild. Somebody there may be outside the case. In New York,
+    Michigan, Tennessee and Iowa, a child whose two named parents live elsewhere
+    doesn't make the head a parent.
     """
     # `person.spm_unit` gives each person the value of the home.
     home = person.spm_unit
@@ -22,9 +45,15 @@ def income_is_in_case(person, year):
         age >= youngest + PARENT_AGE_GAP
     )
     raises_grandchild = person("is_grandparent_raising_grandchild", year)
+    first, second = co_resident_parent_indices(person, year)
+    two_named = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    # Elsewhere a relative raising the children can be in the grant.
+    state_code = person.household("state_code_str", year)
+    may_stay_out = np.isin(state_code, ["NY", "MI", "TN", "IA"])
+    parents_elsewhere = two_named & (first < 0) & (second < 0) & may_stay_out
     receives_ssi = (person("ssi", year) > 0) | (add(person, year, ["receives_ssi"]) > 0)
     return (
-        home.any(child)
+        home.any(child & ~parents_elsewhere)
         & one_return
         & ~home.any(possible_parent)
         & ~home.any(raises_grandchild)

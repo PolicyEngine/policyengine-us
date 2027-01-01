@@ -1,0 +1,305 @@
+- name: Farm profits receive the earnings deduction
+  period: 2026
+  input: &home
+    people: &people
+      p: {age: 35, farm_operations_income: 18000}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &units
+      unit: {members: [p, a, b]}
+    spm_units: *units
+    households: {h: {members: [p, a, b], state_code: TN}}
+  output: {tn_ff: 3588} # 12 * (1549 - (1500 - 250))
+
+- name: Schedule C receives the same deduction
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 18000}}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1250)
+
+- name: Minimum payable grant with farm earnings
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 21468}}}
+  output: {tn_ff: 120} # 12 * (1549 - 1789 + 250)
+
+- name: Below minimum grant with farm earnings
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 21480}}}
+  output: {tn_ff: 0} # 1549 - 1790 + 250 = 9 < 10
+
+- name: Farm profit exceeds need
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 48000}}}
+  output: {tn_ff: 0} # 4000 - 250 > 1549
+
+- name: Farm rent has no earnings deduction
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 14400}}}
+  output: {tn_ff: 4188} # 12 * (1549 - 1200)
+
+- name: Ordinary rent is also unearned
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, rental_income: 14400}}}
+  output: {tn_ff: 4188} # 12 * (1549 - 1200)
+
+- name: Minimum payable grant with rent
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 18468}}}
+  output: {tn_ff: 120} # 12 * (1549 - 1539)
+
+- name: Below minimum grant with rent
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 18480}}}
+  output: {tn_ff: 0} # 1549 - 1540 = 9 < 10
+
+- name: Working partner
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_income: 18000}}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1500 + 250)
+
+- name: Working partner also farms
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, partnership_income: 9000, farm_operations_income: 9000}}
+  output: {tn_ff: 3588} # 12 * (1549 - 750 - 750 + 250)
+
+- name: Farm income below the payment cap transition
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 12000}}}
+  output: {tn_ff: 4644} # 1549 - 750 > 387, 12 * 387
+
+- name: Farm income at the payment cap transition
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 16944}}}
+  output: {tn_ff: 4644} # 12 * (1549 - 1412 + 250) = 12 * 387
+
+- name: No income entered
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35}}}
+  output: {tn_ff: 4644} # 12 * 387
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  output: {tn_ff: 4644} # 12 * 387
+
+- name: Farm loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 18000, farm_operations_income: -10000}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1500 + 250)
+
+- name: Partnership loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 18000, partnership_income: -10000}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1500 + 250)
+
+- name: Farm rent loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 18000, farm_rent_income: -6000}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1500 + 250)
+
+- name: S corporation profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, s_corp_income: 24000}}}
+  output: {tn_ff: 4644} # 12 * 387
+
+- name: Undivided partnership and S corporation total
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_s_corp_income: 24000}}}
+  output: {tn_ff: 4644} # 12 * 387
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people: {p: {age: 25}, a: {age: 3}, b: {age: 55, farm_operations_income: 24000}}
+    tax_units: {mother: {members: [p, a]}, grandfather: {members: [b]}}
+  output: {tn_ff: 4644} # Preserve 12 * 387
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 55, farm_operations_income: 24000}
+      a: {age: 25, is_tax_unit_dependent: true}
+      b: {age: 3, is_tax_unit_dependent: true}
+  output: {tn_ff: 4644} # Preserve 12 * 387
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input:
+    people:
+      g: {age: 60, farm_operations_income: 24000, is_grandparent_raising_grandchild: true}
+      c: {age: 8}
+    tax_units: {u: {members: [g, c]}}
+    spm_units: {u: {members: [g, c]}}
+    households: {h: {members: [g, c], state_code: TN}}
+  output: {tn_ff: 4116} # Preserve 12 * 343
+
+- name: Secondary pupil earnings exempt after gross test
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 35}
+      a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 15000}
+      b: {age: 5}
+  output: {tn_ff: 4644} # 1250 passes gross test, 12 * 387
+
+- name: Farm family first
+  period: 2026
+  input: &pair
+    people: {<<: *people, q: {age: 35}, c: {age: 8}, d: {age: 5}}
+    spm_units: &both
+      one: {members: [p, a, b]}
+      two: {members: [q, c, d]}
+    tax_units: *both
+    families: *both
+    households:
+      one: {members: [p, a, b], state_code: TN}
+      two: {members: [q, c, d], state_code: TN}
+  output: {tn_ff: [3588, 4644]} # 12 * 299, 12 * 387
+
+- name: Farm family second
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      p: {age: 35}
+      q: {age: 35, farm_operations_income: 18000}
+      c: {age: 8}
+      d: {age: 5}
+  output: {tn_ff: [4644, 3588]} # 12 * 387, 12 * 299
+
+- name: Adult student's farm profit
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      p: {age: 46}
+      a: {age: 19, is_full_time_student: true, farm_operations_income: 7800}
+      b: {age: 10}
+    marital_units:
+      x: {members: [p]}
+      y: {members: [a]}
+      z: {members: [b]}
+  output: {tn_ff: 4644} # Preserve the three-person cap, 12 * 387.
+
+- name: Adult student's higher profit
+  period: 2026
+  input: {<<: *student, people: {<<: *students, a: {age: 19, is_full_time_student: true, farm_operations_income: 24000}}}
+  output: {tn_ff: 4644} # Outside the case even above need.
+
+- name: Adult student's farm rent
+  period: 2026
+  input: {<<: *student, people: {<<: *students, a: {age: 19, is_full_time_student: true, farm_rent_income: 24000}}}
+  output: {tn_ff: 4644} # The same exclusion applies to unearned rent.
+
+- name: Grown child inferred to be the spouse
+  period: 2026
+  input: {<<: *home, people: {p: {age: 45}, a: {age: 23, farm_operations_income: 24000}, b: {age: 8}}}
+  output: {tn_ff: 4644} # Ambiguous spouse, 12 * 387.
+
+- name: Parent earns beside adult student
+  period: 2026
+  input: {<<: *student, people: {<<: *students, p: {age: 46, farm_operations_income: 18000}, a: {age: 19, is_full_time_student: true}}}
+  output: {tn_ff: 3588} # 12 * (1549 - 1500 + 250).
+
+- name: Spouse earns with a thirteen-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 33, farm_operations_income: 18000}}}
+  output: {tn_ff: 4644} # Could be a grown child.
+
+- name: Spouse earns with a twelve-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 34, farm_operations_income: 18000}}}
+  output: {tn_ff: 4644} # The limit includes twelve years.
+
+- name: Spouse earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 34.5, farm_operations_income: 18000}}}
+  output: {tn_ff: 3588} # Count profit, 12 * 299.
+
+- name: Spouse earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 35, farm_operations_income: 18000}}}
+  output: {tn_ff: 3588} # Count profit, 12 * 299.
+
+- name: Head earns with a twelve-year gap
+  period: 2026
+  input:
+    <<: *home
+    people: &earner {<<: *students, p: {age: 46, farm_operations_income: 18000}, a: {age: 34}}
+  output: {tn_ff: 4644} # Ambiguity covers the head too.
+
+- name: Head earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, a: {age: 34.5}}}
+  output: {tn_ff: 3588} # 12 * 299.
+
+- name: Head earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, a: {age: 35}}}
+  output: {tn_ff: 3588} # 12 * 299.
+
+- name: Child earns at seventeen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 17, farm_operations_income: 18000}}}
+  output: {tn_ff: 4644} # 1500 passes gross test, student earnings exempt, 12 * 387.
+
+- name: Child earns at eighteen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 18, farm_operations_income: 18000}}}
+  output: {tn_ff: 4644} # No longer a minor, preserve 12 * 387.
+
+- name: An entered monthly total already holds the farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 19200
+        tanf_gross_earned_income: {2026-01: 1600, 2026-02: 1600, 2026-03: 1600, 2026-04: 1600, 2026-05: 1600, 2026-06: 1600, 2026-07: 1600, 2026-08: 1600, 2026-09: 1600, 2026-10: 1600, 2026-11: 1600, 2026-12: 1600}
+  output: {tn_ff: 2388} # 1600 a month once, 12 * (1549 - (1600 - 250)).
+
+- name: An entered monthly total already holds the farm rent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_rent_income: 14400
+        tanf_gross_unearned_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1200, 2026-12: 1200}
+  output: {tn_ff: 4188} # 1200 a month once, 12 * (1549 - 1200).
+
+- name: An aunt farms and the children's parents live elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      p: {age: 40, person_id: 1, farm_operations_income: 36000}
+      a: {age: 8, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      b: {age: 5, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+  output: {tn_ff: 4644} # Keep the existing three-person grant, 12 * 387.

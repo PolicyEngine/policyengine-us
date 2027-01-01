@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+    income_is_in_case,
+    unless_total_entered,
+)
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -25,6 +33,43 @@ def income_sources(person, period, parameters):
     return full, deem, child
 
 
+def is_clear_member(person, year):
+    """Count only minors, the head and the spouse. Others keep the earlier result.
+
+    If the spouse could be a grown child, the whole home keeps the earlier result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    return ((age < 18) | head | spouse) & ~home.any(possible_child)
+
+
+def gross_earnings(person, period):
+    # Rule 1240-01-50-.10(1): profits "from self-employment enterprise,
+    # including farming, carried on either alone or jointly".
+    year = period.this_year
+    profit = farm_and_partnership_profit(person, year)
+    if np.any(profit > 0):
+        profit = where(is_clear_member(person, year), profit, 0)
+        total = "tanf_gross_earned_income"
+        profit = unless_total_entered(person, total, period, profit)
+    return person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
+
+
+def gross_unearned(person, period):
+    year = period.this_year
+    # Rule 1240-01-50-.18(2)(a)1: the rent of farm land isn't earned income.
+    rent = max_(person("farm_rent_income", year), 0)
+    if np.any(rent > 0):
+        counts = income_is_in_case(person, year) & is_clear_member(person, year)
+        rent = where(counts, rent, 0)
+        rent = unless_total_entered(person, "tanf_gross_unearned_income", period, rent)
+    return person("tanf_gross_unearned_income", period) + rent / MONTHS_IN_YEAR
+
+
 def group_earnings(spm_unit, period, parameters, *, net=False):
     person = spm_unit.members
     full, _, child = income_sources(person, period, parameters)
@@ -36,15 +81,15 @@ def group_earnings(spm_unit, period, parameters, *, net=False):
         )
         parent = is_parent_of_child_in_spm_unit(person, year, child)
         full = full & ~(child & student & ~parent)
-    return spm_unit.sum(where(full, person("tanf_gross_earned_income", period), 0))
+    return spm_unit.sum(where(full, gross_earnings(person, period), 0))
 
 
 def group_unearned_income(spm_unit, period, parameters):
     person = spm_unit.members
     full, deem, child = income_sources(person, period, parameters)
 
-    earned = person("tanf_gross_earned_income", period)
-    unearned = person("tanf_gross_unearned_income", period)
+    earned = gross_earnings(person, period)
+    unearned = gross_unearned(person, period)
     # Support belongs to the children even when paid to an excluded adult.
     support = person("child_support_received", period)
     direct = spm_unit.sum(where(full, unearned, where(child, 0, support)))

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.mdhhs.fip.income._budget import farm_profit
 
 
 class mi_fip_earned_income_after_deductions_for_benefit_person(Variable):
@@ -13,6 +14,7 @@ class mi_fip_earned_income_after_deductions_for_benefit_person(Variable):
     definition_period = MONTH
     defined_for = StateCode.MI
     reference = (
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/502.pdf#page=1",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/518.pdf#page=5",
         "https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/520.pdf#page=4",
     )
@@ -24,7 +26,9 @@ class mi_fip_earned_income_after_deductions_for_benefit_person(Variable):
         counts = person("mi_fip_is_in_financial_group", period) & ~person(
             "mi_fip_is_exempt_student_earner", period
         )
-        gross_earned = person("tanf_gross_earned_income", period) * counts
+        gross_earned = (
+            person("tanf_gross_earned_income", period) + farm_profit(person, period)
+        ) * counts
 
         # BEM 518 Page 5 - "Issuance Earned Income Disregard"
         # BEM 520 Section D - Issuance Test (for benefit calculation)
