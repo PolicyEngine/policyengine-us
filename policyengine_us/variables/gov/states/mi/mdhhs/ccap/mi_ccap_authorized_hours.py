@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
@@ -14,7 +17,7 @@ def _filers_without_ties(person, period, in_care, head_or_spouse):
     year = period.this_year
     unit = person.spm_unit
     units = unit.reference_entity.members_entity_id
-    adult = person("age", year) >= 18
+    adult = each_age_in_month(person, period) >= 18
     first, second = co_resident_parent_indices(person, year)
     named = np.zeros(person.count, dtype=bool)
     at_home = np.zeros(person.count, dtype=bool)
@@ -109,7 +112,7 @@ class mi_ccap_authorized_hours(Variable):
                 outside = person(
                     "mi_ccap_is_outside_program_group", period
                 ) | _filers_without_ties(person, period, in_care, is_head_or_spouse)
-                adult = ~outside & (person("age", year) >= 18)
+                adult = ~outside & (each_age_in_month(person, period) >= 18)
                 linked_parent = adult & is_parent_of_child_in_spm_unit(
                     person, year, in_care
                 )

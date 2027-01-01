@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -91,7 +94,7 @@ class mi_ccap_child_income_waived(Variable):
         remaining = person("own_children_in_household", year) - linked_child_count(
             person, year
         )
-        age = person("age", year)
+        age = each_age_in_month(person, period)
         row = np.arange(person.count)
         for adult in household_member_indices(person):
             candidate = (

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility.mi_ccap_child_income_waived import (
     _filing_apart,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -24,7 +27,7 @@ class mi_ccap_is_outside_program_group(Variable):
             return np.zeros(person.count, dtype=bool)
 
         year = period.this_year
-        age = person("age", year)
+        age = each_age_in_month(person, period)
         in_care = person("mi_ccap_child_in_care", period)
         first, second = co_resident_parent_indices(person, year)
         own = person("own_children_in_household", year)
@@ -35,7 +38,8 @@ class mi_ccap_is_outside_program_group(Variable):
         # when every child in care is at least 15 years younger and none
         # names a parent in the home.
         older_sibling = (
-            (age == 18)
+            (age >= 18)
+            & (age < 19)
             & person("is_tax_unit_dependent", year)
             & (own == 0)
             & (linked == 0)
