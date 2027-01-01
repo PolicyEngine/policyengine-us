@@ -1,0 +1,1 @@
+A household that enters Denver County by name or code now counts as living in Denver for property tax relief without a separate `in_denver` entry. In 2026, a 70-year-old renter with a $20,000 pension and $12,000 in rent gets $584.79 instead of $0.
