@@ -25,9 +25,32 @@ def entered_pay(person, year, variable):
     return np.all(amounts >= 0, axis=0) & (np.abs(difference) <= 100)
 
 
+def alone_with_ssi_by_month(person, year):
+    """People alone in their unit whose pay SSI counts in the months received.
+
+    Entered SSI can be a yearly average, so it keeps the average of the pay.
+    """
+    alone = person.spm_unit.nb_persons() == 1
+    result = alone & person("ssi_counts_pay_by_month", year)
+    if not np.any(result):
+        return result
+    takes_up = person("takes_up_ssi_if_eligible", year)
+    for month in year.get_subperiods(MONTH):
+        calculated = person("ssi_if_takes_up", month) * takes_up
+        result = result & (np.abs(person("ssi", month) - calculated) < 0.01)
+    return result
+
+
 def counted_pay(person, period, variable, average):
-    """Replace the average only for a complete series in a qualifying unit."""
-    by_month = person.spm_unit("snap_counts_pay_by_month", period.this_year)
+    """Use complete monthly entries in qualifying units.
+
+    For people alone with monthly SSI, snap_counts_pay_by_month itself
+    stays false. Their pay follows SSI here.
+    """
+    year = period.this_year
+    by_month = person.spm_unit(
+        "snap_counts_pay_by_month", year
+    ) | alone_with_ssi_by_month(person, year)
     if not np.any(by_month):
         return average
     entered = entered_pay(person, period.this_year, variable)

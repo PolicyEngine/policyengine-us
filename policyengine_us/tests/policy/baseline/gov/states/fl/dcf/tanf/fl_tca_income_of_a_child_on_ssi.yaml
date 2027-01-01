@@ -1,0 +1,254 @@
+# FAC 65A-4.208(5)(a) and DCF 2220.0409 exclude the SSI child's income.
+# The adult's $960 annual support counts in full ($80 per month) by default.
+- name: A parent receives support and the child on SSI receives survivor benefits
+  period: 2026
+  input: &home
+    people:
+      adult: &adult {age: 39, pre_subsidy_rent: 9_600, child_support_received: 960}
+      child: &child {age: 6}
+      toddler: &toddler
+        age: 2
+        receives_ssi: &ssi
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        survivor_benefits: 960
+    tax_units: {unit: {members: &members [adult, child, toddler]}}
+    spm_units: {unit: {members: *members}}
+    households: {home: {members: *members, state_code: FL}}
+  output:
+    fl_tca: 1_932  # 12 × (241 - 80)
+
+- name: The SSI child's larger benefit cannot eliminate the grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: *child
+      toddler: {<<: *toddler, survivor_benefits: 2_040}
+  output:
+    fl_tca: 1_932  # 12 × (241 - 80), excluding 2,040 / 12
+
+- name: Support entered on the child on SSI belongs to that child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: *child
+      toddler: {age: 2, receives_ssi: *ssi, child_support_received: 960}
+  output:
+    fl_tca: 1_932  # 12 × (241 - 80), only the adult's support counts
+
+- name: No support on the parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: &no_support {age: 39, pre_subsidy_rent: 9_600}
+      child: *child
+      toddler: *toddler
+  output:
+    fl_tca: 2_892  # 12 × 241
+
+- name: Support entered on the six-year-old counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *no_support
+      child: {age: 6, child_support_received: 960}
+      toddler: *toddler
+  output:
+    fl_tca: 1_932  # 12 × (241 - 80)
+
+- name: The six-year-old's survivor benefits count alongside support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      child: &survivor {age: 6, survivor_benefits: 960}
+      toddler: &ssi_only {age: 2, receives_ssi: *ssi}
+  output:
+    fl_tca: 972  # 12 × (241 - 80 - 80)
+
+- name: The only child receives SSI so none of the support counts
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      toddler: *toddler
+    tax_units: {unit: {members: [adult, toddler]}}
+    spm_units: {unit: {members: [adult, toddler]}}
+    households: {home: {members: [adult, toddler], state_code: FL}}
+  output:
+    fl_tca: 2_160  # 12 × 180 for the parent alone
+
+- name: The parent also receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: {<<: *adult, receives_ssi: *ssi}
+      child: *child
+      toddler: *toddler
+  output:
+    fl_tca: 1_200  # 12 × (180 - 80) for the six-year-old
+
+- name: A second adult could be a parent or another relative
+  period: 2026
+  input: &four
+    people:
+      adult: *adult
+      other: &other {age: 37}
+      child: *child
+      toddler: *toddler
+    tax_units: {unit: {members: &four_members [adult, other, child, toddler]}}
+    spm_units: {unit: {members: *four_members}}
+    households: {home: {members: *four_members, state_code: FL}}
+  output:
+    fl_tca: 1_716  # 12 × (303 - 80 - 80) under the existing default
+
+- name: A teenager could be the toddler's parent
+  period: 2026
+  input:
+    <<: *four
+    people:
+      adult: *adult
+      other: {age: 16}
+      child: *child
+      toddler: *toddler
+  output:
+    fl_tca: 1_716  # 12 × (303 - 80 - 80) without parent IDs
+
+- name: Parent IDs identify the teenager as a sibling
+  period: 2026
+  input:
+    <<: *four
+    people:
+      adult: {<<: *adult, person_id: 1}
+      other: {age: 16, person_id: 2, parent_1_id: 1}
+      child: {age: 6, person_id: 3, parent_1_id: 1}
+      toddler: {<<: *toddler, person_id: 4, parent_1_id: 1}
+  output:
+    fl_tca: 2_676  # 12 × (303 - 80)
+
+- name: An undocumented parent keeps the existing income treatment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: &undocumented {<<: *adult, immigration_status: UNDOCUMENTED}
+      child: *child
+      toddler: *toddler
+  output:
+    fl_tca: 972  # 12 × (241 - 80 - 80)
+
+- name: Explicit membership includes all three people
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: {<<: *adult, fl_tca_is_in_filing_unit: *ssi}
+      child: {<<: *child, fl_tca_is_in_filing_unit: *ssi}
+      toddler: {<<: *toddler, fl_tca_is_in_filing_unit: *ssi}
+  output:
+    fl_tca: 1_716  # 12 × (303 - 80 - 80) as entered
+
+- name: A relative applies for the six-year-old alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult:
+        <<: *adult
+        fl_tca_is_in_filing_unit: &outside
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      child: {<<: *child, fl_tca_is_in_filing_unit: *ssi}
+      toddler: {<<: *toddler, fl_tca_is_in_filing_unit: *outside}
+  output:
+    fl_tca: 1_680  # 12 × (180 - 80 / 2) with support split equally
+
+- name: Income exclusions are independent across four Florida households
+  period: 2026
+  input:
+    people:
+      a1: *adult
+      c1: *child
+      t1: *toddler
+      a6: *adult
+      c6: *survivor
+      t6: *ssi_only
+      a9: *adult
+      b9: *other
+      c9: *child
+      t9: *toddler
+      a12: *undocumented
+      c12: *child
+      t12: *toddler
+    tax_units: &units
+      h1: {members: &one [a1, c1, t1]}
+      h6: {members: &six [a6, c6, t6]}
+      h9: {members: &nine [a9, b9, c9, t9]}
+      h12: {members: &twelve [a12, c12, t12]}
+    spm_units: *units
+    households:
+      h1: {members: *one, state_code: FL}
+      h6: {members: *six, state_code: FL}
+      h9: {members: *nine, state_code: FL}
+      h12: {members: *twelve, state_code: FL}
+  output:
+    fl_tca: [1_932, 972, 1_716, 972]  # 12 × [241 - 80, 241 - 160, 303 - 160, 241 - 160]
+
+- name: Reversing the households reverses their grants
+  period: 2026
+  input:
+    people:
+      a12: *undocumented
+      c12: *child
+      t12: *toddler
+      a9: *adult
+      b9: *other
+      c9: *child
+      t9: *toddler
+      a6: *adult
+      c6: *survivor
+      t6: *ssi_only
+      a1: *adult
+      c1: *child
+      t1: *toddler
+    tax_units: &reversed
+      h12: {members: *twelve}
+      h9: {members: *nine}
+      h6: {members: *six}
+      h1: {members: *one}
+    spm_units: *reversed
+    households:
+      h12: {members: *twelve, state_code: FL}
+      h9: {members: *nine, state_code: FL}
+      h6: {members: *six, state_code: FL}
+      h1: {members: *one, state_code: FL}
+  output:
+    fl_tca: [972, 1_716, 972, 1_932]  # 12 × [241 - 160, 303 - 160, 241 - 160, 241 - 80]

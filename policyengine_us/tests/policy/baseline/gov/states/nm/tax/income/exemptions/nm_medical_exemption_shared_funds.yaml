@@ -5,7 +5,9 @@
 # (https://www.irs.gov/pub/irs-prior/p555--2024.pdf#page=7). So one exemption
 # stands if a senior's own premiums and half of the couple's care exceed 28,000.
 # If only one spouse is 65 or older, that spouse may also have paid for everything
-# but the other's premiums. So one exemption stands if that is more than 28,000.
+# but the other's premiums. So one exemption stands if that is more than 28,000,
+# and the return's total within the federal limits on long-term care premiums is
+# more than 28,000 too.
 # An entry of nm_qualifying_medical_expenses_paid decides instead.
 
 - name: One exemption stands when half of the younger spouse's care exceeds $28,000
@@ -242,3 +244,61 @@
   output:
     # a: 10,000 + 36,000.02 / 2 = 28,000.01. b: 10,000 + 36,000 / 2 = 28,000.
     nm_medical_expense_exemption: [3_000, 0]
+
+- name: A couple with one senior passes two separate tests, without the younger spouse's premiums and within the federal limits
+  period: 2025
+  input:
+    people:
+      a_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      a_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 1_000, other_medical_expenses: 26_000, long_term_health_insurance_premiums: 6_500}
+      b_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      b_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 200, other_medical_expenses: 26_000, long_term_health_insurance_premiums: 6_500}
+      c_younger: {age: 60, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 200.01, other_medical_expenses: 26_000, long_term_health_insurance_premiums: 6_500}
+      c_senior: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false}
+      d_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      d_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 1_000, other_medical_expenses: 26_000, long_term_health_insurance_premiums: 2_000}
+    tax_units:
+      a: {members: [a_senior, a_younger]}
+      b: {members: [b_senior, b_younger]}
+      c: {members: [c_younger, c_senior]}
+      d: {members: [d_senior, d_younger]}
+    households:
+      a: {members: [a_senior, a_younger], state_code: NM}
+      b: {members: [b_senior, b_younger], state_code: NM}
+      c: {members: [c_younger, c_senior], state_code: NM}
+      d: {members: [d_senior, d_younger], state_code: NM}
+  output:
+    # The federal limit on long-term care premiums is 1,800 at 60.
+    # a: 26,000 + 6,500 = 32,500 without the younger spouse's premiums, and
+    # 26,000 + 1,800 + 1,000 = 28,800 within the federal limits.
+    # b: 32,500, but 26,000 + 1,800 + 200 = 28,000 does not exceed 28,000.
+    # c: 32,500, and 26,000 + 1,800 + 200.01 = 28,000.01.
+    # d: 26,000 + 1,800 + 1,000 = 28,800, but 26,000 + 2,000 = 28,000.
+    nm_medical_expense_exemption: [3_000, 0, 3_000, 0]
+
+- name: Two seniors with $15,000 of care each get nothing unless an entry says that one paid both bills
+  period: 2025
+  input:
+    people:
+      a_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      a_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      b_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 15_000, nm_qualifying_medical_expenses_paid: 30_000}
+      b_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      c_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      c_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      d_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      d_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 15_000, nm_qualifying_medical_expenses_paid: 30_000}
+    tax_units:
+      a: {members: [a_head, a_spouse]}
+      b: {members: [b_head, b_spouse]}
+      c: {members: [c_head, c_spouse]}
+      d: {members: [d_head, d_spouse]}
+    households:
+      a: {members: [a_head, a_spouse], state_code: NM}
+      b: {members: [b_head, b_spouse], state_code: NM}
+      c: {members: [c_head, c_spouse], state_code: NM}
+      d: {members: [d_head, d_spouse], state_code: NM}
+  output:
+    # a and c: 15,000 each, whether each paid their own or both paid from
+    # community funds. b and d: one of them paid both bills from separate funds.
+    nm_medical_expense_exemption: [0, 3_000, 0, 3_000]

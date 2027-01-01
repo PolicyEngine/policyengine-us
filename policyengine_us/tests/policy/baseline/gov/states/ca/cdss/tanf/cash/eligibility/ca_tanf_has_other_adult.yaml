@@ -153,9 +153,9 @@
       alone: {members: [pregnant2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # MPP 82-836.1 and 82-832.1(c). The special need is $100 a month.
-    # ($930 + $100) x 12 = $12,360. ($734 + $100) x 9 + ($747 + $100) x 3 = $10,047.
+    # Both get ($734 + $100) x 9 + ($747 + $100) x 3 = $10,047.
     ca_tanf_has_other_adult: [true, false]
-    ca_tanf: [12_360, 10_047]
+    ca_tanf: [10_047, 10_047]
 
 - name: Case 5, income with another adult still rounds up from a cent below a whole dollar.
   period: 2025

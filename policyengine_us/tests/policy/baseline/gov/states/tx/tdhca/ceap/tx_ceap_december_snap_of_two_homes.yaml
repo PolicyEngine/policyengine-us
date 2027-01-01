@@ -1,0 +1,68 @@
+# With SNAP in some months only, December's eligibility decides, before
+# Texas's rule on zero allotments. One home's entry for December stores a no
+# for every other home, and must not decide for them.
+# $50,000 exceeds $26,650 x 1.50 = $39,975, so only SNAP can qualify a home.
+# December SNAP is max($785 - ceil(0.30 x $2,900), $0) = $0.
+- name: Case 1, a home with SNAP in June before a home with a December denial.
+  period: 2025
+  input:
+    people:
+      a: &a {age: 35, sstb_self_employment_income: 50_000}
+      a1: &a1 {age: 5}
+      a2: &a2 {age: 9}
+      b: &b {age: 35, sstb_self_employment_income: 50_000}
+      b1: &b1 {age: 5}
+      b2: &b2 {age: 9}
+    tax_units:
+      first: &am {members: [a, a1, a2]}
+      second: &bm {members: [b, b1, b2]}
+    spm_units:
+      first: &au
+        members: [a, a1, a2]
+        electricity_expense: 600
+        meets_snap_categorical_eligibility: {2025-12: true}
+        snap_net_income: {2025-12: 2_900}
+        takes_up_snap_if_eligible: false
+        receives_snap: {2025-06: true}
+      second: &bu
+        members: [b, b1, b2]
+        electricity_expense: 600
+        meets_snap_categorical_eligibility: {2025-12: true}
+        snap_net_income: {2025-12: 2_900}
+        takes_up_snap_if_eligible: false
+        receives_snap: {2025-06: true}
+        is_snap_eligible: {2025-12: false}
+    households:
+      first: &ah {members: [a, a1, a2], state_code: TX}
+      second: &bh {members: [b, b1, b2], state_code: TX}
+  output:
+    is_snap_eligible_before_allotment_requirement: {2025-12: [true, true]}
+    tx_ceap_countable_income: [50_000.0000, 50_000.0000]
+    # The first home qualifies through SNAP. The child of 5 makes all twelve
+    # bills count, so min(1,200, 600) = 600. The second entered a denial.
+    tx_ceap_eligible: [true, false]
+    tx_ceap: [600.0000, 0.0000]
+
+- name: Case 2, the same two homes in the other order.
+  period: 2025
+  input:
+    people: {b: *b, b1: *b1, b2: *b2, a: *a, a1: *a1, a2: *a2}
+    tax_units: {second: *bm, first: *am}
+    spm_units: {second: *bu, first: *au}
+    households: {second: *bh, first: *ah}
+  output:
+    # min(1,200, 600) = 600 for the home without a December entry.
+    tx_ceap_eligible: [false, true]
+    tx_ceap: [0.0000, 600.0000]
+
+- name: Case 3, the home with SNAP in June alone in the calculation.
+  period: 2025
+  input:
+    people: {a: *a, a1: *a1, a2: *a2}
+    tax_units: {first: *am}
+    spm_units: {first: *au}
+    households: {first: *ah}
+  output:
+    # The same 600 as beside the other home.
+    tx_ceap_eligible: true
+    tx_ceap: 600.0000
