@@ -18,7 +18,7 @@ def calculated_pension_benefit(tax_unit, period):
 
 
 def left_out_of_income(tax_unit, period):
-    """Filer retirement income reported in parts but missing from federal totals."""
+    """Filer retirement income that is deducted but missing from federal totals."""
     person = tax_unit.members
     filer = person("is_tax_unit_head_or_spouse", period)
     pension = person("taxable_public_pension_income", period) + person(
@@ -35,10 +35,17 @@ def left_out_of_income(tax_unit, period):
             "keogh_distributions",
         ],
     )
-    left_out = max_(0, pension - person("taxable_pension_income", period)) + max_(
+    # Only the deduction for filers born before 1946 reads the parts of a pension.
+    # The others read the total, so they don't deduct a pension missing from it.
+    reads_parts = tax_unit.project(
+        tax_unit("mi_retirement_benefits_deduction_tier_one_eligible", period)
+    )
+    missing_pension = max_(0, pension - person("taxable_pension_income", period))
+    left_out = where(reads_parts, missing_pension, 0) + max_(
         0, withdrawals - person("taxable_retirement_distributions", period)
     )
-    # An entered AGI already holds the return's whole income.
+    # An entered gross income or AGI already holds the whole income.
+    left_out = where(reported(person, "irs_gross_income", period), 0, left_out)
     own_agi = reported(tax_unit, "adjusted_gross_income", period)
     return where(own_agi, 0, tax_unit.sum(filer * left_out))
 
