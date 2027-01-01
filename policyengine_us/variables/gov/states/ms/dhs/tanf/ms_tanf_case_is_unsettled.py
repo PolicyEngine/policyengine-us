@@ -304,6 +304,13 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     # Preserve the earlier comparison for ambiguous minor spouses.
     loses_wages = unit.any(lawful_wages > revised_wages)
     exclude = (deemed == 0) & (loses_wages | ((revised < lawful) & (lawful < earlier)))
+    # A missing second id can mean a parent or a stepparent. Neither
+    # relationship permits disregarding the spouse's wages. When both
+    # budgets rule out aid, keep the trial budget even with a surplus.
+    student_spouse = step & is_student & (wages > 0)
+    if np.any(student_spouse):
+        as_parent = grant(belongs, where(step, wages, revised_wages), 0)
+        exclude |= unit.any(student_spouse) & (lawful == 0) & (as_parent == 0)
     nearer = np.abs(earlier - lawful) < np.abs(revised - lawful)
     return nearer & ~exclude, step & exclude
 
