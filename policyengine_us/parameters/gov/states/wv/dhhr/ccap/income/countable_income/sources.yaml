@@ -4,6 +4,7 @@ values:
     - employment_income
     - self_employment_income
     - farm_operations_income
+    - wv_ccap_practice_profit
     - social_security
     # Manual 5.3.2.1 spreads irregular income over the months it covers, which
     # is not modeled (PolicyEngine/policyengine-us#11287).
@@ -32,8 +33,6 @@ values:
     # - tanf  # would belong here
     #
     # Provisions we don't model at the moment:
-    # - §5.2.5.11 child-earnings exclusion (under-18 earnings of non-head/spouse)
-    #   — we don't filter income sources by age of earner.
     # - §5.2.4.3 sub-categories beyond TANF/SSI: Relative Caretaker Pay, WV
     #   Employment Assistance Program, WV Works Post-Employment Supplements
     #   — these don't have PolicyEngine variables at the moment.
@@ -48,5 +47,5 @@ metadata:
   period: year
   label: West Virginia CCAP countable income sources
   reference:
-    - title: "WV Child Care Subsidy Policy & Procedures Manual, Chapter 5, Sections 5.2.1-5.2.4 — Countable Income #page 51-55"
-      href: https://bfa.wv.gov/media/6766/download?inline#page=51
+    - title: "WV Child Care Subsidy Policy & Procedures Manual, Sections 4.3.7 and 5.2.1-5.2.4 — Countable Income #page 43,51-55,60"
+      href: https://bfa.wv.gov/media/6766/download?inline#page=43

@@ -1,0 +1,595 @@
+# Except in the last case, the first couple reports a refund-only return. The second
+# omits the answer. At $31,000 the federal contribution is 3.94% = $1,221.40.
+# Covered Connecticut and ConnectorCare's lowest premium require the full
+# advance credit, which requires reconciliation under 26 CFR 1.6011-8(a).
+- name: Covered Connecticut distinguishes two unrelated couples at $31,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 31_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    aca_ptc: [0, 47_681.50]
+    ct_covered_connecticut: [0, 1_221.40]
+
+- name: At $38,000 only the Connecticut control gets temporary premium assistance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 38_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 38_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    aca_ptc: [0, 46_778.70]
+    ct_covered_connecticut: [0, 0]
+    ct_temporary_premium_assistance: [0, 1_683.40]
+
+- name: ConnectorCare distinguishes two unrelated couples at $31,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 31_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    aca_ptc: [0, 34_753.92]
+    ma_connector_care: [0, 1_221.40]
+
+- name: ConnectorCare at $38,000 with a $53 monthly premium per enrollee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 38_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 38_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    aca_ptc: [0, 33_851.12]
+    ma_connector_care: [0, 852.20]  # 2,124.20 - 24 * 53
+
+- name: ConnectorCare at $48,000 with a $103 monthly premium per enrollee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 48_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 48_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    aca_ptc: [0, 32_346.52]
+    ma_connector_care: [0, 1_156.80]  # 3,628.80 - 24 * 103
+
+# RCW 43.71.110(4)(a)(iv) and Section 4(1)(e) require the full advance
+# credit. The refund-only couple accepts none and gets $0 in each case.
+# The second couple gets the lesser of 2 * 12 * $55 and the net premium
+# ($1,221.40, $2,124.20 and $3,628.80, respectively).
+- name: Only the couple accepting the credit gets Cascade Care Savings at $31,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 31_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    aca_ptc: [0, 30_328.86]
+    wa_cascade_care_savings: [0, 1_221.40]
+
+- name: Only the couple accepting the credit gets Cascade Care Savings at $38,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 38_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 38_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    aca_ptc: [0, 29_426.06]
+    wa_cascade_care_savings: [0, 1_320]
+
+- name: Only the couple accepting the credit gets Cascade Care Savings at $48,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 48_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 48_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    aca_ptc: [0, 27_921.46]
+    wa_cascade_care_savings: [0, 1_320]
+
+- name: An explicit false answer preserves Covered Connecticut
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: false
+    households:
+      home: {members: [a, b], state_code: CT}
+  output:
+    ct_covered_connecticut: 1_221.40
+
+- name: An explicit false answer preserves ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: false
+    households:
+      home: {members: [a, b], state_code: MA}
+  output:
+    ma_connector_care: 1_221.40
+
+- name: Covered Connecticut ignores a single enrollee's mistaken answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 25_000
+    state_code: CT
+    aca_joint_return_refund_only: true
+  output:
+    ct_covered_connecticut: 1_155
+
+- name: ConnectorCare ignores a single enrollee's mistaken answer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    is_aca_ptc_eligible: true
+    aca_magi: 17_500
+    aca_fpg: 10_000
+    slcsp: 7_200
+    aca_ptc: 5_000
+    assigned_aca_ptc: 5_000
+    state_code: MA
+    aca_joint_return_refund_only: true
+  output:
+    ma_connector_care: 1_564
+
+- name: Covered Connecticut remains available but unassigned without filing or take-up
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        tax_unit_is_filer: false
+        takes_up_aca_if_eligible: false
+    households:
+      home: {members: [a, b], state_code: CT}
+  output:
+    ct_covered_connecticut: 48_902.89
+    assigned_ct_covered_connecticut: 0
+
+- name: ConnectorCare remains available but unassigned without filing or take-up
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        tax_unit_is_filer: false
+        takes_up_aca_if_eligible: false
+    households:
+      home: {members: [a, b], state_code: MA}
+  output:
+    ma_connector_care: 35_975.32
+    assigned_ma_connector_care: 0
+
+- name: WA acceptance with an explicit false answer at $31,000
+  # min(24 * $55, $31,000 * 3.94%) = $1,221.40.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: false
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 1_221.4000
+
+- name: WA acceptance at $30,348 for spouses aged 63 and 55
+  # Section 4(1)(e) excludes the first couple. The second gets
+  # min(24 * $55, $30,348 * 3.76%) = $1,141.08 to the cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 63, social_security_retirement: 30_348}
+      b: {age: 55}
+      c: {age: 63, social_security_retirement: 30_348}
+      d: {age: 55}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    wa_cascade_care_savings: [0.0000, 1_141.0800]
+
+- name: WA acceptance in 2027 at $31,000
+  # Only the second couple accepts the credit, earning 2 * 12 * $35.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 31_000}
+      d: {age: 60}
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    wa_cascade_care_savings: [0.0000, 840.0000]
+
+- name: WA acceptance when the calculated credit is zero
+  # No credit to accept, so both members get 12 * $55.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b: {age: 43, is_aca_ptc_eligible: true}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        aca_fpg: 10_000
+        slcsp: 8_000
+        aca_ptc_before_filing_gate: 0
+        aca_joint_return_refund_only: true
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 1_320.0000
+
+- name: WA acceptance when the couple declines one cent
+  # Section 4(1)(e) requires acceptance of the entire $0.01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b: {age: 43, is_aca_ptc_eligible: true}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        aca_fpg: 10_000
+        slcsp: 8_000
+        aca_ptc_before_filing_gate: 0.01
+        aca_joint_return_refund_only: true
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 0.0000
+
+- name: WA acceptance when the couple takes one cent
+  # min(24 * $55, $8,000 - $0.01) = $1,320.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b: {age: 43, is_aca_ptc_eligible: true}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        aca_magi: 22_000
+        aca_fpg: 10_000
+        slcsp: 8_000
+        aca_ptc_before_filing_gate: 0.01
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 1_320.0000
+
+- name: WA acceptance when neither spouse has lawful status
+  # Neither can receive a federal credit, so 2 * 12 * $250 = $6,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 45
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+        is_aca_ptc_eligible: false
+      b:
+        age: 43
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+        is_aca_ptc_eligible: false
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        aca_magi: 20_000
+        aca_fpg: 10_000
+        slcsp: 12_000
+        aca_joint_return_refund_only: true
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 6_000.0000
+
+- name: WA acceptance when one spouse declines the household credit
+  # Section 4(1)(e) excludes both spouses when the household declines $4,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b:
+        age: 43
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+        is_aca_ptc_eligible: false
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        aca_magi: 16_000
+        aca_fpg: 10_000
+        slcsp: 10_000
+        aca_ptc_before_filing_gate: 4_000
+        aca_joint_return_refund_only: true
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 0.0000
+
+- name: WA acceptance when one spouse takes the household credit
+  # min(12 * ($55 + $250), $10,000 - $4,000) = $3,660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, is_aca_ptc_eligible: true}
+      b:
+        age: 43
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+        is_aca_ptc_eligible: false
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        aca_magi: 16_000
+        aca_fpg: 10_000
+        slcsp: 10_000
+        aca_ptc_before_filing_gate: 4_000
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 3_660.0000
+
+- name: WA acceptance ignores a single filer's mistaken answer
+  # Scenario 13 in Washington's integration tests, 12 * $55 < $1,155.95.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        immigration_status: CITIZEN
+        employment_income: 25_000
+        is_medicare_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        aca_joint_return_refund_only: true
+    households:
+      household:
+        members: [person1]
+        state_code: WA
+        zip_code: "98101"
+        county_str: KING_COUNTY_WA
+  output:
+    wa_cascade_care_savings: 660.0000
+
+- name: WA acceptance is independent when the refund-only couple comes second
+  # First couple pays $31,000 * 3.94% = $1,221.40 before state aid.
+  # Federal credit = $31,550.26 - $1,221.40. The second couple declines
+  # the federal credit and therefore cannot receive state aid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+      c: {age: 62, social_security_retirement: 31_000}
+      d: {age: 60}
+    tax_units:
+      control:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+      refund:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+    households:
+      first: {members: [a, b], state_code: WA}
+      second: {members: [c, d], state_code: WA}
+  output:
+    aca_ptc: [30_328.8600, 0.0000]
+    wa_cascade_care_savings_eligible: [true, false]
+    wa_cascade_care_savings: [1_221.4000, 0.0000]
