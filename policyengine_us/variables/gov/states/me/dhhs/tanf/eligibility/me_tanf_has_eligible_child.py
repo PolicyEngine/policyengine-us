@@ -34,11 +34,13 @@ class me_tanf_has_eligible_child(Variable):
         full_time = person("is_full_time_student", year)
         age = person("age_in_month", period)
         minor = age < age_limit.non_student
-        # Rule 124A II E(1), E(3)(b). Look throughout the home, including
-        # excluded caretakers. Only two parent IDs that name people elsewhere
-        # show that the older minor isn't the parent.
+        # Rule 124A II E(1) requires a child to live with a specified relative,
+        # who may be outside the grant. A pregnant minor alone can still
+        # qualify through me_tanf_pregnancy_due_date_eligible under E(2)(b).
         household = person.household
-        alone = (household.nb_persons() == 1) & person("is_pregnant", year)
+        alone = household.nb_persons() == 1
+        # E(3)(b). Only two parent IDs that name people elsewhere show
+        # that the older minor isn't the parent.
         first, second = co_resident_parent_indices(person, year)
         id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
         complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
