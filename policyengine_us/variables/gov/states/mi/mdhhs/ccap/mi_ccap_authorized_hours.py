@@ -26,12 +26,11 @@ def _filers_without_ties(person, period, in_care, head_or_spouse):
         named[index[valid]] = True
         at_home |= valid
 
-    # A missing parent ID can stand for another adult in the home. The hours
-    # of a parent under 18 aren't counted, so that home is left as it is too.
+    # A missing parent ID can stand for another adult in the home.
     id_1 = person("parent_1_id", year)
     id_2 = person("parent_2_id", year)
     complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2) & at_home
-    unsettled = (in_care & ~complete) | (named & ~adult)
+    unsettled = in_care & ~complete
     # Spouses on two returns can share a marital unit, be the household's one
     # head and one spouse, or be the two adults of a married family.
     family = person.family
@@ -113,8 +112,13 @@ class mi_ccap_authorized_hours(Variable):
                     "mi_ccap_is_outside_program_group", period
                 ) | _filers_without_ties(person, period, in_care, is_head_or_spouse)
                 adult = ~outside & (each_age_in_month(person, period) >= 18)
-                linked_parent = adult & is_parent_of_child_in_spm_unit(
-                    person, year, in_care
+                # A parent ID establishes the relationship even before 18.
+                # Keep the adult test for parents inferred without IDs.
+                named_count = linked_child_count(person, year, in_care)
+                linked_parent = (
+                    ~outside
+                    & (adult | (named_count > 0))
+                    & is_parent_of_child_in_spm_unit(person, year, in_care)
                 )
                 # A stepparent counts too, but not a couple paired by age alone.
                 couple = person.marital_unit
@@ -139,14 +143,12 @@ class mi_ccap_authorized_hours(Variable):
                 # A parent may be a dependent on the return of a relative
                 # who left the program group. The shared maximum fits such a
                 # parent only if every child in care has the same parents.
-                every_child = linked_child_count(
-                    person, year, in_care
-                ) == person.spm_unit.sum(in_care)
+                every_child = named_count == person.spm_unit.sum(in_care)
                 same_parents = spm_unit.any(linked_parent) & ~spm_unit.any(
                     linked_parent & ~every_child
                 )
                 use_parent_hours = (
-                    spm_unit.any(outside)
+                    (spm_unit.any(outside) | spm_unit.any(linked_parent & ~adult))
                     & (spm_unit.any(filer) | same_parents)
                     & ~spm_unit.any(parent & ~measured)
                 )

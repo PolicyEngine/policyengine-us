@@ -347,3 +347,178 @@
   output:
     # RFT 270 pays (60 x $7.15 - $15) x 26 / 12.
     mi_ccap: 897.0000
+
+- name: Parent links in 2027 with a filing grandparent and a separate unrelated filer
+  period: &november 2027-11
+  input:
+    people:
+      grandmother: &filer27
+        age: {2027: 50}
+        person_id: {2027: 1}
+        employment_income: {2027: 30000}
+        weekly_hours_worked_before_lsr: {2027: 5}
+        tax_unit_role_input: {2027: HEAD}
+      mother: &young27
+        age: {2027: 18}
+        monthly_age: &birthday27
+          2027-01: 17.083333
+          2027-02: 17.166667
+          2027-03: 17.25
+          2027-04: 17.333333
+          2027-05: 17.416667
+          2027-06: 17.5
+          2027-07: 17.583333
+          2027-08: 17.666667
+          2027-09: 17.75
+          2027-10: 17.833333
+          2027-11: 17.916667
+          2027-12: 18
+        person_id: {2027: 2}
+        parent_1_id: {2027: 1}
+        is_full_time_student: {2027: false}
+        is_tax_unit_dependent: {2027: true}
+        tax_unit_role_input: {2027: DEPENDENT}
+        weekly_hours_worked_before_lsr: {2027: 20}
+      baby: &baby27
+        age: {2027: 1}
+        parent_1_id: {2027: 2}
+        parent_2_id: {2027: 99}
+        is_tax_unit_dependent: {2027: true}
+        tax_unit_role_input: {2027: DEPENDENT}
+        immigration_status: {2027: CITIZEN}
+        childcare_hours_per_week: {2027: 20}
+        pre_subsidy_childcare_expenses: {2027: 18000}
+      lodger: {<<: *filer27, weekly_hours_worked_before_lsr: {2027: 25}}
+      father:
+        <<: *young27
+        parent_1_id: {2027: 0}
+        tax_unit_role_input: {2027: HEAD}
+        is_tax_unit_dependent: {2027: false}
+        weekly_hours_worked_before_lsr: {2027: 5}
+      infant: *baby27
+    tax_units:
+      a: &related27 {members: [grandmother, mother, baby]}
+      b: {members: [father, infant]}
+      c: {members: [lodger]}
+    marital_units:
+      g: {members: [grandmother]}
+      m: {members: [mother]}
+      c: {members: [baby]}
+      l: {members: [lodger]}
+      f: {members: [father]}
+      i: {members: [infant]}
+    spm_units: {a: *related27, b: &separate27 {members: [lodger, father, infant]}}
+    households:
+      a: {<<: *related27, state_code: {2027: MI}}
+      b: {<<: *separate27, state_code: {2027: MI}}
+  output:
+    # BEM 703/710. 2 x 20 + 10 and 2 x 5 + 10. Only the parents count.
+    # BEM 706 and RFT 270. 60 or 30 hours x $7.15 x 26, no contribution.
+    mi_child_care_subsidies: {2027: [11154.0000, 5577.0000]}
+    mi_ccap_authorized_hours: [60, 20]
+
+- name: Parent links in 2027 with one possible child of an SSI parent turning 18
+  period: *november
+  input: &ssi27
+    people:
+      worker: &worker27 {<<: *filer27, weekly_hours_worked_before_lsr: {2027: 20}}
+      recipient: &recipient27
+        <<: *young27
+        parent_1_id: {2027: 0}
+        own_children_in_household: {2027: 1}
+        receives_ssi: {2027: true}
+      child: &child27 {<<: *baby27, parent_1_id: {2027: 1}, parent_2_id: {2027: 0}}
+    tax_units: &unit27 {a: &three27 {members: [worker, recipient, child]}}
+    spm_units: *unit27
+    households: {a: {<<: *three27, state_code: {2027: MI}}}
+  output:
+    # BEM 703 waives the $15 contribution all year. 60 x $7.15 x 26.
+    mi_child_care_subsidies: {2027: 11154.0000}
+    mi_ccap: {2027-11: 929.5000, 2027-12: 929.5000}
+
+- name: Parent links in 2027 with a second possible child until age 19
+  period: *november
+  input: &ambiguous27
+    people: &four27
+      worker: {<<: *worker27, employment_income: {2027: 36000}}
+      recipient: {<<: *recipient27, age: {2027: 32}, monthly_age: 32}
+      child: &preschool27 {<<: *child27, age: {2027: 4}}
+      older: &older27
+        age: {2027: 19}
+        tax_unit_role_input: {2027: DEPENDENT}
+        monthly_age:
+          2027-01: 18.083333
+          2027-02: 18.166667
+          2027-03: 18.25
+          2027-04: 18.333333
+          2027-05: 18.416667
+          2027-06: 18.5
+          2027-07: 18.583333
+          2027-08: 18.666667
+          2027-09: 18.75
+          2027-10: 18.833333
+          2027-11: 18.916667
+          2027-12: 19
+    tax_units: &four_units27 {a: &members27 {members: [worker, recipient, child, older]}}
+    spm_units: *four_units27
+    households: {a: {<<: *members27, state_code: {2027: MI}}}
+  output:
+    # The count alone cannot assign the BEM 703 waiver before December.
+    # 60 x $5.05 x 26 less 11 x $15 x 26 / 12.
+    mi_child_care_subsidies: {2027: 7520.5000}
+
+- name: Parent links in 2027 identify the preschooler's SSI parent all year
+  period: *november
+  input:
+    <<: *ambiguous27
+    people:
+      <<: *four27
+      child: {<<: *preschool27, parent_2_id: {2027: 2}}
+  output:
+    # BEM 703 waiver all year. 60 x $5.05 x 26.
+    mi_child_care_subsidies: {2027: 7878.0000}
+
+- name: Parent links in 2027 with gaps of 179, 180 and 181 months
+  period: *november
+  input:
+    <<: *ambiguous27
+    people:
+      <<: *four27
+      recipient:
+        <<: *recipient27
+        age: {2027: 34}
+        monthly_age: {2027-09: 34, 2027-10: 34.08333333, 2027-11: 34.16666667}
+      older:
+        age: {2027: 19}
+        tax_unit_role_input: {2027: DEPENDENT}
+        monthly_age: {2027-09: 19.08333333, 2027-10: 19.08333333, 2027-11: 19.08333333}
+  output:
+    # At 180 months the adult can also be the recipient's child.
+    # (60 x $5.05 less $0 or $15) x 26 / 12.
+    mi_ccap: {2027-09: 656.5000, 2027-10: 624.0000, 2027-11: 624.0000}
+
+- name: Parent links in 2027 identify the older child as the SSI recipient's only child
+  period: *november
+  input:
+    <<: *ambiguous27
+    people:
+      <<: *four27
+      older: {<<: *older27, parent_2_id: {2027: 2}}
+  output:
+    # No BEM 703 waiver for the preschooler. (60 x $5.05 - $15) x 26.
+    mi_child_care_subsidies: {2027: 7488.0000}
+
+- name: Parent links in 2027 keep a 17-year-old parent's hours on the grandmother's return
+  period: *november
+  input:
+    people:
+      grandmother: {<<: *filer27, employment_income: {2027: 12000}}
+      mother: {<<: *young27, age: {2027: 17}, monthly_age: 17}
+      baby: *baby27
+    tax_units: {a: *related27}
+    spm_units: {a: *related27}
+    households: {a: {<<: *related27, state_code: {2027: MI}}}
+  output:
+    # BEM 710. 20 x 2 + 10 authorizes 60 hours. 60 x $7.15 x 26.
+    mi_ccap_authorized_hours: 60
+    mi_child_care_subsidies: {2027: 11154.0000}

@@ -95,18 +95,25 @@ class mi_ccap_child_income_waived(Variable):
             person, year
         )
         age = each_age_in_month(person, period)
+        # The annual own-child count also covers the months before the
+        # parent's 18th birthday. Test possible children in the current month.
+        parent_age = (age >= 18) | (person("age", year) >= 18)
+        months = np.rint(age * MONTHS_IN_YEAR)
         row = np.arange(person.count)
         for adult in household_member_indices(person):
             candidate = (
                 (adult >= 0)
-                & (age[adult] >= 18)
+                & parent_age[adult]
                 & couple_receives_ssi[adult]
                 & (remaining[adult] > 0)
             )
             possible_child = (
                 candidate
                 & (adult != row)
-                & ((age < p.student_age_limit) | (age[adult] - age >= 15))
+                & (
+                    (age < p.student_age_limit)
+                    | (months[adult] - months >= 15 * MONTHS_IN_YEAR)
+                )
                 & (first != adult)
                 & (second != adult)
                 & ((first < 0) | (second < 0))

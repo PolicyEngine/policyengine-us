@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mi.mdhhs.ccap.eligibility.mi_ccap_child_income_waived import (
     _filing_apart,
 )
+from policyengine_us.variables.gov.states.mi.mdhhs.ccap.mi_ccap_authorized_hours import (
+    _filers_without_ties,
+)
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
@@ -46,20 +49,28 @@ class mi_ccap_is_outside_program_group(Variable):
             & unit.any(in_care & ((age > 18 - 15) | (first >= 0) | (second >= 0)))
         )
 
-        # Trace links only within the SPM unit. Every minor and everyone
-        # requesting care must have an identified adult parent there.
+        # Parent IDs apply all year. A named parent turning 18 does not
+        # become a sibling of the child in care before their birthday.
         unit_id = unit.reference_entity.members_entity_id
-        child = (age < 18) | in_care
+        group_parent = np.zeros(person.count, dtype=bool)
+        for index in (first, second):
+            valid = (index >= 0) & (unit_id[index] == unit_id)
+            group_parent[index[in_care & valid]] = True
+        year_end_age = person("age", year)
+        young_parent = group_parent & ((age < 18) | (year_end_age == 18))
+        child = in_care | ((age < 18) & ~(group_parent & (year_end_age >= 18)))
         has_parent = np.zeros(person.count, dtype=bool)
         parent = np.zeros(person.count, dtype=bool)
-        group_parent = np.zeros(person.count, dtype=bool)
         links = []
         for index in (first, second):
-            valid = (index >= 0) & (unit_id[index] == unit_id) & (age[index] >= 18)
+            valid = (
+                (index >= 0)
+                & (unit_id[index] == unit_id)
+                & ((age[index] >= 18) | group_parent[index])
+            )
             links.append((index, child & valid))
             has_parent |= valid
             parent[index[child & valid]] = True
-            group_parent[index[in_care & valid]] = True
         # The other parent of a brother or sister under 18 belongs too.
         sibling = np.any(
             [valid & group_parent[index] for index, valid in links], axis=0
@@ -154,6 +165,11 @@ class mi_ccap_is_outside_program_group(Variable):
             (child & ~settled) | (adult & (own > linked))
         )
         leaves = ~child & ~belongs & (older_sibling | outside_relative)
+        # A young parent's unrelated co-filer contributes neither income
+        # nor hours when the children in care have complete parent IDs.
+        if p.child_specific_payments and np.any(young_parent):
+            unrelated = _filers_without_ties(person, period, in_care, head_or_spouse)
+            leaves |= unit.any(young_parent) & unrelated & ~child & ~belongs
 
         # Leaving out one relative while another stays with their income can
         # move the group further from BEM 205 than counting everyone. So
