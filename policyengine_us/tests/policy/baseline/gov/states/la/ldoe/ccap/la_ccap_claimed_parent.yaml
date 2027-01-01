@@ -662,7 +662,8 @@
   # The first parent's last entry is June's yes and stands until December,
   # 12 x $693 = $8,316. The second enters a yes from July on. Nothing
   # answers before, so the earlier result stays, 12 x $693. The third stops in
-  # July and says so, 6 x $693 = $4,158.
+  # July, but §§512.A and 519 preserve January certification for at least
+  # 12 months, so 12 x $693 = $8,316 for that family too.
   period: 2026
   input:
     people:
@@ -685,10 +686,11 @@
       f2: {<<: *months2, state_code: {2026: LA}}
       f3: {<<: *months3, state_code: {2026: LA}}
   output:
-    la_ccap: [8_316.0000, 8_316.0000, 4_158.0000]
+    la_ccap: [8_316.0000, 8_316.0000, 8_316.0000]
 
 - name: Case 45, the same families in reverse.
-  # 6 x $693 for the family that says no from July on and 12 x $693 for the others.
+  # Under §§512.A and 519, the first family's January certification continues
+  # after training stops. As in Case 44, all three get 12 x $693 = $8,316.
   period: 2026
   input:
     people:
@@ -711,7 +713,7 @@
       f2: {<<: *months_reversed2, state_code: {2026: LA}}
       f1: {<<: *months_reversed1, state_code: {2026: LA}}
   output:
-    la_ccap: [4_158.0000, 8_316.0000, 8_316.0000]
+    la_ccap: [8_316.0000, 8_316.0000, 8_316.0000]
 
 - name: Case 46, the first family alone.
   # 12 x $693 = $8,316, as beside the others.
@@ -1138,3 +1140,82 @@
   output:
     la_ccap: 2_079.0000
     la_ccap_eligible: {2026-03: true, 2026-04: false}
+
+- name: Case 66, a claimed parent of 19 in K-12 beside another home's study entry.
+  # Section 509.A.5.a.ii covers 25 hours of school a week. The other parent
+  # works 40 hours. Both children get 22 x $31.50 = $693 without a fee.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      parent: &pupil {<<: *parent, age: {2026: 19}, is_in_k12_school: {2026: true}, is_disabled: {2026: false}}
+      single: *single
+      toddler: *toddler
+    tax_units: &pupils
+      a: *three
+      d: *d
+    spm_units: *pupils
+    households:
+      a: *ha
+      d: *hd
+  output: &pupils_paid
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [693.0000, 693.0000]
+
+- name: Case 67, the same claimed parent and working parent in reverse order.
+  # Both still meet 20 hours, so each gets 22 x $31.50 = $693.
+  period: 2026-06
+  input:
+    people:
+      single: *single
+      toddler: *toddler
+      grandparent: *grandparent
+      parent: *pupil
+      child: *child
+    tax_units: &pupils_reversed
+      d: *d
+      a: *three
+    spm_units: *pupils_reversed
+    households:
+      d: *hd
+      a: *ha
+  output: *pupils_paid
+
+- name: Case 68, the claimed parent of 19 in K-12 alone.
+  # 25 hours of school meet the 20-hour rule, so 12 x 22 x $31.50 = $8,316.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: *pupil
+  output:
+    la_ccap: 8_316.0000
+
+- name: Case 69, a claimed parent starts training in July after six months without it.
+  # Section 509.A.5.a.ii applies from July only, so 6 x 22 x $31.50 = $4,158.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_in_work_program: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    la_ccap: 4_158.0000
+    la_ccap_activity_eligible: {2026-06: false, 2026-07: true, 2026-08: true}
+
+- name: Case 70, a claimed parent pauses training in July and August.
+  # Sections 512.A and 519 keep January certification in force for both
+  # months of the break, so 12 x 22 x $31.50 = $8,316.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    la_ccap: 8_316.0000

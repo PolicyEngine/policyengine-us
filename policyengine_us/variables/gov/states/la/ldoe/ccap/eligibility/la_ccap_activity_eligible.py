@@ -81,6 +81,10 @@ def own_report(person, name, period):
             return report, reported(person, name, month)
         entered = np.array([entry is not None for entry in entries])
         own = np.array([bool(entry) for entry in entries])
+        if not entered.any() and has_input_for_period(person.simulation, name, month):
+            # set_input supplied the whole month after the situation was built.
+            own = person(name, month)
+            entered[:] = True
         report = where(entered & ~known, own, report)
         known |= entered
     return report, known
@@ -131,8 +135,11 @@ def idle_claimed_parents(person, period, hours, required, estimated):
     # survivors. Another home's entry of a calculated amount stores zero here, so
     # read every name.
     unsettled = person("ssi", period) > 0
+    # Sections 512.A and 519: stopping training does not end certification
+    # before the first redetermination. Keep earlier training this year.
     for name in ("is_in_work_program", "is_snap_work_program_participant"):
-        unsettled |= own_report(person, name, period)[0]
+        for back in range(period.start.month):
+            unsettled |= own_report(person, name, period.offset(-back, "month"))[0]
     unsettled |= own_report(person, "receives_ssi", period)[0]
     for name in (
         "weekly_snap_work_program_hours",
@@ -153,6 +160,8 @@ def idle_claimed_parents(person, period, hours, required, estimated):
         "is_full_time_student",
         "is_full_time_college_student",
         "is_part_time_college_student",
+        # Another home's full-time student entry can suppress the K-12 formula link.
+        "is_in_k12_school",
         "is_in_secondary_school",
         "four_year_college_student",
         "technical_institution_student",

@@ -1411,3 +1411,28 @@ def test_r5_retains_a_gap_in_an_earlier_formula(monkeypatch):
         {seed, carrier},
         {"example_seed", "example_carrier", "example_reader"},
     )
+
+
+@pytest.mark.parametrize("after_build", [False, True])
+def test_la_ccap_claimed_parent_monthly_ssi(after_build):
+    """February SSI overrides January's no even when supplied by set_input."""
+    folder = PACKAGE / "tests/policy/baseline/gov/states/la/ldoe/ccap"
+    cases = yaml.safe_load((folder / "la_ccap_claimed_parent.yaml").read_text())
+    situation = next(
+        case["input"] for case in cases if case["name"].startswith("Case 1,")
+    )
+    parent = situation["people"]["parent"]
+    parent["is_in_work_program"] = {"2026-01": False}
+    parent["receives_ssi"] = {"2026-01": False}
+    months = [f"2026-{month:02}" for month in range(2, 13)]
+    if not after_build:
+        parent["receives_ssi"].update(dict.fromkeys(months, True))
+    simulation = Simulation(situation=situation)
+    if after_build:
+        receives = [name == "parent" for name in situation["people"]]
+        for month in months:
+            simulation.set_input("receives_ssi", month, receives)
+
+    # Section 509.A.5.a waives the hours test from February with SSI.
+    # January pays nothing, then 11 x 22 days x $31.50 = $7,623.
+    assert simulation.calculate_add("la_ccap", 2026).item() == 7_623.0000
