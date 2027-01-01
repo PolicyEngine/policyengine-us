@@ -17,7 +17,8 @@ def _second_parent_elsewhere(person, period, ineligible_parent):
     disabled child on the two returns must name the same two parents;
     otherwise nobody is paired. Nor is a parent on public income
     maintenance, whose income and allowance 416.1161(a)(2) and 416.1165(d)
-    leave out. The year has one answer.
+    leave out. Nor are two spouses recorded as living apart all year, since
+    only one of them lives with the child. The year has one answer.
     """
     year = period.this_year
     nobody = np.full(person.count, -1)
@@ -61,12 +62,17 @@ def _second_parent_elsewhere(person, period, ineligible_parent):
         & (tax_unit.max(where(child, pair, -1)) <= own_pair)
     )
     unit = tax_unit.reference_entity.members_entity_id
+    # Such spouses share one household in the input.
+    marital_unit = person.marital_unit
+    couple = marital_unit.reference_entity.members_entity_id
+    apart = (couple[safe] == couple) & marital_unit("marital_unit_lived_apart", year)
     paired = (
         (other >= 0)
         & fits
         & fits[safe]
         & (other[safe] == np.arange(person.count))
         & (unit[safe] != unit)
+        & ~apart
     )
     return where(paired, other, -1)
 
