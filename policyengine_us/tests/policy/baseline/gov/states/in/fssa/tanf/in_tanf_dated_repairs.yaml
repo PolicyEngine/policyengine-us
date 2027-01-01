@@ -60,3 +60,39 @@
       a: {<<: *low, state_code: IN}
   output:
     in_tanf: [513.0000, 0.0000, 251.0000]
+
+- name: Recent residents with refugee status entered as a string beside residents with prior parole
+  period: 2026-01
+  input: &residents
+    people:
+      a: &former {age: 31, immigration_status_str: {2025: REFUGEE}, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      b: {<<: *former, age: 6}
+      c: {<<: *former, age: 8}
+      d: &parole {age: 31, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      e: {<<: *parole, age: 6}
+      f: {<<: *parole, age: 8}
+    tax_units: &resident_units
+      a: &exempt {members: [a, b, c]}
+      d: &waiting {members: [d, e, f]}
+    spm_units: *resident_units
+    households:
+      a: {<<: *exempt, state_code: IN}
+      d: {<<: *waiting, state_code: IN}
+  output:
+    # FSSA 2402.20.05.05. Former refugees keep the exemption ($513 x 12
+    # = $6,156). One-year parole leaves the five-year wait in place.
+    in_tanf: [513.0000, 0.0000]
+
+- name: Recent residents with prior parole first, then former refugees
+  period: 2026-01
+  input:
+    <<: *residents
+    tax_units: &reverse_residents
+      d: *waiting
+      a: *exempt
+    spm_units: *reverse_residents
+    households:
+      d: {<<: *waiting, state_code: IN}
+      a: {<<: *exempt, state_code: IN}
+  output:
+    in_tanf: [0.0000, 513.0000]

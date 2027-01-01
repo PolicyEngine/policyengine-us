@@ -60,13 +60,17 @@ def five_year_barred(person, period, parameters):
     # FSSA 2402.20.05.05: an exempt status goes on after the change to permanent
     # residence. A year entered only for other homes reads as CITIZEN here.
     resident = status == statuses.LEGAL_PERMANENT_RESIDENT
-    holder = person.simulation.get_holder("immigration_status")
-    for prior in holder.get_input_periods(person.simulation.branch_name):
-        if prior.start < year.start:
-            earlier = person("immigration_status", prior)
-            exempt |= resident & (
-                _exempt_status(earlier) | (earlier == statuses.COFA_RESIDENT)
-            )
+    simulation = person.simulation
+    # Read each input directly. An enum entry in another home can mask
+    # the conversion from the string input for the same year.
+    for name in ("immigration_status", "immigration_status_str"):
+        holder = simulation.get_holder(name)
+        for prior in holder.get_input_periods(simulation.branch_name):
+            if prior.start < year.start:
+                earlier = person(name, prior)
+                exempt |= resident & (
+                    _exempt_status(earlier) | (earlier == statuses.COFA_RESIDENT)
+                )
     return in_first_years & ~exempt
 
 
