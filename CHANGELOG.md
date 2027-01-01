@@ -1,3 +1,11 @@
+## [2.306.12] - 2027-01-01
+
+### Fixed
+
+- From October 2017, a child receiving Louisiana's Kinship Care Subsidy cannot qualify a family for FITAP or allow a caretaker to qualify alone when all children receive SSI. Enter `la_fitap_receives_kinship_care_subsidy` on the child.
+- Cash aid in New Mexico, Kansas, Louisiana and New Hampshire now counts a parent's military pension and military survivor annuities, so a New Mexico parent with two children and $776 a month in retired pay gets $0 instead of $6,591 a year. This income counts only for minor children, the head of the return and the spouse, and only in homes with one tax return and no other possible parent. The pension of a relative who raises the children stays out if both parent IDs of each child name people who live elsewhere. An entered `tanf_gross_unearned_income` counts as that person's whole unearned income of the month, and the pension isn't added to it. If a relative with $18,000 in retired pay raises one child and nothing is entered about the relationship, the model pays $0. If only the child is in the case, the right amounts are $3,924 a year in New Mexico, $2,232 in Johnson County, Kansas, $2,928 in Louisiana and $9,576 in New Hampshire.
+
+
 ## [2.306.11] - 2027-01-01
 
 ### Fixed
