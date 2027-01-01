@@ -1,0 +1,268 @@
+# Maryland Tax-General 10-208(o)(3) allows the filer's gift up to
+# $2,500 per beneficiary. Each contributor here gives to one beneficiary.
+- name: Joint filers enter both flags but only the head's role.
+  period: 2026
+  input: &joint
+    people: &couple
+      head: &head
+        age: 40
+        is_tax_unit_head: true
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 2_500
+      spouse: &spouse
+        age: 40
+        is_tax_unit_spouse: true
+    tax_units:
+      joint: &joint_unit
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      couple: &joint_home
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers enter both roles.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head: *head
+      spouse: {<<: *spouse, tax_unit_role_input: SPOUSE}
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers enter neither role.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head: &no_role
+        age: 40
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 2_500
+      spouse: *spouse
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Joint filers explicitly enter both defaults.
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      head:
+        <<: *no_role
+        tax_unit_role_input: UNSPECIFIED
+        is_full_time_college_student: false
+      spouse:
+        <<: *spouse
+        tax_unit_role_input: UNSPECIFIED
+        is_full_time_college_student: false
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: A parent enters only their own role and supplies filer flags.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *head
+        age: 45
+        employment_income: 40_000
+        is_tax_unit_spouse: false
+      child: {age: 12, is_tax_unit_spouse: false}
+    tax_units:
+      family: &family
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: MD
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: Complete roles identify the older contributor despite the child's income.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 70
+        tax_unit_role_input: HEAD
+        investment_in_529_plan_indv: 1_200
+      child:
+        age: 40
+        employment_income: 60_000
+        tax_unit_role_input: DEPENDENT
+        investment_in_529_plan_indv: 2_500
+    tax_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # Only the head's $1,200 counts.
+    md_529_deduction: 1_200.0000
+
+- name: Partial joint roles leave another family's earner identifiable.
+  period: 2026
+  input:
+    people:
+      <<: *couple
+      child: &earner
+        age: 40
+        employment_income: 60_000
+        investment_in_529_plan_indv: 2_500
+      parent: &older
+        age: 70
+        investment_in_529_plan_indv: 1_200
+    tax_units:
+      joint: *joint_unit
+      family: *family
+    households:
+      couple: *joint_home
+      home: *home
+  output:
+    md_529_deduction: [2_500.0000, 2_500.0000]
+
+- name: The earner's return comes before the partially entered joint return.
+  period: 2026
+  input:
+    people:
+      child: *earner
+      parent: *older
+      head: *head
+      spouse: *spouse
+    tax_units:
+      family: *family
+      joint: *joint_unit
+    households:
+      home: *home
+      couple: *joint_home
+  output:
+    md_529_deduction: [2_500.0000, 2_500.0000]
+
+# IRC 152(c)(3) and (f)(2) allow full-time students under 24.
+- name: Another household's student entry leaves the college student's parent filing.
+  period: 2026
+  input: &mixed
+    people: &students
+      parent: &giver
+        age: 45
+        employment_income: 5_000
+        investment_in_529_plan_indv: 2_500
+      child: &student
+        age: 20
+        employment_income: 8_000
+        is_full_time_college_student: true
+      other: &other
+        age: 30
+        is_full_time_student: false
+    tax_units:
+      family: *family
+      other_unit: {members: [other], filing_status: SINGLE}
+    households:
+      home: *home
+      other_home: {members: [other], state_code: MD}
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: The same college family files alone.
+  period: 2026
+  input:
+    people:
+      parent: *giver
+      child: *student
+    tax_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    md_529_deduction: 2_500.0000
+
+- name: A full-time college student still meets the age test at 23.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      child: {<<: *student, age: 23}
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: At 24 the student exceeds both the age and relative income limits.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      child: {<<: *student, age: 24}
+  output:
+    # $5,000 < $5,300 < $8,000. The inferred filer gave nothing.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: The parent earns one cent below the relative income limit.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      parent: {<<: *giver, employment_income: 5_299.99}
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: The parent earns exactly the relative income limit.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      parent: {<<: *giver, employment_income: 5_300}
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Secondary school enrollment alone does not override part-time status.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      child:
+        age: 20
+        employment_income: 8_000
+        is_in_secondary_school: true
+        is_full_time_student: false
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: An unrelated student entry leaves the earner filing for an older parent.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      child: *earner
+      parent: *older
+      other: *other
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: In 2016 the parent earns less than the $4,050 relative income limit.
+  period: 2016
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      parent: {<<: *giver, employment_income: 4_000}
+  output:
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: A student supporting the parent explicitly files and gave nothing.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      parent: {<<: *giver, is_tax_unit_dependent: true}
+      child: {<<: *student, is_tax_unit_head: true}
+  output:
+    md_529_deduction: [0.0000, 0.0000]

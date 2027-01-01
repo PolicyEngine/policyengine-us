@@ -70,14 +70,18 @@ class md_529_deduction(Variable):
 
         # IRC 152(c)(3), (d)(1)(B). When neither adult can be a qualifying
         # child, only the one below the income limit can be a dependent.
-        inferred = ~joint & ~tax_unit("tax_unit_roles_supplied", period)
+        role = members("tax_unit_role_input", period)
+        inferred = ~joint & ~tax_unit.any(role != role.possible_values.UNSPECIFIED)
         if has_input_for_period(members.simulation, "is_tax_unit_head", period):
             inferred = inferred & ~tax_unit.any(first)
         candidates = head_or_spouse_candidates(members, period)
         irs = parameters(period).gov.irs
         ages = irs.dependent.ineligible_age
         age_limit = where(
-            members("is_full_time_student", period), ages.student, ages.non_student
+            members("is_full_time_student", period)
+            | members("is_full_time_college_student", period),
+            ages.student,
+            ages.non_student,
         )
         possible_child = (members("age", period) < age_limit) | members(
             "is_permanently_and_totally_disabled", period

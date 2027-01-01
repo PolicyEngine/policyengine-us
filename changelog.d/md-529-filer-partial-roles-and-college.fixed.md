@@ -1,0 +1,1 @@
+Maryland's 529 subtraction now honors entered filer flags with partial roles and recognizes full-time college students under 24 even when another household enters student status. If the student supports the parent, set `is_tax_unit_head` on the student and `is_tax_unit_dependent` on the parent to exclude up to $2,500 of the parent's gifts per beneficiary each year.
