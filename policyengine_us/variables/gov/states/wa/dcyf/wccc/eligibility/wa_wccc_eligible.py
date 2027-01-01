@@ -37,17 +37,26 @@ def _has_idle_second_parent(spm_unit, period):
     child = person("wa_wccc_eligible_child", period)
     first, second = co_resident_parent_indices(person, year)
     named = np.zeros(person.count, dtype=bool)
+    # RCW 43.216.814(3) bars asking whether the student's co-parent
+    # can provide care. Check the links for each child separately.
+    student = person("wa_wccc_high_school_parent", period)
+    waived_student = student & person.spm_unit("wa_wccc_copay_waived", period)
+    needs_activity = np.zeros(person.count, dtype=bool)
     for own, other in ((first, second), (second, first)):
-        pair = child & (own >= 0) & (other >= 0)
-        pair = pair & (units[own] == units) & (units[other] == units)
-        pair = pair & asked[other]
+        local = child & (own >= 0) & (units[own] == units)
+        paired = (other >= 0) & (units[other] == units)
+        required = local & ~(paired & waived_student[other])
+        needs_activity[own[required]] = True
+        pair = required & paired & asked[other]
         named[own[pair]] = True
     second_parent = named & ~asked & ~person("is_child", year)
     # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
     # outside the family can't stand in for a parent whom the relative claims.
     outside = outside_family(person, period)
     parent, _ = named_parents(person, period)
-    second_parent |= person.spm_unit.any(outside) & parent & ~asked & ~outside
+    second_parent |= (
+        person.spm_unit.any(outside) & parent & needs_activity & ~asked & ~outside
+    )
     # The entries of work, training, study or a condition that rules out care
     # that are read here keep the aid, and so does a home that reports the
     # activity test as met.
@@ -96,7 +105,7 @@ def _has_idle_second_parent(spm_unit, period):
         | person("is_permanently_and_totally_disabled", year)
         | person("is_severely_disabled", year)
         | person("is_incapable_of_self_care", year)
-        | person("wa_wccc_high_school_parent", period)
+        | student
     )
     reported = spm_unit("meets_ccdf_activity_test", year)
     return spm_unit.any(second_parent & ~may_qualify) & ~reported
@@ -114,6 +123,7 @@ class wa_wccc_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0023",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814",
     )
 
     def formula(spm_unit, period, parameters):

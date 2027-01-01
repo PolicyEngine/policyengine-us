@@ -689,3 +689,66 @@
   # $10,800 / 12 = $900 a month. $33,000 is 28.2% and 26.8% of the two medians.
   # 9 x ($900 - $65) + 3 x ($900 - $104) = $7,515 + $2,388 = $9,903.
   output: {wa_wccc: [9_903.0000, 9_903.0000, 0.0000]}
+
+# RCW 43.216.814(2)-(3) disregards the other parent's availability and
+# waives the copay through age 21 in equivalency training. The 110 hours
+# in WAC 110-15-0190 set the full-time package, not student eligibility.
+# With no separate schedule, 23 full days x $53.18 covers $12,000 / 12
+# even at 109 hours. At 22 the available father rules out aid.
+- name: Claimed equivalency students beside a mother over the age limit
+  period: 2026-01
+  input:
+    people: &training_families
+      <<: *three_generations
+      parent: &pupil {<<: *parent, age: 21, is_in_k12_school: false, is_in_secondary_school: true, wa_wccc_approved_activity_hours: 110}
+      gran22: {<<: *worker, age: 58, person_id: 5}
+      mother22: {<<: *pupil, age: 22, person_id: 6}
+      child22: {<<: *child, person_id: 7, parent_1_id: 8, parent_2_id: 6}
+      father22: {<<: *father, person_id: 8}
+      gran20: {<<: *worker, age: 58, person_id: 9}
+      mother20: {<<: *pupil, age: 20, person_id: 10}
+      child20: {<<: *child, person_id: 11, parent_1_id: 12, parent_2_id: 10}
+      father20: {<<: *father, person_id: 12}
+      gran109: {<<: *worker, age: 58, person_id: 13}
+      mother109: {<<: *pupil, person_id: 14, wa_wccc_approved_activity_hours: 109}
+      child109: {<<: *child, person_id: 15, parent_1_id: 14, parent_2_id: 16}
+      father109: {<<: *father, person_id: 16}
+      gran111: {<<: *worker, age: 58, person_id: 17}
+      mother111: {<<: *pupil, person_id: 18, wa_wccc_approved_activity_hours: 111}
+      child111: {<<: *child, person_id: 19, parent_1_id: 18, parent_2_id: 20}
+      father111: {<<: *father, person_id: 20}
+    tax_units: &training_returns
+      <<: *four_tax
+      older: {members: &older [gran22, mother22, child22, father22]}
+      younger: {members: &younger [gran20, mother20, child20, father20]}
+      below: {members: &below [gran109, mother109, child109, father109]}
+      above: {members: &above [gran111, mother111, child111, father111]}
+    spm_units:
+      unit: &at_limit {<<: *spm, members: *four}
+      older: &too_old {<<: *spm, members: *older}
+      younger: &age20 {<<: *spm, members: *younger}
+      below: &hours109 {<<: *spm, members: *below}
+      above: &hours111 {<<: *spm, members: *above}
+    households: &training_homes
+      <<: *four_house
+      older: {<<: *house, members: *older}
+      younger: {<<: *house, members: *younger}
+      below: {<<: *house, members: *below}
+      above: {<<: *house, members: *above}
+  output:
+    wa_wccc_copay_waived: [true, false, true, true, true]
+    wa_wccc_eligible: [true, false, true, true, true]
+    wa_wccc: [1000.0000, 0.0000, 1000.0000, 1000.0000, 1000.0000]
+
+- name: Claimed equivalency students in reverse family order
+  period: 2026-01
+  input:
+    people: *training_families
+    tax_units: *training_returns
+    spm_units: {above: *hours111, below: *hours109, younger: *age20, older: *too_old, unit: *at_limit}
+    households: *training_homes
+  # The same four $1,000 bills are covered. Only the 22-year-old's family gets $0.
+  output:
+    wa_wccc_copay_waived: [true, true, true, false, true]
+    wa_wccc_eligible: [true, true, true, false, true]
+    wa_wccc: [1000.0000, 1000.0000, 1000.0000, 0.0000, 1000.0000]
