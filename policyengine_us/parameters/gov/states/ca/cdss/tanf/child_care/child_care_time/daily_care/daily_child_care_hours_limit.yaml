@@ -1,8 +1,8 @@
 description: California CalWORKs daily child care limits the following minimum daily child care hours.
 values:
   2018-10-18: 6
-  # Signed on June 27, 2025, with the budget for the year from July 1. Bulletin
-  # 25-23 names no first day.
+  # Bulletin 25-23 of September 22, 2025 applies SB 120's five hours and names no
+  # first day. Another part of the law counts from July 1, 2025 (Bulletin 25-26).
   2025-07-01: 5
 
 metadata:
