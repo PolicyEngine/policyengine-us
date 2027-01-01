@@ -36,12 +36,19 @@ def total_per_person(inputs: CalculationInputs) -> dict[str, float | None]:
 
     The inputs are the total and ``POPULATION``. After the total's last value
     the total is flat only because the projection ends, so the series holds
-    its last value there too, and amounts per record stop changing.
+    its last value there too, and amounts per record stop changing. The dates
+    the total covers are those of its values as the tree holds them. So a
+    reform that sets the total from a date with no end ends it there, and the
+    series holds from that date. Core gives a function the reform's value on
+    every later date the law has (``CalculationInputs.input_values``), which
+    would make the series fall as population grows instead.
     """
     total_path = next(path for path in inputs.parameters if path != POPULATION)
     total = InputSeries(inputs, total_path)
     population = InputSeries(inputs, POPULATION)
-    total_dates = [entry.instant_str for entry in total.values_list]
+    total_dates = [
+        entry.instant_str for entry in inputs.parameters[total_path].values_list
+    ]
     first, last = min(total_dates), max(total_dates)
     dates = set(total_dates) | {
         entry.instant_str
