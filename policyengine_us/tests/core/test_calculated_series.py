@@ -171,6 +171,52 @@ def test_a_reform_to_a_later_august_is_not_a_published_one():
     )
 
 
+@pytest.mark.parametrize("way", ["apply_reform", "reform="])
+def test_a_traced_simulation_records_a_reform_as_a_reform(way):
+    """A traced simulation's tree has a shallow copy of the law's top node,
+    whose children name the law's top node as their parent. A reform's writes
+    there still count as the reform's, not the law's: the C-CPI-U reform for
+    January 2030 alone leaves the IRS index for 2029 as it is."""
+    own_value = system.parameters.get_child(C_CPI_U)("2030-01-01")
+    reform = reform_of({C_CPI_U: {"2030-01-01.2030-01-31": own_value}})
+    if way == "apply_reform":
+        simulation = Simulation(situation=SITUATION)
+        simulation.trace = True
+        root = simulation.tax_benefit_system.parameters
+        assert root.gov.parent is not root
+        simulation.apply_reform(reform)
+    else:
+        simulation = Simulation(situation=SITUATION, reform=reform, trace=True)
+    reformed = simulation.tax_benefit_system.parameters.get_child(IRS_INDEX)
+    assert reformed("2029-01-01") == (
+        system.parameters.get_child(IRS_INDEX)("2029-01-01")
+    )
+
+
+# A bound that ``extend_ar_income_tax_uprating`` writes, in a build step.
+ARKANSAS_BOUND = (
+    "gov.states.ar.tax.income.rates.main.high_income.bracket_adjustment[1].threshold"
+)
+
+
+def test_the_deprecated_law_copy_of_a_reformed_parameter_holds_the_law():
+    """``parameters.baseline`` of a parameter that a reform sets gives the
+    law's values, those that policyengine-us's build steps write among them.
+    Core keeps a parameter's values from before a step only for a step that
+    runs again after a reform, and policyengine-us declares none."""
+    assert not any(
+        step.runs_again_after_changes for step in type(system).parameter_steps
+    )
+    reformed = system.derive_reform_system(
+        {ARKANSAS_BOUND: {"2027-01-01.2027-12-31": 1}}
+    )
+    with pytest.deprecated_call():
+        law_copy = reformed.parameters.baseline.get_child(ARKANSAS_BOUND)
+    law = system.parameters.get_child(ARKANSAS_BOUND)
+    for year in (2026, 2027, 2028, 2035):
+        assert law_copy(f"{year}-01-01") == law(f"{year}-01-01")
+
+
 class AddsAnAmountThatGrowsPerPerson(Reform):
     """Adds an amount that grows with employment income per person.
 
