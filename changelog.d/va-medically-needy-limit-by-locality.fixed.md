@@ -1,1 +1,1 @@
-Apply Virginia's July 2025 and July 2026 medically needy Medicaid income limits by locality for individuals and Group III couples. The 2026 Group III individual limit rises from $5,916 to $7,478.12.
+Apply Virginia's July 2025 and July 2026 six-month medically needy Medicaid income limits by locality for individuals and couples. Group I requires a county entry. Compare annual income and the limit to the cent so that income at the limit qualifies.

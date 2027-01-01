@@ -133,14 +133,14 @@ class medicaid_medically_needy_income_limit(Variable):
                         month
                     ).gov.states.va.dmas.medicaid.medically_needy_income_limit
                     half = select(
+                        [first, second, third],
                         [
-                            first & ~uses_couple_limit,
-                            second & ~uses_couple_limit,
-                            third,
-                        ],
-                        [
-                            limits.group1,
-                            limits.group2,
+                            where(
+                                uses_couple_limit, limits.group1_couple, limits.group1
+                            ),
+                            where(
+                                uses_couple_limit, limits.group2_couple, limits.group2
+                            ),
                             where(
                                 uses_couple_limit, limits.group3_couple, limits.group3
                             ),

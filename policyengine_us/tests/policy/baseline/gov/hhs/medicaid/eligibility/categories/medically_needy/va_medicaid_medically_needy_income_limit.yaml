@@ -98,10 +98,12 @@
     medicaid_medically_needy_income_limit:
       # 12 * (493, 493, 659).
       2024: [5_916.0000, 5_916.0000, 7_908.0000]
-      # 6 * (493 + 410.05, 493 + 473.14, 659 + 741.53).
-      2025: [5_418.3000, 5_796.8400, 8_403.1800]
-      # 6 * (410.05 + 421.94, 473.14 + 485.58, 741.53 + 761.03).
-      2026: [4_991.9400, 5_752.3200, 9_015.3600]
+      # First-half fallback plus DMAS D, July 2025:
+      # 2,958 + 2,460.34, 2,958 + 2,838.87, 3,954 + 4,449.18.
+      2025: [5_418.3400, 5_796.8700, 8_403.1800]
+      # DMAS D, July 2025 and July 2026 six-month totals:
+      # 2,460.34 + 2,531.64, 2,838.87 + 2,913.53, 4,449.18 + 4,566.19.
+      2026: [4_991.9800, 5_752.4000, 9_015.3700]
 
 - name: Fairfax couple before Loudoun and Accomack individuals and couples.
   period: 2026
@@ -111,6 +113,60 @@
     county: [FAIRFAX_COUNTY_VA, LOUDOUN_COUNTY_VA, ACCOMACK_COUNTY_VA, LOUDOUN_COUNTY_VA, ACCOMACK_COUNTY_VA]
     medicaid_medically_needy_uses_couple_standard: [true, false, false, true, true]
   output:
-    # 6 * (741.53 + 761.03, 473.14 + 485.58, 410.05 + 421.94).
-    # Groups II and I couples retain 659 * 12.
-    medicaid_medically_needy_income_limit: [9_015.3600, 5_752.3200, 4_991.9400, 7_908.0000, 7_908.0000]
+    # DMAS D, July 2025 and July 2026 six-month totals:
+    # 4,449.18 + 4,566.19, 2,838.87 + 2,913.53, 2,460.34 + 2,531.64,
+    # 3,495.33 + 3,587.26, 3,132.06 + 3,214.38.
+    medicaid_medically_needy_income_limit: [9_015.3700, 5_752.4000, 4_991.9800, 7_082.5900, 6_346.4400]
+
+- name: Virginia six-month standards for couples start in July 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA]
+    county: [ACCOMACK_COUNTY_VA, LOUDOUN_COUNTY_VA, FAIRFAX_COUNTY_VA]
+    medicaid_medically_needy_uses_couple_standard: [true, true, true]
+  output:
+    # First-half fallback 659 * 6 plus DMAS D, July 2025:
+    # 3,954 + (3,132.06, 3,495.33, 4,449.18).
+    medicaid_medically_needy_income_limit: [7_086.0600, 7_449.3300, 8_403.1800]
+
+- name: Virginia six-month standards apply twice in 2027 for individuals and couples.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA, VA, VA, VA]
+    county: [ACCOMACK_COUNTY_VA, LOUDOUN_COUNTY_VA, FAIRFAX_COUNTY_VA, ACCOMACK_COUNTY_VA, LOUDOUN_COUNTY_VA, FAIRFAX_COUNTY_VA]
+    medicaid_medically_needy_uses_couple_standard: [false, false, false, true, true, true]
+  output:
+    # DMAS D, July 2026 carried forward for both halves:
+    # 2 * (2,531.64, 2,913.53, 3,787.59, 3,214.38, 3,587.26, 4,566.19).
+    medicaid_medically_needy_income_limit: [5_063.2800, 5_827.0600, 7_575.1800, 6_428.7600, 7_174.5200, 9_132.3800]
+
+- name: Virginia six-month standards include equality to the cent in Accomack in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [VA, VA, VA]
+    county: [ACCOMACK_COUNTY_VA, ACCOMACK_COUNTY_VA, ACCOMACK_COUNTY_VA]
+    age: [86, 86, 86]
+    social_security: [18_936, 18_936, 18_936]
+    other_medical_expenses: [13_704.03, 13_704.02, 13_704.01]
+  output:
+    # DMAS D, Group I: 2,460.34 + 2,531.64 = 4,991.98.
+    # 18,936 - 12 * 20 - expenses leaves 4,991.97, 4,991.98, 4,991.99.
+    medicaid_medically_needy_income_limit: [4_991.9800, 4_991.9800, 4_991.9800]
+    is_medically_needy_for_medicaid: [true, true, false]
+
+- name: Virginia six-month standards include an Accomack senior at equality in 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    state_code: VA
+    county: ACCOMACK_COUNTY_VA
+    age: 86
+    social_security: 18_936
+    other_medical_expenses: 13_632.72
+  output:
+    # 18,936 - 12 * 20 - 13,632.72 = 2 * 2,531.64 under DMAS D, Group I.
+    medicaid_medically_needy_income_limit: 5_063.2800
+    is_medically_needy_for_medicaid: true
