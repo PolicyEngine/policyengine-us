@@ -57,3 +57,93 @@
   output:
     tn_ccap:
       2025-10: [0.0000, 411.9000]
+
+# State Plan 2.2.2 requires 30 hours from each working parent.
+- name: Farmer claims the child's other parent who works nine hours in 2025.
+  period: 2025
+  input: &short
+    people:
+      grower: &grower {age: 36, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 25000, weekly_hours_worked_before_lsr: 35}
+      earner: &earner {age: 31, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 3744, weekly_hours_worked_before_lsr: 9}
+      kid: &kid {<<: *child, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      one: &one {members: [grower, earner, kid]}
+    spm_units:
+      one: &one_bill {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 8400, is_tanf_enrolled: false}
+    households:
+      one: &one_home {<<: *one, state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap: 0.0000  # 9 < 30
+
+- name: Farmer claims the child's other parent who works nine hours in 2026.
+  period: 2026
+  input: *short
+  output:
+    tn_ccap: 0.0000  # 9 < 30
+
+- name: Wage earner claims the child's farmer parent working 28 hours.
+  period: 2026
+  input:
+    people:
+      farm: &farm {<<: *grower, tax_unit_role_input: DEPENDENT, farm_operations_income: 315, weekly_hours_worked_before_lsr: 28}
+      worker: &worker {<<: *earner, tax_unit_role_input: HEAD, employment_income: 24800, weekly_hours_worked_before_lsr: 35}
+      minor: *kid
+    tax_units:
+      two: &two {members: [farm, worker, minor]}
+    spm_units:
+      two: &two_bill {<<: *one_bill, members: [farm, worker, minor]}
+    households:
+      two: &two_home {<<: *one_home, members: [farm, worker, minor]}
+  output:
+    tn_ccap: 0.0000  # 28 < 30
+
+# At 30 hours both qualify. ($25,000 + $3,744) / 12 = $2,395.3333.
+# floor($119 / 4.3) = $27 weekly. 12 * ($700 - $27 * 4.3) = $7,006.80.
+- name: Nine-hour and 28-hour parents followed by a 30-hour parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grower: *grower
+      earner: *earner
+      kid: *kid
+      farm: *farm
+      worker: *worker
+      minor: *kid
+      adult: *grower
+      partner: &full {<<: *earner, weekly_hours_worked_before_lsr: 30}
+      preschooler: *kid
+    tax_units:
+      one: *one
+      two: *two
+      three: &three {members: [adult, partner, preschooler]}
+    spm_units:
+      one: *one_bill
+      two: *two_bill
+      three: &three_bill {<<: *one_bill, members: [adult, partner, preschooler]}
+    households:
+      one: *one_home
+      two: *two_home
+      three: &three_home {<<: *one_home, members: [adult, partner, preschooler]}
+  output:
+    tn_ccap: [0.0000, 0.0000, 7006.8000]
+
+- name: Thirty-hour parent followed by 28-hour and nine-hour parents.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult: *grower
+      partner: *full
+      preschooler: *kid
+      farm: *farm
+      worker: *worker
+      minor: *kid
+      grower: *grower
+      earner: *earner
+      kid: *kid
+    tax_units: {three: *three, two: *two, one: *one}
+    spm_units: {three: *three_bill, two: *two_bill, one: *one_bill}
+    households: {three: *three_home, two: *two_home, one: *one_home}
+  output:
+    tn_ccap: [7006.8000, 0.0000, 0.0000]
