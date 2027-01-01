@@ -15,7 +15,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disab
     ssi_budget_earned_in_month,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
-    _spouse_filing_elsewhere,
+    _deeming_parents,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -158,8 +158,15 @@ def ssi_parental_deemed_income(
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible
     # parent too, so a deeming spouse who files in another tax unit joins the
     # pool.
-    spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
-        person, period, ineligible_parent
+    ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance = (
+        _deeming_parents(
+            person,
+            period,
+            parameters,
+            ineligible_parent,
+            eligible_child,
+            parental_allowance,
+        )
     )
 
     def _earned_for(month):

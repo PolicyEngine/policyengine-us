@@ -135,16 +135,20 @@ def _ssi_monthly_joint_claim(person, period):
     )
 
 
+def _ssi_reported_apart(person, period):
+    """Whether either spouse's entry says that SSI treats them as living apart."""
+    apart = person("ssi_household_separation_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    return apart | ((spouse >= 0) & apart[np.maximum(spouse, 0)])
+
+
 def _ssi_separate_budgets(person, period):
     """Whether one spouse's business loss stays out of the other's SSI budget.
 
     It does in a month in which SSI pays two eligible spouses on separate
     budgets, and in a month apart from any spouse.
     """
-    apart = person("ssi_household_separation_applies", period)
-    spouse = person("ssi_co_resident_spouse_index", period.this_year)
-    apart = apart | ((spouse >= 0) & apart[np.maximum(spouse, 0)])
-    return apart | (
+    return _ssi_reported_apart(person, period) | (
         person("ssi_claim_is_joint", period.this_year)
         & ~person("ssi_couple_computation_applies", period)
     )

@@ -28,7 +28,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_is_married,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
-    _spouse_filing_elsewhere,
+    _deeming_parents,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -82,8 +82,15 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         tax_unit = person.tax_unit
         # A deeming spouse who files in another tax unit joins the pool, as in
         # SSI's parental deeming.
-        spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
-            person, period, ineligible_parent
+        ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance = (
+            _deeming_parents(
+                person,
+                period,
+                parameters,
+                ineligible_parent,
+                eligible_child,
+                add(tax_unit, period, ["ssi_ineligible_parent_allocation"]),
+            )
         )
         spouse_files_elsewhere = spouse_files_elsewhere & ~virginia
         earned = ssi_earned_in_month(person, period)
@@ -237,7 +244,6 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             annual_input(person, period, "ssi_ineligible_parent_allocation") is None
         ):
             use_state_allowance = missouri | virginia
-        parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
         parental_allocations = eligible_child * where(
             use_state_allowance, state_allowance, parental_allowance
         )

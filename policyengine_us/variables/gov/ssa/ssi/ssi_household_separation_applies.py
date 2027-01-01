@@ -10,7 +10,11 @@ class ssi_household_separation_applies(Variable):
         "Enter on either spouse for each month SSI treats them as living "
         "apart, starting the month after they cease sharing a household. "
         "This includes permanent institutional placement even in a shared "
-        "room. Omit for temporary absences and months back together."
+        "room. Omit for temporary absences and months back together. "
+        "For a child's SSI, a stepparent's income doesn't count in these "
+        "months. Of two parents on separate returns, only the one whose "
+        "return lists the child counts. On a joint return of the child's two "
+        "parents, both still count."
     )
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1830",
