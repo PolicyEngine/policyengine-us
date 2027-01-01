@@ -80,20 +80,35 @@ def caretaker_checks(person, period, child, adult, need):
     )
     missing |= guardian_missing
 
-    # CDD.1110 A.1.a.ii includes a resident spouse even if they file
-    # separately and have no child of their own. A default marital unit
-    # can contain the whole household, so require a pair on two returns.
+    # CDD.1110 A.1.a.ii includes a resident spouse on either return.
+    # On a shared return, ages alone do not establish a marriage.
     row = np.arange(person.count)
     tax = person.tax_unit.reference_entity.members_entity_id
     pair = person.marital_unit.nb_persons() == 2
     partner = np.where(pair, person.marital_unit.sum(row) - row, row).astype(int)
     not_primary = status == status.possible_values.NOT_PRIMARY_CARETAKER
-    idle_spouse = adult & ~need & pair & (tax != tax[partner]) & ~not_primary
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year)
+    idle_spouse = (
+        adult & ~need & pair & ((tax != tax[partner]) | ~guessed) & ~not_primary
+    )
+    # Without parent IDs, rely on the dependent's return only when the
+    # couple are the only adults and no other caretaker is indicated.
+    dependent = person("is_tax_unit_dependent", year)
+    unnamed = ~has_parent_ids(person, year)
+    only_couple = (
+        dependent
+        & unnamed
+        & ~adult
+        & (person.household.sum(adult) == 2)
+        & ~person.household.any(candidate | primary)
+    )
+    shared_return = pair & ~guessed & adult[partner] & (tax == tax[partner])
     for member in group_member_indices(person.household):
         other = partner[member]
         at_home = (member >= 0) & (home[other] == home)
         named = (first == other) | (second == other)
         claims = ~linked & filer[other] & (tax == tax[other])
+        claims |= only_couple & shared_return[member] & (tax == tax[other])
         blocked = child & at_home & idle_spouse[member] & (named | claims)
         identified |= blocked
         missing |= blocked
@@ -103,8 +118,6 @@ def caretaker_checks(person, period, child, adult, need):
     # has a reported bill without a care schedule.
     if not np.any(child & missing):
         return identified, missing
-    dependent = person("is_tax_unit_dependent", year)
-    unnamed = ~has_parent_ids(person, year)
     responsible = np.zeros_like(adult)
     known = np.zeros(person.count, dtype=int)
     grown = np.zeros(person.count, dtype=int)

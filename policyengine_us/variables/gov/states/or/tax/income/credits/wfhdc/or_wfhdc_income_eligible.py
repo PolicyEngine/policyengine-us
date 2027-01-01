@@ -17,7 +17,7 @@ class or_wfhdc_income_eligible(Variable):
         p = parameters(period).gov.states["or"].tax.income.credits.wfhdc
 
         # Get the income threshold based on household size.
-        fpg = tax_unit("tax_unit_fpg", period)
+        fpg = tax_unit("or_wfhdc_fpg", period)
         income_threshold = fpg * p.fpg_limit
 
         # Get household income, the larger of federal and Oregon AGI.

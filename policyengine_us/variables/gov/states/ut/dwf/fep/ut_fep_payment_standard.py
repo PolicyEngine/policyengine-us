@@ -14,6 +14,6 @@ class ut_fep_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ut.dwf.fep.payment_standard
-        size = spm_unit("spm_unit_size", period)
-        size_capped = min_(size, p.max_unit_size)
-        return p.amount[size_capped]
+        size = spm_unit("ut_fep_assistance_unit_size", period)
+        size_capped = min_(max_(size, 1), p.max_unit_size)
+        return where(size > 0, p.amount[size_capped], 0)
