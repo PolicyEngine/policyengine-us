@@ -1248,3 +1248,49 @@
     ma_eaedc: [5293.2000, 5293.2000, 5293.2000, 10586.4000]
     # Property taxes less 10% of $48,300, $92,000, $4,593.20 and $3,593.20.
     ma_senior_circuit_breaker: [2170.0000, 2890.0000, 1540.6800, 1640.6800]
+
+- name: EAEDC qualifies only grant members under 65 for the MBTA income fare
+  keywords: [eaedc_recipient]
+  period: 2026
+  input:
+    people:
+      a: &fare_filer
+        <<: *working_filer
+        medicaid_enrolled: false
+        ma_eaedc_reported_assistance_unit_membership: EXCLUDED
+      b: &fare_parent
+        <<: *claimed_parent
+        age: 60
+        is_disabled: true
+        medicaid_enrolled: false
+        ma_eaedc_reported_assistance_unit_membership: INCLUDED
+      c: *fare_filer
+      d: {<<: *fare_parent, age: 64}
+      e: *fare_filer
+      f: {<<: *fare_parent, age: 65}
+      g: *fare_filer
+      h: {<<: *fare_parent, age: 66}
+      i: *working_filer
+      j: {<<: *claimed_parent, medicaid_enrolled: false}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+    spm_units:
+      # Enter the parent's grant for the disability cases. Infer the last one.
+      one: &fare_unit {members: [a, b], ma_eaedc: 5293.20, snap: 0, receives_snap: false, ma_tafdc: 0}
+      two: {<<: *fare_unit, members: [c, d]}
+      three: {<<: *fare_unit, members: [e, f]}
+      four: {<<: *fare_unit, members: [g, h]}
+      five: {members: [i, j], snap: 0, receives_snap: false, ma_tafdc: 0}
+    households:
+      one: {members: [a, b], state_code: MA}
+      two: {members: [c, d], state_code: MA}
+      three: {members: [e, f], state_code: MA}
+      four: {members: [g, h], state_code: MA}
+      five: {members: [i, j], state_code: MA}
+  output:
+    ma_mbta_enrolled_in_applicable_programs: [false, true, false, true, false, true, false, true, false, true]
+    ma_mbta_income_eligible_reduced_fare_eligible: [false, true, false, true, false, false, false, false, false, false]
