@@ -40,6 +40,9 @@ class or_wfhdc_qualifying_individual(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         child = dependent & (age <= p.child_age_limit) & ~dependent_filer
+        if period.start.year >= 2016:
+            # IRC 21(b)(1)(A) incorporates the relationship test of 152(c)(2).
+            child = child & person("is_related_to_head_or_spouse", period)
         disabled_dependent = dependent & disabled
         disabled_spouse = filer & disabled & married
         return child | disabled_dependent | disabled_spouse

@@ -22,8 +22,22 @@ class or_cdcc_relevant_expenses(Variable):
         childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
         adult_care = add(tax_unit, period, ["care_expenses"])
         expenses = childcare + adult_care
-        # First, cap based on the number of eligible care receivers
+        # Keep an aggregate count when there are no individual child details.
         capped_eligible_people = tax_unit("capped_count_cdcc_eligible", period)
+        if period.start.year >= 2016:
+            person = tax_unit.members
+            unrelated_child = (
+                person("is_tax_unit_dependent", period)
+                & (person("age", period) <= p_or.child_age_limit)
+                & ~person("is_related_to_head_or_spouse", period)
+            )
+            # IRC 21(b)(1): an unrelated child can still qualify by disability.
+            qualifying = person("or_wfhdc_qualifying_individual", period)
+            capped_eligible_people = where(
+                tax_unit.any(unrelated_child),
+                min_(tax_unit.sum(qualifying), p_cdcc.eligibility.max),
+                capped_eligible_people,
+            )
 
         total_max_amount = p_or.cap * capped_eligible_people
         capped_eligible_expenses = min_(expenses, total_max_amount)

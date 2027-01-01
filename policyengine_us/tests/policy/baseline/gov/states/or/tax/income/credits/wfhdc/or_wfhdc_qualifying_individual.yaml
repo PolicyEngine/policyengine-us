@@ -90,3 +90,74 @@
   output:
     or_wfhdc_household_size: 3
     or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+# ORS 315.264(1), IRC 21(b)(1)(A) and 152(c)(2).
+- name: A four-year-old in care with a dependent partner and their twelve-year-old
+  period: 2025
+  input: &partner_home
+    people: &partner_people
+      payer: &payer {<<: *worker, employment_income: 22_000}
+      own: *preschooler
+      partner: {<<: *guest, age: 36}
+      partner_child: {<<: *guest, age: 12}
+    tax_units:
+      third: &third {members: &group [payer, own, partner, partner_child], tax_unit_childcare_expenses: 15_000}
+    households:
+      three: &three {members: *group, state_code: OR}
+  # 22,000 / 21,150 -> row 11. 73% x min(15,000, 1 x 12,000).
+  output: &one_child
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+- name: A four-year-old in care with a dependent partner and their thirteen-year-old
+  period: 2025
+  input:
+    <<: *partner_home
+    people: {<<: *partner_people, partner_child: {<<: *guest, age: 13}}
+  # Still one qualifying child, 73% x 12,000.
+  output: *one_child
+
+- name: Related fourteen-year-old and care only for an unrelated ten-year-old
+  period: 2025
+  input: &school_home
+    people: &school_people
+      earner: *payer
+      older: {<<: *resident, age: 14}
+      younger: {<<: *guest, age: 10}
+    tax_units:
+      fourth: &fourth {members: &school [earner, older, younger], tax_unit_childcare_expenses: 9_600}
+    households:
+      four: &school_house {members: *school, state_code: OR}
+  # Neither child qualifies, so the cap is 0 x 12,000.
+  output:
+    or_cdcc_relevant_expenses: 0.0000
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: Related fourteen-year-old and care for a related ten-year-old
+  period: 2025
+  input:
+    <<: *school_home
+    people: {<<: *school_people, younger: {<<: *resident, age: 10}}
+  # 22,000 / 26,650 -> row 9, 65% x 9,600.
+  output:
+    or_working_family_household_and_dependent_care_credit: 6_240.0000
+
+- name: Adult care with a visiting teen beside a family with an unrelated child
+  period: 2025
+  input:
+    people: {<<: [*adult_people, *partner_people]}
+    tax_units: {first: *first, third: *third}
+    households: {one: *one, three: *three}
+  # The two independent caps are both 12,000, at 55% and 73%.
+  output:
+    or_working_family_household_and_dependent_care_credit: [6_600.0000, 8_760.0000]
+
+- name: Family with an unrelated child beside adult care with a visiting teen
+  period: 2025
+  input:
+    people: {<<: [*partner_people, *adult_people]}
+    tax_units: {third: *third, first: *first}
+    households: {three: *three, one: *one}
+  # Same 73% and 55% of 12,000 in reverse order.
+  output:
+    or_working_family_household_and_dependent_care_credit: [8_760.0000, 6_600.0000]
