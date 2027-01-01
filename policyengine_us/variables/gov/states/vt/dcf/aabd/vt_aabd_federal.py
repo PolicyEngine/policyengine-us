@@ -18,5 +18,10 @@ class vt_aabd_federal(Variable):
         arrangement = person("vt_aabd_living_arrangement", period)
         # NOTE: A spouse who declines SSI still makes a joint claim (issue 10243).
         return ssi_state_supplement(
-            person, period, parameters, p.individual[arrangement], p.couple[arrangement]
+            person,
+            period,
+            parameters,
+            p.individual[arrangement],
+            p.couple[arrangement],
+            federal_payment_timing=True,
         )

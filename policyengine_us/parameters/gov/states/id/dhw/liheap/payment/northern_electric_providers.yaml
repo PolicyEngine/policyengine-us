@@ -1,6 +1,6 @@
 description: Idaho groups these electricity providers in the northern utilities column under the Low Income Home Energy Assistance Program.
-# The FY2026 chart names the Avista and Northern Utilities column. Its named
-# membership is recovered from Appendix C's historical heating-cost matrix.
+# The FY2026 and FY2027 charts name the Avista and Northern Utilities column.
+# Its named membership is recovered from Appendix C's historical heating-cost matrix.
 # Current state and utility directories confirm these companies' identities,
 # while current LIHEAP group membership remains a documented historical proxy.
 # The Appendix C footnote also names Lamb Creek Trailer Park. It is left out
@@ -24,6 +24,8 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1
     - title: Historical Idaho LIHEAP Intake Manual, Appendix C, northern utility membership
       href: https://web.archive.org/web/20170127123014id_/http://www.healthandwelfare.idaho.gov/Portals/_Rainbow/Manuals/LIHEAP/Appendices/c_htgcost_matrix_PY07.pdf#page=1
     - title: Idaho Office of Energy and Mineral Resources utility directory
