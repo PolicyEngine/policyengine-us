@@ -4,6 +4,9 @@
 # "are paid from community funds"
 # (https://www.irs.gov/pub/irs-prior/p555--2024.pdf#page=7). So one exemption
 # stands if a senior's own premiums and half of the couple's care exceed 28,000.
+# If only one spouse is 65 or older, that spouse may also have paid for everything
+# but the other's premiums. So one exemption stands if that is more than 28,000.
+# An entry of nm_qualifying_medical_expenses_paid decides instead.
 
 - name: One exemption stands when half of the younger spouse's care exceeds $28,000
   period: 2025
@@ -33,10 +36,11 @@
       e: {members: [e_older, e_younger], state_code: NM}
   output:
     # a and b: 60,000 / 2 = 30,000 for the senior.
-    # c: 56,000 / 2 = 28,000, which does not exceed 28,000.
+    # c: 56,000 / 2 = 28,000 does not exceed 28,000, but the senior may have paid
+    # all 56,000.
     # d: 56,000.01 / 2 = 28,000.005.
     # e: 30,000 each, but neither is 65.
-    nm_medical_expense_exemption: [3_000, 3_000, 0, 3_000, 0]
+    nm_medical_expense_exemption: [3_000, 3_000, 3_000, 3_000, 0]
 
 - name: Premiums stay with the spouse who paid them when the care is shared
   period: 2025
@@ -62,12 +66,13 @@
       d: {members: [d_senior, d_younger], state_code: NM}
   output:
     # a: 10,000 + 36,000.02 / 2 = 28,000.01.
-    # b: 10,000 + 36,000 / 2 = 28,000, which does not exceed 28,000.
+    # b: 10,000 + 36,000 / 2 = 28,000 does not exceed 28,000, but the senior may
+    # have paid all 46,000.
     # c: 6,000 if each paid their own care, and 6,000 + 23,000 / 2 = 17,500 if
-    # they shared it. Only a senior who paid all 29,000 alone would qualify,
-    # and nm_qualifying_medical_expenses_paid can say so.
+    # they shared it. A senior who paid more than 28,000 in total qualifies, and
+    # up to 29,000 is possible. nm_qualifying_medical_expenses_paid can say less.
     # d: the 60-year-old paid the 60,000 of premiums.
-    nm_medical_expense_exemption: [3_000, 0, 0, 0]
+    nm_medical_expense_exemption: [3_000, 3_000, 3_000, 0]
 
 - name: Shared care never adds a second exemption
   period: 2025
@@ -107,8 +112,9 @@
       b: {members: [b_senior, b_younger, b_child], state_code: NM}
   output:
     # a: (50,000 + 10,000) / 2 = 30,000.
-    # b: (50,000 + 10,000 - 10,000) / 2 = 25,000.
-    nm_medical_expense_exemption: [3_000, 0]
+    # b: (50,000 + 10,000 - 10,000) / 2 = 25,000, but the senior may have paid all
+    # 50,000.
+    nm_medical_expense_exemption: [3_000, 3_000]
 
 - name: A report of who paid replaces the shared care, also between two couples without one
   period: 2025
@@ -152,6 +158,87 @@
       b: {members: [b_senior, b_younger], state_code: NM}
       c: {members: [c_senior, c_younger], state_code: NM}
   output:
-    # a: 60,000 / 2 = 30,000. b: 56,000 / 2 = 28,000, not over.
-    # c: (60,000 - 20,000) / 2 = 20,000.
-    nm_medical_expense_exemption: [3_000, 0, 0]
+    # a: 60,000 / 2 = 30,000. b: 56,000 / 2 = 28,000, not over, but the senior may
+    # have paid all 56,000. c: (60,000 - 20,000) / 2 = 20,000, but the senior may
+    # have paid the 40,000 that isn't the younger spouse's premiums.
+    nm_medical_expense_exemption: [3_000, 3_000, 3_000]
+
+- name: Only the senior of a couple may have paid for the other's care, and the total decides to the cent
+  period: 2025
+  input:
+    people:
+      a_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      a_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 29_000}
+      b_senior: {age: 65, is_tax_unit_head: true, medicare_enrolled: false}
+      b_younger: {age: 64, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 28_000}
+      c_younger: {age: 64, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 28_000.01}
+      c_senior: {age: 65, is_tax_unit_spouse: true, medicare_enrolled: false}
+      d_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      d_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 1_000, other_medical_expenses: 28_000}
+      e_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      e_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 26_000, long_term_health_insurance_premiums: 6_500}
+      f_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+      f_spouse: {age: 65, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 15_000}
+    tax_units:
+      a: {members: [a_senior, a_younger]}
+      b: {members: [b_senior, b_younger]}
+      c: {members: [c_younger, c_senior]}
+      d: {members: [d_senior, d_younger]}
+      e: {members: [e_senior, e_younger]}
+      f: {members: [f_head, f_spouse]}
+    households:
+      a: {members: [a_senior, a_younger], state_code: NM}
+      b: {members: [b_senior, b_younger], state_code: NM}
+      c: {members: [c_younger, c_senior], state_code: NM}
+      d: {members: [d_senior, d_younger], state_code: NM}
+      e: {members: [e_senior, e_younger], state_code: NM}
+      f: {members: [f_head, f_spouse], state_code: NM}
+  output:
+    # a: the senior may have paid all 29,000. b: 28,000 does not exceed 28,000.
+    # c: 28,000.01 does.
+    # d: the 60-year-old paid the 1,000 of premiums, which leaves 28,000.
+    # e: 26,000 + 1,800, the federal limit on long-term care premiums at 60, is
+    # 27,800 on the return. Half of 32,500 is 16,250.
+    # f: two spouses of 65 or older test their own 15,000 each.
+    nm_medical_expense_exemption: [3_000, 0, 3_000, 0, 0, 0]
+
+- name: A report of who paid decides for a couple with one senior, also beside the same couple without one
+  period: 2025
+  input:
+    people:
+      a_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, nm_qualifying_medical_expenses_paid: 14_500}
+      a_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 29_000}
+      b_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      b_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 29_000}
+      c_senior: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      c_younger: {age: 60, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 29_000, nm_qualifying_medical_expenses_paid: 29_000}
+    tax_units:
+      a: {members: [a_senior, a_younger]}
+      b: {members: [b_senior, b_younger]}
+      c: {members: [c_senior, c_younger]}
+    households:
+      a: {members: [a_senior, a_younger], state_code: NM}
+      b: {members: [b_senior, b_younger], state_code: NM}
+      c: {members: [c_senior, c_younger], state_code: NM}
+  output:
+    # a: shared money paid, 14,500 each. c: the 60-year-old paid all 29,000.
+    # b has no report, so the senior may have paid all 29,000.
+    nm_medical_expense_exemption: [0, 3_000, 0]
+
+- name: Half of the care with a senior's own premiums still gives two seniors one exemption
+  period: 2025
+  input:
+    people:
+      a_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 10_000, other_medical_expenses: 15_000}
+      a_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 21_000.02}
+      b_head: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 10_000, other_medical_expenses: 15_000}
+      b_spouse: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 21_000}
+    tax_units:
+      a: {members: [a_head, a_spouse]}
+      b: {members: [b_head, b_spouse]}
+    households:
+      a: {members: [a_head, a_spouse], state_code: NM}
+      b: {members: [b_head, b_spouse], state_code: NM}
+  output:
+    # a: 10,000 + 36,000.02 / 2 = 28,000.01. b: 10,000 + 36,000 / 2 = 28,000.
+    nm_medical_expense_exemption: [3_000, 0]

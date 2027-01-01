@@ -32,7 +32,9 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
    expenses allow that many payments of $28,000.01. It is at least $3,000 if
    the own premiums of a filer aged 65 or older and an equal share of all the
    care are more than $28,000, as paid from community funds (IRS Publication
-   555, PDF page 7). So it never exceeds 2 x $3,000. The reference works in
+   555, PDF page 7), or if only one filer is 65 or older and can have paid more
+   than $28,000 besides the other's own premiums, within the federal limits on
+   long-term care premiums. So it never exceeds 2 x $3,000. The reference works in
    half-cents from the household's inputs. Under 7-2-5.9(B)(4)(d) the full
    qualified premium counts.
 7. Moved payments: when some of one spouse's other expenses move to the other,
@@ -46,7 +48,8 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
 10. Payer facts: with a total supplied for the return, reports of what some
    spouses paid, or both, the exemption equals a reference that tries the
    total's unexplained balance on each filer in turn, and without a report
-   also equal shares of the care.
+   also equal shares of the care, or all that the only filer aged 65 or older
+   can have paid.
 """
 
 import numpy as np
@@ -248,11 +251,13 @@ def _crafted_units():
         unit([adult(70, paid=30_000), adult(68, paid=28_001)], []),
         unit([adult(70, paid=30_000), adult(68, paid=5_000)], []),
         unit([adult(70, paid=15_000), adult(68, paid=15_000)], []),
-        # Only the younger spouse paid over $28,000.
+        # Only the younger spouse's own care is over $28,000.
         unit([adult(66), adult(64, paid=40_000)], []),
-        # Half of the younger spouse's care is over $28,000, or just $28,000.
+        # The older spouse may have paid for the younger one's care.
         unit([adult(66), adult(60, paid=60_000)], []),
         unit([adult(60, paid=56_000), adult(66)], []),
+        unit([adult(68), adult(60, paid=29_000)], []),
+        unit([adult(60, paid=28_000), adult(68)], []),
     ]
 
 
@@ -422,6 +427,20 @@ def _from_community_funds(unit, total):
     )
 
 
+def _by_the_only_senior(unit, total, federal_total):
+    """1 if just one filer is 65 or older, the return has over $28,000 within the
+    federal limits, and over $28,000 is left without the other filer's own
+    premiums, else 0. The totals are in half-cents."""
+    limit = 2 * 100 * MIN_EXPENSES
+    seniors = [adult["age"] >= 65 for adult in unit["adults"]]
+    others = sum(
+        2 * adult["payments"]["premiums"]
+        for adult, senior in zip(unit["adults"], seniors)
+        if not senior
+    )
+    return int(sum(seniors) == 1 and federal_total > limit and total - others > limit)
+
+
 def _reference_exemption(unit, year):
     if unit["state"] != "NM":
         return 0
@@ -432,7 +451,12 @@ def _reference_exemption(unit, year):
     count = sum(
         adult["age"] >= 65 and paid > limit for adult, paid in zip(unit["adults"], own)
     )
-    count = max(count, _from_community_funds(unit, sum(own)))
+    federal = sum(_filer_payments(unit, year, federal=True))
+    count = max(
+        count,
+        _from_community_funds(unit, sum(own)),
+        _by_the_only_senior(unit, sum(own), federal),
+    )
     # Shares in half a cent can put both spouses over $28,000 when no two
     # whole-cent payments could: each exemption needs $28,000.01.
     return EXEMPTION * min(count, sum(own) // (limit + 2))
@@ -480,7 +504,14 @@ def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
         )
         for j in range(len(own))
     )
-    best = max(best, _from_community_funds(unit, total))
+    federal = total
+    if subtotal is None:
+        federal = sum(_filer_payments(unit, year, federal=True))
+    best = max(
+        best,
+        _from_community_funds(unit, total),
+        _by_the_only_senior(unit, total, federal),
+    )
     # Each exemption needs its own expenses of at least $28,000.01.
     return EXEMPTION * min(best, total // (limit + 2))
 

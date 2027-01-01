@@ -497,23 +497,11 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         if not supplied or nd_schedule_a:
             nd_base += dependent_premiums
         senior_eligible = case["age"] >= 65 and filer_base >= 28_000
-        # NMSA 7-2-5.9(A) counts the senior's own payments: the head's premiums
-        # and care, and an equal share of the dependent's care on a joint
-        # return. The spouse is 40. A supplied subtotal above what the filers'
-        # inputs explain leaves a balance that nobody can attribute, which
-        # counts for the head. Under 7-2-5.9(A), the spouse's premiums
-        # leave only the balance of a lower total for the head.
-        senior_paid = premiums[0] + other[0] + other[-1] / (2 if joint else 1)
-        senior_paid += max(0, filer_base - filer_gross)
-        if joint:
-            # Paid from community funds, the care counts half for the head (IRS
-            # Publication 555, PDF page 7).
-            care = max(0, filer_base - filer_premiums)
-            senior_paid = max(senior_paid, premiums[0] + care / 2)
-            senior_paid = min(senior_paid, filer_base - premiums[1])
-        senior_exemption_eligible = (
-            case["age"] >= 65 and senior_paid > 28_000 and filer_base > 28_000
-        )
+        # NMSA 7-2-5.9(A) counts what the senior paid, and nobody entered who paid.
+        # Only the head can be 65 or older (the spouse is 40), so the head may have
+        # paid the whole total except the spouse's own premiums.
+        senior_paid = filer_base - (premiums[1] if joint else 0)
+        senior_exemption_eligible = case["age"] >= 65 and senior_paid > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1
 
         for state in ("ND", "NM"):

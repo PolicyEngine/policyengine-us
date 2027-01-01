@@ -33,7 +33,11 @@ class nm_medical_expense_exemption(Variable):
         "supplied total counts as given. One exemption also stands if a "
         "filer's own health insurance premiums and an equal share of the "
         "couple's other expenses exceed the threshold, as when a couple pays "
-        "from community funds. A filer's "
+        "from community funds. If only one filer is 65 or older, that filer may "
+        "have paid for everything but the other's health insurance premiums. So "
+        "one exemption also stands if the return's expenses exceed the threshold "
+        "without those premiums, and with long-term care premiums up to federal "
+        "limits. A filer's "
         "nm_qualifying_medical_expenses_paid for the tax "
         "year replaces them; if only one spouse reports it, the other paid the "
         "rest of the return's expenses, and at least their own health insurance "
@@ -72,6 +76,7 @@ class nm_medical_expense_exemption(Variable):
         # dependent's care can end in half a cent.
         estimated = person("nm_estimated_medical_expenses_paid", period)
         paid = cents(2 * estimated) / 2
+        within_federal_limits = np.round(tax_unit.sum(paid))
         # NMSA 7-2-5.9(B)(4)(d) includes qualified long-term care insurance
         # without the age limits in IRC 213(d)(10). Restore only the excess,
         # sharing the premiums of every other member as
@@ -120,7 +125,17 @@ class nm_medical_expense_exemption(Variable):
         # equal share of all the care exceed the threshold.
         care = max_(total - tax_unit.sum(premiums), 0)
         shared = premiums + tax_unit.project(care / max_(tax_unit.sum(filer), 1))
-        qualifies_shared = can_qualify & (shared > threshold)
+        # The ruling above is on two spouses aged 65 or older. If only one is, that
+        # spouse may have paid for everything that can_qualify leaves them, and
+        # PIT-ADJ line 18 asks about the couple's total. So while nobody enters who
+        # paid, one exemption stands if that total, within the federal limits on
+        # long-term care premiums, exceeds the threshold.
+        only_senior = tax_unit.sum(eligible_filer) == 1
+        on_return = where(supplied, return_level, within_federal_limits)
+        qualifies_shared = can_qualify & (
+            (shared > threshold)
+            | tax_unit.project(only_senior & (on_return > threshold))
+        )
         from_inputs = min_(
             max_(
                 tax_unit.sum(qualifies)
