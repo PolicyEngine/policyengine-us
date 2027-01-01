@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income i
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class dc_ccsp_charges_above_rate(Variable):
@@ -22,7 +25,9 @@ class dc_ccsp_charges_above_rate(Variable):
         "When DC pays, its payment plus the family copayment is the amount "
         "the District accepts for the subsidized children. The provider "
         "absorbs the rest of their bill. The model does not separate late "
-        "pickup fees or agreed transportation costs from that bill."
+        "pickup fees or agreed transportation costs from that bill. Entered "
+        "shares_childcare_bill answers split a total bill. An entered yearly "
+        "subsidy that differs from the calculated one leaves nothing to absorb."
     )
     defined_for = "dc_ccsp_eligible"
     reference = (
@@ -54,6 +59,12 @@ class dc_ccsp_charges_above_rate(Variable):
         bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         # A family total can also pay for another child young enough for care.
         covered = where(spm_unit.any(young & ~subsidized), 0, bill)
+        # Entered shares split the total equally among the people they name.
+        share_name = "shares_childcare_bill"
+        shares = reported(person, share_name, year) & person(share_name, year)
+        sharers = spm_unit.sum(shares)
+        in_care = spm_unit.sum(shares & subsidized)
+        covered = where(sharers > 0, bill * in_care / max_(sharers, 1), covered)
         charge_name = "pre_subsidy_childcare_expenses"
         if has_input_for_period(simulation, charge_name, year):
             child = young | person("is_child", year)
@@ -72,5 +83,9 @@ class dc_ccsp_charges_above_rate(Variable):
         payment = spm_unit("dc_ccsp", period)
         fee = spm_unit("dc_ccsp_copay", period)
         above = covered / MONTHS_IN_YEAR - payment - fee
+        # An entered yearly subsidy that differs from these payments doesn't say which
+        # months it covers, and zero means no aid. Less than a dollar is rounding.
+        yearly = spm_unit("child_care_subsidies", year)
+        agrees = np.abs(yearly - add(spm_unit, year, ["dc_ccsp"])) < 1
         # Less than half a cent is a residue of the stored monthly amounts.
-        return where((payment > 0) & (above > 0.005), above, 0)
+        return where(agrees & (payment > 0) & (above > 0.005), above, 0)
