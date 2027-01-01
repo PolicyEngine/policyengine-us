@@ -1,3 +1,10 @@
+## [2.306.9] - 2027-01-01
+
+### Fixed
+
+- Fix Medicaid eligibility and Medicare Savings Program payments when another person enters a federal Medicaid immigration status answer. In 2026, this prevents an incorrect $2,434.80 annual Part B payment for a Pennsylvania resident who qualifies for other Medicaid.
+
+
 ## [2.306.8] - 2027-01-01
 
 ### Fixed
