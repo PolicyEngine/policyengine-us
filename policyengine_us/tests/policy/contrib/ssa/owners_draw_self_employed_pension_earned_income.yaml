@@ -10,7 +10,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -31,7 +30,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.contrib.ssa.owners_draw.half_seca_deduction: false
@@ -51,7 +49,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000

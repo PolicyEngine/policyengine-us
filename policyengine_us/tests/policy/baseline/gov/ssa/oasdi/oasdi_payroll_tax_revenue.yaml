@@ -86,9 +86,9 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    # Fix the wage base and the draw's current-law room cap at $200,000, as
-    # the owners' draw tests do.
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    # Fix the payroll cap at $200,000, as the owners' draw tests do. A YAML
+    # case's simulation doesn't compare with current law, so current law's
+    # cap, the draw's ceiling, is this case's own.
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000

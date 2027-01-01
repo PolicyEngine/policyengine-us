@@ -115,11 +115,9 @@ REFERENCE_PARAMETER_NODES = {
         "pia_ratio.claiming_scenario",
         "pia_ratio.disability_eligibility_proxy",
     ),
-    # reforms/ssa/owners_draw.py and s770_active_business_income; system.py
-    # writes current_law_cap into it at every system build.
+    # reforms/ssa/owners_draw.py and s770_active_business_income.
     "gov.contrib.ssa.owners_draw": (
         "benefit_credit",
-        "current_law_cap",
         "half_seca_deduction",
         "in_effect",
         "include_hi",

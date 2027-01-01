@@ -75,6 +75,49 @@ FIXTURE_MODULE_SOURCES = {
                 return "from the class that overrides it"
         """
     ),
+    # A builder whose method calls a simulation's method, and a simulation
+    # whose methods call others, as Core's do.
+    "fixture_core_builder": dedent(
+        """
+        class Builder:
+            def build(self, simulation):
+                simulation._adopt("populations")
+                if simulation.never:
+                    simulation._only_in_a_later_core()
+                return simulation
+
+
+        class Made:
+            never = False
+
+            def calculate(self):
+                return self._first_step() + f" for {self.count} people"
+
+            def _first_step(self):
+                return self._second_step() + " then the first step"
+
+            def _second_step(self):
+                return "Core's second step"
+
+            def _adopt(self, populations):
+                self.label = populations
+
+            @property
+            def label(self):
+                return self._label
+
+            @label.setter
+            def label(self, value):
+                self._label = "adopted " + value
+
+            @property
+            def count(self):
+                return "Core's count of"
+
+            def unused(self):
+                return "never copied"
+        """
+    ),
     # Outside the walk: its name doesn't start with the prefix the tests pass.
     "fixture_other_values": dedent(
         """
@@ -230,6 +273,55 @@ def test_finds_the_file_that_defines_a_decorated_function(fixture_core_modules):
     assert backend_module.core_function_source(base_module, "_decorated") == Path(
         base_module.__file__
     )
+
+
+def test_copies_a_method_that_a_copied_method_calls(fixture_core_modules):
+    builder_module = importlib.import_module("fixture_core_builder")
+    Builder, Made = builder_module.Builder, builder_module.Made
+
+    class StandInBuilder:
+        pass
+
+    class StandInMade:
+        never = False
+
+        def __init__(self):
+            self.count = 3
+
+        def _second_step(self):
+            return "the stand-in's second step"
+
+    stand_ins = {Builder: StandInBuilder, Made: StandInMade}
+    copied = {Builder: ("build",), Made: ("calculate",)}
+    namespace = {}
+    for core_class, names in copied.items():
+        members = backend_module.execute_core_members(
+            core_class, names, namespace, module_prefix="fixture_core_"
+        )
+        for name, member in members.items():
+            setattr(stand_ins[core_class], name, member)
+
+    added = backend_module.copy_members_the_copies_use(
+        stand_ins,
+        copied,
+        namespace,
+        module_prefix="fixture_core_",
+        stand_in_file=Path(__file__),
+    )
+
+    # What the copies call, and what that calls in turn, with the property's
+    # setter; not the stand-in's own method, a value it sets on its
+    # instances, a method nothing calls, or one Core doesn't define.
+    assert sorted(added[Made]) == ["_adopt", "_first_step", "label"]
+    assert added[Builder] == []
+    made = StandInBuilder().build(StandInMade())
+    assert made.label == "adopted populations"
+    assert made.calculate() == (
+        "the stand-in's second step then the first step for 3 people"
+    )
+    assert not hasattr(StandInMade, "unused")
+    assert not hasattr(StandInMade, "_only_in_a_later_core")
+    assert "_adopt" not in namespace
 
 
 def test_the_backend_sets_up_and_closes_with_the_installed_core():

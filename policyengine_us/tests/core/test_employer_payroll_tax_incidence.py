@@ -464,20 +464,31 @@ def test_an_employer_tax_formula_the_components_do_not_model_raises():
 
 
 @pytest.mark.parametrize("year", [2026, 2035, 2060])
-def test_current_law_cap_copy_matches_the_cap(year):
-    """The baseline cost reads its copy, so it must equal the live cap."""
-    gov = system.parameters(year).gov
-    assert gov.simulation.employer_payroll_tax_incidence.current_law_cap == (
-        pytest.approx(gov.irs.payroll.social_security.cap)
+def test_cost_schedule_reads_current_law_cap(year):
+    """The current-law cost uses the cap of the current-law system it is
+    given, and the reform's cost the reform's cap.
+
+    A run's current-law system has the law's cap grown on the run's wage
+    index, so here it stands in with a cap of its own.
+    """
+    cap = f"{PAYROLL}.social_security.cap"
+    current_law = Reform.from_dict({cap: {DATES: 300_000}}, country_id="us")(system)
+    reformed = Reform.from_dict({cap: {DATES: 10_000_000}}, country_id="us")(system)
+    baseline, policy = employer_cost_schedules(
+        current_law, reformed, year, np.array(["TX"])
     )
+    assert baseline.taxable_maximum == 300_000
+    assert policy.taxable_maximum == 10_000_000
+    assert (0.062, 300_000) in [
+        (rate, base) for rate, base in baseline.components if np.isscalar(rate)
+    ]
     assert payroll_wage_rule(system, year) == DEFAULT_WAGE_RULE
 
 
 def test_schedules_differ_only_when_the_employer_cost_does():
     """The zero shortcut in the formula compares the employer tax components.
 
-    In 2026 the reform edits only the owners' draw copy of the current-law
-    cap, which is not the copy the baseline cost reads. From 2027, employee
+    In 2026 the reform changes nothing. From 2027, employee
     Social Security and Medicare rates, the Additional Medicare Tax and the
     employee share change; none is an employer tax, so the components stay
     equal. Dropping premiums from the FICA pre-tax list (2028 only) or
@@ -494,9 +505,6 @@ def test_schedules_differ_only_when_the_employer_cost_does():
     ).gov.irs.gross_income.fica_pre_tax_contributions
     reform = Reform.from_dict(
         {
-            "gov.contrib.ssa.owners_draw.current_law_cap": {
-                "2026-01-01.2026-12-31": 250_000
-            },
             f"{PAYROLL}.social_security.rate.employee": {later: 0.072},
             f"{PAYROLL}.medicare.rate.employee": {later: 0.0245},
             f"{PAYROLL}.medicare.additional.rate": {later: 0.019},
@@ -761,8 +769,8 @@ def test_trustees_assumptions_alone_change_no_wages():
     """A scenario that extends current law is not a tax change.
 
     The 2026 Trustees' wage path raises the 2035 taxable maximum from $252,000
-    to $270,000 in the reform system, and in its current-law copy, which the
-    baseline cost reads.
+    to $270,000 in the reform system, and in the run's current-law system,
+    whose cap grows on the run's wage index and which the baseline cost reads.
     """
     year = 2035
     pays = [250_000, 260_000, 280_000, 1_000_000]

@@ -30,9 +30,6 @@ from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.reforms import Reform
 
 from policyengine_us import CountryTaxBenefitSystem, Simulation
-from policyengine_us.parameters.uprating_extensions import (
-    CURRENT_LAW_PAYROLL_CAP_COPIES,
-)
 from policyengine_us.reforms.ssa import (
     TRUSTEES_2026_ADJUSTED_CPI as ACPI,
     TRUSTEES_2026_AVERAGE_WAGE_INDEX as AWI,
@@ -62,9 +59,6 @@ from policyengine_us.tools.social_security_benefit_levers import cola_events
 NAWI = "gov.ssa.nawi"
 UPRATING = "gov.ssa.uprating"
 CAP = "gov.irs.payroll.social_security.cap"
-OWNERS_DRAW_CAP = "gov.contrib.ssa.owners_draw.current_law_cap"
-INCIDENCE_CAP = "gov.simulation.employer_payroll_tax_incidence.current_law_cap"
-COPIES = (OWNERS_DRAW_CAP, INCIDENCE_CAP)
 SOCIAL_SECURITY = "gov.ssa.social_security"
 WAGE_BASE = f"{SOCIAL_SECURITY}.wage_base"
 QC_THRESHOLD = f"{SOCIAL_SECURITY}.quarters_of_coverage_threshold"
@@ -114,7 +108,6 @@ TOUCHED = (
     NAWI,
     UPRATING,
     CAP,
-    *COPIES,
     *WAGE_INDEXED,
     *SOI_TOTALS,
     *UPRATING_READERS,
@@ -312,46 +305,26 @@ def test_wage_base_equals_the_cap():
         )
 
 
-def test_the_copies_are_the_ones_system_builds():
-    assert COPIES == tuple(CURRENT_LAW_PAYROLL_CAP_COPIES)
+def test_current_law_cap_follows_the_assumption():
+    """A run's current-law side grows the law's cap on the run's wage index.
 
-
-@pytest.mark.parametrize("copy", COPIES)
-def test_current_law_cap_copy_follows_the_assumption(copy):
-    tree = _reformed()
-    for year in range(2028, LAST_TABLE_YEAR + 1):
-        assert _value(tree, copy, year) == _value(tree, CAP, year), year
-    assert _entries(tree, copy, "2027-12-31") == _entries(
-        system.parameters, CAP, "2027-12-31"
-    )
-
-
-@pytest.mark.parametrize("copy", COPIES)
-def test_current_law_cap_copy_pins(copy):
-    assert _value(system.parameters, copy, 2060) == 558_600
-    assert _value(_reformed(), copy, 2060) == 654_900
-
-
-@pytest.mark.parametrize("copy", COPIES)
-def test_current_law_cap_copy_holds_after_one_cap_policy_from_2028(copy):
-    """After the assumption, a policy sets the payroll cap from 2028, and the
-    assumption's copy holds.
-
-    Reuse the cached default-tree copy and restore its cap after the check.
+    The owners' draw room of a person with no covered earnings is the whole
+    ceiling, which is current law's cap: it follows the assumption from 2028,
+    and keeps the published caps before.
     """
-    tree = _applied_once()
-    expected_copy = _entries(tree, copy)
-    cap = get_parameter(tree, CAP)
-    original_values = cap.values_list
-    try:
-        cap.update(start="2028-01-01", value=10_000_000)
-        for year in range(2028, LAST_TABLE_YEAR + 1):
-            assert _value(tree, CAP, year) == 10_000_000, year
-            assert _value(tree, copy, year) == _statutory_path(CAP)[year], year
-        assert _entries(tree, copy) == expected_copy
-    finally:
-        cap.values_list = original_values
-        cap.parent.clear_parent_cache()
+    draw_on = Reform.from_dict(
+        {"gov.contrib.ssa.owners_draw.in_effect": {"2027-01-01.2100-12-31": True}},
+        country_id="us",
+    )
+    simulation = Simulation(
+        situation={"people": {"no_earnings": {}}},
+        reform=(trustees_2026_economic_assumptions_reform, draw_on),
+    )
+    expected = _statutory_path(CAP)
+    assert expected[2060] == 654_900
+    for year in range(2027, LAST_TABLE_YEAR + 1):
+        room = simulation.calculate("owners_draw_oasdi_room", year)
+        assert room[0] == expected[year], year
 
 
 @contextmanager
@@ -383,34 +356,6 @@ def _on_default_values(tree):
 CAP_POLICIES = {"cap_removed": math.inf, "cap_of_10_million": 10_000_000}
 
 
-@pytest.mark.parametrize("copy", COPIES)
-@pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
-@pytest.mark.parametrize("policy_cap", CAP_POLICIES.values(), ids=CAP_POLICIES)
-def test_current_law_cap_copy_survives_a_2027_cap_policy(policy_cap, order, copy):
-    """Apply the assumption and a policy that sets the payroll cap from 2027,
-    in either order: the policy's 2027 cap must not become the copy's
-    no-decrease floor."""
-
-    def policy(parameters):
-        get_parameter(parameters, CAP).update(start="2027-01-01", value=policy_cap)
-
-    reform_set = (apply_trustees_2026_economic_assumptions, policy)
-    if order == "policy_first":
-        reform_set = reform_set[::-1]
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        assert _value(tree, copy, 2060) == 654_900
-        for year in range(2028, LAST_TABLE_YEAR + 1):
-            assert _value(tree, copy, year) == _statutory_path(CAP)[year], year
-        assert _entries(tree, copy, "2027-12-31") == _entries(
-            system.parameters, CAP, "2027-12-31"
-        )
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, CAP, year) == policy_cap, year
-
-
 @pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
 @pytest.mark.parametrize("policy_cap", CAP_POLICIES.values(), ids=CAP_POLICIES)
 def test_wage_base_survives_a_2027_cap_policy(policy_cap, order):
@@ -430,36 +375,6 @@ def test_wage_base_survives_a_2027_cap_policy(policy_cap, order):
         for year in range(2027, LAST_TABLE_YEAR + 1):
             assert _value(tree, CAP, year) == policy_cap, year
             assert _value(tree, WAGE_BASE, year) == _statutory_path(CAP)[year], year
-
-
-COPY_POLICY_CAP = 10_000_000
-
-
-@pytest.mark.parametrize("order", ["assumption_first", "policy_first"])
-def test_wage_base_survives_a_2027_owners_draw_copy_policy(order):
-    """A policy that sets only the owners' draw copy from 2027 leaves the
-    benefit wage base and the employer payroll tax response's copy equal to
-    the assumption baseline's, entry for entry, in either order."""
-
-    def policy(parameters):
-        get_parameter(parameters, OWNERS_DRAW_CAP).update(
-            start="2027-01-01", value=COPY_POLICY_CAP
-        )
-
-    reform_set = (apply_trustees_2026_economic_assumptions, policy)
-    if order == "policy_first":
-        reform_set = reform_set[::-1]
-    baseline = {
-        path: _entries(_reformed(), path) for path in (WAGE_BASE, INCIDENCE_CAP)
-    }
-    tree = _applied_once()
-    with _on_default_values(tree):
-        for apply in reform_set:
-            apply(tree)
-        for path, entries in baseline.items():
-            assert _entries(tree, path) == entries, path
-        for year in range(2027, LAST_TABLE_YEAR + 1):
-            assert _value(tree, OWNERS_DRAW_CAP, year) == COPY_POLICY_CAP, year
 
 
 def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
@@ -680,7 +595,6 @@ PUBLISHED_CASES = [
     (NAWI, 2025),
     (UPRATING, 2027),
     (CAP, 2027),
-    *[(path, 2027) for path in COPIES],
     *[(path, 2027) for path in WAGE_INDEXED],
     *[(path, 2036) for path in SOI_TOTALS],
     *[(path, 2027) for path in UPRATING_READERS],
@@ -1002,10 +916,9 @@ def _cap_policies():
 @given(_cap_policies(), st.booleans())
 @example(policy=(2027, math.inf), first=False)
 @example(policy=(2027, math.inf), first=True)
-def test_any_cap_only_policy_leaves_the_wage_base_and_the_copy(policy, first):
+def test_any_cap_only_policy_leaves_the_wage_base(policy, first):
     """Apply the assumption and any cap-only policy, in either order: the
-    wage base and the current-law copies keep the values the assumption alone
-    gives them."""
+    wage base keeps the values the assumption alone gives it."""
     start_year, policy_cap = policy
 
     def apply_policy(parameters):
@@ -1017,7 +930,7 @@ def test_any_cap_only_policy_leaves_the_wage_base_and_the_copy(policy, first):
     if first:
         reform_set = reform_set[::-1]
     tree = _applied_once()
-    expected = {path: _entries(tree, path) for path in (WAGE_BASE, *COPIES)}
+    expected = {WAGE_BASE: _entries(tree, WAGE_BASE)}
     with _on_default_values(tree):
         for apply in reform_set:
             apply(tree)

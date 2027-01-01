@@ -6,12 +6,19 @@ These few vector cases exercise the real Simulation boundary and dated policy.
 
 import json
 from decimal import Decimal, ROUND_HALF_UP
+from types import SimpleNamespace as Node
 
 import numpy as np
 import pytest
 from policyengine_core.reforms import Reform
 
 from policyengine_us import Simulation
+from policyengine_us.system import system
+from policyengine_us.tools.social_security.history import (
+    EarningsHistory,
+    EarningsRecord,
+    history_parameters_at,
+)
 
 
 def _history(claim_year):
@@ -208,7 +215,6 @@ def test_all_three_reforms_reconcile_hand_computed_history_in_real_engine():
                 draw.in_effect.update(start="2027-01-01", value=True)
                 draw.start_year.update(start="1983-01-01", value=2027)
                 draw.phase_in_share.update(start="2027-01-01", value=1)
-                draw.current_law_cap.update(start="1951-01-01", value=120_000)
 
                 history = parameters.gov.contrib.ssa.history
                 history.mini_pia.in_effect.update(start="1983-01-01", value=True)
@@ -292,6 +298,46 @@ def test_all_three_reforms_reconcile_hand_computed_history_in_real_engine():
     assert Decimal(rows[2037]["mini_pia"]) == Decimal("2057.6")
     assert Decimal(rows[2038]["donut_taxed"]) == 100800
     assert sum(row["ordinary_top35"] for row in rows.values()) == 35
+
+
+def test_history_reads_each_years_draw_ceiling_from_current_law():
+    """A history year's owners' draw ceiling is current law's payroll cap in
+    that year, read through the current-law parameters the history is given,
+    not the run's cap."""
+    draw_on = Reform.from_dict(
+        {
+            "gov.contrib.ssa.owners_draw.in_effect": {"2027-01-01.2100-12-31": True},
+            "gov.irs.payroll.social_security.cap": {
+                "2027-01-01.2100-12-31": 10_000_000
+            },
+        },
+        country_id="us",
+    )
+    parameters = draw_on(system).parameters
+    history = EarningsHistory(
+        first_year=2020,
+        records=tuple(EarningsRecord(year, 50_000, 0) for year in range(2020, 2031)),
+        certified_zero_before_first_year=True,
+    )
+
+    def current_law(when):
+        """Current law's tree, whose cap is $100 times the year."""
+        cap = 100 * int(str(when)[:4])
+        social_security = Node(cap=cap)
+        return Node(gov=Node(irs=Node(payroll=Node(social_security=social_security))))
+
+    read = history_parameters_at(
+        parameters,
+        history,
+        2030,
+        2031,
+        current_law_parameters=current_law,
+        birth_year=1968,
+    )
+    ceilings = {
+        year: draw.current_law_cap for year, draw in read.owners_draw_by_year.items()
+    }
+    assert ceilings == {year: 100 * year for year in range(2027, 2031)}
 
 
 def test_default_history_accepts_earnings_before_1983_with_disabled_reforms():

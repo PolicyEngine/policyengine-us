@@ -7,7 +7,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.ald.self_employment_tax.percent_deductible: 0.25
@@ -31,7 +30,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.ald.misc.employer_share: 0.25
@@ -54,7 +52,6 @@
     - policyengine_us.reforms.ssa.owners_draw.owners_draw
     - policyengine_us.reforms.congress.s770.section_8.section_8
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.net_earnings_factor: 0.8
     gov.contrib.ssa.owners_draw.phase_in_share: 1
@@ -86,7 +83,6 @@
     - policyengine_us.reforms.ssa.owners_draw.owners_draw
     - policyengine_us.reforms.congress.s770.section_8.section_8
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.include_hi: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
@@ -116,7 +112,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.half_seca_deduction: false
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.include_hi: true

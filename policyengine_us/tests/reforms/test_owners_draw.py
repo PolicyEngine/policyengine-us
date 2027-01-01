@@ -115,16 +115,45 @@ def reform_variables():
     }
 
 
+class _FormulaParameters:
+    """Stands in for the ``parameters`` a formula gets: the run's values when
+    called, and current law's through ``current_law``."""
+
+    def __init__(self, root, current_law_root):
+        self._root = root
+        self._current_law_root = current_law_root
+
+    def __call__(self, instant):
+        return self._root
+
+    def current_law(self, instant):
+        return self._current_law_root
+
+
+def _current_law_with_cap(cap):
+    """Current law's tree, with only the payroll cap the draw's ceiling reads."""
+    return SimpleNamespace(
+        gov=SimpleNamespace(
+            irs=SimpleNamespace(
+                payroll=SimpleNamespace(social_security=SimpleNamespace(cap=cap))
+            )
+        )
+    )
+
+
 def _parameters(
     *,
     oasdi_rate=0.124,
     hi_rate=0.029,
     employer_share=0.5,
     cap=CAP,
+    current_law_cap=None,
     deductible_share=0.5,
     deductions=("self_employment_tax_ald",),
     **overrides,
 ):
+    """The run's parameters, with ``cap`` as its payroll cap, and current
+    law's, with ``current_law_cap`` as its cap (``cap`` if not given)."""
     draw = SimpleNamespace(
         in_effect=True,
         start_year=2027,
@@ -136,7 +165,6 @@ def _parameters(
         half_seca_deduction=True,
         benefit_credit=True,
         room_cap_basis=0,
-        current_law_cap=cap,
     )
     for name, value in overrides.items():
         setattr(draw, name, value)
@@ -181,7 +209,9 @@ def _parameters(
             ),
         )
     )
-    return lambda instant: root
+    return _FormulaParameters(
+        root, _current_law_with_cap(cap if current_law_cap is None else current_law_cap)
+    )
 
 
 def _calculate(variables, parameters, inputs, outputs=None):
@@ -483,7 +513,6 @@ def test_future_parameter_activation_captures_cap_and_preserves_baseline(paused_
     cap = system.parameters("2036-01-01").gov.irs.payroll.social_security.cap
     reformed_parameters = reformed.tax_benefit_system.parameters("2036-01-01")
     assert np.isinf(reformed_parameters.gov.irs.payroll.social_security.cap)
-    assert reformed_parameters.gov.contrib.ssa.owners_draw.current_law_cap == cap
     expected_room = max(0, cap - 150_000 - 46_175)
     assert reformed.calculate("owners_draw_oasdi_room", 2036)[0] == pytest.approx(
         expected_room
@@ -1359,7 +1388,6 @@ def test_generated_raised_cap_paths_preserve_current_law_room(
         active_cap = raised_cap if year == 2027 else cap
         p = simulation.tax_benefit_system.parameters(f"{year}-01-01")
         assert p.gov.irs.payroll.social_security.cap == active_cap
-        assert p.gov.contrib.ssa.owners_draw.current_law_cap == cap
         wages = simulation.calculate("taxable_earnings_for_social_security", year)
         existing = simulation.calculate(
             "social_security_taxable_self_employment_income", year

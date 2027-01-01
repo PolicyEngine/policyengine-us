@@ -76,7 +76,6 @@
     - policyengine_us.reforms.ssa.owners_draw.owners_draw
     - policyengine_us.reforms.congress.s770.section_8.section_8
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000

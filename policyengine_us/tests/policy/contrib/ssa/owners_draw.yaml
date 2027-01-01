@@ -7,7 +7,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -37,7 +36,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -63,7 +61,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -87,7 +84,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.irs.payroll.social_security.cap: 200_000
     gov.simulation.aime_lookback_years: 0
@@ -105,7 +101,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -127,7 +122,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -153,7 +147,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -174,7 +167,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -192,7 +184,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.material_participation_only: false
     gov.contrib.ssa.owners_draw.phase_in_share: 1
@@ -212,7 +203,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -232,7 +222,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.net_earnings_factor: 1
     gov.contrib.ssa.owners_draw.phase_in_share: 1
@@ -252,7 +241,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -275,7 +263,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.contrib.ssa.owners_draw.room_cap_basis: 1
@@ -295,7 +282,6 @@
   period: 2026
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -312,7 +298,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.irs.payroll.social_security.cap: 200_000
     gov.simulation.aime_lookback_years: 0
@@ -328,7 +313,6 @@
   absolute_error_margin: 0.02
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.contrib.ssa.owners_draw.phase_in_share: 1
     gov.irs.payroll.social_security.cap: 200_000
@@ -354,7 +338,6 @@
   absolute_error_margin: 0.001
   reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
   input:
-    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
     gov.contrib.ssa.owners_draw.in_effect: true
     gov.irs.payroll.social_security.cap: 200_000
     gov.simulation.aime_lookback_years: 0

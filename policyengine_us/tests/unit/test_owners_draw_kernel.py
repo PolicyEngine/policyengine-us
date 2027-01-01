@@ -41,6 +41,32 @@ PARAMETERS = OwnersDrawParameters(
 )
 
 
+class _FormulaParameters:
+    """Stands in for the ``parameters`` a formula gets: the run's values when
+    called, and current law's through ``current_law``."""
+
+    def __init__(self, root, current_law_root):
+        self._root = root
+        self._current_law_root = current_law_root
+
+    def __call__(self, instant):
+        return self._root
+
+    def current_law(self, instant):
+        return self._current_law_root
+
+
+def _current_law_with_cap(cap):
+    """Current law's tree, with only the payroll cap the draw's ceiling reads."""
+    return SimpleNamespace(
+        gov=SimpleNamespace(
+            irs=SimpleNamespace(
+                payroll=SimpleNamespace(social_security=SimpleNamespace(cap=cap))
+            )
+        )
+    )
+
+
 @pytest.mark.parametrize(
     "output, override_intermediates",
     [("active_income", False), ("oasdi_base", True), (None, False)],
@@ -235,7 +261,6 @@ def _policy_parameters(p):
                 "phase_in_share",
                 "material_participation_only",
                 "net_earnings_factor",
-                "current_law_cap",
                 "room_cap_basis",
                 "include_hi",
                 "benefit_credit",
@@ -252,7 +277,9 @@ def _policy_parameters(p):
             ),
         ),
     )
-    return lambda instant: SimpleNamespace(gov=gov)
+    return _FormulaParameters(
+        SimpleNamespace(gov=gov), _current_law_with_cap(p.current_law_cap)
+    )
 
 
 def test_installed_formulas_delegate_to_the_same_kernel_and_honor_inputs():
@@ -315,11 +342,29 @@ def test_disabled_stages_do_not_read_unused_historical_policy_parameters(output)
             )
         )
     )
-    p = OwnersDrawParameters.from_policy_parameters(gov, year=1983, output=output)
+    p = OwnersDrawParameters.from_policy_parameters(
+        gov, current_law_gov=SimpleNamespace(), year=1983, output=output
+    )
     overrides = {"active_income": 1_000}
     assert (
         compute_owners_draw(1983, parameters=p, output=output, overrides=overrides) == 0
     )
+
+
+@pytest.mark.parametrize("output", ["oasdi_room", None])
+def test_the_oasdi_ceiling_is_current_laws_cap(output):
+    """The room's ceiling is current law's payroll cap, read from current
+    law's tree, whatever cap the run's own tree has."""
+    parameters = _policy_parameters(replace(PARAMETERS, current_law_cap=150_000))
+    gov = parameters(2027).gov
+    gov.irs.payroll = SimpleNamespace(social_security=SimpleNamespace(cap=10_000_000))
+    read = OwnersDrawParameters.from_policy_parameters(
+        gov,
+        current_law_gov=parameters.current_law(2027).gov,
+        year=2027,
+        output=output,
+    )
+    assert read.current_law_cap == 150_000
 
 
 @pytest.mark.parametrize("include_hi", [False, True])
