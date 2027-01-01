@@ -1,4 +1,75 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    own_gross_income,
+)
+
+# The entries behind the calculated sources of gross income.
+ENTRIES_BEHIND_TOTALS = (
+    "qualified_dividend_income",
+    "non_qualified_dividend_income",
+    "short_term_capital_gains",
+    "long_term_capital_gains",
+    "partnership_income",
+    "s_corp_income",
+    "taxable_public_pension_income",
+    "taxable_private_pension_income",
+    "taxable_ira_distributions",
+    "taxable_401k_distributions",
+    "taxable_sep_distributions",
+    "taxable_403b_distributions",
+    "keogh_distributions",
+    "military_retirement_pay",
+    "military_retirement_pay_survivors",
+)
+SOCIAL_SECURITY = (
+    "social_security",
+    "social_security_dependents",
+    "social_security_disability",
+    "social_security_retirement",
+    "social_security_survivors",
+)
+
+
+def has_gross_income(person, period, parameters):
+    """Whether a person has any gross income.
+
+    When one home enters a total, the other homes in the calculation hold zero
+    for theirs. So the entries behind the totals count as well.
+    """
+    has_income = (person("irs_gross_income", period) > 0) | (
+        own_gross_income(person, period, parameters) > 0
+    )
+    for entry in ENTRIES_BEHIND_TOTALS:
+        has_income = has_income | (person(entry, period) > 0)
+    taxable_wages = (
+        person("employment_income", period)
+        - person("pre_tax_contributions", period)
+        - person("qualified_medicaid_waiver_payments", period)
+    )
+    taxable_disability_pay = person("disability_benefits", period) - person(
+        "tax_exempt_disability_benefits", period
+    )
+    # 26 U.S.C. 85(c) left up to this much out of gross income in 2020.
+    exempt_unemployment = parameters(
+        period
+    ).gov.irs.unemployment_compensation.exemption.amount
+    taxable_unemployment = (
+        person("total_unemployment_compensation", period) - exempt_unemployment
+    )
+    for amount in (taxable_wages, taxable_disability_pay, taxable_unemployment):
+        has_income = has_income | (np.round(amount, 2) > 0)
+    # 26 U.S.C. 86(c)(1)(C) sets the base amount to zero for spouses who file
+    # separately and don't live apart all year. Part of any benefit is then taxed.
+    couple = person.marital_unit
+    home = person.household.reference_entity.members_entity_id
+    lives_with_spouse = (couple.min(home) == couple.max(home)) & ~couple(
+        "marital_unit_lived_apart", period
+    )
+    benefits_are_taxed = lives_with_spouse | (
+        person.tax_unit("tax_unit_taxable_social_security", period) > 0
+    )
+    has_benefits = add(person, period, SOCIAL_SECURITY) > 0
+    return has_income | (has_benefits & benefits_are_taxed)
 
 
 class additional_standard_deduction(Variable):
@@ -34,7 +105,7 @@ class additional_standard_deduction(Variable):
             # return is in aged_blind_count.
             tax_unit_id = tax_unit.members_entity_id
             couple = person.marital_unit
-            has_income = person("irs_gross_income", period) > 0
+            has_income = has_gross_income(person, period, parameters)
             spouse_elsewhere = (
                 (couple.nb_persons() == 2)
                 & (couple.max(tax_unit_id) != couple.min(tax_unit_id))

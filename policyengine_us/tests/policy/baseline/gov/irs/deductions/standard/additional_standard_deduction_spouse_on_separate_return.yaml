@@ -299,7 +299,263 @@
       second: *second
       third: {<<: *third, separate_filer_spouse_exemption_eligible: true}
       fourth: *fourth
+    households:
+      one: {members: [filer, spouse], state_code: MD}
+      two: {members: [other], state_code: MD}
+      three: {members: [partner], state_code: MD}
   output:
-    # The dollar is gross income, so 1 and 2 boxes. $6,000 of benefits is under
-    # the base amount of IRC 86(c)(1)(A), $25,000, so 3 and 2 boxes.
+    # The dollar is gross income, so 1 and 2 boxes. The second couple lives apart
+    # all year, so the base amount of IRC 86(c)(1)(A) is $25,000, more than half
+    # of $6,000 of benefits. So 3 and 2 boxes.
     additional_standard_deduction: [1_600, 3_200, 4_800, 3_200]
+
+- name: Relative's pension and then a home that enters its total pension
+  period: 2025
+  input:
+    people:
+      filer: &worker {age: 44, employment_income: 73_438}
+      relative: &pensioner {age: 67, taxable_private_pension_income: 30_000}
+      retiree: {age: 70, taxable_pension_income: 20_000}
+    tax_units:
+      first: *eligible
+      second: &relatives_return {members: [relative], filing_status: SEPARATE}
+      third: &retirees_return {members: [retiree], filing_status: SINGLE}
+    households:
+      one: {members: [filer, relative], state_code: MD}
+      two: {members: [retiree], state_code: MD}
+  output:
+    # The relative has gross income, so the filer has no box. Each of the others
+    # has one own age box, $1,600 separate and $2,000 single.
+    additional_standard_deduction: [0, 1_600, 2_000]
+    standard_deduction: [15_750, 17_350, 17_750]
+
+- name: Home that enters its total pension and gross income and then a relative's pension
+  period: 2025
+  input:
+    people:
+      retiree: {age: 70, taxable_pension_income: 20_000, irs_gross_income: 20_000}
+      filer: *worker
+      relative: *pensioner
+    tax_units:
+      third: *retirees_return
+      first: *eligible
+      second: *relatives_return
+    households:
+      two: {members: [retiree], state_code: MD}
+      one: {members: [filer, relative], state_code: MD}
+  output:
+    # As in the case above, in the other order.
+    additional_standard_deduction: [2_000, 0, 1_600]
+    standard_deduction: [17_750, 15_750, 17_350]
+
+- name: One kind of relative's income in each home beside a home that enters every total
+  period: 2025
+  input:
+    people:
+      f1: *worker
+      r1: {age: 67, employment_income: 30_000}
+      f2: *worker
+      r2: {age: 67, qualified_dividend_income: 30_000}
+      f3: *worker
+      r3: {age: 67, non_qualified_dividend_income: 30_000}
+      f4: *worker
+      r4: {age: 67, short_term_capital_gains: 30_000}
+      f5: *worker
+      r5: {age: 67, long_term_capital_gains: 30_000}
+      f6: *worker
+      r6: {age: 67, partnership_income: 30_000}
+      f7: *worker
+      r7: {age: 67, s_corp_income: 30_000}
+      f8: *worker
+      r8: {age: 67, taxable_public_pension_income: 30_000}
+      f9: *worker
+      r9: {age: 67, taxable_private_pension_income: 30_000}
+      f10: *worker
+      r10: {age: 67, taxable_ira_distributions: 30_000}
+      f11: *worker
+      r11: {age: 67, taxable_401k_distributions: 30_000}
+      f12: *worker
+      r12: {age: 67, taxable_sep_distributions: 30_000}
+      f13: *worker
+      r13: {age: 67, taxable_403b_distributions: 30_000}
+      f14: *worker
+      r14: {age: 67, keogh_distributions: 30_000}
+      f15: *worker
+      r15: {age: 67, military_retirement_pay: 30_000}
+      f16: *worker
+      r16: {age: 67, military_retirement_pay_survivors: 30_000}
+      f17: *worker
+      r17: {age: 67, disability_benefits: 30_000}
+      f18: *worker
+      r18: {age: 67, unemployment_compensation: 30_000}
+      f19: *worker
+      r19: {age: 67, taxable_interest_income: 30_000}
+      retiree:
+        age: 70
+        irs_gross_income: 20_000
+        irs_employment_income: 1_000
+        ordinary_dividend_income: 1_000
+        dividend_income: 1_000
+        capital_gains: 1_000
+        partnership_s_corp_income: 1_000
+        taxable_pension_income: 1_000
+        taxable_retirement_distributions: 1_000
+        military_retirement_income: 1_000
+        taxable_disability_benefits: 1_000
+        taxable_unemployment_compensation: 1_000
+    tax_units:
+      a1: {<<: *eligible, members: [f1]}
+      b1: {members: [r1], filing_status: SEPARATE}
+      a2: {<<: *eligible, members: [f2]}
+      b2: {members: [r2], filing_status: SEPARATE}
+      a3: {<<: *eligible, members: [f3]}
+      b3: {members: [r3], filing_status: SEPARATE}
+      a4: {<<: *eligible, members: [f4]}
+      b4: {members: [r4], filing_status: SEPARATE}
+      a5: {<<: *eligible, members: [f5]}
+      b5: {members: [r5], filing_status: SEPARATE}
+      a6: {<<: *eligible, members: [f6]}
+      b6: {members: [r6], filing_status: SEPARATE}
+      a7: {<<: *eligible, members: [f7]}
+      b7: {members: [r7], filing_status: SEPARATE}
+      a8: {<<: *eligible, members: [f8]}
+      b8: {members: [r8], filing_status: SEPARATE}
+      a9: {<<: *eligible, members: [f9]}
+      b9: {members: [r9], filing_status: SEPARATE}
+      a10: {<<: *eligible, members: [f10]}
+      b10: {members: [r10], filing_status: SEPARATE}
+      a11: {<<: *eligible, members: [f11]}
+      b11: {members: [r11], filing_status: SEPARATE}
+      a12: {<<: *eligible, members: [f12]}
+      b12: {members: [r12], filing_status: SEPARATE}
+      a13: {<<: *eligible, members: [f13]}
+      b13: {members: [r13], filing_status: SEPARATE}
+      a14: {<<: *eligible, members: [f14]}
+      b14: {members: [r14], filing_status: SEPARATE}
+      a15: {<<: *eligible, members: [f15]}
+      b15: {members: [r15], filing_status: SEPARATE}
+      a16: {<<: *eligible, members: [f16]}
+      b16: {members: [r16], filing_status: SEPARATE}
+      a17: {<<: *eligible, members: [f17]}
+      b17: {members: [r17], filing_status: SEPARATE}
+      a18: {<<: *eligible, members: [f18]}
+      b18: {members: [r18], filing_status: SEPARATE}
+      a19: {<<: *eligible, members: [f19]}
+      b19: {members: [r19], filing_status: SEPARATE}
+      last: *retirees_return
+    households:
+      h1: {members: [f1, r1], state_code: MD}
+      h2: {members: [f2, r2], state_code: MD}
+      h3: {members: [f3, r3], state_code: MD}
+      h4: {members: [f4, r4], state_code: MD}
+      h5: {members: [f5, r5], state_code: MD}
+      h6: {members: [f6, r6], state_code: MD}
+      h7: {members: [f7, r7], state_code: MD}
+      h8: {members: [f8, r8], state_code: MD}
+      h9: {members: [f9, r9], state_code: MD}
+      h10: {members: [f10, r10], state_code: MD}
+      h11: {members: [f11, r11], state_code: MD}
+      h12: {members: [f12, r12], state_code: MD}
+      h13: {members: [f13, r13], state_code: MD}
+      h14: {members: [f14, r14], state_code: MD}
+      h15: {members: [f15, r15], state_code: MD}
+      h16: {members: [f16, r16], state_code: MD}
+      h17: {members: [f17, r17], state_code: MD}
+      h18: {members: [f18, r18], state_code: MD}
+      h19: {members: [f19, r19], state_code: MD}
+      h20: {members: [retiree], state_code: MD}
+  output:
+    # Every relative has gross income, so no filer has a box. Each relative has
+    # one own age box of $1,600, and the single retiree one of $2,000.
+    additional_standard_deduction:
+      [
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        0, 1_600,
+        2_000,
+      ]
+
+- name: Spouses with excluded pay only or taxed benefits only beside a home that enters totals
+  period: 2025
+  input:
+    people:
+      filer: *worker
+      # All of the pay is for care of a person in the spouse's own home, or goes
+      # into a retirement plan before tax.
+      spouse:
+        age: 67
+        employment_income: 30_000
+        qualified_medicaid_waiver_payments: 25_000
+        traditional_401k_contributions: 5_000
+      other: *worker
+      partner: {age: 67, social_security_retirement: 60_000}
+      retiree:
+        age: 70
+        irs_gross_income: 20_000
+        irs_employment_income: 1_000
+        taxable_social_security: 1_000
+    tax_units:
+      first: *eligible
+      second: *second
+      third: {<<: *eligible, members: [other]}
+      fourth: *fourth
+      fifth: *retirees_return
+    marital_units:
+      pair: {members: [filer, spouse]}
+      other_pair: {members: [other, partner]}
+      alone: {members: [retiree]}
+    households:
+      one: {members: [filer, spouse], state_code: MD}
+      two: {members: [other], state_code: MD}
+      three: {members: [partner], state_code: MD}
+      four: {members: [retiree], state_code: MD}
+  output:
+    # IRC 131 and 402(e)(3) leave the first spouse without gross income, so 1 box
+    # each. The second couple lives apart. Half of $60,000 is over the base amount
+    # of $25,000, so part of the benefits is gross income and the filer has no box.
+    additional_standard_deduction: [1_600, 1_600, 0, 1_600, 2_000]
+
+- name: Spouses in one home with benefits only, together and apart all year
+  period: 2025
+  input:
+    people:
+      filer: *filer
+      spouse: &beneficiary {age: 72, social_security_retirement: 6_000}
+      other: *filer
+      partner: *beneficiary
+      retiree: {age: 70, social_security: 12_000}
+    tax_units:
+      first: *eligible
+      second: *second
+      third: {<<: *eligible, members: [other]}
+      fourth: *fourth
+      fifth: *retirees_return
+    marital_units:
+      pair: {members: [filer, spouse]}
+      other_pair: {members: [other, partner], marital_unit_lived_apart: true}
+      alone: {members: [retiree]}
+    households:
+      one: {members: [filer, spouse], state_code: MD}
+      two: {members: [other, partner], state_code: MD}
+      three: {members: [retiree], state_code: MD}
+  output:
+    # The base amount of IRC 86(c)(1)(C) is $0 for spouses who live together, so
+    # 85% of half of $6,000 is gross income and only the filer's own box counts.
+    # It is $25,000 for spouses who live apart all year, so 2 boxes.
+    additional_standard_deduction: [1_600, 1_600, 3_200, 1_600, 2_000]
