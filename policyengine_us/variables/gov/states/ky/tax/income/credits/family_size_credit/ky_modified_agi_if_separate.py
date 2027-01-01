@@ -22,7 +22,8 @@ class ky_modified_agi_if_separate(Variable):
         # Worksheet lines (a)-(b) and (f)-(g): each column's federal and
         # Kentucky adjusted gross income, entering zero if zero or less.
         fed_agi = tax_unit.sum(max_(person("ky_federal_agi", period), 0))
-        ky_agi = tax_unit.sum(max_(person("ky_agi", period), 0))
+        loss = person("ky_net_operating_loss_deduction_indiv", period)
+        ky_agi = tax_unit.sum(max_(person("ky_agi", period) - loss, 0))
         # Lump sum distributions not included in either AGI (lines (d) and
         # (h)). Tax-exempt interest from other states' municipal bonds (line
         # (c)) is not modeled.

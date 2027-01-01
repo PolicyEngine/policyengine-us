@@ -13,6 +13,7 @@ values:
     - salt_refund_income
     - wi_disability_income_exclusion # Schedule SB, Schedule 2440W
     - wi_other_subtractions
+    - wi_net_operating_loss_deduction
   2022-01-01:
     - wi_unemployment_compensation_subtraction
     - tax_unit_taxable_social_security
@@ -25,6 +26,7 @@ values:
     - salt_refund_income
     - wi_disability_income_exclusion # Schedule SB, Schedule 2440W
     - wi_other_subtractions
+    - wi_net_operating_loss_deduction
 
 metadata:
   unit: list

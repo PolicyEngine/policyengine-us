@@ -1,0 +1,62 @@
+- name: Wisconsin recalculates the sliding standard deduction after the loss
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 50_000
+    wi_net_operating_loss_carryforward: 10_000
+  output:
+    wi_net_operating_loss_deduction: 10_000.0000
+    wi_standard_deduction: 11_076.0000
+    # Taxable income falls by 11,200 at 4.4 percent.
+    wi_income_tax: 1_109.7360
+
+- name: Wisconsin limits the deduction using the original standard deduction
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 50_000
+    wi_net_operating_loss_carryforward: 60_000
+  output:
+    # 50,000 - 9,876 - 700
+    wi_net_operating_loss_deduction: 39_424.0000
+    wi_income_tax: 0.0000
+
+- name: Wisconsin Schedule H adds the loss back for the homestead credit
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 18_060
+    wi_net_operating_loss_carryforward: 1_000
+    real_estate_taxes: 1_000
+  output:
+    wi_net_operating_loss_deduction: 1_000.0000
+    wi_homestead_income: 18_060.0000
+    # (1,000 - (18,060 - 8,060) * 0.08785) * 0.8
+    wi_homestead_credit: 97.2000
+
+- name: Michigan and Wisconsin losses stay on their own returns
+  period: 2025
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 50_000
+        mi_net_operating_loss_carryforward_after_2017: 60_000
+      second:
+        age: 40
+        employment_income: 50_000
+        wi_net_operating_loss_carryforward: 10_000
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: MI}
+      b: {members: [second], state_code: WI}
+  output:
+    mi_net_operating_loss_deduction: [40_000.0000, 0.0000]
+    wi_net_operating_loss_deduction: [0.0000, 10_000.0000]
+    mi_income_tax: [178.5000, 0.0000]
+    wi_income_tax: [0.0000, 1_109.7360]

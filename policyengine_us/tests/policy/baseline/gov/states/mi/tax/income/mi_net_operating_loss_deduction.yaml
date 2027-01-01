@@ -1,0 +1,64 @@
+- name: Michigan limits newer losses before exemptions and preserves household resources
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_after_2017: 60_000
+  output:
+    mi_net_operating_loss_deduction: 40_000.0000
+    mi_household_resources: 50_000.0000
+    # (10,000 - 5,800) * 4.25%
+    mi_income_tax: 178.5000
+
+- name: Michigan applies the newer loss limit to the full base before older losses
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_before_2018: 20_000
+    mi_net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    mi_net_operating_loss_deduction: 50_000.0000
+    mi_income_tax: 0.0000
+
+- name: Michigan one cent below the newer loss limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_after_2017: 39_999.99
+  output:
+    mi_net_operating_loss_deduction: 39_999.9900
+
+- name: Michigan at the newer loss limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    mi_net_operating_loss_deduction: 40_000.0000
+
+- name: Michigan one cent above the newer loss limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_after_2017: 40_000.01
+  output:
+    mi_net_operating_loss_deduction: 40_000.0000
+
+- name: Michigan allows the whole base before 2021
+  period: 2020
+  input:
+    state_code: MI
+    age: 40
+    employment_income: 50_000
+    mi_net_operating_loss_carryforward_after_2017: 60_000
+  output:
+    mi_net_operating_loss_deduction: 50_000.0000

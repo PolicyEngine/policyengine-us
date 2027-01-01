@@ -16,4 +16,5 @@ class ky_taxable_income_indiv(Variable):
         ky_agi = person("ky_agi", period)
         deductions = person("ky_deductions_indiv", period)
 
-        return max_(0, ky_agi - deductions)
+        loss = person("ky_net_operating_loss_deduction_indiv", period)
+        return max_(0, ky_agi - deductions - loss)

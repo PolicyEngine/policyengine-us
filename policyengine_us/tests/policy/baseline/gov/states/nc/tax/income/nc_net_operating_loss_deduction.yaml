@@ -1,0 +1,44 @@
+- name: North Carolina does not deduct the balance in 2021
+  period: 2021
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 50_000
+    nc_net_operating_loss_carryforward: 10_000
+  output:
+    nc_net_operating_loss_deduction: 0.0000
+    nc_income_tax: 2_060.6250
+
+- name: North Carolina first allows unused prior losses in 2022
+  period: 2022
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 50_000
+    nc_net_operating_loss_carryforward: 10_000
+  output:
+    nc_net_operating_loss_deduction: 10_000.0000
+    # 27,250 * 4.99%
+    nc_income_tax: 1_359.7750
+
+- name: North Carolina taxes 27,250 at 4.25 percent
+  period: 2025
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 50_000
+    nc_net_operating_loss_carryforward: 10_000
+  output:
+    nc_net_operating_loss_deduction: 10_000.0000
+    nc_income_tax: 1_158.1250
+
+- name: North Carolina caps the loss at income after the standard deduction
+  period: 2025
+  input:
+    state_code: NC
+    age: 40
+    employment_income: 50_000
+    nc_net_operating_loss_carryforward: 40_000
+  output:
+    nc_net_operating_loss_deduction: 37_250.0000
+    nc_income_tax: 0.0000

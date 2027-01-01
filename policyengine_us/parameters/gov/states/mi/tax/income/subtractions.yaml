@@ -12,6 +12,7 @@ values:
     - mi_529_deduction
     - salt_refund_income # Line 16
     - mi_other_subtractions
+    - mi_net_operating_loss_deduction
   # 2021 PA 168 added a deduction for the wagering losses a casual gambler
   # deducts on the federal return, for tax years beginning in 2021.
   2021-01-01:
@@ -26,6 +27,7 @@ values:
     - mi_529_deduction
     - salt_refund_income # Line 16
     - mi_other_subtractions
+    - mi_net_operating_loss_deduction
     - mi_wagering_losses_deduction # Line 23 (2025), miscellaneous subtractions
   2026-01-01:
     - us_govt_interest # Line 10
@@ -42,12 +44,15 @@ values:
     - mi_qualified_overtime_deduction  # Qualified overtime compensation (PA 24 of 2025), TY2026-2028
     - salt_refund_income # Line 16
     - mi_other_subtractions
+    - mi_net_operating_loss_deduction
     - mi_wagering_losses_deduction # Line 23 (2025), miscellaneous subtractions
 metadata:
   unit: list  
   label: Michigan taxable income subtraction sources  
   period: year  
   reference:
+    - title: 2025 Michigan Form 5674, line 11
+      href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/5674.pdf
     - title: 2022 Michigan Schedule 1 Additions and Subtractions
       href: https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/Schedule-1.pdf
     - title: 2023 Michigan Schedule 1 Additions and Subtractions
