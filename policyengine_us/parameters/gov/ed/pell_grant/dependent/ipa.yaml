@@ -1,6 +1,59 @@
 description: The Department of Education disregards this amount of a dependent student's income when computing the expected family contribution or Student Aid Index.
 values:
-  2023-01-01: 7_040
+  2015-01-01:
+    value: 6_310
+    metadata:
+      reference:
+        - title: 2015-16 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/090214EFCFormulaGuide1516.pdf#page=10
+  2016-01-01:
+    value: 6_400
+    metadata:
+      reference:
+        - title: 2016-17 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/100615EFCFormulaGuide1617Attach.pdf#page=10
+  2017-01-01:
+    value: 6_420
+    metadata:
+      reference:
+        - title: 81 FR 52418, 2017-18 dependent student income protection allowance
+          href: https://www.federalregister.gov/documents/full_text/text/2016/08/08/2016-18723.txt
+  2018-01-01:
+    value: 6_570
+    metadata:
+      reference:
+        - title: 2018-19 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/071017EFCFormulaGuide1819.pdf#page=10
+  2019-01-01:
+    value: 6_660
+    metadata:
+      reference:
+        - title: 2019-20 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/efcformulaguide/1920EFCFormulaGuide.pdf#page=10
+  2020-01-01:
+    value: 6_840
+    metadata:
+      reference:
+        - title: 2020-21 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/2019-10/2021EFCFormulaGuideOct2019UpdateAttach.pdf#page=10
+  2021-01-01:
+    value: 6_970
+    metadata:
+      reference:
+        - title: 2021-22 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/attachments/2020-08/2122EFCFormulaGuide.pdf#page=10
+  2022-01-01:
+    value: 7_040
+    metadata:
+      reference:
+        - title: 2022-23 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=10
+  2023-01-01:
+    value: 7_600
+    metadata:
+      reference:
+        - title: 2023-24 EFC Formula Guide, Formula A line 39
+          href: https://fsapartners.ed.gov/sites/default/files/2022-08/2324EFCFormulaGuide.pdf#page=10
   2024-01-01:
     value: 11_130
     metadata:
@@ -28,6 +81,3 @@ values:
 metadata:
   unit: currency-USD
   label: Income protection allowance
-  reference:
-    - title: THE EFC FORMULA, 2022–2023, line 39
-      href: https://fsapartners.ed.gov/sites/default/files/2021-08/2223EFCFormulaGuide.pdf#page=10

@@ -24,7 +24,7 @@ class healthcare_benefit_value(Variable):
         "assigned_aca_ptc",
         "assigned_ca_premium_subsidy",
         "basic_health_program",
-        "co_omnisalud",
+        "assigned_co_omnisalud",
         "assigned_co_premium_assistance",
         "assigned_ct_covered_connecticut",
         "assigned_ct_temporary_premium_assistance",
