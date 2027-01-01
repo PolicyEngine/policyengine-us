@@ -297,6 +297,51 @@
     sc_ssi_state_supplement_eligible: false
     sc_ssi_state_supplement: 0
 
+- name: Case 24, South Carolina's January income limits from 2017 through 2021 for a resident with only SSI.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2017: SC, 2018: SC, 2019: SC, 2020: SC, 2021: SC}
+    age: {2017: 70, 2018: 71, 2019: 72, 2020: 73, 2021: 74}
+    is_in_residential_care_facility: {2017-01: true, 2018-01: true, 2019-01: true, 2020-01: true, 2021-01: true}
+  output:
+    # MPPM 103.10. The limit less federal SSI is $1,420 - $735, $1,435 - $750 and
+    # $1,456 - $771. The limit then stays at $1,456 while SSI rises to $783 and $794.
+    ssi: {2017-01: 735, 2018-01: 750, 2019-01: 771, 2020-01: 783, 2021-01: 794}
+    sc_ssi_state_supplement: {2017-01: 685, 2018-01: 685, 2019-01: 685, 2020-01: 673, 2021-01: 662}
+
+- name: Case 25, South Carolina 2017 resident with other income receives the additional disregard.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 12_000
+  output:
+    # MPPM 103.10, $1,420 less $980 countable pension.
+    sc_ssi_state_supplement: 440
+
+- name: Case 26, South Carolina publishes a higher net income limit in March 2022.
+  period: 2022-02
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2022: SC
+    age:
+      2022: 70
+    is_in_residential_care_facility:
+      2022-02: true
+      2022-03: true
+  output:
+    # The February 28 eligibility page lists $1,456. The March 1 table lists $1,526.
+    ssi:
+      2022-02: 841
+      2022-03: 841
+    sc_ssi_state_supplement:
+      2022-02: 615
+      2022-03: 685
+
 - name: Age attainment in July with a supplied birth month.
   period: 2026
   input:

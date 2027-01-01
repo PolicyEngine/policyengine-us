@@ -1,8 +1,15 @@
 description: South Carolina limits net income to this amount under the Optional State Supplementation program.
 
 values:
-  # Retain the existing baseline before the first documented limit.
+  # Preserve the prior model estimate before 2017.
   2015-01-01: 1_626
+  2017-01-01: 1_420
+  2018-01-01: 1_435
+  # SCDHHS published this limit through February 2022. Act 94, section 33.27
+  # ordered it to adjust the limit from July 2021 so that payments would not
+  # fall, and to make a one-time payment for the adjustments missed in the
+  # prior two fiscal years. This schedule covers monthly benefits only.
+  2019-01-01: 1_456
   2022-03-01: 1_526
   2022-07-01: 1_626
   2023-01-01: 1_699
@@ -17,6 +24,20 @@ metadata:
   period: month
   label: South Carolina SSI State Supplement net income limit
   reference:
+    - title: SCDHHS Medicaid Policy and Procedures Manual, March 2017, Section 103.10
+      href: https://apps.sceis.sc.gov/SCSolicitationWeb/attachmentDisplay.do?attachName=PL+006+Program+Financial+Limits&attachType=PDF&dateModified=05%2F15%2F2017+04%3A56%3A55+PM&phioClass=BBP_P_DOC&phioObject=005056AC04D71ED78EB59AD09FA24116&solicitNumber=5400013203&type=S#page=6
+    - title: SCDHHS Medicaid Policy and Procedures Manual, 2018, Section 103.10
+      href: https://web.archive.org/web/20180506151558id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
+    - title: SCDHHS Medicaid Policy and Procedures Manual, 2019, Section 103.10
+      href: https://web.archive.org/web/20191203022331id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
+    - title: SCDHHS Medicaid Policy and Procedures Manual, 2020, Section 103.10
+      href: https://web.archive.org/web/20200622234352id_/http://www1.scdhhs.gov/mppm/SCMPPM/Chapter_103.docx
+    - title: SCDHHS Optional State Supplementation Program, February 2021 income limit
+      href: https://web.archive.org/web/20210201200338id_/https://www.scdhhs.gov/eligibility-groups/optional-state-supplementation-program-oss
+    - title: SCDHHS Optional State Supplementation Program, February 28, 2022 income limit
+      href: https://web.archive.org/web/20220228222155id_/https://www.scdhhs.gov/eligibility-groups/optional-state-supplementation-program-oss
+    - title: "South Carolina Act 94 of 2021, Section 33.27 #page 131-132"
+      href: https://www.scstatehouse.gov/sess124_2021-2022/appropriations2021/tap1b.pdf#page=131
     - title: S.C. Code Regs. 126-910(D)
       href: https://www.scstatehouse.gov/coderegs/Chapter%20126.pdf#page=28
     - title: SCDHHS MB# 26-061 - 2027 COLA Adjustments for CRCFs
@@ -31,5 +52,5 @@ metadata:
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases-0
     - title: SCDHHS MB# 22-013 - OSS Rate Increases effective July 2022
       href: https://www.scdhhs.gov/communications/optional-state-supplementation-oss-rate-increases
-    - title: SCDHHS Medicaid Eligibility Programs effective March 1, 2022, page 3
+    - title: SCDHHS Medicaid Eligibility Programs effective March 1, 2022
       href: https://www.scdhhs.gov/sites/dhhs/files/documents/Medicaid%20Eligibility%20Groups%20Effective%203.1.22%20Final.pdf#page=3
