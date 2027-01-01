@@ -1,1 +1,1 @@
-Wyoming POWER now compares income with the payment standard in cents and rounds monthly payments down to whole dollars from July 2026. For a parent and child receiving $1,206 in annual child support and no other income, the 2026 benefit falls from $9,168 to $9,165.
+Wyoming POWER now compares income with the payment standard in cents and rounds monthly payments down to whole dollars from July 2026. For a parent and child who pay for their shelter, receive $1,206 in annual child support and have no other income, the 2026 benefit falls from $9,168 to $9,165.
