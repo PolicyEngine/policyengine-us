@@ -13,7 +13,7 @@ class vt_renter_credit_months_rented(Variable):
         "Vermont (Form RCC-146, line 7), a whole number from 0 to 12. A "
         "fraction is cut down to the whole number below it. The default, -1, means "
         "not reported: anyone who paid rent then gets the Department of "
-        "Taxes' full-year amount. Only tax year 2025 uses this."
+        "Taxes' full-year amount. Tax years from 2025 on use this."
     )
     default_value = -1
     reference = (

@@ -330,3 +330,143 @@
     vt_renter_credit_income: 50_000
   output:
     vt_renter_credit: 1_244  # (2,230 x 1.2) x 16,690 / 35,890
+
+# 32 V.S.A. 6066(b)(1)(E) prorates the credit "by the number of calendar months
+# in the taxable year during which the claimant rented the homestead", and (c)
+# asks for six months and a full year's domicile. Both hold in every year.
+- name: Addison parent and child who rented six months
+  period: 2026
+  input: &six_months
+    <<: *addison
+    vt_renter_credit_months_rented: 6
+    vt_renter_credit_domicile_status: FULL_YEAR
+  output:
+    vt_renter_credit: 1_079  # 2,157 x 6/12 = 1,078.50
+
+- name: Chittenden single renter who rented six months
+  period: 2026
+  input:
+    <<: *single
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 1_239  # 2,477 x 6/12 = 1,238.50
+
+- name: Addison parent and child who rented six months after the expansion
+  period: 2027
+  input: *six_months
+  output:
+    vt_renter_credit: 982  # 1,963 x 6/12 = 981.50
+
+- name: Addison parent and child who rented twelve months
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 12
+  output:
+    vt_renter_credit: 2_157  # the same as without an entry
+
+- name: Addison parent and child who rented five months
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 5
+  output:
+    vt_renter_credit: 0  # 5 < 6 months, 6066(c)(3)
+
+- name: Addison parent and child who moved to Vermont during the year
+  period: 2026
+  input:
+    <<: *six_months
+    vt_renter_credit_months_rented: 9
+    vt_renter_credit_domicile_status: NOT_FULL_YEAR
+  output:
+    vt_renter_credit: 0  # not domiciled for the entire year, 6066(c)(1)
+
+- name: Addison months reported only for 2025 don't carry into 2026
+  period: 2026
+  input:
+    <<: *addison
+    vt_renter_credit_months_rented: {2025: 6}
+    vt_renter_credit_domicile_status: {2025: NOT_FULL_YEAR}
+  output:
+    vt_renter_credit: 2_157  # no entry for 2026 counts as the whole year
+
+# The months apply to HUD's full rent and the maximum to the result.
+- name: Chittenden four people who rented six months
+  period: 2026
+  input: &four_six_months
+    <<: *four
+    vt_renter_credit_income: 20_000
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 2_125  # 2,833 x 1.5 = 4,250, x 6/12
+
+- name: Chittenden three exemptions and six months
+  period: 2026
+  input: &three_six_months
+    <<: *four_six_months
+    exemptions_count: 3
+  output:
+    vt_renter_credit: 2_059  # 2,745 x 1.5 = 4,118, x 6/12
+
+- name: Chittenden four people who rented six months after the expansion
+  period: 2027
+  input: *four_six_months
+  output:
+    vt_renter_credit: 1_707  # 2,845 x 1.2 = 3,414, x 6/12
+
+- name: Chittenden three exemptions and six months after the expansion
+  period: 2027
+  input: *three_six_months
+  output:
+    vt_renter_credit: 1_640  # 2,733 x 1.2 = 3,280, x 6/12
+
+- name: Chittenden four people who rented nine months stay under the maximum
+  period: 2026
+  input:
+    <<: *four_six_months
+    vt_renter_credit_months_rented: 9
+  output:
+    vt_renter_credit: 3_188  # 4,250 x 9/12 = 3,187.50
+
+- name: Chittenden four people who rented ten months reach the maximum
+  period: 2026
+  input:
+    <<: *four_six_months
+    vt_renter_credit_months_rented: 10
+  output:
+    vt_renter_credit: 3_250  # 4,250 x 10/12 = 3,541.67
+
+- name: Subsidized Addison rent isn't prorated by the months
+  period: 2026
+  input:
+    <<: *subsidized
+    vt_renter_credit_months_rented: 6
+  output:
+    vt_renter_credit: 625  # 5,000 x 12.5%, 6066(b)(1)(D) and (E)
+
+- name: Six months in Addison beside a Chittenden renter without an entry
+  period: 2026
+  input:
+    <<: *homes
+    tax_units:
+      family: &family_six_months
+        <<: *family
+        vt_renter_credit_months_rented: 6
+        vt_renter_credit_domicile_status: FULL_YEAR
+      individual: *individual
+  output:
+    vt_renter_credit: [1_079, 2_477]  # 2,157 x 6/12, then the whole year
+
+- name: Chittenden renter without an entry beside six months in Addison
+  period: 2026
+  input:
+    <<: *homes
+    tax_units:
+      individual: *individual
+      family: *family_six_months
+    households:
+      b: *b
+      a: *a
+  output:
+    vt_renter_credit: [2_477, 1_079]

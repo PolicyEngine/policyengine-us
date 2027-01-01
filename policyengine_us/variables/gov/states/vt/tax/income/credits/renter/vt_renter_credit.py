@@ -58,10 +58,10 @@ class vt_renter_credit(Variable):
             # 6066(b)(1) says the credit itself may not exceed the maximum, so
             # the months and the income phase-out apply to HUD's rent before the
             # cap. The shared-home reduction below still follows the cap, as it
-            # does for claims that don't report the months. fair_market_rent
-            # holds Chittenden's three- and four-bedroom rents at the amount
-            # where 10% reaches the cap, so use HUD's own. The lookup uses four
-            # bedrooms for larger tax units.
+            # does for claims that don't report the months. Through 2025,
+            # fair_market_rent holds Chittenden's three- and four-bedroom rents
+            # at the amount where 10% reaches the cap, so use HUD's own. The
+            # lookup uses four bedrooms for larger tax units.
             chittenden_fmr = reported_period.chittenden_fair_market_rent[
                 clip(exemptions, 3, 4)
             ]
