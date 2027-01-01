@@ -80,3 +80,75 @@
   period: 2026
   input: {<<: *home, people: {<<: *people, child: {age: 8, parent_1_id: 98, parent_2_id: 99}}}
   output: *alone
+
+# 13 CSR 40-2.300(5)(C)-(D) looks for a parent in the home, even on
+# another return. Under 40-2.310(11),(13), $15,600 / 12 = $1,300 counts
+# before the ordinary earned income disregards.
+- name: A parent filing separately lives with the grandparent and two children
+  period: 2026
+  input:
+    people:
+      grandparent: &grandparent {age: 55, mo_tanf_is_parent_of_dependent_child: false, employment_income: 30_000}
+      parent: &parent {age: 29, mo_tanf_is_parent_of_dependent_child: true, employment_income: 15_600}
+      child: *child
+      younger: {age: 4}
+    tax_units:
+      claiming: {members: [grandparent, child, younger]}
+      own: {members: [parent]}
+    spm_units:
+      home: {members: &four [grandparent, parent, child, younger]}
+    households:
+      home: {members: *four, state_code: MO}
+  output: {mo_tanf: 0.0000}  # Parent and two children: $1,300 exceeds $846.
+
+- name: A parent filing separately lives with the grandparent and one child
+  period: 2026
+  input:
+    people: {grandparent: *grandparent, parent: *parent, child: *child}
+    tax_units:
+      claiming: &claiming {members: [grandparent, child]}
+      own: &own {members: [parent]}
+    spm_units:
+      home: {members: &residents [grandparent, parent, child]}
+    households:
+      home: {members: *residents, state_code: MO}
+  output: {mo_tanf: 0.0000}  # Parent and child: $1,300 exceeds $678.
+
+- name: A dependent adult parent on the same return belongs with her child
+  period: 2026
+  input:
+    people:
+      grandparent: *grandparent
+      parent: {age: 20, is_tax_unit_dependent: true, mo_tanf_is_parent_of_dependent_child: true}
+      child: {age: 3}
+    tax_units: &shared
+      home: {members: *residents}
+    spm_units: *shared
+    households:
+      home: {members: *residents, state_code: MO}
+  output: {mo_tanf: 2_808.0000}  # Parent and child without income: 12 x $234.
+
+- name: A separately filing parent does not affect an unrelated aunt in another home
+  period: 2026
+  input:
+    people: {grandparent: *grandparent, parent: *parent, child: *child, aunt: *farmer, niece: *child}
+    tax_units:
+      claiming: *claiming
+      own: *own
+      aunt: &relatives {members: &pair_members [aunt, niece]}
+    spm_units:
+      home: &generations {members: *residents}
+      aunt: *relatives
+    households:
+      home: &grand_home {members: *residents, state_code: MO}
+      aunt: &aunt_home {members: *pair_members, state_code: MO}
+  output: {mo_tanf: [0.0000, 1_632.0000]}  # $1,300 exceeds $678. Niece alone: 12 x $136.
+
+- name: The unrelated aunt comes before the separately filing parent in the other home
+  period: 2026
+  input:
+    people: {aunt: *farmer, niece: *child, grandparent: *grandparent, parent: *parent, child: *child}
+    tax_units: {aunt: *relatives, claiming: *claiming, own: *own}
+    spm_units: {aunt: *relatives, home: *generations}
+    households: {aunt: *aunt_home, home: *grand_home}
+  output: {mo_tanf: [1_632.0000, 0.0000]}  # Niece alone: 12 x $136. $1,300 exceeds $678.

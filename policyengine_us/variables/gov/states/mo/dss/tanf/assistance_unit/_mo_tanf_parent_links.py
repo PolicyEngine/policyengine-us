@@ -55,7 +55,13 @@ def non_parent_caretaker(person, period, dependent_child):
     presumed_parent = person.tax_unit.any(adult & ~marked & ~answered_no)
     case_child = dependent_child & person("mo_tanf_immigration_status_eligible", period)
     unknown = person.tax_unit.any(case_child & ~has_parent_ids(person, year))
-    return marked | (adult & answered_no & unknown & ~presumed_parent)
+    # 13 CSR 40-2.300(5)(D) asks for no parent "in the home".
+    # A parent on another return in the same home also counts.
+    parent = person(flag, year) & ~marked
+    separate_parent = person.household.sum(parent) > person.tax_unit.sum(parent)
+    return marked | (
+        adult & answered_no & unknown & ~presumed_parent & ~separate_parent
+    )
 
 
 def tax_unit_parent(person, period, dependent_child, case_child):
