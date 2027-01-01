@@ -1,6 +1,16 @@
 """Annual cents for Nebraska budget comparisons, before monthly display."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_resources_deemed_from_ineligible_parent import (
+    _ssi_parental_resource_pool,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    household_member_indices,
+)
 
 
 def cents(value):
@@ -50,6 +60,46 @@ def liquid_cents(person, year, parameters):
     return source_cents(person, year, sources)
 
 
+def parental_cents(person, period, parameters):
+    federal = person("ssi_resources_deemed_from_ineligible_parent", period)
+    first, second = co_resident_parent_indices(person, period.this_year)
+    linked = (first >= 0) | (second >= 0)
+    if not np.any(linked & (federal > 0)):
+        return cents(federal)
+
+    # 469 NAC 2-009.09(E). Only a shared co-resident parent establishes
+    # sibling status. Count a full sibling once even if both parents match.
+    minor = each_age_in_month(person, period) < 18
+    rows = np.arange(person.count)
+    siblings = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        shared = (
+            (first >= 0) & ((first == first[member]) | (first == second[member]))
+        ) | ((second >= 0) & ((second == first[member]) | (second == second[member])))
+        siblings += (member >= 0) & (member != rows) & minor[member] & shared
+
+    total, parents, _ = _ssi_parental_resource_pool(
+        person, period, person("ssi_resources_for_deeming", period)
+    )
+    p = parameters(period).gov.states.ne.dhhs.aabd.parental_allowance
+    size = parents + siblings
+    allowance = (
+        where(size > 1, p.pair, p.single) + max_(0, size - 2) * p.additional_sibling
+    )
+    total_cents = cents(total)
+    excess = max_(0, total_cents - allowance * 100)
+    # Preserve the allocation among children sharing the same parental
+    # resources. Change the allowance before applying each child's share.
+    limit = parameters(period).gov.ssa.ssi.eligibility.resources.limit
+    federal_allowance = where(parents > 1, limit.couple, limit.individual)
+    federal_excess = total_cents - federal_allowance * 100
+    # SSI divides equally. Recover the integer divisor before rounding
+    # the state share, so half a cent is not perturbed by a float ratio.
+    divisor = np.rint(federal_excess / where(federal > 0, federal * 100, 1))
+    allocated = np.rint(excess / max_(1, divisor))
+    return where(linked & (federal > 0) & (divisor >= 1), allocated, cents(federal))
+
+
 def resources(person, period, parameters):
     year = period.this_year
     assets = liquid_cents(person, year, parameters)
@@ -60,6 +110,6 @@ def resources(person, period, parameters):
         # The tax-unit projector already returns one total per person.
         total = person.tax_unit.sum(value)
         assets += max_(0, value - np.rint(debt * value / max_(1, total)))
-    assets += cents(person("ssi_resources_deemed_from_ineligible_parent", period))
+    assets += parental_cents(person, period, parameters)
     verified = person("ne_aabd_monthly_resources", period)
     return where(verified >= 0, cents(verified), assets) / 100

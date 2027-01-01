@@ -1,0 +1,143 @@
+# 469 NAC 2-009.09(C), (E). The $100 includes the parental income allocation.
+- name: Blind child with one minor sibling and a parent with $4,500
+  period: 2027-01
+  input: &home
+    people:
+      parent: &parent
+        age: {2027: 35}
+        person_id: {2027: 1}
+        employment_income: {2027: 36_000}
+        bank_account_assets: {2027: 4_500}
+      child: &child
+        age: {2027: 12}
+        person_id: {2027: 2}
+        parent_1_id: {2027: 1}
+        is_blind: {2027: true}
+        ssi: 0
+        ne_aabd_ssi_application_pending: true
+        ne_aabd_monthly_unearned_income: 100
+      sibling: &sibling
+        age: {2027: 9}
+        person_id: {2027: 3}
+        parent_1_id: {2027: 1}
+    marital_units: &individuals
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [sibling]}
+    tax_units: &family
+      one: {members: [parent, child, sibling]}
+    spm_units: *family
+    households: &homes
+      one: {members: [parent, child, sibling], state_code: NE}
+  output:
+    # SSI counts $4,500 - $2,000. Nebraska counts $4,500 - $3,000 <= $2,000.
+    ssi_resources_deemed_from_ineligible_parent: [0, 2500.0000, 0]
+    ne_aabd_countable_resources: [4500.0000, 1500.0000, 0]
+    ne_aabd_eligible: [false, true, false]
+    # Current modeled standard less ($100 - $20).
+    ne_aabd: [0, 484.0000, 0]
+
+- name: Blind child with one minor sibling at the published January 2027 standard
+  period: 2027-01
+  input:
+    <<: *home
+    # Nebraska DHHS Title 469 guidance, independent one-person standard.
+    gov.states.ne.dhhs.aabd.standard_of_need.independent.1: 800
+  output:
+    # $4,500 - $3,000 = $1,500. $800 - ($100 - $20) = $720.
+    ne_aabd_countable_resources: [4500.0000, 1500.0000, 0]
+    ne_aabd_eligible: [false, true, false]
+    ne_aabd: [0, 720.0000, 0]
+
+- name: Blind child with only an adult sibling
+  period: 2027-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      sibling: {<<: *sibling, age: {2027: 18}}
+  output:
+    # $4,500 - $2,000 = $2,500 exceeds $2,000.
+    ne_aabd_countable_resources: [4500.0000, 2500.0000, 0]
+    ne_aabd_eligible: [false, false, false]
+    ne_aabd: [0, 0, 0]
+
+- name: Blind child with a minor sibling before an unrelated applicant with verified savings
+  period: 2027-01
+  input: &mixed
+    people:
+      parent: *parent
+      child: *child
+      sibling: *sibling
+      other: &other
+        age: {2027: 75}
+        ne_aabd_monthly_resources: 2001
+        ssi: 0
+        ne_aabd_ssi_application_pending: true
+    marital_units:
+      <<: *individuals
+      d: {members: [other]}
+    tax_units: &both
+      <<: *family
+      two: {members: [other]}
+    spm_units: *both
+    households:
+      <<: *homes
+      two: {members: [other], state_code: NE}
+  output:
+    # $1,500 passes and $2,001 fails. $564 - $80 = $484.
+    ne_aabd_countable_resources: [4500.0000, 1500.0000, 0, 2001.0000]
+    ne_aabd_eligible: [false, true, false, false]
+    ne_aabd: [0, 484.0000, 0, 0]
+
+- name: Unrelated older applicant alone with verified savings one dollar above the limit
+  period: 2027-01
+  input:
+    <<: *other
+    state_code: NE
+  output:
+    # The verified $2,001 exceeds $2,000 even without any reported accounts.
+    ne_aabd_countable_resources: 2001.0000
+    ne_aabd_eligible: false
+    ne_aabd: 0
+
+- name: Blind child with a minor sibling after an unrelated applicant with verified savings
+  period: 2027-01
+  input:
+    <<: *mixed
+    people:
+      other: *other
+      parent: *parent
+      child: *child
+      sibling: *sibling
+    households:
+      two: {members: [other], state_code: NE}
+      one: {members: [parent, child, sibling], state_code: NE}
+  output:
+    # $2,001 fails and $1,500 passes. $564 - $80 = $484.
+    ne_aabd_countable_resources: [2001.0000, 4500.0000, 1500.0000, 0]
+    ne_aabd_eligible: [false, false, true, false]
+    ne_aabd: [0, 0, 484.0000, 0]
+
+- name: Blind child with two minor siblings at the higher savings limit
+  period: 2027-01
+  input:
+    people:
+      parent: {<<: *parent, bank_account_assets: {2027: 5025}}
+      child: *child
+      sibling: *sibling
+      younger: {age: {2027: 6}, person_id: {2027: 4}, parent_2_id: {2027: 1}}
+    marital_units:
+      <<: *individuals
+      d: {members: [younger]}
+    tax_units: &larger
+      one: {members: [parent, child, sibling, younger]}
+    spm_units: *larger
+    households:
+      one: {members: [parent, child, sibling, younger], state_code: NE}
+  output:
+    # $5,025 - ($3,000 + $25) = $2,000. $564 - $80 = $484.
+    ne_aabd_countable_resources: [5025.0000, 2000.0000, 0, 0]
+    ne_aabd_eligible: [false, true, false, false]
+    ne_aabd: [0, 484.0000, 0, 0]
