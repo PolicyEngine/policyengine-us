@@ -734,8 +734,9 @@
     snap_unearned_income: {2026-01: [262.98, 262.98, 262.98]}
     # 1,200.03 + 262.98 - 240.01 - 223 = 1,000, and 30% is 300. 994 - 300 = 694 until
     # September. From October the deduction is 229, so 1,023 - 299 = 724.
-    # 9 x 694 + 3 x 724. The third family's 1,000.01 gives 300.00 too.
-    snap: [8_418, 8_418, 8_418]
+    # For the third family, 30% of 1,000.01 is 300.003, rounded up to 301.
+    # 9 x (994 - 301) + 3 x 724 = 8,409 (7 USC 2017(a)).
+    snap: [8_418, 8_418, 8_409]
 
 - name: Four fifths of a Florida parent's wages round once in a family that pays rent
   period: 2026
@@ -801,10 +802,10 @@
   output:
     # 4/5 of a twelfth is 1,216.264, 1,216.264667 and 1,216.265333.
     snap_earned_income: {2026-01: [1_216.26, 1_216.26, 1_216.27]}
-    # 1,216.26 - 243.25 - 223 = 750.01. 30% is 225.00, and 994 - 225 = 769 until
-    # September. The third family's 750.02 gives 225.01, which rounds up to 226.
-    # From October all three get 799. 9 x 769 + 3 x 799, and 9 x 768 + 3 x 799.
-    snap: [9_318, 9_318, 9_309]
+    # 1,216.26 - 243.25 - 223 = 750.01. 30% of 750.01 or 750.02 gives
+    # 225.003 or 225.006, both rounded up to 226 (7 USC 2017(a)).
+    # From October all three get 799. 9 x (994 - 226) + 3 x 799 = 9,309.
+    snap: [9_309, 9_309, 9_309]
 
 - name: Exactly half a cent of a Florida parent's counted wages rounds up
   # Half of 1,514.21 a month is 757.105. The other two parents have a cent a month less
@@ -833,9 +834,9 @@
       third: {members: *third_two, state_code: {2026: FL}}
   output:
     snap_earned_income: [757.10, 757.11, 757.11]
-    # 757.10 - 151.42 - 209 = 396.68, and 30% is 119.00. 298 - 119 = 179.
-    # 757.11 leaves 396.69, and 30% is 119.01, which rounds up to 120. 298 - 120.
-    snap: [179, 178, 178]
+    # 757.10 - 151.42 - 209 = 396.68. 30% of 396.68 or 396.69 gives
+    # 119.004 or 119.007, both rounded up to 120. 298 - 120 = 178 (7 USC 2017(a)).
+    snap: [178, 178, 178]
 
 - name: Texas still rounds the same family's net income
   # Form H1801, item 14.

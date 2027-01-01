@@ -26,7 +26,8 @@ class snap_expected_contribution(Variable):
         # applies for all states. For whole-dollar maximum allotments this
         # matches the alternative of rounding the allotment down to the
         # nearest lower dollar (273.10(e)(2)(ii)(A)(2); 7 USC 2017(a)).
-        # Round to cents first so float noise (e.g. 50 * 0.3 = 15.0000001)
-        # does not push an exact dollar amount up to the next dollar.
-        contribution = np.round(net_income * expected_food_contribution, 2)
-        return np.ceil(contribution)
+        # Recover income cents before multiplying. At 30%, each cent
+        # contributes $0.003, so retain thousandths through the ceiling.
+        income = np.round(net_income.astype(np.float64), 2)
+        contribution = income * expected_food_contribution
+        return np.ceil(np.round(contribution, 3))
