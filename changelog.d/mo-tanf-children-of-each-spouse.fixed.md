@@ -1,1 +1,5 @@
 Calculate separate Missouri TANF grants for spouses in one SPM unit when each has an eligible child, none is shared and both parent IDs are distinct and nonzero for every eligible child. A spouse marked as a stepparent does not count as a shared parent. Keep one budget when earnings could be reduced by childcare costs that are not itemized by child. Deduct care for an incapacitated adult outside both cases from the sole earning case, keeping one budget if both cases earn and the payer is unknown. Changes to TANF can also change SNAP and household net income.
+
+Count both spouses' nonexempt savings in each case and each child's savings only in their own case. Cap care costs separately for each person. Apply care for an incapacitated spouse to the sole earning case. When both cases earn and the payer is unknown, the spouse's care stays in that spouse's case.
+
+For example, with one child each, monthly wages of $314.01 and $90, only the $90 work exemption for each, and $175 of care for the lower earner, the 2025 grant is $2,808 instead of the former combined $3,504. If the higher earner pays, the grant should be $5,016. The inputs do not identify the payer.
