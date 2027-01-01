@@ -1,0 +1,1 @@
+Wyoming POWER now excludes up to $600 a month of an 18-year-old high school pupil's wages even when a working parent also receives an allowance. In 2026, a parent earning $8,400 and a pupil earning $7,200 receive $9,174 a year instead of $1,974.
