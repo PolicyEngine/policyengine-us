@@ -15,5 +15,5 @@ class or_wfhdc_household_size_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["or"].tax.income.credits.wfhdc
-        # Over two individuals have to be present in the tax unit.
-        return tax_unit("tax_unit_size", period) >= p.min_tax_unit_size
+        # At least two individuals have to be present in the tax unit.
+        return tax_unit("or_wfhdc_household_size", period) >= p.min_tax_unit_size
