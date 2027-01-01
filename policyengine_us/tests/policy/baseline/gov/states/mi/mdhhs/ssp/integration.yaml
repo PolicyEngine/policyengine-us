@@ -225,11 +225,11 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # 2022-2023 Home for Aged couple rate $779.60 / 2 = $389.80 each
+    # POMS SI 01415.055 G.2.b, Home for Aged couple rate $815.60 / 2 = $407.80 each
     mi_ssp_eligible: [true, true]
-    mi_ssp_person: [389.80, 389.80]
-    # SPM unit total = $779.60
-    mi_ssp: 779.60
+    mi_ssp_person: [407.80, 407.80]
+    # SPM unit total = $815.60
+    mi_ssp: 815.60
 
 - name: Case 9, family with one SSI recipient and non-SSI spouse pays only recipient.
   absolute_error_margin: 0.01
@@ -302,7 +302,7 @@
     mi_ssp_person: [14, 0]
     mi_ssp: 14
 
-- name: Case 11, Domiciliary Care couple boundary 2019 reflects pre-COLA rate.
+- name: Case 11, Domiciliary Care couple in 2019 receives the January adjustment.
   absolute_error_margin: 0.01
   period: 2019-01
   input:
@@ -333,11 +333,11 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # 2019 (pre-2020-01 boundary) Domiciliary Care couple rate = $540
-    # $540 / 2 = $270 each
+    # POMS SI 01415.051 G.2.b, code D, 2019 couple payment of $559.
+    # $559 / 2 = $279.50 each
     mi_ssp_eligible: [true, true]
-    mi_ssp_person: [270, 270]
-    mi_ssp: 540
+    mi_ssp_person: [279.50, 279.50]
+    mi_ssp: 559
 
 - name: Case 12, Domiciliary Care couple at 2020-01 boundary reflects new COLA rate.
   absolute_error_margin: 0.01
@@ -374,7 +374,7 @@
     mi_ssp_person: [282.50, 282.50]
     mi_ssp: 565
 
-- name: Case 13, Personal Care couple at 2023-12 reflects pre-COLA rate.
+- name: Case 13, Personal Care couple in 2023 receives the January adjustment.
   absolute_error_margin: 0.01
   period: 2023-01
   input:
@@ -403,11 +403,11 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # Pre-2024-01 (2022-2023 era) Personal Care couple rate = $736
-    # $736 / 2 = $368 each
+    # POMS SI 01415.055 G.2.b, Personal Care couple rate = $772
+    # $772 / 2 = $386 each
     mi_ssp_eligible: [true, true]
-    mi_ssp_person: [368, 368]
-    mi_ssp: 736
+    mi_ssp_person: [386, 386]
+    mi_ssp: 772
 
 - name: Case 14, Personal Care couple at 2024-01 boundary reflects new COLA rate.
   absolute_error_margin: 0.01
@@ -444,7 +444,7 @@
     mi_ssp_person: [393, 393]
     mi_ssp: 786
 
-- name: Case 15, Home for Aged couple at 2025-12 reflects pre-COLA rate.
+- name: Case 15, Home for Aged couple in 2025 receives the January adjustment.
   absolute_error_margin: 0.01
   period: 2025-01
   input:
@@ -473,11 +473,11 @@
         members: [person1, person2]
         state_code: MI
   output:
-    # Pre-2026-01 (2024-2025 era) Home for Aged couple rate = $829.60
-    # $829.60 / 2 = $414.80 each
+    # POMS SI 01415.057 G.2.b, Home for Aged couple rate = $842.60
+    # $842.60 / 2 = $421.30 each
     mi_ssp_eligible: [true, true]
-    mi_ssp_person: [414.80, 414.80]
-    mi_ssp: 829.60
+    mi_ssp_person: [421.30, 421.30]
+    mi_ssp: 842.60
 
 - name: Case 16, Home for Aged couple at 2026-01 boundary reflects new COLA rate.
   absolute_error_margin: 0.01

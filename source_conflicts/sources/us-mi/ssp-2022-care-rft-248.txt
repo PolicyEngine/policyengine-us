@@ -1,0 +1,9 @@
+Source: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
+Selected lines. Whitespace normalized.
+
+Couple $1261.00 $595.00 $1856.00
+Couple $1261.00 $736.00 $1997.00
+Couple $1261.00 $779.60 $2040.60
+Care Couple $1768.00 $88.00 $1856.00
+Couple $1909.00 $88.00 $1997.00
+Aged Couple $1952.60 $88.00 $2040.60

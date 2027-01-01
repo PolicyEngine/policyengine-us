@@ -32,24 +32,14 @@ INDEPENDENT_LIVING:
   2016-01-01: 21
 HOUSEHOLD_OF_ANOTHER:
   2016-01-01: 13.96
+# The model calculates the three care amounts from the federal and individual
+# rates, so these rows stay at zero.
 DOMICILIARY_CARE:
-  2016-01-01: 540
-  2020-01-01: 565
-  2022-01-01: 595
-  2024-01-01: 645
-  2026-01-01: 671
+  2016-01-01: 0
 PERSONAL_CARE:
-  2016-01-01: 681
-  2020-01-01: 706
-  2022-01-01: 736
-  2024-01-01: 786
-  2026-01-01: 812
+  2016-01-01: 0
 HOME_FOR_AGED:
-  2016-01-01: 724.6
-  2020-01-01: 749.6
-  2022-01-01: 779.6
-  2024-01-01: 829.6
-  2026-01-01: 855.6
+  2016-01-01: 0
 INSTITUTION:
   2016-01-01: 14
 NONE:

@@ -1,0 +1,4 @@
+Source: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#g2b
+Selected lines. Whitespace normalized.
+
+A D All 1261.00 571.00 1832.00 E All 1261.00 712.00 1973.00 F All 1261.00 755.60 2016.60

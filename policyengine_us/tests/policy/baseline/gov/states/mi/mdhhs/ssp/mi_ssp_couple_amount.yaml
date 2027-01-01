@@ -109,3 +109,35 @@
   output:
     # 2016 rate $540 / 2 = $270 per person
     mi_ssp_couple_amount: 270
+
+- name: Michigan domiciliary care amount per spouse in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 70
+    mi_ssp_living_arrangement: DOMICILIARY_CARE
+  output:
+    # SSA POMS SI 01415.049 G.2.b, code D. Split $541 equally.
+    mi_ssp_couple_amount: 270.5
+
+- name: Michigan uses the January 2022 state care charges and couple allowance.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      domiciliary: {age: 70, mi_ssp_living_arrangement: DOMICILIARY_CARE}
+      personal: {age: 70, mi_ssp_living_arrangement: PERSONAL_CARE}
+      aged: {age: 70, mi_ssp_living_arrangement: HOME_FOR_AGED}
+    marital_units:
+      a: {members: [domiciliary]}
+      b: {members: [personal]}
+      c: {members: [aged]}
+    households:
+      a: {members: [domiciliary], state_code: MI}
+      b: {members: [personal], state_code: MI}
+      c: {members: [aged], state_code: MI}
+  output:
+    # RFT 248. Add $88 to $1,768, $1,909 and $1,952.60.
+    # Deduct $1,261 federal SSI from each total, then divide by two.
+    mi_ssp_couple_amount: [297.50, 368, 389.80]

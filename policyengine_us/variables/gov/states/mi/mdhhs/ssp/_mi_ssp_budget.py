@@ -17,6 +17,16 @@ def has_care_cutoff(category):
     )
 
 
+def couple_standard(category, period, parameters):
+    """Return the monthly state payment to both spouses together."""
+    p = parameters(period).gov.states.mi.mdhhs.ssp.payment
+    ssi = parameters(period).gov.ssa.ssi.amount
+    # RFT 248: in care, a couple's total with SSI is twice a single person's.
+    # Round to the published cents, since 179.30 has no exact binary value.
+    care = np.round(2 * (ssi.individual + p.individual[category]) - ssi.couple, 2)
+    return where(has_care_cutoff(category), care, p.couple[category])
+
+
 def care_balance(person, period, individual, couple):
     """Return the remaining state standard, including a shortfall at exhaustion."""
     category = person("mi_ssp_payment_category", period)
