@@ -45,14 +45,20 @@ class pa_ccw(Variable):
                 person("childcare_attending_days_per_month", year) > 0
             )
             # Inputs span all families. Each family is judged by its own.
+            maximum = person("pa_ccw_maximum_monthly_payment", period)
+            maximum_cents = np.rint(maximum.astype(np.float64) * 100 * MONTHS_IN_YEAR)
+            add_on = "pa_ccw_daily_add_on"
+            reported = has_input_for_period(person.simulation, add_on, period) & (
+                ~np.signbit(person(add_on, period))
+            )
             known = (
                 (total > 0)
                 & (spm_unit.sum(charges) == total)
+                & spm_unit.all((charges <= maximum_cents) | reported)
                 & spm_unit.all(
                     where(in_care, reports_childcare_charge(person, year), charges == 0)
                 )
             )
-            maximum = person("pa_ccw_maximum_monthly_payment", period)
             child_amount = min_(charges / 100 / MONTHS_IN_YEAR, maximum)
             covered = spm_unit.sum(child_amount)
             # Section 3042.92(c) applies to each provider. Different types

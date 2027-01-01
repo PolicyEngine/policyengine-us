@@ -188,7 +188,13 @@
 - name: Home E, matching family total.
   period: 2026-01
   absolute_error_margin: 0.001
-  input: {<<: *home, spm_units: *total}
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: &base_toddler {<<: *toddler, pa_ccw_daily_add_on: 0}
+      pupil: &base_pupil {<<: *pupil, pa_ccw_daily_add_on: 0}
+    spm_units: *total
   output:
     pa_ccw: 1_218.0000  # 974 + 400 - 156
 
@@ -236,8 +242,8 @@
     <<: *home
     people: &short
       mother: *mother
-      toddler: {<<: *toddler, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 2_122.09}
-      pupil: &four {<<: *pupil, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 633.92}
+      toddler: {<<: *base_toddler, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 2_122.09}
+      pupil: &four {<<: *base_pupil, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 633.92}
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_756.01}
   output:
@@ -274,8 +280,8 @@
       a2: *toddler
       a3: *pupil
       e1: *mother
-      e2: *toddler
-      e3: *pupil
+      e2: *base_toddler
+      e3: *base_pupil
       t1: *mother
       t2: *attending
       t3: *school
@@ -322,8 +328,8 @@
       t2: *attending
       t3: *school
       e1: *mother
-      e2: *toddler
-      e3: *pupil
+      e2: *base_toddler
+      e3: *base_pupil
       a1: *mother
       a2: *toddler
       a3: *pupil
@@ -469,3 +475,133 @@
       father: {<<: *father, weekly_hours_worked_before_lsr: 21}
   output:
     pa_ccw_activity_eligible: true
+
+# Manual 305.4.1 and plan 4.3.3. The toddler's monthly maximum is
+# 20 * (48.70 + add-on), giving 974, 1,074 or 1,238. The pupil's
+# 400 is under 643.60. With a total and unknown supplement, retain
+# the family cap. January copay = 36 * 52 / 12 = 156.
+# Annual copay = (5 * 36 + 7 * 37) * 52 / 12 = 1,902.3333.
+# Subtract it from 12 times 1,600, 1,374, 1,474, 1,200 or 974 to get
+# 17,297.6667, 14,585.6667, 15,785.6667, 12,497.6667 or 9,785.6667.
+- name: Erie repair, matching and blank totals with separate daily amounts.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      t1: *mother
+      t2: &star {<<: *toddler, pa_ccw_daily_add_on: 13.20}
+      t3: *base_pupil
+      n1: *mother
+      n2: &five {<<: *toddler, pa_ccw_daily_add_on: 5}
+      n3: *base_pupil
+      o1: *mother
+      o2: *five
+      o3: *base_pupil
+      b1: *mother
+      b2: *toddler
+      b3: *pupil
+      c1: *mother
+      c2: *toddler
+      c3: &free {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+      d1: *mother
+      d2: *base_toddler
+      d3: {<<: *free, pa_ccw_daily_add_on: 0}
+    tax_units:
+      a: *a
+      e: *e
+      t: *t
+      n: *n
+      o: *o
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2, c3]}
+      d: &d {members: [d1, d2, d3]}
+    spm_units:
+      a: &au {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      e: *eu
+      t: *tu
+      n: &nu {<<: *n, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      o: *o
+      b: *b
+      c: &cu {<<: *c, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      d: &du {<<: *d, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      a: *ha
+      e: *he
+      t: *ht
+      n: *hn
+      o: &ohome {<<: [*o, *erie]}
+      b: &hb {<<: [*b, *erie]}
+      c: &hc {<<: [*c, *erie]}
+      d: &hd {<<: [*d, *erie]}
+  output:
+    # Deduct 156 from 1600, 1374, 1600, 1474, 1474, 1374, 1200, 974.
+    pa_ccw: [1444.0000, 1218.0000, 1444.0000, 1318.0000, 1318.0000, 1218.0000, 1044.0000, 818.0000]
+
+- name: Erie repair, reverse the eight families.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      d1: *mother
+      d2: *base_toddler
+      d3: {<<: *free, pa_ccw_daily_add_on: 0}
+      c1: *mother
+      c2: *toddler
+      c3: *free
+      b1: *mother
+      b2: *toddler
+      b3: *pupil
+      o1: *mother
+      o2: *five
+      o3: *base_pupil
+      n1: *mother
+      n2: *five
+      n3: *base_pupil
+      t1: *mother
+      t2: *star
+      t3: *base_pupil
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+    tax_units: {d: *d, c: *c, b: *b, o: *o, n: *n, t: *t, e: *e, a: *a}
+    spm_units: {d: *du, c: *cu, b: *b, o: *o, n: *nu, t: *tu, e: *eu, a: *au}
+    households: {d: *hd, c: *hc, b: *hb, o: *ohome, n: *hn, t: *ht, e: *he, a: *ha}
+  output:
+    # The same monthly payments in reverse order.
+    pa_ccw: [818.0000, 1044.0000, 1218.0000, 1318.0000, 1318.0000, 1444.0000, 1218.0000, 1444.0000]
+
+- name: Erie repair, first full month under Chapter 3042 and adjacent months.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2023: PA, 2024: PA}
+    pa_ccw_eligible_child: {2023: true, 2024: true}
+    childcare_attending_days_per_month: {2023: 20, 2024: 20}
+    pa_ccw_market_rate: {2023-12: 44.21, 2024-01: 44.21, 2024-02: 44.21}
+    pa_ccw_daily_add_on: {2023-12: 5, 2024-01: 5, 2024-02: 5}
+  output:
+    # 20 * 44.21 before January, then 20 * (44.21 + 5).
+    pa_ccw_maximum_monthly_payment: {2023-12: 884.2000, 2024-01: 984.2000, 2024-02: 984.2000}
+
+- name: Erie repair, one cent either side of the daily supplement covering the bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: {<<: *toddler, pa_ccw_daily_add_on: {2026-01: 11.29, 2026-02: 11.30, 2026-03: 11.31}}
+      pupil: *pupil
+    spm_units: *total
+  output:
+    # min(60, 48.70 + supplement) * 20 + 400 - 156.
+    pa_ccw: {2026-01: 1443.8000, 2026-02: 1444.0000, 2026-03: 1444.0000}

@@ -15,6 +15,7 @@
         weekly_hours_worked_before_lsr: 40
         immigration_status: CITIZEN
       toddler: &toddler
+        pa_ccw_daily_add_on: 0
         age: 1
         immigration_status: CITIZEN
         is_tax_unit_dependent: true
@@ -22,6 +23,7 @@
         childcare_attending_days_per_month: 20
         pre_subsidy_childcare_expenses: 14_400
       pupil: &pupil
+        pa_ccw_daily_add_on: 0
         age: 8
         immigration_status: CITIZEN
         is_tax_unit_dependent: true
@@ -291,6 +293,7 @@
       mother: {<<: *mother, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
       toddler: &first
         <<: *unpriced_toddler
+        pa_ccw_daily_add_on: 0
         pa_ccw_market_rate: 20
         pre_subsidy_childcare_expenses: 6_000
       pupil: {<<: *first, pre_subsidy_childcare_expenses: 3_600}
