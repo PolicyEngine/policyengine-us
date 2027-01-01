@@ -53,6 +53,7 @@ class ss_pia(Variable):
                 person,
                 period,
                 parameters,
+                tree,
                 aime,
                 reduction,
                 eligibility_year,
@@ -78,7 +79,7 @@ class ss_pia(Variable):
 
 
 def _recomputed_aime(
-    person, period, parameters, aime, reduction, eligible, year, claimed
+    person, period, parameters, tree, aime, reduction, eligible, year, claimed
 ):
     # 42 USC 415(f)(2), (4). Compare both PIAs in the January when each
     # year's earnings first count. A rejected year stays in the next average.
@@ -96,7 +97,6 @@ def _recomputed_aime(
     if not applies.any():
         return aime
 
-    tree = person.simulation.tax_benefit_system.parameters
     years = range(int(claim[applies].min()), year)
     history = dict.fromkeys(years, 0)
     computed = _aime_from_records(person, period, parameters, history=history)
