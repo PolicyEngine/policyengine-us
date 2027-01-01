@@ -1,3 +1,15 @@
+## [2.305.4] - 2027-01-01
+
+### Fixed
+
+- Fixed Kentucky State Supplementation so both spouses receive the same share of countable income after the couple's student earned income exclusion.
+- Michigan home heating credit claimants can now enter how many claimants share their home. The standard calculation divides the personal allowance before subtracting household resources and preserves the full increase for the return's extra exemptions.
+- Correct the 2035 Social Security cap in the description of the secondary earnings threshold: $252,000, not $254,400.
+- Add Arkansas's 2026 standard deduction, low income tax tables, regular tax table ceiling, Indexed Tax Brackets card, limit of the additional tax credit for qualified individuals and average tuition amounts.
+  Compare Arkansas's regular and low income tax tables after personal credits and the additional tax credit for qualified individuals. Filers who use the low income table give up the retirement income exemption and receive the 65 Special credit for each filer aged 65 or older.
+  Keep a household's choice of Arkansas tax table or of separate returns from counting for the other households in the same calculation.
+
+
 ## [2.305.3] - 2027-01-01
 
 ### Changed
