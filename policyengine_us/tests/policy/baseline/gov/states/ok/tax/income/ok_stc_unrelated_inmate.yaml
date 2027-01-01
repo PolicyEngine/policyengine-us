@@ -1,0 +1,211 @@
+# 68 O.S. 5011(D)-(E) and IRC 152(d)(1)(B). At $6,100 the unrelated
+# adult exceeds the $5,300 limit. Household wages total $18,600 < $20,000.
+- name: OK STC - unrelated adult in state prison in March
+  period: 2026
+  input:
+    people:
+      filer: &filer
+        age: 43
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        employment_income: 12_500
+      adult: &prisoner
+        age: 31
+        is_related_to_head_or_spouse: false
+        is_tax_unit_dependent: false
+        employment_income: 6_100
+        is_incarcerated: {"2026-03": true}
+        custody_authority: {"2026-03": STATE_CORRECTIONS}
+    tax_units: &single
+      return1: {members: [filer, adult]}
+    households: &home
+      home1: {members: [filer, adult], state_code: OK}
+  output:
+    # Only the filer counts. (1 - 0) x $40 = $40.
+    exemptions_count: 1
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000
+
+- name: OK STC - filer and child keep both exemptions
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      adult: *prisoner
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return1: {members: [filer, adult, child]}
+    households:
+      home1: {members: [filer, adult, child], state_code: OK}
+  output:
+    # Filer and child only. (2 - 0) x $40 = $80.
+    exemptions_count: 2
+    ok_stc_exemptions: 2
+    ok_stc: 80.0000
+
+- name: OK STC - unrelated adult in December custody without a stated authority
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      adult:
+        age: 31
+        is_related_to_head_or_spouse: false
+        is_tax_unit_dependent: false
+        employment_income: 6_100
+        is_incarcerated: {"2026-12": true}
+    tax_units: *single
+    households: *home
+  output:
+    # No exemption for the adult to lose. (1 - 0) x $40 = $40.
+    exemptions_count: 1
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000
+
+- name: OK STC - unrelated adult in county jail
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      adult:
+        <<: *prisoner
+        custody_authority: {"2026-03": OTHER}
+    tax_units: *single
+    households: *home
+  output:
+    # County custody removes no exemption. (1 - 0) x $40 = $40.
+    exemptions_count: 1
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000
+
+- name: OK STC - filer in state prison
+  period: 2026
+  input:
+    people:
+      filer:
+        <<: *filer
+        is_incarcerated: {"2026-03": true}
+        custody_authority: {"2026-03": STATE_CORRECTIONS}
+      adult:
+        age: 31
+        is_related_to_head_or_spouse: false
+        is_tax_unit_dependent: false
+        employment_income: 6_100
+    tax_units: *single
+    households: *home
+  output:
+    # The only exemption belongs to the inmate. (1 - 1) x $40 = $0.
+    exemptions_count: 1
+    ok_stc_exemptions: 0
+    ok_stc: 0.0000
+
+- name: OK STC - married couple with one spouse in state prison
+  period: 2026
+  input:
+    people:
+      head: &head
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 15_000
+      spouse: &spouse
+        age: 35
+        is_tax_unit_spouse: true
+        is_incarcerated: {"2026-03": true}
+        custody_authority: {"2026-03": STATE_CORRECTIONS}
+    tax_units:
+      return2: {members: [head, spouse]}
+    households:
+      home2: {members: [head, spouse], state_code: OK}
+  output:
+    # Only the spouse loses an exemption. (2 - 1) x $40 = $40.
+    exemptions_count: 2
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000
+
+- name: OK STC - unrelated qualifying dependent in state prison
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      adult:
+        <<: *prisoner
+        employment_income: 4_000
+        lived_with_tax_filer_all_year: true
+        tax_filer_provides_over_half_of_support: true
+        is_tax_unit_dependent: true
+    tax_units: *single
+    households: *home
+  output:
+    # $4,000 < $5,300. Count the dependent then exclude them. (2 - 1) x $40 = $40.
+    exemptions_count: 2
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000
+
+- name: OK STC - unrelated inmate then married couple
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      adult: *prisoner
+      head: *head
+      spouse: *spouse
+    tax_units:
+      return1: {members: [filer, adult]}
+      return2: {members: [head, spouse]}
+    families:
+      family1: {members: [filer, adult]}
+      family2: {members: [head, spouse]}
+    spm_units:
+      unit1: {members: [filer, adult]}
+      unit2: {members: [head, spouse]}
+    households:
+      home1: {members: [filer, adult], state_code: OK}
+      home2: {members: [head, spouse], state_code: OK}
+  output:
+    # (1 - 0) x $40 and (2 - 1) x $40, respectively.
+    exemptions_count: [1, 2]
+    ok_stc_exemptions: [1, 1]
+    ok_stc: [40.0000, 40.0000]
+
+- name: OK STC - married couple then unrelated inmate
+  period: 2026
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      filer: *filer
+      adult: *prisoner
+    tax_units:
+      return2: {members: [head, spouse]}
+      return1: {members: [filer, adult]}
+    families:
+      family2: {members: [head, spouse]}
+      family1: {members: [filer, adult]}
+    spm_units:
+      unit2: {members: [head, spouse]}
+      unit1: {members: [filer, adult]}
+    households:
+      home2: {members: [head, spouse], state_code: OK}
+      home1: {members: [filer, adult], state_code: OK}
+  output:
+    # (2 - 1) x $40 and (1 - 0) x $40, respectively.
+    exemptions_count: [2, 1]
+    ok_stc_exemptions: [1, 1]
+    ok_stc: [40.0000, 40.0000]
+
+- name: OK STC - filer explicitly outside custody with authority not stated
+  period: 2026
+  input:
+    people:
+      filer:
+        <<: *filer
+        custody_authority: NOT_STATED
+        is_incarcerated: false
+      adult: *prisoner
+    tax_units: *single
+    households: *home
+  output:
+    # The filer keeps the sole exemption. (1 - 0) x $40 = $40.
+    exemptions_count: 1
+    ok_stc_exemptions: 1
+    ok_stc: 40.0000

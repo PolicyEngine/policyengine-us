@@ -1,5 +1,0 @@
-Hawaii TANF now rounds matching itemized income by source under HAR 17-676-50(1). A $7,413 pension plus $3 interest restores $120 a year in 2026. An undivided $7,416 cannot identify those sources and still leaves $9 a month withheld. The family counts as a recipient despite receiving no cash under HAR 17-680-7(e). In the test of receipt, payment overrides apply only to the family and periods entered.
-
-Report the part of child support already included in income and paid directly to the department or turned over after the first authorization month in the monthly person entry `hi_tanf_child_support_transferred`. Under HAR 17-676-32(b)–(e), family receipts through authorization and support kept afterward still count. Documenting $127 transferred each month adds $1,524 in the 2024 example. Missing transfers default to zero. Periods before July 2010 still use totals alone.
-
-A different family's zero entry no longer extends a January SSI payment or hides eligible adult care expenses. The 2026 examples restore $495 and $2,100 a year respectively under HAR 17-656.1-17(a) and 17-676-54.1.
