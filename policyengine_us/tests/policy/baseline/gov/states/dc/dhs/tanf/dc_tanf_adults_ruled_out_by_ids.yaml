@@ -100,8 +100,8 @@
       residence: {members: [mother, child, adult, other], state_code: DC}
   # The mother's count alone cannot distinguish her brother (12 x $629)
   # from the father, who joins under section 4-205.15(a)(1). Keep the
-  # published result until the child's second parent ID or the adult's
-  # own_children_in_household settles it. His $3,200 exceeds $3,000.
+  # published result until the child's second parent ID settles it.
+  # His $3,200 exceeds $3,000.
   output: {dc_tanf: 0.0000}
 
 - name: Case 9, one ID leaves open whether the brother is the father.
