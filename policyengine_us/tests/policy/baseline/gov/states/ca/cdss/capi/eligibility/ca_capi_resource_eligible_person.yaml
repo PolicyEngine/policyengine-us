@@ -132,3 +132,350 @@
     ca_capi_resource_eligible_person: [false, true]
     ca_capi_person: [0.0000, 14_807.2800]
     ca_capi: 14_807.2800
+
+- name: CAPI child with one parent whose excess exceeds the child limit
+  period: 2026
+  input: &one_parent
+    people:
+      parent: &parent {person_id: 101, age: 40, immigration_status: CITIZEN, bank_account_assets: 5_500}
+      kid: &kid
+        person_id: 102
+        parent_1_id: 101
+        age: 10
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        bank_account_assets: 0
+    marital_units: &one_marriage
+      adult: {members: [parent]}
+      minor: {members: [kid]}
+    tax_units: &one_return
+      family: &parent_kid {members: [parent, kid]}
+    families: *one_return
+    spm_units:
+      family: &parent_unit {<<: *parent_kid, childcare_expenses: 0}
+    households:
+      family: &la {<<: *parent_kid, state_code: CA, county: LOS_ANGELES_COUNTY_CA, living_arrangements_allow_for_food_preparation: true}
+  output:
+    # MPP 49-040.51 gives $5,500 - $2,000 = $3,500 > $2,000.
+    ca_capi: 0.0000
+
+- name: CAPI child with one parent and $1,000 deemed
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 3_000}
+      kid: *kid
+  output:
+    # $3,000 - $2,000 < $2,000. ACIN I-59-25 pays ($994 + $97.27) x 12.
+    ca_capi: 13_095.2400
+
+- name: CAPI child one cent below the limit after deeming
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 3_999.99}
+      kid: *kid
+  output:
+    # $1,999.99 deemed. $1,091.27 x 12.
+    ca_capi: 13_095.2400
+
+- name: CAPI child at the limit after deeming
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 4_000}
+      kid: *kid
+  output:
+    # $4,000 - $2,000 = $2,000. $1,091.27 x 12.
+    ca_capi: 13_095.2400
+
+- name: CAPI child one cent above the limit after deeming
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 4_000.01}
+      kid: *kid
+  output:
+    # $2,000.01 deemed exceeds $2,000.
+    ca_capi: 0.0000
+
+- name: CAPI child with two parents at the combined threshold
+  period: 2026
+  input: &two_parents
+    people:
+      parent: &first {<<: *parent, bank_account_assets: 2_500}
+      second: &last {person_id: 103, age: 38, immigration_status: CITIZEN, bank_account_assets: 2_500}
+      kid: &linked {<<: *kid, parent_2_id: 103}
+    marital_units:
+      adults: {members: [parent, second]}
+      minor: {members: [kid]}
+    households:
+      family: {<<: *la, members: [parent, second, kid]}
+  output:
+    # MPP 49-040.51 gives $5,000 - $3,000 = $2,000. $1,091.27 x 12.
+    ca_capi: 13_095.2400
+
+- name: CAPI child with two parents one cent below the combined threshold
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      parent: *first
+      second: {<<: *last, bank_account_assets: 2_499.99}
+      kid: *linked
+  output:
+    # $1,999.99 deemed. $1,091.27 x 12.
+    ca_capi: 13_095.2400
+
+- name: CAPI child with two parents one cent over the combined threshold
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      parent: *first
+      second: {<<: *last, bank_account_assets: 2_500.01}
+      kid: *linked
+  output:
+    # $5,000.01 - $3,000 = $2,000.01 exceeds the child's limit.
+    ca_capi: 0.0000
+
+- name: CAPI child with excess parental savings before an unrelated applicant
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      kid: *kid
+      grandparent: &older {person_id: 81, age: 72, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+    marital_units: {<<: *one_marriage, older: *single}
+    tax_units: {<<: *one_return, older: *single}
+    families: {family: *parent_kid, older: *single}
+    spm_units: {family: *parent_unit, older: *single}
+    households:
+      family: *la
+      older: &alone {<<: *la, members: [grandparent]}
+  output:
+    # $3,500 deemed only to the child. The adult gets $1,233.94 x 12.
+    ca_capi: [0.0000, 14_807.2800]
+
+- name: CAPI child with excess parental savings after an unrelated applicant
+  period: 2026
+  input:
+    people:
+      grandparent: *older
+      parent: *parent
+      kid: *kid
+    marital_units: {older: *single, adult: {members: [parent]}, minor: {members: [kid]}}
+    tax_units: {older: *single, family: *parent_kid}
+    families: {older: *single, family: *parent_kid}
+    spm_units: {older: *single, family: *parent_unit}
+    households: {older: *alone, family: *la}
+  output:
+    # $1,233.94 x 12 for the adult. $3,500 deemed only to the child.
+    ca_capi: [14_807.2800, 0.0000]
+
+- name: CAPI grandparent at the limit with a household vehicle
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandparent: {<<: *older, bank_account_assets: 2_000}
+    households:
+      home: {<<: *house, household_vehicles_value: 5_000}
+  output:
+    # $2,000 personally and $2,000 + ($5,000 - $4,500) <= $3,000
+    # for the unit. ACIN I-59-25 gives ($994 + $239.94) x 12.
+    ca_capi: 14_807.2800
+
+- name: CAPI grandparent with the adult child's balance also entered for the unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandparent: {<<: *older, bank_account_assets: 0}
+      child: {<<: *child, bank_account_assets: 2_500}
+    spm_units: &total
+      unit: {<<: *unit, ca_capi_resources: 2_500}
+  output:
+    # $0 personally and $2,500 <= $3,000 for the unit. $1,233.94 x 12.
+    ca_capi: 14_807.2800
+
+- name: CAPI grandparent with only the unit total entered
+  period: 2026
+  input: &aggregate
+    <<: *home
+    people: {<<: *people, grandparent: *older}
+    spm_units: *total
+  output:
+    # $2,500 <= the unit's $3,000 limit. $1,233.94 x 12.
+    ca_capi: 14_807.2800
+
+- name: CAPI grandparent owns the balance reported for the unit
+  period: 2026
+  input:
+    <<: *aggregate
+    people:
+      <<: *people
+      grandparent: {<<: *older, bank_account_assets: 2_500}
+  output:
+    # $2,500 personally exceeds $2,000 even though the unit passes.
+    ca_capi: 0.0000
+
+- name: CAPI spouses without a residence share the couple limit
+  period: 2026
+  input: &homeless
+    people:
+      claimant: &aged {<<: *claimant, age: 72}
+      partner: &younger {<<: *partner, age: 56, bank_account_assets: 0}
+    marital_units: &joint {couple: *couple}
+    tax_units: *joint
+    households:
+      other: {<<: *other, is_homeless: true, living_arrangements_allow_for_food_preparation: false}
+  output:
+    # $2,500 <= $3,000. ACIN I-59-25 gives ($994 + $368.81)
+    # per month, or $16,353.72 / 12.
+    ca_capi_person: {2026-01: [1_362.8100, 0.0000]}
+    ca_capi_resource_eligible: true
+
+- name: CAPI spouses without a residence one cent below the limit
+  period: 2026
+  input:
+    <<: *homeless
+    people: {claimant: *aged, partner: {<<: *younger, bank_account_assets: 499.99}}
+  output:
+    ca_capi_resource_eligible: true
+
+- name: CAPI spouses without a residence at the limit
+  period: 2026
+  input:
+    <<: *homeless
+    people: {claimant: *aged, partner: {<<: *younger, bank_account_assets: 500}}
+  output:
+    ca_capi_resource_eligible: true
+
+- name: CAPI spouses without a residence one cent above the limit
+  period: 2026
+  input:
+    <<: *homeless
+    people: {claimant: *aged, partner: {<<: *younger, bank_account_assets: 500.01}}
+  output:
+    # MPP 49-040.4 combines $2,500 + $500.01 > $3,000.
+    ca_capi: 0.0000
+
+- name: CAPI parental resources still count at 17
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *parent, kid: {<<: *kid, age: 17}}
+  output:
+    ca_capi_resource_eligible_person: [false, false]
+
+- name: CAPI parental resources stop counting at 18
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *parent, kid: {<<: *kid, age: 18}}
+  output:
+    ca_capi_resource_eligible_person: [false, true]
+
+- name: CAPI parental resources remain excluded at 19
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *parent, kid: {<<: *kid, age: 19}}
+  output:
+    ca_capi_resource_eligible_person: [false, true]
+
+- name: CAPI child at the personal limit with parent one cent below the allowance
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 1_999.99}
+      kid: &saver {<<: *kid, bank_account_assets: 2_000}
+  output:
+    ca_capi_resource_eligible_person: [true, true]
+
+- name: CAPI child and parent each at the individual limit
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 2_000}
+      kid: *saver
+  output:
+    ca_capi_resource_eligible_person: [true, true]
+
+- name: CAPI child adds a cent of parental excess to personal savings
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, bank_account_assets: 2_000.01}
+      kid: *saver
+  output:
+    # $2,000 + ($2,000.01 - $2,000) > $2,000.
+    ca_capi_resource_eligible_person: [false, false]
+
+- name: CAPI child excludes resources of an SSI recipient parent
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, ssi: 1_200}
+      kid: *kid
+  output:
+    # MPP 49-040.5 deems only from an ineligible parent.
+    ca_capi_resource_eligible_person: [false, true]
+
+- name: CAPI child excludes resources of a CAPI recipient parent
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, immigration_status: LEGAL_PERMANENT_RESIDENT, is_disabled: true, ca_capi_person: 1_200}
+      kid: *kid
+  output:
+    # A reported payment identifies a recipient under MPP 49-040.5.
+    ca_capi_resource_eligible_person: [false, true]
+
+- name: CAPI child at the limit with parents one cent below their allowance
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      parent: *first
+      second: {<<: *last, bank_account_assets: 499.99}
+      kid: &two_saver {<<: *linked, bank_account_assets: 2_000}
+  output:
+    ca_capi_resource_eligible_person: [true, true, true]
+
+- name: CAPI child at the limit with parents exactly at their allowance
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      parent: *first
+      second: {<<: *last, bank_account_assets: 500}
+      kid: *two_saver
+  output:
+    ca_capi_resource_eligible_person: [true, true, true]
+
+- name: CAPI child at the limit with parents one cent above their allowance
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      parent: *first
+      second: {<<: *last, bank_account_assets: 500.01}
+      kid: *two_saver
+  output:
+    # $3,000.01 - $3,000 adds one cent to $2,000.
+    ca_capi_resource_eligible_person: [false, false, false]
