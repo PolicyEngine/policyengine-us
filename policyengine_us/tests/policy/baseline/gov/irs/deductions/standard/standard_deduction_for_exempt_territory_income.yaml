@@ -280,6 +280,8 @@
   period: 2024
   absolute_error_margin: 0.01
   input:
+    # Compare the two taxes, also where CI's update_itemization.sh turns that off.
+    gov.simulation.branch_to_determine_itemization: true
     people:
       head: {age: 40, employment_income: 40_000, charitable_cash_donations: 20_000}
       spouse: {age: 40, employment_income: 50_000}

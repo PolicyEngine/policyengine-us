@@ -21,6 +21,11 @@ class ne_refundable_ctc_care_status(Variable):
     entity = Person
     definition_period = YEAR
     label = "Qualifying care for Nebraska's refundable child tax credit"
+    documentation = (
+        "QUALIFYING or NOT_QUALIFYING settles the child's care for the year, "
+        "whatever the provider type, bills, days and hours say. When it is "
+        "blank (UNKNOWN), those entries decide."
+    )
     defined_for = StateCode.NE
     reference = (
         "https://nebraskalegislature.gov/laws/statutes.php?statute=77-7203",
@@ -34,13 +39,17 @@ class ne_refundable_ctc_eligible_child(Variable):
     label = "Nebraska refundable Child Tax Credit eligible child"
     definition_period = YEAR
     documentation = (
-        "A bill entirely for an eight-year-old cannot give a sibling at home "
-        "a $2,000 credit. An unallocated payment still supports care unless "
-        "the child's record rules it out. Enter a zero bill or positive days "
-        "for free care. Set ne_refundable_ctc_care_status to QUALIFYING for "
-        "free licensed September enrollment before October NONE or approved "
-        "exempt care, or NOT_QUALIFYING for plans that never qualified. "
-        "UNKNOWN uses the child's care entries and the family's payments."
+        "A bill entered for one child gives no credit to a sibling at home "
+        "even when the Child Care Subsidy pays part of the bill. A payment "
+        "above the entered bills, or a bill that names no child, still "
+        "supports care unless the child's record rules it out. For care "
+        "without a bill, enter the child's "
+        "ne_child_care_subsidy_provider_type, a zero bill or positive days. "
+        "An entered CENTER counts as care, a blank provider type doesn't. "
+        "These entries count only if the family pays for some care or gets "
+        "the subsidy. ne_refundable_ctc_care_status always counts and comes "
+        "first: QUALIFYING for licensed or approved exempt care that no "
+        "other entry shows, NOT_QUALIFYING for plans that never qualified."
     )
     reference = (
         "https://nebraskalegislature.gov/laws/statutes.php?statute=77-7203",
@@ -59,11 +68,17 @@ class ne_refundable_ctc_eligible_child(Variable):
         # A directly entered return total can differ from the family bill.
         tax_unit = person.tax_unit.reference_entity
         paid = tax_unit("tax_unit_childcare_expenses", period)
-        _, exact, _ = childcare_charge_allocation(tax_unit, period)
+        usable, exact, unassigned = childcare_charge_allocation(tax_unit, period)
         bill = person("pre_subsidy_childcare_expenses", period)
-        assigned = exact & (paid == tax_unit.sum(bill))
-        unassigned_payment = tax_unit.project((paid > 0) & ~assigned)
+        bills = tax_unit.sum(bill)
         subsidized = person.spm_unit("ne_child_care_subsidies", period) > 0
+        # With a subsidy the family pays less than the bills. The bills entered
+        # for the children still show whose care it is.
+        partly_subsidized = (
+            usable & (unassigned == 0) & tax_unit.any(subsidized) & (paid < bills)
+        )
+        assigned = (exact & (paid == bills)) | partly_subsidized
+        unassigned_payment = tax_unit.project((paid > 0) & ~assigned)
         months = period.get_subperiods(MONTH)
         attended = np.any(
             [person("ne_child_care_subsidy_in_care", month) for month in months],
@@ -90,7 +105,7 @@ class ne_refundable_ctc_eligible_child(Variable):
                 | (
                     (
                         person("ne_child_care_subsidy_provider_type", month)
-                        != NEChildCareSubsidyProviderType.CENTER
+                        != NEChildCareSubsidyProviderType.NOT_STATED
                     )
                     & (
                         person("ne_child_care_subsidy_provider_type", month)

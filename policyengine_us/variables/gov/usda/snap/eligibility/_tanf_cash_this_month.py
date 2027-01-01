@@ -65,9 +65,10 @@ def tea_unit_is_known(spm_unit, period):
 def tanf_cash_this_month(spm_unit, period, parameters):
     """Whether the unit receives TANF cash this month, by the yearly recipient status.
 
-    The status is yearly, so a recipient counts in every month. Arkansas is the
-    exception: its grant is calculated by month, and a family whose grant starts in
-    March receives nothing in January. An amount entered for the year doesn't say
+    The status is yearly, so a recipient generally counts in every month.
+    Arkansas calculates its grant by month, so a family whose grant starts in
+    March receives nothing in January. Pennsylvania also uses monthly eligibility
+    where SNAP counts monthly wages. An amount entered for the year doesn't say
     which months it covers, so it counts in every month.
     """
     receives = spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
@@ -81,6 +82,12 @@ def tanf_cash_this_month(spm_unit, period, parameters):
         unpaid = withheld & (spm_unit("tanf", period.this_year) <= 0)
         child_only = spm_unit("az_tanf_child_only_application", period)
         receives = receives & ~(unpaid & child_only)
+    pennsylvania = spm_unit.household("state_code_str", period) == "PA"
+    if pennsylvania.any():
+        # Where SNAP counts the pay in its months, the receipt goes by month too.
+        # A grant under $10 isn't paid, but the family stays a recipient.
+        monthly = pennsylvania & spm_unit("snap_counts_pay_by_month", period.this_year)
+        receives = receives & (~monthly | spm_unit("pa_tanf_eligible", period))
     by_month = grant_is_known_by_month(spm_unit, period, parameters)
     if not by_month.any():
         return receives
