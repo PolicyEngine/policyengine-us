@@ -53,10 +53,19 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
             break
     unrelated = unrelated & ~included
     is_parent = person("is_parent", year) | (linked_child_count(person, year) > 0)
-    # The model still counts this child's own income for the family. With
-    # income the child therefore keeps counting in the size as well.
+    # Preserve membership for children with income. The Montana income
+    # variables already filter by kinship, so check their inputs too.
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
-    for source in (*sources.earned, *sources.unearned, "survivor_benefits"):
+    for source in (
+        *sources.earned,
+        *sources.unearned,
+        "farm_operations_income",
+        "partnership_income",
+        "partnership_self_employment_net_earnings",
+        "farm_rent_income",
+        "survivor_benefits",
+        "disability_benefits",
+    ):
         unrelated = unrelated & (person(source, period) == 0)
     return unrelated & ~is_parent
 
