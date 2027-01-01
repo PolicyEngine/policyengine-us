@@ -512,3 +512,23 @@
     meets_tanf_non_cash_asset_test:
       2026-11: true
       2026-12: false
+
+- name: Louisiana household with exactly $3,000 in assets and no elderly or disabled member meets the BBCE asset test in December 2026.
+  period: 2026
+  input:
+    state_code_str: LA
+    snap_assets: 3_000
+    has_snap_elderly_disabled_member: false
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-12: true
+
+- name: Louisiana household with exactly $4,750 in assets and an elderly or disabled member meets the BBCE asset test in December 2026.
+  period: 2026
+  input:
+    state_code_str: LA
+    snap_assets: 4_750
+    has_snap_elderly_disabled_member: true
+  output:
+    meets_tanf_non_cash_asset_test:
+      2026-12: true
