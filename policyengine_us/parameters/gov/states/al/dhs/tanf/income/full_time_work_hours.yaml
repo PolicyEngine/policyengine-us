@@ -1,0 +1,11 @@
+description: Alabama counts weekly work of at least this length as full-time employment under Family Assistance.
+values:
+  # First supported example, not the date of enactment.
+  2021-01-01: 40
+metadata:
+  unit: hour
+  period: week
+  label: Alabama TANF full-time employment hours
+  reference:
+    - title: Alabama DHR Public Assistance Payment Manual §3210(J)
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=35

@@ -17,6 +17,13 @@ class hud_countable_unearned_income(Variable):
         unearned_income = spm_unit.sum(
             person("hud_unearned_income", period) * is_family_member
         )
+        # SFA is unit income under 24 CFR 5.609(a)(1). In display months
+        # Washington shows alternative grants alongside TANF, not extra aid.
+        for month in period.get_subperiods(MONTH):
+            display = spm_unit("wa_show_all_cash_assistance_programs", month)
+            unearned_income = unearned_income + where(
+                display, 0, spm_unit("wa_sfa", month)
+            )
         # These grants belong to the unit, so count each in full.
         return unearned_income + add(
             spm_unit, period, ["tanf", "ny_safety_net_assistance_for_benefits"]

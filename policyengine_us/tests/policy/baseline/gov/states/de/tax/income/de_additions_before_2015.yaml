@@ -1,0 +1,39 @@
+# The model's filing statuses begin in 2015. Before, every entered addition counts.
+- name: A Delaware parent's addition can be calculated for 2014 without a filing status
+  period: 2014
+  input:
+    people:
+      parent: {age: 40, tax_unit_role_input: HEAD, de_other_additions: 1_000}
+      child: {age: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    de_additions: [1_000, 0]
+
+- name: A dependent's addition for 2014 is calculated too
+  period: 2014
+  input:
+    people:
+      parent: {age: 40, tax_unit_role_input: HEAD}
+      child: {age: 10, tax_unit_role_input: DEPENDENT, de_other_additions: 1_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    de_additions: [0, 1_000]
+
+- name: From 2015 a dependent's addition stays off the parent's return
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, tax_unit_role_input: HEAD}
+      child: {age: 10, tax_unit_role_input: DEPENDENT, de_other_additions: 1_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    de_additions: [0, 0]

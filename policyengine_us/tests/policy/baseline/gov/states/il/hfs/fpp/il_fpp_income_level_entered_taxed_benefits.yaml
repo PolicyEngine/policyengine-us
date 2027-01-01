@@ -122,3 +122,63 @@
     taxable_interest_income: 6_500
   # $13,750 AGI + ($36,000 benefits - $2,250 taxed) = $47,500.
   output: *over
+
+- name: The sole filer's return reports $2,250 taxed, leaving $33,750 to add to AGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *caregiver
+    tax_unit_taxable_social_security: 2_250
+  output: *over
+
+- name: A reported zero on the return adds all $12,000 to $15,000 of AGI.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *caregiver
+    employment_income: 20_000
+    adjusted_gross_income_person: 15_000
+    social_security: 12_000
+    tax_unit_taxable_social_security: 0
+  output:
+    il_fpp_income_level: 1.247689
+    il_fpp_income_eligible: true
+
+- name: Return and personal reports each give $47,500 while the missing report keeps $41,000.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      first: &filer
+        age: 50
+        employment_income: 15_000
+        qualified_medicaid_waiver_payments: 10_000
+        adjusted_gross_income_person: 13_750
+        social_security: 36_000
+      second: *filer
+      third:
+        <<: *filer
+        taxable_social_security: 2_250
+    tax_units:
+      first: {members: [first], tax_unit_taxable_social_security: 2_250}
+      second: {members: [second]}
+      third: {members: [third]}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      third: {members: [third]}
+    households:
+      first: {members: [first], state_code: IL}
+      second: {members: [second], state_code: IL}
+      third: {members: [third], state_code: IL}
+  output:
+    il_fpp_income_level: [2.195009, 1.894640, 2.195009]
+    il_fpp_income_eligible: [false, true, false]
+
+- name: The applicant's own $2,250 takes priority over a zero on the return.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *reported
+    tax_unit_taxable_social_security: 0
+  output: *over
