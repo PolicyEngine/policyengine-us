@@ -1,0 +1,1 @@
+Fixed Maine TANF to leave a nondependent adult child and their earnings out of a participating parent's grant when the adult has no child or spouse at home and is not pregnant. In 2026, a parent and younger child with no income or rent receive $8,289 instead of $11,082 with a 19-year-old college student at home, or $0 with a 23-year-old earning $30,000.
