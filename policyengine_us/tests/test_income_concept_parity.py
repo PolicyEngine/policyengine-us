@@ -609,6 +609,7 @@ RULED_READS = {
     # The helper these supplements share reads entered SSI to tell an older claim
     # from one based on age (_ssi_age_attainment.py).
     "mt_ssp": {"ssi"},
+    "nh_ssp": {"ssi"},
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
@@ -657,6 +658,19 @@ RULED_READS = {
     "sstb_self_employment_income_behavioral_response": {
         "employment_income_behavioral_response",
         "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+    },
+    # The credit follows New York's and Vermont's family tiers. Their helper asks
+    # who entered a child classification, and it knows wages and gains by two
+    # names for other rules. None of these is read here or added to the credit.
+    "used_aca_ptc": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
         "sstb_self_employment_income_before_lsr",
     },
     "ut_fep": {"ssi", "ssi_if_takes_up"},
@@ -754,6 +768,7 @@ READS_BY_COMPUTED_NAME = {
     "ca_state_supplement_person",
     "ia_ssa_federal",
     "mt_ssp",
+    "nh_ssp",
     "nj_ssp",
     "nv_oss",
     "ny_ssp",

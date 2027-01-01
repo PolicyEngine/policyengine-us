@@ -1,0 +1,12 @@
+description: Washington requires a surviving spouse or domestic partner to attain at least this age in the year the exempt claimant dies.
+values:
+  0000-01-01: 57
+metadata:
+  unit: year
+  period: year
+  label: Washington property tax exemption survivor age threshold
+  reference:
+    - title: RCW 84.36.381(3)(b)
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.381
+    - title: WAC 458-16A-130(2)(d)
+      href: https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-130

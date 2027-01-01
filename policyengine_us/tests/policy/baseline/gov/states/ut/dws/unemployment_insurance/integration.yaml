@@ -419,10 +419,11 @@
 # 2025, day -305 of 2026. That claim was used up by May 31, 2025, after 12 x $777 =
 # $9,324, so the law pays nothing in 2026. Person 1 has the amount entered. Person 2
 # leaves it out, and nothing is entered for 2025, so the model gives a waiting week and
-# a whole maximum: 7 x $777 = $5,439. Its own maximum is 2025's $777. The claim before it began in March
-# 2024 or earlier, at $746 or less: 6 x $746 = $4,476 <= $4,700. Person 3 claims from January 4, 2026, day 4:
-# after a waiting week the law pays 7 x $806 = $5,642. Person 4 has person 1's claim and
-# pay of $4,475.99, a cent short of the test.
+# a whole maximum: 7 x $777 = $5,439. The claim's own weekly maximum is 2025's $777. The
+# claim before it began in March 2024 or earlier, at $746 or less: 6 x $746 = $4,476 <=
+# $4,700. Person 3 claims from January 4, 2026, day 4: after a waiting week the law pays
+# 7 x $806 = $5,642. Person 4 has person 1's claim and pay of $4,475.99, a cent short of
+# the test.
 - name: 8 weeks in 2026, start day entered, claims from March 2025 and January 2026
   period: 2026
   absolute_error_margin: 0

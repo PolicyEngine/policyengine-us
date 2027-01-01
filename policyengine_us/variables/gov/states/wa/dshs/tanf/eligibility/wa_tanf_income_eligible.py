@@ -95,7 +95,16 @@ def _support_and_care_costs(spm_unit, period):
     care = spm_unit.sum(
         _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
     )
-    return support, where(spm_unit("is_tanf_enrolled", period), 0, care)
+    after_approval = spm_unit("is_tanf_enrolled", period)
+    # A statement about this month's expenses must not carry into later
+    # months. Only the units that confirmed timing lose the open deduction.
+    if np.any(care > 0) and has_input_for_period(
+        spm_unit.simulation, "wa_cash_care_after_approval", period
+    ):
+        after_approval = after_approval | spm_unit(
+            "wa_cash_care_after_approval", period
+        )
+    return support, where(after_approval, 0, care)
 
 
 def _unit_is_clear(spm_unit, period, parameters):

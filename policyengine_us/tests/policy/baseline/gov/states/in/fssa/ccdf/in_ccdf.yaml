@@ -1037,3 +1037,19 @@
   output:
     # 498 a week: 332 on the full-time voucher and 166, half of 332, on the other.
     in_ccdf: 2_158
+
+- name: A charge for the child with a part-time voucher settles the split of the bill.
+  period: 2027-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      four: {age: {2027: 4}, in_ccdf_eligible_child: true, pre_subsidy_childcare_expenses: {2027: 8_840}}
+      eight: {age: {2027: 8}, in_ccdf_eligible_child: true}
+      ten: {age: {2027: 10}, in_ccdf_eligible_child: true, in_ccdf_has_part_time_voucher: true, pre_subsidy_childcare_expenses: {2027: 5_200}}
+    spm_units:
+      spm_unit: {members: [four, eight, ten], in_ccdf_eligible: true, in_ccdf_copay: 0, spm_unit_pre_subsidy_childcare_expenses: {2027: 19_240}}
+    households:
+      household: {members: [four, eight, ten], state_code: {2027: IN}, county: {2027: MARION_COUNTY_IN}}
+  output:
+    # 170 and 100 a week, and 72 of 100 for the part-time voucher, half of 144.
+    in_ccdf: 1_482

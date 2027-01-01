@@ -1,0 +1,62 @@
+- name: Missouri taxes 2018 income by that year's chart at its upper limits
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eighth: {age: 40, mo_taxable_income: 8_225}
+      ninth: {age: 40, mo_taxable_income: 9_253}
+      tenth: {age: 40, mo_taxable_income: 9_254}
+      example_b: {age: 40, mo_taxable_income: 12_000}
+    tax_units:
+      a: {members: [eighth]}
+      b: {members: [ninth]}
+      c: {members: [tenth]}
+      d: {members: [example_b]}
+    households:
+      a: {members: [eighth], state_code: MO}
+      b: {members: [ninth], state_code: MO}
+      c: {members: [tenth], state_code: MO}
+      d: {members: [example_b], state_code: MO}
+  output:
+    # 2018 book, page 20. 1,028 x (.015 + .02 + .025 + .035 + .04 + .045 + .05)
+    # + 1,029 x .03 = 267.31 at 8,225. + 1,028 x .055 = 323.85 at 9,253.
+    # One dollar more adds .059. 323.85 + 2,747 x .059 = 485.923 at 12,000,
+    # which the book's Example B shows as 486 with a rounded 324.
+    mo_income_tax_before_credits: [267.3100, 323.8500, 323.9090, 485.9230]
+
+- name: Missouri keeps the 2019 chart for 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    mo_taxable_income: 12_000
+  output:
+    # 1,053 x .26 + .054 x (12,000 - 8,424) = 273.78 + 193.104.
+    mo_income_tax_before_credits: 466.8840
+
+- name: Missouri taxes a wage earner's 2018 income by that year's chart
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    employment_income: 50_000
+  output:
+    # Federal tax = 952.50 + .12 x (50,000 - 12,000 - 9,525) = 4,369.50.
+    # MO taxable income = 50,000 - 12,000 - 4,369.50 = 33,630.50.
+    # MO tax = 323.85 + .059 x (33,630.50 - 9,253).
+    mo_income_tax_before_credits: 1_762.1225
+
+- name: Missouri taxes a business owner's 2018 income after the 5 percent subtraction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # MO AGI = 100,000 - 7,064.775 of half SE tax - 5,000 = 87,935.225.
+    # MO taxable income = 87,935.225 - 12,000 - 5,000, the cap on federal tax.
+    # MO tax = 323.85 + .059 x (70,935.225 - 9,253) = 323.85 + 3,639.2513.
+    mo_income_tax_before_credits: 3_963.1013
