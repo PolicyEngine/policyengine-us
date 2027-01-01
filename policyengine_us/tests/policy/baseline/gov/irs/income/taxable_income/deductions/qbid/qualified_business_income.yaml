@@ -133,9 +133,10 @@
     self_employed_pension_contribution_ald_person: [10_000, 1_000, 0]
     self_employed_health_insurance_ald_person: [0, 0, 1_000]
   output:
-    # Only positive Schedule C income bears 60,000 - 10,000 or 100,000 - 1,000.
-    qualified_business_income: [40_000, -50_000, 99_000]
-    sstb_qualified_business_income: [50_000, 99_000, -50_000]
+    # Under ALL the farm bears 10,000 x 40% = 4,000 and the service
+    # business bears 10,000 x 60% = 6,000. Losses receive no deduction.
+    qualified_business_income: [36_000, -50_000, 99_000]
+    sstb_qualified_business_income: [54_000, 99_000, -50_000]
 
 - name: Health insurance follows the named business or largest earned income
   period: 2026
@@ -170,3 +171,656 @@
     qualified_business_income: [49_000, 49_000, 49_000]
     passive_qualified_business_income: [49_000, 24_500, 24_500]
     qualified_business_income_deduction: [0, 400, 400]
+
+- name: Deductible Schedule C tips reduce QBI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    self_employment_income: 5_000
+    tip_income: 1_800
+    treasury_tipped_occupation_code: 802
+    taxable_interest_income: 30_000
+    self_employment_tax_ald_person: 353.24
+  output:
+    tip_income_deduction: 1_800
+    # QBI = 5,000 - 353.24 - 1,800 = 2,846.76.
+    qualified_business_income: 2_846.76
+
+- name: Employee tips use the limited joint deduction first
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        self_employment_income: 40_000
+        self_employment_tax_ald_person: 0
+        tip_income: 20_000
+        treasury_tipped_occupation_code: 802
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 20_000
+        rental_income: 10_000
+        tip_income: 20_000
+        treasury_tipped_occupation_code: 802
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 305_000
+  output:
+    # Section 224(b): 25,000 - 100 x (305,000 - 300,000) / 1,000 = 24,500.
+    tip_income_deduction: 24_500
+    # Head QBI = 40,000 - (24,500 - 20,000) = 35,500.
+    # The spouse earns employee tips and has 10,000 of rental QBI.
+    qualified_business_income: [35_500, 10_000]
+
+- name: W-2 tips coexist with an untipped Schedule C
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 20_000
+    self_employment_income: 10_000
+    self_employment_tax_ald_person: 706.48
+    tip_income: 3_000  # Included entirely in W-2 wages.
+    treasury_tipped_occupation_code: 802
+  output:
+    tip_income_deduction: 3_000
+    # All tips are employee tips. QBI = 10,000 - 706.48 = 9,293.52.
+    qualified_business_income: 9_293.52
+    taxsim_pbusinc: 9_293.52
+
+- name: Tips cannot exceed the profit of the only Schedule C
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: 300
+    tip_income: 800
+    treasury_tipped_occupation_code: 802
+  output:
+    # Allow min(800, 300) in the deduction. QBI = 300 - 300 = 0.
+    tip_income_deduction: 300
+    qualified_business_income: 0
+
+- name: Apply the per-business limit before splitting the joint deduction
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        self_employment_income: 300
+        tip_income: 800
+        treasury_tipped_occupation_code: 802
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        employment_income: 20_000
+        tip_income: 800
+        treasury_tipped_occupation_code: 802
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+  output:
+    tip_income_deduction: 1_100
+    # Employee tips use 800 of the deduction.
+    # Head QBI = 300 - (1,100 - 800) = 0.
+    qualified_business_income: [0, 0]
+
+- name: A separate loss offsets profit from a tipped Schedule C
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: -1_000  # 3,000 tipped profit and 4,000 other loss.
+    tip_income: 1_000
+    treasury_tipped_occupation_code: 802
+    reported_qualified_business_tips: 1_000
+    self_employment_tip_income: 1_000
+  output:
+    # The tipped business alone has 3,000 of profit, so all 1,000 qualify.
+    tip_income_deduction: 1_000
+    # QBI = 3,000 - 1,000 - 4,000 = -2,000.
+    qualified_business_income: -2_000
+
+- name: A separate SSTB does not disqualify tips from rideshare
+  period: 2026
+  input:
+    age: 40
+    self_employment_income: 300
+    sstb_self_employment_income: 100
+    tip_income: 100
+    treasury_tipped_occupation_code: 802
+    reported_qualified_business_tips: 100  # All tips are from rideshare.
+    self_employment_tip_income: 100
+  output:
+    # Without a business identifier, QBI stays 300 - 0 = 300.
+    tip_income_deduction: 100
+    qualified_business_income: 300
+    sstb_qualified_business_income: 100
+
+- name: Only the parent excludes business tips on this return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        self_employment_income: 300
+        tip_income: 100
+        treasury_tipped_occupation_code: 802
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income: 18_000  # Untipped job. Child files a return.
+        self_employment_income: 300
+        tip_income: 100
+        treasury_tipped_occupation_code: 802  # Treasury decision, PDF p. 30.
+        # https://www.govinfo.gov/content/pkg/FR-2026-04-13/pdf/2026-07104.pdf#page=30
+        reported_qualified_business_tips: 100
+        self_employment_tip_income: 100
+    tax_units:
+      parent_return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # Parent QBI = 300 - 100. Dependent QBI stays 300 - 0.
+    tip_income_deduction: 100
+    qualified_business_income: [200, 300]
+
+- name: Dependent income does not enter the parent’s tip deduction
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 30_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        self_employment_income: 300
+        tip_income: 100
+        treasury_tipped_occupation_code: 802
+        dependent_adjusted_gross_income: 151_000
+    tax_units:
+      parent_return:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    # No filer has tips on this return.
+    tip_income_deduction: 0
+    qualified_business_income: [0, 300]
+
+- name: Deductible tips included in Schedule E partnership income reduce QBI
+  period: 2025
+  input:
+    age: 40
+    partnership_income: 300
+    partnership_self_employment_net_earnings: 300
+    tip_income: 100
+    treasury_tipped_occupation_code: 802
+  output:
+    # Personally reported tips are included in the 300 profit. QBI = 300 - 100.
+    tip_income_deduction: 100
+    qualified_business_income: 200
+
+- name: Business deductions lower the qualified tips limit
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: 500
+    self_employment_tax_ald_person: 35
+    tip_income: 480
+    treasury_tipped_occupation_code: 802
+  output:
+    # Deduct min(480, 500 - 35) = 465. QBI = 500 - 35 - 465 = 0.
+    tip_income_deduction: 465
+    qualified_business_income: 0
+
+- name: Employee and business tips share a limited deduction for one filer
+  period: 2025
+  input:
+    age: 40
+    employment_income: 150_000
+    self_employment_income: 1_000
+    self_employment_tax_ald_person: 0
+    adjusted_gross_income: 151_000
+    tip_income: 200
+    treasury_tipped_occupation_code: 802
+    reported_qualified_business_tips: 100
+    self_employment_tip_income: 100
+  output:
+    # At 151,000 MAGI, 200 - 100 = 100 is allowed. QBI = 1,000 - (100 - 100) = 1,000.
+    tip_income_deduction: 100
+    qualified_business_income: 1_000
+
+- name: Before the qualified tips deduction takes effect
+  period: 2024
+  input: &tipped_business
+    age: 40
+    self_employment_income: 300
+    tip_income: 100
+    treasury_tipped_occupation_code: 802
+  # No deduction before 2025. QBI is the full 300.
+  output: &no_tip_exclusion {tip_income_deduction: 0, qualified_business_income: 300}
+
+- name: Last tax year with the qualified tips deduction
+  period: 2028
+  input: *tipped_business
+  # 100 is within the profit and return limits. QBI = 300 - 100 = 200.
+  output: &full_tip_exclusion {tip_income_deduction: 100, qualified_business_income: 200}
+
+- name: First tax year after the qualified tips deduction ends
+  period: 2029
+  input: *tipped_business
+  # No deduction after 2028. QBI is the full 300.
+  output: *no_tip_exclusion
+
+- name: At the single threshold
+  period: 2025
+  input: {<<: *tipped_business, filing_status: SINGLE, adjusted_gross_income: 150_000}
+  # No phaseout at 150,000. QBI = 300 - 100 = 200.
+  output: *full_tip_exclusion
+
+- name: At the joint threshold
+  period: 2025
+  input: {<<: *tipped_business, filing_status: JOINT, adjusted_gross_income: 300_000}
+  # No phaseout at 300,000. QBI = 300 - 100 = 200.
+  output: *full_tip_exclusion
+
+- name: One dollar below the first MAGI step for head of household
+  period: 2025
+  input: {<<: *tipped_business, filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 150_999}
+  # 999 is less than one full increment. QBI = 300 - 100 = 200.
+  output: *full_tip_exclusion
+
+- name: At the first MAGI step for surviving spouse
+  period: 2025
+  input: {<<: *tipped_business, filing_status: SURVIVING_SPOUSE, adjusted_gross_income: 151_000}
+  # The 100 phaseout uses up the deduction. QBI = 300.
+  output: *no_tip_exclusion
+
+- name: Married filing separately has no exclusion
+  period: 2025
+  input: {<<: *tipped_business, filing_status: SEPARATE}
+  # No deduction for filing separately. QBI = 300.
+  output: *no_tip_exclusion
+
+- name: Negative tips leave a business loss intact
+  period: 2025
+  input: {<<: *tipped_business, self_employment_income: -300, tip_income: -100}
+  # Nonpositive tips allow no deduction. QBI is still -300.
+  output: {tip_income_deduction: 0, qualified_business_income: -300}
+
+- name: An ineligible occupation leaves QBI intact
+  period: 2025
+  input: {<<: *tipped_business, treasury_tipped_occupation_code: 0}
+  # No tips qualify. QBI = 300.
+  output: *no_tip_exclusion
+
+- name: A business outside domestic QBI has no tips to remove from QBI
+  period: 2025
+  input: {<<: *tipped_business, self_employment_income_would_be_qualified: false}
+  # The 100 can be deducted under section 224 but none is in QBI.
+  output: {tip_income_deduction: 100, qualified_business_income: 0}
+
+- name: A second household's split cannot affect the first driver's QBI
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver: &driver
+        age: 40
+        self_employment_income: 5_000
+        self_employment_tax_ald_person: 353.24
+        tip_income: 1_800
+        treasury_tipped_occupation_code: 802
+        taxable_interest_income: 30_000
+      employee:
+        <<: *driver
+        employment_income: 20_000
+        self_employment_tip_income: 0
+    tax_units:
+      first: {members: [driver]}
+      second: {members: [employee]}
+    households:
+      first: {members: [driver]}
+      second: {members: [employee]}
+  output:
+    qualified_business_income: [2_846.76, 4_646.76]
+
+- name: Wages cover the tips without a split
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &two_jobs
+    <<: *driver
+    employment_income: 20_000
+  output:
+    qualified_business_income: 4_646.76
+
+- name: Business tips are identified even alongside wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {<<: *two_jobs, self_employment_tip_income: 1_800}
+  output:
+    qualified_business_income: 2_846.76
+
+- name: The split is applied before the business profit limit
+  period: 2025
+  input: {<<: *tipped_business, employment_income: 20_000, tip_income: 800, self_employment_tip_income: 400}
+  output:
+    tip_income_deduction: 700
+    qualified_business_income: 0
+
+- name: A reported after-limit amount establishes business tips without a split
+  period: 2025
+  input: {<<: *tipped_business, employment_income: 20_000, reported_qualified_business_tips: 60}
+  output:
+    tip_income_deduction: 100
+    qualified_business_income: 240
+
+- name: K-1 earnings alone have no corresponding Schedule E profit
+  period: 2025
+  input: {<<: *tipped_business, self_employment_income: 0, partnership_self_employment_net_earnings: 300}
+  output:
+    qualified_business_income: 0
+    qbi_tip_income_exclusion: 0
+
+- name: A nonqualifying farm beside Schedule C leaves the source uncertain
+  period: 2025
+  input: {<<: *tipped_business, farm_operations_income: 50, farm_operations_income_would_be_qualified: false}
+  output:
+    qualified_business_income: 300
+
+- name: Spouses share the cap in proportion to business tips
+  period: 2025
+  input:
+    people:
+      head: &owner
+        <<: *tipped_business
+        self_employment_income: 30_000
+        self_employment_tax_ald_person: 0
+        tip_income: 20_000
+      spouse:
+        <<: *owner
+        tip_income: 10_000
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+  absolute_error_margin: 0.01
+  output:
+    tip_income_deduction: 25_000
+    qbi_tip_income_exclusion: [16_666.67, 8_333.33]
+
+- name: Business tips stop at net profit and at the return cap to the cent
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      below: {<<: *tipped_business, tip_income: 299.99}
+      at: {<<: *tipped_business, tip_income: 300}
+      above: {<<: *tipped_business, tip_income: 300.01}
+      below_cap: {<<: *owner, tip_income: 24_999.99}
+      at_cap: {<<: *owner, tip_income: 25_000}
+      above_cap: {<<: *owner, tip_income: 25_000.01}
+    tax_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+      d: {members: [below_cap]}
+      e: {members: [at_cap]}
+      f: {members: [above_cap]}
+  output:
+    qualified_business_income: [0.01, 0, 0, 5_000.01, 5_000, 5_000]
+
+- name: Only tips above wages identify the business share without a split
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *tipped_business, employment_income: 99.99}
+      at: {<<: *tipped_business, employment_income: 100}
+      above: {<<: *tipped_business, employment_income: 100.01}
+    tax_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+  output:
+    qbi_tip_income_exclusion: [0.01, 0, 0]
+
+- name: Other qualified tips absorb the deduction up to its last cent
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: &both
+        <<: *tipped_business
+        employment_income: 5_000
+        tip_income: 200
+        self_employment_tip_income: 99.99
+      at: {<<: *both, self_employment_tip_income: 100}
+      above: {<<: *both, self_employment_tip_income: 100.01}
+    tax_units:
+      a: {members: [below], adjusted_gross_income: 151_000}
+      b: {members: [at], adjusted_gross_income: 151_000}
+      c: {members: [above], adjusted_gross_income: 151_000}
+  output:
+    tip_income_deduction: [100, 100, 100]
+    qbi_tip_income_exclusion: [0, 0, 0.01]
+
+- name: Several qualifying profits need a reported limit if one cannot cover the tips
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: &two_profits
+        <<: *tipped_business
+        farm_operations_income: 100
+        self_employment_tax_ald_person: 0
+        tip_income: 99.99
+      at: {<<: *two_profits, tip_income: 100}
+      above: {<<: *two_profits, tip_income: 100.01}
+      farm: {<<: *two_profits, tip_income: 250, self_employment_tip_income: 250, reported_qualified_business_tips: 100}
+      driver: {<<: *two_profits, tip_income: 250, self_employment_tip_income: 250, reported_qualified_business_tips: 250}
+    tax_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+      d: {members: [farm]}
+      e: {members: [driver]}
+  output:
+    # Either business supports 100. Above that, the source matters.
+    qbi_tip_income_exclusion: [99.99, 100, 0, 100, 250]
+
+- name: A reported split cannot exceed total tips
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *tipped_business, self_employment_tip_income: 99.99}
+      at: {<<: *tipped_business, self_employment_tip_income: 100}
+      above: {<<: *tipped_business, self_employment_tip_income: 100.01}
+    tax_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+  output:
+    qbi_tip_income_exclusion: [99.99, 100, 100]
+
+- name: The first full phaseout step exhausts a driver's hundred dollars of tips
+  period: 2025
+  input:
+    people:
+      below: *tipped_business
+      at: *tipped_business
+      above: *tipped_business
+    tax_units:
+      a: {members: [below], filing_status: SINGLE, adjusted_gross_income: 150_999.99}
+      b: {members: [at], filing_status: SINGLE, adjusted_gross_income: 151_000}
+      c: {members: [above], filing_status: SINGLE, adjusted_gross_income: 151_000.01}
+  output:
+    qualified_business_income: [200, 300, 300]
+
+- name: An excluded employer's tips leave only the business tips in both rules
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    treasury_tipped_occupation_code: 802
+    tipped_employer_is_sstb: true
+    employment_income: 10_000
+    self_employment_income: 20_000
+    tip_income: 9_000
+    self_employment_tip_income: 3_000
+  output:
+    # The job's 6,000 don't count (26 U.S.C. 224(d)(2)(B)). The business paid 3,000.
+    tip_income_deduction: 3_000
+    qbi_tip_income_exclusion: 3_000
+    # Half of self-employment tax: 20,000 x 92.35% x 15.3% / 2 = 1,412.955.
+    # QBI = 20,000 - 1,412.955 - 3,000 = 15,587.045.
+    qualified_business_income: 15_587.05
+
+- name: Entries at their default values change nothing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver: &all_defaults
+        age: 40
+        self_employment_income: 5_000
+        tip_income: 1_800
+        treasury_tipped_occupation_code: 802
+        # The rest is what the website stores for a blank entry.
+        self_employment_tip_income: -1
+        reported_qualified_business_tips: -1
+        tipped_employer_is_sstb: false
+        business_is_sstb: false
+        business_is_qualified: true
+        is_self_employed: false
+        ssn_card_type: CITIZEN
+        farm_operations_income: 0
+        partnership_income: 0
+        s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        rental_income: 0
+        farm_rent_income: 0
+        estate_income: 0
+        self_employment_income_without_material_participation: 0
+        rental_income_without_material_participation: 0
+        passive_partnership_s_corp_income: 0
+        passive_estate_income: 0
+        eitc_passive_income_also_in_earned_income: 0
+        self_employed_health_insurance_plan_business: UNSPECIFIED
+        self_employment_income_would_be_qualified: true
+        sstb_self_employment_income_would_be_qualified: true
+        farm_operations_income_would_be_qualified: true
+        partnership_s_corp_income_would_be_qualified: true
+        rental_income_would_be_qualified: true
+        farm_rent_income_would_be_qualified: true
+        estate_income_would_be_qualified: false
+      two_jobs: {<<: *all_defaults, employment_income: 20_000}
+    tax_units:
+      first: {members: [driver]}
+      second: {members: [two_jobs]}
+    households:
+      first: {members: [driver]}
+      second: {members: [two_jobs]}
+  output:
+    # As with blank entries: 5,000 - 353.24 - 1,800, and 5,000 - 353.24 because
+    # wages of 20,000 cover all the tips.
+    tip_income_deduction: [1_800, 1_800]
+    qbi_tip_income_exclusion: [1_800, 0]
+    qualified_business_income: [2_846.76, 4_646.76]
+
+- name: Tips of a business with a loss still come off another business's profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      totals: &losing_driver
+        age: 40
+        self_employment_income: -1_000  # The driving business paid the tips.
+        farm_operations_income: 5_000
+        tip_income: 500
+        treasury_tipped_occupation_code: 802
+      after_limits:
+        <<: *losing_driver
+        self_employment_tip_income: 500
+        reported_qualified_business_tips: 0
+    tax_units:
+      first: {members: [totals]}
+      second: {members: [after_limits]}
+    households:
+      first: {members: [totals]}
+      second: {members: [after_limits]}
+  output:
+    # Section 224(c) allows no deduction for tips of a business with a loss, so by
+    # law QBI is -1,000 + 5,000 - 282.59 = 3,717.41. From totals alone the model
+    # can't see which business paid them. The first person's 500 count against the
+    # farm's profit in both rules. That is the model's present result, not the law.
+    # The second person enters that no tips remain after each business's own limit.
+    tip_income_deduction: [500, 0]
+    qualified_business_income: [3_217.41, 3_717.41]
+
+- name: A named farm plan deduction only reduces farm QBI
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    farm_operations_income: 20_000
+    sstb_self_employment_income: 20_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_pension_contributions_desired: 3_000
+  output:
+    # Each business receives half of 40,000 x .9235 x .153 / 2 = 2,825.91
+    # in deductible SE tax. Section 404's entire 3,000 belongs to the farm.
+    qualified_business_income: 15_587.045
+    sstb_qualified_business_income: 18_587.045
+
+- name: Multi-business pension deduction excludes unrelated rental income
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    farm_operations_income: 20_000
+    sstb_self_employment_income: 20_000
+    rental_income: 20_000
+    self_employed_pension_contributions_desired: 3_000
+  output:
+    # Rent bears no SE tax. Each business bears 2,825.91 / 2 in tax
+    # and 3,000 / 2 in pension. Subtract both from 40,000 and 20,000.
+    qualified_business_income: 37_087.045
+    sstb_qualified_business_income: 17_087.045
+
+- name: A partner's K-1 plan follows the passive share of covered earnings
+  period: 2026
+  input:
+    partnership_income: 50_000
+    partnership_self_employment_net_earnings: 50_000
+    passive_partnership_s_corp_income: 25_000
+    eitc_passive_income_also_in_earned_income: 25_000
+    self_employed_pension_plan_business: PARTNERSHIP
+    self_employed_pension_contributions_desired: 10_000
+    self_employment_tax_ald_person: 1_000
+    sstb_self_employment_income: 50_000
+  output:
+    # Half the tax and the whole pension belong to the partnership.
+    # Half of 50,000 - 500 - 10,000 is passive.
+    qualified_business_income: 39_500
+    passive_qualified_business_income: 19_750
+    sstb_qualified_business_income: 49_500
+
+- name: Only Schedule C bears the deduction when its plan is named
+  period: 2026
+  input:
+    sstb_self_employment_income: 60_000
+    farm_operations_income: 40_000
+    self_employment_tax_ald_person: 0
+    self_employed_pension_plan_business: SCHEDULE_C
+    self_employed_pension_contribution_ald_person: 10_000
+    self_employed_health_insurance_ald_person: 0
+  output:
+    # The farm keeps 40,000 and the service business keeps 60,000 - 10,000.
+    qualified_business_income: 40_000
+    sstb_qualified_business_income: 50_000

@@ -1,0 +1,11 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/RF/Public/RFB/2026-005.pdf#page=1
+Retrieved: 2026-12-23
+Source PDF SHA-256: 2ef9d5c33e16902cce7cee11f0b5608017dee1474c7b19f32aa968e013cfa56c
+Page 1 excerpts from pdftotext -layout, with spaces normalized.
+
+EFFECTIVE
+April 1, 2026.
+
+Effective eligibility date updated to 10/21/2025 for current income levels.
+
+Issued: 3-31-2026

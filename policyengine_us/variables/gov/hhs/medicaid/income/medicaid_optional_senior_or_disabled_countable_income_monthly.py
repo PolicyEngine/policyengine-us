@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
+    medicaid_senior_or_disabled_in_kind_support,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -38,6 +41,10 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
         "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
+        # One-third of a child's support payments: SSI, Minnesota, Virginia
+        "https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)",
+        "https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_2.htm",
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=64",
     )
 
     def formula(person, period, parameters):
@@ -57,13 +64,14 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         # A supplied ssi_marital_unearned_income is used as given.
         total_unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
             person, period
-        ) + add(
-            person,
-            period,
-            [
+        ) + (
+            person(
                 "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
-                "ssi_in_kind_support_and_maintenance_monthly",
-            ],
+                period,
+            )
+            + medicaid_senior_or_disabled_in_kind_support(
+                person, period, parameters, optional_pathway=True
+            )
         )
 
         couple_computation = person("ssi_couple_computation_applies", period)

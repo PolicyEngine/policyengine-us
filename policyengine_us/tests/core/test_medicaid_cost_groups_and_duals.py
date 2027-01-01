@@ -1,14 +1,15 @@
-"""Policy-invariant Medicaid cost groups, MACPAC FY 2023 state anchors, and dual valuation.
+"""Policy-invariant Medicaid cost groups, MACPAC state anchors, and dual valuation.
 
 Tests the PR M2 Medicaid cost architecture (advancing #10778 and resolving #8497,
 while preserving #8669 stored-denominator Populace linearity and #10835 household
 isolation):
 
-- Exact transcription and completeness of MACPAC MACStats FY 2023 Exhibit 22
-  full-benefit FYE per-enrollee tables across all 51 jurisdictions plus national
-  benchmarks (child, other_adult, new_adult, disabled, aged, total), and
-  MedPAC-MACPAC non-institutional / non-LTSS dual / institutional LTSS parameters.
-- Backward (2013-2022) and forward (2024-2100) projection of
+- Completeness of the MACPAC MACStats FY 2023 and FY 2024 Exhibit 22 full-benefit
+  FYE per-enrollee tables across all 51 jurisdictions, with each FY 2024 column
+  adding up to MACPAC's, plus exact national benchmarks (child, other_adult,
+  new_adult, disabled, aged, total) and MedPAC-MACPAC non-institutional /
+  non-LTSS dual / institutional LTSS parameters.
+- Backward (2013-2022) and forward (2025-2100) projection of
   ``calibration.gov.hhs.medicaid.per_enrollee`` in ``extend_medicaid_per_enrollee``,
   preserving authored/mid-year overrides, custom projection horizons without
   out-of-range writes or None gaps, and atomic validation guards.
@@ -27,7 +28,7 @@ isolation):
   enrollees (including a 17-year-old SSI child), community non-LTSS Medicare
   duals (65+ and <65 24-month SSDI), and institutional LTSS residents receive
   distinct primary-source-grounded costs.
-- Non-expansion states (all 11 FY 2023 non-expansion states plus suppressed VT):
+- Non-expansion states (all 10 FY 2024 non-expansion states plus suppressed VT):
   ``ADULT_OTHER`` produces strictly positive, state-price-adjusted adult costs
   with zero NaN / divide-by-zero failures.
 - Household isolation (#10835): adding household members or separate households
@@ -147,6 +148,8 @@ ALL_51_JURISDICTIONS = frozenset(
 FY2023_NON_EXPANSION_STATES = frozenset(
     {"AL", "FL", "GA", "KS", "MS", "NC", "SC", "TN", "TX", "WI", "WY"}
 )
+# North Carolina expanded coverage on December 1, 2023.
+FY2024_NON_EXPANSION_STATES = FY2023_NON_EXPANSION_STATES - {"NC"}
 
 
 def _independent_factor_from_2023(year: int) -> float:
@@ -174,16 +177,45 @@ def test_per_enrollee_state_tables_cover_all_51_jurisdictions():
         raw = yaml.safe_load((PER_ENROLLEE_DIR / f"{table}.yaml").read_text())
         states = {k for k in raw if len(k) == 2 and k.isupper()}
         assert states == ALL_51_JURISDICTIONS, table
+        for st in states:
+            dates = {str(date) for date in raw[st]}
+            assert dates == {"2023-01-01", "2024-01-01"}, (table, st)
 
     # Non-expansion states and VT (Footnote 10) hold 0 in raw new_adult YAML;
-    # all 39 expansion states + DC hold strictly positive FY 2023 values.
+    # every other expansion state and DC holds a strictly positive value.
     raw_new_adult = yaml.safe_load((PER_ENROLLEE_DIR / "new_adult.yaml").read_text())
     for st in ALL_51_JURISDICTIONS:
-        val = next(iter(raw_new_adult[st].values()))
-        if st in FY2023_NON_EXPANSION_STATES or st == "VT":
-            assert val == 0, st
-        else:
-            assert val > 0, st
+        values = {str(date): value for date, value in raw_new_adult[st].items()}
+        for date, non_expansion in (
+            ("2023-01-01", FY2023_NON_EXPANSION_STATES),
+            ("2024-01-01", FY2024_NON_EXPANSION_STATES),
+        ):
+            if st in non_expansion or st == "VT":
+                assert values[date] == 0, (st, date)
+            else:
+                assert values[date] > 0, (st, date)
+
+
+def test_fy2024_state_tables_add_up_to_macpac_columns():
+    # Sums of the full-benefit columns in MACPAC's Exhibit 22 spreadsheet (Dec
+    # 2026), each cell to the cent. Vermont, which MACPAC withholds, and Texas's
+    # new adults (43 people; stored as 0) are left out.
+    for table, column_total in {
+        "child": 237_937.17,
+        "other_adult": 397_262.61,
+        "new_adult": 352_562.03,
+        "disabled": 1_767_792.28,
+        "aged": 1_684_558.22,
+        "total": 567_989.85,
+    }.items():
+        raw = yaml.safe_load((PER_ENROLLEE_DIR / f"{table}.yaml").read_text())
+        fy2024 = [
+            value
+            for st in ALL_51_JURISDICTIONS - {"VT"}
+            for date, value in raw[st].items()
+            if str(date) == "2024-01-01"
+        ]
+        assert sum(fy2024) == pytest.approx(column_total, abs=0.005), table
 
 
 def test_primary_source_fy2023_benchmarks_match_macpac_and_medpac():
@@ -232,32 +264,65 @@ def test_primary_source_fy2023_benchmarks_match_macpac_and_medpac():
     assert PER_ENROLLEE.hcbs_ltss("2023-01-01") == pytest.approx(53_526.0)
 
 
+def test_primary_source_fy2024_benchmarks_match_macpac():
+    # MACPAC MACStats (Dec 2026) Exhibit 22 FY 2024 national full-benefit FYE.
+    national = PER_ENROLLEE.national
+    assert national.child("2024-01-01") == pytest.approx(4_701.62)
+    assert national.other_adult("2024-01-01") == pytest.approx(7_728.63)
+    assert national.new_adult("2024-01-01") == pytest.approx(8_713.97)
+    assert national.disabled("2024-01-01") == pytest.approx(34_557.05)
+    assert national.aged("2024-01-01") == pytest.approx(29_193.94)
+    assert national.total("2024-01-01") == pytest.approx(11_452.09)
+
+    assert PER_ENROLLEE.child.NJ("2024-01-01") == pytest.approx(4_140.46)
+    assert PER_ENROLLEE.new_adult.NC("2024-01-01") == pytest.approx(9_776.94)
+    # Vermont total, unrounded: $11,452.0936 x (11,538.0278 / 10,746.4968).
+    assert PER_ENROLLEE.total.VT("2024-01-01") == pytest.approx(12_295.60)
+
+    # Exhibit 19 Medicare premiums; Exhibits 14, 20 and 21 for LTSS users.
+    assert PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums(
+        "2024-01-01"
+    ) == pytest.approx(1_895.0)
+    assert PER_ENROLLEE.institutional_ltss("2024-01-01") == pytest.approx(66_759.0)
+    assert PER_ENROLLEE.hcbs_ltss("2024-01-01") == pytest.approx(54_043.0)
+
+
 @pytest.mark.parametrize(
     "year", [2013, 2020, 2022, 2023, 2024, 2025, 2026, 2031, 2034, 2050, 2100]
 )
 def test_per_enrollee_parameters_follow_bridged_nhe_path_across_all_years(year):
+    # Years through 2023 follow the FY 2023 tables; later years the FY 2024 ones.
     factor = _independent_factor_from_2023(year)
+    if year <= 2023:
+        nj_child, tx_aged, new_adult = 4_203.07, 24_874.14, 8_098.65
+        premiums, institutional, hcbs = 1_839.0, 61_030.0, 53_526.0
+        growth = factor
+    else:
+        nj_child, tx_aged, new_adult = 4_140.46, 25_915.19, 8_713.97
+        premiums, institutional, hcbs = 1_895.0, 66_759.0, 54_043.0
+        growth = factor / _independent_factor_from_2023(2024)
     assert PER_ENROLLEE.child.NJ(f"{year}-01-01") == pytest.approx(
-        4_203.07 * factor, rel=1e-6
+        nj_child * growth, rel=1e-6
     )
     assert PER_ENROLLEE.aged.TX(f"{year}-01-01") == pytest.approx(
-        24_874.14 * factor, rel=1e-6
+        tx_aged * growth, rel=1e-6
     )
     assert PER_ENROLLEE.national.new_adult(f"{year}-01-01") == pytest.approx(
-        8_098.65 * factor, rel=1e-6
+        new_adult * growth, rel=1e-6
     )
     assert PER_ENROLLEE.medicare_dual_non_ltss.medicare_premiums(
         f"{year}-01-01"
-    ) == pytest.approx(1_839.0 * factor, rel=1e-6)
+    ) == pytest.approx(premiums * growth, rel=1e-6)
+    # The dual acute wraparound has one authored year (CY 2022), so it keeps its path.
     expected_2023_acute = 4_459.26 * (14_580.0 / 13_689.0)
     assert PER_ENROLLEE.medicare_dual_non_ltss.acute_wraparound(
         f"{year}-01-01"
     ) == pytest.approx(expected_2023_acute * factor, rel=1e-6)
     assert PER_ENROLLEE.institutional_ltss(f"{year}-01-01") == pytest.approx(
-        61_030.0 * factor, rel=1e-6
+        institutional * growth, rel=1e-6
     )
     assert PER_ENROLLEE.hcbs_ltss(f"{year}-01-01") == pytest.approx(
-        53_526.0 * factor, rel=1e-6
+        hcbs * growth, rel=1e-6
     )
     # Non-expansion state raw zero stays 0 across all years (preserving fallback).
     assert PER_ENROLLEE.new_adult.TX(f"{year}-01-01") == 0.0
@@ -494,7 +559,7 @@ def test_group_and_non_ltss_dual_differentiation_in_nj():
 def test_hcbs_ltss_requires_service_receipt_and_setting_alone_never_overrides():
     """medicaid_ltss_setting alone selects an LTSS financial screen and does NOT
     establish service receipt. Actual HCBS LTSS (receives_medicaid_long_term_care_services
-    + medicaid_ltss_setting == HCBS) classifies as HCBS_LTSS ($53,526 * state_ratio),
+    + medicaid_ltss_setting == HCBS) classifies as HCBS_LTSS ($54,043 * state_ratio),
     an institutional facility stay takes precedence as LTSS, and explicit non-receipt
     (or omitted receipt without facility stay) stays non-LTSS even when HCBS or
     INSTITUTIONAL setting is supplied."""
@@ -703,7 +768,7 @@ def test_nonresident_parent_id_preserves_resident_caretaker_and_explicit_roles_r
 # --- 4. Non-expansion states & Vermont fallback ---
 
 
-@pytest.mark.parametrize("state", sorted(FY2023_NON_EXPANSION_STATES | {"VT"}))
+@pytest.mark.parametrize("state", sorted(FY2024_NON_EXPANSION_STATES | {"VT"}))
 def test_non_expansion_states_and_vermont_produce_valid_positive_adult_costs(state):
     sim = Simulation(
         situation={
@@ -1564,7 +1629,7 @@ def test_caretaker_fallback_respects_household_boundary_and_supplied_role_boolea
         sim_cross.calculate("medicaid_cost_group", 2026, decode_enums=True)
     )
     assert groups_cross == ["ADULT_OTHER", "CHILD"]
-    # Adult in hh1 gets CA ADULT_OTHER ($8,322.23), not caretaker ($7,124.16).
+    # Adult in hh1 gets CA ADULT_OTHER ($9,548.57), not caretaker ($8,134.58).
     assert float(sim_cross.calculate("medicaid_cost", 2026)[0]) == pytest.approx(
         float(PER_ENROLLEE.new_adult.CA("2026-01-01")), rel=1e-6
     )
@@ -2350,3 +2415,69 @@ def test_neutralized_benefits_keep_groups_on_a_branch_and_drop_inputs_in_a_const
         ],
         rtol=1e-6,
     )
+
+
+@pytest.mark.parametrize("route", ["constructor", "named_branch"])
+def test_buy_in_price_survives_expansion_reform(route):
+    """Exercise both current-law lookup APIs with a cold baseline category."""
+    situation = {
+        "people": {
+            "worker": {
+                "age": {2026: 30},
+                "employment_income": {2026: 26_000},
+                "is_disabled": {2026: True},
+            }
+        },
+        "households": {"home": {"members": ["worker"], "state_code": {2026: "CA"}}},
+    }
+    reform = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.categories.adult.income_limit.CA": {
+                "2026-01-01.2026-12-31": 2.5
+            }
+        },
+        country_id="us",
+    )
+    if route == "constructor":
+        reformed = Simulation(situation=situation, reform=reform)
+        baseline = reformed.current_law_simulation()
+    else:
+        baseline = Simulation(situation=situation)
+        reformed = baseline.get_branch("expansion", clone_system=True)
+        reformed.apply_reform(reform)
+
+    for sim, category in [(reformed, "ADULT"), (baseline, "WORKING_DISABLED_BUY_IN")]:
+        assert (
+            str(sim.calculate("medicaid_category", 2026, decode_enums=True)[0])
+            == category
+        )
+        assert (
+            str(sim.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
+            == "DISABLED"
+        )
+        # CA FY 2024 disabled x community share x CMS projection to 2026.
+        price = 42_127.50 * 0.89 * (16_486 / 15_474) * (13_082 / 12_442)
+        assert sim.calculate("medicaid_cost_if_enrolled", 2026)[0] == pytest.approx(
+            price, abs=0.01
+        )
+
+
+def test_buy_in_alignment_keeps_matches_when_a_branch_adds_a_person():
+    from types import SimpleNamespace
+
+    from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_slcsp_relative_cost_index import (
+        _align_baseline_values,
+    )
+
+    def population(ids):
+        return SimpleNamespace(populations={"person": SimpleNamespace(ids=ids)})
+
+    base = population([10, 20])
+    branch = population([20, 5, 10, 30])
+    eligible = np.array([False, True])
+    np.testing.assert_array_equal(
+        _align_baseline_values(base, branch, eligible, unmatched=False),
+        [True, False, False, False],
+    )
+    # The relative index still needs a complete match.
+    assert _align_baseline_values(base, branch, np.array([1.1, 0.9])) is None

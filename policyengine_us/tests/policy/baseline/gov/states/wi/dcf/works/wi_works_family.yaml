@@ -1,0 +1,445 @@
+# W-2 Manual 7.4.1.5 pays $653 below 10 hours and $218 at 20 hours.
+# Wis. Stat. 49.145(2)(q) and (3) apply one placement and both limits to the group.
+- name: Only the other parent counts toward the three-person income limit of $31,418
+  period: 2026-02
+  input:
+    people:
+      high_a: {age: {2026: 32}, person_id: {2026: 1}}
+      high_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 96000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      high_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      middle_a: {age: {2026: 32}, person_id: {2026: 1}}
+      middle_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 25000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      middle_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      low_a: {age: {2026: 32}, person_id: {2026: 1}}
+      low_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      low_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      grandparent_a: {age: {2026: 32}, person_id: {2026: 1}}
+      grandparent_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}, parent_1_id: {2026: 3}}
+      grandparent_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      grandparent_g: {age: {2026: 58}, person_id: {2026: 3}, employment_income: {2026: 60000}}
+    marital_units:
+      high_a: {members: [high_a]}
+      high_b: {members: [high_b]}
+      high_c: {members: [high_c]}
+      middle_a: {members: [middle_a]}
+      middle_b: {members: [middle_b]}
+      middle_c: {members: [middle_c]}
+      low_a: {members: [low_a]}
+      low_b: {members: [low_b]}
+      low_c: {members: [low_c]}
+      grandparent_a: {members: [grandparent_a]}
+      grandparent_b: {members: [grandparent_b]}
+      grandparent_c: {members: [grandparent_c]}
+      grandparent_g: {members: [grandparent_g]}
+    tax_units:
+      high_ac: {members: [high_a, high_c]}
+      high_b: {members: [high_b]}
+      middle_ac: {members: [middle_a, middle_c]}
+      middle_b: {members: [middle_b]}
+      low_ac: {members: [low_a, low_c]}
+      low_b: {members: [low_b]}
+      grandparent_ac: {members: [grandparent_a, grandparent_c]}
+      grandparent_bg: {members: [grandparent_b, grandparent_g]}
+    spm_units:
+      high_ac: {members: [high_a, high_c]}
+      high_b: {members: [high_b]}
+      middle_ac: {members: [middle_a, middle_c]}
+      middle_b: {members: [middle_b]}
+      low_ac: {members: [low_a, low_c]}
+      low_b: {members: [low_b]}
+      grandparent_ac: {members: [grandparent_a, grandparent_c]}
+      grandparent_bg: {members: [grandparent_b, grandparent_g]}
+    households:
+      high: {members: [high_a, high_b, high_c], state_code: {2026: WI}}
+      middle: {members: [middle_a, middle_b, middle_c], state_code: {2026: WI}}
+      low: {members: [low_a, low_b, low_c], state_code: {2026: WI}}
+      grandparent: {members: [grandparent_a, grandparent_b, grandparent_c, grandparent_g], state_code: {2026: WI}}
+  output:
+    wi_works: [0, 0, 653, 0, 653, 0, 653, 0]
+
+- name: Combined savings may reach $2,500
+  period: 2026-02
+  input:
+    people:
+      over_a: {age: {2026: 32}, person_id: {2026: 1}}
+      over_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 15600}, bank_account_assets: {2026: 9000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      over_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      under_a: {age: {2026: 32}, person_id: {2026: 1}}
+      under_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 15600}, bank_account_assets: {2026: 2000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      under_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    marital_units:
+      over_a: {members: [over_a]}
+      over_b: {members: [over_b]}
+      over_c: {members: [over_c]}
+      under_a: {members: [under_a]}
+      under_b: {members: [under_b]}
+      under_c: {members: [under_c]}
+    tax_units:
+      over_ac: {members: [over_a, over_c]}
+      over_b: {members: [over_b]}
+      under_ac: {members: [under_a, under_c]}
+      under_b: {members: [under_b]}
+    spm_units:
+      over_ac: {members: [over_a, over_c]}
+      over_b: {members: [over_b]}
+      under_ac: {members: [under_a, under_c]}
+      under_b: {members: [under_b]}
+    households:
+      over: {members: [over_a, over_b, over_c], state_code: {2026: WI}}
+      under: {members: [under_a, under_b, under_c], state_code: {2026: WI}}
+  output:
+    wi_works: [0, 0, 653, 0]
+
+- name: Spouses with separate children receive one grant per home
+  period: 2026-02
+  input:
+    people:
+      apart_a: {age: {2026: 31}, person_id: {2026: 1}}
+      apart_b: {age: {2026: 32}, person_id: {2026: 2}}
+      apart_c: {age: {2026: 6}, parent_1_id: {2026: 1}}
+      apart_d: {age: {2026: 8}, parent_1_id: {2026: 2}}
+      together_a: {age: {2026: 31}, person_id: {2026: 1}}
+      together_b: {age: {2026: 32}, person_id: {2026: 2}}
+      together_c: {age: {2026: 6}, parent_1_id: {2026: 1}}
+      together_d: {age: {2026: 8}, parent_1_id: {2026: 2}}
+    marital_units:
+      apart_ab: {members: [apart_a, apart_b]}
+      apart_c: {members: [apart_c]}
+      apart_d: {members: [apart_d]}
+      together_ab: {members: [together_a, together_b]}
+      together_c: {members: [together_c]}
+      together_d: {members: [together_d]}
+    tax_units:
+      apart_ac: {members: [apart_a, apart_c]}
+      apart_bd: {members: [apart_b, apart_d]}
+      together_abcd: {members: [together_a, together_b, together_c, together_d]}
+    spm_units:
+      apart_ac: {members: [apart_a, apart_c]}
+      apart_bd: {members: [apart_b, apart_d]}
+      together_abcd: {members: [together_a, together_b, together_c, together_d]}
+    households:
+      apart: {members: [apart_a, apart_b, apart_c, apart_d], state_code: {2026: WI}}
+      together: {members: [together_a, together_b, together_c, together_d], state_code: {2026: WI}}
+  output:
+    wi_works: [653, 0, 653]
+
+- name: An own child count identifies an unlinked child but does not establish infant placement
+  period: 2026-02
+  input:
+    people:
+      infant_a: {age: {2026: 41}, person_id: {2026: 1}, own_children_in_household: {2026: 2}}
+      infant_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      infant_c: {age: {2026: 0}}
+      adult_a: {age: {2026: 41}, person_id: {2026: 1}}
+      adult_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      adult_c: {age: {2026: 0}}
+      young_a: {age: {2026: 45}, person_id: {2026: 1}, own_children_in_household: {2026: 1}, parent_1_id: {2026: 2}}
+      young_b: {age: {2026: 68}, person_id: {2026: 2}}
+      young_c: {age: {2026: 3}}
+      older_a: {age: {2026: 45}, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      older_b: {age: {2026: 68}, person_id: {2026: 2}}
+      older_c: {age: {2026: 3}}
+      elsewhere_a: {age: {2026: 32}, person_id: {2026: 1}, own_children_in_household: {2026: 1}}
+      elsewhere_c: {age: {2026: 3}, parent_1_id: {2026: 9}}
+    marital_units:
+      infant_a: {members: [infant_a]}
+      infant_b: {members: [infant_b]}
+      infant_c: {members: [infant_c]}
+      adult_a: {members: [adult_a]}
+      adult_b: {members: [adult_b]}
+      adult_c: {members: [adult_c]}
+      young_a: {members: [young_a]}
+      young_b: {members: [young_b]}
+      young_c: {members: [young_c]}
+      older_a: {members: [older_a]}
+      older_b: {members: [older_b]}
+      older_c: {members: [older_c]}
+      elsewhere_a: {members: [elsewhere_a]}
+      elsewhere_c: {members: [elsewhere_c]}
+    tax_units:
+      infant_abc: {members: [infant_a, infant_b, infant_c]}
+      adult_abc: {members: [adult_a, adult_b, adult_c]}
+      young_abc: {members: [young_a, young_b, young_c]}
+      older_abc: {members: [older_a, older_b, older_c]}
+      elsewhere_ac: {members: [elsewhere_a, elsewhere_c]}
+    spm_units:
+      infant_abc: {members: [infant_a, infant_b, infant_c]}
+      adult_abc: {members: [adult_a, adult_b, adult_c]}
+      young_abc: {members: [young_a, young_b, young_c]}
+      older_abc: {members: [older_a, older_b, older_c]}
+      elsewhere_ac: {members: [elsewhere_a, elsewhere_c]}
+    households:
+      infant: {members: [infant_a, infant_b, infant_c], state_code: {2026: WI}}
+      adult: {members: [adult_a, adult_b, adult_c], state_code: {2026: WI}}
+      young: {members: [young_a, young_b, young_c], state_code: {2026: WI}}
+      older: {members: [older_a, older_b, older_c], state_code: {2026: WI}}
+      elsewhere: {members: [elsewhere_a, elsewhere_c], state_code: {2026: WI}}
+  output:
+    wi_works: [653, 0, 653, 0, 0]
+
+- name: Only a qualified parent holding the placement overrides the lower hours
+  period: 2026-02
+  input:
+    people:
+      working_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}, wi_works_in_employment_position: true}
+      working_b: {age: {2026: 33}, person_id: {2026: 2}}
+      working_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      idle_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      idle_b: {age: {2026: 33}, person_id: {2026: 2}, wi_works_in_employment_position: true}
+      idle_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      missing_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      missing_b: {age: {2026: 33}, person_id: {2026: 2}}
+      missing_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      child_a: {age: {2026: 32}, weekly_hours_worked_before_lsr: {2026: 20}, person_id: {2026: 1}}
+      child_b: {age: {2026: 33}, person_id: {2026: 2}}
+      child_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, wi_works_in_employment_position: true}
+    marital_units:
+      working_ab: {members: [working_a, working_b]}
+      working_c: {members: [working_c]}
+      idle_ab: {members: [idle_a, idle_b]}
+      idle_c: {members: [idle_c]}
+      missing_ab: {members: [missing_a, missing_b]}
+      missing_c: {members: [missing_c]}
+      child_ab: {members: [child_a, child_b]}
+      child_c: {members: [child_c]}
+    tax_units:
+      working_abc: {members: [working_a, working_b, working_c]}
+      idle_abc: {members: [idle_a, idle_b, idle_c]}
+      missing_abc: {members: [missing_a, missing_b, missing_c]}
+      child_abc: {members: [child_a, child_b, child_c]}
+    spm_units:
+      working_abc: {members: [working_a, working_b, working_c]}
+      idle_abc: {members: [idle_a, idle_b, idle_c]}
+      missing_abc: {members: [missing_a, missing_b, missing_c]}
+      child_abc: {members: [child_a, child_b, child_c]}
+    households:
+      working: {members: [working_a, working_b, working_c], state_code: {2026: WI}}
+      idle: {members: [idle_a, idle_b, idle_c], state_code: {2026: WI}}
+      missing: {members: [missing_a, missing_b, missing_c], state_code: {2026: WI}}
+      child: {members: [child_a, child_b, child_c], state_code: {2026: WI}}
+  output:
+    wi_works: [218, 653, 653, 653]
+
+- name: Reported state SSI payments exclude only the recipient
+  period: 2026-02
+  input:
+    people:
+      regular_a: {age: {2026: 32}, wi_ssp_regular: 50}
+      regular_c: {age: {2026: 5}}
+      exceptional_a: {age: {2026: 32}, wi_ssi_e: 50}
+      exceptional_c: {age: {2026: 5}}
+      caretaker_a: {age: {2026: 32}, wi_cts: 50}
+      caretaker_c: {age: {2026: 5}}
+      missing_a: {age: {2026: 32}}
+      missing_c: {age: {2026: 5}}
+    marital_units:
+      regular_a: {members: [regular_a]}
+      regular_c: {members: [regular_c]}
+      exceptional_a: {members: [exceptional_a]}
+      exceptional_c: {members: [exceptional_c]}
+      caretaker_a: {members: [caretaker_a]}
+      caretaker_c: {members: [caretaker_c]}
+      missing_a: {members: [missing_a]}
+      missing_c: {members: [missing_c]}
+    tax_units:
+      regular_ac: {members: [regular_a, regular_c]}
+      exceptional_ac: {members: [exceptional_a, exceptional_c]}
+      caretaker_ac: {members: [caretaker_a, caretaker_c]}
+      missing_ac: {members: [missing_a, missing_c]}
+    spm_units:
+      regular_ac: {members: [regular_a, regular_c]}
+      exceptional_ac: {members: [exceptional_a, exceptional_c]}
+      caretaker_ac: {members: [caretaker_a, caretaker_c]}
+      missing_ac: {members: [missing_a, missing_c]}
+    households:
+      regular: {members: [regular_a, regular_c], state_code: {2026: WI}}
+      exceptional: {members: [exceptional_a, exceptional_c], state_code: {2026: WI}}
+      caretaker: {members: [caretaker_a, caretaker_c], state_code: {2026: WI}}
+      missing: {members: [missing_a, missing_c], state_code: {2026: WI}}
+  output:
+    wi_works: [0, 0, 653, 653]
+
+- name: Calculated state supplement alone does not exclude a parent
+  period: 2026-02
+  input:
+    people:
+      calculated_a: {age: {2026: 32}, wi_ssp_eligible: true}
+      calculated_c: {age: {2026: 5}}
+    marital_units:
+      calculated_a: {members: [calculated_a]}
+      calculated_c: {members: [calculated_c]}
+    tax_units:
+      calculated_ac: {members: [calculated_a, calculated_c]}
+    spm_units:
+      calculated_ac: {members: [calculated_a, calculated_c]}
+    households:
+      calculated: {members: [calculated_a, calculated_c], state_code: {2026: WI}}
+  output:
+    wi_ssp_regular: [83.78, 0]
+    wi_works: 653
+
+- name: Reported marriage excludes only that filer from at-risk pregnancy placement
+  period: 2026-02
+  input:
+    people:
+      married_a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
+      unmarried_a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8, wi_works_verified_at_risk_pregnancy: true}
+    marital_units:
+      married_a: {members: [married_a]}
+      unmarried_a: {members: [unmarried_a]}
+    tax_units:
+      married_a: {members: [married_a], tax_unit_married: {2026: true}}
+      unmarried_a: {members: [unmarried_a]}
+    spm_units:
+      married_a: {members: [married_a]}
+      unmarried_a: {members: [unmarried_a]}
+    households:
+      married: {members: [married_a], state_code: {2026: WI}}
+      unmarried: {members: [unmarried_a], state_code: {2026: WI}}
+  output:
+    wi_works: [0, 673]
+
+- name: Ordinary single and married parents retain full or prorated grants
+  period: 2026-02
+  input:
+    people:
+      single_a: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      single_c: {age: {2026: 5}}
+      couple_a: {age: {2026: 32}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      couple_c: {age: {2026: 5}}
+      couple_b: {age: {2026: 33}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      one_a: {age: {2026: 32}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      one_c: {age: {2026: 5}}
+      both_a: {age: {2026: 32}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      both_c: {age: {2026: 5}}
+      both_b: {age: {2026: 33}, employment_income: {2026: 10400}, weekly_hours_worked_before_lsr: {2026: 20}}
+    marital_units:
+      single_a: {members: [single_a]}
+      single_c: {members: [single_c]}
+      couple_ab: {members: [couple_a, couple_b]}
+      couple_c: {members: [couple_c]}
+      one_a: {members: [one_a]}
+      one_c: {members: [one_c]}
+      both_ab: {members: [both_a, both_b]}
+      both_c: {members: [both_c]}
+    tax_units:
+      single_ac: {members: [single_a, single_c]}
+      couple_abc: {members: [couple_a, couple_b, couple_c]}
+      one_ac: {members: [one_a, one_c]}
+      both_abc: {members: [both_a, both_b, both_c]}
+    spm_units:
+      single_ac: {members: [single_a, single_c]}
+      couple_abc: {members: [couple_a, couple_b, couple_c]}
+      one_ac: {members: [one_a, one_c]}
+      both_abc: {members: [both_a, both_b, both_c]}
+    households:
+      single: {members: [single_a, single_c], state_code: {2026: WI}}
+      couple: {members: [couple_a, couple_c, couple_b], state_code: {2026: WI}}
+      one: {members: [one_a, one_c], state_code: {2026: WI}}
+      both: {members: [both_a, both_c, both_b], state_code: {2026: WI}}
+  output:
+    wi_works: [653, 653, 218, 218]
+
+- name: Weekly hours before Wisconsin Works began
+  period: 1996-01
+  input:
+    people:
+      early_a: {age: {1996: 32}, weekly_hours_worked_before_lsr: {1996: 5}, wi_works_immigration_status_eligible: {1996: true}}
+      early_c: {age: {1996: 5}}
+    marital_units:
+      early_a: {members: [early_a]}
+      early_c: {members: [early_c]}
+    tax_units:
+      early_ac: {members: [early_a, early_c]}
+    spm_units:
+      early_ac: {members: [early_a, early_c]}
+    households:
+      early: {members: [early_a, early_c], state_code: {1996: WI}}
+  output:
+    wi_works_unsubsidized_hours: 5
+
+- name: A parent reporting no parenthood does not gain custody from the count
+  period: 2026-02
+  input:
+    people:
+      denied_a: {age: {2026: 41}, person_id: {2026: 1}, own_children_in_household: {2026: 2}, is_parent: {2026: false}}
+      denied_b: {age: {2026: 20}, parent_1_id: {2026: 1}}
+      denied_c: {age: {2026: 0}}
+    marital_units:
+      denied_a: {members: [denied_a]}
+      denied_b: {members: [denied_b]}
+      denied_c: {members: [denied_c]}
+    tax_units:
+      denied_abc: {members: [denied_a, denied_b, denied_c]}
+    spm_units:
+      denied_abc: {members: [denied_a, denied_b, denied_c]}
+    households:
+      denied: {members: [denied_a, denied_b, denied_c], state_code: {2026: WI}}
+  output:
+    wi_works: 0
+
+- name: Three-person income at and above 115 percent of $27,320
+  period: 2026-02
+  input:
+    people:
+      exact_a: {age: {2026: 32}, person_id: {2026: 1}}
+      exact_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 31418}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      exact_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      above_a: {age: {2026: 32}, person_id: {2026: 1}}
+      above_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 31419}, bank_account_assets: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      above_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    marital_units:
+      exact_a: {members: [exact_a]}
+      exact_b: {members: [exact_b]}
+      exact_c: {members: [exact_c]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+      above_c: {members: [above_c]}
+    tax_units:
+      exact_ac: {members: [exact_a, exact_c]}
+      exact_b: {members: [exact_b]}
+      above_ac: {members: [above_a, above_c]}
+      above_b: {members: [above_b]}
+    spm_units:
+      exact_ac: {members: [exact_a, exact_c]}
+      exact_b: {members: [exact_b]}
+      above_ac: {members: [above_a, above_c]}
+      above_b: {members: [above_b]}
+    households:
+      exact: {members: [exact_a, exact_b, exact_c], state_code: {2026: WI}}
+      above: {members: [above_a, above_b, above_c], state_code: {2026: WI}}
+  output:
+    wi_works: [653, 0, 0, 0]
+
+- name: Family resources at and above the limit
+  period: 2026-02
+  input:
+    people:
+      exact_a: {age: {2026: 32}, person_id: {2026: 1}}
+      exact_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 2500}, weekly_hours_worked_before_lsr: {2026: 40}}
+      exact_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      above_a: {age: {2026: 32}, person_id: {2026: 1}}
+      above_b: {age: {2026: 33}, person_id: {2026: 2}, employment_income: {2026: 12000}, bank_account_assets: {2026: 2501}, weekly_hours_worked_before_lsr: {2026: 40}}
+      above_c: {age: {2026: 5}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    marital_units:
+      exact_a: {members: [exact_a]}
+      exact_b: {members: [exact_b]}
+      exact_c: {members: [exact_c]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+      above_c: {members: [above_c]}
+    tax_units:
+      exact_ac: {members: [exact_a, exact_c]}
+      exact_b: {members: [exact_b]}
+      above_ac: {members: [above_a, above_c]}
+      above_b: {members: [above_b]}
+    spm_units:
+      exact_ac: {members: [exact_a, exact_c]}
+      exact_b: {members: [exact_b]}
+      above_ac: {members: [above_a, above_c]}
+      above_b: {members: [above_b]}
+    households:
+      exact: {members: [exact_a, exact_b, exact_c], state_code: {2026: WI}}
+      above: {members: [above_a, above_b, above_c], state_code: {2026: WI}}
+  output:
+    wi_works: [653, 0, 0, 0]

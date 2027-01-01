@@ -156,10 +156,12 @@ FORMULAS = {
         ["ssi_state_supplement_medicaid"],
         None,
     ),
+    # The formula opens its branch when Medicaid's work requirement counts for
+    # someone. In Colorado that takes a review from July in 2027, but not in 2028.
     "Colorado adult financial": (
-        household("CO", AGED_COUPLE, 2027),
+        household("CO", AGED_COUPLE, 2028),
         "co_adult_financial_medicaid_enrolled",
-        2027,
+        2028,
         ["co_adult_financial_medicaid"],
         None,
     ),
@@ -270,6 +272,27 @@ FORMULAS = {
         "relative_capital_gains_mtr_change",
         YEAR,
         ["baseline_behavioral_response", "behavioral_response_measurement"],
+        None,
+    ),
+    # The second application in the home is worked out in a copy.
+    "Oregon child care, two applications": (
+        {
+            **household(
+                "OR",
+                {
+                    "parent": {"age": 30, "or_erdc_filing_group_id": {"2026-01": 1}},
+                    "child": {"age": 3, "or_erdc_filing_group_id": {"2026-01": 1}},
+                    "sister": {"age": 28, "or_erdc_filing_group_id": {"2026-01": 2}},
+                    "cousin": {"age": 2, "or_erdc_filing_group_id": {"2026-01": 2}},
+                },
+            ),
+            "spm_units": {
+                "spm_unit": {"members": ["parent", "child", "sister", "cousin"]}
+            },
+        },
+        "or_erdc",
+        "2026-01",
+        ["or_erdc_application"],
         None,
     ),
     "employer Social Security tax": (

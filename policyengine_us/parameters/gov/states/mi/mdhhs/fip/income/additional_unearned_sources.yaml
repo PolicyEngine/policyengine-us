@@ -1,0 +1,15 @@
+description: Michigan counts these income sources, beyond the federal baseline list, as unearned income under the Family Independence Program.
+
+values:
+  0001-01-01: []
+  # The date of the cited manual edition. When the rule first applied is not known.
+  2026-10-01:
+    - workers_compensation
+
+metadata:
+  unit: list
+  period: month
+  label: Michigan FIP additional unearned income sources
+  reference:
+    - title: Michigan DHHS Bridges Eligibility Manual 503 - Income Unearned
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/503.pdf#page=45

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.id.dhw.iccp.eligibility.id_iccp_family_size import (
+    iccp_family_member,
+)
 
 
 class id_iccp_activity_eligible(Variable):
@@ -25,6 +28,15 @@ class id_iccp_activity_eligible(Variable):
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         # IDAPA 16.06.12.200 requires each parent in the household to be
         # engaged in a qualifying activity.
+        family_adults = is_head_or_spouse & iccp_family_member(
+            person, period, parameters
+        )
+        # Retain the original test if no head or spouse remains.
+        is_head_or_spouse = where(
+            spm_unit.project(spm_unit.any(family_adults)),
+            family_adults,
+            is_head_or_spouse,
+        )
         n_parents = spm_unit.sum(is_head_or_spouse)
         n_qualifying = spm_unit.sum(is_head_or_spouse & individually_eligible)
         all_parents_qualify = n_qualifying >= n_parents

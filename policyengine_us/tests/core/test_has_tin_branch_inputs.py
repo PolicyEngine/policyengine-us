@@ -161,3 +161,28 @@ def test_has_tin_follows_the_branch_read_contract(tree):
     for index in order:
         calculated = simulations[index].calculate("has_tin", YEAR)
         assert calculated.tolist() == [expected(index)], ("calculate", index)
+
+
+def test_a_branchs_own_has_tin_input_hides_an_earlier_legacy_one():
+    situation = _situation()
+    situation["people"] = {
+        "older_name": {"age": {YEAR: 30}, "has_itin": {YEAR: False}},
+        "newer_name": {"age": {YEAR: 30}, "has_tin": {YEAR: True}},
+    }
+    for group in ("tax_units", "households"):
+        for unit in situation[group].values():
+            unit["members"] = ["older_name", "newer_name"]
+    simulation = Simulation(situation=situation)
+    branch = simulation.get_branch("everyone_has_a_number")
+    branch.set_input("has_tin", YEAR, np.array([True, True]))
+    nested = branch.get_branch("nested")
+    sibling = simulation.get_branch("unchanged")
+
+    for current, expected in (
+        (branch, [True, True]),
+        (nested, [True, True]),
+        (simulation, [False, True]),
+        (sibling, [False, True]),
+    ):
+        actual = current.calculate("has_ssn_valid_for_work", YEAR)
+        assert actual.tolist() == expected

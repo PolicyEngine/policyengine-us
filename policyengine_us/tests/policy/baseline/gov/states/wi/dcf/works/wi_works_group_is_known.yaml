@@ -1,0 +1,1625 @@
+# Annual CSJ grants are 12 × $653 ($673 per month in 2009 and 2010).
+# A January denial leaves 11 payments. The at-risk placement pays 3 × $673.
+# The two-person annual limits are $24,322.50 and $24,886 from February 2026.
+# Separate marital units distinguish unmarried adults on the same tax return.
+- name: Two parents at $28,380 with no IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 38
+        employment_income: 28380
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 36
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 8
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [7836, 7836]
+
+- name: Two earners with no IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 21600
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        employment_income: 14400
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [0, 7836]
+
+- name: Second parent holds savings with no IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 12000
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+        bank_account_assets: 3200
+      third:
+        person_id: 3
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [0, 7836]
+
+- name: Two parents at $28,380 with one ID.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 38
+        employment_income: 28380
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 36
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [7836, 7836]
+
+- name: Two earners with one ID.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 21600
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        employment_income: 14400
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [0, 7836]
+
+- name: Second parent holds savings with one ID.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 12000
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+        bank_account_assets: 3200
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [0, 7836]
+
+- name: Two parents at $28,380 with both IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 38
+        employment_income: 28380
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 36
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        parent_2_id: 2
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [7836, 7836]
+
+- name: Two earners with both IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 21600
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        employment_income: 14400
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 2
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [0, 7836]
+
+- name: Second parent holds savings with both IDs.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 12000
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+        bank_account_assets: 3200
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 2
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [0, 7836]
+
+- name: Unidentified adult.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 27000
+      second:
+        person_id: 2
+        age: 34
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+      other_parent:
+        person_id: 1
+        age: 41
+        employment_income: 22080
+      other_child:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+        parent_2_id: 98
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+      u1: {members: [other_parent, other_child], state_code: WI}
+  output:
+    wi_works_group_is_known: [false, true]
+    wi_works: [7836, 7836]
+
+- name: Resident coparent.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 27000
+      second:
+        person_id: 2
+        age: 34
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Absent coparent.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 27000
+      second:
+        person_id: 2
+        age: 34
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 99
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: Grandparent earns with no links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 55
+        employment_income: 27600
+      second:
+        person_id: 2
+        age: 30
+      third:
+        person_id: 3
+        age: 8
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 7836
+
+- name: Grandparent earns with two reported parents.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 55
+        employment_income: 27600
+        own_children_in_household: 1
+      second:
+        person_id: 2
+        age: 30
+        own_children_in_household: 1
+      third:
+        person_id: 3
+        age: 8
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 7836
+
+- name: Grandparent earns with linked generations.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 55
+        employment_income: 27600
+      second:
+        person_id: 2
+        age: 30
+        parent_1_id: 1
+      third:
+        person_id: 3
+        age: 8
+        parent_1_id: 2
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_countable_income: 0
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Parent earns with no links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 55
+      second:
+        person_id: 2
+        age: 30
+        employment_income: 27600
+      third:
+        person_id: 3
+        age: 8
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 7836
+
+- name: Parent earns with linked generations.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 55
+      second:
+        person_id: 2
+        age: 30
+        employment_income: 27600
+        parent_1_id: 1
+      third:
+        person_id: 3
+        age: 8
+        parent_1_id: 2
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: Two siblings raising separate families.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 40
+        employment_income: 30000
+      second:
+        person_id: 2
+        age: 36
+      third:
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        parent_2_id: 98
+      fourth:
+        person_id: 4
+        age: 6
+        parent_1_id: 2
+        parent_2_id: 99
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+      fourth: {members: [fourth]}
+    tax_units:
+      u0t0: {members: [applicant, second, third, fourth]}
+    families:
+      u0: {members: [applicant, second, third, fourth]}
+    spm_units:
+      u0: {members: [applicant, second, third, fourth]}
+    households:
+      u0: {members: [applicant, second, third, fourth], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 7836
+
+- name: Verified at-risk pregnancy in a shared home.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 50
+        employment_income: 20400
+      second:
+        person_id: 2
+        age: 25
+        is_pregnant: true
+        current_pregnancy_month:
+          2026-01: 7
+          2026-02: 8
+          2026-03: 9
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        wi_works_verified_at_risk_pregnancy:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 2019
+
+- name: Grown child filing alone with links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 42
+        employment_income: 14400
+      second:
+        person_id: 2
+        age: 9
+        parent_1_id: 1
+      third:
+        person_id: 3
+        age: 20
+        employment_income: 21600
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u0t1: {members: [third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Grown child filing alone without links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 42
+        employment_income: 14400
+      second:
+        person_id: 2
+        age: 9
+      third:
+        person_id: 3
+        age: 20
+        employment_income: 21600
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u0t1: {members: [third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 0
+
+- name: Working teenager with parent ID.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 49
+        employment_income: 22080
+      second:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Working teenager without links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 49
+        employment_income: 22080
+      second:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Working nephew without links.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 47
+        employment_income: 22080
+      second:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Working nephew with absent parent.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 47
+        employment_income: 22080
+      second:
+        person_id: 2
+        age: 16
+        employment_income: 7692
+        parent_1_id: 99
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 0
+
+- name: Married parents with adult SSI.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 24000
+      second:
+        person_id: 2
+        age: 34
+        ssi:
+          2026-01: 800
+          2026-02: 800
+          2026-03: 800
+          2026-04: 800
+          2026-05: 800
+          2026-06: 800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+      third:
+        person_id: 3
+        age: 9
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units:
+      applicant: {members: [applicant, second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: Younger child outside parental custody.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 35
+        employment_income: 27600
+      second:
+        person_id: 2
+        age: 9
+        parent_1_id: 1
+      third:
+        person_id: 3
+        age: 6
+        parent_1_id: 1
+        wi_works_parent_1_has_custody: false
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: Property with no share.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+      second:
+        person_id: 2
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+      other_child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second], state_code: WI, household_other_real_estate_equity: 4000}
+      u1: {members: [other_parent, other_child], state_code: WI, household_other_real_estate_equity: 4000}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [7836, 7836]
+
+- name: Property with share of -1.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        wi_works_available_other_real_estate_equity: -1
+      second:
+        person_id: 2
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+      other_child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second], state_code: WI, household_other_real_estate_equity: 4000}
+      u1: {members: [other_parent, other_child], state_code: WI, household_other_real_estate_equity: 4000}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [7836, 7836]
+
+- name: Property with share of 0.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        wi_works_available_other_real_estate_equity: 0
+      second:
+        person_id: 2
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+      other_child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second], state_code: WI, household_other_real_estate_equity: 4000}
+      u1: {members: [other_parent, other_child], state_code: WI, household_other_real_estate_equity: 4000}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [7836, 7836]
+
+- name: Property with share of 2500.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        wi_works_available_other_real_estate_equity: 2500
+      second:
+        person_id: 2
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+      other_child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second], state_code: WI, household_other_real_estate_equity: 4000}
+      u1: {members: [other_parent, other_child], state_code: WI, household_other_real_estate_equity: 4000}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [7836, 7836]
+
+- name: Property with share of 2500.01.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        wi_works_available_other_real_estate_equity: 2500.01
+      second:
+        person_id: 2
+        age: 9
+      other_parent:
+        person_id: 1
+        age: 41
+      other_child:
+        person_id: 2
+        age: 10
+        parent_1_id: 1
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+      u1t0: {members: [other_parent, other_child]}
+    families:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    spm_units:
+      u0: {members: [applicant, second]}
+      u1: {members: [other_parent, other_child]}
+    households:
+      u0: {members: [applicant, second], state_code: WI, household_other_real_estate_equity: 4000}
+      u1: {members: [other_parent, other_child], state_code: WI, household_other_real_estate_equity: 4000}
+  output:
+    wi_works_group_is_known: [true, true]
+    wi_works: [0, 7836]
+
+- name: Annual earnings of $24322.5.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 24322.5
+      second:
+        person_id: 2
+        age: 9
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7836
+
+- name: Annual earnings of $24322.51.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 24322.51
+      second:
+        person_id: 2
+        age: 9
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7183
+
+- name: Annual earnings of $24886.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 24886
+      second:
+        person_id: 2
+        age: 9
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7183
+
+- name: Annual earnings of $24886.01.
+  period: 2026
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        employment_income: 24886.01
+      second:
+        person_id: 2
+        age: 9
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: WI}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: 2010 with 2 people.
+  period: 2010
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 36
+        tanf_gross_earned_income:
+          2010-01: 1220
+          2010-02: 1220
+          2010-03: 1220
+          2010-04: 1220
+          2010-05: 1220
+          2010-06: 1220
+          2010-07: 1220
+          2010-08: 1220
+          2010-09: 1220
+          2010-10: 1220
+          2010-11: 1220
+          2010-12: 1220
+        tanf_gross_unearned_income:
+          2010-01: 0
+          2010-02: 0
+          2010-03: 0
+          2010-04: 0
+          2010-05: 0
+          2010-06: 0
+          2010-07: 0
+          2010-08: 0
+          2010-09: 0
+          2010-10: 0
+          2010-11: 0
+          2010-12: 0
+      second:
+        person_id: 2
+        age: 16
+        tanf_gross_earned_income:
+          2010-01: 350
+          2010-02: 350
+          2010-03: 350
+          2010-04: 350
+          2010-05: 350
+          2010-06: 350
+          2010-07: 350
+          2010-08: 350
+          2010-09: 350
+          2010-10: 350
+          2010-11: 350
+          2010-12: 350
+        tanf_gross_unearned_income:
+          2010-01: 0
+          2010-02: 0
+          2010-03: 0
+          2010-04: 0
+          2010-05: 0
+          2010-06: 0
+          2010-07: 0
+          2010-08: 0
+          2010-09: 0
+          2010-10: 0
+          2010-11: 0
+          2010-12: 0
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: {2010: WI}}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 0
+
+- name: 2009 with 2 people.
+  period: 2009
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 38
+        tanf_gross_earned_income:
+          2009-01: 1396.29
+          2009-02: 1396.29
+          2009-03: 1396.29
+          2009-04: 1396.29
+          2009-05: 1396.29
+          2009-06: 1396.29
+          2009-07: 1396.29
+          2009-08: 1396.29
+          2009-09: 1396.29
+          2009-10: 1396.29
+          2009-11: 1396.29
+          2009-12: 1396.29
+        tanf_gross_unearned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+      second:
+        person_id: 2
+        age: 8
+        tanf_gross_earned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+        tanf_gross_unearned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+    tax_units:
+      u0t0: {members: [applicant, second]}
+    families:
+      u0: {members: [applicant, second]}
+    spm_units:
+      u0: {members: [applicant, second]}
+    households:
+      u0: {members: [applicant, second], state_code: {2009: WI}}
+  output:
+    wi_works_group_is_known: true
+    wi_works: 7403
+
+- name: 2009 with 3 people.
+  # The son of 20 could be raising a family of his own, so the size of three stays as on main:
+  # 12 x $673. By law, parent and child are two people: $673 from February, $7,403.
+  period: 2009
+  input:
+    people:
+      applicant:
+        person_id: 1
+        age: 38
+        tanf_gross_earned_income:
+          2009-01: 1396.29
+          2009-02: 1396.29
+          2009-03: 1396.29
+          2009-04: 1396.29
+          2009-05: 1396.29
+          2009-06: 1396.29
+          2009-07: 1396.29
+          2009-08: 1396.29
+          2009-09: 1396.29
+          2009-10: 1396.29
+          2009-11: 1396.29
+          2009-12: 1396.29
+        tanf_gross_unearned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+      second:
+        person_id: 2
+        age: 8
+        parent_1_id: 1
+        tanf_gross_earned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+        tanf_gross_unearned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+      third:
+        person_id: 3
+        age: 20
+        parent_1_id: 1
+        tanf_gross_earned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+        tanf_gross_unearned_income:
+          2009-01: 0
+          2009-02: 0
+          2009-03: 0
+          2009-04: 0
+          2009-05: 0
+          2009-06: 0
+          2009-07: 0
+          2009-08: 0
+          2009-09: 0
+          2009-10: 0
+          2009-11: 0
+          2009-12: 0
+    marital_units:
+      applicant: {members: [applicant]}
+      second: {members: [second]}
+      third: {members: [third]}
+    tax_units:
+      u0t0: {members: [applicant, second, third]}
+    families:
+      u0: {members: [applicant, second, third]}
+    spm_units:
+      u0: {members: [applicant, second, third]}
+    households:
+      u0: {members: [applicant, second, third], state_code: {2009: WI}}
+  output:
+    wi_works_group_is_known: false
+    wi_works: 8_076

@@ -1,4 +1,4 @@
-description: South Carolina uses this share of state median income as the income threshold under the Child Care Scholarship Program.
+description: South Carolina uses this share of state median income as the income threshold under the Child Care Scholarship Program. From October 2026, this limit applies to families already in the program.
 values:
   2022-10-01: 0.85
 
@@ -11,3 +11,7 @@ metadata:
       href: https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=88
     - title: SC CCDF State Plan FFY 2025-2027, Section 2.2.4
       href: https://www.scchildcare.org/media/cr5dc51w/submitted-version-of-the-ccdf-ffy-2025-2027-for-south-carolina-as-of-7-1-24pdf.pdf#page=25
+    - title: SC Child Care Scholarship Program Policy Manual Vol. 40, Section 3.4
+      href: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=114
+    - title: SC Child Care Income Guidelines Effective October 1, 2026
+      href: https://scchildcare.org/media/l3mj1s4l/income-guidelines-effective-october12026.pdf#page=1

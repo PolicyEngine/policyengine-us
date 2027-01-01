@@ -3,10 +3,15 @@
   period: 2026
   input: {or_ui_base_period_wages: 999, or_ui_high_quarter_wages: 600, or_ui_base_period_hours: 499, state_code: OR}
   output: {or_ui_monetarily_eligible: false}
-- name: Wage route at both boundaries
+# 1.5 x 666.66 = 999.99, one cent below 1,000. 1.5 x 666.67 = 1,000.005 is over it.
+- name: Wage route at the dollar floor and the highest quarter that passes
   period: 2026
-  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.666666, state_code: OR}
+  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.66, state_code: OR}
   output: {or_ui_monetarily_eligible: true}
+- name: Wage route at the dollar floor and a high quarter one cent too high
+  period: 2026
+  input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 666.67, state_code: OR}
+  output: {or_ui_monetarily_eligible: false}
 - name: Fails 1.5 times high-quarter test
   period: 2026
   input: {or_ui_base_period_wages: 1_000, or_ui_high_quarter_wages: 667, state_code: OR}
@@ -225,3 +230,29 @@
     # MBA = min(26 x $872, $166,666.68 / 3) = $22,672;
     # min((26 - 1) x $872, $22,672) = $21,800.
     or_ui: 21_800
+
+# An exact tie with cents, and one cent below it. Dollars stored in single precision
+# refused the tie.
+- name: Base-period wages with cents, exactly at the high-quarter multiple and below
+  period: 2026
+  input:
+    people:
+      person1:
+        or_ui_high_quarter_wages: 2_000.26
+        or_ui_base_period_wages: 3_000.39
+      person2:
+        or_ui_high_quarter_wages: 2_000.26
+        or_ui_base_period_wages: 3_000.38
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: OR
+  output:
+    # 1.5 x 2,000.26 = 3,000.39, above the 1,000 minimum. No hours are entered, so the
+    # hours route is closed.
+    or_ui_monetarily_eligible: [true, false]

@@ -1,0 +1,21 @@
+description: West Virginia requires a claimant with an earlier benefit year to earn at least this multiple of that year's weekly benefit rate in covered employment since that year began before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # HB 762 (1967), passed March 11, 1967 and in effect April 1, 1967, added
+  # §21A-6-1b with "eight times". HB 1904 (1985), passed April 13, 1985 and in
+  # effect from passage, reenacted it with "returned to work and" added.
+  1967-04-01: 8
+
+metadata:
+  unit: /1
+  period: year
+  label: West Virginia UI requalifying wage multiple of the prior weekly benefit rate
+  reference:
+    - title: W. Va. Code §21A-6-1b
+      href: https://code.wvlegislature.gov/21A-6-1B/
+    - title: W. Va. Code §21A-6-1b, Enrolled Committee Substitute for HB 762 (1967)
+      href: https://code.wvlegislature.gov/signed_bills/1967/1967-RS-HB762-SUB%20ENR_signed.pdf#page=18
+    - title: W. Va. Code §21A-6-1b, Enrolled HB 1904 (1985)
+      href: https://code.wvlegislature.gov/signed_bills/1985/1985-RS-HB1904-ENR_signed.pdf#page=26
+    - title: WorkForce West Virginia, Notice To Employees, WVUC-B-59 (effective July 1, 2025)
+      href: https://workforcewv.org/wp-content/uploads/2025/09/UC-Benefit-Rate-Poster-for-Website-Updated-7.25.pdf#page=1

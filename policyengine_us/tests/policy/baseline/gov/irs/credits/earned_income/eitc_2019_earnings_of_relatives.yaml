@@ -1,0 +1,1135 @@
+- name: Grown daughter on her mother's 2021 return
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060 without the daughter's 2019 wages.
+    eitc: 3060
+
+- name: Grown daughter with taxable care benefits on her mother's 2021 return
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 5000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 5000, 2021: 2500}, taxable_dependent_care_benefits_reported: {2021: 1000}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # The benefits count once: 2,500 + 1,000 is below 4,300, so the daughter is
+    # the relative. 34% x the mother's 9,000 of 2019 = 3,060.
+    eitc: 3060
+
+- name: Grown daughter on her mother's 2020 return
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2020: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060 without the daughter's 2019 wages.
+    eitc: 3060
+
+- name: Brother with a shared absent parent
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sister: {age: 30, person_id: -1, parent_1_id: -90, employment_income: {2019: 8000, 2021: 8000}}
+      brother: {age: 28, person_id: 2, parent_1_id: -90, employment_income: {2019: 16000, 2021: 0}}
+      child: {age: 5, person_id: 3, parent_1_id: -1}
+    tax_units:
+      sister: {members: [sister, brother, child]}
+    households:
+      sister: {members: [sister, brother, child], state_code: WA}
+  output:
+    # 34% x 8,000 = 2,720.
+    eitc: 2720
+
+- name: Dependent mother is the inferred head
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {age: 38, person_id: -1, parent_1_id: 2, employment_income: {2019: 9000, 2021: 9000}}
+      parent: {age: 60, person_id: 2, employment_income: {2019: 14000, 2021: 0}}
+      child: {age: 8, person_id: 3, parent_1_id: -1}
+    tax_units:
+      filer: {members: [filer, parent, child]}
+    households:
+      filer: {members: [filer, parent, child], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060.
+    eitc: 3060
+
+- name: The filer can still elect her own higher wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 5000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060 beats 34% x 5,000.
+    eitc: 3060
+
+- name: Half siblings share a parent in different slots
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sister: {age: 30, person_id: -1, parent_1_id: -90, parent_2_id: 91, employment_income: {2019: 8000, 2021: 8000}}
+      brother: {age: 28, person_id: 2, parent_1_id: 92, parent_2_id: -90, employment_income: {2019: 16000, 2021: 0}}
+      child: {age: 5, person_id: 3, parent_1_id: -1}
+    tax_units:
+      sister: {members: [sister, brother, child]}
+    households:
+      sister: {members: [sister, brother, child], state_code: WA}
+  output:
+    # 34% x 8,000 = 2,720.
+    eitc: 2720
+
+- name: New York City credits follow the federal election
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: NY, in_nyc: true}
+  output:
+    # 34% x 9,000 = 3,060. IT-215 gives 30% = 918 and 5% = 153.
+    eitc: 3060
+    ny_eitc: 918.0
+    nyc_eitc: 153.0
+
+- name: Mother earns 4299.99 in both years
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 4299.99, 2021: 4299.99}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # Both below limit, min(34% x 18,299.99, 3,618) = 3,618.
+    eitc: 3618
+
+- name: Mother earns 4300.00 in both years
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 4300, 2021: 4300}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 4300.00 rounds to 1,462.00.
+    eitc: 1462
+
+- name: Mother earns 4300.01 in both years
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 4300.01, 2021: 4300.01}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 4300.01 rounds to 1,462.00.
+    eitc: 1462
+
+- name: Daughter earns 4299.99 with mother at the limit
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 4300, 2021: 4300}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 4299.99}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 8,599.99 rounds to 2,924.00.
+    eitc: 2924
+
+- name: Daughter earns 4300.00 with mother at the limit
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 4300, 2021: 4300}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 4300}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # Neither below limit, min(34% x 18,300, 3,618) = 3,618.
+    eitc: 3618
+
+- name: Mother earned 8999.99 in 2019
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 8999.99, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x max(9,000, 8999.99) rounds to 3,060.00.
+    eitc: 3060
+
+- name: Mother earned 9000.00 in 2019
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x max(9,000, 9000.00) rounds to 3,060.00.
+    eitc: 3060
+
+- name: Mother earned 9000.01 in 2019
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000.01, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x max(9,000, 9000.01) rounds to 3,060.00.
+    eitc: 3060
+
+- name: Younger filer claims her older mother
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {age: 38, person_id: -1, parent_1_id: 2, employment_income: {2019: 14000, 2021: 8000}}
+      parent: {age: 62, person_id: 2}
+      child: {age: 8, person_id: 3, parent_1_id: -1}
+    tax_units:
+      filer: {members: [filer, parent, child]}
+    households:
+      filer: {members: [filer, parent, child], state_code: WA}
+  output:
+    # min(34% x 14,000, 3,618) = 3,618.
+    eitc: 3618
+
+- name: No election in 2022
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2022: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2022: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060.
+    eitc: 3060
+
+- name: Entered roles identify the dependent daughter
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 9000}, tax_unit_role_input: HEAD}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}, tax_unit_role_input: DEPENDENT}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060.
+    eitc: 3060
+
+- name: Spouses with different parents in 2021
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      husband: {age: 35, person_id: 4, parent_1_id: 80, parent_2_id: 81, employment_income: {2019: 7000, 2021: 7000}}
+      wife: {age: 33, person_id: 5, parent_1_id: 82, parent_2_id: 83, employment_income: {2019: 6000, 2021: 0}}
+      son: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      husband: {members: [husband, wife, son]}
+    households:
+      husband: {members: [husband, wife, son], state_code: WA}
+  output:
+    # min(34% x (7,000 + 6,000), 3618) = 3618.
+    eitc: 3618
+
+- name: Spouses with different parents in 2020
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      husband: {age: 35, person_id: 4, parent_1_id: 80, parent_2_id: 81, employment_income: {2019: 7000, 2020: 7000}}
+      wife: {age: 33, person_id: 5, parent_1_id: 82, parent_2_id: 83, employment_income: {2019: 6000, 2020: 0}}
+      son: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      husband: {members: [husband, wife, son]}
+    households:
+      husband: {members: [husband, wife, son], state_code: WA}
+  output:
+    # min(34% x (7,000 + 6,000), 3584) = 3584.
+    eitc: 3584
+
+- name: No ids leave a possible couple
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sister: {age: 30, employment_income: {2019: 8000, 2021: 8000}}
+      brother: {age: 28, employment_income: {2019: 16000, 2021: 0}}
+      child: {age: 5}
+    tax_units:
+      sister: {members: [sister, brother, child]}
+    households:
+      sister: {members: [sister, brother, child], state_code: WA}
+  output:
+    # min(34% x 24,000, 3,618) = 3,618.
+    eitc: 3618
+
+- name: Entered dependent brother without ids
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sister: {age: 30, employment_income: {2019: 8000, 2021: 8000}}
+      brother: {age: 28, employment_income: {2019: 16000, 2021: 0}, is_tax_unit_dependent: true}
+      child: {age: 5}
+    tax_units:
+      sister: {members: [sister, brother, child]}
+    households:
+      sister: {members: [sister, brother, child], state_code: WA}
+  output:
+    # 34% x 8,000 = 2,720.
+    eitc: 2720
+
+- name: Zero parent ids do not establish kinship
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      sister: {age: 30, person_id: -1, parent_1_id: 0, parent_2_id: 0, employment_income: {2019: 8000, 2021: 8000}}
+      brother: {age: 28, person_id: 2, parent_1_id: 0, parent_2_id: 0, employment_income: {2019: 16000, 2021: 0}}
+      child: {age: 5, person_id: 3, parent_1_id: 0, parent_2_id: 0}
+    tax_units:
+      sister: {members: [sister, brother, child]}
+    households:
+      sister: {members: [sister, brother, child], state_code: WA}
+  output:
+    # min(34% x 24,000, 3,618) = 3,618.
+    eitc: 3618
+
+- name: Single parent elects 2019 wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {age: 30, person_id: -1, employment_income: {2019: 12000, 2021: 8000}}
+      child: {age: 5, person_id: 3, parent_1_id: -1}
+    tax_units:
+      filer: {members: [filer, child]}
+    households:
+      filer: {members: [filer, child], state_code: WA}
+  output:
+    # min(34% x 12,000, 3,618) = 3,618.
+    eitc: 3618
+
+- name: Only the related pair excludes a second adult's wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 9000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      husband: {age: 35, person_id: 4, parent_1_id: 80, parent_2_id: 81, employment_income: {2019: 7000, 2021: 7000}}
+      wife: {age: 33, person_id: 5, parent_1_id: 82, parent_2_id: 83, employment_income: {2019: 6000, 2021: 0}}
+      son: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+      husband: {members: [husband, wife, son]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+      husband: {members: [husband, wife, son], state_code: WA}
+  output:
+    # 34% x 9,000 = 3,060 and min(34% x 13,000, 3,618) = 3,618.
+    eitc: [3060, 3618]
+
+- name: Single phase-out start with 26000 prior wages in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      husband: {age: 38, person_id: 4, employment_income: {2019: 12000, 2021: 8000}}
+      wife: {age: 36, person_id: 5, employment_income: {2019: 14000, 2021: 0}}
+      son: {age: 8, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+      couple: {members: [husband, wife, son]}
+    households:
+      second: {members: [husband, wife, son], state_code: WA}
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 8,000 beats 3,618 - 15.98% x 6,480 = 2,582.496.
+    # Joint return keeps 3,618 - 15.98% x (26,000 - 25,470).
+    eitc: [2720, 3533.306]
+
+- name: Single phase-out start with 26000 prior wages in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 26000, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 34% x 8,000 beats 3,584 - 15.98% x 6,670 = 2,518.134.
+    eitc: 2720
+
+- name: Single phase-out start with 19519.99 prior wages in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 19519.99, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 3,618 less 15.98% of prior wages above 19,520.
+    eitc: 3618
+
+- name: Single phase-out start with 19520 prior wages in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 19520, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 3,618 less 15.98% of prior wages above 19,520.
+    eitc: 3618
+
+- name: Single phase-out start with 19520.01 prior wages in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 19520.01, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # 3,618 less 15.98% of prior wages above 19,520.
+    eitc: 3617.998402
+
+- name: Grandmother and 3 children with 10000 co-parent wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      wife: {age: 38, person_id: 1, parent_1_id: 3, employment_income: {2019: 8000, 2021: 8000}}
+      husband: {age: 36, person_id: 2, employment_income: {2019: 10000, 2021: 10000}}
+      grandmother: {age: 62, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 8, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      child1: {age: 5, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      child2: {age: 3, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [wife, husband, grandmother, child0, child1, child2]}
+    households:
+      home: {members: [wife, husband, grandmother, child0, child1, child2], state_code: WA}
+  output:
+    # Inferred roles give 45% x 8,000. A shared marital unit or complete
+    # tax roles give the lawful min(45% x 18,000, 6,728) = 6,728.
+    eitc: 3600
+
+- name: Grandmother and 1 child with 10000 co-parent wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      wife: {age: 38, person_id: 1, parent_1_id: 3, employment_income: {2019: 8000, 2021: 8000}}
+      husband: {age: 36, person_id: 2, employment_income: {2019: 10000, 2021: 10000}}
+      grandmother: {age: 62, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 8, person_id: 4, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      return: {members: [wife, husband, grandmother, child0]}
+    households:
+      home: {members: [wife, husband, grandmother, child0], state_code: WA}
+  output:
+    # Inferred roles give 34% x 8,000. A shared marital unit or complete
+    # tax roles give the lawful min(34% x 18,000, 3,618) = 3,618.
+    eitc: 2720
+
+- name: Grandmother and 1 child with 4000 co-parent wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      wife: {age: 38, person_id: 1, parent_1_id: 3, employment_income: {2019: 8000, 2021: 8000}}
+      husband: {age: 36, person_id: 2, employment_income: {2019: 4000, 2021: 4000}}
+      grandmother: {age: 62, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 8, person_id: 4, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      return: {members: [wife, husband, grandmother, child0]}
+    households:
+      home: {members: [wife, husband, grandmother, child0], state_code: WA}
+  output:
+    # A supported partner is possible. Keep 34% x 8,000.
+    eitc: 2720
+
+- name: Grandmother and 1 child with 4000 co-parent wages and supplied marriage
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      wife: {age: 38, person_id: 1, parent_1_id: 3, employment_income: {2019: 8000, 2021: 8000}}
+      husband: {age: 36, person_id: 2, employment_income: {2019: 4000, 2021: 4000}}
+      grandmother: {age: 62, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 8, person_id: 4, parent_1_id: 2, parent_2_id: 1}
+    tax_units:
+      return: {members: [wife, husband, grandmother, child0]}
+    households:
+      home: {members: [wife, husband, grandmother, child0], state_code: WA}
+    marital_units:
+      couple: {members: [wife, husband]}
+      grandmother: {members: [grandmother]}
+      child: {members: [child0]}
+  output:
+    # min(34% x 12,000, 3,618).
+    eitc: 3618
+
+- name: Disabled sister with inferred roles
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {age: 30, person_id: 1, parent_1_id: -90, employment_income: {2019: 12000, 2021: 4000}}
+      sister: {age: 40, person_id: 2, parent_2_id: -90, is_permanently_and_totally_disabled: true, taxable_pension_income: 6000}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sister, child]}
+    households:
+      home: {members: [filer, sister, child], state_code: WA}
+  output:
+    # Inferred roles give 34% x 4,000. Entering the sister as a dependent
+    # counts two qualifying children and gives the lawful 40% x 12,000 = 4,800.
+    eitc: 1360
+
+- name: Disabled sister entered as dependent
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {age: 30, person_id: 1, parent_1_id: -90, employment_income: {2019: 12000, 2021: 4000}}
+      sister: {age: 40, person_id: 2, parent_2_id: -90, is_permanently_and_totally_disabled: true, taxable_pension_income: 6000, is_tax_unit_dependent: true}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sister, child]}
+    households:
+      home: {members: [filer, sister, child], state_code: WA}
+  output:
+    # Two qualifying children give 40% x 12,000.
+    eitc: 4800
+
+- name: Second grown child linked to mother in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      son: {age: 22, person_id: 4, parent_2_id: 1}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, son]}
+    households:
+      home: {members: [mother, daughter, grandchild, son], state_code: WA}
+  output:
+    eitc: 2720
+
+- name: Unlinked member aged 23 in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 23, person_id: 4}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, other]}
+    households:
+      home: {members: [mother, daughter, grandchild, other], state_code: WA}
+  output:
+    eitc: 3459.36
+
+- name: Single start with 19329.99 prior wages in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 19329.99, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    eitc: 3584
+
+- name: Single start with 19330 prior wages in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 19330, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    eitc: 3584
+
+- name: Single start with 19330.01 prior wages in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 19330.01, 2020: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2020: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    eitc: 3583.998402
+
+- name: Parent lost pay with grandmother and 1 qualifying child in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 20000, 2020: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10000, 2020: 10000}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3584
+
+- name: Parent lost pay with grandmother and 3 qualifying children in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 20000, 2020: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10000, 2020: 10000}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      child1: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      child2: {age: 10, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0, child1, child2]}
+    households:
+      home: {members: [parent, partner, grandmother, child0, child1, child2], state_code: WA}
+  output:
+    eitc: 6660
+
+- name: One earner with grandmother and both parents named in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2020: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2020: 0}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3459.36
+
+- name: One earner with grandmother and only earner named in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2020: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2020: 0}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3459.36
+
+- name: Joint pay of 8625 with grandmother in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 8625, 2020: 4325}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2020: 4300}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 8000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      child1: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      child2: {age: 10, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0, child1, child2]}
+    households:
+      home: {members: [parent, partner, grandmother, child0, child1, child2], state_code: WA}
+  output:
+    eitc: 3881.25
+
+- name: Joint pay of 10325 with grandmother in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 10325, 2020: 6025}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2020: 4300}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 10000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3510.5
+
+- name: Disabled co-parent with sheltered workshop wages in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 6025, 2020: 6025}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10025, 2020: 5300}, is_permanently_and_totally_disabled: true, sheltered_workshop_pay: 1000}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 10000, 2020: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 2410
+
+- name: Disabled filer with sibling and 1 young child in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 44, person_id: 1, parent_1_id: -90, employment_income: {2019: 5025, 2020: 0}, is_permanently_and_totally_disabled: true, taxable_private_pension_income: 6000}
+      sibling: {age: 30, person_id: 2, parent_2_id: -90, employment_income: {2019: 12000, 2020: 0}}
+      child0: {age: 4, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sibling, child0]}
+    households:
+      home: {members: [filer, sibling, child0], state_code: WA}
+  output:
+    eitc: 1708.5
+
+- name: Disabled filer with sibling and 2 young children in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 44, person_id: 1, parent_1_id: -90, employment_income: {2019: 5025, 2020: 0}, is_permanently_and_totally_disabled: true, taxable_private_pension_income: 6000}
+      sibling: {age: 30, person_id: 2, parent_2_id: -90, employment_income: {2019: 12000, 2020: 0}}
+      child0: {age: 4, person_id: 3, parent_1_id: 1}
+      child1: {age: 7, person_id: 4, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sibling, child0, child1]}
+    households:
+      home: {members: [filer, sibling, child0, child1], state_code: WA}
+  output:
+    eitc: 2010
+
+- name: Older disabled brother without earnings in 2020
+  period: 2020
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 30, person_id: 1, parent_1_id: -90, employment_income: {2019: 25000, 2020: 8000}}
+      brother: {age: 40, person_id: 2, parent_2_id: -90, is_permanently_and_totally_disabled: true}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, brother, child]}
+    households:
+      home: {members: [filer, brother, child], state_code: WA}
+  output:
+    eitc: 3584
+
+- name: Second grown child linked to mother in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      son: {age: 22, person_id: 4, parent_2_id: 1}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, son]}
+    households:
+      home: {members: [mother, daughter, grandchild, son], state_code: WA}
+  output:
+    eitc: 2720
+
+- name: Unlinked member aged 17 in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 17, person_id: 4}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, other]}
+    households:
+      home: {members: [mother, daughter, grandchild, other], state_code: WA}
+  output:
+    eitc: 4615.312
+
+- name: Unlinked member aged 18 in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 18, person_id: 4}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, other]}
+    households:
+      home: {members: [mother, daughter, grandchild, other], state_code: WA}
+  output:
+    eitc: 5868.382
+
+- name: Unlinked member aged 19 in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 19, person_id: 4}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, other]}
+    households:
+      home: {members: [mother, daughter, grandchild, other], state_code: WA}
+  output:
+    eitc: 3533.306
+
+- name: Unlinked member aged 23 in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 14000, 2021: 0}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 23, person_id: 4}
+    tax_units:
+      return: {members: [mother, daughter, grandchild, other]}
+    households:
+      home: {members: [mother, daughter, grandchild, other], state_code: WA}
+  output:
+    eitc: 3533.306
+
+- name: Parent lost pay with grandmother and 1 qualifying child in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 20000, 2021: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10000, 2021: 10000}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3618
+
+- name: Parent lost pay with grandmother and 3 qualifying children in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 20000, 2021: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10000, 2021: 10000}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      child1: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      child2: {age: 10, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0, child1, child2]}
+    households:
+      home: {members: [parent, partner, grandmother, child0, child1, child2], state_code: WA}
+  output:
+    eitc: 6728
+
+- name: One earner with grandmother and both parents named in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2021: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2021: 0}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3533.306
+
+- name: One earner with grandmother and only earner named in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2021: 8000}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2021: 0}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 14000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3533.306
+
+- name: Joint pay of 8625 with grandmother in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 8625, 2021: 4325}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2021: 4300}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 8000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      child1: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      child2: {age: 10, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0, child1, child2]}
+    households:
+      home: {members: [parent, partner, grandmother, child0, child1, child2], state_code: WA}
+  output:
+    eitc: 3881.25
+
+- name: Joint pay of 10325 with grandmother in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 10325, 2021: 6025}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 0, 2021: 4300}}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 10000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 3510.5
+
+- name: Disabled co-parent with sheltered workshop wages in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 6025, 2021: 6025}}
+      partner: {age: 32, person_id: 2, employment_income: {2019: 10025, 2021: 5300}, is_permanently_and_totally_disabled: true, sheltered_workshop_pay: 1000}
+      grandmother: {age: 66, person_id: 3, employment_income: {2019: 10000, 2021: 0}}
+      child0: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: [parent, partner, grandmother, child0]}
+    households:
+      home: {members: [parent, partner, grandmother, child0], state_code: WA}
+  output:
+    eitc: 2410
+
+- name: Disabled filer with sibling and 1 young child in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 44, person_id: 1, parent_1_id: -90, employment_income: {2019: 5025, 2021: 0}, is_permanently_and_totally_disabled: true, taxable_private_pension_income: 6000}
+      sibling: {age: 30, person_id: 2, parent_2_id: -90, employment_income: {2019: 12000, 2021: 0}}
+      child0: {age: 4, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sibling, child0]}
+    households:
+      home: {members: [filer, sibling, child0], state_code: WA}
+  output:
+    eitc: 1708.5
+
+- name: Disabled filer with sibling and 2 young children in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 44, person_id: 1, parent_1_id: -90, employment_income: {2019: 5025, 2021: 0}, is_permanently_and_totally_disabled: true, taxable_private_pension_income: 6000}
+      sibling: {age: 30, person_id: 2, parent_2_id: -90, employment_income: {2019: 12000, 2021: 0}}
+      child0: {age: 4, person_id: 3, parent_1_id: 1}
+      child1: {age: 7, person_id: 4, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, sibling, child0, child1]}
+    households:
+      home: {members: [filer, sibling, child0, child1], state_code: WA}
+  output:
+    eitc: 2010
+
+- name: Older disabled brother without earnings in 2021
+  period: 2021
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      filer: {age: 30, person_id: 1, parent_1_id: -90, employment_income: {2019: 25000, 2021: 8000}}
+      brother: {age: 40, person_id: 2, parent_2_id: -90, is_permanently_and_totally_disabled: true}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return: {members: [filer, brother, child]}
+    households:
+      home: {members: [filer, brother, child], state_code: WA}
+  output:
+    eitc: 3618
+
+- name: Current wages alone before the election in 2019
+  period: 2019
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: 8000}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      return: {members: [mother, daughter, grandchild]}
+    households:
+      home: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    eitc: 2720
+
+- name: An outside co-parent on one return leaves a sibling pair on another unchanged
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 4, parent_2_id: 2}
+      father: {age: 23, person_id: 4}
+      filer: {age: 38, person_id: 5, parent_1_id: -8, employment_income: {2019: 26000, 2021: 8000}}
+      sister: {age: 35, person_id: 6, parent_2_id: -8}
+      brother: {age: 32, person_id: 7, parent_1_id: -8}
+      child: {age: 5, person_id: 8, parent_1_id: 5}
+    tax_units:
+      first: {members: [mother, daughter, grandchild, father]}
+      second: {members: [filer, sister, brother, child]}
+    households:
+      first: {members: [mother, daughter, grandchild, father], state_code: WA}
+      second: {members: [filer, sister, brother, child], state_code: NY}
+  output:
+    eitc: [3533.306, 2720]

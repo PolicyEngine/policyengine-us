@@ -30,3 +30,160 @@
         members: person
   output:
     acp: 75 * 12
+
+- name: January WIC qualifies but May, June and October follow the enrollment freeze
+  period: 2024
+  input:
+    state_code: [OH, OH, OH, OH]
+    age: [29, 29, 29, 29]
+    is_pregnant: [true, true, true, true]
+    employment_income: [56_000, 56_000, 56_000, 56_000]
+    broadband_cost: [720, 720, 720, 720]
+    receives_wic:
+      2024-01: [true, false, false, false]
+      2024-02: [false, false, false, false]
+      2024-05: [false, true, false, false]
+      2024-06: [false, false, true, false]
+      2024-07: [false, false, false, false]
+      2024-10: [false, false, false, true]
+      2024-11: [false, false, false, false]
+  output:
+    # FCC DA 24-23 para. 21 froze enrollment February 8. Only January
+    # precedes the freeze here, so only that home gets the discount. Its bill
+    # is $720 / 12 = $60 a month, so January-April pay 4 x $30 and May $14
+    # (FCC DA 24-342). FCC DOC-399712A1 ends ACP June 1.
+    acp: [134, 0, 0, 0]
+
+- name: Neither March nor October WIC allows new ACP enrollment
+  period: 2024
+  input:
+    age: [29, 29]
+    state_code: [OH, OH]
+    employment_income: [56_000, 56_000]
+    broadband_cost: [720, 720]
+    receives_wic:
+      2024-03: [true, false]
+      2024-04: [false, false]
+      2024-10: [false, true]
+      2024-11: [false, false]
+  output:
+    # Both first receipts follow the February 8 freeze (DA 24-23 para. 21),
+    # so neither household gets a discount.
+    acp: [0, 0]
+
+- name: Both October and May SNAP qualify for Lifeline alone
+  period: 2024
+  input:
+    state_code: [OH, OH]
+    age: [39, 39]
+    employment_income: [48_000, 48_000]
+    broadband_cost: [720, 720]
+    receives_snap:
+      2024-05: [false, true]
+      2024-06: [false, false]
+      2024-10: [true, false]
+      2024-11: [false, false]
+  output:
+    lifeline: [111, 111]
+    # DA 24-23 para. 21 closed ACP enrollment February 8. Both are too
+    # late for ACP ($0), while Lifeline still pays $9.25 x 12 each.
+    acp: [0, 0]
+
+- name: SNAP payments from October through December cannot qualify through Lifeline
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    snap:
+      2024-01: 0
+      2024-10: 100
+      2024-11: 100
+      2024-12: 100
+  output:
+    lifeline: 111
+    acp: 0
+
+- name: August SSI or Tribal TANF receipt alone is too late for ACP on Tribal land
+  period: 2024
+  input:
+    state_code: [OH, OH]
+    age: [39, 39]
+    employment_income: [48_000, 48_000]
+    broadband_cost: [720, 720]
+    is_on_tribal_land: [true, true]
+    receives_ssi:
+      2024-08: [true, false]
+      2024-09: [false, false]
+    receives_tanf:
+      2024-08: [false, true]
+      2024-09: [false, false]
+  output:
+    acp: [0, 0]
+
+- name: Income below twice the poverty guideline qualifies without program receipt
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 30_119
+    broadband_cost: 720
+  output:
+    # 4 x $30 + $14.
+    acp: 134
+
+- name: Entered Lifeline without any listed program still qualifies
+  period: 2024
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    lifeline: 1
+  output:
+    # ($720 - $1) / 12 = $59.92 a month: 4 x $30 + $14.
+    acp: 134
+
+- name: October WIC opens the discount from October 2022
+  period: 2022
+  input:
+    state_code: OH
+    age: 29
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2022-10: true
+      2022-11: false
+  output:
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
+
+- name: October WIC opens the discount from October 2023
+  period: 2023
+  input:
+    state_code: OH
+    age: 29
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2023-10: true
+      2023-11: false
+  output:
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
+
+- name: Entered Lifeline no longer qualifies if a reform takes Lifeline off the ACP list
+  period: 2024
+  input:
+    # 47 USC 1752(a)(6)(A) is the Lifeline route. The other routes stay on the list.
+    gov.fcc.acp.categorical_eligibility: [is_approved_for_free_or_reduced_price_school_meals, pell_grant, wic, receives_wic]
+    state_code: OH
+    age: 39
+    employment_income: 48_000
+    broadband_cost: 720
+    lifeline: 1
+  output:
+    acp: 0

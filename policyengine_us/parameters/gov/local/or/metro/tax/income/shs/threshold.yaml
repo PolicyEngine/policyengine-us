@@ -1,0 +1,34 @@
+description: Metro taxes Oregon taxable income above this amount for Supportive Housing Services.
+# Metro adjusts thresholds annually for inflation from 2026. Holding the
+# 2027 amounts fixed may overstate tax from 2028 to 2030, the last tax year.
+metadata:
+  label: Metro Supportive Housing Services income tax threshold
+  unit: currency-USD
+  period: year
+  propagate_metadata_to_children: true
+  breakdown:
+    - filing_status
+  reference:
+    - title: Portland Revenue Division, Metro Supportive Housing Services personal income tax
+      href: https://www.portland.gov/revenue/personal-tax
+
+SINGLE:
+  2021-01-01: 125_000
+  2026-01-01: 128_000
+  2027-01-01: 132_000
+SEPARATE:
+  2021-01-01: 125_000
+  2026-01-01: 128_000
+  2027-01-01: 132_000
+JOINT:
+  2021-01-01: 200_000
+  2026-01-01: 205_000
+  2027-01-01: 211_000
+HEAD_OF_HOUSEHOLD:
+  2021-01-01: 200_000
+  2026-01-01: 205_000
+  2027-01-01: 211_000
+SURVIVING_SPOUSE:
+  2021-01-01: 200_000
+  2026-01-01: 205_000
+  2027-01-01: 211_000

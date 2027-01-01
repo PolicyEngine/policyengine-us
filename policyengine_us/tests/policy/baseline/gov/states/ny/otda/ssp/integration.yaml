@@ -173,9 +173,10 @@
     snap_unearned_income: 12_972
     hud_unearned_income: 12_972
     # SNAP with the 877 utility allowance: 168 a month in January to September
-    # (298 - 130) and 180 in October to December (306 - 126), 2_052 a year.
-    # SSI 11_928 + 1_044 + 2_052 = 15_024.
-    spm_unit_benefits: 15_024
+    # (298 - 130). In October to December the allowance is projected at 908
+    # (877 * 333.952 / 322.561): 189 a month (306 - 117). 2_079 a year.
+    # SSI 11_928 + 1_044 + 2_079 = 15_051.
+    spm_unit_benefits: 15_051
 
 - name: Case 8, part-time earnings reduce SSI but not the state payment.
   period: 2026-01

@@ -6,8 +6,8 @@
 #   plan page S25 (KS 14-0021-MM1) eliminates the requirement
 #   (parent/requires_deprivation.yaml), so an income-eligible two-parent
 #   household qualifies in the parent group, as a single parent does.
-# KS Medicaid 2026 anchors (MACPAC FY 2023 Exhibit 22 uprated via bridged CMS NHE 1.18889012):
-# ADULT_PARENT_OR_PREGNANT = $8,154.75; CHILD = $4,857.83.
+# KS Medicaid 2026 anchors (MACPAC FY 2024 Exhibit 22 uprated via bridged CMS NHE 1.12020279):
+# ADULT_PARENT_OR_PREGNANT = $8,155.48; CHILD = $5,598.99.
 - name: medicaid_ks_single_parent_below_38pct_fpl_limit (ks)
   period: 2026
   absolute_error_margin: 0.1
@@ -72,8 +72,8 @@
         msp_eligible: false
         # 8,000 / 21,640 (2p FPG) = 0.370 FPL <= KS parent limit 0.38 ->
         # PARENT (TX baseline limit 0.19 would reject this income).
-        # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,154.75.
-        medicaid: 8_154.75
+        # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,155.48.
+        medicaid: 8_155.48
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
         chip: 0.0
@@ -84,8 +84,8 @@
         is_ssi_aged: false
         msp: 0.0
         msp_eligible: false
-        # 0.370 FPL < KS young child limit 1.54: 2026 KS CHILD anchor = 4,857.83.
-        medicaid: 4_857.83
+        # 0.370 FPL < KS young child limit 1.54: 2026 KS CHILD anchor = 5,598.99.
+        medicaid: 5_598.99
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
         chip: 0.0
@@ -176,8 +176,8 @@
         # requirement, so a two-parent (joint-filing) household qualifies
         # as a single parent does: both parents are PARENT. KS has no
         # adult expansion (-inf), so the parent group is their only route.
-        # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,154.75.
-        medicaid: 8_154.75
+        # 2026 KS ADULT_PARENT_OR_PREGNANT anchor = 8,155.48.
+        medicaid: 8_155.48
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
         chip: 0.0
@@ -189,7 +189,7 @@
         msp: 0.0
         msp_eligible: false
         # The spouse qualifies on the same household income.
-        medicaid: 8_154.75
+        medicaid: 8_155.48
         is_medicaid_eligible: true
         medicaid_category: 5  # PARENT
         chip: 0.0
@@ -201,8 +201,8 @@
         msp: 0.0
         msp_eligible: false
         # The child's result does not depend on the parents' eligibility:
-        # 2026 KS CHILD anchor = 4,857.83 (isolated per person in household mode).
-        medicaid: 4_857.83
+        # 2026 KS CHILD anchor = 5,598.99 (isolated per person in household mode).
+        medicaid: 5_598.99
         is_medicaid_eligible: true
         medicaid_category: 1  # YOUNG_CHILD
         chip: 0.0

@@ -1,4 +1,4 @@
-description: Refundable credits that CBO household federal taxes subtract beyond those in income_tax.
+description: Refundable credits and repaid advance credit payments that CBO household federal taxes subtract beyond the credits in income_tax.
 values:
   0000-01-01:
     # CBO's individual income taxes include the premium tax credit, which
@@ -7,6 +7,9 @@ values:
     # coverage family (26 CFR 1.36B-3(d)(1)), so a credit larger than the
     # premium is not subtracted in full.
     - used_aca_ptc
+    # Advance payments above that credit. income_tax includes their repayment
+    # (26 U.S.C. 36B(f)(2)), so the receipt comes off here and the two cancel.
+    - repaid_advance_ptc_in_force
 
 metadata:
   unit: list
@@ -17,3 +20,5 @@ metadata:
       href: https://www.cbo.gov/system/files/2024-09/60341-income.pdf#page=42
     - title: 26 CFR 1.36B-3(d)(1) - Premium assistance amount
       href: https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1
+    - title: 26 U.S.C. 36B(f)(2) - Excess advance payments
+      href: https://www.law.cornell.edu/uscode/text/26/36B#f_2

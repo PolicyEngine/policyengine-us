@@ -1097,3 +1097,222 @@
   output:
     # $433 x 0.9235 = $399.88.
     tax_unit_is_required_to_file: false
+
+# Several incomes with cents, at the level and one cent from it. 2025 joint
+# level with one spouse aged 65: $31,500 + $1,600 = $33,100, and a return is
+# due only above it. 2026: $32,200 + $1,650 = $33,850, and a return is due at
+# or above it.
+
+- name: Several incomes with cents, 2025, a couple with exactly $33,100.00 need not file
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 32_788.26
+        non_sch_d_capital_gains: 34.80
+        taxable_interest_income: 109.92
+        rental_income: 14.92
+        dividend_income: 152.10
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 32,788.26 + 34.80 + 109.92 + 14.92 + 152.10 = 33,100.00, not above the
+    # level.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2025, a couple with $33,100.01 must file
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 31_785.78
+        non_sch_d_capital_gains: 302.58
+        taxable_interest_income: 738.58
+        rental_income: 178.49
+        dividend_income: 94.58
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 31,785.78 + 302.58 + 738.58 + 178.49 + 94.58 = 33,100.01.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2025, each spouse has two and the couple has exactly $33,100.00
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 18_420.37
+        taxable_interest_income: 512.44
+      person2:
+        age: 60
+        employment_income: 13_805.66
+        dividend_income: 361.53
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # (18,420.37 + 512.44) + (13,805.66 + 361.53) = 18,932.81 + 14,167.19 =
+    # 33,100.00.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2025, each spouse has two and the couple has $33,100.01
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 18_420.37
+        taxable_interest_income: 512.44
+      person2:
+        age: 60
+        employment_income: 13_805.66
+        dividend_income: 361.54
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 18,932.81 + (13,805.66 + 361.54) = 18,932.81 + 14,167.20 = 33,100.01.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a couple with $33,849.99 need not file
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 32_315.10
+        non_sch_d_capital_gains: 521.09
+        taxable_interest_income: 29.85
+        rental_income: 890.03
+        dividend_income: 93.92
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 32,315.10 + 521.09 + 29.85 + 890.03 + 93.92 = 33,849.99, less than the
+    # level.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2026, a couple with exactly $33,850.00 must file
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 67
+        employment_income: 31_967.28
+        non_sch_d_capital_gains: 824.66
+        taxable_interest_income: 326.58
+        rental_income: 20.33
+        dividend_income: 711.15
+      person2:
+        age: 60
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 31,967.28 + 824.66 + 326.58 + 20.33 + 711.15 = 33,850.00.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a single filer with exactly $16,100.00 must file
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 15_673.31
+    taxable_interest_income: 237.52
+    dividend_income: 189.17
+  output:
+    # 15,673.31 + 237.52 + 189.17 = 16,100.00.
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2026, a single filer with $16,099.99 need not file
+  period: 2026
+  input:
+    filing_status: SINGLE
+    age: 40
+    employment_income: 15_673.31
+    taxable_interest_income: 237.52
+    dividend_income: 189.16
+  output:
+    # 15,673.31 + 237.52 + 189.16 = 16,099.99.
+    tax_unit_is_required_to_file: false
+
+- name: Several incomes with cents, 2017, a spouse's own gross income of exactly the $4,050 exemption amount
+  period: 2017
+  input: &own_income_2017
+    people:
+      head:
+        age: 30
+        employment_income: 3_901.38
+        taxable_interest_income: 12.44
+        dividend_income: 136.18
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: TX
+  output:
+    # 3,901.38 + 12.44 + 136.18 = 4,050.00, which "equals or exceeds the
+    # exemption amount" (section 6012(a)(1)(A)). The head loses (iv), as in
+    # the 2017 cases above. No other test applies: the limited standard
+    # deduction is $3,901.38 + $350 = $4,251.38, above $4,050.
+    filing_status: JOINT
+    tax_unit_is_required_to_file: true
+
+- name: Several incomes with cents, 2017, a spouse's own gross income a cent under the exemption amount
+  period: 2017
+  input:
+    <<: *own_income_2017
+    people:
+      head:
+        age: 30
+        employment_income: 3_901.38
+        taxable_interest_income: 12.44
+        dividend_income: 136.17
+      spouse:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+  output:
+    # 3,901.38 + 12.44 + 136.17 = 4,049.99.
+    filing_status: JOINT
+    tax_unit_is_required_to_file: false

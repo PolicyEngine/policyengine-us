@@ -2273,3 +2273,901 @@
     medicaid_uses_non_filer_rules: [false, false, true]
     medicaid_household_size: [2, 2, 2]
     medicaid_household_income: [40_000, 40_000, 0]
+
+# Ohio Admin. Code 5160:1-4-01(C)(4), 42 CFR 435.603(f)(2)(ii) and (f)(3).
+# Each home reuses the same person ids. Only the absent-parent home supplies
+# is_parent explicitly. The other homes rely on their own reported counts.
+# Ohio rounds the standard and disregard separately (2026 standards sheet).
+# Two people: 12 x ($2,814 + $91) = $34,860. Three: 12 x ($3,552 + $114) = $43,992.
+# $39,000 + $4,992 is exactly the three-person limit. One cent more fails.
+- name: Ohio counts a uniquely reported second parent and both wages for an insured child
+  period: 2026
+  # Float32 wage sums can differ by a fraction of a cent from the annual total.
+  # Eligibility still has to change exactly one cent above the limit.
+  absolute_error_margin: 0.01
+  input:
+    people:
+      employer_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      employer_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      employer_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      absent_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000, is_parent: true}
+      absent_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0, is_parent: true}
+      absent_child: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 99, has_esi: true}
+      direct_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      direct_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      direct_child: {age: 3, person_id: 3, parent_1_id: 1, has_non_marketplace_direct_purchase_health_coverage_at_interview: true}
+      reverse_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      reverse_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      reverse_child: {age: 3, person_id: 3, parent_2_id: 1, has_esi: true}
+      both_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      both_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      both_child: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2, has_esi: true}
+      below_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      below_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_991.99}
+      below_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      at_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      at_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_992}
+      at_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      above_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      above_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 4_992.01}
+      above_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      competing_a: {age: 39, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      competing_b: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 0}
+      competing_child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+      competing_c: {age: 35, person_id: 4, own_children_in_household: 1}
+    tax_units:
+      employer_return: {members: [employer_a, employer_child], medicaid_expects_to_file: true}
+      employer_separate: {members: [employer_b], medicaid_expects_to_file: true}
+      absent_return: {members: [absent_a, absent_child], medicaid_expects_to_file: true}
+      absent_separate: {members: [absent_b], medicaid_expects_to_file: true}
+      direct_return: {members: [direct_a, direct_child], medicaid_expects_to_file: true}
+      direct_separate: {members: [direct_b], medicaid_expects_to_file: true}
+      reverse_return: {members: [reverse_a, reverse_child], medicaid_expects_to_file: true}
+      reverse_separate: {members: [reverse_b], medicaid_expects_to_file: true}
+      both_return: {members: [both_a, both_child], medicaid_expects_to_file: true}
+      both_separate: {members: [both_b], medicaid_expects_to_file: true}
+      below_return: {members: [below_a, below_child], medicaid_expects_to_file: true}
+      below_separate: {members: [below_b], medicaid_expects_to_file: true}
+      at_return: {members: [at_a, at_child], medicaid_expects_to_file: true}
+      at_separate: {members: [at_b], medicaid_expects_to_file: true}
+      above_return: {members: [above_a, above_child], medicaid_expects_to_file: true}
+      above_separate: {members: [above_b], medicaid_expects_to_file: true}
+      competing_return: {members: [competing_a, competing_child], medicaid_expects_to_file: true}
+      competing_separate: {members: [competing_b], medicaid_expects_to_file: true}
+      competing_third: {members: [competing_c]}
+    families:
+      employer: {members: [employer_a, employer_b, employer_child]}
+      absent: {members: [absent_a, absent_b, absent_child]}
+      direct: {members: [direct_a, direct_b, direct_child]}
+      reverse: {members: [reverse_a, reverse_b, reverse_child]}
+      both: {members: [both_a, both_b, both_child]}
+      below: {members: [below_a, below_b, below_child]}
+      at: {members: [at_a, at_b, at_child]}
+      above: {members: [above_a, above_b, above_child]}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c]}
+    spm_units:
+      employer: {members: [employer_a, employer_b, employer_child]}
+      absent: {members: [absent_a, absent_b, absent_child]}
+      direct: {members: [direct_a, direct_b, direct_child]}
+      reverse: {members: [reverse_a, reverse_b, reverse_child]}
+      both: {members: [both_a, both_b, both_child]}
+      below: {members: [below_a, below_b, below_child]}
+      at: {members: [at_a, at_b, at_child]}
+      above: {members: [above_a, above_b, above_child]}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c]}
+    households:
+      employer: {members: [employer_a, employer_b, employer_child], state_code: OH}
+      absent: {members: [absent_a, absent_b, absent_child], state_code: OH}
+      direct: {members: [direct_a, direct_b, direct_child], state_code: OH}
+      reverse: {members: [reverse_a, reverse_b, reverse_child], state_code: OH}
+      both: {members: [both_a, both_b, both_child], state_code: OH}
+      below: {members: [below_a, below_b, below_child], state_code: OH}
+      at: {members: [at_a, at_b, at_child], state_code: OH}
+      above: {members: [above_a, above_b, above_child], state_code: OH}
+      competing: {members: [competing_a, competing_b, competing_child, competing_c], state_code: OH}
+  output:
+    people:
+      employer_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      absent_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: false
+      direct_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      reverse_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      both_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+      below_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_991.99
+        is_medicaid_eligible: true
+      at_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_992
+        is_medicaid_eligible: true
+      above_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 43_992.01
+        is_medicaid_eligible: false
+      competing_child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: false
+
+# The same home by itself, without an entry of is_parent.
+- name: Ohio counts the second parent by the reported count alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      father: {age: 39, person_id: 2, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+    tax_units:
+      mother_return: {members: [mother, child], medicaid_expects_to_file: true}
+      father_return: {members: [father], medicaid_expects_to_file: true}
+    families:
+      family: {members: [mother, father, child]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: OH}
+  output:
+    people:
+      child:
+        medicaid_tax_dependent_exception_living_with_both_parents: true
+        medicaid_household_size: 3
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: true
+
+# The grandmother's one own child is the mother, who has no parent id. She is
+# no parent of the grandchild (42 CFR 435.603(b)), so (f)(2) gives the child the
+# mother's household: $25,000 against 12 x ($3,715 + $91) = $45,672. With the
+# grandmother it would be $65,000 against $57,648 for three.
+- name: A grandmother whose own child is the named mother is not a second parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, person_id: 1, own_children_in_household: 1, employment_income: 25_000}
+      grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      mother_return: {members: [mother, child], medicaid_expects_to_file: true}
+      grandmother_return: {members: [grandmother], medicaid_expects_to_file: true}
+    families:
+      family: {members: [mother, grandmother, child]}
+    spm_units:
+      unit: {members: [mother, grandmother, child]}
+    households:
+      home: {members: [mother, grandmother, child], state_code: OH}
+  output:
+    people:
+      child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+
+# Claimed by somebody who isn't a parent, (f)(2)(i): the child and the mother,
+# $4,000. The grandmother's $60,000 doesn't count.
+- name: A grandmother who claims the grandchild is not a second parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 22, person_id: 1, own_children_in_household: 1, employment_income: 4_000}
+      grandmother: {age: 50, person_id: 2, own_children_in_household: 1, employment_income: 60_000}
+      child: {age: 3, person_id: 3, parent_1_id: 1}
+    tax_units:
+      mother_return: {members: [mother]}
+      grandmother_return: {members: [grandmother, child], medicaid_expects_to_file: true}
+    families:
+      family: {members: [mother, grandmother, child]}
+    spm_units:
+      unit: {members: [mother, grandmother, child]}
+    households:
+      home: {members: [mother, grandmother, child], state_code: OH}
+  output:
+    people:
+      child:
+        medicaid_household_size: 2
+        medicaid_household_income: 4_000
+        is_medicaid_eligible: true
+
+# An adult's count is spent on a child whose stepparent the adult is, and it
+# also fits a person who has one parent id and a blank one. (f)(3) then gives the
+# child the mother's household: $25,000 against 12 x ($3,715 + $91) = $45,672.
+# With the relative's wages the child would lose coverage.
+
+- name: A relative whose count another person at home explains is not a second parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather_mother: {age: 30, person_id: 1, parent_1_id: 3, own_children_in_household: 1, employment_income: 25_000}
+      grandfather_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      grandfather_grandfather: {age: 60, person_id: 3, own_children_in_household: 1}
+      grandfather_child: {age: 5, person_id: 4, parent_1_id: 1}
+      grandmother_mother: {age: 30, person_id: 1, parent_1_id: 2, own_children_in_household: 1, employment_income: 25_000}
+      grandmother_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      grandmother_grandfather: {age: 60, person_id: 3, own_children_in_household: 1}
+      grandmother_child: {age: 5, person_id: 4, parent_1_id: 1}
+      aunt_mother: {age: 30, person_id: 1, own_children_in_household: 1, employment_income: 25_000}
+      aunt_aunt: {age: 35, person_id: 2, own_children_in_household: 1, employment_income: 50_000}
+      aunt_uncle: {age: 36, person_id: 3, own_children_in_household: 1, employment_income: 20_000}
+      aunt_child: {age: 5, person_id: 4, parent_1_id: 1}
+      aunt_cousin: {age: 6, person_id: 5, parent_1_id: 3}
+      remarried_mother: {age: 30, person_id: 1, parent_1_id: 4, own_children_in_household: 1, employment_income: 25_000}
+      remarried_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      remarried_child: {age: 5, person_id: 3, parent_1_id: 1}
+      remarried_grandfather: {age: 60, person_id: 4, employment_income: 10_000}
+      remarried_wife: {age: 57, person_id: 5, employment_income: 10_000}
+    tax_units:
+      grandfather_1: {members: [grandfather_mother, grandfather_child], medicaid_expects_to_file: true}
+      grandfather_2: {members: [grandfather_grandmother, grandfather_grandfather], medicaid_expects_to_file: true}
+      grandmother_1: {members: [grandmother_mother, grandmother_child], medicaid_expects_to_file: true}
+      grandmother_2: {members: [grandmother_grandmother, grandmother_grandfather], medicaid_expects_to_file: true}
+      aunt_1: {members: [aunt_mother, aunt_child], medicaid_expects_to_file: true}
+      aunt_2: {members: [aunt_aunt, aunt_uncle, aunt_cousin], medicaid_expects_to_file: true}
+      remarried_1: {members: [remarried_mother, remarried_child], medicaid_expects_to_file: true}
+      remarried_2: {members: [remarried_grandmother], medicaid_expects_to_file: true}
+      remarried_3: {members: [remarried_grandfather, remarried_wife], medicaid_expects_to_file: true}
+    marital_units:
+      grandfather_1: {members: [grandfather_mother]}
+      grandfather_2: {members: [grandfather_child]}
+      grandfather_3: {members: [grandfather_grandmother, grandfather_grandfather]}
+      grandmother_1: {members: [grandmother_mother]}
+      grandmother_2: {members: [grandmother_child]}
+      grandmother_3: {members: [grandmother_grandmother, grandmother_grandfather]}
+      aunt_1: {members: [aunt_mother]}
+      aunt_2: {members: [aunt_child]}
+      aunt_3: {members: [aunt_aunt, aunt_uncle]}
+      aunt_4: {members: [aunt_cousin]}
+      remarried_1: {members: [remarried_mother]}
+      remarried_2: {members: [remarried_child]}
+      remarried_3: {members: [remarried_grandmother]}
+      remarried_4: {members: [remarried_grandfather, remarried_wife]}
+    families:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child]}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child]}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin]}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife]}
+    spm_units:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child]}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child]}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin]}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife]}
+    households:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child], state_code: OH}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child], state_code: OH}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin], state_code: OH}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife], state_code: OH}
+  output:
+    people:
+      grandfather_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      grandmother_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      aunt_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      remarried_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+
+# The count of the man of 45 fits the child and the mother of 30, so it stays
+# open which one is his. Entering parent_2_id: 2 settles it.
+- name: A count that also fits the named parent leaves the household unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 30, person_id: 1, own_children_in_household: 1, employment_income: 39_000}
+      man: {age: 45, person_id: 2, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 1, has_esi: true}
+    tax_units:
+      mother_return: {members: [mother, child], medicaid_expects_to_file: true}
+      man_return: {members: [man], medicaid_expects_to_file: true}
+    families:
+      family: {members: [mother, man, child]}
+    spm_units:
+      unit: {members: [mother, man, child]}
+    households:
+      home: {members: [mother, man, child], state_code: OH}
+  output:
+    people:
+      child:
+        medicaid_tax_dependent_exception_living_with_both_parents: false
+        medicaid_household_size: 2
+        medicaid_household_income: 39_000
+        is_medicaid_eligible: false
+
+# Ohio 2026, 42 CFR 435.603(f)(2)(iii) and (3). At $50,000 the child
+# exceeds 12 x ($3,715 + $91) = $45,672 for two. Without the flag the
+# same count can mean a second parent, giving $57,648 for three.
+- name: Ohio reserves a reported child for the filer only with evidence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      flag_filer: {person_id: 1, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 50000}
+      flag_relative: {person_id: 2, age: 41, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1, is_parent_of_filer_or_spouse: true}
+      flag_child: {person_id: 3, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, has_esi: false, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      blank_filer: {person_id: 11, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 50000}
+      blank_relative: {person_id: 12, age: 41, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1}
+      blank_child: {person_id: 13, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, has_esi: false, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      stored_filer: {person_id: 21, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 50000}
+      stored_relative: {person_id: 22, age: 41, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1, is_parent_of_filer_or_spouse: false}
+      stored_child: {person_id: 23, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 21, has_esi: false, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      flag_first: {members: [flag_filer, flag_relative, flag_child], medicaid_expects_to_file: true}
+      blank_first: {members: [blank_filer, blank_relative, blank_child], medicaid_expects_to_file: true}
+      stored_first: {members: [stored_filer, stored_relative, stored_child], medicaid_expects_to_file: true}
+    marital_units:
+      flag_filer: {members: [flag_filer]}
+      flag_relative: {members: [flag_relative]}
+      flag_child: {members: [flag_child]}
+      blank_filer: {members: [blank_filer]}
+      blank_relative: {members: [blank_relative]}
+      blank_child: {members: [blank_child]}
+      stored_filer: {members: [stored_filer]}
+      stored_relative: {members: [stored_relative]}
+      stored_child: {members: [stored_child]}
+    families:
+      flag: {members: [flag_filer, flag_relative, flag_child]}
+      blank: {members: [blank_filer, blank_relative, blank_child]}
+      stored: {members: [stored_filer, stored_relative, stored_child]}
+    spm_units:
+      flag: {members: [flag_filer, flag_relative, flag_child]}
+      blank: {members: [blank_filer, blank_relative, blank_child]}
+      stored: {members: [stored_filer, stored_relative, stored_child]}
+    households:
+      flag: {members: [flag_filer, flag_relative, flag_child], state_code: OH}
+      blank: {members: [blank_filer, blank_relative, blank_child], state_code: OH}
+      stored: {members: [stored_filer, stored_relative, stored_child], state_code: OH}
+  output:
+    people:
+      flag_child: {medicaid_household_size: 2, medicaid_household_income: 50000, is_medicaid_eligible: false, medicaid: 0}
+      blank_child: {medicaid_household_size: 3, medicaid_household_income: 50000, is_medicaid_eligible: true, medicaid: 5340.08}
+      stored_child: {medicaid_household_size: 3, medicaid_household_income: 50000, is_medicaid_eligible: true, medicaid: 5340.08}
+
+# Under (f)(2)(ii) and (3), both parents and both siblings count.
+# $47,000 + $25,000 exceeds 12 x ($5,665 + $138) = $69,636.
+# One count cannot choose a sibling unless an absent id closes a slot.
+- name: Ohio fills both sibling slots only for a unique set
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      both_filer: {person_id: 1, age: 32, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      both_other: {person_id: 2, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 25000}
+      both_young: {person_id: 3, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 0, has_esi: false}
+      both_older: {person_id: 4, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 0, has_esi: false}
+      one_filer: {person_id: 11, age: 32, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      one_other: {person_id: 12, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 25000}
+      one_young: {person_id: 13, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 0, has_esi: false}
+      one_older: {person_id: 14, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 0, has_esi: false}
+      named_filer: {person_id: 21, age: 32, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      named_other: {person_id: 22, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 25000}
+      named_young: {person_id: 23, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22, has_esi: false}
+      named_older: {person_id: 24, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22, has_esi: false}
+      left_filer: {person_id: 31, age: 32, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      left_other: {person_id: 32, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 25000}
+      left_young: {person_id: 33, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 129, parent_2_id: 31, has_esi: false}
+      left_older: {person_id: 34, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 0, has_esi: false}
+      right_filer: {person_id: 41, age: 32, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      right_other: {person_id: 42, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 1, employment_income: 25000}
+      right_young: {person_id: 43, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 139, has_esi: false}
+      right_older: {person_id: 44, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 41, parent_2_id: 0, has_esi: false}
+    tax_units:
+      both_first: {members: [both_filer, both_young, both_older], medicaid_expects_to_file: true}
+      both_second: {members: [both_other], medicaid_expects_to_file: true}
+      one_first: {members: [one_filer, one_young, one_older], medicaid_expects_to_file: true}
+      one_second: {members: [one_other], medicaid_expects_to_file: true}
+      named_first: {members: [named_filer, named_young, named_older], medicaid_expects_to_file: true}
+      named_second: {members: [named_other], medicaid_expects_to_file: true}
+      left_first: {members: [left_filer, left_young, left_older], medicaid_expects_to_file: true}
+      left_second: {members: [left_other], medicaid_expects_to_file: true}
+      right_first: {members: [right_filer, right_young, right_older], medicaid_expects_to_file: true}
+      right_second: {members: [right_other], medicaid_expects_to_file: true}
+    marital_units:
+      both_filer: {members: [both_filer]}
+      both_other: {members: [both_other]}
+      both_young: {members: [both_young]}
+      both_older: {members: [both_older]}
+      one_filer: {members: [one_filer]}
+      one_other: {members: [one_other]}
+      one_young: {members: [one_young]}
+      one_older: {members: [one_older]}
+      named_filer: {members: [named_filer]}
+      named_other: {members: [named_other]}
+      named_young: {members: [named_young]}
+      named_older: {members: [named_older]}
+      left_filer: {members: [left_filer]}
+      left_other: {members: [left_other]}
+      left_young: {members: [left_young]}
+      left_older: {members: [left_older]}
+      right_filer: {members: [right_filer]}
+      right_other: {members: [right_other]}
+      right_young: {members: [right_young]}
+      right_older: {members: [right_older]}
+    families:
+      both: {members: [both_filer, both_other, both_young, both_older]}
+      one: {members: [one_filer, one_other, one_young, one_older]}
+      named: {members: [named_filer, named_other, named_young, named_older]}
+      left: {members: [left_filer, left_other, left_young, left_older]}
+      right: {members: [right_filer, right_other, right_young, right_older]}
+    spm_units:
+      both: {members: [both_filer, both_other, both_young, both_older]}
+      one: {members: [one_filer, one_other, one_young, one_older]}
+      named: {members: [named_filer, named_other, named_young, named_older]}
+      left: {members: [left_filer, left_other, left_young, left_older]}
+      right: {members: [right_filer, right_other, right_young, right_older]}
+    households:
+      both: {members: [both_filer, both_other, both_young, both_older], state_code: OH}
+      one: {members: [one_filer, one_other, one_young, one_older], state_code: OH}
+      named: {members: [named_filer, named_other, named_young, named_older], state_code: OH}
+      left: {members: [left_filer, left_other, left_young, left_older], state_code: OH}
+      right: {members: [right_filer, right_other, right_young, right_older], state_code: OH}
+  output:
+    people:
+      both_young: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+      both_older: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+      one_young: {medicaid_household_size: 3, medicaid_household_income: 47000, is_medicaid_eligible: true, medicaid: 5340.08}
+      one_older: {medicaid_household_size: 3, medicaid_household_income: 47000, is_medicaid_eligible: true, medicaid: 5340.08}
+      named_young: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+      named_older: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+      left_young: {medicaid_household_size: 3, medicaid_household_income: 47000, is_medicaid_eligible: true, medicaid: 5340.08}
+      left_older: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+      right_young: {medicaid_household_size: 3, medicaid_household_income: 47000, is_medicaid_eligible: true, medicaid: 5340.08}
+      right_older: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
+
+# Under (f)(2)(i) and (3) the partner counts self and two children.
+# Under (f)(2), the count still indicates a parent at an eleven-year gap.
+# $42,000 exceeds 12 x ($3,028 + $114) = $37,704 for three, so coverage is $0.
+# Both adults report children. MACPAC Exhibit 22, Ohio FY 2024 parents,
+# with CMS NHE Tables 1 and 17 growth gives $7,153.12 x 16,486/15,474
+# x 13,082/12,442 = $8,012.94. The $8,748.18 anchor is for other adults.
+- name: Ohio checks the relationship and age of the claimant for each adult
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner_filer: {person_id: 1, age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      partner_adult: {person_id: 2, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2, is_unmarried_partner_of_household_head: true}
+      partner_young: {person_id: 3, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      partner_older: {person_id: 4, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      gap_partner_filer: {person_id: 11, age: 48, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      gap_partner_adult: {person_id: 12, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2, is_unmarried_partner_of_household_head: true}
+      gap_partner_young: {person_id: 13, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      gap_partner_older: {person_id: 14, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      eleven_filer: {person_id: 21, age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      eleven_adult: {person_id: 22, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2}
+      eleven_young: {person_id: 23, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      eleven_older: {person_id: 24, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      twelve_filer: {person_id: 31, age: 47, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      twelve_adult: {person_id: 32, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2}
+      twelve_young: {person_id: 33, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      twelve_older: {person_id: 34, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      thirteen_filer: {person_id: 41, age: 48, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      thirteen_adult: {person_id: 42, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2}
+      thirteen_young: {person_id: 43, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      thirteen_older: {person_id: 44, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      named_filer: {person_id: 51, age: 46, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      named_adult: {person_id: 52, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2, parent_1_id: 51}
+      named_young: {person_id: 53, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      named_older: {person_id: 54, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+      unrelated_filer: {person_id: 61, age: 48, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 42000, is_household_head: true}
+      unrelated_adult: {person_id: 62, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2, is_related_to_head_or_spouse: false}
+      unrelated_young: {person_id: 63, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      unrelated_older: {person_id: 64, age: 9, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      partner_first: {members: [partner_filer, partner_adult, partner_young, partner_older], medicaid_expects_to_file: true}
+      gap_partner_first: {members: [gap_partner_filer, gap_partner_adult, gap_partner_young, gap_partner_older], medicaid_expects_to_file: true}
+      eleven_first: {members: [eleven_filer, eleven_adult, eleven_young, eleven_older], medicaid_expects_to_file: true}
+      twelve_first: {members: [twelve_filer, twelve_adult, twelve_young, twelve_older], medicaid_expects_to_file: true}
+      thirteen_first: {members: [thirteen_filer, thirteen_adult, thirteen_young, thirteen_older], medicaid_expects_to_file: true}
+      named_first: {members: [named_filer, named_adult, named_young, named_older], medicaid_expects_to_file: true}
+      unrelated_first: {members: [unrelated_filer, unrelated_adult, unrelated_young, unrelated_older], medicaid_expects_to_file: true}
+    marital_units:
+      partner_filer: {members: [partner_filer]}
+      partner_adult: {members: [partner_adult]}
+      partner_young: {members: [partner_young]}
+      partner_older: {members: [partner_older]}
+      gap_partner_filer: {members: [gap_partner_filer]}
+      gap_partner_adult: {members: [gap_partner_adult]}
+      gap_partner_young: {members: [gap_partner_young]}
+      gap_partner_older: {members: [gap_partner_older]}
+      eleven_filer: {members: [eleven_filer]}
+      eleven_adult: {members: [eleven_adult]}
+      eleven_young: {members: [eleven_young]}
+      eleven_older: {members: [eleven_older]}
+      twelve_filer: {members: [twelve_filer]}
+      twelve_adult: {members: [twelve_adult]}
+      twelve_young: {members: [twelve_young]}
+      twelve_older: {members: [twelve_older]}
+      thirteen_filer: {members: [thirteen_filer]}
+      thirteen_adult: {members: [thirteen_adult]}
+      thirteen_young: {members: [thirteen_young]}
+      thirteen_older: {members: [thirteen_older]}
+      named_filer: {members: [named_filer]}
+      named_adult: {members: [named_adult]}
+      named_young: {members: [named_young]}
+      named_older: {members: [named_older]}
+      unrelated_filer: {members: [unrelated_filer]}
+      unrelated_adult: {members: [unrelated_adult]}
+      unrelated_young: {members: [unrelated_young]}
+      unrelated_older: {members: [unrelated_older]}
+    families:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older]}
+      gap_partner: {members: [gap_partner_filer, gap_partner_adult, gap_partner_young, gap_partner_older]}
+      eleven: {members: [eleven_filer, eleven_adult, eleven_young, eleven_older]}
+      twelve: {members: [twelve_filer, twelve_adult, twelve_young, twelve_older]}
+      thirteen: {members: [thirteen_filer, thirteen_adult, thirteen_young, thirteen_older]}
+      named: {members: [named_filer, named_adult, named_young, named_older]}
+      unrelated: {members: [unrelated_filer, unrelated_adult, unrelated_young, unrelated_older]}
+    spm_units:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older]}
+      gap_partner: {members: [gap_partner_filer, gap_partner_adult, gap_partner_young, gap_partner_older]}
+      eleven: {members: [eleven_filer, eleven_adult, eleven_young, eleven_older]}
+      twelve: {members: [twelve_filer, twelve_adult, twelve_young, twelve_older]}
+      thirteen: {members: [thirteen_filer, thirteen_adult, thirteen_young, thirteen_older]}
+      named: {members: [named_filer, named_adult, named_young, named_older]}
+      unrelated: {members: [unrelated_filer, unrelated_adult, unrelated_young, unrelated_older]}
+    households:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older], state_code: OH}
+      gap_partner: {members: [gap_partner_filer, gap_partner_adult, gap_partner_young, gap_partner_older], state_code: OH}
+      eleven: {members: [eleven_filer, eleven_adult, eleven_young, eleven_older], state_code: OH}
+      twelve: {members: [twelve_filer, twelve_adult, twelve_young, twelve_older], state_code: OH}
+      thirteen: {members: [thirteen_filer, thirteen_adult, thirteen_young, thirteen_older], state_code: OH}
+      named: {members: [named_filer, named_adult, named_young, named_older], state_code: OH}
+      unrelated: {members: [unrelated_filer, unrelated_adult, unrelated_young, unrelated_older], state_code: OH}
+  output:
+    people:
+      partner_filer: {medicaid_household_size: 3, medicaid_household_income: 42000}
+      partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
+      gap_partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
+      eleven_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
+      twelve_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
+      thirteen_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
+      named_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
+      unrelated_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
+
+# Under 42 CFR 435.603(b) and (f)(2), the younger spouse's one child
+# can only be the sole resident besides the couple, even at an 11-year gap.
+- name: One reported child identifies the only other person living with the couple
+  period: 2026
+  input:
+    people:
+      head: {person_id: 1, age: 50, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse: {person_id: 2, age: 46, own_children_in_household: 1, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      adult: {person_id: 3, age: 35, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      joint: {members: [head, spouse, adult], medicaid_expects_to_file: true}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [adult]}
+    households:
+      home: {members: [head, spouse, adult], state_code: OH}
+  output:
+    people:
+      adult:
+        medicaid_claimed_by_parent_in_tax_unit: true
+
+# 42 CFR 435.603(f)(2). Ohio's two-person limit is 12 x ($2,399 + $91).
+# A claimed parent of a filer instead uses (f)(3) and has no income.
+- name: Ohio distinguishes a claimed adult child from a reported parent of a filer
+  period: 2026
+  input:
+    people:
+      adopter: {age: 36, employment_income: 29880.01, own_children_in_household: 1, is_tax_unit_head: true}
+      adopted: {age: 25, is_tax_unit_dependent: true, is_tax_unit_spouse: false}
+      filer: {age: 32, employment_income: 50000, own_children_in_household: 1, is_tax_unit_head: true}
+      spouse: {age: 31, is_tax_unit_spouse: true, own_children_in_household: 1}
+      mother: {age: 43, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, own_children_in_household: 1}
+      child: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [adopter, adopted], medicaid_expects_to_file: true}
+      joint: {members: [filer, spouse, mother, child], medicaid_expects_to_file: true}
+    marital_units:
+      adopter: {members: [adopter]}
+      adopted: {members: [adopted]}
+      couple: {members: [filer, spouse]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    families:
+      first: {members: [adopter, adopted]}
+      second: {members: [filer, spouse, mother, child]}
+    spm_units:
+      first: {members: [adopter, adopted]}
+      second: {members: [filer, spouse, mother, child]}
+    households:
+      first: {members: [adopter, adopted], state_code: OH}
+      second: {members: [filer, spouse, mother, child], state_code: OH}
+  output:
+    people:
+      adopted: {medicaid_claimed_by_parent_in_tax_unit: true, medicaid_household_size: 2, is_medicaid_eligible: false, medicaid: 0}
+      mother: {medicaid_claimed_by_parent_in_tax_unit: false, medicaid_household_income: 0, is_medicaid_eligible: true}
+
+# Both younger adults can explain the count of two. Under 42 CFR
+# 435.603(f)(2), $47,000 is below Ohio's $57,648 limit for three.
+# In the other home the filer uses one count and the aunt could use
+# the other. Under (f)(3), $50,000 exceeds $45,672 for mother and child.
+- name: Younger adults can explain all remaining children even at short age gaps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {person_id: 1, age: 33, employment_income: 47000, own_children_in_household: 2, is_tax_unit_head: true}
+      relative: {person_id: 2, age: 44, employment_income: 32000, own_children_in_household: 2, is_tax_unit_head: true}
+      sibling: {person_id: 3, age: 34, employment_income: 19000, is_tax_unit_head: true}
+      younger: {person_id: 4, age: 4, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      older: {person_id: 5, age: 6, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      mother: {person_id: 6, age: 30, employment_income: 50000, own_children_in_household: 1, is_tax_unit_head: true}
+      grandmother: {person_id: 7, age: 44, own_children_in_household: 2, is_parent_of_filer_or_spouse: true, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      aunt: {person_id: 8, age: 34, is_tax_unit_head: true}
+      child: {person_id: 9, age: 5, parent_1_id: 6, is_tax_unit_dependent: true, has_esi: false, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      first: {members: [parent, younger, older], medicaid_expects_to_file: true}
+      relative: {members: [relative]}
+      sibling: {members: [sibling]}
+      second: {members: [mother, grandmother, child], medicaid_expects_to_file: true}
+      aunt: {members: [aunt]}
+    marital_units:
+      parent: {members: [parent]}
+      relative: {members: [relative]}
+      sibling: {members: [sibling]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      aunt: {members: [aunt]}
+      child: {members: [child]}
+    families:
+      first: {members: [parent, relative, sibling, younger, older]}
+      second: {members: [mother, grandmother, aunt, child]}
+    spm_units:
+      first: {members: [parent, relative, sibling, younger, older]}
+      second: {members: [mother, grandmother, aunt, child]}
+    households:
+      first: {members: [parent, relative, sibling, younger, older], state_code: OH}
+      second: {members: [mother, grandmother, aunt, child], state_code: OH}
+  output:
+    people:
+      younger: {medicaid_household_size: 3, medicaid_household_income: 47000, medicaid: 5340.08}
+      older: {medicaid_household_size: 3, medicaid_household_income: 47000, medicaid: 5340.08}
+      child: {medicaid_household_size: 2, medicaid_household_income: 50000, medicaid: 0}
+
+# Under 42 CFR 435.603(f)(2)(ii) and (3), the household is both parents and
+# the two children. The father's count of two is used up by them, so the
+# mother's sister of 18 and her $24,000 aren't counted. $47,000 + $19,000 =
+# $66,000 is below 12 x ($5,665 + $138) = $69,636 for four. $47,000 + $22,636
+# is equal to it and still qualifies. One cent more doesn't.
+- name: An aunt of 18 without ids stays out of the children's household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_mother: {person_id: 1, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      below_father: {person_id: 2, age: 28, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 19000}
+      below_aunt: {person_id: 3, age: 18, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, employment_income: 24000}
+      below_young: {person_id: 4, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, has_esi: false}
+      below_older: {person_id: 5, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, has_esi: false}
+      equal_mother: {person_id: 11, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      equal_father: {person_id: 12, age: 28, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 22636}
+      equal_aunt: {person_id: 13, age: 18, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, employment_income: 24000}
+      equal_young: {person_id: 14, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, has_esi: false}
+      equal_older: {person_id: 15, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 11, has_esi: false}
+      above_mother: {person_id: 21, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 47000}
+      above_father: {person_id: 22, age: 28, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 22636.01}
+      above_aunt: {person_id: 23, age: 18, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, employment_income: 24000}
+      above_young: {person_id: 24, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 21, has_esi: false}
+      above_older: {person_id: 25, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, parent_1_id: 21, has_esi: false}
+    tax_units:
+      below_first: {members: [below_mother, below_young, below_older], medicaid_expects_to_file: true}
+      below_second: {members: [below_father], medicaid_expects_to_file: true}
+      below_third: {members: [below_aunt], medicaid_expects_to_file: true}
+      equal_first: {members: [equal_mother, equal_young, equal_older], medicaid_expects_to_file: true}
+      equal_second: {members: [equal_father], medicaid_expects_to_file: true}
+      equal_third: {members: [equal_aunt], medicaid_expects_to_file: true}
+      above_first: {members: [above_mother, above_young, above_older], medicaid_expects_to_file: true}
+      above_second: {members: [above_father], medicaid_expects_to_file: true}
+      above_third: {members: [above_aunt], medicaid_expects_to_file: true}
+    marital_units:
+      below_mother: {members: [below_mother]}
+      below_father: {members: [below_father]}
+      below_aunt: {members: [below_aunt]}
+      below_young: {members: [below_young]}
+      below_older: {members: [below_older]}
+      equal_mother: {members: [equal_mother]}
+      equal_father: {members: [equal_father]}
+      equal_aunt: {members: [equal_aunt]}
+      equal_young: {members: [equal_young]}
+      equal_older: {members: [equal_older]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_aunt: {members: [above_aunt]}
+      above_young: {members: [above_young]}
+      above_older: {members: [above_older]}
+    families:
+      below: {members: [below_mother, below_father, below_aunt, below_young, below_older]}
+      equal: {members: [equal_mother, equal_father, equal_aunt, equal_young, equal_older]}
+      above: {members: [above_mother, above_father, above_aunt, above_young, above_older]}
+    spm_units:
+      below: {members: [below_mother, below_father, below_aunt, below_young, below_older]}
+      equal: {members: [equal_mother, equal_father, equal_aunt, equal_young, equal_older]}
+      above: {members: [above_mother, above_father, above_aunt, above_young, above_older]}
+    households:
+      below: {members: [below_mother, below_father, below_aunt, below_young, below_older], state_code: OH}
+      equal: {members: [equal_mother, equal_father, equal_aunt, equal_young, equal_older], state_code: OH}
+      above: {members: [above_mother, above_father, above_aunt, above_young, above_older], state_code: OH}
+  output:
+    people:
+      below_young: {medicaid_household_size: 4, medicaid_household_income: 66000, is_medicaid_eligible: true, medicaid: 5340.08}
+      below_older: {medicaid_household_size: 4, medicaid_household_income: 66000, is_medicaid_eligible: true, medicaid: 5340.08}
+      equal_young: {medicaid_household_size: 4, medicaid_household_income: 69636, is_medicaid_eligible: true, medicaid: 5340.08}
+      equal_older: {medicaid_household_size: 4, medicaid_household_income: 69636, is_medicaid_eligible: true, medicaid: 5340.08}
+      above_young: {medicaid_household_size: 4, medicaid_household_income: 69636.01, is_medicaid_eligible: false, medicaid: 0}
+      above_older: {medicaid_household_size: 4, medicaid_household_income: 69636.01, is_medicaid_eligible: false, medicaid: 0}
+
+# Under 42 CFR 435.603(f)(2)(i) and (3), the partner of 22 counts self and the
+# two children, with no income. The coverage of a parent is worth $8,012.94, as
+# above. Without the partner entry a student under 24 stays the filer's child
+# and has the filer's $56,000.
+- name: An entered partner in full-time study isn't the filer's child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner_filer: {person_id: 1, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 56000, is_household_head: true}
+      partner_adult: {person_id: 2, age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 2, is_full_time_student: true, is_unmarried_partner_of_household_head: true}
+      partner_young: {person_id: 3, age: 1, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_full_time_student: false}
+      partner_older: {person_id: 4, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_full_time_student: false}
+      blank_filer: {person_id: 11, age: 30, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false, own_children_in_household: 2, employment_income: 56000, is_household_head: true}
+      blank_adult: {person_id: 12, age: 22, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 0, is_full_time_student: true}
+      blank_young: {person_id: 13, age: 1, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_full_time_student: false}
+      blank_older: {person_id: 14, age: 3, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true, is_full_time_student: false}
+    tax_units:
+      partner_first: {members: [partner_filer, partner_adult, partner_young, partner_older], medicaid_expects_to_file: true}
+      blank_first: {members: [blank_filer, blank_adult, blank_young, blank_older], medicaid_expects_to_file: true}
+    marital_units:
+      partner_filer: {members: [partner_filer]}
+      partner_adult: {members: [partner_adult]}
+      partner_young: {members: [partner_young]}
+      partner_older: {members: [partner_older]}
+      blank_filer: {members: [blank_filer]}
+      blank_adult: {members: [blank_adult]}
+      blank_young: {members: [blank_young]}
+      blank_older: {members: [blank_older]}
+    families:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older]}
+      blank: {members: [blank_filer, blank_adult, blank_young, blank_older]}
+    spm_units:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older]}
+      blank: {members: [blank_filer, blank_adult, blank_young, blank_older]}
+    households:
+      partner: {members: [partner_filer, partner_adult, partner_young, partner_older], state_code: OH}
+      blank: {members: [blank_filer, blank_adult, blank_young, blank_older], state_code: OH}
+  output:
+    people:
+      partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, medicaid_claimed_by_parent_in_tax_unit: false, is_medicaid_eligible: true, medicaid: 8012.94}
+      blank_adult: {medicaid_household_income: 56000, medicaid_claimed_by_parent_in_tax_unit: true, is_medicaid_eligible: false, medicaid: 0}
+
+# Under 42 CFR 435.603(f)(2)(ii) and (3), a toddler of unmarried parents counts
+# both parents and the siblings at home. The teenager without ids is on the
+# mother's return. Her own count is blank, so nothing shows that the teenager
+# isn't hers. $47,000 + $19,000 = $66,000 and $47,000 + $22,636 = $69,636 are
+# within 12 x ($5,665 + $138) = $69,636 for four. One cent more isn't.
+# With two toddlers, $47,000 + $25,000 = $72,000 is above that limit, but within
+# 12 x ($6,641 + $162) = $81,636 for five.
+- name: A half-sibling on the return of a mother without a child count stays in the toddler's household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      below_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 19000}
+      below_teenager: {person_id: 3, age: 16}
+      below_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      equal_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      equal_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22636}
+      equal_teenager: {person_id: 13, age: 16}
+      equal_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+      above_mother: {person_id: 21, age: 36, employment_income: 47_000}
+      above_father: {person_id: 22, age: 27, own_children_in_household: 1, employment_income: 22636.01}
+      above_teenager: {person_id: 23, age: 16}
+      above_toddler: {person_id: 24, age: 3, parent_1_id: 21, has_esi: false}
+      entered_mother: {person_id: 31, age: 36, employment_income: 47_000, own_children_in_household: 2}
+      entered_father: {person_id: 32, age: 27, own_children_in_household: 1, employment_income: 19000}
+      entered_teenager: {person_id: 33, age: 16}
+      entered_toddler: {person_id: 34, age: 3, parent_1_id: 31, has_esi: false}
+      pair_mother: {person_id: 41, age: 36, employment_income: 47_000}
+      pair_father: {person_id: 42, age: 27, own_children_in_household: 2, employment_income: 25000}
+      pair_teenager: {person_id: 43, age: 16}
+      pair_toddler: {person_id: 44, age: 3, parent_1_id: 41, has_esi: false}
+      pair_younger: {person_id: 45, age: 2, parent_1_id: 41, has_esi: false}
+    tax_units:
+      below_first: {members: [below_mother, below_teenager, below_toddler]}
+      below_second: {members: [below_father]}
+      equal_first: {members: [equal_mother, equal_teenager, equal_toddler]}
+      equal_second: {members: [equal_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+      entered_first: {members: [entered_mother, entered_teenager, entered_toddler]}
+      entered_second: {members: [entered_father]}
+      pair_first: {members: [pair_mother, pair_teenager, pair_toddler, pair_younger]}
+      pair_second: {members: [pair_father]}
+    marital_units:
+      below_mother: {members: [below_mother]}
+      below_father: {members: [below_father]}
+      below_teenager: {members: [below_teenager]}
+      below_toddler: {members: [below_toddler]}
+      equal_mother: {members: [equal_mother]}
+      equal_father: {members: [equal_father]}
+      equal_teenager: {members: [equal_teenager]}
+      equal_toddler: {members: [equal_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+      entered_mother: {members: [entered_mother]}
+      entered_father: {members: [entered_father]}
+      entered_teenager: {members: [entered_teenager]}
+      entered_toddler: {members: [entered_toddler]}
+      pair_mother: {members: [pair_mother]}
+      pair_father: {members: [pair_father]}
+      pair_teenager: {members: [pair_teenager]}
+      pair_toddler: {members: [pair_toddler]}
+      pair_younger: {members: [pair_younger]}
+    families:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler]}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger]}
+    spm_units:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler]}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger]}
+    households:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler], state_code: OH}
+      equal: {members: [equal_mother, equal_father, equal_teenager, equal_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+      entered: {members: [entered_mother, entered_father, entered_teenager, entered_toddler], state_code: OH}
+      pair: {members: [pair_mother, pair_father, pair_teenager, pair_toddler, pair_younger], state_code: OH}
+  output:
+    people:
+      below_toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      equal_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+      entered_toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      pair_toddler: {medicaid_household_size: 5, medicaid_household_income: 72_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      pair_younger: {medicaid_household_size: 5, medicaid_household_income: 72_000, is_medicaid_eligible: true, medicaid: 5_340.08}

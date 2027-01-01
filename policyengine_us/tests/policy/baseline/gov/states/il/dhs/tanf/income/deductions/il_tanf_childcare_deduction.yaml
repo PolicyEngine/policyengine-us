@@ -16,7 +16,7 @@
     monthly_age: 1
     childcare_expenses: 250 * 12
   output:
-    il_tanf_childcare_deduction: 200 * 12
+    il_tanf_childcare_deduction: 0 # Direct payment for ordinary care at age 1.
 
 - name: Case 3, some childcare expense, child age at 2.
   period: 2023-01
@@ -26,7 +26,7 @@
     monthly_age: 2
     childcare_expenses: 250 * 12
   output:
-    il_tanf_childcare_deduction: 175
+    il_tanf_childcare_deduction: 0 # Direct payment also applies at age 2.
 
 - name: Case 4, some childcare expense, but not a dependent.
   period: 2023-01
@@ -83,3 +83,109 @@
     # Person2 is neither a dependent nor incapacitated, so the cap is $0:
     # min(100, 0) = 0.
     il_tanf_childcare_deduction: 0
+
+- name: Case 2, qualifying prepaid childcare in the program.
+  period: 2023-01
+  input:
+    is_tanf_enrolled: true
+    state_code: IL
+    is_tax_unit_dependent: true
+    monthly_age: 1
+    il_tanf_qualifying_childcare_expenses: 250
+  output:
+    il_tanf_childcare_deduction: 200
+
+- name: Case 3, qualifying prepaid childcare, child aged 2 in the program.
+  period: 2023-01
+  input:
+    is_tanf_enrolled: true
+    state_code: IL
+    is_tax_unit_dependent: true
+    monthly_age: 2
+    il_tanf_qualifying_childcare_expenses: 250
+  output:
+    il_tanf_childcare_deduction: 175
+
+- name: Qualifying care of $199.99 at age 1 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 1}
+    il_tanf_qualifying_childcare_expenses: 199.99
+  output:
+    il_tanf_childcare_deduction: 199.99
+
+- name: Qualifying care of $200 at age 1 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 1}
+    il_tanf_qualifying_childcare_expenses: 200
+  output:
+    il_tanf_childcare_deduction: 200
+
+- name: Qualifying care of $200.01 at age 1 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 1}
+    il_tanf_qualifying_childcare_expenses: 200.01
+  output:
+    il_tanf_childcare_deduction: 200
+
+- name: Qualifying care of $174.99 at age 2 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 2}
+    il_tanf_qualifying_childcare_expenses: 174.99
+  output:
+    il_tanf_childcare_deduction: 174.99
+
+- name: Qualifying care of $175 at age 2 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 2}
+    il_tanf_qualifying_childcare_expenses: 175
+  output:
+    il_tanf_childcare_deduction: 175
+
+- name: Qualifying care of $175.01 at age 2 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 2}
+    il_tanf_qualifying_childcare_expenses: 175.01
+  output:
+    il_tanf_childcare_deduction: 175
+
+- name: Qualifying care of $200 at age 3 in the program
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: IL}
+    is_tanf_enrolled: true
+    is_tax_unit_dependent: {2026: true}
+    age: {2026: 3}
+    il_tanf_qualifying_childcare_expenses: 200
+  output:
+    il_tanf_childcare_deduction: 175

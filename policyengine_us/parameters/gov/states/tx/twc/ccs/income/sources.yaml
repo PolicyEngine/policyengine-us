@@ -10,6 +10,11 @@ values:
     - rental_income
     - pension_income
     - alimony_income
+    # Texas counts regular railroad annuities under 40 TAC 809.44(c) and
+    # excludes one-time cash payments under 40 TAC 809.44(b)(20).
+    # PolicyEngine subtracts the reported retroactive and nonretroactive
+    # railroad lump sums. tx_ccs_countable_income leaves out a student's income.
+    - railroad_benefits_excluding_lump_sums
     # The statute defines excluded sources rather than included sources:
     # Medicare, Medicaid, SNAP, school meals, housing assistance
     # TANF, social_security, ssi, general assistance, general relief

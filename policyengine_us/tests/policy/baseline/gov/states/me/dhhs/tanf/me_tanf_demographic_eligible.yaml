@@ -1,0 +1,587 @@
+- name: Maine covers full-time secondary students through age 21.
+  period: 2026-01
+  input:
+    people:
+      p18: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      p19: {age: 19, is_in_secondary_school: true, is_full_time_student: true}
+      p21: {age: 21, is_in_secondary_school: true, is_full_time_student: true}
+      p22: {age: 22, is_in_secondary_school: true, is_full_time_student: true}
+      p18n: {age: 18, is_in_secondary_school: false}
+      p21p: {age: 21, is_in_secondary_school: true, is_full_time_student: false}
+      # From 19 on, a pupil counts only beside a relative, so these live with a parent.
+      parent19: {age: 45}
+      parent21: {age: 45}
+      parent22: {age: 45}
+      parent21p: {age: 45}
+    tax_units:
+      t18: {members: [p18]}
+      t19: {members: [parent19, p19]}
+      t21: {members: [parent21, p21]}
+      t22: {members: [parent22, p22]}
+      t18n: {members: [p18n]}
+      t21p: {members: [parent21p, p21p]}
+    spm_units:
+      u18: {members: [p18]}
+      u19: {members: [parent19, p19]}
+      u21: {members: [parent21, p21]}
+      u22: {members: [parent22, p22]}
+      u18n: {members: [p18n]}
+      u21p: {members: [parent21p, p21p]}
+    households:
+      h18: {members: [p18], state_code: ME}
+      h19: {members: [parent19, p19], state_code: ME}
+      h21: {members: [parent21, p21], state_code: ME}
+      h22: {members: [parent22, p22], state_code: ME}
+      h18n: {members: [p18n], state_code: ME}
+      h21p: {members: [parent21p, p21p], state_code: ME}
+  output:
+    # At 18 a pupil alone has no relative. The pupils of 19 and 21 live with parents.
+    me_tanf_demographic_eligible: [false, true, true, false, false, false]
+
+- name: The benefit receipt date sets the 90-day window.
+  period: 2026-01
+  input:
+    people:
+      reported:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 6
+        me_tanf_expected_delivery_date: "2026-04-02"
+      default_receipt:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-01"
+    spm_units:
+      reported:
+        members: [reported]
+        me_tanf_benefit_receipt_date: "2026-01-02"
+      default_receipt: {members: [default_receipt]}
+    households:
+      reported: {members: [reported], state_code: ME}
+      default_receipt: {members: [default_receipt], state_code: ME}
+  output:
+    # April 2 minus January 2 and April 1 minus January 1 are each 90 days.
+    me_tanf_demographic_eligible: [true, true]
+
+- name: An impossible pregnancy month cannot establish eligibility.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 30
+    is_pregnant: true
+    current_pregnancy_month: 99
+  output:
+    # There is no date, and 99 is above 10, the last month that counts.
+    me_tanf_demographic_eligible: false
+
+- name: A past due date falls outside the window.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 30
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2025-12-31"
+  output:
+    # December 31 minus January 1 is -1 day.
+    me_tanf_demographic_eligible: false
+
+- name: Maine TANF pregnancy eligibility was in effect in July 1997.
+  period: 1997-07
+  input:
+    state_code: {1997: ME}
+    age: {1997: 30}
+    is_pregnant: {1997: true}
+    me_tanf_expected_delivery_date: "1997-09-29"
+    me_tanf_income_eligible: true
+    me_tanf_resources_eligible: true
+  output:
+    # September 29 minus July 1 is 90 days. Both financial tests pass.
+    me_tanf_demographic_eligible: true
+    me_tanf_eligible: true
+
+- name: Below 19 a pupil who lives alone is no eligible child.
+  period: 2026-01
+  input:
+    people:
+      p17: {age: 17, is_in_secondary_school: true}
+      p18: {age: 18, is_in_secondary_school: true}
+      p18n: {age: 18}
+      p19: {age: 19, is_in_secondary_school: true}
+    spm_units:
+      u17: {members: [p17]}
+      u18: {members: [p18]}
+      u18n: {members: [p18n]}
+      u19: {members: [p19]}
+    households:
+      h17: {members: [p17], state_code: ME}
+      h18: {members: [p18], state_code: ME}
+      h18n: {members: [p18n], state_code: ME}
+      h19: {members: [p19], state_code: ME}
+  output:
+    # Rule 124A II E(1): "a child must be living with a specified relative".
+    # At 17 no school entry is needed under A(2)(a), but the pupil lives
+    # alone and fails E(1), just like the pupil of 18.
+    me_tanf_demographic_eligible: [false, false, false, false]
+
+- name: A pupil who turns 19 during the year still needs a relative at home.
+  period: 2026-08
+  input:
+    state_code: {2026: ME}
+    age: {2026: 18}
+    monthly_age: 19
+    is_in_secondary_school: {2026: true}
+  output:
+    # Annual age 18 meets the school test, but at 19 in August the pupil
+    # still needs a resident relative and lives alone.
+    me_tanf_demographic_eligible: false
+
+- name: Without a due date, months 7 to 10 of pregnancy count.
+  period: 2026-01
+  input:
+    people:
+      month_6: {age: 30, is_pregnant: true, current_pregnancy_month: 6}
+      month_7: {age: 30, is_pregnant: true, current_pregnancy_month: 7}
+      month_10: {age: 30, is_pregnant: true, current_pregnancy_month: 10}
+      month_11: {age: 30, is_pregnant: true, current_pregnancy_month: 11}
+      not_pregnant: {age: 30, current_pregnancy_month: 8}
+      late_date:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: 8
+        me_tanf_expected_delivery_date: "2026-04-02"
+    spm_units:
+      month_6: {members: [month_6]}
+      month_7: {members: [month_7]}
+      month_10: {members: [month_10]}
+      month_11: {members: [month_11]}
+      not_pregnant: {members: [not_pregnant]}
+      late_date: {members: [late_date]}
+    households:
+      month_6: {members: [month_6], state_code: ME}
+      month_7: {members: [month_7], state_code: ME}
+      month_10: {members: [month_10], state_code: ME}
+      month_11: {members: [month_11], state_code: ME}
+      not_pregnant: {members: [not_pregnant], state_code: ME}
+      late_date: {members: [late_date], state_code: ME}
+  output:
+    # 7 and 10 are the first and last month that count. The last person's due date
+    # is 91 days after January 1, and the date goes before the month.
+    me_tanf_demographic_eligible: [false, true, true, false, false, false]
+
+- name: From 19 on, a pupil counts only beside a relative.
+  period: 2026
+  input:
+    people:
+      pupil_alone: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      pupil_partner: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      partner: {age: 24}
+      parent: {age: 45}
+      pupil_parent: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      grandparent: {age: 60}
+      pupil_grandparent: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      parent_own: {age: 45}
+      pupil_own: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      parent_said: {age: 45, own_children_in_household: 1}
+      pupil_said: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      landlord: {age: 45}
+      pupil_unrelated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_related_to_head_or_spouse: false}
+      parent_undocumented: {age: 45, immigration_status: UNDOCUMENTED}
+      pupil_citizen: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      parent_citizen: {age: 45}
+      pupil_undocumented: {age: 20, is_in_secondary_school: true, is_full_time_student: true, immigration_status: UNDOCUMENTED}
+      pupil_18: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      alone: {members: [pupil_alone]}
+      partner_pupil_partner: {members: [pupil_partner]}
+      partner_partner: {members: [partner]}
+      parent: {members: [parent, pupil_parent]}
+      grandparent: {members: [grandparent, pupil_grandparent]}
+      own_return_parent_own: {members: [parent_own]}
+      own_return_pupil_own: {members: [pupil_own]}
+      own_return_said_parent_said: {members: [parent_said]}
+      own_return_said_pupil_said: {members: [pupil_said]}
+      unrelated: {members: [landlord, pupil_unrelated]}
+      parent_undocumented: {members: [parent_undocumented, pupil_citizen]}
+      pupil_undocumented: {members: [parent_citizen, pupil_undocumented]}
+      alone_18: {members: [pupil_18]}
+    spm_units:
+      alone: {members: [pupil_alone]}
+      partner: {members: [pupil_partner, partner]}
+      parent: {members: [parent, pupil_parent]}
+      grandparent: {members: [grandparent, pupil_grandparent]}
+      own_return: {members: [parent_own, pupil_own]}
+      own_return_said: {members: [parent_said, pupil_said]}
+      unrelated: {members: [landlord, pupil_unrelated]}
+      parent_undocumented: {members: [parent_undocumented, pupil_citizen]}
+      pupil_undocumented: {members: [parent_citizen, pupil_undocumented]}
+      alone_18: {members: [pupil_18]}
+    households:
+      alone: {members: [pupil_alone], state_code: ME}
+      partner: {members: [pupil_partner, partner], state_code: ME}
+      parent: {members: [parent, pupil_parent], state_code: ME}
+      grandparent: {members: [grandparent, pupil_grandparent], state_code: ME}
+      own_return: {members: [parent_own, pupil_own], state_code: ME}
+      own_return_said: {members: [parent_said, pupil_said], state_code: ME}
+      unrelated: {members: [landlord, pupil_unrelated], state_code: ME}
+      parent_undocumented: {members: [parent_undocumented, pupil_citizen], state_code: ME}
+      pupil_undocumented: {members: [parent_citizen, pupil_undocumented], state_code: ME}
+      alone_18: {members: [pupil_18], state_code: ME}
+  output:
+    # A child must live with a relative. Alone, beside a partner who files a separate
+    # return, or beside somebody entered as unrelated, the pupil of 20 doesn't count.
+    # With a parent or grandparent: 9 * $686 + 3 * $705 = $8,289.
+    # A pupil with a separate return counts once the parent is entered as one.
+    # The undocumented parent establishes residence but is unpaid under F(1)(c).
+    # The citizen pupil gets 9 × $260 + 3 × $267 = $3,141. An undocumented
+    # pupil cannot qualify, and the pupil of 18 alone has no relative.
+    me_tanf: [0, 0, 8_289, 8_289, 0, 8_289, 0, 3_141, 0, 0]
+
+- name: A pupil of 20 who lives alone gets nothing.
+  period: 2026
+  input:
+    state_code: ME
+    age: 20
+    is_in_secondary_school: true
+    is_full_time_student: true
+  output:
+    # There is no relative, alone as beside other homes.
+    me_tanf: 0
+
+- name: A pregnant pupil of 20 counts as a child if somebody there may be the parent.
+  period: 2026
+  input:
+    people:
+      parent_dated: {age: 45}
+      pupil_dated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      parent_undated: {age: 45}
+      pupil_undated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true}
+      parent_filer: {age: 45}
+      pupil_school: {age: 20, is_in_secondary_school: true, is_pregnant: true}
+      partner: {age: 24}
+      pupil_partner: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      landlord: {age: 45}
+      pupil_unrelated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_related_to_head_or_spouse: false}
+    tax_units:
+      dated_0: {members: [parent_dated]}
+      dated_1: {members: [pupil_dated]}
+      undated_0: {members: [parent_undated]}
+      undated_1: {members: [pupil_undated]}
+      one_return_0: {members: [parent_filer, pupil_school]}
+      with_partner_0: {members: [partner]}
+      with_partner_1: {members: [pupil_partner]}
+      unrelated_0: {members: [landlord, pupil_unrelated]}
+    spm_units:
+      dated: {members: [parent_dated, pupil_dated]}
+      undated: {members: [parent_undated, pupil_undated]}
+      one_return: {members: [parent_filer, pupil_school]}
+      with_partner: {members: [partner, pupil_partner]}
+      unrelated: {members: [landlord, pupil_unrelated]}
+    households:
+      dated: {members: [parent_dated, pupil_dated], state_code: ME}
+      undated: {members: [parent_undated, pupil_undated], state_code: ME}
+      one_return: {members: [parent_filer, pupil_school], state_code: ME}
+      with_partner: {members: [partner, pupil_partner], state_code: ME}
+      unrelated: {members: [landlord, pupil_unrelated], state_code: ME}
+  output:
+    # Somebody 25 years older may be the parent, on one return or two, and nothing says
+    # otherwise: 9 * $686 + 3 * $705 = $8,289, with or without a due date. A partner who is
+    # 4 years older isn't, and an entry of unrelated decides. Both get the grant for a
+    # pregnancy, January to April: 4 * $436 = $1,744.
+    me_tanf: [8_289, 8_289, 8_289, 1_744, 1_744]
+
+- name: An older pupil doesn't count beside somebody else's parent.
+  period: 2026-01
+  input:
+    people:
+      landlord: {age: 45, own_children_in_household: 1}
+      pupil_unrelated: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_related_to_head_or_spouse: false}
+      partner: {age: 48, own_children_in_household: 1}
+      grown_child: {age: 25}
+      pupil_partner: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      undocumented_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      pupil_claimed: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      roommate: {age: 45}
+      parent_of_two: {age: 48, own_children_in_household: 2}
+      sibling: {age: 25}
+      pupil_sibling: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      entered_unrelated_0: {members: [landlord, pupil_unrelated]}
+      partner_with_child_0: {members: [partner]}
+      partner_with_child_1: {members: [grown_child]}
+      partner_with_child_2: {members: [pupil_partner]}
+      beside_roommate_0: {members: [undocumented_parent, pupil_claimed]}
+      beside_roommate_1: {members: [roommate]}
+      two_children_0: {members: [parent_of_two]}
+      two_children_1: {members: [sibling]}
+      two_children_2: {members: [pupil_sibling]}
+    spm_units:
+      entered_unrelated: {members: [landlord, pupil_unrelated]}
+      partner_with_child: {members: [partner, grown_child, pupil_partner]}
+      beside_roommate: {members: [undocumented_parent, pupil_claimed, roommate]}
+      two_children: {members: [parent_of_two, sibling, pupil_sibling]}
+    households:
+      entered_unrelated: {members: [landlord, pupil_unrelated], state_code: ME}
+      partner_with_child: {members: [partner, grown_child, pupil_partner], state_code: ME}
+      beside_roommate: {members: [undocumented_parent, pupil_claimed, roommate], state_code: ME}
+      two_children: {members: [parent_of_two, sibling, pupil_sibling], state_code: ME}
+  output:
+    # The landlord's child isn't the pupil, who is entered as unrelated. The partner has one
+    # child, who can be the grown one. The third pupil's parent is unpaid and
+    # the roommate's membership is unresolved. The last parent has two children, and only two
+    # people there are young enough.
+    me_tanf_demographic_eligible: [false, false, false, true]
+
+- name: Parent ids say whose parent somebody is.
+  period: 2026-01
+  input:
+    people:
+      partner: {age: 48, person_id: 1, own_children_in_household: 1}
+      grown_child: {age: 25, person_id: 2, parent_1_id: 1}
+      pupil_partner: {age: 20, person_id: 3, is_in_secondary_school: true, is_full_time_student: true}
+      parent: {age: 48, person_id: 4, own_children_in_household: 1}
+      guest: {age: 25, person_id: 5}
+      pupil_named: {age: 20, person_id: 6, parent_1_id: 4, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      partner_with_child_0: {members: [partner]}
+      partner_with_child_1: {members: [grown_child]}
+      partner_with_child_2: {members: [pupil_partner]}
+      parent_with_guest_0: {members: [parent]}
+      parent_with_guest_1: {members: [guest]}
+      parent_with_guest_2: {members: [pupil_named]}
+    spm_units:
+      partner_with_child: {members: [partner, grown_child, pupil_partner]}
+      parent_with_guest: {members: [parent, guest, pupil_named]}
+    households:
+      partner_with_child: {members: [partner, grown_child, pupil_partner], state_code: ME}
+      parent_with_guest: {members: [parent, guest, pupil_named], state_code: ME}
+  output:
+    # The first id names the grown child's parent, so the partner has no other child. The
+    # second names the pupil's parent.
+    me_tanf_demographic_eligible: [false, true]
+
+- name: A pupil who claims a parent or grandparent lives with a relative.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true}
+      pupil_parent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
+      grandparent: {age: 60, is_tax_unit_dependent: true, is_grandparent_of_filer_or_spouse: true}
+      pupil_grandparent: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true}
+      other: {age: 45, is_tax_unit_dependent: true}
+      pupil_other: {age: 20, is_tax_unit_dependent: false, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      claims_parent_0: {members: [pupil_parent, parent]}
+      claims_grandparent_0: {members: [pupil_grandparent, grandparent]}
+      claims_somebody_0: {members: [pupil_other, other]}
+    spm_units:
+      claims_parent: {members: [pupil_parent, parent]}
+      claims_grandparent: {members: [pupil_grandparent, grandparent]}
+      claims_somebody: {members: [pupil_other, other]}
+    households:
+      claims_parent: {members: [pupil_parent, parent], state_code: ME}
+      claims_grandparent: {members: [pupil_grandparent, grandparent], state_code: ME}
+      claims_somebody: {members: [pupil_other, other], state_code: ME}
+  output:
+    # With the parent or the grandparent: 9 * $686 + 3 * $705 = $8,289. Nothing says who the
+    # third dependent is, so that pupil doesn't count.
+    me_tanf: [8_289, 8_289, 0]
+
+- name: An open parent slot or a shared parent identifies a relative across returns.
+  period: 2026
+  input:
+    people:
+      partial_parent: {age: 45, own_children_in_household: 1}
+      partial_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_1_id: 900}
+      sisters_sister: {age: 23, parent_2_id: 901}
+      sisters_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_1_id: 901}
+      different_sister: {age: 23, parent_2_id: 902}
+      different_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_1_id: 903}
+      both_parent: {age: 45, own_children_in_household: 1}
+      both_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_1_id: 904, parent_2_id: 905}
+    tax_units:
+      partial_parent: {members: [partial_parent]}
+      partial_pupil: {members: [partial_pupil]}
+      sisters_sister: {members: [sisters_sister]}
+      sisters_pupil: {members: [sisters_pupil]}
+      different_sister: {members: [different_sister]}
+      different_pupil: {members: [different_pupil]}
+      both_parent: {members: [both_parent]}
+      both_pupil: {members: [both_pupil]}
+    spm_units:
+      partial: {members: [partial_parent, partial_pupil]}
+      sisters: {members: [sisters_sister, sisters_pupil]}
+      different: {members: [different_sister, different_pupil]}
+      both: {members: [both_parent, both_pupil]}
+    households:
+      partial: {members: [partial_parent, partial_pupil], state_code: ME}
+      sisters: {members: [sisters_sister, sisters_pupil], state_code: ME}
+      different: {members: [different_sister, different_pupil], state_code: ME}
+      both: {members: [both_parent, both_pupil], state_code: ME}
+  output:
+    # A parent or sibling gives 9 × $686 + 3 × $705 = $8,289. Without a link,
+    # only pregnancy qualifies from January through April, 4 × $436 = $1,744.
+    me_tanf: [8289, 8289, 1744, 1744]
+
+- name: Reversing the homes and parent slots preserves each grant.
+  period: 2026
+  input:
+    people:
+      both_parent: {age: 45, own_children_in_household: 1}
+      both_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_2_id: 904, parent_1_id: 905}
+      different_sister: {age: 23, parent_1_id: 902}
+      different_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_2_id: 903}
+      sisters_sister: {age: 23, parent_1_id: 901}
+      sisters_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_2_id: 901}
+      partial_parent: {age: 45, own_children_in_household: 1}
+      partial_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, parent_2_id: 900}
+    tax_units:
+      both_parent: {members: [both_parent]}
+      both_pupil: {members: [both_pupil]}
+      different_sister: {members: [different_sister]}
+      different_pupil: {members: [different_pupil]}
+      sisters_sister: {members: [sisters_sister]}
+      sisters_pupil: {members: [sisters_pupil]}
+      partial_parent: {members: [partial_parent]}
+      partial_pupil: {members: [partial_pupil]}
+    spm_units:
+      both: {members: [both_parent, both_pupil]}
+      different: {members: [different_sister, different_pupil]}
+      sisters: {members: [sisters_sister, sisters_pupil]}
+      partial: {members: [partial_parent, partial_pupil]}
+    households:
+      both: {members: [both_parent, both_pupil], state_code: ME}
+      different: {members: [different_sister, different_pupil], state_code: ME}
+      sisters: {members: [sisters_sister, sisters_pupil], state_code: ME}
+      partial: {members: [partial_parent, partial_pupil], state_code: ME}
+  output:
+    # A parent or sibling gives 9 × $686 + 3 × $705 = $8,289. Without a link,
+    # only pregnancy qualifies from January through April, 4 × $436 = $1,744.
+    me_tanf: [1744, 1744, 8289, 8289]
+
+- name: A school entry at 18 still requires residence and pregnancy can qualify independently.
+  period: 2026
+  input:
+    people:
+      alone_pupil: {age: 18, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}}
+      family_parent: {age: 45, own_children_in_household: 1}
+      family_pupil: {age: 18, is_in_secondary_school: true}
+      open_parent: {age: 45, own_children_in_household: 1}
+      open_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, parent_2_id: 901}
+      spouses_partner: {age: 23, is_tax_unit_spouse: true}
+      spouses_pupil: {age: 18, is_in_secondary_school: true, is_tax_unit_head: true}
+      unknown_other: {age: 45}
+      unknown_pupil: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      alone: {members: [alone_pupil]}
+      family: {members: [family_parent, family_pupil]}
+      open_parent: {members: [open_parent]}
+      open_pupil: {members: [open_pupil]}
+      spouses: {members: [spouses_partner, spouses_pupil]}
+      unknown_other: {members: [unknown_other]}
+      unknown_pupil: {members: [unknown_pupil]}
+    spm_units:
+      alone: {members: [alone_pupil]}
+      family: {members: [family_parent, family_pupil]}
+      open: {members: [open_parent, open_pupil]}
+      spouses: {members: [spouses_partner, spouses_pupil]}
+      unknown: {members: [unknown_other, unknown_pupil]}
+    households:
+      alone: {members: [alone_pupil], state_code: ME}
+      family: {members: [family_parent, family_pupil], state_code: ME}
+      open: {members: [open_parent, open_pupil], state_code: ME}
+      spouses: {members: [spouses_partner, spouses_pupil], state_code: ME}
+      unknown: {members: [unknown_other, unknown_pupil], state_code: ME}
+  output:
+    # April 1 is 90 days from January 1. A spouse alone cannot qualify.
+    # A parent or an unresolved separate return retains the two-person $8,289.
+    me_tanf: [1744, 8289, 8289, 0, 8289]
+
+- name: An unpaid parent meets residence and a resident sibling stays unless excluded.
+  period: 2026
+  input:
+    people:
+      roommate_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      roommate_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      roommate_guest: {age: 45, me_tanf_excluded_from_assistance_group: true}
+      young_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      young_child: {age: 8}
+      student_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      student_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      siblings_parent: {age: 45, person_id: 101, immigration_status: UNDOCUMENTED}
+      siblings_pupil: {age: 20, person_id: 102, parent_1_id: 101, is_in_secondary_school: true, is_full_time_student: true}
+      siblings_sibling: {age: 22, person_id: 103, parent_1_id: 101}
+      excluded_parent: {age: 45, person_id: 104, immigration_status: UNDOCUMENTED}
+      excluded_pupil: {age: 20, person_id: 105, parent_1_id: 104, is_in_secondary_school: true, is_full_time_student: true}
+      excluded_sibling: {age: 22, person_id: 106, parent_1_id: 104, me_tanf_excluded_from_assistance_group: true}
+      parents_parent: {age: 45, immigration_status: UNDOCUMENTED}
+      parents_other: {age: 46}
+      parents_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    tax_units:
+      roommate: {members: [roommate_parent, roommate_pupil]}
+      roommate_guest: {members: [roommate_guest]}
+      young: {members: [young_parent, young_child]}
+      student: {members: [student_parent, student_pupil]}
+      siblings: {members: [siblings_parent, siblings_pupil, siblings_sibling]}
+      excluded: {members: [excluded_parent, excluded_pupil, excluded_sibling]}
+      parents: {members: [parents_parent, parents_other, parents_pupil]}
+    spm_units:
+      roommate: {members: [roommate_parent, roommate_pupil, roommate_guest]}
+      young: {members: [young_parent, young_child]}
+      student: {members: [student_parent, student_pupil]}
+      siblings: {members: [siblings_parent, siblings_pupil, siblings_sibling]}
+      excluded: {members: [excluded_parent, excluded_pupil, excluded_sibling]}
+      parents: {members: [parents_parent, parents_other, parents_pupil]}
+    households:
+      roommate: {members: [roommate_parent, roommate_pupil, roommate_guest], state_code: ME}
+      young: {members: [young_parent, young_child], state_code: ME}
+      student: {members: [student_parent, student_pupil], state_code: ME}
+      siblings: {members: [siblings_parent, siblings_pupil, siblings_sibling], state_code: ME}
+      excluded: {members: [excluded_parent, excluded_pupil, excluded_sibling], state_code: ME}
+      parents: {members: [parents_parent, parents_other, parents_pupil], state_code: ME}
+  output:
+    # Rule 118A II F(1) includes siblings at home. F(1)(c) excludes the parent.
+    # One child gets 9 × min(260, 296) + 3 × min(267, 303) = $3,141.
+    # With a paid sibling or parent, 9 × $686 + 3 × $705 = $8,289.
+    me_tanf: [3141, 3141, 3141, 8289, 3141, 8289]
+
+- name: An open slot needs enough remaining children even during pregnancy.
+  period: 2026
+  input:
+    people:
+      none_parent: {age: 45}
+      none_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, parent_1_id: 910}
+      short_parent: {age: 45, own_children_in_household: 1}
+      short_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, parent_1_id: 911}
+      short_other: {age: 24, me_tanf_excluded_from_assistance_group: true}
+      used_parent: {age: 45, person_id: 201, own_children_in_household: 1}
+      used_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, parent_1_id: 912, person_id: 202}
+      used_other: {age: 24, person_id: 203, parent_1_id: 201, me_tanf_excluded_from_assistance_group: true}
+      enough_parent: {age: 45, person_id: 204, own_children_in_household: 2}
+      enough_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true, is_pregnant: true, parent_1_id: 913, person_id: 205}
+      enough_other: {age: 24, person_id: 206, parent_1_id: 204, me_tanf_excluded_from_assistance_group: true}
+    tax_units:
+      none_parent: {members: [none_parent]}
+      none_pupil: {members: [none_pupil]}
+      short_parent: {members: [short_parent]}
+      short_pupil: {members: [short_pupil]}
+      short_other: {members: [short_other]}
+      used_parent: {members: [used_parent]}
+      used_pupil: {members: [used_pupil]}
+      used_other: {members: [used_other]}
+      enough_parent: {members: [enough_parent]}
+      enough_pupil: {members: [enough_pupil]}
+      enough_other: {members: [enough_other]}
+    spm_units:
+      none: {members: [none_parent, none_pupil]}
+      short: {members: [short_parent, short_pupil, short_other]}
+      used: {members: [used_parent, used_pupil, used_other]}
+      enough: {members: [enough_parent, enough_pupil, enough_other]}
+    households:
+      none: {members: [none_parent, none_pupil], state_code: ME}
+      short: {members: [short_parent, short_pupil, short_other], state_code: ME}
+      used: {members: [used_parent, used_pupil, used_other], state_code: ME}
+      enough: {members: [enough_parent, enough_pupil, enough_other], state_code: ME}
+  output:
+    # Without a date, only the child route can pay. One child already linked
+    # leaves a place for the pupil only in the final home, 9 × $686 + 3 × $705.
+    me_tanf: [0, 0, 0, 8289]

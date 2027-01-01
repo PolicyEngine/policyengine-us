@@ -1,12 +1,19 @@
 description: Minnesota provides this maximum K-12 Education Credit amount per qualifying child.
 values:
-  2021-01-01: 1_500
+  2021-01-01: 1_000
+  2023-01-01: 1_500
 
 metadata:
   period: year
   unit: currency-USD
   label: Minnesota K-12 Education Credit amount per child
   reference:
+  - title: 2021 Schedule M1ED, Line 17
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed_21.pdf#page=1
+  - title: 2022 Schedule M1ED, Line 17
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed_22.pdf#page=1
+  - title: 2023 Schedule M1ED, Line 12
+    href: https://www.revenue.state.mn.us/sites/default/files/2025-02/m1ed-23.pdf#page=1
   - title: 2025 Schedule M1ED, Line 12 instructions
     href: https://www.revenue.state.mn.us/sites/default/files/2026-07/m1ed-25.pdf
   - title: Minnesota Statutes 290.0674 Minnesota Education Credit

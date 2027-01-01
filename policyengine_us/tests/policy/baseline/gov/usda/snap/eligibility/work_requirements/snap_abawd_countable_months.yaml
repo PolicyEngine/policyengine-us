@@ -1,0 +1,1404 @@
+- name: Case 1, No prior count supplied.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+  output:
+    # Unknown count assumes three used, leaving $0.
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026: 0
+
+- name: Case 2, Stored default is equivalent to blank.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: -1
+  output:
+    # Unknown count assumes three used, leaving $0.
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026: 0
+
+- name: Case 3, 0 prior countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # 3 months left at $298 = $894.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+      2026: 894
+
+- name: Case 4, 1 prior countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 1
+  output:
+    # 2 months left at $298 = $596.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 0
+      2026-04: 0
+      2026: 596
+
+- name: Case 5, 2 prior countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 2
+  output:
+    # 1 months left at $298 = $298.
+    snap:
+      2026-01: 298
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026: 298
+
+- name: Case 6, 3 prior countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 3
+  output:
+    # 0 months left at $298 = $0.
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026: 0
+
+- name: Case 7, 4 prior countable months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 4
+  output:
+    # 0 months left at $298 = $0.
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026: 0
+
+- name: Case 8, December requested first.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # January through March exhaust the three months, leaving $0.
+    snap:
+      2026-12: 0
+
+- name: Case 9, A new count for 2027.
+  period: 2027
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # 3 x $306 = $918.
+    snap:
+      2027-01: 306
+      2027-02: 306
+      2027-03: 306
+      2027-04: 0
+      2027: 918
+    medicaid_community_engagement_pass_through_eligible:
+      2027-01: true
+      2027-04: false
+
+- name: Case 10, Prior year input does not carry over.
+  period: 2027
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: {2026: 0}
+  output:
+    # Unknown in 2027, so zero months available.
+    snap:
+      2027-01: 0
+
+- name: Case 11, July reset with no entry.
+  period: 2023
+  input:
+    age: 30
+    state_code: TX
+  output:
+    # July starts at zero under section 2301(b). 3 x $281 = $843.
+    snap:
+      2023-07: 281
+      2023-08: 281
+      2023-09: 281
+      2023-10: 0
+      2023-11: 0
+      2023-12: 0
+
+- name: Case 12, July reset with three months entered.
+  period: 2023
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 3
+  output:
+    # July starts at zero under section 2301(b). 3 x $281 = $843.
+    snap:
+      2023-07: 281
+      2023-08: 281
+      2023-09: 281
+      2023-10: 0
+      2023-11: 0
+      2023-12: 0
+
+- name: Case 13, Older partner remains exempt after September.
+  period: 2023
+  input:
+    people:
+      first:
+        age: 56
+      second:
+        age: 32
+    spm_units:
+      both_unit:
+        members: [first, second]
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 3 x $516 for two + 3 x $291 for one = $2,421.
+    snap:
+      2023-07: 516
+      2023-08: 516
+      2023-09: 516
+      2023-10: 291
+      2023-11: 291
+      2023-12: 291
+
+- name: Case 14, Suspension begins after three months.
+  period: 2020
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # January to March count and April is suspended. 4 x $194 = $776.
+    snap:
+      2020-01: 194
+      2020-02: 194
+      2020-03: 194
+      2020-04: 194
+
+- name: Case 15, Noncompliance with an offered program during suspension.
+  period: 2021
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    is_snap_abawd_offered_program_noncompliant: {2021-06: true}
+  output:
+    # Section 2301(a) exception preserves the $0 result.
+    snap:
+      2021-06: 0
+
+- name: Case 16, Both partners start at zero.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units:
+      both_unit:
+        members: [first, second]
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 3 x $546 = $1,638.
+    snap:
+      2026-01: 546
+      2026-02: 546
+      2026-03: 546
+      2026-04: 0
+      2026: 1638
+
+- name: Case 17, Only the first partner has a count.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+    spm_units:
+      both_unit:
+        members: [first, second]
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 3 x $298 for one = $894.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 0
+      2026: 894
+
+- name: Case 18, Partners exhaust their months separately.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 2
+    spm_units:
+      both_unit:
+        members: [first, second]
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # $546 for two + 2 x $298 for one = $1,142.
+    snap:
+      2026-01: 546
+      2026-02: 298
+      2026-03: 298
+      2026-04: 0
+      2026: 1142
+
+- name: Case 19, Unrelated households have separate counts.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+    spm_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    tax_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    families:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    households:
+      first_unit:
+        members: [first]
+        state_code: TX
+      second_unit:
+        members: [second]
+        state_code: TX
+  output:
+    # 3 x $298 = $894 in the first home. Blank gives $0 in the second.
+    snap:
+      2026-01: [298, 0]
+      2026-02: [298, 0]
+      2026-03: [298, 0]
+      2026-04: [0, 0]
+      2026: [894, 0]
+
+- name: Case 20, Illinois waiver through January.
+  period: 2026
+  input:
+    age: 30
+    state_code: IL
+    snap_abawd_countable_months_used: 0
+  output:
+    # January waived plus February to April = 4 x $298 = $1,192.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026-05: 0
+      2026: 1192
+
+- name: Case 21, Parent with a child over the exemption threshold.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 15
+    spm_units:
+      both_unit:
+        members: [first, second]
+        tanf: 0
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # 3 x $546 + 6 x $298 + 3 x $306 = $4,344.
+    snap:
+      2026-01: 546
+      2026-02: 546
+      2026-03: 546
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 298
+      2026-08: 298
+      2026-09: 298
+      2026-10: 306
+      2026-11: 306
+      2026-12: 306
+      2026: 4344
+
+- name: Case 22, Age 57 with zero prior months.
+  period: 2025
+  input:
+    age: 57
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # Seven exempt months plus August to October = 9 x $292 + $298.
+    snap:
+      2025-01: 292
+      2025-02: 292
+      2025-03: 292
+      2025-04: 292
+      2025-05: 292
+      2025-06: 292
+      2025-07: 292
+      2025-08: 292
+      2025-09: 292
+      2025-10: 298
+      2025-11: 0
+      2025-12: 0
+      2025: 2926
+
+- name: Case 23, Age 57 with no entry.
+  period: 2025
+  input:
+    age: 57
+    state_code: TX
+  output:
+    # P.L. 119-21 first covers age 57 in August, so no month was used before.
+    # Seven exempt months plus August to October = 9 x $292 + $298.
+    snap:
+      2025-01: 292
+      2025-02: 292
+      2025-03: 292
+      2025-04: 292
+      2025-05: 292
+      2025-06: 292
+      2025-07: 292
+      2025-08: 292
+      2025-09: 292
+      2025-10: 298
+      2025-11: 0
+      2025-12: 0
+      2025: 2926
+
+- name: Case 24, Eighteen weekly hours fall short.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    weekly_hours_worked_before_lsr: 18
+  output:
+    # 18 x 52 / 12 = 78 hours. 3 x $298 = $894.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 0
+      2026: 894
+
+- name: Case 25, Unemployment benefits defer the first countable month.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 6000
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 1
+  output:
+    # $6,000 / 3 = $2,000 passes Texas's 165% gross test with no net test.
+    # 30% of ($2,000 - $209) rounds up to $538. The minimum is 8% of
+    # $298 rounded to $24. Three exempt months and three without income
+    # give 3 x $24 + 3 x $298 = $966.
+    snap:
+      2026-01: 24
+      2026-02: 24
+      2026-03: 24
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 0
+      2026: 966
+    meets_snap_work_requirements_person:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+
+- name: Case 26, A month without benefits does not count.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    snap: {2026-01: 0}
+  output:
+    # February through April pay 3 x $298 = $894.
+    snap:
+      2026-01: 0
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026-05: 0
+      2026: 894
+
+- name: Case 27, Age 66 with blank count.
+  period: 2026
+  input:
+    age: 66
+    state_code: TX
+  output:
+    # Age exemption keeps April equal to January despite the time limit.
+    snap:
+      2026-01: 62
+      2026-02: 62
+      2026-03: 62
+      2026-04: 62
+      2026: 774
+
+- name: Case 28, Hours threshold with blank count.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    weekly_hours_worked_before_lsr: 18.5
+  output:
+    # 18.5 x 52 / 12 exceeds 80. 9 x $298 + 3 x $306 = $3,600.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026: 3600
+
+- name: Case 29, Young child with blank count.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 5
+    spm_units:
+      both_unit:
+        members: [first, second]
+        tanf: 0
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # Child exemption keeps both eligible. 9 x $546 + 3 x $562 = $6,600.
+    snap:
+      2026-01: 546
+      2026-02: 546
+      2026-03: 546
+      2026-04: 546
+      2026: 6600
+
+- name: Case 30, Disability with blank count.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    is_disabled: true
+  output:
+    # Exempt all year. 9 x $298 + 3 x $306 = $3,600.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026: 3600
+
+- name: Case 31, Age 66 with zero prior months.
+  period: 2026
+  input:
+    age: 66
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+  output:
+    # Age exemption keeps April equal to January despite the time limit.
+    snap:
+      2026-01: 62
+      2026-02: 62
+      2026-03: 62
+      2026-04: 62
+      2026: 774
+
+- name: Case 32, Hours threshold with zero prior months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    weekly_hours_worked_before_lsr: 18.5
+  output:
+    # 18.5 x 52 / 12 exceeds 80. 9 x $298 + 3 x $306 = $3,600.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026: 3600
+
+- name: Case 33, Young child with zero prior months.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 5
+    spm_units:
+      both_unit:
+        members: [first, second]
+        tanf: 0
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # Child exemption keeps both eligible. 9 x $546 + 3 x $562 = $6,600.
+    snap:
+      2026-01: 546
+      2026-02: 546
+      2026-03: 546
+      2026-04: 546
+      2026: 6600
+
+- name: Case 34, Disability with zero prior months.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    is_disabled: true
+  output:
+    # Exempt all year. 9 x $298 + 3 x $306 = $3,600.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026: 3600
+
+- name: Case 35, Three months of unemployment pay from January.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 1
+  output:
+    # 13 x 12 / 52 = 3 exempt months. $2,600 / 3 - $209 rounds to $658.
+    # 30% is $197.40, rounded up to $198. 3 x ($298 - $198) + 3 x $298.
+    snap:
+      2026-01: 100
+      2026-02: 100
+      2026-03: 100
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 0
+      2026: 1194
+
+- name: Case 36, One household reports January and the other omits the start.
+  period: 2026
+  input:
+    people:
+      known:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 1
+      unknown:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+    spm_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    tax_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    households:
+      first: {members: [known], state_code: TX}
+      second: {members: [unknown], state_code: TX}
+  output:
+    # Both first members are exempt in January. Only one reported the date.
+    is_receiving_unemployment_compensation:
+      2026-01: [true, true]
+      2026-04: [false, false]
+    # Unknown dates give $2,600 / 12 - $209 = $8 rounded, so 6 x ($298 - $3).
+    snap:
+      2026-01: [100, 295]
+      2026-04: [298, 295]
+      2026: [1194, 1770]
+
+- name: Case 37, One household reports January and the other enters zero.
+  period: 2026
+  input:
+    people:
+      known:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 1
+      unknown:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 0
+    spm_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    tax_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    households:
+      first: {members: [known], state_code: TX}
+      second: {members: [unknown], state_code: TX}
+  output:
+    # Both first members are exempt in January. Only one reported the date.
+    is_receiving_unemployment_compensation:
+      2026-01: [true, true]
+      2026-04: [false, false]
+    # Unknown dates give $2,600 / 12 - $209 = $8 rounded, so 6 x ($298 - $3).
+    snap:
+      2026-01: [100, 295]
+      2026-04: [298, 295]
+      2026: [1194, 1770]
+
+- name: Case 38, Three countable months before April unemployment pay.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 4
+  output:
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 100
+      2026-05: 100
+      2026-06: 100
+      2026-07: 0
+      2026: 1194
+
+- name: Case 39, A stated start without duration keeps the annual average.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    unemployment_compensation_start_month: 1
+  output:
+    # October's $217 deduction leaves no net income. 9 x $295 + 3 x $306.
+    snap:
+      2026-09: 295
+      2026-10: 306
+      2026: 3573
+
+- name: Case 40, The stated paid months override longer job search.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: 10
+    weeks_unemployed: 26
+    unemployment_compensation_months: 3
+  output:
+    snap_unearned_income_person:
+      2026-09: 0
+      2026-10: 800
+      2026-12: 800
+
+- name: Case 41, A prior year's start cannot date this year's pay.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: {2025: 1}
+    weeks_unemployed: 13
+  output:
+    snap_unearned_income_person:
+      2026-01: 200
+      2026-04: 200
+
+- name: Case 42, A conflicting March receipt keeps the average all year.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: 1
+    weeks_unemployed: 13
+    is_receiving_unemployment_compensation: {2026-03: false}
+  output:
+    snap_unearned_income_person:
+      2026-01: 200
+      2026-03: 200
+      2026-04: 200
+
+# Nothing entered. Where the time limit didn't cover the adult in January, or an
+# area waiver ended in October to December of the year before, the month count
+# starts with the months that can have been used (7 CFR 273.24(b)).
+
+- name: Case 43, An area waiver that ended on October 31 of the year before leaves one month.
+  period: 2027
+  input:
+    age: 30
+    state_code: MI
+    county_fips: "26003"
+  output:
+    # Alger County. November and December 2026 count, so January is the
+    # third month. 1 x $306.
+    snap:
+      2027-01: 306
+      2027-02: 0
+      2027-03: 0
+      2027: 306
+
+- name: Case 44, An area waiver that ended on November 30 of the year before leaves two months.
+  period: 2026
+  input:
+    age: 30
+    state_code: KY
+    county_fips: "21001"
+  output:
+    # Adair County. December 2025 counts. 2 x $298 = $596.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 0
+      2026-04: 0
+      2026: 596
+
+- name: Case 45, An area waiver that ended on December 31 of the year before leaves three months from the first that D.C. counts.
+  period: 2026
+  input:
+    age: 30
+    state_code: DC
+  output:
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)). July through
+    # September count, so SNAP runs for 9 x $298 = $2,682.
+    snap:
+      2026-01: 298
+      2026-06: 298
+      2026-07: 298
+      2026-09: 298
+      2026-10: 0
+      2026: 2_682
+
+- name: Case 46, Illinois waiver through January with no entry.
+  period: 2026
+  input:
+    age: 30
+    state_code: IL
+  output:
+    # January waived plus February to April = 4 x $298 = $1,192, as in Case 20.
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026-05: 0
+      2026: 1192
+
+- name: Case 47, An 18th birthday in June ends the age exemption.
+  period: 2026
+  input:
+    age: 18
+    monthly_age:
+      2026-01: 17
+      2026-02: 17
+      2026-03: 17
+      2026-04: 17
+      2026-05: 17
+    state_code: TX
+  output:
+    # The model counts from the month of the birthday: five exempt months plus
+    # June to August = 8 x $298 = $2,384. That is a limit of the model.
+    # 7 CFR 273.24(c)(1) exempts somebody under 18, and Texas starts the limit
+    # in the month after the birthday (Texas Works Handbook, glossary, ABAWD).
+    # September would then pay too: 9 x $298 = $2,682.
+    snap:
+      2026-01: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 298
+      2026-08: 298
+      2026-09: 0
+      2026-12: 0
+      2026: 2384
+
+- name: Case 48, A child's 14th birthday in July ends the parent's exemption.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+      second:
+        age: 14
+        monthly_age:
+          2026-01: 13
+          2026-02: 13
+          2026-03: 13
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+    spm_units:
+      both_unit:
+        members: [first, second]
+        tanf: 0
+    tax_units:
+      both_unit:
+        members: [first, second]
+    families:
+      both_unit:
+        members: [first, second]
+    households:
+      both_unit:
+        members: [first, second]
+        state_code: TX
+  output:
+    # Six exempt months plus July to September = 9 x $546 for two. From
+    # October the child alone gets 3 x $306. $4,914 + $918 = $5,832.
+    snap:
+      2026-06: 546
+      2026-07: 546
+      2026-09: 546
+      2026-10: 306
+      2026-12: 306
+      2026: 5832
+
+- name: Case 49, A family with no entry beside one that enters two months.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 2
+    spm_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    tax_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    families:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    households:
+      first_unit:
+        members: [first]
+        state_code: IL
+      second_unit:
+        members: [second]
+        state_code: IL
+  output:
+    # Illinois waives January. The first has three months from February and
+    # the second has one. 4 x $298 = $1,192 and 2 x $298 = $596.
+    snap:
+      2026-01: [298, 298]
+      2026-02: [298, 298]
+      2026-03: [298, 0]
+      2026-04: [298, 0]
+      2026-05: [0, 0]
+      2026: [1192, 596]
+
+- name: Case 50, A family that enters two months beside one with no entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 2
+      second:
+        age: 30
+    spm_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    tax_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    families:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    households:
+      first_unit:
+        members: [first]
+        state_code: IL
+      second_unit:
+        members: [second]
+        state_code: IL
+  output:
+    # Case 49 in the other order.
+    snap:
+      2026-01: [298, 298]
+      2026-02: [298, 298]
+      2026-03: [0, 298]
+      2026-04: [0, 298]
+      2026-05: [0, 0]
+      2026: [596, 1192]
+
+- name: Case 51, A county without any waiver keeps the assumption that all three months are used.
+  period: 2026
+  input:
+    age: 30
+    state_code: WA
+    county_fips: "53033"
+  output:
+    # King County had no waiver while 38 other counties had one through
+    # January 2026.
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026: 0
+
+- name: Case 52, Age 58 in Honolulu with no entry.
+  period: 2025
+  input:
+    age: 58
+    state_code: HI
+    county_fips: "15003"
+  output:
+    # P.L. 119-21 first covers age 58 in August. Nine months at $517 and
+    # October at $506 = $5,159.
+    snap:
+      2025-07: 517
+      2025-08: 517
+      2025-09: 517
+      2025-10: 506
+      2025-11: 0
+      2025-12: 0
+      2025: 5159
+
+- name: Case 53, Unemployment pay in January keeps the assumption that all three months are used.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 1
+  output:
+    # The exemption covers January to March and says nothing about the months
+    # before. 3 x ($298 - $198) = $300, as in Case 35.
+    snap:
+      2026-01: 100
+      2026-03: 100
+      2026-04: 0
+      2026: 300
+
+# From October 2023 the limit covers ages 18 through 52, from October 2024
+# through 54 and from July 4, 2025, through 64 (7 U.S.C. 2015(o)(3)(A)).
+
+- name: Case 54, Ages 52 to 55 in 2024, where a 53rd birthday in January ends a time limit that covered the autumn.
+  period: 2024
+  input:
+    people:
+      age_52:
+        age: 52
+      age_53:
+        age: 53
+      age_54:
+        age: 54
+      age_55:
+        age: 55
+    spm_units:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    tax_units:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    families:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    households:
+      age_52_unit:
+        members: [age_52]
+        state_code: TX
+      age_53_unit:
+        members: [age_53]
+        state_code: TX
+      age_54_unit:
+        members: [age_54]
+        state_code: TX
+      age_55_unit:
+        members: [age_55]
+        state_code: TX
+  output:
+    # Age 52 is covered in January and keeps three used months, $0.
+    # Age 53 was 52 and covered from October to December 2023, so three months
+    # can be used: 9 x $291 = $2,619, then $0 when October covers age 53.
+    # Age 54 was 53 and outside the limit in October 2023. October to December
+    # 2024 are the three countable months: $2,619 + 3 x $292 = $3,495.
+    # Age 55 is outside all year: 9 x $291 + 3 x $292 = $3,495.
+    is_subject_to_snap_abawd:
+      2024-01: [true, false, false, false]
+      2024-10: [true, true, true, false]
+    snap:
+      2024-01: [0, 291, 291, 291]
+      2024-09: [0, 291, 291, 291]
+      2024-10: [0, 0, 292, 292]
+      2024-12: [0, 0, 292, 292]
+      2024: [0, 2619, 3495, 3495]
+
+- name: Case 55, Ages 54 to 58 in 2025, where a 55th birthday in January ends a time limit that covered the autumn.
+  period: 2025
+  input:
+    people:
+      age_54:
+        age: 54
+      age_55:
+        age: 55
+      age_56:
+        age: 56
+      age_58:
+        age: 58
+    spm_units:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    tax_units:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    families:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    households:
+      age_54_unit:
+        members: [age_54]
+        state_code: TX
+      age_55_unit:
+        members: [age_55]
+        state_code: TX
+      age_56_unit:
+        members: [age_56]
+        state_code: TX
+      age_58_unit:
+        members: [age_58]
+        state_code: TX
+  output:
+    # Age 54 is covered in January and keeps three used months, $0.
+    # Age 55 was 54 and covered from October to December 2024, so three months
+    # can be used: 7 x $292 = $2,044, then $0 when August covers age 55.
+    # Ages 56 and 58 were outside the limit in October 2024. August to October
+    # 2025 are the three countable months: 9 x $292 + $298 = $2,926.
+    is_subject_to_snap_abawd:
+      2025-01: [true, false, false, false]
+      2025-08: [true, true, true, true]
+    snap:
+      2025-01: [0, 292, 292, 292]
+      2025-07: [0, 292, 292, 292]
+      2025-08: [0, 0, 292, 292]
+      2025-10: [0, 0, 298, 298]
+      2025-11: [0, 0, 0, 0]
+      2025: [0, 2044, 2926, 2926]
+
+- name: Case 56, Age 55 in January 2025 with another reason why the autumn didn't count.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 55
+      child:
+        age: 15
+      veteran:
+        age: 55
+        is_veteran: true
+      homeless:
+        age: 55
+      waived:
+        age: 55
+    spm_units:
+      parent_unit:
+        members: [parent, child]
+        tanf: 0
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    families:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    households:
+      parent_unit:
+        members: [parent, child]
+        state_code: TX
+      veteran_unit:
+        members: [veteran]
+        state_code: TX
+      homeless_unit:
+        members: [homeless]
+        state_code: TX
+        is_homeless: true
+      waived_unit:
+        members: [waived]
+        state_code: VA
+        county_fips: "51590"
+  output:
+    # A child under 18, veteran status, homelessness and Danville's area waiver
+    # (July 2024 to June 2025) each kept the limit off in autumn 2024. So
+    # August to October 2025 are the first countable months.
+    # Parent and child: 9 x $536 + $546 + 2 x $298 for the child = $5,966.
+    # The others: 9 x $292 + $298 = $2,926.
+    snap:
+      2025-08: [536, 292, 292, 292]
+      2025-10: [546, 298, 298, 298]
+      2025-11: [298, 0, 0, 0]
+      2025: [5966, 2926, 2926, 2926]
+
+- name: Case 57, Age 53 with no entry between two homes that enter their count.
+  period: 2024
+  input:
+    people:
+      none_used:
+        age: 53
+        snap_abawd_countable_months_used: 0
+      blank:
+        age: 53
+      three_used:
+        age: 54
+        snap_abawd_countable_months_used: 3
+    spm_units:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    tax_units:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    families:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    households:
+      none_used_unit:
+        members: [none_used]
+        state_code: TX
+      blank_unit:
+        members: [blank]
+        state_code: TX
+      three_used_unit:
+        members: [three_used]
+        state_code: TX
+  output:
+    # The entries decide for the first and the third home, not for the second.
+    # 9 x $291 + 3 x $292 = $3,495, and 9 x $291 = $2,619 as in Case 54.
+    snap:
+      2024-09: [291, 291, 291]
+      2024-10: [292, 0, 0]
+      2024: [3495, 2619, 2619]

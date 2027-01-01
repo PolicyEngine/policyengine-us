@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_benefit_year_start,
+)
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ia_ui_monetarily_eligible(Variable):
@@ -21,9 +28,18 @@ class ia_ui_monetarily_eligible(Variable):
         # quarter, so no separate count of quarters applies.
         second = person("ia_ui_second_high_quarter_wages", period)
         base = person("ia_ui_base_period_wages", period)
+        meets_multiplier = reaches_multiple(
+            whole_cents(base), p.base_period_high_quarter_multiplier, whole_cents(high)
+        )
+
+        def meets_minimums(tree):
+            limits = tree.gov.states.ia.iwd.unemployment_insurance.eligibility
+            return (high >= limits.high_quarter_minimum) & (
+                second >= limits.other_quarter_minimum
+            )
+
         return (
-            (high >= p.high_quarter_minimum)
-            & (second >= p.other_quarter_minimum)
-            & (base >= p.base_period_high_quarter_multiplier * high)
+            read_at_benefit_year_start(person, period, parameters, meets_minimums)
+            & meets_multiplier
             & person("ia_ui_meets_requalifying_test", period)
         )

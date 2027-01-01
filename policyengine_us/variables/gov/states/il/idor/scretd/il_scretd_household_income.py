@@ -41,7 +41,9 @@ class il_scretd_household_income(Variable):
         additions = tax_unit_non_dep_add(
             tax_unit,
             period,
-            p.household_income_additions,
+            without_repealed_deductions(
+                parameters, period, p.household_income_additions
+            ),
             include_dependents=ald.filer_amounts_recorded_on_dependents,
         )
         # 3.07(G) adds "any net operating loss carryover deduction or capital
@@ -53,10 +55,21 @@ class il_scretd_household_income(Variable):
         # the year's gains absorb or the net loss limit allows. That part is
         # the loss-limited net capital gain without the carryover less the
         # same amount with it; a carryover left unused is not added.
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so a carryover lowers AGI
+            # only by offsetting the same person's gains in capital_gains.
+            person = tax_unit.members
+            filer = ~person("is_tax_unit_dependent", period)
+            own_gain = person("capital_gains", period)
+            own_carryover = max_(
+                0, person("total_long_term_capital_loss_carryover", period)
+            )
+            own_deduction = max_(0, own_gain + own_carryover) - max_(0, own_gain)
+            return agi + additions + tax_unit.sum(filer * own_deduction)
         carryover = max_(
             0,
             tax_unit_non_dep_add(
-                tax_unit, period, ["long_term_capital_loss_carryover"]
+                tax_unit, period, ["total_long_term_capital_loss_carryover"]
             ),
         )
         filing_status = tax_unit("filing_status", period)
@@ -66,9 +79,10 @@ class il_scretd_household_income(Variable):
             net_capital_gain, -loss_limit
         )
         # Not modelled: (B) Illinois income tax paid, which an individual
-        # does not deduct in computing AGI; (G) net operating loss and
-        # short-term capital loss carryover deductions, which have no input;
-        # and the distributions under 35 ILCS 5/203(a)(2)(X) and American
+        # does not deduct in computing AGI; (G) net operating loss
+        # deductions, which have no input, and the short-term capital loss
+        # carryover deduction (total_short_term_capital_loss_carryover); and the
+        # distributions under 35 ILCS 5/203(a)(2)(X) and American
         # Recovery and Reinvestment Act payments that section 3.07 leaves out
         # of income.
         return agi + additions + carryover_deduction

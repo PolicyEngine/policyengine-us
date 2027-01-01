@@ -44,12 +44,18 @@ JOINT:
     unit: currency-USD
     period: year
     # The federal method makes the joint amount twice the single amount
-    # (26 U.S.C. 63(c)(2)(A)), so each projected year doubles the Arizona
-    # single amount. Rounding to $100 clears float error from the ratio.
+    # (26 U.S.C. 63(c)(2)(A)). Twice the $15,750 base, rounded down to twice
+    # its $50 multiple, is twice the Arizona single amount in every projected
+    # year. Growing from the index rather than from the single amount keeps
+    # this amount in place when a policy changes the single one.
     uprating:
-      parameter: gov.states.az.tax.income.deductions.standard.amount.SINGLE
+      parameter: gov.irs.uprating
+      base:
+        period: 2025
+        value: 31_500
+        floor: true
       rounding:
-        type: nearest
+        type: downwards
         interval: 100
 HEAD_OF_HOUSEHOLD:
   values:

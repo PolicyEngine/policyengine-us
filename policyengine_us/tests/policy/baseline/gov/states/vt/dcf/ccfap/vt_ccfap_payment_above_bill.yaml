@@ -377,9 +377,9 @@
 
 - name: A center's higher infant payments cover the same provider's earlier balance in 2025.
   # The infant's center charges 480 x 52 = 24,960. The July 13 rate change
-  # first applies in August because the model reads rates at month start.
-  # Payment is (7 x 471 + 5 x 495) x 52 / 12 = 25,012. Netting the year
-  # leaves 25,012 - 24,960 = 52 above the bill and zero due.
+  # covers 19 of July's 31 days.
+  # Payment is (471 x (6 + 12/31) + 495 x (19/31 + 5)) x 52 / 12 = 25,075.74.
+  # Netting the year leaves 25,075.74 - 24,960 = 115.74 above the bill and zero due.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -403,10 +403,10 @@
         members: [parent, infant]
         state_code: VT
   output:
-    vt_ccfap_child_payment: [0, 25_012]
-    child_care_subsidies: 25_012
-    vt_ccfap_payment_above_bill: [0, 52]
-    child_care_subsidies_above_provider_bills: 52
+    vt_ccfap_child_payment: [0, 25_075.74]
+    child_care_subsidies: 25_075.74
+    vt_ccfap_payment_above_bill: [0, 115.74]
+    child_care_subsidies_above_provider_bills: 115.74
     household_child_care_subsidies: 24_960
     childcare_expenses: 0
 
@@ -584,3 +584,392 @@
     child_care_subsidies: 25_740 # 495 x 52
     vt_ccfap_payment_above_bill: [0, 0, 0]
     household_child_care_subsidies: 500
+
+- name: A family that a center bills nothing gets no household benefit from the state's payment to it.
+  # The center receives 495 x 52 for the infant and keeps it, because it charges nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 0
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    child_care_subsidies: 25_740 # 495 x 52
+    vt_ccfap_payment_above_bill: [0, 25_740]
+    household_child_care_subsidies: 0
+    childcare_expenses: 0
+
+- name: A center's bill of 1 dollar a year limits the household benefit to 1 dollar.
+  # The neighbor of the case above.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 1
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    vt_ccfap_payment_above_bill: [0, 25_739]
+    household_child_care_subsidies: 1
+    childcare_expenses: 0
+
+- name: With no charge entered the whole payment still counts in household benefits.
+  # Nothing says what the center charged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, infant]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant]
+        state_code: VT
+  output:
+    vt_ccfap_payment_above_bill: [0, 0]
+    household_child_care_subsidies: 25_740
+    childcare_expenses: 0
+
+- name: Free care for one child takes out only that child's payment when a sibling's charge isn't entered.
+  # The infant's center charges nothing and keeps 495 x 52. Nothing says what the
+  # preschooler's center charged, so 439 x 52 still counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 32
+      infant:
+        age: 0
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 0
+      preschooler:
+        age: 3
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+    spm_units:
+      spm_unit:
+        members: [parent, infant, preschooler]
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 0
+    households:
+      household:
+        members: [parent, infant, preschooler]
+        state_code: VT
+  output:
+    child_care_subsidies: 48_568 # (495 + 439) x 52
+    vt_ccfap_payment_above_bill: [0, 25_740, 0]
+    household_child_care_subsidies: 22_828 # 439 x 52
+    childcare_expenses: 0
+
+- name: Only the family reporting a shared UPK program combines the two payments.
+  # (490 + 400 - 295 - 439) x 52 vs (490 - 295) x 52. Separate bills leave 39 x 52 unused.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first1:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 25480
+        vt_ccfap_shares_upk_program: true
+      second1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 20800
+        vt_ccfap_shares_upk_program: true
+      parent2: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first2:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 25480
+      second2:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 20800
+    tax_units:
+      tax1: {members: [parent1, first1, second1]}
+      tax2: {members: [parent2, first2, second2]}
+    families:
+      family1: {members: [parent1, first1, second1]}
+      family2: {members: [parent2, first2, second2]}
+    marital_units:
+      parent1: {members: [parent1]}
+      first1: {members: [first1]}
+      second1: {members: [second1]}
+      parent2: {members: [parent2]}
+      first2: {members: [first2]}
+      second2: {members: [second2]}
+    spm_units:
+      unit1:
+        members: [parent1, first1, second1]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+      unit2:
+        members: [parent2, first2, second2]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+    households:
+      home1: {members: [parent1, first1, second1], state_code: VT, household_vehicles_value: 0}
+      home2: {members: [parent2, first2, second2], state_code: VT, household_vehicles_value: 0}
+  output:
+    vt_ccfap_family_share: [10400, 10400]
+    childcare_expenses: [8112, 10140]
+    household_child_care_subsidies: [38168, 36140]
+
+- name: The UPK entry has no effect in 2025.
+  # The infant's rate is 471 a week through July 12 and 495 from July 13. Its center
+  # receives (471 x (6 + 12/31) + 495 x (19/31 + 5)) x 52 / 12 - 200 x 52 = 14,675.74.
+  # 25,480 - 14,675.74 remains due. The second center's 20,800 bill is covered.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 25480
+        vt_ccfap_shares_upk_program: true
+      second:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 20800
+        vt_ccfap_shares_upk_program: true
+    tax_units:
+      tax: {members: [parent, first, second]}
+    families:
+      family: {members: [parent, first, second]}
+    marital_units:
+      parent: {members: [parent]}
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      unit:
+        members: [parent, first, second]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+    households:
+      home: {members: [parent, first, second], state_code: VT, household_vehicles_value: 0}
+  output:
+    childcare_expenses: 10_804.26
+    household_child_care_subsidies: 35_475.74
+
+- name: Blended example 5 with and without the shared program entry.
+  # Page 9. After UPK, 439 - 114 = 325. One program bills (300 - 114) x 52, two bill 300 x 52.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first1:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 25740
+        vt_ccfap_shares_upk_program: true
+      second1:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 16900
+        vt_ccfap_shares_upk_program: true
+      parent2: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first2:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 25740
+      second2:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 16900
+    tax_units:
+      tax1: {members: [parent1, first1, second1]}
+      tax2: {members: [parent2, first2, second2]}
+    families:
+      family1: {members: [parent1, first1, second1]}
+      family2: {members: [parent2, first2, second2]}
+    marital_units:
+      parent1: {members: [parent1]}
+      first1: {members: [first1]}
+      second1: {members: [second1]}
+      parent2: {members: [parent2]}
+      first2: {members: [first2]}
+      second2: {members: [second2]}
+    spm_units:
+      unit1:
+        members: [parent1, first1, second1]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 15600
+      unit2:
+        members: [parent2, first2, second2]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 15600
+    households:
+      home1: {members: [parent1, first1, second1], state_code: VT, household_vehicles_value: 0}
+      home2: {members: [parent2, first2, second2], state_code: VT, household_vehicles_value: 0}
+  output:
+    childcare_expenses: [9672, 15600]
+
+- name: The shared program cannot pay the seven-year-old's separate bill.
+  # 734 - 360 - 325 = 49 stays with the UPK program. Only (300 - 204) x 52 remains due.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 18720
+        vt_ccfap_shares_upk_program: true
+      second:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 16900
+        vt_ccfap_shares_upk_program: true
+      third:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 25
+        pre_subsidy_childcare_expenses: 15600
+    tax_units:
+      tax: {members: [parent, first, second, third]}
+    families:
+      family: {members: [parent, first, second, third]}
+    marital_units:
+      parent: {members: [parent]}
+      first: {members: [first]}
+      second: {members: [second]}
+      third: {members: [third]}
+    spm_units:
+      unit:
+        members: [parent, first, second, third]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10400
+    households:
+      home: {members: [parent, first, second, third], state_code: VT, household_vehicles_value: 0}
+  output:
+    vt_ccfap_payment_above_bill: [0, 0, 2548, 0]
+    childcare_expenses: 4992
+
+- name: The shared program attributes its remaining excess to the children with positive balances.
+  # Weekly balances of -60, 80 and 40 leave 60, split 40 and 20 in the original 2 to 1 ratio.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 33, employment_income: 90000, is_tax_unit_dependent: false}
+      first:
+        age: 1
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 18460
+        vt_ccfap_shares_upk_program: true
+      second:
+        age: 4
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 35
+        pre_subsidy_childcare_expenses: 18668
+        vt_ccfap_shares_upk_program: true
+      third:
+        age: 7
+        is_tax_unit_dependent: true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 25
+        pre_subsidy_childcare_expenses: 8528
+        vt_ccfap_shares_upk_program: true
+    tax_units:
+      tax: {members: [parent, first, second, third]}
+    families:
+      family: {members: [parent, first, second, third]}
+    marital_units:
+      parent: {members: [parent]}
+      first: {members: [first]}
+      second: {members: [second]}
+      third: {members: [third]}
+    spm_units:
+      unit:
+        members: [parent, first, second, third]
+        spm_unit_assets: 0
+        spm_unit_pre_subsidy_childcare_expenses: 0
+        vt_ccfap_eligible: true
+        vt_ccfap_family_share: 10400
+    households:
+      home: {members: [parent, first, second, third], state_code: VT, household_vehicles_value: 0}
+  output:
+    vt_ccfap_payment_above_bill: [0, 0, 2080, 1040]

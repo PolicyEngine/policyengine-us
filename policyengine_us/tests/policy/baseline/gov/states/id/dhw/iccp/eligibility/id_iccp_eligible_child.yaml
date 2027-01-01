@@ -55,3 +55,14 @@
         state_code: ID
   output:
     id_iccp_eligible_child: false
+
+- name: July 2021 ordinary and extended ICCP age limits exclude the cutoff ages.
+  period: 2021-07
+  input:
+    state_code: {2021: [ID, ID, ID, ID, ID, ID]}
+    age: {2021: [12, 13, 18, 19, 18, 19]}
+    is_disabled: {2021: [false, false, true, true, false, false]}
+    is_under_court_supervision: {2021: [false, false, false, false, true, true]}
+  output:
+    # IDAPA 16.06.12.105.03: age < 13, or age < 19 for either extension.
+    id_iccp_eligible_child: [true, false, true, false, true, false]

@@ -21,8 +21,17 @@ def agi_surtax_reform() -> Reform:
                 # dependent's income and deductions are on the dependent's
                 # own return. The plan does not address dependents, so this
                 # attribution is inferred.
+                # A repealed HSA deduction is already in AGI.
+                hsa = "health_savings_account_ald"
+                repealed = not above_the_line(parameters, period, [hsa])
                 additional_sources = tax_unit_non_dep_add(
-                    tax_unit, period, p.increased_base.sources
+                    tax_unit,
+                    period,
+                    [
+                        source
+                        for source in p.increased_base.sources
+                        if not (repealed and source == hsa)
+                    ],
                 )
                 agi = agi + additional_sources
             filing_status = tax_unit("filing_status", period)
@@ -36,7 +45,11 @@ def agi_surtax_reform() -> Reform:
         definition_period = YEAR
         unit = USD
 
-        adds = ["income_tax_before_surtax", "agi_surtax"]
+        adds = [
+            "income_tax_before_surtax",
+            "excess_advance_ptc_repayment",
+            "agi_surtax",
+        ]
 
     class reform(Reform):
         def apply(self):

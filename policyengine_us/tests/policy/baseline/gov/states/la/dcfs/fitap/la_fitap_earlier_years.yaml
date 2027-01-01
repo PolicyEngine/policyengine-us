@@ -1,0 +1,171 @@
+# Section 1229(E) rounds down before the $10 minimum in section 1211.
+# Annual income inputs are divided by 12 for each monthly grant.
+- name: Restricted disability benefits in 2011
+  period: 2011
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security_disability: 1800}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2011-01": 122
+      "2011": 1464
+
+- name: Restricted disability benefits in 2014
+  period: 2014
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security_disability: 1800}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2014-01": 122
+      "2014": 1464
+
+- name: Deficit of $10.01 before rounding
+  period: 2014
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600}
+      child0: {age: 8, child_support_received: 1343.88}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2014-01": 10
+      "2014": 120
+
+- name: Deficit of $10.00 before rounding
+  period: 2014
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600}
+      child0: {age: 8, child_support_received: 1344}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2014-01": 10
+      "2014": 120
+
+- name: Deficit of $9.99 before rounding
+  period: 2014
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600}
+      child0: {age: 8, child_support_received: 1344.12}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2014-01": 0
+      "2014": 0
+
+- name: Count rent directly without rounding away a dollar
+  period: 2022
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, rental_income: 1080, social_security: 2000}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2022-01": 154
+      "2022": 1848
+
+- name: SSI parent earns $800 monthly in 2022
+  period: 2022
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400, employment_income_before_lsr: 9600}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2022-01": 44
+      "2022": 528
+
+- name: SSI parent earns $120 monthly in 2022
+  period: 2022
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400, employment_income_before_lsr: 1440}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2022-01": 244
+      "2022": 2928
+
+- name: SSI parent earns $800 monthly in 2023
+  period: 2023
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400, employment_income_before_lsr: 9600}
+      child0: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0]}
+    tax_units:
+      family0: {members: [parent0, child0]}
+    households:
+      family0: {members: [parent0, child0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2023-04": 44
+      "2023-05": 44
+      "2023": 528
+
+- name: The yearly rule starts after the first partial year of federal inputs
+  period: 2010
+  input:
+    state_code: LA
+  output:
+    la_fitap_ssi_income_rule_applies: false

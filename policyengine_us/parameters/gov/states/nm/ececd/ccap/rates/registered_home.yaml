@@ -6,8 +6,8 @@ description: New Mexico provides these full-time monthly reimbursement rates for
 # The 2025-11-04 amendment to 8.9.3.17 NMAC raised the registered-home rates
 # substantially (infant 425 -> 750). The "REGISTERED HOMES AND FFN" table is
 # still a single 2-Star rate with no higher star levels. Only full-time base
-# rates are stored here; the schedule's separate Part-Time and Wrap-Around
-# columns are not modeled.
+# rates are stored here. The schedule's Part-Time and Wrap-Around columns are in
+# part_time/registered_home.yaml and wrap_around/registered_home.yaml.
 metadata:
   propagate_metadata_to_children: true
   period: month

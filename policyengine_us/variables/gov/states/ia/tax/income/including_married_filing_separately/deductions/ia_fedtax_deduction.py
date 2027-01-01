@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.pfic_deferred_tax import (
+    without_pfic_entries,
+)
 
 
 class ia_fedtax_deduction(Variable):
@@ -18,9 +21,11 @@ class ia_fedtax_deduction(Variable):
     defined_for = StateCode.IA
 
     def formula(person, period, parameters):
+        person = without_pfic_entries(person, period)
         # Iowa deducts the federal tax paid (IA 1040 line 31) and adds back
         # on line 28 the federal 1040 Schedule 2 taxes those payments also
-        # covered, among them self-employment tax (line 4), additional Social
+        # covered, among them the excess advance premium tax credit repayment
+        # (line 2), self-employment tax (line 4), additional Social
         # Security and Medicare tax (line 7), additional tax on IRAs and other
         # tax-favored accounts (line 8), Additional Medicare tax (line 11) and
         # other additional taxes (line 18); the net investment income tax
@@ -36,9 +41,11 @@ class ia_fedtax_deduction(Variable):
             person.tax_unit,
             period,
             [
+                "excess_advance_ptc_repayment",
                 "unreported_payroll_tax",
                 "qualified_retirement_penalty",
                 "recapture_of_investment_credit",
+                "household_employment_tax",
             ],
         )
         agg_tax = max_(0.0, us_tax - added_back)

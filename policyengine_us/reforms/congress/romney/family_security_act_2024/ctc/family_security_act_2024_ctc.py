@@ -24,7 +24,13 @@ def create_family_security_act_2024_ctc() -> Reform:
         unit = USD
         documentation = "Total value of the non-refundable and refundable portions of the Child Tax Credit."
         definition_period = YEAR
-        reference = "https://www.law.cornell.edu/uscode/text/26/24#a"
+        # The bill's identification rule is in ctc_qualifying_child, through
+        # filer_meets_child_ctc_identification_requirements below.
+        defined_for = None
+        reference = (
+            "https://www.law.cornell.edu/uscode/text/26/24#a",
+            "https://www.govinfo.gov/content/pkg/BILLS-118s5256is/pdf/BILLS-118s5256is.pdf#page=5",
+        )
 
         def formula(tax_unit, period, parameters):
             maximum_amount = tax_unit("ctc_maximum_with_arpa_addition", period)
@@ -32,6 +38,22 @@ def create_family_security_act_2024_ctc() -> Reform:
             phased_in_max_amont = maximum_amount * phase_in_rate
             reduction = tax_unit("ctc_phase_out", period)
             return max_(0, phased_in_max_amont - reduction)
+
+    class filer_meets_child_ctc_identification_requirements(Variable):
+        value_type = bool
+        entity = TaxUnit
+        definition_period = YEAR
+        label = "Filer meets child CTC identification requirements"
+        reference = "https://www.govinfo.gov/content/pkg/BILLS-118s5256is/pdf/BILLS-118s5256is.pdf#page=5"
+
+        def formula(tax_unit, period, parameters):
+            # Section 24(e)(1)(A) as the bill writes it asks for the filer's
+            # Social Security number, or one spouse's on a joint return. It
+            # asks nothing of the other spouse.
+            person = tax_unit.members
+            head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+            has_valid_ssn = person("meets_ctc_identification_requirements", period)
+            return tax_unit.any(head_or_spouse & has_valid_ssn)
 
     class pregnant_mothers_credit(Variable):
         value_type = float
@@ -115,13 +137,16 @@ def create_family_security_act_2024_ctc() -> Reform:
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.irs.credits
-            previous_credits = add(tax_unit, period, p.refundable)
+            previous_credits = add(tax_unit, period, p.refundable) - tax_unit(
+                "refundable_credits_denied_by_immigration_status", period
+            )
             pregnant_mothers_credit = tax_unit("pregnant_mothers_credit", period)
             return pregnant_mothers_credit + previous_credits
 
     class reform(Reform):
         def apply(self):
             self.update_variable(ctc_phase_in_rate)
+            self.update_variable(filer_meets_child_ctc_identification_requirements)
             self.update_variable(ctc)
             self.update_variable(ctc_qualifying_children)
             self.update_variable(ctc_child_individual_maximum)

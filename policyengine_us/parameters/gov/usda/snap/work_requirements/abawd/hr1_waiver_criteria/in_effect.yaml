@@ -38,8 +38,8 @@
 # 2025-07-03 are not modeled, except through the union with the current
 # lists. That union also keeps any area waived only under post-enactment
 # authority, such as the noncontiguous-State criterion P.L. 119-21 added
-# for Alaska and Hawaii. Secretary discretion, the 12-month duration limit,
-# and Guam and the U.S. Virgin Islands are not modeled.
+# for Alaska and Hawaii. Secretary discretion and the 12-month duration
+# limit are not modeled.
 description: The Department of Agriculture limits Supplemental Nutrition Assistance Program Able-Bodied Adult Without Dependents (ABAWD) time limit waivers to areas on the current waiver lists, rather than also every area waived on July 3, 2025, when this is true.
 
 values:

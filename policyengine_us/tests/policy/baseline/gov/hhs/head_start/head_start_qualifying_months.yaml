@@ -335,14 +335,16 @@
       pr_home:
         members: [pr]
         state_code: PR
+        snap_region_str: NONE
       ga_home:
         members: [ga]
         state_code: GA
+        snap_region_str: CONTIGUOUS_US
   output:
-    # Puerto Rico has no SNAP region, so calculating its SNAP raises.
-    # Georgia reports SNAP rather than supplying amounts, which would give
-    # Puerto Rico a supplied zero. The supplied eligibility keeps both
-    # values from the year's funding:
+    # The Puerto Rico home has a SNAP region that doesn't exist, so
+    # calculating its SNAP raises. Georgia reports SNAP rather than supplying
+    # amounts, which would give Puerto Rico a supplied zero. The supplied
+    # eligibility keeps both values from the year's funding:
     # 237,082,753 / 22,245 and 103,643,695 / 6,303 (2021-09-01).
     head_start: [10_657.80, 0]
     early_head_start: [16_443.55, 0]
@@ -560,3 +562,18 @@
     head_start_qualifying_months: [12, 3, 12]
     # 11,313.96 * 3 / 12 and 11,313.96.
     head_start: [0, 2_828.49, 11_313.96]
+
+- name: Withholding only in March starts Head Start coverage in March
+  period: 2026
+  input:
+    state_code: VT
+    age: 4
+    snap: 0
+    ssi: 0
+    tanf: 0
+    is_head_start_income_eligible: false
+    tanf_grant_withheld: {2026-03: true}
+  output:
+    # 45 CFR 1302.12(j). March through December covers 12 - 3 + 1 = 10 months.
+    is_head_start_categorically_eligible: true
+    head_start_qualifying_months: 10

@@ -23,6 +23,9 @@ class vt_amt(Variable):
         # not in the legal code (Vermont §5822 (a)(6)).
         federal_agi = tax_unit("adjusted_gross_income", period)
         us_govt_interest = tax_unit("us_govt_interest", period)
-        amt_rate = p.amt.calc(federal_agi)
+        # The minimum applies only when federal AGI "exceeds $150,000.00"
+        # (Vermont §5822(a)(6)), so AGI of exactly $150,000 stays in the
+        # zero-rate bracket.
+        amt_rate = p.amt.calc(federal_agi, right=True)
         base_amt = amt_rate * federal_agi
         return max_(base_amt - us_govt_interest, 0)

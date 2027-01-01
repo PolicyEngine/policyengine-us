@@ -1,0 +1,1114 @@
+- name: Dependent children across three units count once under Wis. Stat. 49.141(1)(s)
+  period: 2026
+  input:
+    people:
+      # 3 members, $27000 <= $31418 gives 12 x $653.
+      one_a: {age: 36, person_id: 1}
+      one_b: {age: 34, employment_income: 27000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      one_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # 3 members, $31417.99 <= $31418 gives 12 x $653.
+      below_a: {age: 36, person_id: 1}
+      below_b: {age: 34, employment_income: 31417.99, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      below_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # 3 members, $31418 <= $31418 gives 12 x $653.
+      equal_a: {age: 36, person_id: 1}
+      equal_b: {age: 34, employment_income: 31418, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      equal_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # 3 members, $31418.01 > $31418 gives $0.
+      above_a: {age: 36, person_id: 1}
+      above_b: {age: 34, employment_income: 31418.01, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      above_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # 4 members, $34000 <= $37950 gives 12 x $653.
+      two_a: {age: 36, person_id: 1}
+      two_b: {age: 34, employment_income: 34000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      two_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      two_d: {age: 7, parent_1_id: 1, parent_2_id: 2}
+      # 4 members, $34000 <= $37950 gives 12 x $653.
+      grand_a: {age: 36, person_id: 1}
+      grand_b: {age: 34, employment_income: 34000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      grand_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      grand_d: {age: 7, parent_1_id: 1, parent_2_id: 2}
+      grand_g: {age: 64}
+      # 3 members, $31418.01 > $31418 gives $0.
+      grand_over_a: {age: 36, person_id: 1}
+      grand_over_b: {age: 34, employment_income: 31418.01, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      grand_over_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      grand_over_g: {age: 64}
+    marital_units:
+      one_a: {members: [one_a]}
+      one_b: {members: [one_b]}
+      one_c: {members: [one_c]}
+      below_a: {members: [below_a]}
+      below_b: {members: [below_b]}
+      below_c: {members: [below_c]}
+      equal_a: {members: [equal_a]}
+      equal_b: {members: [equal_b]}
+      equal_c: {members: [equal_c]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+      above_c: {members: [above_c]}
+      two_a: {members: [two_a]}
+      two_b: {members: [two_b]}
+      two_c: {members: [two_c]}
+      two_d: {members: [two_d]}
+      grand_a: {members: [grand_a]}
+      grand_b: {members: [grand_b]}
+      grand_c: {members: [grand_c]}
+      grand_d: {members: [grand_d]}
+      grand_g: {members: [grand_g]}
+      grand_over_a: {members: [grand_over_a]}
+      grand_over_b: {members: [grand_over_b]}
+      grand_over_c: {members: [grand_over_c]}
+      grand_over_g: {members: [grand_over_g]}
+    tax_units:
+      one_ac: {members: [one_a, one_c]}
+      one_b: {members: [one_b]}
+      below_ac: {members: [below_a, below_c]}
+      below_b: {members: [below_b]}
+      equal_ac: {members: [equal_a, equal_c]}
+      equal_b: {members: [equal_b]}
+      above_ac: {members: [above_a, above_c]}
+      above_b: {members: [above_b]}
+      two_acd: {members: [two_a, two_c, two_d]}
+      two_b: {members: [two_b]}
+      grand_acd: {members: [grand_a, grand_c, grand_d]}
+      grand_b: {members: [grand_b]}
+      grand_g: {members: [grand_g]}
+      grand_over_ac: {members: [grand_over_a, grand_over_c]}
+      grand_over_b: {members: [grand_over_b]}
+      grand_over_g: {members: [grand_over_g]}
+    spm_units:
+      one_a: {members: [one_a]}
+      one_b: {members: [one_b]}
+      one_c: {members: [one_c]}
+      below_a: {members: [below_a]}
+      below_b: {members: [below_b]}
+      below_c: {members: [below_c]}
+      equal_a: {members: [equal_a]}
+      equal_b: {members: [equal_b]}
+      equal_c: {members: [equal_c]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+      above_c: {members: [above_c]}
+      two_a: {members: [two_a]}
+      two_b: {members: [two_b]}
+      two_cd: {members: [two_c, two_d]}
+      grand_a: {members: [grand_a]}
+      grand_b: {members: [grand_b]}
+      grand_cdg: {members: [grand_c, grand_d, grand_g]}
+      grand_over_a: {members: [grand_over_a]}
+      grand_over_b: {members: [grand_over_b]}
+      grand_over_cg: {members: [grand_over_c, grand_over_g]}
+    households:
+      one: {members: [one_a, one_b, one_c], state_code: WI}
+      below: {members: [below_a, below_b, below_c], state_code: WI}
+      equal: {members: [equal_a, equal_b, equal_c], state_code: WI}
+      above: {members: [above_a, above_b, above_c], state_code: WI}
+      two: {members: [two_a, two_b, two_c, two_d], state_code: WI}
+      grand: {members: [grand_a, grand_b, grand_c, grand_d, grand_g], state_code: WI}
+      grand_over: {members: [grand_over_a, grand_over_b, grand_over_c, grand_over_g], state_code: WI}
+  output:
+    wi_works: [7836, 0, 0, 7836, 0, 0, 7836, 0, 0, 0, 0, 0, 7836, 0, 0, 7836, 0, 0, 0, 0, 0]
+
+- name: Manual 3.2.7 and 3.2.8 disregard child wages and support but count Social Security
+  period: 2026
+  input:
+    people:
+      # $39000 > $37950 gives $0.
+      high_a: {age: 36, person_id: 1}
+      high_b: {age: 34, employment_income: 27000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      high_c: {age: 5, parent_1_id: 1}
+      high_d: {age: 9, parent_1_id: 2, social_security: 12000}
+      # $33000 <= $37950 gives 12 x $653.
+      low_a: {age: 36, person_id: 1}
+      low_b: {age: 34, employment_income: 27000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      low_c: {age: 5, parent_1_id: 1}
+      low_d: {age: 9, parent_1_id: 2, social_security: 6000}
+      # $27000 <= $37950 gives 12 x $653.
+      ignored_a: {age: 36, person_id: 1}
+      ignored_b: {age: 34, employment_income: 27000, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      ignored_c: {age: 5, parent_1_id: 1}
+      ignored_d: {age: 9, parent_1_id: 2, employment_income: 12000, child_support_received: 12000}
+    marital_units:
+      high_ab: {members: [high_a, high_b]}
+      high_c: {members: [high_c]}
+      high_d: {members: [high_d]}
+      low_ab: {members: [low_a, low_b]}
+      low_c: {members: [low_c]}
+      low_d: {members: [low_d]}
+      ignored_ab: {members: [ignored_a, ignored_b]}
+      ignored_c: {members: [ignored_c]}
+      ignored_d: {members: [ignored_d]}
+    tax_units:
+      high_ac: {members: [high_a, high_c]}
+      high_bd: {members: [high_b, high_d]}
+      low_ac: {members: [low_a, low_c]}
+      low_bd: {members: [low_b, low_d]}
+      ignored_ac: {members: [ignored_a, ignored_c]}
+      ignored_bd: {members: [ignored_b, ignored_d]}
+    spm_units:
+      high_ac: {members: [high_a, high_c]}
+      high_bd: {members: [high_b, high_d]}
+      low_ac: {members: [low_a, low_c]}
+      low_bd: {members: [low_b, low_d]}
+      ignored_ac: {members: [ignored_a, ignored_c]}
+      ignored_bd: {members: [ignored_b, ignored_d]}
+    households:
+      high: {members: [high_a, high_b, high_c, high_d], state_code: WI}
+      low: {members: [low_a, low_b, low_c, low_d], state_code: WI}
+      ignored: {members: [ignored_a, ignored_b, ignored_c, ignored_d], state_code: WI}
+  output:
+    wi_works: [0, 0, 7836, 0, 7836, 0]
+
+- name: Annual cents at the five and six person limits
+  period: 2026
+  input:
+    people:
+      # $10001 + $34481 = $44482 gives 12 x $653.
+      five_a: {age: 36, employment_income: 10001, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      five_b: {age: 34, employment_income: 34481, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      five_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      five_d: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      five_e: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # $10002 + $41012 = $51014 gives 12 x $653.
+      six_a: {age: 36, employment_income: 10002, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      six_b: {age: 34, employment_income: 41012, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      six_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      six_d: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      six_e: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      six_f: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      # $10001.01 + $34481 exceeds $44482 by a cent, so $0.
+      over_a: {age: 36, employment_income: 10001.01, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      over_b: {age: 34, employment_income: 34481, weekly_hours_worked_before_lsr: 40, person_id: 2}
+      over_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      over_d: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      over_e: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      five_a: {members: [five_a]}
+      five_b: {members: [five_b]}
+      five_c: {members: [five_c]}
+      five_d: {members: [five_d]}
+      five_e: {members: [five_e]}
+      six_a: {members: [six_a]}
+      six_b: {members: [six_b]}
+      six_c: {members: [six_c]}
+      six_d: {members: [six_d]}
+      six_e: {members: [six_e]}
+      six_f: {members: [six_f]}
+      over_a: {members: [over_a]}
+      over_b: {members: [over_b]}
+      over_c: {members: [over_c]}
+      over_d: {members: [over_d]}
+      over_e: {members: [over_e]}
+    tax_units:
+      five_acde: {members: [five_a, five_c, five_d, five_e]}
+      five_b: {members: [five_b]}
+      six_acdef: {members: [six_a, six_c, six_d, six_e, six_f]}
+      six_b: {members: [six_b]}
+      over_acde: {members: [over_a, over_c, over_d, over_e]}
+      over_b: {members: [over_b]}
+    spm_units:
+      five_acde: {members: [five_a, five_c, five_d, five_e]}
+      five_b: {members: [five_b]}
+      six_acdef: {members: [six_a, six_c, six_d, six_e, six_f]}
+      six_b: {members: [six_b]}
+      over_acde: {members: [over_a, over_c, over_d, over_e]}
+      over_b: {members: [over_b]}
+    households:
+      five: {members: [five_a, five_b, five_c, five_d, five_e], state_code: WI}
+      six: {members: [six_a, six_b, six_c, six_d, six_e, six_f], state_code: WI}
+      over: {members: [over_a, over_b, over_c, over_d, over_e], state_code: WI}
+  output:
+    wi_works: [7836, 0, 7836, 0, 0, 0]
+
+- name: Only income screens candidates before the one placement choice under 49.145(2)(q)
+  period: 2026
+  input:
+    people:
+      # A above $24886, $27000 + $2600 <= $37950 gives B 12 x $653.
+      first_a: {age: 38, employment_income: 27000, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      first_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      first_c: {age: 6, parent_1_id: 1}
+      first_d: {age: 9, parent_1_id: 2}
+      # A's mother isn't in the group, so her $60000 doesn't count. A wins the tie for 12 x $653.
+      mother_a: {age: 38, person_id: 1, parent_1_id: 3}
+      mother_b: {age: 35, person_id: 2}
+      mother_c: {age: 6, parent_1_id: 1}
+      mother_d: {age: 9, parent_1_id: 2}
+      mother_g: {age: 61, employment_income: 60000, person_id: 3}
+      # January uses the 2025 limit of $24322.50, so B gets 1 x $653.
+      # From February A at or below $24886 wins the tie for 11 x $653.
+      unit_a: {age: 38, employment_income: 24886, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      unit_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      unit_c: {age: 6, parent_1_id: 1}
+      unit_d: {age: 9, parent_1_id: 2}
+      # A above $24886, $24886.01 + $2600 <= $37950 gives B 12 x $653.
+      cent_a: {age: 38, employment_income: 24886.01, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      cent_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      cent_c: {age: 6, parent_1_id: 1}
+      cent_d: {age: 9, parent_1_id: 2}
+      # A above $24886, $35349.99 + $2600 <= $37950 gives B 12 x $653.
+      below_a: {age: 38, employment_income: 35349.99, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      below_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      below_c: {age: 6, parent_1_id: 1}
+      below_d: {age: 9, parent_1_id: 2}
+      # A above $24886, $35350 + $2600 <= $37950 gives B 12 x $653.
+      equal_a: {age: 38, employment_income: 35350, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      equal_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      equal_c: {age: 6, parent_1_id: 1}
+      equal_d: {age: 9, parent_1_id: 2}
+      # $35350.01 + $2600 > $37950 gives $0.
+      above_a: {age: 38, employment_income: 35350.01, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      above_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      above_c: {age: 6, parent_1_id: 1}
+      above_d: {age: 9, parent_1_id: 2}
+      # $37400 <= $37950 gives B 12 x $218 at 20 hours.
+      longer_a: {age: 38, employment_income: 27000, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      longer_b: {age: 35, employment_income: 10400, weekly_hours_worked_before_lsr: 20, person_id: 2}
+      longer_c: {age: 6, parent_1_id: 1}
+      longer_d: {age: 9, parent_1_id: 2}
+      # A wins but $9000 > $2500 gives $0 without reassignment.
+      assets_a: {age: 38, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      assets_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      assets_c: {age: 6, parent_1_id: 1}
+      assets_d: {age: 9, parent_1_id: 2}
+      # A wins the tie, but B and B's child hold $9000 > $2500 under 49.145(3)(a).
+      other_assets_a: {age: 38, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 1}
+      other_assets_b: {age: 35, employment_income: 2600, weekly_hours_worked_before_lsr: 5, person_id: 2}
+      other_assets_c: {age: 6, parent_1_id: 1}
+      other_assets_d: {age: 9, parent_1_id: 2}
+    marital_units:
+      first_ab: {members: [first_a, first_b]}
+      first_c: {members: [first_c]}
+      first_d: {members: [first_d]}
+      mother_ab: {members: [mother_a, mother_b]}
+      mother_c: {members: [mother_c]}
+      mother_d: {members: [mother_d]}
+      mother_g: {members: [mother_g]}
+      unit_ab: {members: [unit_a, unit_b]}
+      unit_c: {members: [unit_c]}
+      unit_d: {members: [unit_d]}
+      cent_ab: {members: [cent_a, cent_b]}
+      cent_c: {members: [cent_c]}
+      cent_d: {members: [cent_d]}
+      below_ab: {members: [below_a, below_b]}
+      below_c: {members: [below_c]}
+      below_d: {members: [below_d]}
+      equal_ab: {members: [equal_a, equal_b]}
+      equal_c: {members: [equal_c]}
+      equal_d: {members: [equal_d]}
+      above_ab: {members: [above_a, above_b]}
+      above_c: {members: [above_c]}
+      above_d: {members: [above_d]}
+      longer_ab: {members: [longer_a, longer_b]}
+      longer_c: {members: [longer_c]}
+      longer_d: {members: [longer_d]}
+      assets_ab: {members: [assets_a, assets_b]}
+      assets_c: {members: [assets_c]}
+      assets_d: {members: [assets_d]}
+      other_assets_ab: {members: [other_assets_a, other_assets_b]}
+      other_assets_c: {members: [other_assets_c]}
+      other_assets_d: {members: [other_assets_d]}
+    tax_units:
+      first_ac: {members: [first_a, first_c]}
+      first_bd: {members: [first_b, first_d]}
+      mother_acg: {members: [mother_a, mother_c, mother_g]}
+      mother_bd: {members: [mother_b, mother_d]}
+      unit_ac: {members: [unit_a, unit_c]}
+      unit_bd: {members: [unit_b, unit_d]}
+      cent_ac: {members: [cent_a, cent_c]}
+      cent_bd: {members: [cent_b, cent_d]}
+      below_ac: {members: [below_a, below_c]}
+      below_bd: {members: [below_b, below_d]}
+      equal_ac: {members: [equal_a, equal_c]}
+      equal_bd: {members: [equal_b, equal_d]}
+      above_ac: {members: [above_a, above_c]}
+      above_bd: {members: [above_b, above_d]}
+      longer_ac: {members: [longer_a, longer_c]}
+      longer_bd: {members: [longer_b, longer_d]}
+      assets_ac: {members: [assets_a, assets_c]}
+      assets_bd: {members: [assets_b, assets_d]}
+      other_assets_ac: {members: [other_assets_a, other_assets_c]}
+      other_assets_bd: {members: [other_assets_b, other_assets_d]}
+    spm_units:
+      first_ac: {members: [first_a, first_c]}
+      first_bd: {members: [first_b, first_d]}
+      mother_acg: {members: [mother_a, mother_c, mother_g]}
+      mother_bd: {members: [mother_b, mother_d]}
+      unit_ac: {members: [unit_a, unit_c]}
+      unit_bd: {members: [unit_b, unit_d]}
+      cent_ac: {members: [cent_a, cent_c]}
+      cent_bd: {members: [cent_b, cent_d]}
+      below_ac: {members: [below_a, below_c]}
+      below_bd: {members: [below_b, below_d]}
+      equal_ac: {members: [equal_a, equal_c]}
+      equal_bd: {members: [equal_b, equal_d]}
+      above_ac: {members: [above_a, above_c]}
+      above_bd: {members: [above_b, above_d]}
+      longer_ac: {members: [longer_a, longer_c]}
+      longer_bd: {members: [longer_b, longer_d]}
+      assets_ac: {members: [assets_a, assets_c], spm_unit_cash_assets: 9000}
+      assets_bd: {members: [assets_b, assets_d]}
+      other_assets_ac: {members: [other_assets_a, other_assets_c]}
+      other_assets_bd: {members: [other_assets_b, other_assets_d], spm_unit_cash_assets: 9000}
+    households:
+      first: {members: [first_a, first_b, first_c, first_d], state_code: WI}
+      mother: {members: [mother_a, mother_b, mother_c, mother_d, mother_g], state_code: WI}
+      unit: {members: [unit_a, unit_b, unit_c, unit_d], state_code: WI}
+      cent: {members: [cent_a, cent_b, cent_c, cent_d], state_code: WI}
+      below: {members: [below_a, below_b, below_c, below_d], state_code: WI}
+      equal: {members: [equal_a, equal_b, equal_c, equal_d], state_code: WI}
+      above: {members: [above_a, above_b, above_c, above_d], state_code: WI}
+      longer: {members: [longer_a, longer_b, longer_c, longer_d], state_code: WI}
+      assets: {members: [assets_a, assets_b, assets_c, assets_d], state_code: WI}
+      other_assets: {members: [other_assets_a, other_assets_b, other_assets_c, other_assets_d], state_code: WI}
+  output:
+    wi_works: [0, 7836, 7836, 0, 7183, 653, 0, 7836, 0, 7836, 0, 7836, 0, 0, 0, 2616, 0, 0, 0, 0]
+
+- name: Manual 7.4.1.5 uses the placed parent after the job ends
+  period: 2026
+  input:
+    people:
+      # Idle A then placed B each have zero outside hours for 6 x $653.
+      forty_a: {age: 36}
+      forty_b:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        wi_works_in_employment_position: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      forty_c: {age: 5}
+      # Idle A then placed B each have zero outside hours for 6 x $653.
+      thirty_a: {age: 36}
+      thirty_b:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        wi_works_in_employment_position: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      thirty_c: {age: 5}
+      # Idle A then placed B each have zero outside hours for 6 x $653.
+      fraction_a: {age: 36}
+      fraction_b:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 30.01
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        wi_works_in_employment_position: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      fraction_c: {age: 5}
+      # Idle A then placed B each have zero outside hours for 6 x $653.
+      shorter_a: {age: 36}
+      shorter_b:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 35
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        wi_works_in_employment_position: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      shorter_c: {age: 5}
+    marital_units:
+      forty_ab: {members: [forty_a, forty_b]}
+      forty_c: {members: [forty_c]}
+      thirty_ab: {members: [thirty_a, thirty_b]}
+      thirty_c: {members: [thirty_c]}
+      fraction_ab: {members: [fraction_a, fraction_b]}
+      fraction_c: {members: [fraction_c]}
+      shorter_ab: {members: [shorter_a, shorter_b]}
+      shorter_c: {members: [shorter_c]}
+    tax_units:
+      forty_abc: {members: [forty_a, forty_b, forty_c]}
+      thirty_abc: {members: [thirty_a, thirty_b, thirty_c]}
+      fraction_abc: {members: [fraction_a, fraction_b, fraction_c]}
+      shorter_abc: {members: [shorter_a, shorter_b, shorter_c]}
+    spm_units:
+      forty_abc: {members: [forty_a, forty_b, forty_c]}
+      thirty_abc: {members: [thirty_a, thirty_b, thirty_c]}
+      fraction_abc: {members: [fraction_a, fraction_b, fraction_c]}
+      shorter_abc: {members: [shorter_a, shorter_b, shorter_c]}
+    households:
+      forty: {members: [forty_a, forty_b, forty_c], state_code: WI}
+      thirty: {members: [thirty_a, thirty_b, thirty_c], state_code: WI}
+      fraction: {members: [fraction_a, fraction_b, fraction_c], state_code: WI}
+      shorter: {members: [shorter_a, shorter_b, shorter_c], state_code: WI}
+  output:
+    wi_works: [7836, 7836, 7836, 7836]
+
+- name: One parent receives the full CSJ only in months without work when weeks fit
+  period: 2026
+  input:
+    people:
+      # 40 hours then zero gives 6 x $653.
+      alone_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      alone_c: {age: 5}
+      # 40 hours then placed at zero gives 6 x $653.
+      placed_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        wi_works_in_employment_position: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      placed_c: {age: 5}
+      # 29.99 hours gives 6 x $218 plus 6 x $653.
+      below_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 29.99
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      below_c: {age: 5}
+      # 30 hours gives $0 then 6 x $653.
+      equal_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      equal_c: {age: 5}
+      # 30.01 hours gives $0 then 6 x $653.
+      above_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 30.01
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      above_c: {age: 5}
+      # 40 x 25 / 26 exceeds 30, then 6 x $653.
+      fits_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 25
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fits_c: {age: 5}
+      # 27 weeks run one week past 26. 40 hours give $0, then 6 x $653.
+      excess_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 27
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      excess_c: {age: 5}
+      # No weeks reported keeps 40 hours for $0.
+      missing_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        wi_works_in_unsubsidized_employment: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      missing_c: {age: 5}
+      # 52 weeks cannot fit in zero months, so 40 hours gives $0.
+      full_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        wi_works_in_unsubsidized_employment: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      full_c: {age: 5}
+    marital_units:
+      alone_a: {members: [alone_a]}
+      alone_c: {members: [alone_c]}
+      placed_a: {members: [placed_a]}
+      placed_c: {members: [placed_c]}
+      below_a: {members: [below_a]}
+      below_c: {members: [below_c]}
+      equal_a: {members: [equal_a]}
+      equal_c: {members: [equal_c]}
+      above_a: {members: [above_a]}
+      above_c: {members: [above_c]}
+      fits_a: {members: [fits_a]}
+      fits_c: {members: [fits_c]}
+      excess_a: {members: [excess_a]}
+      excess_c: {members: [excess_c]}
+      missing_a: {members: [missing_a]}
+      missing_c: {members: [missing_c]}
+      full_a: {members: [full_a]}
+      full_c: {members: [full_c]}
+    tax_units:
+      alone_ac: {members: [alone_a, alone_c]}
+      placed_ac: {members: [placed_a, placed_c]}
+      below_ac: {members: [below_a, below_c]}
+      equal_ac: {members: [equal_a, equal_c]}
+      above_ac: {members: [above_a, above_c]}
+      fits_ac: {members: [fits_a, fits_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+      missing_ac: {members: [missing_a, missing_c]}
+      full_ac: {members: [full_a, full_c]}
+    spm_units:
+      alone_ac: {members: [alone_a, alone_c]}
+      placed_ac: {members: [placed_a, placed_c]}
+      below_ac: {members: [below_a, below_c]}
+      equal_ac: {members: [equal_a, equal_c]}
+      above_ac: {members: [above_a, above_c]}
+      fits_ac: {members: [fits_a, fits_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+      missing_ac: {members: [missing_a, missing_c]}
+      full_ac: {members: [full_a, full_c]}
+    households:
+      alone: {members: [alone_a, alone_c], state_code: WI}
+      placed: {members: [placed_a, placed_c], state_code: WI}
+      below: {members: [below_a, below_c], state_code: WI}
+      equal: {members: [equal_a, equal_c], state_code: WI}
+      above: {members: [above_a, above_c], state_code: WI}
+      fits: {members: [fits_a, fits_c], state_code: WI}
+      excess: {members: [excess_a, excess_c], state_code: WI}
+      missing: {members: [missing_a, missing_c], state_code: WI}
+      full: {members: [full_a, full_c], state_code: WI}
+  output:
+    wi_works:
+      2026: [3918, 3918, 5226, 3918, 3918, 3918, 3918, 0, 0]
+      2026-06: [0, 0, 218, 0, 0, 0, 0, 0, 0]
+      2026-07: [653, 653, 653, 653, 653, 653, 653, 0, 0]
+
+- name: Only one household reports months without work
+  period: 2026
+  input:
+    people:
+      # 40 hours then zero gives 6 x $653.
+      reported_a:
+        age: 34
+        employment_income: 10400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 26
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      reported_c: {age: 5}
+      # 40 x 26 / 52 = 20 hours gives 12 x $218.
+      silent_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 40, weeks_worked: 26}
+      silent_c: {age: 5}
+    marital_units:
+      reported_a: {members: [reported_a]}
+      reported_c: {members: [reported_c]}
+      silent_a: {members: [silent_a]}
+      silent_c: {members: [silent_c]}
+    tax_units:
+      reported_ac: {members: [reported_a, reported_c]}
+      silent_ac: {members: [silent_a, silent_c]}
+    spm_units:
+      reported_ac: {members: [reported_a, reported_c]}
+      silent_ac: {members: [silent_a, silent_c]}
+    households:
+      reported: {members: [reported_a, reported_c], state_code: WI}
+      silent: {members: [silent_a, silent_c], state_code: WI}
+  output:
+    wi_works:
+      2026: [3918, 2616]
+      2026-06: [0, 218]
+      2026-07: [653, 218]
+
+- name: September through December 1997 with a split family and reported resource results
+  period: 1997-09
+  input:
+    people:
+      # 5 hours gives $673 each month, or 4 x $673 = $2692.
+      first_a: {age: {1997: 35}, employment_income: {1997: 2600}, weekly_hours_worked_before_lsr: {1997: 5}, tanf_gross_earned_income: {1997-09: 216.666667, 1997-10: 216.666667, 1997-11: 216.666667, 1997-12: 216.666667}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      first_c: {age: {1997: 5}, tanf_gross_earned_income: {1997-09: 0.0, 1997-10: 0.0, 1997-11: 0.0, 1997-12: 0.0}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      # $60000 exceeds the limit for three, giving $0.
+      split_a: {age: {1997: 35}, person_id: {1997: 1}, tanf_gross_earned_income: {1997-09: 0.0, 1997-10: 0.0, 1997-11: 0.0, 1997-12: 0.0}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      split_b: {age: {1997: 34}, employment_income: {1997: 60000}, weekly_hours_worked_before_lsr: {1997: 40}, person_id: {1997: 2}, tanf_gross_earned_income: {1997-09: 5000.0, 1997-10: 5000.0, 1997-11: 5000.0, 1997-12: 5000.0}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      split_c: {age: {1997: 5}, parent_1_id: {1997: 1}, parent_2_id: {1997: 2}, tanf_gross_earned_income: {1997-09: 0.0, 1997-10: 0.0, 1997-11: 0.0, 1997-12: 0.0}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      # 5 hours gives $673 each month, or 4 x $673 = $2692.
+      last_a: {age: {1997: 35}, employment_income: {1997: 2600}, weekly_hours_worked_before_lsr: {1997: 5}, tanf_gross_earned_income: {1997-09: 216.666667, 1997-10: 216.666667, 1997-11: 216.666667, 1997-12: 216.666667}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+      last_c: {age: {1997: 5}, tanf_gross_earned_income: {1997-09: 0.0, 1997-10: 0.0, 1997-11: 0.0, 1997-12: 0.0}, tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0, 1997-11: 0, 1997-12: 0}}
+    marital_units:
+      first_a: {members: [first_a]}
+      first_c: {members: [first_c]}
+      split_a: {members: [split_a]}
+      split_b: {members: [split_b]}
+      split_c: {members: [split_c]}
+      last_a: {members: [last_a]}
+      last_c: {members: [last_c]}
+    tax_units:
+      first_ac: {members: [first_a, first_c]}
+      split_ac: {members: [split_a, split_c]}
+      split_b: {members: [split_b]}
+      last_ac: {members: [last_a, last_c]}
+    spm_units:
+      first_ac: {members: [first_a, first_c], wi_works_resources_eligible: {1997: true}}
+      split_ac: {members: [split_a, split_c], wi_works_resources_eligible: {1997: true}}
+      split_b: {members: [split_b], wi_works_resources_eligible: {1997: true}}
+      last_ac: {members: [last_a, last_c], wi_works_resources_eligible: {1997: true}}
+    households:
+      first: {members: [first_a, first_c], state_code: {1997: WI}}
+      split: {members: [split_a, split_b, split_c], state_code: {1997: WI}}
+      last: {members: [last_a, last_c], state_code: {1997: WI}}
+  output:
+    wi_works:
+      1997-09: [673, 0, 0, 673]
+      1997-10: [673, 0, 0, 673]
+      1997-11: [673, 0, 0, 673]
+      1997-12: [673, 0, 0, 673]
+
+- name: Spouses without IDs alone
+  period: 2026
+  input:
+    people:
+      # One grant of 12 x $653 goes to A on tied hours and children.
+      pair_a: {age: 38}
+      pair_b: {age: 35}
+      pair_c: {age: 6}
+      pair_d: {age: 9}
+    marital_units:
+      pair_ab: {members: [pair_a, pair_b]}
+      pair_c: {members: [pair_c]}
+      pair_d: {members: [pair_d]}
+    tax_units:
+      pair_ac: {members: [pair_a, pair_c]}
+      pair_bd: {members: [pair_b, pair_d]}
+    spm_units:
+      pair_ac: {members: [pair_a, pair_c]}
+      pair_bd: {members: [pair_b, pair_d]}
+    households:
+      pair: {members: [pair_a, pair_b, pair_c, pair_d], state_code: WI}
+  output:
+    wi_works: [7836, 0]
+
+- name: Spouses without IDs beside a household reporting IDs
+  period: 2026
+  input:
+    people:
+      # One grant of 12 x $653 goes to A on tied hours and children.
+      pair_a: {age: 38}
+      pair_b: {age: 35}
+      pair_c: {age: 6}
+      pair_d: {age: 9}
+      # Zero hours gives 12 x $653.
+      neighbor_a: {age: 35, person_id: 11}
+      neighbor_c: {age: 5, person_id: 12}
+    marital_units:
+      pair_ab: {members: [pair_a, pair_b]}
+      pair_c: {members: [pair_c]}
+      pair_d: {members: [pair_d]}
+      neighbor_a: {members: [neighbor_a]}
+      neighbor_c: {members: [neighbor_c]}
+    tax_units:
+      pair_ac: {members: [pair_a, pair_c]}
+      pair_bd: {members: [pair_b, pair_d]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    spm_units:
+      pair_ac: {members: [pair_a, pair_c]}
+      pair_bd: {members: [pair_b, pair_d]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    households:
+      pair: {members: [pair_a, pair_b, pair_c, pair_d], state_code: WI}
+      neighbor: {members: [neighbor_a, neighbor_c], state_code: WI}
+  output:
+    wi_works: [7836, 0, 7836]
+
+- name: One adult child linked and one dependent unlinked alone
+  period: 2026
+  input:
+    people:
+      # Two own children less one adult leaves one dependent for 12 x $653.
+      partial_a: {age: 41, person_id: 1, own_children_in_household: 2}
+      partial_b: {age: 20, parent_1_id: 1}
+      partial_c: {age: 4}
+    marital_units:
+      partial_a: {members: [partial_a]}
+      partial_b: {members: [partial_b]}
+      partial_c: {members: [partial_c]}
+    tax_units:
+      partial_ac: {members: [partial_a, partial_c]}
+      partial_b: {members: [partial_b]}
+    spm_units:
+      partial_abc: {members: [partial_a, partial_b, partial_c]}
+    households:
+      partial: {members: [partial_a, partial_b, partial_c], state_code: WI}
+  output:
+    wi_works: [7836]
+
+- name: One adult child linked and one dependent unlinked beside another parent
+  period: 2026
+  input:
+    people:
+      # Two own children less one adult leaves one dependent for 12 x $653.
+      partial_a: {age: 41, person_id: 1, own_children_in_household: 2}
+      partial_b: {age: 20, parent_1_id: 1}
+      partial_c: {age: 4}
+      # Zero hours gives 12 x $653.
+      neighbor_a: {age: 35, is_parent: true}
+      neighbor_c: {age: 5}
+    marital_units:
+      partial_a: {members: [partial_a]}
+      partial_b: {members: [partial_b]}
+      partial_c: {members: [partial_c]}
+      neighbor_a: {members: [neighbor_a]}
+      neighbor_c: {members: [neighbor_c]}
+    tax_units:
+      partial_ac: {members: [partial_a, partial_c]}
+      partial_b: {members: [partial_b]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    spm_units:
+      partial_abc: {members: [partial_a, partial_b, partial_c]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    households:
+      partial: {members: [partial_a, partial_b, partial_c], state_code: WI}
+      neighbor: {members: [neighbor_a, neighbor_c], state_code: WI}
+  output:
+    wi_works: [7836, 7836]
+
+- name: One adult child linked and one dependent unlinked with explicit denial
+  period: 2026
+  input:
+    people:
+      # Explicit false rules out custody, giving $0.
+      partial_a: {age: 41, person_id: 1, own_children_in_household: 2, is_parent: false}
+      partial_b: {age: 20, parent_1_id: 1}
+      partial_c: {age: 4}
+      # Zero hours gives 12 x $653.
+      neighbor_a: {age: 35, is_parent: true}
+      neighbor_c: {age: 5}
+    marital_units:
+      partial_a: {members: [partial_a]}
+      partial_b: {members: [partial_b]}
+      partial_c: {members: [partial_c]}
+      neighbor_a: {members: [neighbor_a]}
+      neighbor_c: {members: [neighbor_c]}
+    tax_units:
+      partial_ac: {members: [partial_a, partial_c]}
+      partial_b: {members: [partial_b]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    spm_units:
+      partial_abc: {members: [partial_a, partial_b, partial_c]}
+      neighbor_ac: {members: [neighbor_a, neighbor_c]}
+    households:
+      partial: {members: [partial_a, partial_b, partial_c], state_code: WI}
+      neighbor: {members: [neighbor_a, neighbor_c], state_code: WI}
+  output:
+    wi_works: [0, 7836]
+
+- name: Ordinary families without IDs keep their annual grants
+  period: 2026
+  input:
+    people:
+      # Zero hours gives 12 x $653.
+      single0_a: {age: 36}
+      single0_c: {age: 5}
+      # 20 hours gives 12 x $218.
+      single20_a: {age: 36, employment_income: 10400, weekly_hours_worked_before_lsr: 20}
+      single20_c: {age: 5}
+      # Zero hours gives 12 x $653.
+      couple0_a: {age: 36}
+      couple0_b: {age: 34}
+      couple0_c: {age: 5}
+      # 20 hours gives 12 x $218.
+      couple20_a: {age: 36, employment_income: 10400, weekly_hours_worked_before_lsr: 20}
+      couple20_b: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 20}
+      couple20_c: {age: 5}
+    marital_units:
+      single0_a: {members: [single0_a]}
+      single0_c: {members: [single0_c]}
+      single20_a: {members: [single20_a]}
+      single20_c: {members: [single20_c]}
+      couple0_ab: {members: [couple0_a, couple0_b]}
+      couple0_c: {members: [couple0_c]}
+      couple20_ab: {members: [couple20_a, couple20_b]}
+      couple20_c: {members: [couple20_c]}
+    tax_units:
+      single0_ac: {members: [single0_a, single0_c]}
+      single20_ac: {members: [single20_a, single20_c]}
+      couple0_abc: {members: [couple0_a, couple0_b, couple0_c]}
+      couple20_abc: {members: [couple20_a, couple20_b, couple20_c]}
+    spm_units:
+      single0_ac: {members: [single0_a, single0_c]}
+      single20_ac: {members: [single20_a, single20_c]}
+      couple0_abc: {members: [couple0_a, couple0_b, couple0_c]}
+      couple20_abc: {members: [couple20_a, couple20_b, couple20_c]}
+    households:
+      single0: {members: [single0_a, single0_c], state_code: WI}
+      single20: {members: [single20_a, single20_c], state_code: WI}
+      couple0: {members: [couple0_a, couple0_b, couple0_c], state_code: WI}
+      couple20: {members: [couple20_a, couple20_b, couple20_c], state_code: WI}
+  output:
+    wi_works: [7836, 2616, 7836, 2616]
+
+- name: Split spouses count family cash once under Wis. Stat. 49.145(3)(a)
+  period: 2026
+  input:
+    people:
+      # $27,000 < $37,950. Up to $2,500 including the bank pays 12 x $653.
+      # With grandmother present only B's $500 is certain. A low total
+      # cannot erase B's own $2,501.
+      high_a: {age: 36, person_id: 1}
+      high_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 500}
+      high_c: {age: 5, parent_1_id: 1}
+      high_d: {age: 7, parent_1_id: 2}
+      below_a: {age: 36, person_id: 1}
+      below_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 500}
+      below_c: {age: 5, parent_1_id: 1}
+      below_d: {age: 7, parent_1_id: 2}
+      equal_a: {age: 36, person_id: 1}
+      equal_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 500}
+      equal_c: {age: 5, parent_1_id: 1}
+      equal_d: {age: 7, parent_1_id: 2}
+      above_a: {age: 36, person_id: 1}
+      above_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 500}
+      above_c: {age: 5, parent_1_id: 1}
+      above_d: {age: 7, parent_1_id: 2}
+      mixed_a: {age: 36, person_id: 1}
+      mixed_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 500}
+      mixed_c: {age: 5, parent_1_id: 1}
+      mixed_d: {age: 7, parent_1_id: 2}
+      mixed_g: {age: 65, person_id: 3}
+      short_a: {age: 36, person_id: 1}
+      short_b: {age: 34, person_id: 2, survivor_benefits: 27000, bank_account_assets: 2501}
+      short_c: {age: 5, parent_1_id: 1}
+      short_d: {age: 7, parent_1_id: 2}
+    marital_units:
+      high_ab: {members: [high_a, high_b]}
+      high_c: {members: [high_c]}
+      high_d: {members: [high_d]}
+      below_ab: {members: [below_a, below_b]}
+      below_c: {members: [below_c]}
+      below_d: {members: [below_d]}
+      equal_ab: {members: [equal_a, equal_b]}
+      equal_c: {members: [equal_c]}
+      equal_d: {members: [equal_d]}
+      above_ab: {members: [above_a, above_b]}
+      above_c: {members: [above_c]}
+      above_d: {members: [above_d]}
+      mixed_ab: {members: [mixed_a, mixed_b]}
+      mixed_c: {members: [mixed_c]}
+      mixed_d: {members: [mixed_d]}
+      mixed_g: {members: [mixed_g]}
+      short_ab: {members: [short_a, short_b]}
+      short_c: {members: [short_c]}
+      short_d: {members: [short_d]}
+    tax_units:
+      high_ac: {members: [high_a, high_c]}
+      high_bd: {members: [high_b, high_d]}
+      below_ac: {members: [below_a, below_c]}
+      below_bd: {members: [below_b, below_d]}
+      equal_ac: {members: [equal_a, equal_c]}
+      equal_bd: {members: [equal_b, equal_d]}
+      above_ac: {members: [above_a, above_c]}
+      above_bd: {members: [above_b, above_d]}
+      mixed_ac: {members: [mixed_a, mixed_c]}
+      mixed_bd: {members: [mixed_b, mixed_d]}
+      mixed_g: {members: [mixed_g]}
+      short_ac: {members: [short_a, short_c]}
+      short_bd: {members: [short_b, short_d]}
+    spm_units:
+      high_ac: {members: [high_a, high_c]}
+      high_bd: {members: [high_b, high_d], spm_unit_cash_assets: 9000}
+      below_ac: {members: [below_a, below_c]}
+      below_bd: {members: [below_b, below_d], spm_unit_cash_assets: 2499.99}
+      equal_ac: {members: [equal_a, equal_c]}
+      equal_bd: {members: [equal_b, equal_d], spm_unit_cash_assets: 2500}
+      above_ac: {members: [above_a, above_c]}
+      above_bd: {members: [above_b, above_d], spm_unit_cash_assets: 2500.01}
+      mixed_ac: {members: [mixed_a, mixed_c]}
+      mixed_bdg: {members: [mixed_b, mixed_d, mixed_g], spm_unit_cash_assets: 9000}
+      short_ac: {members: [short_a, short_c]}
+      short_bd: {members: [short_b, short_d], spm_unit_cash_assets: 100}
+    households:
+      high: {members: [high_a, high_b, high_c, high_d], state_code: WI}
+      below: {members: [below_a, below_b, below_c, below_d], state_code: WI}
+      equal: {members: [equal_a, equal_b, equal_c, equal_d], state_code: WI}
+      above: {members: [above_a, above_b, above_c, above_d], state_code: WI}
+      mixed: {members: [mixed_a, mixed_b, mixed_c, mixed_d, mixed_g], state_code: WI}
+      short: {members: [short_a, short_b, short_c, short_d], state_code: WI}
+  output:
+    wi_works: [0, 0, 7836, 0, 7836, 0, 0, 0, 7836, 0, 0, 0]
+
+- name: A linked grandmother outside the three-person family under 49.141(1)(s)
+  period: 2026
+  input:
+    people:
+      # $34,000 > $31,418. For the second family, counting four gives
+      # $17,000 + $21,000 = $38,000 > $37,950. Only the child's $21,000
+      # counts for three, below $31,418, so A receives 12 x $653.
+      wages_a: {age: 36, person_id: 1, parent_1_id: 3}
+      wages_g: {age: 64, person_id: 3}
+      wages_b: {age: 34, person_id: 2, employment_income: 34000, weekly_hours_worked_before_lsr: 40}
+      wages_c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      benefits_a: {age: 36, person_id: 1, parent_1_id: 3}
+      benefits_g: {age: 64, person_id: 3, social_security: 17000}
+      benefits_b: {age: 34, person_id: 2}
+      benefits_c: {age: 5, parent_1_id: 1, parent_2_id: 2, social_security: 21000}
+    marital_units:
+      wages_a: {members: [wages_a]}
+      wages_g: {members: [wages_g]}
+      wages_b: {members: [wages_b]}
+      wages_c: {members: [wages_c]}
+      benefits_a: {members: [benefits_a]}
+      benefits_g: {members: [benefits_g]}
+      benefits_b: {members: [benefits_b]}
+      benefits_c: {members: [benefits_c]}
+    tax_units:
+      wages_ac: {members: [wages_a, wages_c]}
+      wages_b: {members: [wages_b]}
+      wages_g: {members: [wages_g]}
+      benefits_ac: {members: [benefits_a, benefits_c]}
+      benefits_b: {members: [benefits_b]}
+      benefits_g: {members: [benefits_g]}
+    spm_units:
+      wages_ag: {members: [wages_a, wages_g]}
+      wages_b: {members: [wages_b]}
+      wages_c: {members: [wages_c]}
+      benefits_ag: {members: [benefits_a, benefits_g]}
+      benefits_b: {members: [benefits_b]}
+      benefits_c: {members: [benefits_c]}
+    households:
+      wages: {members: [wages_a, wages_g, wages_b, wages_c], state_code: WI}
+      benefits: {members: [benefits_a, benefits_g, benefits_b, benefits_c], state_code: WI}
+  output:
+    wi_works: [0, 0, 0, 7836, 0, 0]
+
+- name: Manual 7.4.1.5 distinguishes complete job months from partial reports
+  period: 2026
+  input:
+    people:
+      # 25 x 12 <= 6 x 52. Six months at $218 below 30 hours or $0 at
+      # 30 and above, then six at $653. Partial gives 30 x 25 / 26.
+      # 27 weeks run one week past 26. 40 hours give $0, then 6 x $653.
+      low_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 29, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      low_c: {age: 5}
+      at_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 30, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      at_c: {age: 5}
+      over_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 31, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      over_c: {age: 5}
+      partial_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 30, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      partial_c: {age: 5}
+      excess_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 40, weeks_worked: 27,
+        wi_works_in_unsubsidized_employment: {2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      excess_c: {age: 5}
+    marital_units:
+      low_a: {members: [low_a]}
+      low_c: {members: [low_c]}
+      at_a: {members: [at_a]}
+      at_c: {members: [at_c]}
+      over_a: {members: [over_a]}
+      over_c: {members: [over_c]}
+      partial_a: {members: [partial_a]}
+      partial_c: {members: [partial_c]}
+      excess_a: {members: [excess_a]}
+      excess_c: {members: [excess_c]}
+    tax_units:
+      low_ac: {members: [low_a, low_c]}
+      at_ac: {members: [at_a, at_c]}
+      over_ac: {members: [over_a, over_c]}
+      partial_ac: {members: [partial_a, partial_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+    spm_units:
+      low_ac: {members: [low_a, low_c]}
+      at_ac: {members: [at_a, at_c]}
+      over_ac: {members: [over_a, over_c]}
+      partial_ac: {members: [partial_a, partial_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+    households:
+      low: {members: [low_a, low_c], state_code: WI}
+      at: {members: [at_a, at_c], state_code: WI}
+      over: {members: [over_a, over_c], state_code: WI}
+      partial: {members: [partial_a, partial_c], state_code: WI}
+      excess: {members: [excess_a, excess_c], state_code: WI}
+  output:
+    wi_works: [5226, 3918, 3918, 5226, 3918]
+
+- name: Unlinked parent with a child on the SSI recipient’s return alone
+  period: 2026
+  input:
+    people:
+      # A positive count or declaration gives 12 x $653 unless denied.
+      own_a: {age: 34, own_children_in_household: 1}
+      own_g: {age: 65, ssi: 12000}
+      own_c: {age: 5}
+    marital_units:
+      own_a: {members: [own_a]}
+      own_g: {members: [own_g]}
+      own_c: {members: [own_c]}
+    tax_units:
+      own_a: {members: [own_a]}
+      own_gc: {members: [own_g, own_c]}
+    spm_units:
+      own_agc: {members: [own_a, own_g, own_c]}
+    households:
+      own: {members: [own_a, own_g, own_c], state_code: WI}
+  output:
+    wi_works: [7836]
+
+- name: Unlinked parent with a child on the SSI recipient’s return beside explicit parent answers
+  period: 2026
+  input:
+    people:
+      # A positive count or declaration gives 12 x $653 unless denied.
+      own_a: {age: 34, own_children_in_household: 1}
+      own_g: {age: 65, ssi: 12000}
+      own_c: {age: 5}
+      yes_a: {age: 34, is_parent: true}
+      yes_g: {age: 65, ssi: 12000}
+      yes_c: {age: 5}
+      denied_a: {age: 34, own_children_in_household: 1, is_parent: false}
+      denied_g: {age: 65, ssi: 12000}
+      denied_c: {age: 5}
+      blank_a: {age: 34}
+      blank_g: {age: 65, ssi: 12000}
+      blank_c: {age: 5}
+      zero_a: {age: 34, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      zero_g: {age: 65, ssi: 12000}
+      zero_c: {age: 5}
+    marital_units:
+      own_a: {members: [own_a]}
+      own_g: {members: [own_g]}
+      own_c: {members: [own_c]}
+      yes_a: {members: [yes_a]}
+      yes_g: {members: [yes_g]}
+      yes_c: {members: [yes_c]}
+      denied_a: {members: [denied_a]}
+      denied_g: {members: [denied_g]}
+      denied_c: {members: [denied_c]}
+      blank_a: {members: [blank_a]}
+      blank_g: {members: [blank_g]}
+      blank_c: {members: [blank_c]}
+      zero_a: {members: [zero_a]}
+      zero_g: {members: [zero_g]}
+      zero_c: {members: [zero_c]}
+    tax_units:
+      own_a: {members: [own_a]}
+      own_gc: {members: [own_g, own_c]}
+      yes_a: {members: [yes_a]}
+      yes_gc: {members: [yes_g, yes_c]}
+      denied_a: {members: [denied_a]}
+      denied_gc: {members: [denied_g, denied_c]}
+      blank_a: {members: [blank_a]}
+      blank_gc: {members: [blank_g, blank_c]}
+      zero_a: {members: [zero_a]}
+      zero_gc: {members: [zero_g, zero_c]}
+    spm_units:
+      own_agc: {members: [own_a, own_g, own_c]}
+      yes_agc: {members: [yes_a, yes_g, yes_c]}
+      denied_agc: {members: [denied_a, denied_g, denied_c]}
+      blank_agc: {members: [blank_a, blank_g, blank_c]}
+      zero_agc: {members: [zero_a, zero_g, zero_c]}
+    households:
+      own: {members: [own_a, own_g, own_c], state_code: WI}
+      declared: {members: [yes_a, yes_g, yes_c], state_code: WI}
+      denied: {members: [denied_a, denied_g, denied_c], state_code: WI}
+      blank: {members: [blank_a, blank_g, blank_c], state_code: WI}
+      zero: {members: [zero_a, zero_g, zero_c], state_code: WI}
+  output:
+    wi_works: [7836, 7836, 0, 0, 0]

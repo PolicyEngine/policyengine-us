@@ -461,7 +461,8 @@
         state_code: IL
   output:
     # B = 4 x $41,666.67 = $166,666.68; B - H = $125,000.01 >= $440.
-    # Float32 stores B as $166,666.6875, giving a 1-cent read discrepancy.
+    # Float32 stores B as $166,666.6875, exactly 4 x the stored H of
+    # $41,666.671875.
     # AWW = round($83,333.34 / 26) = $3,205; ceil(47% x $3,205) = $1,507.
     # WBA capped at ceil(47% x $1,334.81) = $628; MBA = 26 x $628 = $16,328.
     # 25 paid weeks x $628 = $15,700.

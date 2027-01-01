@@ -40,5 +40,21 @@ class mn_wfc_eligible(Variable):
             parameters,
             p.wfc.eligible.separated_spouse_exception,
         )
+        # IRC 32(d)(1): spouses without a qualifying child who file two returns
+        # don't get the credit, also when their filing status says SINGLE.
+        filing_status_eligible &= ~tax_unit(
+            "eitc_childless_filer_with_spouse_on_another_return", period
+        )
+        # Section 32(c)(1)(E) needs a social security number valid for the EITC
+        # from the filer and any spouse. Minnesota waives that from 2023, when
+        # it stopped applying section 32(m).
+        meets_identification_requirements = p.wfc.eligible.itin_eligible | tax_unit(
+            "filer_meets_eitc_identification_requirements", period
+        )
         # determine WFC eligibility
-        return demographic_eligible & invinc_eligible & filing_status_eligible
+        return (
+            demographic_eligible
+            & invinc_eligible
+            & filing_status_eligible
+            & meets_identification_requirements
+        )

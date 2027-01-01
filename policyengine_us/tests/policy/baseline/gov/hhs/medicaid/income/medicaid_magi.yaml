@@ -675,9 +675,8 @@
   output:
     medicaid_household_income: [56_000, 56_000, 56_000]
 
-- name: Inferred minor joint filers still exclude a child's interest when a reform drops it from MAGI additions.
-  # The ACA exclusion is independent of the Medicaid additions list.
-  # ACA MAGI = $20,000 - $4,000 = $16,000.
+- name: Inferred minor joint filers keep AGI when a reform drops the child's interest addition.
+  # The child's interest was never added. ACA MAGI = $20,000 + $0 - $0.
   period: 2025
   input:
     gov.hhs.medicaid.income.modification:
@@ -695,7 +694,7 @@
     households:
       household: {members: [older_spouse, younger_spouse, child], state_code: TX}
   output:
-    aca_magi: 16_000
+    aca_magi: 20_000
 
 - name: A wages-only gross income reform leaves all of a required dependent's benefits to add back.
   # Teen AGI includes only wages. $16,000 + $36,000 = $52,000 of MAGI.
@@ -955,3 +954,205 @@
     medicaid_person_is_required_to_file: [true, true, false, true, false, false, true, false]
     medicaid_irs_gross_income: [40_000, 16_000, 0, 40_000, 15_000, 0, 40_000, 0]
     dependent_tax_exempt_social_security: [0, 0, 0, 0, 0, 0, 0, 20_000]
+
+- name: Alaska's one-time energy relief decides whether a child must file and stays out of Medicaid income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    taxable_ak_energy_relief: [200, 200]
+    # Child: $1,000 dividend + $200 of relief + $150 of interest = $1,350, the
+    # limited standard deduction for a dependent in 2026 (Rev. Proc. 2025-32).
+    # Without the relief, the child wouldn't have to file.
+    medicaid_irs_gross_income: [41_200, 1_350]
+    medicaid_person_is_required_to_file: [true, true]
+    # 42 CFR 435.603(e)(1) counts a lump sum only in the month received.
+    # $40,000 + $1,000 for the parent and $1,000 + $150 for the child.
+    medicaid_magi_person: [41_000, 1_150]
+    medicaid_magi: 42_150
+    medicaid_household_income: [42_150, 42_150]
+
+- name: Medicaid income subtracts no energy relief when a reform takes it out of gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend]
+    age: 40
+    employment_income: 20_000
+    state_code: AK
+  output:
+    taxable_ak_energy_relief: 200
+    # $20,000 of wages + the $1,000 dividend.
+    irs_gross_income: 21_000
+    medicaid_magi: 21_000
+    medicaid_household_income: 21_000
+    aca_magi: 21_000
+
+- name: Ordinary additions include and then exclude the child's interest and benefits.
+  period: 2025
+  input:
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 4_000, social_security: 3_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # $20,000 + $4,000 + $3,000 on the return, less both for ACA.
+    medicaid_magi: 27_000
+    aca_magi: 20_000
+
+- name: Omitting interest preserves AGI with zero interest and with interest above AGI.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_social_security]
+    people:
+      first: {age: 17, claimable_as_dependent_on_another_return: true}
+      second: {age: 16}
+      baby: {age: 1, tax_exempt_interest_income: 0}
+      third: {age: 17, claimable_as_dependent_on_another_return: true}
+      fourth: {age: 16}
+      toddler: {age: 1, tax_exempt_interest_income: 25_000}
+    tax_units:
+      a: {members: [first, second, baby], filing_status: JOINT, adjusted_gross_income: 20_000}
+      b: {members: [third, fourth, toddler], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      a: {members: [first, second, baby], state_code: TX}
+      b: {members: [third, fourth, toddler], state_code: TX}
+  output:
+    # Neither amount enters the signed base. Both keep $20,000 before flooring.
+    aca_magi: [20_000, 20_000]
+
+- name: Removing untaxed Social Security leaves the interest exclusion in place.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_interest_income]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 4_000, social_security: 3_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # $20,000 + $4,000 - $4,000. No part of the $3,000 was added.
+    medicaid_magi: 24_000
+    aca_magi: 20_000
+
+- name: Removing both additions preserves supplied AGI.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 4_000, social_security: 3_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # $20,000 + $0 - $0, with neither of the child's sources counted.
+    aca_magi: 20_000
+
+- name: An unrelated reform removing only foreign income leaves both exclusions intact.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [tax_exempt_interest_income, tax_exempt_social_security]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 4_000, social_security: 3_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # $20,000 + $7,000 - $7,000. No foreign income.
+    aca_magi: 20_000
+
+- name: Household income excludes a child's gross Social Security under a reform.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_interest_income, social_security]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 900, social_security: 4_800}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 18_600}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $18,600 + $900 + $4,800 - $5,700.
+    aca_magi: 18_600.0000
+
+- name: Household income excludes a child's Social Security survivor benefits under a reform.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_interest_income, social_security_survivors]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, social_security_survivors_reported: 3_600}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 17_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $17,000 + $3,600 - $3,600.
+    aca_magi: 17_000.0000
+
+- name: Adding all interest leaves out the child's exempt interest.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: &all_interest [section_911_excluded_income, interest_income, tax_exempt_social_security]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 9_000}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 20_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $20,000 + $9,000 - $9,000.
+    aca_magi: 20_000.0000
+
+- name: Adding all interest leaves out an unrelated adult's exempt interest.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: *all_interest
+    people:
+      head: {age: 46, employment_income: 49_000}
+      spouse: {age: 41, employment_income: 0}
+      other:
+        age: 27
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        tax_exempt_interest_income: 9_000
+    tax_units:
+      unit: {members: [head, spouse, other], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, other], state_code: TX}
+  output:
+    # Only the spouses' income counts under IRC 36B(d)(2). $49,000 + $9,000 - $9,000.
+    aca_magi: 49_000.0000

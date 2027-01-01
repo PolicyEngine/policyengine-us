@@ -1,0 +1,18 @@
+description: The US pays the refunded portion of these income tax credits only to US citizens, US nationals and qualified aliens.
+values:
+  2013-01-01: []
+  # Taxable years ending on or after December 23, 2026. The rule also covers the
+  # refundable part of the adoption credit, which the model doesn't have.
+  2026-01-01:
+    - eitc
+    - refundable_american_opportunity_credit
+    - refundable_ctc
+metadata:
+  unit: list
+  period: year
+  label: Tax credits refunded only to citizens, nationals and qualified aliens
+  reference:
+    - title: 26 CFR 1.24-3, 1.25A-7 and 1.32-4 (TD 10064) - Refunded portion as a Federal public benefit
+      href: https://public-inspection.federalregister.gov/2026-26208.pdf#page=67
+    - title: TD 10064 in the Federal Register, December 23, 2026
+      href: https://www.federalregister.gov/d/2026-26208

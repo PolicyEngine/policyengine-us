@@ -18,7 +18,8 @@ class wa_apple_health_expansion_eligible(Variable):
 
     Note: This program has an enrollment cap and is not an entitlement.
     Enrollment closed within 48 hours of launch on June 21, 2024.
-    The cap is not modeled here.
+    The cap is not modeled here. The yearly test checks January 1, so
+    nobody qualifies for Expansion in 2024 despite the June 21 launch.
 
     Exclusions:
     - Pregnant individuals (must use pregnancy programs)

@@ -330,3 +330,22 @@
     # Household amount: $90 base + $15 x (2 - 1) = $105. Tax Law 606(b)(3)(C)
     # gives one-half, $52.50; IT-201 Table 3 prints $53 for two exemptions.
     ny_household_credit_potential: 52.5
+
+- name: 2025 separate filers in one household each use the other spouse's actual AGI
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      person_a: {age: 40, employment_income: 30_000}
+      person_b: {age: 38}
+    marital_units:
+      marital_unit: {members: [person_a, person_b]}
+    tax_units:
+      tax_unit_a: {members: [person_a], filing_status: SEPARATE}
+      tax_unit_b: {members: [person_b], filing_status: SEPARATE}
+    households:
+      household: {members: [person_a, person_b], state_code: NY}
+  output:
+    # Combined AGI $30,000 and two exemptions: $20 base + $5 x (2 - 1) = $25,
+    # halved on each return.
+    ny_household_credit_potential: [12.5, 12.5]

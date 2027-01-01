@@ -1324,23 +1324,17 @@ def test_paired_reported_care_masks_childless_units_in_a_mixed_population():
 @pytest.mark.parametrize(
     "mode, annual, tn_annual, tn_october, january, october",
     [
+        # Tennessee rounds each deduction to the nearest dollar.
         # With no effective aid, each bill is 20,000 / 12 = 1,666.67.
-        ("neutralize_state", 0, 0, 2_704 / 3, 20_000 / 12, 20_000 / 12),
-        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 20_000 / 12, 20_000 / 12),
+        ("neutralize_state", 0, 0, 2_704 / 3, 1_667, 1_667),
+        ("neutralize_aggregate", 0, 2_704, 2_704 / 3, 1_667, 1_667),
         # 1,200 of annual aid paid in three months gives October a 400
         # reimbursement. Its deduction is 20,000 / 12 - 400 = 1,266.67.
-        (
-            "scale_aggregate",
-            1_200,
-            2_704,
-            2_704 / 3,
-            20_000 / 12,
-            20_000 / 12 - 400,
-        ),
-        ("scale_state", 1_200, 1_200, 2_704 / 3, 20_000 / 12, 20_000 / 12 - 400),
+        ("scale_aggregate", 1_200, 2_704, 2_704 / 3, 1_667, 1_267),
+        ("scale_state", 1_200, 1_200, 2_704 / 3, 1_667, 1_267),
         # With no payment schedule, use 1,200 / 12 = 100 of aid per
         # month and deduct 20,000 / 12 - 100 = 1,566.67.
-        ("no_schedule", 1_200, 1_200, 0, 20_000 / 12 - 100, 20_000 / 12 - 100),
+        ("no_schedule", 1_200, 1_200, 0, 1_567, 1_567),
     ],
 )
 def test_tennessee_snap_respects_effective_annual_subsidies(
@@ -1419,3 +1413,86 @@ def test_tennessee_snap_respects_effective_annual_subsidies(
         assert value(
             simulation, "snap_dependent_care_deduction", month
         ) == pytest.approx([paid], abs=TOLERANCE)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_dc_reported_cost_with_entered_subsidies(reverse):
+    year = 2024
+    # 21 days at $63 for 12 months = $15,876. Swap the entered subsidies:
+    # $20,000 + $1,200 = $21,200, below the $24,000 earnings cap.
+    # The second family agrees on both sides. Around the $1 threshold,
+    # rounding and unknown coverage both leave the change in charges at $0.
+    rows = [
+        (17_076, 15_876, 21_200.0000),
+        (15_876, 15_876, 20_000.0000),
+        (15_876, 15_876.99, 19_999.0100),
+        (15_876, 15_877, 19_999.0000),
+        (15_876, 15_877.01, 19_998.9900),
+    ]
+    if reverse:
+        rows.reverse()
+    baseline, reform, expected = zip(*rows)
+    count = len(rows)
+    simulation = Microsimulation(
+        dataset=dataset(
+            states=(11,),
+            families=((24_000, 0, 0, 40, 0, 20_000),) * count,
+            yearly_subsidies={year: baseline},
+            given={
+                "snap_expense_counted_share": [1] * count,
+                "spm_unit_work_expenses": [0] * count,
+                "spm_unit_head_spouse_earned_cap": [24_000] * count,
+            },
+            year=year,
+        ),
+        reform=NoChange,
+    )
+    simulation.set_input(SUBSIDY, year, list(reform))
+    # October to December: $20,000 / 4 - 3 * 21 * $63 = $1,031.
+    # An entry exactly $1 away no longer identifies the covered months.
+    absorbed = [1_031.0000, 1_031.0000, 1_031.0000, 0.0000, 0.0000]
+    np.testing.assert_allclose(
+        value(simulation, "child_care_charges_providers_absorb", year),
+        absorbed[::-1] if reverse else absorbed,
+        rtol=0,
+        atol=0.001,
+    )
+    for name in ("childcare_expenses", EXPENSE):
+        np.testing.assert_array_equal(
+            np.rint(value(simulation, name, year) * 100),
+            np.rint(np.array(expected) * 100),
+        )
+    np.testing.assert_allclose(
+        value(simulation, "snap_dependent_care_deduction", "2024-01"),
+        np.array(expected) / 12,
+        rtol=0,
+        atol=0.001,
+    )
+
+
+def test_dc_reported_cost_with_calculated_rate_increase():
+    year = 2024
+    reform = Reform.from_dict(
+        {
+            "gov.states.dc.dhs.ccsp.reimbursement_rates.DEVELOPING.CHILD_CENTER.PRESCHOOL.FULL_TIME_TRADITIONAL": {
+                "2024-01-01.2024-12-31": 64
+            }
+        },
+        country_id="us",
+    )
+    simulation = Microsimulation(
+        dataset=dataset(
+            states=(11,),
+            families=((24_000, 0, 0, 40, 0, 20_000),),
+            given={"snap_expense_counted_share": [1]},
+            year=year,
+        ),
+        reform=reform,
+    )
+    # $64 instead of $63 adds $21 a month. Under manual section 5.4
+    # the center absorbs $21 less in each of October through December.
+    # $20,000 - 12 * $21 + 3 * $21 = $19,811.
+    assert value(simulation, "dc_ccsp", "2024-10") == pytest.approx([1_344.0000])
+    assert value(
+        simulation, "snap_dependent_care_deduction", "2024-01"
+    ) == pytest.approx([19_811.0000 / 12], abs=0.001)

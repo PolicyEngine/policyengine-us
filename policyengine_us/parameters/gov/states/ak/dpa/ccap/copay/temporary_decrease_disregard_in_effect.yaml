@@ -1,0 +1,26 @@
+description: Alaska leaves the family copay unchanged when income falls for three months or less under the Child Care Assistance Program, when this is in effect.
+values:
+  # Families reported each income change above $200 a month until June 2017.
+  2015-01-01: false
+  2017-10-01: true
+  # From April 2018 a reported fall in income took effect whatever its length.
+  2018-04-01: false
+  2019-08-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Alaska CCAP temporary income decrease disregard in effect
+  reference:
+    - title: "Child Care Assistance Policy & Procedures Manual (revised December 19, 2011), section 305, Reporting Changes"
+      href: https://web.archive.org/web/20170630090223/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Policy-Procedure-Manual.pdf#page=100
+    - title: Alaska CCAP Policies and Procedures Manual, effective October 1, 2017, §4100-2 A and B
+      href: https://web.archive.org/web/20170930092857/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Program-Policies-and-Procedures.pdf#page=224
+    - title: Alaska CCAP Policies and Procedures Manual, effective April 1, 2018, §4100-2 A
+      href: https://web.archive.org/web/20180630145929/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Program-Policies-and-Procedures.pdf#page=250
+    - title: Alaska CCAP Policies and Procedures Manual, effective April 1, 2019, §4100-2 B
+      href: https://web.archive.org/web/20190330122933/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Program-Policies-and-Procedures.pdf#page=279
+    - title: Alaska CCAP Policies and Procedures Manual, effective August 1, 2019, §4100-2 B
+      href: https://web.archive.org/web/20190930124813/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Program-Policies-and-Procedures.pdf#page=285
+    - title: Alaska CCAP Family Policies and Procedures Manual, effective December 1, 2026, §4270-5
+      href: https://content.govdelivery.com/attachments/AKDHSS/2026/12/01/file_attachments/3878494/FAMILY%20CCAP%20Policies%20and%20Procedures%20Manual%20eff120126.pdf#page=73

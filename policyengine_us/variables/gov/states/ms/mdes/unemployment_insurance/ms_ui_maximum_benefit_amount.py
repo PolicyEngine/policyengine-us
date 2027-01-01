@@ -2,11 +2,12 @@ from policyengine_us.model_api import *
 
 
 class ms_ui_maximum_benefit_amount(Variable):
-    """Total regular benefits payable in a benefit year under Miss. Code Ann.
+    documentation = """
+    Total regular benefits payable in a benefit year under Miss. Code Ann.
     § 71-5-507, which entitles "Any otherwise eligible individual" to the
     lesser of 26 times the weekly benefit amount and one-third of base-period
-    wages. Zero unless the claimant is monetarily eligible under
-    § 71-5-511(e).
+    wages. Zero unless the claimant meets the wage tests of § 71-5-511(e) and
+    (f) (ms_ui_monetarily_eligible).
     """
 
     value_type = float
@@ -19,6 +20,8 @@ class ms_ui_maximum_benefit_amount(Variable):
         # PDF pages 86, 88
         "https://mdes.ms.gov/media/456617/mdes_lawsandregulation_web_02152024.pdf#page=86",
         "https://mdes.ms.gov/unemployment-claims/benefit-information/benefit-eligibility-requirements/",
+        # § 71-5-511(e) and (f)
+        "https://billstatus.ls.state.ms.us/documents/2023/html/SB/2800-2899/SB2810SG.htm",
     )
 
     def formula(person, period, parameters):

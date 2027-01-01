@@ -9,7 +9,8 @@ values:
   # (effective October 1, 2025) excluded them. FNS's BBCE chart (November 2026)
   # lists Louisiana with the SNAP asset limit. The value takes E-280's date;
   # monthly formulas read it from December 2026.
-  # Candidate: us-la:snap-bbce-resource-test until registered.
+  # LAC 67:III.1987.E.3 reads otherwise; see us-la:snap-bbce-resource-test in
+  # source_conflicts/candidates.yaml.
   2026-11-15: true
 
 metadata:

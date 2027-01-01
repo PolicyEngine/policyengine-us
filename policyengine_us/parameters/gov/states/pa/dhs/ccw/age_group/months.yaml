@@ -7,26 +7,31 @@ metadata:
   period: year
   label: Pennsylvania CCW age group by months
   reference:
-    - title: PA FFY 2025-2027 CCDF State Plan, Section 4.2.2.iii
-      href: https://www.acf.hhs.gov/occ/form/approved-ccdf-plans-fy-2025-2027
+    - title: PA FFY 2025-2027 CCDF State Plan, Section 4.2.1(e)(iii)
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/services/children/documents/2025-2027-ocdel-ccdf-state-plan.pdf#page=54
+    - title: PA OCDEL Provider Payments Manual, Section 305.4.1
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/documents/ocdel/c_263528.pdf#page=5
 
 brackets:
   - threshold:
       2023-12-16: 0
     amount:
       2023-12-16: 0
+  # The first three care levels include ages 12, 24 and 36 months,
+  # respectively, per the CCDF State Plan and Provider Payments Manual.
   - threshold:
-      2023-12-16: 12
+      2023-12-16: 13
     amount:
       2023-12-16: 1
   - threshold:
-      2023-12-16: 24
+      2023-12-16: 25
     amount:
       2023-12-16: 2
   - threshold:
-      2023-12-16: 36
+      2023-12-16: 37
     amount:
       2023-12-16: 3
+  # Age 5 is a proxy for kindergarten entry.
   - threshold:
       2023-12-16: 60
     amount:

@@ -1,21 +1,34 @@
-- name: Eligible child - Apple Health for Kids
+- name: Apple Health for Kids and Expansion in one household
   period: 2024
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     households:
       household:
         state_code: WA
-        members: [child]
+        members: [child, adult]
     people:
       child:
         age: 10
+        medicare_enrolled: false
+        has_esi: false
         medicaid_income_level: 2.0  # 200% FPL - below 317% threshold
+      adult:
+        age: 35
+        medicare_enrolled: false
+        has_esi: false
+        # Expansion started in June. Price a full year conditional on eligibility.
+        wa_apple_health_expansion_eligible: true
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
+        is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: 5_299.45  # MACPAC FY2023: 4,796,000,000 / 905,000
+    # The child's caretaker gets the other adult price.
+    medicaid_cost_if_enrolled: [4_233.79, 8_921.76]
+    wa_apple_health_cost_if_enrolled: [4_233.79, 8_921.76]
 
 - name: Eligible expansion adult - undocumented
   period: 2025
-  absolute_error_margin: 1
+  absolute_error_margin: 0.01
   input:
     households:
       household:
@@ -28,7 +41,8 @@
         medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
         is_pregnant: false
   output:
-    wa_apple_health_cost_if_enrolled: 11_577.00  # MACPAC FY2023: 10,975,000,000 / 948,000
+    medicaid_cost_if_enrolled: 9_186.96
+    wa_apple_health_cost_if_enrolled: 9_186.96  # 8,623.01 x 16,486 / 15,474
 
 - name: Ineligible - adult citizen (not expansion eligible)
   period: 2024
@@ -60,3 +74,202 @@
         medicaid_income_level: 4.0  # 400% FPL - above 317% threshold
   output:
     wa_apple_health_cost_if_enrolled: 0
+
+- name: Eligible child in 2023 - the fiscal 2023 tables still apply
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    households:
+      household:
+        state_code: WA
+        members: [child]
+    people:
+      child:
+        age: 10
+        medicaid_income_level: 2.0
+  output:
+    wa_apple_health_cost_if_enrolled: 5_870.45
+
+- name: Eligible expansion adult - undocumented in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    households:
+      household:
+        state_code: WA
+        members: [adult]
+    people:
+      adult:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1.2  # 120% FPL - below 138% threshold
+        is_pregnant: false
+  output:
+    wa_apple_health_cost_if_enrolled: 9_659.52  # 8,623.01 x 1.120203
+
+- name: Child in 2022 uses the 2023 full-year price scaled by health spending
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 10
+    medicaid_income_level: 2.0
+  output:
+    medicaid_cost_if_enrolled: 5_511.70
+    wa_apple_health_cost_if_enrolled: 5_511.70  # 5,870.45 x 13,689 / 14,580
+
+- name: Childless adult
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 30
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+  output:
+    # New adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_623.01
+    wa_apple_health_cost_if_enrolled: 8_623.01
+
+- name: Parent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 35
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_parent: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_921.76
+    wa_apple_health_cost_if_enrolled: 8_921.76
+
+- name: Pregnant adult, conditional on enrollment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 28
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    is_pregnant: true
+  output:
+    # Other adult price, no adjustment.
+    medicaid_cost_if_enrolled: 8_921.76
+    wa_apple_health_cost_if_enrolled: 8_921.76
+
+- name: Disabled adult reporting SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    receives_ssi: true
+  output:
+    # 42,127.92 x 0.89
+    medicaid_cost_if_enrolled: 37_493.85
+    wa_apple_health_cost_if_enrolled: 37_493.85
+
+- name: Disabled adult without SSI
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 40
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+    meets_ssi_disability_criteria: true
+    receives_ssi: false
+    is_ssi_recipient_for_medicaid: false
+  output:
+    # 42,127.92 x 0.89
+    medicaid_cost_if_enrolled: 37_493.85
+    wa_apple_health_cost_if_enrolled: 37_493.85
+
+- name: Older adult without Medicare
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 70
+    wa_apple_health_expansion_eligible: true
+    medicare_enrolled: false
+    has_esi: false
+  output:
+    # 40,420.97 x 0.52
+    medicaid_cost_if_enrolled: 21_018.90
+    wa_apple_health_cost_if_enrolled: 21_018.90
+
+- name: Children in long-term care, which Apple Health for Kids covers
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 10
+        is_in_medicaid_facility: true
+        medicaid_income_level: 2.0
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 12
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        medicaid_income_level: 2.0
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home]
+        state_code: WA
+  output:
+    wa_apple_health_kids_eligible: [true, true]
+    # In a facility: 66,759 x 10,997.51 / 11,452.09
+    # Care at home: 54,043 x 10,997.51 / 11,452.09
+    medicaid_cost_if_enrolled: [64_109.06, 51_897.81]
+    wa_apple_health_cost_if_enrolled: [64_109.06, 51_897.81]
+
+- name: Adults in long-term care, which Apple Health Expansion doesn't cover
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_facility:
+        age: 40
+        is_in_medicaid_facility: true
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      care_at_home:
+        age: 40
+        receives_medicaid_long_term_care_services: true
+        medicaid_ltss_setting:
+          2024-01: HCBS
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+      older_in_facility:
+        age: 70
+        is_in_medicaid_facility: true
+        wa_apple_health_expansion_eligible: true
+        medicare_enrolled: false
+        has_esi: false
+    households:
+      household:
+        members: [in_facility, care_at_home, older_in_facility]
+        state_code: WA
+  output:
+    # Medicaid pays for long-term care, at the prices in the case above.
+    medicaid_cost_if_enrolled: [64_109.06, 51_897.81, 64_109.06]
+    # Expansion doesn't, so each adult gets the price without it: the new
+    # adult price twice, then 40,420.97 x 0.52.
+    wa_apple_health_cost_if_enrolled: [8_623.01, 8_623.01, 21_018.90]

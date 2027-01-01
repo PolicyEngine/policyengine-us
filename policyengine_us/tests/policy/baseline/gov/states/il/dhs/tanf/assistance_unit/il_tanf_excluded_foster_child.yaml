@@ -1,0 +1,90 @@
+# No input records Foster Care Assistance or Independent Living. The model uses
+# is_in_foster_care for the first and "not a tax dependent" for the second.
+- name: A tax dependent in foster care stands in for a child on Foster Care Assistance
+  period: 2026-10
+  input:
+    age: {2026: 8}
+    is_tax_unit_dependent: {2026: true}
+    is_in_foster_care: true
+    state_code: {2026: IL}
+  output:
+    # 89 Ill. Adm. Code 112.300(h).
+    il_tanf_excluded_foster_child: true
+
+- name: A foster youth who is not a tax dependent stands in for Independent Living
+  period: 2026-10
+  input:
+    age: {2026: 19}
+    is_tax_unit_dependent: {2026: false}
+    is_in_foster_care: true
+    state_code: {2026: IL}
+  output:
+    # 112.300(h) excepts Independent Living.
+    il_tanf_excluded_foster_child: false
+
+- name: A foster child's own child is excluded when a parent link names the foster child
+  period: 2026-10
+  input: &foster_family
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}}
+      foster_child: &foster_mother
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_foster_care: true
+        person_id: {2026: 2}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+    tax_units:
+      tax_unit: {members: [parent, foster_child, infant]}
+    spm_units:
+      spm_unit: {members: [parent, foster_child, infant]}
+    households:
+      household: {members: [parent, foster_child, infant], state_code: {2026: IL}}
+  output:
+    # 112.300(h) bars "the foster child's own child or children".
+    il_tanf_excluded_foster_child: [false, true, true]
+
+- name: Without a parent link the model cannot find a foster child's own child
+  period: 2026-10
+  input:
+    <<: *foster_family
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}}
+      foster_child: *foster_mother
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+  output:
+    il_tanf_excluded_foster_child: [false, true, false]
+
+- name: A foster child named in the second parent slot excludes her own child
+  period: 2026-10
+  input:
+    <<: *foster_family
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}}
+      foster_child: *foster_mother
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 3}
+        parent_2_id: {2026: 2}
+        taxable_interest_income: {2026: 2_400}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 4}}
+    tax_units:
+      tax_unit: {members: &with_own_child [parent, foster_child, infant, child]}
+    spm_units:
+      spm_unit: {members: *with_own_child}
+    households:
+      household: {members: *with_own_child, state_code: {2026: IL}}
+  output:
+    il_tanf_excluded_foster_child: [false, true, true, false]
+    # Only the parent and their own child are in the unit.
+    il_tanf_assistance_unit_size: 2
+    il_tanf_countable_income_for_initial_eligibility: 0
+    il_tanf_countable_income_for_grant_calculation: 0
+    il_tanf: 631

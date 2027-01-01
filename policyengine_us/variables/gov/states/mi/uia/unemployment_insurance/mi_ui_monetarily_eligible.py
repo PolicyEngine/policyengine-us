@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class mi_ui_monetarily_eligible(Variable):
@@ -28,8 +32,10 @@ class mi_ui_monetarily_eligible(Variable):
         quarters_with_wages = person("mi_ui_quarters_with_wages", period)
         meets_high_quarter_minimum = high_quarter_wages >= p.min_high_quarter_wages
         meets_quarters = quarters_with_wages >= p.min_quarters_with_wages
-        regular_test = base_period_wages >= (
-            p.min_total_wages_multiplier * high_quarter_wages
+        regular_test = reaches_multiple(
+            whole_cents(base_period_wages),
+            p.min_total_wages_multiplier,
+            whole_cents(high_quarter_wages),
         )
         alternate_test = base_period_wages >= (
             p.alternate_wages_multiplier * p.state_average_weekly_wage

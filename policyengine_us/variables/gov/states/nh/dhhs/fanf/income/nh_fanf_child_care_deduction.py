@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_amount,
+    fanf_outside_case,
+)
 
 
 class nh_fanf_child_care_deduction(Variable):
@@ -10,12 +14,19 @@ class nh_fanf_child_care_deduction(Variable):
     reference = "https://www.dhhs.nh.gov/famar_htm/index.htm#html/603_05_child_dependent_care_deduction_sr_12-04_07_12_fam_a.htm"
     defined_for = StateCode.NH
 
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf.income.child_care_deduction
         person = spm_unit.members
 
         # Determine if any earner is full-time (≥$377/month)
         earned_income = person("tanf_gross_earned_income", period)
+        if period.start >= (2017, 7, 1):
+            # A relative outside the grant does not set the parent's limit.
+            outside = fanf_outside_case(person, period)
+            earned_income = where(outside, 0, earned_income)
         is_full_time = earned_income >= p.full_time_threshold
         any_full_time = spm_unit.any(is_full_time)
 
@@ -43,4 +54,7 @@ class nh_fanf_child_care_deduction(Variable):
         childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
 
-        return min_(childcare_expenses + adult_care_expenses, total_max_deduction)
+        return min_(
+            fanf_amount(childcare_expenses) + fanf_amount(adult_care_expenses),
+            total_max_deduction,
+        )

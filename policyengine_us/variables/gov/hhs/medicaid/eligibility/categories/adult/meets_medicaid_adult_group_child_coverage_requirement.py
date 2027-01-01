@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
     linked_child_count,
 )
 
@@ -15,8 +16,9 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         "Program, Marketplace or other minimum essential coverage. The "
         "parents are the people a co-resident child's parent ids name, "
         "whoever claims the child; the head and spouse of a tax unit also "
-        "count as the caretakers of its dependents. People who are not a "
-        "parent or caretaker of such a child meet the requirement."
+        "count as the caretakers of its dependents in their home, and of one "
+        "entered alone in a household, such as a student at school. People "
+        "who are not a parent or caretaker of such a child meet the requirement."
     )
     definition_period = YEAR
     reference = (
@@ -49,17 +51,28 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         #   a 19- or 20-year-old who files their own return still counts
         #   for the parents they name.
         # - Tax unit: the head and spouse are the caretakers of their
-        #   dependents, the parent group's proxy. Without parent ids this
-        #   is the only relationship known, and a child who files their
-        #   own return is not counted.
+        #   dependents who live with them, the parent group's proxy. Without
+        #   parent ids this is the only relationship known, and a child who
+        #   files their own return is not counted.
         in_care = person("is_child_of_medicaid_caretaker", period)
         is_dependent = person("is_tax_unit_dependent", period)
         is_filer = person("is_tax_unit_head_or_spouse", period) & ~is_dependent
 
+        home = person.household.reference_entity.members_entity_id
+        # A dependent entered alone in a household is away at school. With no
+        # other parent there, the claim rests on living with the filer (26
+        # U.S.C. 152(c)(1)(B)), absences at school included (IRS Pub. 501).
+        alone = person.household.nb_persons() == 1
+
         def lives_with_any(children):
-            claims = is_filer & person.tax_unit.any(in_care & children)
+            # A dependent on the return can live in another home.
+            claimed_child = in_care & children
+            claims = np.zeros(person.count, dtype=bool)
+            for member in group_member_indices(person.tax_unit):
+                at_home = (home[member] == home) | alone[member]
+                claims |= (member >= 0) & claimed_child[member] & at_home
             is_named = linked_child_count(person, period, children) > 0
-            return claims | is_named
+            return (is_filer & claims) | is_named
 
         if not lives_with_any(under_age).any():
             return np.ones(person.count, dtype=bool)
@@ -72,6 +85,23 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # parent, such as a 20-year-old living at home with a baby, is read
         # as meeting their own requirement, so their adult group coverage
         # counts for their parent even when the baby has no coverage.
+        #
+        # The branch also sets the premium that decides whether the child's
+        # tax unit buys a Marketplace plan. A child whose tax unit has no
+        # parent under this requirement faces the same premium either way. A
+        # child in a parent's tax unit is priced here without that parent,
+        # who has Medicaid in the branch. That tax unit may buy a plan with
+        # the parent on it but not for the child alone. If no other child
+        # bars the parent, neither answer is then stable: Medicaid for the
+        # parent would end the child's plan, and with it the parent's
+        # eligibility. The requirement is not met, so no parent gets Medicaid
+        # on the strength of a plan that their Medicaid would end.
+        #
+        # A co-resident second parent who files a separate return gets the
+        # branch's answer too. They then fail the requirement although the
+        # child ends up on a plan with the first parent, and although their
+        # own Medicaid would not change that plan. Judging them on the final
+        # plan would take a second branch.
         simulation = person.simulation
         branch_name = (
             f"{simulation.branch_name}_medicaid_adult_group_child_coverage_{period}"

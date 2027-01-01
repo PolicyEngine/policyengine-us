@@ -53,3 +53,15 @@
   output:
     # max(0, 2,000 - 3,000 - 1,000 excluded wages - 0) = 0.
     adjusted_earnings: 0
+
+- name: Self-employment profit less the allowed deduction in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    self_employment_income: 5_000
+  output:
+    # 5,000 * 0.9235 * 15.3% = 706.48. Half is 353.24.
+    self_employment_tax: 706.48
+    self_employment_tax_ald_person: 353.24
+    # 5,000 - 353.24 = 4,646.76.
+    adjusted_earnings: 4_646.76

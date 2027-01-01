@@ -121,12 +121,15 @@ use the baseline formula. The draw enters line 5 only: the plan business is
 chosen as in the baseline, from the Schedule C business, the farm, the
 partnership or the S corporation named by
 `self_employed_health_insurance_plan_business`, or the one with the largest
-line 13 when none is named.
+line 13 when none is named. For several businesses of the same kind, enter
+the plan business's share of that kind's profit or wages in
+`self_employed_health_insurance_plan_business_share`. This limits the
+earnings available to the plan without changing the draw profits on line 5.
 
 The reform also replaces `self_employed_pension_earned_income` (Pub. 560
-Deduction Worksheet for Self-Employed, step 3). Step 2 takes the Schedule C
-business's share of the deductible SE tax, split by net profit as above, and
-the same draw profits join the split.
+Deduction Worksheet for Self-Employed, step 3). Step 2 takes the selected
+retirement plan businesses' share of the deductible SE tax. The share uses
+their net profits and includes the same draw profits in the denominator.
 
 ## Qualified business income
 
@@ -152,7 +155,7 @@ annual earnings to the existing `ss_aime` earnings-history helper and adds
 them before applying each year's wage-base cap. A supplied positive
 `ss_aime_input` retains its baseline precedence. This reform does not append
 an amount to final AIME or alter reported benefits. This bridge inherits
-main's AIME lookback, age rules and separate
+the baseline's AIME calculation and separate
 `gov.ssa.social_security.wage_base` path. The processed current-law wage-indexed
 paths now extend through 2100; tax-cap and benefit-cap reforms remain separate
 policy choices. The opt-in [annual-history calculator](social_security_history.md)

@@ -20,6 +20,9 @@ class wi_itemized_deduction_credit_student_loan_interest_adjustment(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        # With the federal deduction repealed, there is nothing to change.
+        if not above_the_line(parameters, period, ["student_loan_interest_ald"]):
+            return 0
         p = parameters(period).gov.irs.ald.student_loan_interest
         person = tax_unit.members
         filing_status = tax_unit("filing_status", period)

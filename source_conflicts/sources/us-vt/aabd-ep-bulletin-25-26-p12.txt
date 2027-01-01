@@ -1,0 +1,9 @@
+Source: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/B25-26.pdf#page=12
+Retrieved: 2026-12-01
+SHA256 of source PDF: 279990837a62814a486514f54024a1cf679a0a9a4c4732870cb78d3618807d8a
+Vermont DCF Bulletin 25-26, P-2740B, PDF page 12. Excerpts extracted with pdftotext -layout.
+
+100 Percent Payment Maximum
+
+Essential person                  1/1/2026                    1/1/25 -12/31/25
+Couple                       $1,780.64                     $1,739.64

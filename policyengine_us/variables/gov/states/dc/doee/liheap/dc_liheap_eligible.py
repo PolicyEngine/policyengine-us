@@ -41,11 +41,9 @@ class dc_liheap_eligible(Variable):
         # FY2026 plan section 1.6: "A household where at least one member of the
         # household receives a SNAP, TANF, or SSI benefit is categorically
         # eligible for LIHEAP payment assistance." The FY2025, FY2026 and
-        # FY2027 plans all answer yes for heating in section 1.4. Annual
-        # receipt stands in for receipt at application.
+        # FY2027 plans all answer yes for heating in section 1.4. Receipt
+        # in any month stands in for receipt at application.
         person = spm_unit.members
-        receives_ssi = spm_unit.any(
-            (person("ssi", period) > 0) | (add(person, period, ["receives_ssi"]) > 0)
-        )
+        receives_ssi = spm_unit.any(any_month(person, period, ["ssi", "receives_ssi"]))
         categorical = receives_ssi | (add(spm_unit, period, ["snap", "tanf"]) > 0)
         return income_eligible | categorical

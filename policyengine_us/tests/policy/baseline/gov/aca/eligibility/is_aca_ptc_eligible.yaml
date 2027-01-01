@@ -1094,3 +1094,390 @@
   output:
     aca_ptc_income_eligible: false
     is_aca_ptc_eligible: [false]
+
+- name: In 2026, a permanent resident and a spouse with T status are both eligible
+  # Income is 250% of the two-person poverty line (2025 guideline, $21,150).
+  # The status test is per person (26 U.S.C. 36B(e)(1)).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 52_875
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, true]
+
+- name: In 2027, a permanent resident is eligible and a spouse with T status is not
+  # Income is 250% of the two-person poverty line (2026 guideline, $21,640).
+  # The status test is per person (26 U.S.C. 36B(e)(1)).
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      person2:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        aca_magi: 54_100
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    is_aca_ptc_eligible: [true, false]
+
+- name: In 2027, a supplied premium payment does not bring back the credit or the cost-sharing help
+  # Income is 250% of the poverty line ($15,960). The benchmark premium is
+  # $4,800 x 1.6706 = $8,018.88, and 8.66% of $39,900 is $3,455.34.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      conditional_entrant:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      t_status:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      battered:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      permanent_resident:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      conditional_entrant_tax_unit:
+        members: [conditional_entrant]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      t_status_tax_unit:
+        members: [t_status]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      battered_tax_unit:
+        members: [battered]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+      permanent_resident_tax_unit:
+        members: [permanent_resident]
+        aca_magi: 39_900
+        selected_marketplace_plan_category: SILVER
+    households:
+      conditional_entrant_household:
+        members: [conditional_entrant]
+        state_code: TX
+        slcsp_age_0: 4_800
+      t_status_household:
+        members: [t_status]
+        state_code: TX
+        slcsp_age_0: 4_800
+      battered_household:
+        members: [battered]
+        state_code: TX
+        slcsp_age_0: 4_800
+      permanent_resident_household:
+        members: [permanent_resident]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [false, false, false, true]
+    aca_ptc: [0, 0, 0, 4_563.54]
+    marketplace_csr_eligible: [false, false, false, true]
+
+- name: In 2026, a supplied premium payment gives the same three statuses the credit
+  # Income is 250% of the poverty line ($15,650).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      conditional_entrant:
+        age: 40
+        immigration_status: CONDITIONAL_ENTRANT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      t_status:
+        age: 40
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      battered:
+        age: 40
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      permanent_resident:
+        age: 40
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        pays_aca_premium: true
+        is_medicaid_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    tax_units:
+      conditional_entrant_tax_unit:
+        members: [conditional_entrant]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      t_status_tax_unit:
+        members: [t_status]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      battered_tax_unit:
+        members: [battered]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+      permanent_resident_tax_unit:
+        members: [permanent_resident]
+        aca_magi: 39_125
+        selected_marketplace_plan_category: SILVER
+    households:
+      conditional_entrant_household:
+        members: [conditional_entrant]
+        state_code: TX
+        slcsp_age_0: 4_800
+      t_status_household:
+        members: [t_status]
+        state_code: TX
+        slcsp_age_0: 4_800
+      battered_household:
+        members: [battered]
+        state_code: TX
+        slcsp_age_0: 4_800
+      permanent_resident_household:
+        members: [permanent_resident]
+        state_code: TX
+        slcsp_age_0: 4_800
+  output:
+    is_aca_ptc_eligible: [true, true, true, true]
+    marketplace_csr_eligible: [true, true, true, true]
+
+- name: In 2027, a child counts toward the credit by its place among the coverage family's children
+  # A plan charges its three oldest children (45 CFR 147.102(c)(1)). The
+  # benchmark ranks the coverage family's children alone (26 CFR 1.36B-3(f)).
+  # Family 1: three children with T status, then a citizen, who counts.
+  # Family 2: a child with T status, then four citizens; the three oldest
+  # citizens count. Family 3: four citizens; the youngest doesn't count.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child1_1:
+        age: 13
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_2:
+        age: 12
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_3:
+        age: 11
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child1_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      parent2:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child2_1:
+        age: 14
+        immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_2:
+        age: 13
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_3:
+        age: 12
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_4:
+        age: 11
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child2_5:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      parent3:
+        age: 40
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_head: true
+        is_aca_marketplace_enrollee: false
+      child3_1:
+        age: 13
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_2:
+        age: 12
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_3:
+        age: 11
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+      child3_4:
+        age: 10
+        immigration_status: CITIZEN
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+        is_tax_unit_dependent: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4, child2_5]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+      tax_unit3:
+        members: [parent3, child3_1, child3_2, child3_3, child3_4]
+        aca_magi_fraction: 2.5
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household1:
+        members: [parent1, child1_1, child1_2, child1_3, child1_4]
+        state_code: TX
+      household2:
+        members: [parent2, child2_1, child2_2, child2_3, child2_4, child2_5]
+        state_code: TX
+      household3:
+        members: [parent3, child3_1, child3_2, child3_3, child3_4]
+        state_code: TX
+  output:
+    # parent and four children, parent and five children, parent and four
+    pays_aca_premium: [false, true, true, true, false, false, true, true, true, false, false, false, true, true, true, false]
+    is_aca_ptc_eligible: [false, false, false, false, true, false, false, true, true, true, false, false, true, true, true, false]

@@ -102,12 +102,13 @@ class ny_ctc_pre_2024(Variable):
             where=federal_children > 0,
         )
         federal_match = federal_ctc * share * p.amount.percent
-        # Filers with income below the CTC phase-out threshold receive a
-        # minimum amount per child.
+        # Filers receive a minimum amount per child unless their federal AGI
+        # exceeds the CTC phase-out threshold (IT-213, line 3: "$110,000 or
+        # less" for joint filers).
         minimum = p.amount.minimum * qualifying_children
         federal_threshold = gov.irs.credits.ctc.phase_out.threshold[
             tax_unit("filing_status", period)
         ]
-        eligible_for_minimum = agi < federal_threshold
+        eligible_for_minimum = agi <= federal_threshold
         applicable_minimum = eligible_for_minimum * minimum
         return max_(applicable_minimum, federal_match)

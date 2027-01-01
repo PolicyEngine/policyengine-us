@@ -27,8 +27,11 @@ class co_adult_financial_medicaid_enrolled(Variable):
         # Reported current coverage counts as "receiving ... Medicaid"
         # (3.534(C), 3.549(F)) whatever projected eligibility and take-up say.
         reported = person("receives_medicaid", period)
-        p = parameters(period).gov.hhs.medicaid.eligibility.work_requirements
-        if not p.applies:
+        # Nebraska, Montana and Iowa apply the community engagement requirement
+        # to some applications and renewals in 2026, before the nationwide
+        # start. is_medicaid_eligible then reads the requirement, and with it
+        # SNAP, for everyone in the simulation, in every state.
+        if not person("is_medicaid_work_requirement_in_effect", period).any():
             return person("medicaid_enrolled", period) | reported
 
         # SNAP counts OAP and AND-CS as income, and Medicaid's SNAP
@@ -56,6 +59,14 @@ class co_adult_financial_medicaid_enrolled(Variable):
             simulation,
             branch_name,
             period,
-            {"co_adult_financial_medicaid_enrolled": np.asarray(reported, dtype=bool)},
+            {
+                "co_adult_financial_medicaid_enrolled": np.asarray(
+                    reported, dtype=bool
+                ),
+                # Keep only reported coverage in the SNAP calculation.
+                "co_adult_financial_medicaid_renewal_month": np.zeros(
+                    person.count, dtype=int
+                ),
+            },
         ) as branch:
             return branch.calculate("medicaid_enrolled", period) | reported

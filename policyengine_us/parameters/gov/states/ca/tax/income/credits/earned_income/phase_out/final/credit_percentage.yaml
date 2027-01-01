@@ -1,0 +1,49 @@
+description: California sets the credit at the start of the final CalEITC phase-out at this percentage of its earned income amount, based on the number of children.
+metadata:
+  type: single_amount
+  threshold_unit: child
+  amount_unit: /1
+  label: CalEITC final phase-out credit percentage
+  reference:
+    - title: California Revenue and Taxation Code 17052(o)(1)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+    - title: California Form 3514 instructions (2019), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html
+    - title: California Form 3514 instructions (2020), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2020/2020-3514-instructions.html
+    - title: California Form 3514 instructions (2021), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2021/2021-3514-instructions.html
+    - title: California Form 3514 instructions (2022), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html
+    - title: 2025 California Earned Income Tax Credit Booklet, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+    - title: 2026 California Earned Income Tax Credit Booklet, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+# R&TC 17052(o)(1) prints the 2019 percentages. The Franchise Tax Board's tables
+# for 2021 and later use the final phase-out's starting credit / 0.85 / its earned
+# income amount, rounded to two decimals, recalculated through 2022.
+brackets:
+  - threshold:
+      2019-01-01: 0
+    amount:
+      2019-01-01: 0.0543
+      2021-01-01: 0.0544
+      2022-01-01: 0.0545
+  - threshold:
+      2019-01-01: 1
+    amount:
+      2019-01-01: 0.0633
+      2021-01-01: 0.0634
+      2022-01-01: 0.0633
+  - threshold:
+      2019-01-01: 2
+    amount:
+      2019-01-01: 0.0420
+      2021-01-01: 0.0421
+      2022-01-01: 0.0420
+  - threshold:
+      2019-01-01: 3
+    amount:
+      2019-01-01: 0.0415
+      2021-01-01: 0.0416
+      2022-01-01: 0.0415

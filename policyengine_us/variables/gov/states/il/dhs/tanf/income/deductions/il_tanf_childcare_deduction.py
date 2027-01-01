@@ -1,15 +1,19 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 
 
 class il_tanf_childcare_deduction(Variable):
     value_type = float
     entity = SPMUnit
-    label = (
-        "Illinois Temporary Assistance for Needy Families (TANF) child care deduction "
-    )
+    label = "Illinois Temporary Assistance for Needy Families (TANF) care deduction"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.143"  # (b)(2)
+    reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.143",
+        "https://www.dhs.state.il.us/page.aspx?item=15234",  # PM 08-01-02-d
+        "https://www.dhs.state.il.us/page.aspx?item=15235",  # WAG 08-01-02-d
+    )
     defined_for = StateCode.IL
 
     def formula(spm_unit, period, parameters):
@@ -24,9 +28,59 @@ class il_tanf_childcare_deduction(Variable):
         )
         age = person("age_in_month", period)
         childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-        care_recipient = dependent | incapacitated_adult
-        care_deduction_person = p.calc(age) * care_recipient
-        total_care_deduction = spm_unit.sum(care_deduction_person)
+        limit = p.calc(age)
 
-        return min_(childcare_expenses + adult_care_expenses, total_care_deduction)
+        # PM 08-01-02-d. At intake and on the regular roll, the state
+        # usually pays providers directly for children under 13.
+        older_dependent = dependent & (age >= 13)
+        own_care = max_(person("care_expenses", period, options=[DIVIDE]), 0) * (
+            incapacitated_adult | older_dependent
+        )
+        qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
+        person_deduction = min_(own_care + qualifying, limit)
+        # A zero entry leaves family costs available to older dependents.
+        room = spm_unit.sum(older_dependent * (limit - person_deduction))
+        no_entry = spm_unit.sum(qualifying) == 0
+        family_care = no_entry * min_(max_(childcare_expenses, 0), room)
+        deduction = spm_unit.sum(person_deduction) + family_care
+
+        return where(
+            il_tanf_use_family_care_budget(spm_unit, period),
+            il_tanf_intake_care(spm_unit, period, parameters),
+            deduction,
+        )
+
+
+def il_tanf_intake_care(spm_unit, period, parameters):
+    """112.143(b)(1)(D) allows verified application-month care at intake."""
+    person = spm_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    incapacitated_adult = person("is_adult", period.this_year) & person(
+        "is_incapable_of_self_care", period.this_year
+    )
+    p = parameters(period).gov.states.il.dhs.tanf.income.child_care_deduction
+    limit = p.calc(person("age_in_month", period))
+    total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
+    expenses = spm_unit("childcare_expenses", period) + add(
+        spm_unit, period, ["care_expenses"]
+    )
+    return min_(expenses, total_limit)
+
+
+def il_tanf_use_family_care_budget(spm_unit, period):
+    """Keep care before the exemption for earlier or ambiguous applicant bills."""
+    applicant = ~spm_unit("is_tanf_enrolled", period)
+    if period.start.date < date(2010, 7, 1):
+        return applicant
+    person = spm_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    age = person("age_in_month", period)
+    identified = spm_unit.any(
+        person("il_tanf_qualifying_childcare_expenses", period) > 0
+    )
+    return (
+        applicant
+        & spm_unit.any(dependent & (age < 13))
+        & spm_unit.any(dependent & (age >= 13))
+        & ~identified
+    )

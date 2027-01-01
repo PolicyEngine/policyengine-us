@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.ltss_inputs import (
     ltss_formula_returned_none as _ltss_formula_returned_none,
 )
+from policyengine_us.variables.gov.hhs.medicare.eligibility.is_medicare_eligible import (
+    medicare_status_allowed,
+)
 
 
 class MedicaidLTSSFinancialPathway(Enum):
@@ -3550,7 +3553,9 @@ class medicaid_ltss_financial_pathway(Variable):
             )
             mc_status = person("immigration_status", ri_yr_sp)
             mc_statuses = mc_status.possible_values
-            mc_allowed = np.isin(mc_status.decode_to_str(), mc_p.immigration_statuses)
+            mc_allowed = medicare_status_allowed(
+                person, ri_yr_sp, mc_status, mc_p.immigration_statuses
+            )
             mc_lpr = (mc_status == mc_statuses.LEGAL_PERMANENT_RESIDENT) & (
                 person("years_since_us_entry", ri_yr_sp)
                 >= mc_p.permanent_resident_years
@@ -3647,17 +3652,46 @@ class medicaid_ltss_financial_pathway(Variable):
             & ~ri_mn_below_floor
         )
 
+        # Utah Admin. Code R414-304-11 requires a contribution to care
+        # without an income cap. Married residents are outside this screen.
+        ut_covered = np.zeros(person.count, dtype=bool)
+        if np.any(state == states.UT):
+            ut_aged = where(
+                ltss_age_supplied,
+                mi_wi_cal_age >= ssi_aged_thr_top,
+                person("is_ssi_aged", period.this_year),
+            )
+            ut_aged_blind_disabled = where(
+                abd_row_explicit,
+                aged_blind_disabled,
+                ut_aged
+                | person("is_blind", period.this_year)
+                | person("is_ssi_disabled", period.this_year),
+            )
+            ut_covered = (
+                (state == states.UT)
+                & institutional
+                & (assistance_unit_size == 1)
+                & ~raw_hospital
+                & ~person("medicaid_ltss_has_community_spouse", period)
+                & (person.marital_unit.nb_persons() == 1)
+                & person("is_adult", period.this_year)
+                & ut_aged_blind_disabled
+            )
+
         return select(
             [
                 texas_or_delaware_institutional,
                 individual_income_cap_institutional,
                 mn_special_income,
                 mn_medically_needy,
+                ut_covered,
             ],
             [
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
                 MedicaidLTSSFinancialPathway.SPECIAL_INCOME,
+                MedicaidLTSSFinancialPathway.INSTITUTIONAL_MEDICALLY_NEEDY,
                 MedicaidLTSSFinancialPathway.INSTITUTIONAL_MEDICALLY_NEEDY,
             ],
             default=MedicaidLTSSFinancialPathway.UNMODELED,

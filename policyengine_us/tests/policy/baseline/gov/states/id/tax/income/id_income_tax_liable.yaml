@@ -15,3 +15,29 @@
     state_code: ID
   output:
     id_income_tax_liable: false
+
+- name: Incomes with cents that add to exactly the standard deduction
+  period: 2025
+  input:
+    age: 40
+    employment_income: 14_896.48
+    taxable_interest_income: 113.87
+    dividend_income: 739.65
+    standard_deduction: 15_750
+    state_code: ID
+  output:
+    # 14,896.48 + 113.87 + 739.65 = 15,750.00.
+    id_income_tax_liable: false
+
+- name: Incomes with cents that add to a cent above the standard deduction
+  period: 2025
+  input:
+    age: 40
+    employment_income: 14_896.48
+    taxable_interest_income: 113.87
+    dividend_income: 739.66
+    standard_deduction: 15_750
+    state_code: ID
+  output:
+    # 14,896.48 + 113.87 + 739.66 = 15,750.01.
+    id_income_tax_liable: true

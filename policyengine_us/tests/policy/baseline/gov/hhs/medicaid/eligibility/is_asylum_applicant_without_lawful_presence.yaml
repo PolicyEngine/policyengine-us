@@ -1,0 +1,733 @@
+# CMS letter SHO 10-006, page 3: an asylum applicant is lawfully present with a
+# work permit, or under age 14 once the application has been pending for 180
+# days. State programs for undocumented residents cover the other applicants.
+- name: Case 1, applicants without a work permit are not lawfully present, except under age 14 after 180 days.
+  period: 2026
+  input:
+    people:
+      adult: {age: 40, immigration_status: ASYLUM_APPLICANT}
+      adult_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      child_179_days: {age: 13, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 179}
+      child_180_days: {age: 13, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      age_14_180_days: {age: 14, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      visa_holder: {age: 40, immigration_status: NONIMMIGRANT}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED}
+      citizen: {age: 40, immigration_status: CITIZEN}
+  output:
+    is_asylum_applicant_without_lawful_presence: [true, false, true, false, true, false, false, false]
+
+# Welfare and Institutions Code 14007.8. Each home stands beside the same home
+# with an undocumented member. The freeze limits new applications. DHCS
+# allows renewal regardless of status. Both enrolled adults age 40 keep
+# the same full year of coverage as an undocumented adult of that age,
+# valued at $9,548.575195 per person, rounded to $9,548.58.
+- name: Case 2, California in 2026 covers applicant children and people who already have Medi-Cal, as it does undocumented residents.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      child: {age: 15, immigration_status: ASYLUM_APPLICANT}
+      undocumented_child: {age: 15, immigration_status: UNDOCUMENTED}
+      enrolled: {age: 65, immigration_status: ASYLUM_APPLICANT, receives_medicaid: true}
+      undocumented_enrolled: {age: 65, immigration_status: UNDOCUMENTED, receives_medicaid: true}
+      new_adult: {age: 65, immigration_status: ASYLUM_APPLICANT}
+      undocumented_new_adult: {age: 65, immigration_status: UNDOCUMENTED}
+      adult_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      visa_holder: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      home_1: {members: [child], state_code: CA}
+      home_2: {members: [undocumented_child], state_code: CA}
+      home_3: {members: [enrolled], state_code: CA}
+      home_4: {members: [undocumented_enrolled], state_code: CA}
+      home_5: {members: [new_adult], state_code: CA}
+      home_6: {members: [undocumented_new_adult], state_code: CA}
+      home_7: {members: [adult_with_permit], state_code: CA}
+      home_8: {members: [visa_holder], state_code: CA}
+  output:
+    is_ca_medicaid_immigration_status_eligible: [true, true, true, true, false, false, true, true]
+    is_medicaid_eligible: [true, true, true, true, false, false, true, true]
+    medicaid: [5_657.88, 5_657.88, 11_667.64, 11_667.64, 0, 0, 9_548.58, 9_548.58]
+
+- name: Case 3, California in 2025 covers applicants without a work permit at every age.
+  period: 2025
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED}
+      adult_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+    households:
+      home_1: {members: [applicant], state_code: CA}
+      home_2: {members: [undocumented], state_code: CA}
+      home_3: {members: [adult_with_permit], state_code: CA}
+  output:
+    # Section 14007.8 covers ages 26 to 49 from January 1, 2024. Main's formula
+    # names no route for a work permit.
+    is_medicaid_eligible: [true, true, false]
+
+# California covers pregnancy at every status. New York: Department of Health
+# notice D61-C0332. Massachusetts: 130 CMR 504.006(D)(1). Vermont: 33 V.S.A.
+# 2092(b)(2), for people who are otherwise uninsured.
+- name: Case 4, pregnant applicants without a work permit get Medicaid in California, New York, Massachusetts and Vermont.
+  period: 2027
+  input:
+    people:
+      ca: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT}
+      ny: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT}
+      ma: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT}
+      vt: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT}
+      vt_insured: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT, has_esi: true}
+      sc: {age: 30, is_pregnant: true, immigration_status: ASYLUM_APPLICANT}
+    households:
+      california: {members: [ca], state_code: CA}
+      new_york: {members: [ny], state_code: NY}
+      massachusetts: {members: [ma], state_code: MA}
+      vermont: {members: [vt], state_code: VT}
+      vermont_insured: {members: [vt_insured], state_code: VT}
+      south_carolina: {members: [sc], state_code: SC}
+  output:
+    is_medicaid_eligible: [true, true, true, true, false, false]
+    is_chip_eligible: [false, false, false, false, false, false]
+
+# Social Services Law 366(1)(g)(4)(a) covers people aged 65 or older who qualify
+# "but for their immigration status". It took effect on January 1, 2024.
+- name: Case 5, New York covers seniors of every immigration status in 2027.
+  period: 2027
+  input:
+    people:
+      applicant: {age: 65, immigration_status: ASYLUM_APPLICANT}
+      applicant_with_permit: {age: 65, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      visa_holder: {age: 65, immigration_status: NONIMMIGRANT}
+      undocumented: {age: 65, immigration_status: UNDOCUMENTED}
+      younger_applicant: {age: 64, immigration_status: ASYLUM_APPLICANT}
+      younger_visa_holder: {age: 64, immigration_status: NONIMMIGRANT}
+    households:
+      home_1: {members: [applicant], state_code: NY}
+      home_2: {members: [applicant_with_permit], state_code: NY}
+      home_3: {members: [visa_holder], state_code: NY}
+      home_4: {members: [undocumented], state_code: NY}
+      home_5: {members: [younger_applicant], state_code: NY}
+      home_6: {members: [younger_visa_holder], state_code: NY}
+  output:
+    is_ny_medicaid_immigration_status_eligible: [true, true, true, false, false, false]
+    # Undocumented seniors pass through gov.hhs.medicaid.eligibility.undocumented.aged.
+    is_medicaid_eligible: [true, true, true, true, false, false]
+
+- name: Case 6, New York's rule for seniors starts in 2024.
+  period: 2023
+  input:
+    people:
+      applicant: {age: 65, immigration_status: ASYLUM_APPLICANT}
+      visa_holder: {age: 65, immigration_status: NONIMMIGRANT}
+      undocumented: {age: 65, immigration_status: UNDOCUMENTED}
+    households:
+      new_york: {members: [applicant, visa_holder, undocumented], state_code: NY}
+  output:
+    is_medicaid_immigration_status_eligible: [false, false, false]
+
+# Public Health Law 2511(2) sets no condition on immigration status.
+- name: Case 7, New York's Child Health Plus covers applicant children without a work permit.
+  period: 2027
+  input:
+    people:
+      age_15: {age: 15, immigration_status: ASYLUM_APPLICANT}
+      undocumented: {age: 15, immigration_status: UNDOCUMENTED}
+      age_10_179_days: {age: 10, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 179}
+      age_19: {age: 19, immigration_status: ASYLUM_APPLICANT}
+    households:
+      home_1: {members: [age_15], state_code: NY}
+      home_2: {members: [undocumented], state_code: NY}
+      home_3: {members: [age_10_179_days], state_code: NY}
+      home_4: {members: [age_19], state_code: NY}
+  output:
+    is_medicaid_eligible: [false, false, false, false]
+    is_chip_eligible: [true, true, true, false]
+
+# Apple Health Expansion is for adults who do not qualify for other Apple Health
+# because of their immigration status.
+- name: Case 8, Washington's Apple Health Expansion covers applicants without a work permit.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED}
+      applicant_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      visa_holder: {age: 40, immigration_status: NONIMMIGRANT}
+    households:
+      home_1: {members: [applicant], state_code: WA}
+      home_2: {members: [undocumented], state_code: WA}
+      home_3: {members: [applicant_with_permit], state_code: WA}
+      home_4: {members: [visa_holder], state_code: WA}
+  output:
+    wa_apple_health_expansion_eligible: [true, true, false, false]
+
+- name: Case 9, Washington's Cascade Care Savings pays an applicant without a work permit the amount without a federal credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 30_000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 30_000}
+      applicant_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, employment_income: 30_000}
+    households:
+      home_1: {members: [applicant], state_code: WA}
+      home_2: {members: [undocumented], state_code: WA}
+      home_3: {members: [applicant_with_permit], state_code: WA}
+  output:
+    # $30,000 / $15,650 = 1.92, above 1.38 and below 2.50. 12 * $250 = $3,000
+    # without the federal credit, 12 * $55 = $660 with it.
+    wa_cascade_care_savings_member_eligible: [true, true, true]
+    wa_cascade_care_savings_member_amount: [3_000, 3_000, 660]
+
+- name: Case 10, Colorado's OmniSalud pays the benchmark premium for an applicant without a permit who has a place in the program.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 20_000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      applicant_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, employment_income: 20_000}
+    tax_units:
+      return_1: {members: [applicant], slcsp: 8_000}
+      return_2: {members: [undocumented], slcsp: 8_000}
+      return_3: {members: [applicant_with_permit], slcsp: 8_000}
+    households:
+      home_1: {members: [applicant], state_code: CO}
+      home_2: {members: [undocumented], state_code: CO}
+      home_3: {members: [applicant_with_permit], state_code: CO}
+  output:
+    # The 2026 lottery is limited to previous low-cost plan enrollees.
+    # The model assumes a place and tests neither prior enrollment nor selection.
+    # $20,000 is under 150% of the poverty line for one person.
+    co_omnisalud_eligible: [true, true, false]
+    co_omnisalud: [8_000, 8_000, 0]
+
+- name: Case 11, Colorado's OmniSalud covers applicant children in 2024 and leaves them to Health First Colorado in 2025.
+  period: 2024
+  input:
+    age: 10
+    state_code: CO
+    immigration_status: ASYLUM_APPLICANT
+  output:
+    co_omnisalud_immigration_status_eligible: true
+
+- name: Case 12, the same Colorado child in 2025.
+  period: 2025
+  input:
+    age: 10
+    state_code: CO
+    immigration_status: ASYLUM_APPLICANT
+  output:
+    co_omnisalud_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: true
+
+# Oregon's Medicaid immigration test and Healthier Oregon both include
+# undocumented residents. Healthier Oregon also covers children above the
+# Medicaid income limit.
+- name: Case 13, Healthier Oregon covers applicants with and without a work permit.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, medicaid_income_level: 1.0}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, medicaid_income_level: 1.0}
+      applicant_with_permit: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, medicaid_income_level: 1.0}
+      child: {age: 10, immigration_status: ASYLUM_APPLICANT, medicaid_income_level: 2.5}
+      undocumented_child: {age: 10, immigration_status: UNDOCUMENTED, medicaid_income_level: 2.5}
+    households:
+      home_1: {members: [applicant], state_code: OR}
+      home_2: {members: [undocumented], state_code: OR}
+      home_3: {members: [applicant_with_permit], state_code: OR}
+      home_4: {members: [child], state_code: OR}
+      home_5: {members: [undocumented_child], state_code: OR}
+  output:
+    is_medicaid_immigration_status_eligible: [true, true, false, true, true]
+    or_healthier_oregon_eligible: [true, true, true, true, true]
+
+# 45 CFR 155.20, "Lawfully present", paragraph (11): under age 14, or a work
+# permit. Through 2024 a child also needed 180 days.
+- name: Case 14, an applicant of 14 without a work permit can't buy a Marketplace plan at full price.
+  period: 2027
+  input:
+    people:
+      age_14: {age: 14, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 400}
+      age_14_with_permit: {age: 14, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      age_13: {age: 13, immigration_status: ASYLUM_APPLICANT}
+      visa_holder: {age: 14, immigration_status: NONIMMIGRANT}
+      undocumented: {age: 14, immigration_status: UNDOCUMENTED}
+  output:
+    is_aca_marketplace_immigration_status_eligible: [false, true, true, true, false]
+    is_aca_ptc_immigration_status_eligible: [false, false, false, false, false]
+
+- name: Case 15, the full-price test follows the 180 days on January 1, 2024.
+  period: 2024
+  input:
+    people:
+      child_179_days: {age: 13, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 179}
+      child_180_days: {age: 13, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+  output:
+    is_aca_marketplace_immigration_status_eligible: [false, true]
+
+# 42 CFR 435.119(c): a parent joins the Medicaid adult group only if the child
+# has coverage. Case 34 of meets_medicaid_adult_group_child_coverage_requirement
+# holds the same rule for an undocumented child.
+- name: Case 16, a Pennsylvania parent of an uninsured applicant of 14 gets the credit instead of Medicaid.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 38, is_tax_unit_head: true, employment_income: 30_000}
+      child: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+    tax_units:
+      tax_unit: {members: [parent, child], slcsp: 8_000}
+    households:
+      household: {members: [parent, child], state_code: PA}
+  output:
+    is_aca_marketplace_immigration_status_eligible: [true, false]
+    is_medicaid_eligible: [false, false]
+    is_chip_eligible: [false, false]
+    # $30,000 / $21,640 = 138% of the poverty line. $8,000 - 3.54% * $30,000.
+    aca_ptc: 6_938
+
+- name: Case 17, families side by side keep their own answers.
+  period: 2027
+  input:
+    people:
+      citizen: {age: 40, immigration_status: CITIZEN}
+      applicant: {age: 15, immigration_status: ASYLUM_APPLICANT}
+      ny_applicant: {age: 65, immigration_status: ASYLUM_APPLICANT}
+      pa_applicant: {age: 65, immigration_status: ASYLUM_APPLICANT}
+      pa_undocumented: {age: 15, immigration_status: UNDOCUMENTED}
+    households:
+      home_1: {members: [citizen], state_code: CA}
+      home_2: {members: [applicant], state_code: CA}
+      home_3: {members: [ny_applicant], state_code: NY}
+      home_4: {members: [pa_applicant], state_code: PA}
+      home_5: {members: [pa_undocumented], state_code: PA}
+  output:
+    is_medicaid_immigration_status_eligible: [true, true, true, false, false]
+
+- name: Case 18, California adults without existing coverage face the 2026 freeze.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    medicaid: [0, 0]
+
+- name: Case 19, California's age schedule for enrolled adults in 2023.
+  period: 2023
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [false, false]
+
+- name: Case 20, California's age schedule for enrolled adults in 2024.
+  period: 2024
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: Case 21, California's age schedule for enrolled adults in 2025.
+  period: 2025
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, receives_medicaid: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: Case 22, California's age schedule for enrolled adults in 2026.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, has_medicaid_health_coverage_at_interview: true}
+    households:
+      first: {members: [applicant], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    is_medicaid_eligible: [true, true]
+
+- name: Case 23, Washington Marketplace waiver for an applicant without a permit in 2023.
+  period: 2023
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+- name: Case 24, Washington Marketplace waiver for an applicant without a permit in 2024.
+  period: 2024
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 25, Washington Marketplace waiver for an applicant without a permit in 2025.
+  period: 2025
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 26, Washington Marketplace waiver for an applicant without a permit in 2027.
+  period: 2027
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 27, Washington Marketplace waiver for an applicant without a permit in 2028.
+  period: 2028
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: true
+
+- name: Case 28, Washington Marketplace waiver for an applicant without a permit in 2029.
+  period: 2029
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+- name: Case 29, Washington Marketplace waiver for an applicant without a permit in 2030.
+  period: 2030
+  input:
+    state_code: WA
+    age: 14
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 180
+  output:
+    is_aca_marketplace_immigration_status_eligible: false
+
+# Under 42 CFR 435.119(c), the child's full-price plan satisfies the
+# parent's coverage condition. The waiver gives the child no federal credit.
+- name: Case 30, only the Washington parent buying the child's plan gets Medicaid in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_1: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_1: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_2: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_2: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_3: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_3: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+    tax_units:
+      buying: {members: [parent_1, child_1], slcsp: 8_000}
+      declining: {members: [parent_2, child_2], slcsp: 8_000, takes_up_unsubsidized_aca_marketplace: false}
+      comparison: {members: [parent_3, child_3], slcsp: 8_000}
+    households:
+      first: {members: [parent_1, child_1], state_code: WA}
+      second: {members: [parent_2, child_2], state_code: WA}
+      third: {members: [parent_3, child_3], state_code: PA}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, false, true, false, true, false]
+    medicaid: [9_994.18, 0, 0, 0, 0, 0]
+    aca_ptc: [0, 7_412, 7_412]
+
+# Under 42 CFR 435.119(c), the child's full-price plan satisfies the
+# parent's coverage condition. The waiver gives the child no federal credit.
+- name: Case 31, only the Washington parent buying the child's plan gets Medicaid in 2027.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_1: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_1: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_2: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_2: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+      parent_3: {age: 38, is_tax_unit_head: true, employment_income: 28_000}
+      child_3: {age: 14, is_tax_unit_dependent: true, immigration_status: ASYLUM_APPLICANT, asylum_application_pending_days: 180}
+    tax_units:
+      buying: {members: [parent_1, child_1], slcsp: 8_000}
+      declining: {members: [parent_2, child_2], slcsp: 8_000, takes_up_unsubsidized_aca_marketplace: false}
+      comparison: {members: [parent_3, child_3], slcsp: 8_000}
+    households:
+      first: {members: [parent_1, child_1], state_code: WA}
+      second: {members: [parent_2, child_2], state_code: WA}
+      third: {members: [parent_3, child_3], state_code: PA}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, false, true, false, true, false]
+    medicaid: [10_489.23, 0, 0, 0, 0, 0]
+    aca_ptc: [0, 7_398, 7_398]
+
+# Sections 4 and 5 and the 2027 amounts memo give 12 x $185 = $2,220,
+# capped at the premium. Income may be as low as zero and no higher than
+# 2.5 x $15,960 = $39,900. Refugees remain outside this route (issue 9553).
+- name: Case 32, Washington Cascade Care Savings in 2027 for $30,000 of wages with a visa.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 33, Washington Cascade Care Savings in 2027 for $30,000 of wages with an asylum work permit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 30000
+    slcsp: 8000
+    has_asylum_application_employment_authorization: true
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 34, Washington Cascade Care Savings in 2027 for $30,000 of wages with a pending application and no permit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 35, Washington Cascade Care Savings in 2027 for $30,000 of wages without lawful status.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 36, Washington Cascade Care Savings in 2027 for $39,899.99 of wages one cent below the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_899.99
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 37, Washington Cascade Care Savings in 2027 for $39,900 of wages at the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_900
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 38, Washington Cascade Care Savings in 2027 for $39,900.01 of wages one cent above the limit.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 39_900.01
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 39, Washington Cascade Care Savings in 2027 for $10,000 of wages below the poverty line.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 10000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 2220
+
+- name: Case 40, Washington Cascade Care Savings in 2027 for $30,000 of wages with a $2,000 premium.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 2000
+  output:
+    wa_cascade_care_savings: 2000
+
+- name: Case 41, Washington Cascade Care Savings in 2027 for $30,000 of wages with affordable employer coverage.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+    is_aca_eshi_eligible: true
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 42, Washington Cascade Care Savings in 2027 for $15,000 of wages with Apple Health Expansion.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: ASYLUM_APPLICANT
+    employment_income: 15000
+    slcsp: 8000
+  output:
+    wa_apple_health_expansion_eligible: true
+    wa_cascade_care_savings: 0
+
+- name: Case 43, Washington Cascade Care Savings in 2027 for $30,000 of wages with refugee status.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: REFUGEE
+    employment_income: 30000
+    slcsp: 8000
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Case 44, Washington Cascade Care Savings in 2027 for $30,000 of wages when married filing separately.
+  period: 2027
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30000
+    slcsp: 8000
+    filing_status: SEPARATE
+  output:
+    # Section 4(3) allows separate filing. $30,000 < 2.5 * $15,960.
+    # Section 5 gives min(12 * $185, $8,000 - $0 federal credit) = $2,220.
+    wa_cascade_care_savings: 2220
+
+- name: Case 45, each Washington household keeps its own subsidy and premium cap.
+  period: 2027
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+      authorized: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 30000, has_asylum_application_employment_authorization: true}
+      pending: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 30000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 30000}
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_899.99}
+      limit: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_900}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 39_900.01}
+      low: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 10000}
+      capped: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+      employer: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000, is_aca_eshi_eligible: true}
+      expansion: {age: 40, immigration_status: ASYLUM_APPLICANT, employment_income: 15000}
+      refugee: {age: 40, immigration_status: REFUGEE, employment_income: 30000}
+      separate: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30000}
+    tax_units:
+      return_visa: {members: [visa], slcsp: 8000}
+      return_authorized: {members: [authorized], slcsp: 8000}
+      return_pending: {members: [pending], slcsp: 8000}
+      return_undocumented: {members: [undocumented], slcsp: 8000}
+      return_below: {members: [below], slcsp: 8000}
+      return_limit: {members: [limit], slcsp: 8000}
+      return_above: {members: [above], slcsp: 8000}
+      return_low: {members: [low], slcsp: 8000}
+      return_capped: {members: [capped], slcsp: 2000}
+      return_employer: {members: [employer], slcsp: 8000}
+      return_expansion: {members: [expansion], slcsp: 8000}
+      return_refugee: {members: [refugee], slcsp: 8000}
+      return_separate: {members: [separate], slcsp: 8000, filing_status: SEPARATE}
+    households:
+      home_visa: {members: [visa], state_code: WA}
+      home_authorized: {members: [authorized], state_code: WA}
+      home_pending: {members: [pending], state_code: WA}
+      home_undocumented: {members: [undocumented], state_code: WA}
+      home_below: {members: [below], state_code: WA}
+      home_limit: {members: [limit], state_code: WA}
+      home_above: {members: [above], state_code: WA}
+      home_low: {members: [low], state_code: WA}
+      home_capped: {members: [capped], state_code: WA}
+      home_employer: {members: [employer], state_code: WA}
+      home_expansion: {members: [expansion], state_code: WA}
+      home_refugee: {members: [refugee], state_code: WA}
+      home_separate: {members: [separate], state_code: WA}
+  output:
+    # Section 4(3) allows the last separate filer. Under section 5,
+    # min(12 * $185, $8,000 - $0) = $2,220, still capped at $2,000
+    # for the cheaper plan. $39,900.01 exceeds 2.5 * $15,960.
+    wa_cascade_care_savings_credit_barred_by_status: [true, true, false, false, true, true, true, true, true, false, false, false, true]
+    wa_cascade_care_savings: [2220, 2220, 2220, 2220, 2220, 2220, 0, 2220, 2000, 0, 0, 0, 2220]
+
+- name: Case 46, a visa holder can still qualify for the federal credit in 2026.
+  period: 2026
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30_000
+    slcsp: 8_000
+  output:
+    wa_cascade_care_savings_credit_barred_by_status: false
+    wa_cascade_care_savings: 660
+
+- name: Case 47, the federal status bar still applies in 2028.
+  period: 2028
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: NONIMMIGRANT
+    employment_income: 30_000
+    slcsp: 8_000
+  output:
+    wa_cascade_care_savings_credit_barred_by_status: true
+
+- name: Case 48, the premium caps savings below the annual maximum of 12 times $185.
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      equal: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+    tax_units:
+      first: {members: [below], slcsp: 2_219.99}
+      second: {members: [equal], slcsp: 2_220}
+      third: {members: [above], slcsp: 2_220.01}
+    households:
+      home_1: {members: [below], state_code: WA}
+      home_2: {members: [equal], state_code: WA}
+      home_3: {members: [above], state_code: WA}
+  output:
+    wa_cascade_care_savings: [2_219.99, 2_220, 2_220]

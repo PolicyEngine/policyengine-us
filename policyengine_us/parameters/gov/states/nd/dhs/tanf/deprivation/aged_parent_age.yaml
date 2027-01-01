@@ -1,0 +1,14 @@
+description: North Dakota counts a child as deprived of parental support if a parent has reached this age under the Temporary Assistance for Needy Families program.
+values:
+  2015-10-01: 65
+metadata:
+  unit: year
+  period: month
+  label: North Dakota TANF aged parent age
+  reference:
+    - title: N.D. Admin. Code 75-02-01.2-18(2), Incapacity of a Parent
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-01.2.pdf#page=17
+    - title: North Dakota TANF Policy Manual 400-19-45-70-10, Deprivation Reasons
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_45_70_10.htm
+    - title: North Dakota TANF Policy Manual 400-19-45-70-10, edition of October 2015
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2021%20-%20ML3629/Copy%20of%20400_19_45_70_10.htm

@@ -19,9 +19,13 @@ class mo_federal_income_tax_deduction(Variable):
         # Line 22 (recovery rebates, refundable CTC, 2021 refundable CDCC).
         # The EITC stays subtracted, as on the MO-1040 Line 9 worksheet.
         p = parameters(period).gov.states.mo.tax.income.deductions.federal_income_tax
+        # income_tax isn't reduced by the part of these credits that the filer's
+        # immigration status denies, which is the part beyond the tax. Take it
+        # off here, or adding back a whole credit would count that part as tax.
+        # The base is then the tax less the whole EITC, as for other filers.
         uncapped_federal_income_tax_ignoring_credits = add(
             tax_unit, period, ["income_tax"] + p.ignored_credits
-        )
+        ) - tax_unit("refundable_credits_denied_by_immigration_status", period)
         # Limit to nonnegative tax.
         federal_income_tax_ignoring_credits = max_(
             0, uncapped_federal_income_tax_ignoring_credits

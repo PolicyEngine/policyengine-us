@@ -1,9 +1,10 @@
-# Tests for Nevada UI monetary eligibility, NRS 612.375(1)(d):
-# base period wages paid (1) equal to or exceeding 1 1/2 times high quarter
-# wages, or (2) in each of at least three of the four base period quarters.
-# Either route needs high quarter wages above $0 and no greater than base
-# period wages, since the high quarter is the base period quarter with the
-# highest wages.
+# Tests for Nevada UI monetary eligibility, NRS 612.375(1)(d), for first claims.
+# Paragraph (d) asks for base period wages paid (1) equal to or exceeding 1 1/2
+# times high quarter wages, or (2) in each of at least three of the four base
+# period quarters. Either route needs high quarter wages above $0 and no greater
+# than base period wages, since the high quarter is the base period quarter with
+# the highest wages. nv_ui_meets_requalifying_test.yaml covers the closing text's
+# test for a claimant paid in an earlier benefit year.
 
 - name: Case 1, base period wages exactly 1.5 times high quarter wages.
   period: 2026

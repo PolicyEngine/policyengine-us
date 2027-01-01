@@ -36,3 +36,238 @@
         state_code: ID
   output:
     id_chip_premium: 360
+
+# IDAPA 16.03.18.200.01-.02 and the Idaho DHW public schedule, SCHIP row.
+# https://files.dfm.idaho.gov/dfm-admin-website/rules/2024%20Archive/16/160318.pdf#page=3
+# https://publicdocuments.dhw.idaho.gov/WebLink/ElectronicFile.aspx?docid=19934&dbid=0&repo=PUBLIC-DOCUMENTS#page=1
+- name: Case 3, One child at 150.5% of FPG in 2024.
+  period: 2024
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.505
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 180 # $15 * 12
+
+- name: Case 4, One child at 140% of FPG in 2025.
+  period: 2025
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.4
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Case 5, One child at exactly 133% of FPG.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.33
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 0 # $0 * 12
+
+- name: Case 6, One child at 133.5% of FPG.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.335
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Case 7, One child at 140% of FPG.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.4
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Case 8, One child at exactly 150% of FPG.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.5
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 120 # $10 * 12
+
+- name: Case 9, One child at 150.5% of FPG.
+  period: 2026
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.505
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 180 # $15 * 12
+
+- name: Case 10, Eight children at 150.5% of FPG.
+  period: 2026
+  input:
+    people:
+      c1: {is_chip_eligible_child: true}
+      c2: {is_chip_eligible_child: true}
+      c3: {is_chip_eligible_child: true}
+      c4: {is_chip_eligible_child: true}
+      c5: {is_chip_eligible_child: true}
+      c6: {is_chip_eligible_child: true}
+      c7: {is_chip_eligible_child: true}
+      c8: {is_chip_eligible_child: true}
+    tax_units:
+      tax_unit:
+        members: [c1, c2, c3, c4, c5, c6, c7, c8]
+        tax_unit_medicaid_income_level: 1.505
+    households:
+      household:
+        members: [c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: ID
+  output:
+    id_chip_premium: 1_440 # $15 * 8 * 12
+
+# IDAPA 16.03.18.200 has the same bands in its 2015 archive. The rule's own note
+# there dates them to March 29, 2010.
+# https://adminrules.idaho.gov/rules/2015%20Archive/16/0318.pdf#page=4
+- name: Case 11, A 2019 family at 150.5% of FPG pays the $15 premium.
+  period: 2019
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 25_449.55
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    is_chip_eligible_child: [false, true]
+    tax_unit_medicaid_income_level: 1.505
+    id_chip_premium: 180 # $15 * 12; $25,449.55 / $16,910 = 150.5%
+
+- name: Case 12, A 2021 family at the same 150.5% of FPG pays the corrected premium.
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 26_222.56
+      child:
+        age: 10
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    is_chip_eligible_child: [false, true]
+    tax_unit_medicaid_income_level: 1.5053
+    id_chip_premium: 180 # $15 * 12; $26,222.56 / $17,420 = 150.53%
+
+- name: Case 13, Children at 133.5% and exactly 134% of FPG in 2020.
+  period: 2020
+  input:
+    people:
+      below_child:
+        is_chip_eligible_child: true
+      exact_child:
+        is_chip_eligible_child: true
+    tax_units:
+      below:
+        members: [below_child]
+        tax_unit_medicaid_income_level: 1.335
+      exact:
+        members: [exact_child]
+        tax_unit_medicaid_income_level: 1.34
+    households:
+      below:
+        members: [below_child]
+        state_code: ID
+      exact:
+        members: [exact_child]
+        state_code: ID
+  output:
+    # $10 * 12 for each. The $10 band runs from above 133% through 150%.
+    id_chip_premium: [120, 120]
+
+- name: Case 14, One child at 150.5% of FPG in 2015.
+  period: 2015
+  input:
+    people:
+      child:
+        is_chip_eligible_child: true
+    tax_units:
+      tax_unit:
+        members: [child]
+        tax_unit_medicaid_income_level: 1.505
+    households:
+      household:
+        members: [child]
+        state_code: ID
+  output:
+    id_chip_premium: 180 # $15 * 12

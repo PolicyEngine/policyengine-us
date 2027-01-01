@@ -1,0 +1,185 @@
+# A-630.1.1 leaves the needs of a child on SSI out of the household size, and
+# A-520 limits the case's resources to $10,000. C-140 pays $254, $320 and $386 a
+# month for one, two and three people. A-660.12 pays no grant below $10.
+- name: Pension above the payment for two beside a sibling on SSI and an outside saver
+  period: 2026-01
+  input: &home
+    people: &family
+      mother: &mother {age: 34, pension_income: {"2026": 3_960}}
+      child: &child {age: 8}
+      sibling: &on_ssi {age: 12, nv_tanf_is_assistance_unit_member: false}
+      grandmother: &saver {age: 60, nv_tanf_support_status: OUTSIDE_NO_DUTY, bank_account_assets: {"2026": 15_000}}
+    spm_units:
+      unit: {members: &members [mother, child, sibling, grandmother]}
+    households:
+      home: {members: *members, state_code: NV}
+  output:
+    # $15,000 - $15,000 = $0 of savings, but $3,960 / 12 = $330 is above $320.
+    nv_tanf_resources_eligible: true
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 0.0000
+
+- name: Pension that leaves the smallest grant
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {age: 34, pension_income: {"2026": 3_720}}
+  output:
+    # $320 - $3,720 / 12 = $10.
+    nv_tanf: 10.0000
+
+- name: Pension a dollar a month higher
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {age: 34, pension_income: {"2026": 3_732}}
+  output:
+    # $320 - $311 = $9, below $10.
+    nv_tanf: 0.0000
+
+- name: No income beside a sibling on SSI and an outside saver
+  period: 2026-01
+  input:
+    <<: *home
+    people: &poor
+      <<: *family
+      mother: &no_income {age: 34}
+  output:
+    # The mother and the child of 8 make two.
+    nv_tanf: 320.0000
+
+- name: The sibling is in the case
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *poor
+      sibling: {age: 12, nv_tanf_is_assistance_unit_member: true}
+  output:
+    # The mother and both children make three.
+    nv_tanf: 386.0000
+
+- name: Mother, child and a sibling on SSI without another adult
+  period: 2026-01
+  input: &three
+    people:
+      mother: *no_income
+      child: *child
+      sibling: *on_ssi
+    spm_units:
+      unit: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: NV}
+  output:
+    # The sibling's needs stay out here too, so two receive $320.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320.0000
+
+- name: Parent whose only child is on SSI
+  period: 2026-01
+  input:
+    people:
+      mother: *no_income
+      sibling: *on_ssi
+    spm_units:
+      unit: {members: [mother, sibling]}
+    households:
+      home: {members: [mother, sibling], state_code: NV}
+  output:
+    # Only the parent's needs count.
+    nv_tanf_standard_unit_size: 1
+    nv_tanf: 254.0000
+
+- name: Unexplained cents stay in the case
+  period: 2026-01
+  input: &limit
+    people: &owners
+      mother: {age: 34, bank_account_assets: {"2026": 10_000}}
+      child: *child
+      grandmother: {<<: *saver, bank_account_assets: {"2026": 13_000}}
+    spm_units:
+      unit: {members: [mother, child, grandmother], spm_unit_cash_assets: {"2026": 23_000.01}}
+    households:
+      home: {members: [mother, child, grandmother], state_code: NV}
+  output: &denied
+    # $23,000.01 - $13,000 = $10,000.01, above $10,000.
+    nv_tanf_resources_eligible: false
+    nv_tanf: 0.0000
+
+- name: Every cent explained at the limit
+  period: 2026-01
+  input:
+    <<: *limit
+    spm_units:
+      unit: {members: [mother, child, grandmother], spm_unit_cash_assets: {"2026": 23_000}}
+  output: &two
+    # $23,000 - $13,000 = $10,000, allowed.
+    nv_tanf_resources_eligible: true
+    nv_tanf: 320.0000
+
+- name: A total beside the grandmother's account alone
+  period: 2026-01
+  input: &total
+    <<: *limit
+    people:
+      <<: *owners
+      mother: *no_income
+    spm_units:
+      unit: {members: [mother, child, grandmother], spm_unit_cash_assets: {"2026": 19_000}}
+    # $19,000 - $13,000 = $6,000 in the case.
+  output: *two
+
+- name: A total that leaves too much in the case
+  period: 2026-01
+  input:
+    <<: *total
+    spm_units:
+      unit: {members: [mother, child, grandmother], spm_unit_cash_assets: {"2026": 23_000.01}}
+  # $23,000.01 - $13,000 = $10,000.01 with no known owner.
+  output: *denied
+
+- name: A sibling on SSI in one home and none in the next
+  period: 2026-01
+  input:
+    people:
+      m1: *no_income
+      c1: *child
+      s1: *on_ssi
+      g1: *saver
+      m2: *no_income
+      c2: *child
+      s2: &blank {age: 12}
+    spm_units:
+      first: &first {members: &a [m1, c1, s1, g1]}
+      second: &second {members: &b [m2, c2, s2]}
+    households:
+      h1: &h1 {members: *a, state_code: NV}
+      h2: &h2 {members: *b, state_code: NV}
+  output:
+    # Two people and three people.
+    nv_tanf: [320.0000, 386.0000]
+
+- name: The same two homes in reverse order
+  period: 2026-01
+  input:
+    people:
+      m2: *no_income
+      c2: *child
+      s2: *blank
+      m1: *no_income
+      c1: *child
+      s1: *on_ssi
+      g1: *saver
+    spm_units:
+      second: *second
+      first: *first
+    households:
+      h2: *h2
+      h1: *h1
+  output:
+    # Three people and two people.
+    nv_tanf: [386.0000, 320.0000]

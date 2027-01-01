@@ -1,0 +1,260 @@
+- name: Entered gross income counts for both family members before IRS source lists begin
+  period: 2009
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 10_000}
+      child: {age: 12, irs_gross_income: 200}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+  output:
+    # (10,000 + 200) / 20,000
+    fcc_fpg_ratio: 0.51
+
+- name: In 2014 entered gross income suffices for a family with a dependent
+  period: 2014
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 10_000}
+      child: {age: 15, irs_gross_income: 0, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 10,000 / 20,000
+    fcc_fpg_ratio: 0.5
+
+- name: In 2015 a dependent's wages still count when entered IRS gross income is zero
+  period: 2015
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 10_000}
+      child: {age: 15, irs_gross_income: 0, is_tax_unit_dependent: true, employment_income: 200}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # (10,000 + 200) / 20,000
+    fcc_fpg_ratio: 0.51
+
+- name: Ordinary wage and rent inputs still give the family poverty ratio
+  period: 2025
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 40, employment_income: 30_000, rent: 12_000}
+      child: {age: 10}
+  output:
+    # 30,000 / 21,150
+    fcc_fpg_ratio: 1.418440
+    lifeline: 0
+
+- name: In 2010 a working teenager's wages count when the income parts are entered
+  period: 2010
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 16_140
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income: 5_400
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+        dependent_taxable_social_security: 0
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 14_570}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # All members' income counts (47 CFR 54.400(f), 2014 edition). The poverty
+    # guideline for two is 10,830 + 3,740.
+    # 16,140 + 5,400 = 21,540. 21,540 / 14,570.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.47838
+
+- name: In 2012 a working teenager's wages count when the income parts are entered
+  period: 2012
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 16_140
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income: 5_400
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+        dependent_taxable_social_security: 0
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 15_130}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # All members' income counts (47 CFR 54.400(f), 2014 edition). The poverty
+    # guideline for two is 11,170 + 3,960.
+    # 16,140 + 5,400 = 21,540. 21,540 / 15,130.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.423662
+
+- name: In 2014 a working teenager's wages count when the income parts are entered
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 16_140
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income: 5_400
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+        dependent_taxable_social_security: 0
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 15_730}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # All members' income counts (47 CFR 54.400(f), 2014 edition). The poverty
+    # guideline for two is 11,670 + 4,060.
+    # 16,140 + 5,400 = 21,540. 21,540 / 15,730.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.369358
+
+- name: In 2012 the higher of a dependent's entered and rebuilt income counts
+  period: 2012
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 16_140
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+        irs_gross_income: 16_140
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        employment_income: 5_400
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+        dependent_taxable_social_security: 0
+        irs_gross_income: 0
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 15_130}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The teenager's wages of 5,400 are above the entered 0.
+    # 16,140 + 5,400 = 21,540. 21,540 / 15,130.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.423662
+
+- name: In 1995 entered gross income gives a ratio
+  period: 1995
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 12_000}
+      child: {age: 16, irs_gross_income: 36, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 10_030}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The poverty guideline for two is 7,470 + 2,560.
+    # 12,000 + 36 = 12,036. 12,036 / 10,030.
+    fcc_gross_income_person: [12_000, 36]
+    fcc_fpg_ratio: 1.2
+
+- name: In 2009 entered gross income gives a ratio
+  period: 2009
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 16_140}
+      child: {age: 16, irs_gross_income: 5_400, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 14_570}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The poverty guideline for two is 10,830 + 3,740.
+    # 16,140 + 5,400 = 21,540. 21,540 / 14,570.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.47838
+
+- name: In 2010 entered gross income gives a ratio for a family with a dependent
+  period: 2010
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 16_140}
+      child: {age: 16, irs_gross_income: 5_400, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 14_570}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The model has no business loss limit before 2013.
+    # 16,140 + 5,400 = 21,540. 21,540 / 14,570.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.47838
+
+- name: In 2012 entered gross income gives a ratio for a family with a dependent
+  period: 2012
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent: {age: 40, irs_gross_income: 16_140}
+      child: {age: 16, irs_gross_income: 5_400, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 15_130}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    # The model has no business loss limit before 2013.
+    # 16,140 + 5,400 = 21,540. 21,540 / 15,130.
+    fcc_gross_income_person: [16_140, 5_400]
+    fcc_fpg_ratio: 1.423662
+
+- name: In 2014 a dependent's interest and taxable survivor benefits count
+  period: 2014
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 20_000
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 0
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        taxable_interest_income: 26_000
+        social_security_survivors: 4_000
+        taxable_unemployment_compensation: 0
+        taxable_social_security: 1_500
+        dependent_taxable_social_security: 1_500
+    spm_units:
+      family: {members: [parent, child], spm_unit_fpg: 15_730}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 47 CFR 54.400(f) (2014) counts all survivor payments.
+    # (20,000 + 26,000 + 4,000) / 15,730 = 3.178640.
+    fcc_gross_income_person: [20_000, 30_000]
+    fcc_fpg_ratio: 3.178640

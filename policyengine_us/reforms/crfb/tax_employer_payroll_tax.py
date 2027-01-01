@@ -53,7 +53,8 @@ def tax_employer_payroll_tax_reform() -> Reform:
 
         def formula(person, period, parameters):
             sources = parameters(period).gov.irs.gross_income.sources
-            total = 0
+            # Add in 64 bits, as the baseline formula does.
+            total = np.zeros(person.count, dtype=np.float64)
             not_dependent = ~person("is_tax_unit_dependent", period)
             for source in sources:
                 # Add positive values only - losses are deducted later.

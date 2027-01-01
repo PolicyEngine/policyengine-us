@@ -1,0 +1,9 @@
+description: Idaho accepts a pregnancy within this many calendar months of expected delivery under the archived TAFI rule.
+values:
+  2021-07-01: 3
+metadata:
+  unit: month
+  label: Idaho TAFI calendar months before expected delivery
+  reference:
+    - title: IDAPA 16.03.08 Temporary Assistance for Families in Idaho Program (2021 archive), § 125.03
+      href: https://adminrules.idaho.gov/rules/2021%20Archive/16/160308.pdf#page=10

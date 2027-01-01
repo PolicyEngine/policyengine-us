@@ -419,3 +419,47 @@
     # The disabled adult has no care cost: min(0, 175) = 0.
     # Person1 is not disabled, so person1's care cost does not count.
     hi_tanf_dependent_care_deduction: 0
+
+- name: Case 17, each cost rounds down and an SSI recipient's care does not count.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 30, weekly_hours_worked_before_lsr: 40}
+      adult1: {age: 40, is_disabled: true, care_expenses: 1_209}
+      adult2: {age: 50, is_disabled: true, care_expenses: 1_209}
+      on_ssi: {age: 50, is_disabled: true, care_expenses: 1_209, receives_ssi: true}
+    households:
+      home: {members: [worker, adult1, adult2, on_ssi], state_code: HI}
+  output:
+    # floor(100.75) + floor(100.75) = 200
+    hi_tanf_dependent_care_deduction: 200
+
+- name: Only the identified applicant needs 32 weekly or 138 monthly hours
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 20, hi_tanf_care_claimant: true}
+      b: {age: 35, weekly_hours_worked_before_lsr: 31, hi_tanf_monthly_hours_worked: 137, hi_tanf_care_claimant: true}
+      c: {age: 35, weekly_hours_worked_before_lsr: 31, hi_tanf_monthly_hours_worked: 138, hi_tanf_care_claimant: true}
+      d: {age: 35, weekly_hours_worked_before_lsr: 32, hi_tanf_care_claimant: true}
+      e: {age: 35, weekly_hours_worked_before_lsr: 20}
+      f: &adult {age: 40, is_disabled: true, care_expenses: 2400, weekly_hours_worked_before_lsr: 40}
+      g: *adult
+      h: *adult
+      i: *adult
+      j: *adult
+    spm_units:
+      first: {members: [a, f]}
+      second: {members: [b, g]}
+      third: {members: [c, h]}
+      fourth: {members: [d, i]}
+      blank: {members: [e, j]}
+    households:
+      first: {members: [a, f], state_code: HI}
+      second: {members: [b, g], state_code: HI}
+      third: {members: [c, h], state_code: HI}
+      fourth: {members: [d, i], state_code: HI}
+      blank: {members: [e, j], state_code: HI}
+  output:
+    # $200 care exceeds both caps. The last unit keeps its 40-hour estimate.
+    hi_tanf_dependent_care_deduction: [165, 165, 175, 175, 175]

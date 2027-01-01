@@ -1,0 +1,232 @@
+# SSI and other income are annual unless a month is specified.
+# From May 2023 B-620-49 leaves only the included members’ income.
+
+- name: Own income of a parent or child on SSI does not reduce the grant
+  period: 2026
+  input:
+    people:
+      social_security_parent: {age: 30, ssi: 7200, social_security: 2400}
+      social_security_child: {age: 8}
+      wages_parent: {age: 30, ssi: 7200, employment_income_before_lsr: 14400}
+      wages_child: {age: 8}
+      child_benefits_parent: {age: 30}
+      child_benefits_child: {age: 8, ssi: 7200, social_security: 2400}
+      child_benefits_sibling: {age: 5}
+      rent_parent: {age: 30, ssi: 7200, rental_income: 1200}
+      rent_child: {age: 8, child_support_received: 1200}
+      veterans_parent: {age: 30, ssi: 7200, veterans_benefits: 2400}
+      veterans_child: {age: 8}
+      pension_parent: {age: 30, ssi: 7200, pension_income: 3600}
+      pension_child: {age: 8}
+    spm_units:
+      social_security: {members: [social_security_parent, social_security_child]}
+      wages: {members: [wages_parent, wages_child]}
+      child_benefits: {members: [child_benefits_parent, child_benefits_child, child_benefits_sibling]}
+      rent: {members: [rent_parent, rent_child]}
+      veterans: {members: [veterans_parent, veterans_child]}
+      pension: {members: [pension_parent, pension_child]}
+    tax_units:
+      social_security: {members: [social_security_parent, social_security_child]}
+      wages: {members: [wages_parent, wages_child]}
+      child_benefits: {members: [child_benefits_parent, child_benefits_child, child_benefits_sibling]}
+      rent: {members: [rent_parent, rent_child]}
+      veterans: {members: [veterans_parent, veterans_child]}
+      pension: {members: [pension_parent, pension_child]}
+    households:
+      social_security: {members: [social_security_parent, social_security_child], state_code: LA}
+      wages: {members: [wages_parent, wages_child], state_code: LA}
+      child_benefits: {members: [child_benefits_parent, child_benefits_child, child_benefits_sibling], state_code: LA}
+      rent: {members: [rent_parent, rent_child], state_code: LA}
+      veterans: {members: [veterans_parent, veterans_child], state_code: LA}
+      pension: {members: [pension_parent, pension_child], state_code: LA}
+  output:
+    la_fitap:
+      "2026-01": [244, 244, 376, 144, 244, 244]
+      "2026": [2928, 2928, 4512, 1728, 2928, 2928]
+
+- name: Two unrelated families with identical Social Security but only one on SSI
+  period: 2026
+  input:
+    people:
+      excluded_parent: {age: 30, ssi: 7200, social_security: 2400}
+      excluded_child: {age: 8}
+      included_parent: {age: 30, social_security: 2400}
+      included_child: {age: 8}
+    spm_units:
+      excluded: {members: [excluded_parent, excluded_child]}
+      included: {members: [included_parent, included_child]}
+    tax_units:
+      excluded: {members: [excluded_parent, excluded_child]}
+      included: {members: [included_parent, included_child]}
+    households:
+      excluded: {members: [excluded_parent, excluded_child], state_code: LA}
+      included: {members: [included_parent, included_child], state_code: LA}
+  output:
+    la_fitap:
+      "2026-01": [244, 176]
+      "2026": [2928, 2112]
+
+- name: B-620-8 counts support regardless of who reports it when no child receives SSI
+  period: 2026
+  input:
+    people:
+      above_grant_parent: {age: 30, ssi: 7200, child_support_received: 6000}
+      above_grant_child: {age: 8}
+      above_grant_sibling: {age: 5}
+      adult_entry_parent: {age: 30, ssi: 7200, child_support_received: 1200}
+      adult_entry_child: {age: 8}
+      child_entry_parent: {age: 30, ssi: 7200}
+      child_entry_child: {age: 8, child_support_received: 1200}
+    spm_units:
+      above_grant: {members: [above_grant_parent, above_grant_child, above_grant_sibling]}
+      adult_entry: {members: [adult_entry_parent, adult_entry_child]}
+      child_entry: {members: [child_entry_parent, child_entry_child]}
+    tax_units:
+      above_grant: {members: [above_grant_parent, above_grant_child, above_grant_sibling]}
+      adult_entry: {members: [adult_entry_parent, adult_entry_child]}
+      child_entry: {members: [child_entry_parent, child_entry_child]}
+    households:
+      above_grant: {members: [above_grant_parent, above_grant_child, above_grant_sibling], state_code: LA}
+      adult_entry: {members: [adult_entry_parent, adult_entry_child], state_code: LA}
+      child_entry: {members: [child_entry_parent, child_entry_child], state_code: LA}
+  output:
+    la_fitap:
+      "2026-01": [0, 144, 144]
+      "2026": [0, 1728, 1728]
+
+- name: Support for siblings with different SSI status depends on who reports it
+  period: 2026
+  input:
+    people:
+      included_parent_parent: {age: 30, child_support_received: 2928}
+      included_parent_child: {age: 8, ssi: 7200}
+      included_parent_sibling: {age: 5}
+      excluded_parent_parent: {age: 30, ssi: 7200, child_support_received: 2928}
+      excluded_parent_child: {age: 8, ssi: 7200}
+      excluded_parent_sibling: {age: 5}
+      excluded_child_parent: {age: 30, ssi: 7200}
+      excluded_child_child: {age: 8, ssi: 7200, child_support_received: 2928}
+      excluded_child_sibling: {age: 5}
+      included_child_parent: {age: 30, ssi: 7200}
+      included_child_child: {age: 8, ssi: 7200}
+      included_child_sibling: {age: 5, child_support_received: 2928}
+    spm_units:
+      included_parent: {members: [included_parent_parent, included_parent_child, included_parent_sibling]}
+      excluded_parent: {members: [excluded_parent_parent, excluded_parent_child, excluded_parent_sibling]}
+      excluded_child: {members: [excluded_child_parent, excluded_child_child, excluded_child_sibling]}
+      included_child: {members: [included_child_parent, included_child_child, included_child_sibling]}
+    tax_units:
+      included_parent: {members: [included_parent_parent, included_parent_child, included_parent_sibling]}
+      excluded_parent: {members: [excluded_parent_parent, excluded_parent_child, excluded_parent_sibling]}
+      excluded_child: {members: [excluded_child_parent, excluded_child_child, excluded_child_sibling]}
+      included_child: {members: [included_child_parent, included_child_child, included_child_sibling]}
+    households:
+      included_parent: {members: [included_parent_parent, included_parent_child, included_parent_sibling], state_code: LA}
+      excluded_parent: {members: [excluded_parent_parent, excluded_parent_child, excluded_parent_sibling], state_code: LA}
+      excluded_child: {members: [excluded_child_parent, excluded_child_child, excluded_child_sibling], state_code: LA}
+      included_child: {members: [included_child_parent, included_child_child, included_child_sibling], state_code: LA}
+  output:
+    la_fitap:
+      "2026-01": [132, 244, 244, 0]
+      "2026": [1584, 2928, 2928, 0]
+
+- name: A parent whose only child gets SSI qualifies alone, with or without a pregnancy
+  period: 2026
+  input:
+    people:
+      only_parent: {age: 30}
+      only_child: {age: 8, ssi: 7200}
+      pregnant_parent: {age: 30, is_pregnant: true, current_pregnancy_month: {2026-01: 6, 2026-02: 0}}
+      pregnant_child: {age: 8, ssi: 7200}
+      two_parent: {age: 30}
+      two_child: {age: 8, ssi: 7200}
+      two_sibling: {age: 5}
+      couple_parent: {age: 30, ssi: 7200}
+      couple_spouse: {age: 32}
+    spm_units:
+      only: {members: [only_parent, only_child]}
+      pregnant: {members: [pregnant_parent, pregnant_child]}
+      two: {members: [two_parent, two_child, two_sibling]}
+      couple: {members: [couple_parent, couple_spouse]}
+    tax_units:
+      only: {members: [only_parent, only_child]}
+      pregnant: {members: [pregnant_parent, pregnant_child]}
+      two: {members: [two_parent, two_child, two_sibling]}
+      couple: {members: [couple_parent, couple_spouse]}
+    households:
+      only: {members: [only_parent, only_child], state_code: LA}
+      pregnant: {members: [pregnant_parent, pregnant_child], state_code: LA}
+      two: {members: [two_parent, two_child, two_sibling], state_code: LA}
+      couple: {members: [couple_parent, couple_spouse], state_code: LA}
+  output:
+    la_fitap:
+      # C-122-FITAP lets either parent qualify all year regardless of pregnancy.
+      # 12 x $244, the grant for one person, is $2,928.
+      "2026-01": [244, 244, 376, 0]
+      "2026": [2928, 2928, 4512, 0]
+
+- name: SSI alone and ordinary wages and rent retain their grants
+  period: 2026
+  input:
+    people:
+      ssi_only_parent: {age: 30, ssi: 7200}
+      ssi_only_child: {age: 8}
+      working_parent: {age: 30, employment_income_before_lsr: 14400, rental_income: 1200}
+      working_child: {age: 8}
+    spm_units:
+      ssi_only: {members: [ssi_only_parent, ssi_only_child]}
+      working: {members: [working_parent, working_child]}
+    tax_units:
+      ssi_only: {members: [ssi_only_parent, ssi_only_child]}
+      working: {members: [working_parent, working_child]}
+    households:
+      ssi_only: {members: [ssi_only_parent, ssi_only_child], state_code: LA}
+      working: {members: [working_parent, working_child], state_code: LA}
+  output:
+    la_fitap:
+      "2026-01": [244, 96]
+      "2026": [2928, 1152]
+
+- name: Only restricted income is excluded before May 2023
+  period: 2023
+  input:
+    people:
+      pension_parent: {age: 30, ssi: 7200, pension_income: 3600}
+      pension_child: {age: 8}
+      rsdi_parent: {age: 30, ssi: 7200, social_security: 2400}
+      rsdi_child: {age: 8}
+      va_parent: {age: 30, ssi: 7200, veterans_benefits: 2400}
+      va_child: {age: 8}
+    spm_units:
+      pension: {members: [pension_parent, pension_child]}
+      rsdi: {members: [rsdi_parent, rsdi_child]}
+      va: {members: [va_parent, va_child]}
+    tax_units:
+      pension: {members: [pension_parent, pension_child]}
+      rsdi: {members: [rsdi_parent, rsdi_child]}
+      va: {members: [va_parent, va_child]}
+    households:
+      pension: {members: [pension_parent, pension_child], state_code: LA}
+      rsdi: {members: [rsdi_parent, rsdi_child], state_code: LA}
+      va: {members: [va_parent, va_child], state_code: LA}
+  output:
+    la_fitap:
+      "2023-04": [0, 244, 244]
+      "2023-05": [244, 244, 244]
+
+- name: SSI receipt beginning in July changes both filing unit size and income
+  period: 2026
+  input:
+    people:
+      july_parent: {age: 30, ssi: {2026-06: 0, 2026-07: 600}, social_security: 2400}
+      july_child: {age: 8}
+    spm_units:
+      july: {members: [july_parent, july_child]}
+    tax_units:
+      july: {members: [july_parent, july_child]}
+    households:
+      july: {members: [july_parent, july_child], state_code: LA}
+  output:
+    la_fitap:
+      "2026-06": 176
+      "2026-07": 244

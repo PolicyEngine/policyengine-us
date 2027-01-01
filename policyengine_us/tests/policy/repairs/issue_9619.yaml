@@ -1,0 +1,311 @@
+- name: ga_caps_family_fee, a minor filing alone does not establish parenthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &nonparent
+      grandmother: &adult {age: 55, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      child: &child {age: 5}
+      teen: &filer {age: 16, employment_income: 6_000, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD}
+    tax_units: &returns
+      first: {members: [grandmother, child]}
+      second: {members: [teen]}
+    spm_units: &unit
+      family: {members: &members [grandmother, child, teen]}
+    households: &ga {home: {members: *members, state_code: GA}}
+  output:
+    # CAPS §9.5.1. Floor($30,000 * 7% / 52) = $40/week, times 52/12.
+    ga_caps_family_fee: {2026-06: 173.33}
+
+- name: wi_shares_countable_income, the minor dependent files separately.
+  period: 2026
+  input:
+    people: *nonparent
+    tax_units: *returns
+    spm_units: *unit
+    households: &wi {home: {members: *members, state_code: WI}}
+  output:
+    # Shares §6.3 excludes the teen's $6,000. $30,000 / 12 = $2,500.
+    wi_shares_countable_income: {2026-06: 2_500}
+
+- name: wy_ccap_activity_eligible, the only caretaker works 40 hours.
+  period: 2026
+  input:
+    people: *nonparent
+    tax_units: *returns
+    spm_units: *unit
+    households: &wy {home: {members: *members, state_code: WY}}
+  output:
+    # The idle teen has no caretaker responsibilities.
+    wy_ccap_activity_eligible: {2026-06: true}
+
+- name: ga_caps_family_fee, a parent at the age limit keeps the waiver.
+  period: 2026
+  input:
+    people: &parent
+      grandmother: *adult
+      child: *child
+      teen: {age: 17, employment_income: 6_000, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD, own_children_in_household: 1}
+    tax_units: *returns
+    spm_units: *unit
+    households: *ga
+  output:
+    # The parent is 17, so §9.5.1 waives the full fee.
+    ga_caps_family_fee: {2026-06: 0}
+
+- name: wi_shares_countable_income, the minor parent's earnings count.
+  period: 2026
+  input:
+    people: *parent
+    tax_units: *returns
+    spm_units: *unit
+    households: *wi
+  output:
+    # ($30,000 + $6,000) / 12.
+    wi_shares_countable_income: {2026-06: 3_000}
+
+- name: wy_ccap_activity_eligible, the idle minor parent remains a caretaker.
+  period: 2026
+  input:
+    people: *parent
+    tax_units: *returns
+    spm_units: *unit
+    households: *wy
+  output:
+    # One of the two caretakers works zero hours.
+    wy_ccap_activity_eligible: {2026-06: false}
+
+- name: ga_caps_family_fee, both adults' wages count at age 18.
+  period: 2026
+  input:
+    people: &eighteen
+      grandmother: *adult
+      child: *child
+      teen: {age: 18, employment_income: 6_000, tax_unit_role_input: HEAD}
+    tax_units: *returns
+    spm_units: *unit
+    households: *ga
+  output:
+    # Floor($36,000 * 7% / 52) = $48/week, times 52/12.
+    ga_caps_family_fee: {2026-06: 208}
+
+- name: wi_shares_countable_income, the disregard ends at age 18.
+  period: 2026
+  input:
+    people: *eighteen
+    tax_units: *returns
+    spm_units: *unit
+    households: *wi
+  output:
+    # ($30,000 + $6,000) / 12.
+    wi_shares_countable_income: {2026-06: 3_000}
+
+- name: ga_caps_family_fee, a teen claiming a baby keeps the waiver.
+  period: 2026
+  input:
+    people: &with_baby
+      grandmother: *adult
+      child: *child
+      teen: *filer
+      baby: {age: 1, tax_unit_role_input: DEPENDENT}
+    tax_units: &with_dependent
+      first: {members: [grandmother, child]}
+      second: {members: [teen, baby]}
+    spm_units: &four
+      family: {members: &all_four [grandmother, child, teen, baby]}
+    households: {home: {members: *all_four, state_code: GA}}
+  output:
+    # The 16-year-old heads a two-person return. Keep the minor-parent waiver.
+    ga_caps_family_fee: {2026-06: 0}
+
+- name: wi_shares_countable_income, the teen claims a baby.
+  period: 2026
+  input:
+    people: *with_baby
+    tax_units: *with_dependent
+    spm_units: *four
+    households: {home: {members: *all_four, state_code: WI}}
+  output:
+    # Both filers' earnings count. ($30,000 + $6,000) / 12.
+    wi_shares_countable_income: {2026-06: 3_000}
+
+- name: wi_shares_countable_income, roles and SSI stay within each family.
+  period: 2026
+  input:
+    people:
+      grandmother: *adult
+      child: *child
+      teen: {age: 16, employment_income: 6_000, ssi: {2026-06: 100}, tax_unit_role_input: HEAD}
+      other_adult: {age: 35, employment_income: 24_000}
+      other_child: {age: 16, employment_income: 3_600}
+    tax_units:
+      first: {members: [grandmother, child]}
+      second: {members: [teen]}
+      third: {members: &other [other_adult, other_child]}
+    spm_units:
+      family: {members: *members}
+      other_family: {members: *other}
+    households:
+      home: {members: *members, state_code: WI}
+      other_home: {members: *other, state_code: WI}
+  output:
+    # Exclude both minors' wages and the first minor's $100 monthly SSI.
+    wi_shares_countable_income: {2026-06: [2_500, 2_000]}
+
+- name: wy_ccap_activity_eligible, a child on another return identifies the idle parent.
+  period: 2026
+  input:
+    people:
+      grandmother: *adult
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      teen: {age: 17, person_id: 1, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD}
+    tax_units: *returns
+    spm_units: *unit
+    households: *wy
+  output:
+    # The linked parent works zero hours, so only one of two caretakers works.
+    wy_ccap_activity_eligible: {2026-06: false}
+
+- name: wi_shares_countable_income, a lone teen without an adult keeps the existing treatment.
+  period: 2026
+  input:
+    people:
+      teen: *filer
+    tax_units: {first: {members: [teen]}}
+    spm_units: {family: {members: [teen]}}
+    households: {home: {members: [teen], state_code: WI}}
+  output:
+    # No adult lives here. Keep the filer's $6,000 / 12.
+    wi_shares_countable_income: {2026-06: 500}
+
+- name: ga_caps_family_fee, mixed homes preserve the minor parent waiver.
+  period: 2026
+  input:
+    people: &mixed
+      grandmother: &worker {age: 55, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      baby: &baby {age: 2}
+      teen: &young_parent {age: 17, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      neighbor: &neighbor {age: 40, employment_income: 36_000, weekly_hours_worked_before_lsr: 40, is_parent: true}
+      neighbor_child: *baby
+    tax_units: &three_returns
+      first: &first {members: [grandmother, baby]}
+      second: &second {members: [teen]}
+      third: &third {members: &neighbors [neighbor, neighbor_child]}
+    spm_units: &both
+      family: &family {members: &kin [grandmother, baby, teen]}
+      other_family: *third
+    households:
+      home: &ga_home {members: *kin, state_code: GA}
+      other_home: &ga_other {members: *neighbors, state_code: GA}
+  output:
+    # §9.5.1 waives the teen's fee. Floor($36,000 × 7% / 52) × 52 / 12 = $208.
+    ga_caps_family_fee: {2026-06: [0.0000, 208.0000]}
+
+- name: ga_caps_family_fee, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people: &reversed
+      neighbor: *neighbor
+      neighbor_child: *baby
+      grandmother: *worker
+      baby: *baby
+      teen: *young_parent
+    tax_units: &returns_reversed {third: *third, first: *first, second: *second}
+    spm_units: &both_reversed {other_family: *third, family: *family}
+    households: {other_home: *ga_other, home: *ga_home}
+  output:
+    # $48 weekly × 52 / 12, then the §9.5.1 waiver.
+    ga_caps_family_fee: {2026-06: [208.0000, 0.0000]}
+
+- name: wy_ccap_activity_eligible, mixed homes preserve the idle minor parent's role.
+  period: 2026
+  input:
+    people: *mixed
+    tax_units: *three_returns
+    spm_units: *both
+    households:
+      home: &wy_home {members: *kin, state_code: WY}
+      other_home: &wy_other {members: *neighbors, state_code: WY}
+  output:
+    # §701.C requires activity from both caretakers. Only the neighbor qualifies.
+    wy_ccap_activity_eligible: {2026-06: [false, true]}
+
+- name: wy_ccap_activity_eligible, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people: *reversed
+    tax_units: *returns_reversed
+    spm_units: *both_reversed
+    households: {other_home: *wy_other, home: *wy_home}
+  output:
+    # The working neighbor qualifies. The idle minor parent fails §701.C.
+    wy_ccap_activity_eligible: {2026-06: [true, false]}
+
+- name: wy_ccap_activity_eligible, mixed tax roles include the idle second parent.
+  period: 2026
+  input:
+    people: &wy_people
+      parent: {age: 35, person_id: 1, employment_income: 34_380, weekly_hours_worked_before_lsr: 40, tax_unit_role_input: HEAD}
+      second_parent: {age: 34, person_id: 2, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: DEPENDENT}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+      teen: {age: 15, person_id: 4, weekly_hours_worked_before_lsr: 0, tax_unit_role_input: HEAD}
+    marital_units: &wy_marriages
+      a: {members: [parent]}
+      b: {members: [second_parent]}
+      c: {members: [toddler]}
+      d: {members: [teen]}
+    tax_units: &wy_returns
+      first: {members: [parent, second_parent, toddler]}
+      second: {members: [teen]}
+    spm_units: {family: {members: &wy_four [parent, second_parent, toddler, teen]}}
+    households: {home: {members: *wy_four, state_code: WY}}
+  output:
+    # §701.C requires both parents to participate, even when one is claimed.
+    wy_ccap_activity_eligible: {2026-06: false}
+
+- name: wi_shares_countable_income, mixed homes preserve a linked minor parent's earnings.
+  period: 2026
+  input:
+    people:
+      grandmother: *worker
+      baby: &linked_baby {age: 2, parent_1_id: 10}
+      teen: &linked_teen {age: 17, person_id: 10, employment_income: 6_000, tax_unit_role_input: HEAD}
+      neighbor: *neighbor
+      neighbor_child: *baby
+    tax_units: *three_returns
+    spm_units: *both
+    households:
+      home: &wi_home {members: *kin, state_code: WI}
+      other_home: &wi_other {members: *neighbors, state_code: WI}
+  output:
+    # §6.3 does not exclude the parent's wages. $42,000 / 12 and $36,000 / 12.
+    wi_shares_countable_income: {2026-06: [3500.0000, 3000.0000]}
+
+- name: wi_shares_countable_income, mixed homes with the explicit parent first.
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      neighbor_child: *baby
+      grandmother: *worker
+      baby: *linked_baby
+      teen: *linked_teen
+    tax_units: *returns_reversed
+    spm_units: *both_reversed
+    households: {other_home: *wi_other, home: *wi_home}
+  output:
+    # $36,000 / 12, then ($36,000 + $6,000) / 12 under §6.3.
+    wi_shares_countable_income: {2026-06: [3000.0000, 3500.0000]}
+
+- name: wy_ccap_activity_eligible, mixed tax roles with one hour of work by the second parent.
+  period: 2026
+  input:
+    people:
+      <<: *wy_people
+      second_parent: {age: 34, person_id: 2, weekly_hours_worked_before_lsr: 1, tax_unit_role_input: DEPENDENT}
+    marital_units: *wy_marriages
+    tax_units: *wy_returns
+    spm_units: {family: {members: *wy_four}}
+    households: {home: {members: *wy_four, state_code: WY}}
+  output:
+    # Chapter 1 §8(e)(i) sets no minimum hours. Both parents work.
+    wy_ccap_activity_eligible: {2026-06: true}

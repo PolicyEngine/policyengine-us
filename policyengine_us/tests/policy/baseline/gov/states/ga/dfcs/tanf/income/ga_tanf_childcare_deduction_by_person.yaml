@@ -1,0 +1,842 @@
+# PAMMS 1615 keeps the higher limit through the birthday month.
+# Under 1605 and Appendix A, subtract wages less $250 and care from
+# $424 for three people or $356 for two, subject to the family maximum.
+- name: Only the seven-year-old has a bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9324}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 5076
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 175, "2026-06": 175}
+    ga_tanf: {"2026-05": 72, "2026-06": 72}
+
+- name: Only the child turning two has a bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9240}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 4800
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 200, "2026-06": 175}
+    ga_tanf: {"2026-05": 104, "2026-06": 79}
+
+- name: An undivided family bill keeps both limits
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9324}
+      younger:
+        age: 2
+        monthly_age: {"2026-04": 1, "2026-05": 2, "2026-06": 2}
+        is_tax_unit_dependent: true
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        childcare_expenses: 5076
+        is_tanf_enrolled: {"2026-05": true, "2026-06": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-05": 375, "2026-06": 350}
+    ga_tanf: {"2026-05": 272, "2026-06": 247}
+
+- name: A sibling cannot use the last $25 of the birthday limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9360}
+      younger:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2, "2026-02": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2100
+      older:
+        age: 6
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2400
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-01": true, "2026-02": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-01": 350, "2026-02": 350}
+    ga_tanf: {"2026-01": 244, "2026-02": 244}
+
+- name: The younger child uses only $100 of either limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9360}
+      younger:
+        age: 2
+        monthly_age: {"2025-12": 1, "2026-01": 2, "2026-02": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      older:
+        age: 6
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 3600
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-01": true, "2026-02": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-01": 275, "2026-02": 275}
+    ga_tanf: {"2026-01": 169, "2026-02": 169}
+
+- name: Both children use their entire limits in March
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 9240}
+      younger:
+        age: 2
+        monthly_age: {"2026-02": 1, "2026-03": 2, "2026-04": 2}
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2400
+      older:
+        age: 7
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2100
+    spm_units:
+      family:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: {"2026-03": true, "2026-04": true}
+    households:
+      home: {members: [parent, younger, older], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: {"2026-03": 375, "2026-04": 350}
+    ga_tanf: {"2026-03": 279, "2026-04": 254}
+
+- name: An incapacitated son's own charge counts alongside the child's
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+        is_incapable_of_self_care: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 250
+    ga_tanf: 206
+
+- name: Without evidence of incapacity the son's charge remains unresolved
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 250
+    ga_tanf: 206
+
+- name: A subsidy leaves only $100 of the combined child and adult bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1200
+      relative:
+        age: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1800
+        is_incapable_of_self_care: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        childcare_expenses: 1200
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 100
+    ga_tanf: 56
+
+- name: A dependent grandparent adds no room to a family bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+      relative:
+        age: 72
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        childcare_expenses: 3660
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: A dependent grandparent adds no room to the child's own bill
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800}
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 3660
+      relative:
+        age: 72
+        is_tax_unit_dependent: true
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: [parent, child, relative], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 131
+
+- name: Net costs, incomplete bills and unrelated families are assessed separately
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 32}
+      a1: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 7200}
+      b1: {age: 7, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 4800}
+      p2: {age: 32}
+      a2: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1200}
+      b2: {age: 7, is_tax_unit_dependent: true}
+      p3: {age: 32}
+      a3: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 600}
+      b3: {age: 7, is_tax_unit_dependent: false, pre_subsidy_childcare_expenses: 2400}
+    spm_units:
+      subsidized: {members: [p1, a1, b1], childcare_expenses: 1200}
+      partial: {members: [p2, a2, b2], childcare_expenses: 5076}
+      nondependent: {members: [p3, a3, b3], childcare_expenses: 3000}
+    households:
+      home1: {members: [p1, a1, b1], state_code: GA}
+      home2: {members: [p2, a2, b2], state_code: GA}
+      home3: {members: [p3, a3, b3], state_code: GA}
+  output:
+    # Net bill, two pooled limits, one pooled limit.
+    ga_tanf_childcare_deduction: [100, 350, 175]
+
+- name: One family's itemization does not change its neighbor's pooled deduction
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 32}
+      a1: {age: 5, is_tax_unit_dependent: true}
+      b1: {age: 7, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 5076}
+      p2: {age: 32}
+      a2: {age: 5, is_tax_unit_dependent: true}
+      b2: {age: 7, is_tax_unit_dependent: true}
+    spm_units:
+      itemized: {members: [p1, a1, b1], childcare_expenses: 5076}
+      pooled: {members: [p2, a2, b2], childcare_expenses: 5076}
+    households:
+      home1: {members: [p1, a1, b1], state_code: GA}
+      home2: {members: [p2, a2, b2], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: [175, 350]
+
+- name: An adult's two bills share one limit even for a nondependent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32}
+      child: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1201}
+      adult:
+        age: 35
+        is_tax_unit_dependent: false
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 1200
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      family: {members: [parent, child, adult], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child, adult], state_code: GA}
+  output:
+    # Truncate 1201 / 12 to 100.08, then add 100 + min(150, 75).
+    ga_tanf_childcare_deduction: 275.08
+  absolute_error_margin: 0.0001
+
+- name: Rent and wages alone give no care deduction
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 32, employment_income_before_lsr: 7800, rent: 6000}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 0
+    ga_tanf: 0
+
+# A partner whom no entry names as a parent. Section 1205 includes both
+# parents. The standard for four people is $500, for three $424, for two $356.
+- name: The only other adult is the second parent of children who live with both
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8340}
+      partner: {age: 32, is_tax_unit_dependent: true}
+      younger: &shared
+        age: 3
+        is_tax_unit_dependent: true
+        ga_tanf_lives_with_both_parents: true
+        pre_subsidy_childcare_expenses: 600
+      older: {<<: *shared, age: 6, pre_subsidy_childcare_expenses: 4032}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [younger]}
+      m4: {members: [older]}
+    spm_units:
+      family:
+        members: &four [parent, partner, younger, older]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: *four, state_code: GA}
+  output:
+    ga_tanf_is_child: [false, false, true, true]
+    ga_tanf_assistance_unit_size: 4
+    ga_tanf_childcare_deduction: 225
+    # 500 - (695 - 250 - 225)
+    ga_tanf: 280
+
+- name: The second parent's pay counts
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 7200}
+      partner: {age: 32, is_tax_unit_dependent: true, employment_income_before_lsr: 3600}
+      younger: *shared
+      older: {<<: *shared, age: 6, pre_subsidy_childcare_expenses: 4032}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [younger]}
+      m4: {members: [older]}
+    spm_units:
+      family: {members: *four, child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: *four, state_code: GA}
+  output:
+    # 500 - (600 - 250 + 300 - 250 - 225)
+    ga_tanf: 325
+
+- name: With two other adults nobody can tell who the second parent is
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8340}
+      partner: {age: 32, is_tax_unit_dependent: true}
+      relative: {age: 24, is_tax_unit_dependent: true}
+      child: *shared
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [relative]}
+      m4: {members: [child]}
+    spm_units:
+      family:
+        members: &four_with_relative [parent, partner, relative, child]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: *four_with_relative, state_code: GA}
+  output:
+    ga_tanf_is_child: [false, true, true, true]
+    ga_tanf_assistance_unit_size: 2
+
+- name: A student of 18 who lives with both parents isn't the second parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 8340}
+      partner: {age: 42, is_tax_unit_dependent: true}
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        ga_tanf_lives_with_both_parents: true
+      child: {<<: *shared, age: 6, pre_subsidy_childcare_expenses: 3600}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [student]}
+      m4: {members: [child]}
+    spm_units:
+      family:
+        members: &four_with_student [parent, partner, student, child]
+        child_care_subsidies: 0
+        is_tanf_enrolled: true
+    households:
+      home: {members: *four_with_student, state_code: GA}
+  output:
+    ga_tanf_is_child: [false, false, true, true]
+    # 500 - (695 - 250 - 175)
+    ga_tanf: 230
+
+- name: The parent of a child who is not deprived stays out with that child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      partner: {age: 32, is_tax_unit_dependent: true}
+      # Neither parent worked, so only the half-sibling is deprived.
+      shared: {age: 5, is_tax_unit_dependent: true, ga_tanf_lives_with_both_parents: true}
+      half: {age: 9, is_tax_unit_dependent: true, ga_tanf_lives_with_both_parents: false}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [shared]}
+      m4: {members: [half]}
+    spm_units:
+      family: {members: &blended [parent, partner, shared, half], is_tanf_enrolled: true}
+    households:
+      home: {members: *blended, state_code: GA}
+  output:
+    ga_tanf_is_assistance_unit_member: [true, false, false, true]
+    ga_tanf: 235
+
+- name: A neighbor's partner is no parent of children who live with one
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 35, employment_income_before_lsr: 8340}
+      partner1: {age: 32, is_tax_unit_dependent: true}
+      a1: {<<: *shared, ga_tanf_lives_with_both_parents: false}
+      b1: {<<: *shared, age: 6, pre_subsidy_childcare_expenses: 4032, ga_tanf_lives_with_both_parents: false}
+      p2: {age: 35, employment_income_before_lsr: 8340}
+      partner2: {age: 32, is_tax_unit_dependent: true}
+      a2: *shared
+      b2: {<<: *shared, age: 6, pre_subsidy_childcare_expenses: 4032}
+    marital_units:
+      m1: {members: [p1]}
+      m2: {members: [partner1]}
+      m3: {members: [a1]}
+      m4: {members: [b1]}
+      m5: {members: [p2]}
+      m6: {members: [partner2]}
+      m7: {members: [a2]}
+      m8: {members: [b2]}
+    tax_units:
+      t1: {members: &home1 [p1, partner1, a1, b1]}
+      t2: {members: &home2 [p2, partner2, a2, b2]}
+    spm_units:
+      s1: {members: *home1, child_care_subsidies: 0, is_tanf_enrolled: true}
+      s2: {members: *home2, child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      h1: {members: *home1, state_code: GA}
+      h2: {members: *home2, state_code: GA}
+  output:
+    ga_tanf_is_child: [false, true, true, true, false, false, true, true]
+    # 424 - 220 and 500 - 220
+    ga_tanf: [204, 280]
+
+# A child who files a tax return is claimed elsewhere, not a dependent on it.
+- name: Each child's bill counts when one of them files a return
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income_before_lsr: 9000}
+      child:
+        age: 5
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2100
+      filer: &filer
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        pre_subsidy_childcare_expenses: 2100
+      relative: {age: 20, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: &two_returns
+      family_return: {members: [parent, child, relative]}
+      own_return: {members: [filer]}
+    spm_units:
+      family:
+        members: &four_with_filer [parent, child, filer, relative]
+        childcare_expenses: 4200
+        is_tanf_enrolled: true
+    households:
+      home: {members: *four_with_filer, state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 350
+    # 424 - (750 - 250 - 350)
+    ga_tanf: 274
+
+- name: A baby who files keeps the limit of $200
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income_before_lsr: 9000}
+      child: {age: 5, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      filer: {<<: *filer, age: 1, pre_subsidy_childcare_expenses: 2400}
+      relative: {age: 20, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: *two_returns
+    spm_units:
+      family:
+        members: *four_with_filer
+        childcare_expenses: 2400
+        is_tanf_enrolled: true
+    households:
+      home: {members: *four_with_filer, state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 200
+    ga_tanf: 124
+
+- name: A family total shows no care for a teenager who files
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income_before_lsr: 9000}
+      child: {age: 5, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      teenager:
+        age: 16
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_head: true
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      family_return: {members: [parent, child]}
+      own_return: {members: [teenager]}
+    spm_units:
+      family:
+        members: &three_with_teenager [parent, child, teenager]
+        childcare_expenses: 3600
+        is_tanf_enrolled: true
+    households:
+      home: {members: *three_with_teenager, state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 175
+    # 424 - (750 - 250 - 175)
+    ga_tanf: 99
+
+- name: A bill entered on a mother of 17 stays the baby's
+  period: 2026-01
+  input:
+    people:
+      mother:
+        age: 17
+        own_children_in_household: 1
+        claimed_as_dependent_on_another_return: true
+        employment_income_before_lsr: 7200
+        pre_subsidy_childcare_expenses: 2400
+      baby: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [mother, baby], child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: [mother, baby], state_code: GA}
+  output:
+    ga_tanf_childcare_deduction: 200
+    # 356 - (600 - 250 - 200)
+    ga_tanf: 206
+
+# The work of a second parent whom no entry names. Section 1319: "either
+# parent". The standard for four people is $500, the family maximum $330.
+- name: A working second parent makes the shared child eligible and stays in
+  period: 2026-01
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 32, employment_income_before_lsr: 36_000}
+      a3: &both {age: 5, is_tax_unit_dependent: true, ga_tanf_lives_with_both_parents: true}
+      a4: &half {age: 9, is_tax_unit_dependent: true, ga_tanf_lives_with_both_parents: false}
+      b1: {age: 35}
+      b2: {age: 32, employment_income_before_lsr: 4_800}
+      b3: *both
+      b4: *half
+      c1: {age: 35}
+      c2: {age: 32}
+      c3: *both
+      c4: *half
+    tax_units:
+      ta1: {members: [a1, a3, a4]}
+      ta2: {members: [a2]}
+      tb1: {members: [b1, b3, b4]}
+      tb2: {members: [b2]}
+      tc1: {members: [c1, c3, c4]}
+      tc2: {members: [c2]}
+    marital_units:
+      ma1: {members: [a1]}
+      ma2: {members: [a2]}
+      ma3: {members: [a3]}
+      ma4: {members: [a4]}
+      mb1: {members: [b1]}
+      mb2: {members: [b2]}
+      mb3: {members: [b3]}
+      mb4: {members: [b4]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      mc3: {members: [c3]}
+      mc4: {members: [c4]}
+    spm_units:
+      sa: {members: [a1, a2, a3, a4], is_tanf_enrolled: true}
+      sb: {members: [b1, b2, b3, b4], is_tanf_enrolled: true}
+      sc: {members: [c1, c2, c3, c4], is_tanf_enrolled: true}
+    households:
+      ha: {members: [a1, a2, a3, a4], state_code: GA}
+      hb: {members: [b1, b2, b3, b4], state_code: GA}
+      hc: {members: [c1, c2, c3, c4], state_code: GA}
+  output:
+    # Without work the shared child and the second parent stay out.
+    ga_tanf_assistance_unit_size: [4, 4, 2]
+    # $3,000 passes the limit of $925. min(330, 500 - (400 - 250)). 235 for two.
+    ga_tanf: [0, 330, 235]
+
+- name: Only the second parent works and every child is shared
+  period: 2026-01
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 32, is_tax_unit_dependent: true, employment_income_before_lsr: 4_800}
+      a3: *both
+      a4: *both
+      b1: {age: 35}
+      b2: {age: 32, is_tax_unit_dependent: true}
+      b3: *both
+      b4: *both
+      # Chart 1319.1: work without authorization doesn't count.
+      c1: {age: 35}
+      c2:
+        age: 32
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 4_800
+        immigration_status: UNDOCUMENTED
+      c3: *both
+      c4: *both
+    marital_units:
+      ma1: {members: [a1]}
+      ma2: {members: [a2]}
+      ma3: {members: [a3]}
+      ma4: {members: [a4]}
+      mb1: {members: [b1]}
+      mb2: {members: [b2]}
+      mb3: {members: [b3]}
+      mb4: {members: [b4]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      mc3: {members: [c3]}
+      mc4: {members: [c4]}
+    tax_units:
+      ta: {members: [a1, a2, a3, a4]}
+      tb: {members: [b1, b2, b3, b4]}
+      tc: {members: [c1, c2, c3, c4]}
+    spm_units:
+      sa: {members: [a1, a2, a3, a4], is_tanf_enrolled: true}
+      sb: {members: [b1, b2, b3, b4], is_tanf_enrolled: true}
+      sc: {members: [c1, c2, c3, c4], is_tanf_enrolled: true}
+    households:
+      ha: {members: [a1, a2, a3, a4], state_code: GA}
+      hb: {members: [b1, b2, b3, b4], state_code: GA}
+      hc: {members: [c1, c2, c3, c4], state_code: GA}
+  output:
+    ga_tanf: [330, 0, 0]
+
+- name: The second parent's disability makes the shared child eligible
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, ssi: 0}
+      partner: {age: 32, is_tax_unit_dependent: true, is_disabled: true, ssi: 0}
+      child: *both
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: &three_shared [parent, partner, child], is_tanf_enrolled: true}
+    households:
+      home: {members: *three_shared, state_code: GA}
+  output:
+    # The family maximum for three.
+    ga_tanf: 280
+
+- name: A grandmother isn't the second parent of a teenager's baby
+  period: 2026-01
+  input:
+    people:
+      grandmother1: {age: 45, employment_income_before_lsr: 36_000}
+      mother1: {age: 17, is_tax_unit_dependent: true, own_children_in_household: 1}
+      sister1: *half
+      baby1: {<<: *both, age: 1}
+      father1: {age: 17}
+      grandmother2: {age: 45, employment_income_before_lsr: 36_000}
+      mother2: {age: 18, is_tax_unit_dependent: true, own_children_in_household: 1}
+      sister2: *half
+      baby2: {<<: *both, age: 1}
+      father2: {age: 17}
+    tax_units:
+      t1: {members: [grandmother1, mother1, sister1, baby1]}
+      t2: {members: [father1]}
+      t3: {members: [grandmother2, mother2, sister2, baby2]}
+      t4: {members: [father2]}
+    marital_units:
+      m1: {members: [grandmother1]}
+      m2: {members: [mother1]}
+      m3: {members: [sister1]}
+      m4: {members: [baby1]}
+      m5: {members: [father1]}
+      m6: {members: [grandmother2]}
+      m7: {members: [mother2]}
+      m8: {members: [sister2]}
+      m9: {members: [baby2]}
+      m10: {members: [father2]}
+    spm_units:
+      s1: {members: &teen_home1 [grandmother1, mother1, sister1, baby1, father1], is_tanf_enrolled: true}
+      s2: {members: &teen_home2 [grandmother2, mother2, sister2, baby2, father2], is_tanf_enrolled: true}
+    households:
+      h1: {members: *teen_home1, state_code: GA}
+      h2: {members: *teen_home2, state_code: GA}
+  output:
+    # Her $3,000 counts for her own daughter, as before.
+    ga_tanf: [0, 0]
+
+- name: A daughter of 18 stays the grandmother's child next to a father of 17
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45, employment_income_before_lsr: 4_800}
+      mother: {age: 18, is_tax_unit_dependent: true}
+      baby: {<<: *both, age: 1}
+      father: {age: 17}
+    tax_units:
+      t1: {members: [grandmother, mother, baby]}
+      t2: {members: [father]}
+    marital_units:
+      m1: {members: [grandmother]}
+      m2: {members: [mother]}
+      m3: {members: [baby]}
+      m4: {members: [father]}
+    spm_units:
+      s1: {members: &teen_home3 [grandmother, mother, baby, father], is_tanf_enrolled: true}
+    households:
+      h1: {members: *teen_home3, state_code: GA}
+  output:
+    # Nobody says who the baby's parents are.
+    ga_tanf_is_child: [false, true, true, false]
+
+- name: A much older second parent counts if no teenager lives with them
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 21, employment_income_before_lsr: 8_340}
+      partner: {age: 36, is_tax_unit_dependent: true}
+      child: *shared
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [partner]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: *three_shared, child_care_subsidies: 0, is_tanf_enrolled: true}
+    households:
+      home: {members: *three_shared, state_code: GA}
+  output:
+    # 424 - (695 - 250 - 50)
+    ga_tanf: 29
+
+- name: A second parent stays in with a child of their own
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      shared: *both
+      partner: {age: 32}
+      own: *half
+    tax_units:
+      t1: {members: [parent, shared]}
+      t2: {members: [partner, own]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [shared]}
+      m3: {members: [partner]}
+      m4: {members: [own]}
+    spm_units:
+      family: {members: &each_return [parent, shared, partner, own], is_tanf_enrolled: true}
+    households:
+      home: {members: *each_return, state_code: GA}
+  output:
+    # Neither parent worked, so the shared child and the first parent stay out.
+    ga_tanf_is_assistance_unit_member: [false, false, true, true]
+    ga_tanf: 235

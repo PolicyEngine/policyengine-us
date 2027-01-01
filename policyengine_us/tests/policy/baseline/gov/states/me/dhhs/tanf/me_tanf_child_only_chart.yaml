@@ -1,0 +1,388 @@
+# Which of Maine's two charts applies: "Adult Included" or "Child Only".
+# Charts: Rule 125A, PDF p. 2 (through September 2026), and Rule 127A, PDF p. 4 (from October 2026).
+# https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
+# https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2026-08/TANF%20127A%20Rule%20Pages%20%28Clean%29.pdf#page=4
+# Who is a caretaker or in the unit: Rule 124A, Chapter II A, E and F, PDF pp. 2 and 30-35.
+# https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=31
+
+- name: A parent of 17 who lives on their own with a baby gets the adult-included amounts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+    tax_units:
+      family: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # Chapter II E(3)(b): a minor parent who maintains the home is the caretaker.
+    # The year is 9 * $686 + 3 * $705 = $8,289.
+    # A brother and sister of these ages without an adult have the same entries. No
+    # caretaker of 18 lives with them, so by law they get no grant on either chart.
+    # The younger one's parent id tells them apart, as in a case below.
+    me_tanf_standard_of_need: {2026-01: 786, 2026-10: 805}
+    me_tanf_maximum_benefit: {2026-01: 686, 2026-10: 705}
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: The same family with $300 a month of survivors benefits.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0, social_security_survivors: 3_600}
+    tax_units:
+      family: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # $786 - $300 = $486 and $805 - $300 = $505. 9 * $486 + 3 * $505 = $5,889.
+    me_tanf: {2026-01: 486, 2026-10: 505, 2026: 5_889}
+
+- name: The same family with the default value entered for everybody.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, tax_unit_role_input: UNSPECIFIED, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_pregnant: false, is_in_secondary_school: false}
+      baby: {age: 0, tax_unit_role_input: UNSPECIFIED, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_pregnant: false, is_in_secondary_school: false}
+    tax_units:
+      family: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # A zero says nothing about who the parent is, so the ages still do.
+    me_tanf: {2026-01: 686, 2026-10: 705}
+
+- name: Parent ids say who is a parent before the ages do.
+  period: 2026
+  input:
+    people:
+      brother: {age: 17, person_id: 1}
+      sister: {age: 1, person_id: 2, parent_1_id: 9}
+      parent: {age: 17, person_id: 3}
+      child: {age: 4, person_id: 4, parent_1_id: 3}
+    tax_units:
+      siblings: {members: [brother, sister]}
+      family: {members: [parent, child]}
+    spm_units:
+      siblings: {members: [brother, sister]}
+      family: {members: [parent, child]}
+    households:
+      siblings: {members: [brother, sister], state_code: ME}
+      family: {members: [parent, child], state_code: ME}
+  output:
+    # The sister's id names somebody who isn't in the home, so nobody there is her
+    # parent. The other child's id names the person of 17.
+    me_tanf: {2026-01: [495, 686], 2026-10: [509, 705]}
+
+- name: One family's entries don't change the chart of another family.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, own_children_in_household: 1}
+      child: {age: 4}
+      older: {age: 17}
+      younger: {age: 4}
+      caregiver: {age: 45}
+      cared_for: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+      siblings: {members: [older, younger]}
+      relatives: {members: [caregiver, cared_for]}
+    spm_units:
+      family: {members: [parent, child]}
+      siblings: {members: [older, younger]}
+      caregiver: {members: [caregiver]}
+      cared_for: {members: [cared_for]}
+    households:
+      family: {members: [parent, child], state_code: ME}
+      siblings: {members: [older, younger], state_code: ME}
+      relatives: {members: [caregiver, cared_for], state_code: ME}
+  output:
+    # Only the first family has an entry that shows a parent. The second pair is 13
+    # years apart. The caregiver has no child in their own unit and gets no grant.
+    me_tanf: {2026-01: [686, 495, 0, 260]}
+
+- name: A brother of 17 and a sister of 5 without any adult stay on the child-only chart.
+  period: 2026
+  input:
+    people:
+      brother: {age: 17}
+      sister: {age: 5}
+    tax_units:
+      siblings: {members: [brother, sister]}
+    spm_units:
+      siblings: {members: [brother, sister]}
+    households:
+      home: {members: [brother, sister], state_code: ME}
+  output:
+    # Chapter II A(1) and E(1) ask for a caretaker of 18 or older, so by law there is
+    # no grant. The model doesn't test that yet. 9 * $495 + 3 * $509 = $5,982.
+    me_tanf_standard_of_need: {2026-01: 565, 2026-10: 579}
+    me_tanf: {2026-01: 495, 2026-10: 509, 2026: 5_982}
+
+- name: Children in a tax unit of their own are on the child-only chart when their grandmother lives in the home.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60}
+      older: {age: 16}
+      younger: {age: 1}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      children: {members: [older, younger]}
+    spm_units:
+      grandmother: {members: [grandmother]}
+      children: {members: [older, younger]}
+    households:
+      home: {members: [grandmother, older, younger], state_code: ME}
+  output:
+    # The grandmother is the caretaker and isn't in the grant (Chapter II F(2)(a)).
+    # Her own unit of one person has a need amount but no child, so it gets no grant.
+    # The 15 years between the children don't matter while an adult lives there.
+    # 9 * $495 + 3 * $509 = $5,982.
+    me_tanf_standard_of_need: {2026-01: [500, 565], 2026-10: [512, 579]}
+    me_tanf: {2026-01: [0, 495], 2026-10: [0, 509], 2026: [0, 5_982]}
+
+- name: A parent of 17 who lives with their own mother stays on the child-only chart.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 45}
+      parent: {age: 17}
+      baby: {age: 0}
+    tax_units:
+      family: {members: [grandmother, parent, baby]}
+    spm_units:
+      grandmother: {members: [grandmother]}
+      children: {members: [parent, baby]}
+    households:
+      home: {members: [grandmother, parent, baby], state_code: ME}
+  output:
+    # Chapter II E(2)(a)(iv): the adult relative is the caretaker, not the minor.
+    me_tanf: {2026-01: [0, 495], 2026-10: [0, 509]}
+
+- name: A parent on SSI, or a relative outside the grant, leaves one child on the child-only chart.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 8_400}
+      child: {age: 8}
+      aunt: {age: 40, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-10: true}}
+      niece: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+      relatives: {members: [aunt, niece]}
+    spm_units:
+      family: {members: [parent, child]}
+      relatives: {members: [aunt, niece]}
+    households:
+      family: {members: [parent, child], state_code: ME}
+      relatives: {members: [aunt, niece], state_code: ME}
+  output:
+    # Chapter II F(1)(a) and F(2)(a). The first child's year is
+    # 9 * $260 + 3 * $267 = $3,141.
+    me_tanf_standard_of_need: {2026-01: [296, 296], 2026-10: [303, 303]}
+    me_tanf_maximum_benefit: {2026-01: [260, 260], 2026-10: [267, 267]}
+    me_tanf: {2026-01: [260, 260], 2026-10: [267, 267]}
+
+- name: One child whose parent gets SSI all year.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 8_400}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ME}
+  output:
+    # 9 * $260 + 3 * $267 = $3,141.
+    me_tanf: 3_141
+
+- name: Supplemental Security Income takes a minor parent, a baby or a grandmother out of the grant.
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 17, ssi: 8_400}
+      baby_1: {age: 0}
+      parent_2: {age: 17}
+      baby_2: {age: 0, ssi: 8_400}
+      grandmother_3: {age: 45, ssi: 8_400}
+      parent_3: {age: 17}
+      baby_3: {age: 0}
+    tax_units:
+      family_1: {members: [parent_1, baby_1]}
+      family_2: {members: [parent_2, baby_2]}
+      family_3: {members: [grandmother_3, parent_3, baby_3]}
+    spm_units:
+      family_1: {members: [parent_1, baby_1]}
+      family_2: {members: [parent_2, baby_2]}
+      family_3: {members: [grandmother_3, parent_3, baby_3]}
+    households:
+      home_1: {members: [parent_1, baby_1], state_code: ME}
+      home_2: {members: [parent_2, baby_2], state_code: ME}
+      home_3: {members: [grandmother_3, parent_3, baby_3], state_code: ME}
+  output:
+    # Chapter II F(1)(a). The first grant is for the baby alone: child only, size 1.
+    # The second is for the caretaker alone: adult included, size 1.
+    # The third is for the minor parent and the baby, whose caretaker is the
+    # grandmother: child only, size 2.
+    me_tanf_standard_of_need: {2026-01: [296, 500, 565]}
+    me_tanf: {2026-01: [260, 436, 495]}
+
+- name: A secondary student of 20 whose parent gets SSI counts as a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, ssi: 8_400}
+      student: {age: 20, is_in_secondary_school: true}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, student, child]}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: ME}
+  output:
+    # Chapter II A(2)(c) and 22 M.R.S. § 3762(3)(B)(4): child only, size 2.
+    me_tanf_standard_of_need: {2026-01: 565}
+    me_tanf: {2026-01: 495}
+
+- name: A pregnant minor alone needs a due date or pregnancy month for payment.
+  period: 2026
+  input:
+    people:
+      alone: {age: 17, is_pregnant: true}
+      with_aunt: {age: 17, is_pregnant: true}
+      aunt: {age: 40}
+      with_brother: {age: 17, is_pregnant: true}
+      brother: {age: 10}
+      not_pregnant: {age: 17}
+    tax_units:
+      alone: {members: [alone]}
+      with_aunt: {members: [with_aunt]}
+      aunt: {members: [aunt]}
+      with_brother: {members: [with_brother, brother]}
+      not_pregnant: {members: [not_pregnant]}
+    spm_units:
+      alone: {members: [alone]}
+      with_aunt: {members: [with_aunt]}
+      aunt: {members: [aunt]}
+      with_brother: {members: [with_brother, brother]}
+      not_pregnant: {members: [not_pregnant]}
+    households:
+      alone: {members: [alone], state_code: ME}
+      with_aunt: {members: [with_aunt, aunt], state_code: ME}
+      with_brother: {members: [with_brother, brother], state_code: ME}
+      not_pregnant: {members: [not_pregnant], state_code: ME}
+  output:
+    # Section 3762(3)(B)(5). The adult chart still applies, but without
+    # a due date or month there is no evidence of delivery within 90 days.
+    # The lone applicant therefore receives zero in both months.
+    me_tanf_standard_of_need: {2026-01: [500, 296, 500, 565, 296]}
+    me_tanf_maximum_benefit: {2026-01: [436, 260, 436, 495, 260]}
+    # Rule 124A II E(1): "a child must be living with a specified relative".
+    # The last minor lives alone and is not pregnant under E(2)(b), so
+    # neither the $260 nor the $267 maximum is payable.
+    me_tanf: {2026-01: [0, 260, 0, 495, 0], 2026-10: [0, 267, 0, 509, 0]}
+
+- name: The minor parent keeps the adult chart while siblings use the child-only chart in 2021.
+  period: 2021
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+      brother: {age: 17}
+      sister: {age: 5}
+    tax_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    spm_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    households:
+      family: {members: [parent, baby], state_code: ME}
+      siblings: {members: [brother, sister], state_code: ME}
+  output:
+    # Zero income, so pay both two-person maxima (Rule 118A p. 128, then 125A).
+    me_tanf: {2021-09: [463, 334], 2021-10: [469, 339]}
+
+- name: A parent of 30 with a child of 5 keeps the adult-included amounts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ME}
+  output:
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: The two-person charts separate in October 2019.
+  period: 2019
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+      brother: {age: 17}
+      sister: {age: 5}
+    tax_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    spm_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    households:
+      family: {members: [parent, baby], state_code: ME}
+      siblings: {members: [brother, sister], state_code: ME}
+  output:
+    # No income: both get 444, then the minor parent gets 456 and siblings 329.
+    me_tanf: {2019-09: [444, 444], 2019-10: [456, 329]}
+
+- name: A lone pregnant minor qualifies within 90 days and siblings need a caretaker.
+  period: 2026
+  input:
+    people:
+      first_minor: {age: 17, rent: 0, is_pregnant: true, current_pregnancy_month: {2026-04: 1}, me_tanf_expected_delivery_date: {2026-04: "2026-12-30"}}
+      second_minor: {age: 17, rent: 7200, is_pregnant: true, current_pregnancy_month: {2026-04: 1}, me_tanf_expected_delivery_date: {2026-04: "2026-12-30"}}
+      fallback_minor: {age: 17, rent: 0, is_pregnant: true, current_pregnancy_month: {2026-04: 1}}
+      free_brother: {age: 17, rent: 0, person_id: 1}
+      free_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
+      renting_brother: {age: 17, rent: 7200, person_id: 1}
+      renting_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
+    tax_units:
+      first0: {members: [first_minor]}
+      second0: {members: [second_minor]}
+      fallback0: {members: [fallback_minor]}
+      free0: {members: [free_brother, free_sister]}
+      renting0: {members: [renting_brother, renting_sister]}
+    spm_units:
+      first: {members: [first_minor], me_tanf_benefit_receipt_date: {2026-09: "2026-09-30", 2026-10: "2026-10-01"}}
+      second: {members: [second_minor], me_tanf_benefit_receipt_date: {2026-09: "2026-09-30", 2026-10: "2026-10-02"}}
+      fallback: {members: [fallback_minor]}
+      free: {members: [free_brother, free_sister]}
+      renting: {members: [renting_brother, renting_sister]}
+    households:
+      first: {members: [first_minor], state_code: ME}
+      second: {members: [second_minor], state_code: ME}
+      fallback: {members: [fallback_minor], state_code: ME}
+      free: {members: [free_brother, free_sister], state_code: ME}
+      renting: {members: [renting_brother, renting_sister], state_code: ME}
+  output:
+    # Section 3762(3)(B)(5). September 30 is 91 days out, October 1 and 2 are 90 and 89.
+    # Months 7-9 also give 3 * 448 = 1344 or 3 * (448 + 300) = 2244 with rent.
+    # Rule 124A II E(1) gives neither basic nor housing payments without a caretaker.
+    me_tanf: {2026: [1344, 2244, 1344, 0, 0], 2026-09: [0, 0, 0, 0, 0], 2026-10: [448, 748, 448, 0, 0]}

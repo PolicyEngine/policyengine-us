@@ -8,6 +8,7 @@ EMPLOYEE_STATE_PAYROLL_TAX_COMPONENTS = [
     "de_employee_state_payroll_tax",
     "hi_employee_state_payroll_tax",
     "ma_employee_state_payroll_tax",
+    "md_employee_state_payroll_tax",
     "me_employee_state_payroll_tax",
     "mn_employee_state_payroll_tax",
     "nj_employee_state_payroll_tax",
@@ -49,7 +50,7 @@ class employee_state_payroll_tax(Variable):
         "election to pay a required employee contribution as a benefit (Paid "
         "Leave Oregon, ORS 657B.150(5)) or voluntary payment of other "
         "mandatory contributions, and, for the state paid family and medical "
-        "leave funds (Colorado, Delaware, Maine, Massachusetts, Minnesota and "
+        "leave funds (Delaware, Maine, Massachusetts, Minnesota and "
         "Washington), the federal treatment of an employer's payment of the "
         "employee share as the employee's wages (Rev. Rul. 2025-4; Notice "
         "2026-6)."

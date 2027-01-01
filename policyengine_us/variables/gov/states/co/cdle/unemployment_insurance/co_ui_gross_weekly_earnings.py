@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class co_ui_gross_weekly_earnings(Variable):
-    """Gross wages earned during a week of unemployment. Despite the
+    documentation = """
+    Gross wages earned during a week of unemployment. Despite the
     annual definition period, this holds a weekly amount assumed constant
     across the claim. PolicyEngine cannot derive weekly wages from annual
     data, so this is a direct input rather than a computed value.

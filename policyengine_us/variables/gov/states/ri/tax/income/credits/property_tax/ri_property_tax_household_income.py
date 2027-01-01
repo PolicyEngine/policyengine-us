@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 
 
 class ri_property_tax_household_income(Variable):
@@ -10,8 +13,8 @@ class ri_property_tax_household_income(Variable):
     documentation = (
         "Household income for the Rhode Island property tax credit "
         "(RI-1040H line 32): ri_property_tax_income of every tax unit in the "
-        "household, so members who file their own returns count. Each tax "
-        "unit in the household gets the same total."
+        "household, so members who file their own returns count. Tax units "
+        "renting on separate contracts each form their own household."
     )
     reference = (
         # R.I. Gen. Laws 44-33-3(5), (6).
@@ -32,5 +35,8 @@ class ri_property_tax_household_income(Variable):
         person = tax_unit.members
         head = person("is_tax_unit_head", period)
         unit_income = person.tax_unit("ri_property_tax_income", period)
-        household_income = person.household.sum(unit_income * head)
-        return tax_unit.sum(household_income * head)
+        income = unit_income * head + unrelated_gross_income(person, period, parameters)
+        # Section 44-33-3(5) excludes tenants, roomers and boarders on contract.
+        on_contract = tax_unit("ri_property_tax_credit_rents_on_contract", period)
+        shared = person.household.sum(income * ~tax_unit.project(on_contract))
+        return where(on_contract, tax_unit.sum(income), tax_unit.sum(shared * head))

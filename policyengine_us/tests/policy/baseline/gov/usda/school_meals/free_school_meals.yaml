@@ -314,7 +314,8 @@
     school_meal_tier: [FREE, FREE]
     free_school_meals: [1_454.40, 1_454.40]
 
-# Part-year household categorical eligibility. Georgia, 2025, at the
+# Part-year household categorical eligibility. Georgia, or Florida where the
+# reduced price must apply (Georgia covers it), 2025, at the
 # January 2025 rates for the contiguous states (SY 2024-25): free breakfast
 # $2.37 and lunch $4.43, reduced price $2.07 and $4.03, paid $0.39 and
 # $0.42, over 180 school days. A child's free meals are worth
@@ -481,13 +482,13 @@
     households:
       home_0:
         members: [child_0]
-        state_code: GA
+        state_code: FL
       home_1:
         members: [child_1]
-        state_code: GA
+        state_code: FL
       home_2:
         members: [child_2]
-        state_code: GA
+        state_code: FL
   output:
     # Without SNAP the reduced-price tier holds the year, and with SNAP from
     # January the free tier. With SNAP from October, the year's free meals
@@ -548,10 +549,10 @@
     households:
       home_0:
         members: [child_0]
-        state_code: GA
+        state_code: FL
       home_1:
         members: [child_1]
-        state_code: GA
+        state_code: FL
   output:
     # SNAP from October qualifies both households. Supplied months of -1
     # count as zero, so the reduced-price tier holds the year; 13 count as

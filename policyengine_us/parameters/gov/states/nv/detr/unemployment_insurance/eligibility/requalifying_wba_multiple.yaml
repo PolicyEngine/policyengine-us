@@ -1,0 +1,19 @@
+description: Nevada requires a claimant paid in an earlier benefit year to earn at least this multiple of that year's weekly benefit amount, for work done since that year began, before receiving benefits in a later one under the Unemployment Insurance program.
+
+values:
+  # NRS 612.375(1), closing text: "not less than 3 times his or her basic
+  # weekly benefit amount as determined for the next preceding benefit year".
+  # 1973 Statutes of Nevada, chapter 708, tied the multiple to the earlier
+  # year's amount from July 1, 1973. The section history line shows no
+  # amendment after 1995, so this text was in force by 2000-01-01.
+  2000-01-01: 3
+
+metadata:
+  unit: /1
+  period: year
+  label: Nevada UI requalifying pay multiple of the prior weekly benefit amount
+  reference:
+    - title: NRS 612.375(1), closing text
+      href: https://www.leg.state.nv.us/NRS/NRS-612.html#NRS612Sec375
+    - title: 1973 Statutes of Nevada, chapter 708 (SB 157), pages 1358-1359
+      href: https://www.leg.state.nv.us/Statutes/57th/Stats197306.html

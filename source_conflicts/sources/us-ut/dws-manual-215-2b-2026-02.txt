@@ -1,0 +1,19 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_200/O215/215-2B_(2_1_26_to_9_30_26)_Eligible_Non-Citizen_Status_-_GA,_TANF,_Non-FEP,_and_TANF_Needy_Family.htm
+Title, dates, opening paragraph and the battered noncitizen item, policy effective February 1, 2026 to September 30, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none. "[...]" marks text left out.
+HTML SHA256: 9b2bd37dca9f3db13db6e1d8f547e201060545fea61ef8b95cf43400581c38b4
+
+Obsolete 215-2B Eligible Non-Citizen Status - GA, TANF Non-FEP, and TANF Needy Family
+
+Policy Effective: February 1, 2026 to September 30, 2026
+
+For non-citizens to be eligible for General Assistance (GA), they must meet criteria to be both "Qualified" and "Eligible" non-citizens. Non-citizens are required to provide proof of immigration status, in the form of documentation issued by the United States Citizenship and Immigration Services (USCIS).
+
+[...]
+
+Qualified Non-citizens
+
+Non-citizens must meet one of the criteria below to be "Qualified":
+
+[...]
+
+Certain Battered Non-citizens as defined in section 1641(c) of the U.S. Code:  A non-citizen identified as a Battered Non-Citizen as defined in policy 215-2A qualifies as long as they do NOT have a dependent child.

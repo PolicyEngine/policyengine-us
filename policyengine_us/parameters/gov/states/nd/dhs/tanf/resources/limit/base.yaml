@@ -7,9 +7,13 @@ metadata:
   reference:
     - title: North Dakota Policy Manual 400-19-55-05-05 Asset Limits
       href: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_05_05.htm
+    - title: North Dakota Administrative Code Supplement 399, April 2026 - 75-02-01.2-22 Asset Limits
+      href: https://ndlegis.gov/admcode/arc202604399.pdf#page=236
     - title: N.D. Admin Code 75-02-01.2-22 Asset Limits
       href: https://www.law.cornell.edu/regulations/north-dakota/N-D-A-C-75-02-1.2-22
 1:
   1997-07-01: 3_000
+  2026-04-01: 9_000
 2:
   1997-07-01: 6_000
+  2026-04-01: 15_000
