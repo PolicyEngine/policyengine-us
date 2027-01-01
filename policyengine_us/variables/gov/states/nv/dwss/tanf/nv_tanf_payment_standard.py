@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
+    NVTANFSupportStatus,
+    nv_tanf_identified_parent,
     nv_tanf_on_ssi,
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.nv_tanf_standard_unit_size import (
@@ -35,19 +37,29 @@ class nv_tanf_payment_standard(Variable):
         # A-332 and C-140 count only the children for a non-parent payee.
         person = spm_unit.members
         relative = nv_tanf_relative_raises_children(person, period, parameters)
+        outside = person("nv_tanf_exclude_outside_earnings", period)
+        on_ssi = nv_tanf_on_ssi(person, period)
+        outside_relative = relative & (
+            (
+                person("nv_tanf_support_status", period)
+                == NVTANFSupportStatus.OUTSIDE_NO_DUTY
+            )
+            | outside
+            | on_ssi
+        )
         child = nv_tanf_is_child(person, period, parameters)
         in_case = (
             person("nv_tanf_is_assistance_unit_member", period)
             & person("nv_tanf_meets_immigration_requirement", period)
-            & ~person("nv_tanf_exclude_outside_earnings", period)
-            & ~nv_tanf_on_ssi(person, period)
+            & ~outside
+            & ~on_ssi
         )
         children = spm_unit.sum(child & in_case).astype(int)
         # A minor parent can also have a support duty.
-        parent = person("nv_tanf_is_obligated_parent", period)
+        parent = nv_tanf_identified_parent(person, period)
         sole_relative = (
-            (spm_unit.sum(relative) == 1)
-            & ~spm_unit.any(parent | (in_case & ~child & ~relative))
+            (spm_unit.sum(outside_relative) == 1)
+            & ~spm_unit.any(parent | (in_case & ~child & ~outside_relative))
             & (children > 0)
         )
         index = min_(max_(children, 1), max_explicit_size)

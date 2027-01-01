@@ -1008,3 +1008,250 @@
   output:
     # 12 x $848, 12 x $782 and 12 x $716.
     nv_tanf: [10176, 9384, 8592]
+
+- name: Older adults and the outside payee requirement under C-140
+  keywords: [payee_rules]
+  period: 2026
+  input:
+    people: &payees
+      father: {age: 52}
+      a: &six {age: 6}
+      widow: {age: 62, social_security_survivors: 1800}
+      b: *six
+      parent: {age: 52, immigration_status: UNDOCUMENTED}
+      c: *six
+      grandma: &grandma70 {age: 70, receives_ssi: true}
+      d: *age7
+      aunt: &aunt42 {age: 42, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      e: *age8
+    spm_units:
+      a: &fa {members: [father, a]}
+      b: &wi {members: [widow, b]}
+      c: &pa {members: [parent, c]}
+      d: &gr {members: [grandma, d]}
+      e: &au {members: [aunt, e]}
+    households:
+      a: &hfa {<<: *fa, state_code: NV}
+      b: &hwi {<<: *wi, state_code: NV}
+      c: &hpa {<<: *pa, state_code: NV}
+      d: &hgr {<<: *gr, state_code: NV}
+      e: &hau {<<: *au, state_code: NV}
+  output:
+    # A-330, A-630.1.2 and C-140: 12 x ($320, $320 - $150, $254, $418, $418).
+    nv_tanf: [3840, 2040, 3048, 5016, 5016]
+
+- name: Older adults and the outside payee requirement in reverse
+  keywords: [payee_rules]
+  period: 2026
+  input:
+    people: *payees
+    spm_units: {e: *au, d: *gr, c: *pa, b: *wi, a: *fa}
+    households: {e: *hau, d: *hgr, c: *hpa, b: *hwi, a: *hfa}
+  output:
+    # C-140: 12 x ($418, $418, $254, $320 - $150, $320).
+    nv_tanf: [5016, 5016, 3048, 2040, 3840]
+
+- name: Parent entries before the August 2025 earnings rule
+  keywords: [payee_rules]
+  period: 2025
+  input: &identified
+    people: &identified_people
+      dad: {age: 52, person_id: 21}
+      a: {age: 6, parent_1_id: 21}
+      mom: {age: 52, receives_ssi: true, own_children_in_household: 1}
+      b: *six
+      parent: {age: 52, immigration_status: UNDOCUMENTED, nv_tanf_support_status: OBLIGATED_PARENT}
+      c: *six
+      aunt: *aunt42
+      teen: {age: 17, own_children_in_household: 1}
+      d: &baby1 {age: 1}
+      grandma: *grandma70
+      mother: {age: 17, person_id: 22}
+      e: {age: 1, parent_1_id: 22}
+    spm_units:
+      a: &dad21 {members: [dad, a]}
+      b: &mom52 {members: [mom, b]}
+      c: *pa
+      d: &teen_aunt {members: [aunt, teen, d]}
+      e: &teen_grandma {members: [grandma, mother, e]}
+    households:
+      a: &hdad21 {<<: *dad21, state_code: NV}
+      b: &hmom52 {<<: *mom52, state_code: NV}
+      c: *hpa
+      d: &hta {<<: *teen_aunt, state_code: NV}
+      e: &htg {<<: *teen_grandma, state_code: NV}
+  output:
+    # A-330, A-332(5), A-630.1.2 and C-140: 12 x $320 for two, 12 x $254 for one.
+    # A-324 calls for two. The aunt stays in size until August (7 x $386 + 5 x $320).
+    nv_tanf: [3840, 3048, 3048, 4302, 3840]
+
+- name: Parent entries before August 2025 in reverse
+  keywords: [payee_rules]
+  period: 2025
+  input: &identified_reverse
+    people: *identified_people
+    spm_units: {e: *teen_grandma, d: *teen_aunt, c: *pa, b: *mom52, a: *dad21}
+    households: {e: *htg, d: *hta, c: *hpa, b: *hmom52, a: *hdad21}
+  output:
+    # C-140: 12 x $320, 7 x $386 + 5 x $320, two 12 x $254, 12 x $320.
+    nv_tanf: [3840, 4302, 3048, 3048, 3840]
+
+- name: Parent entries after the August earnings rule
+  keywords: [payee_rules]
+  period: 2026
+  input: *identified
+  output:
+    # A-324 and C-140: both teen families now have two members at 12 x $320.
+    nv_tanf: [3840, 3048, 3048, 3840, 3840]
+
+- name: Parent entries after the August earnings rule in reverse
+  keywords: [payee_rules]
+  period: 2026
+  input: *identified_reverse
+  output:
+    # C-140: 12 x ($320, $320, $254, $254, $320).
+    nv_tanf: [3840, 3840, 3048, 3048, 3840]
+
+- name: Possible minor parents and siblings around the twelve year gap
+  keywords: [payee_rules]
+  period: 2026
+  input:
+    people: &possible_parents
+      a: *aunt42
+      a1: &teen17 {age: 17}
+      a2: *baby1
+      b: {age: 50}
+      b1: *teen17
+      b2: *baby1
+      c: *aunt42
+      c1: {age: 17, own_children_in_household: 0}
+      c2: *baby1
+      d: *aunt42
+      d1: {age: 12}
+      d2: *baby1
+      e: *aunt42
+      e1: {age: 13}
+      e2: *baby1
+      f: *aunt42
+      f1: {age: 14}
+      f2: *baby1
+      g: {age: 58, receives_ssi: true, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      g1: {age: 18, nv_tanf_is_assistance_unit_member: false, own_children_in_household: 0}
+      g2: {age: 6, parent_1_id: 81, parent_2_id: 82}
+    spm_units:
+      a: &ua {members: [a, a1, a2]}
+      b: &ub {members: [b, b1, b2]}
+      c: &uc {members: [c, c1, c2]}
+      d: &ud {members: [d, d1, d2]}
+      e: &ue {members: [e, e1, e2]}
+      f: &uf {members: [f, f1, f2]}
+      g: &ug {members: [g, g1, g2]}
+    households:
+      a: &hua {<<: *ua, state_code: NV}
+      b: &hub {<<: *ub, state_code: NV}
+      c: &huc {<<: *uc, state_code: NV}
+      d: &hud {<<: *ud, state_code: NV}
+      e: &hue {<<: *ue, state_code: NV}
+      f: &huf {<<: *uf, state_code: NV}
+      g: &hug {<<: *ug, state_code: NV}
+  output:
+    # C-140: ordinary three at 12 x $386 for uncertain parentage from gap 12.
+    # Siblings get 12 x $478 for two or 12 x $418 for one eligible child.
+    nv_tanf: [4632, 4632, 5736, 5736, 4632, 4632, 5016]
+
+- name: Possible minor parents and siblings in reverse
+  keywords: [payee_rules]
+  period: 2026
+  input:
+    people: *possible_parents
+    spm_units: {g: *ug, f: *uf, e: *ue, d: *ud, c: *uc, b: *ub, a: *ua}
+    households: {g: *hug, f: *huf, e: *hue, d: *hud, c: *huc, b: *hub, a: *hua}
+  output:
+    # C-140: 12 x ($418, $386, $386, $478, $478, $386, $386).
+    nv_tanf: [5016, 4632, 4632, 5736, 5736, 4632, 4632]
+
+- name: Reported SSI receipt beside modeled SSI
+  keywords: [payee_rules]
+  period: 2026
+  input: &receipt
+    people: &receipt_people
+      a: &adult34 {age: 34}
+      a1: *age11
+      a2: {age: 6, is_disabled: true, meets_ssi_disability_criteria: true, receives_ssi: false}
+      b: *adult34
+      b1: *age11
+      b2: {age: 6, is_disabled: true, meets_ssi_disability_criteria: true}
+      c: *adult34
+      c1: *age11
+      c2: {age: 6, receives_ssi: true}
+    spm_units: {a: *ua, b: *ub, c: *uc}
+    households: {a: *hua, b: *hub, c: *huc}
+  output:
+    # A-332(5) and C-140: 12 x $386 without receipt, 12 x $320 with receipt.
+    nv_tanf: [4632, 3840, 3840]
+
+- name: Reported SSI receipt beside modeled SSI in reverse
+  keywords: [payee_rules]
+  period: 2026
+  input: &receipt_reverse
+    people: *receipt_people
+    spm_units: {c: *uc, b: *ub, a: *ua}
+    households: {c: *huc, b: *hub, a: *hua}
+  output:
+    # C-140: 12 x ($320, $320, $386).
+    nv_tanf: [3840, 3840, 4632]
+
+- name: Reported SSI receipt at the November 2024 change
+  keywords: [payee_rules]
+  period: 2024
+  input: *receipt
+  output:
+    # A-332(5): 12 x $386 or 10 x $386 + 2 x $320.
+    nv_tanf: [4632, 4500, 4500]
+
+- name: Reported SSI receipt at the November 2024 change in reverse
+  keywords: [payee_rules]
+  period: 2024
+  input: *receipt_reverse
+  output:
+    # A-332(5): 10 x $386 + 2 x $320 or 12 x $386.
+    nv_tanf: [4500, 4500, 4632]
+
+- name: Part time secondary pupils around age eighteen
+  keywords: [payee_rules]
+  period: 2026
+  input: &attendance
+    people: &attendance_people
+      father: *aunt42
+      a: &part_time {age: 18, is_in_secondary_school: true, is_in_k12_school: false, is_full_time_student: false}
+      widow: *aunt42
+      b: {<<: *part_time, age: 17}
+      parent: *aunt42
+      c: {<<: *part_time, age: 19}
+    spm_units: {a: *fa, b: *wi, c: *pa}
+    households: {a: *hfa, b: *hwi, c: *hpa}
+  output:
+    # A-323 excludes part-time pupils from 18. Existing eligibility still pays
+    # 12 x $254 at 18. C-140 pays 12 x $418 at 17 and nothing at 19.
+    nv_tanf: [3048, 5016, 0]
+
+- name: Part time secondary pupils in reverse
+  keywords: [payee_rules]
+  period: 2026
+  input:
+    people: *attendance_people
+    spm_units: {c: *pa, b: *wi, a: *fa}
+    households: {c: *hpa, b: *hwi, a: *hfa}
+  output:
+    # C-140: no payment, 12 x $418 and the ordinary 12 x $254 fallback.
+    nv_tanf: [0, 5016, 3048]
+
+- name: Part time pupil with an outside aunt in 2025
+  keywords: [payee_rules]
+  period: 2025
+  input:
+    people: {aunt: *aunt42, pupil: *part_time}
+    household: {members: [aunt, pupil], state_code: NV}
+  output:
+    # A-323 would pay zero. Ordinary C-140 fallback is 7 x $320 + 5 x $254.
+    nv_tanf: 3510

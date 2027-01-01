@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
     NVTANFSupportStatus,
+    nv_tanf_identified_parent,
     nv_tanf_on_ssi,
 )
 from policyengine_us.variables.household.demographic.age.age_in_month import (
@@ -11,6 +12,7 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    is_parent_of_child_in_spm_unit,
 )
 
 # Without an entry, somebody at least this many years older than the youngest child
@@ -67,9 +69,9 @@ class nv_tanf_standard_unit_size(Variable):
         "or another relative who raises the children without a parent. "
         "From April 2025, the separate non-parent payment allowance uses "
         "the number of eligible children instead of this size. "
-        "From that month, before a birth, count only the pregnant woman "
+        "From November 2024, before a birth, count only the pregnant woman "
         "if the family has no child, in the case or outside it, and nobody else "
-        "has income, before any deduction."
+        "in the case has counted income, before any deduction."
     )
     definition_period = MONTH
     reference = (
@@ -136,10 +138,16 @@ def nv_tanf_rests_on_pregnancy(spm_unit, period, parameters):
 
 
 def nv_tanf_is_child(person, period, parameters):
-    # A-323: a child is under 18, or 18 and in high school full time. Whether an
-    # 18-year-old goes part-time isn't asked here.
+    # A-323: presume full-time attendance unless the pupil reports otherwise.
     year = period.this_year
-    pupil = person("is_in_secondary_school", year) | person("is_in_k12_school", year)
+    full_time = where(
+        reported(person, "is_full_time_student", year),
+        person("is_full_time_student", year),
+        True,
+    )
+    pupil = (
+        person("is_in_secondary_school", year) | person("is_in_k12_school", year)
+    ) & full_time
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     # Another home's entry for age_in_month leaves everybody else at zero.
     age = each_age_in_month(person, period)
@@ -159,9 +167,23 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     relative = (status == NVTANFSupportStatus.OUTSIDE_NO_DUTY) | (
         years_older >= RELATIVE_AGE_GAP
     )
-    relative &= ~child & ~person("nv_tanf_is_obligated_parent", period)
-    may_be_parent = ~child & ~relative & (years_older >= PARENT_AGE_GAP)
-    return relative & ~person.spm_unit.any(may_be_parent)
+    identified_parent = nv_tanf_identified_parent(person, period)
+    relative &= ~child & ~identified_parent
+    # A minor can be a parent too. Missing counts cannot rule that out.
+    year = period.this_year
+    no_children = reported(person, "own_children_in_household", year) & (
+        person("own_children_in_household", year) == 0
+    )
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    complete = (first != 0) & (second != 0) & (first != second)
+    other_parents = ~person.spm_unit.any(
+        child & ~complete
+    ) & ~is_parent_of_child_in_spm_unit(person, period, child)
+    may_be_parent = (
+        ~relative & (years_older >= PARENT_AGE_GAP) & ~no_children & ~other_parents
+    )
+    return relative & ~person.spm_unit.any(identified_parent | may_be_parent)
 
 
 def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):

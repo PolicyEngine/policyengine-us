@@ -44,16 +44,20 @@ class nv_tanf_is_obligated_parent(Variable):
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
 
     def formula_2025_08_01(person, period, parameters):
-        child = person("nv_tanf_is_dependent_child", period)
-        # A named parent retains the duty even if the determination differs.
-        linked = is_parent_of_child_in_spm_unit(
-            person, period, child & has_parent_ids(person, period.this_year)
-        )
-        status = person("nv_tanf_support_status", period)
-        determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
-        unspecified = status == NVTANFSupportStatus.UNSPECIFIED
-        inferred = _parent_by_count(person, period, child)
-        return linked | determined | (unspecified & inferred)
+        return nv_tanf_identified_parent(person, period)
+
+
+def nv_tanf_identified_parent(person, period):
+    child = person("nv_tanf_is_dependent_child", period)
+    # A named parent retains the duty even if the determination differs.
+    linked = is_parent_of_child_in_spm_unit(
+        person, period, child & has_parent_ids(person, period.this_year)
+    )
+    status = person("nv_tanf_support_status", period)
+    determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
+    unspecified = status == NVTANFSupportStatus.UNSPECIFIED
+    inferred = _parent_by_count(person, period, child)
+    return linked | determined | (unspecified & inferred)
 
 
 def _parent_by_count(person, period, child):
@@ -127,7 +131,11 @@ def nv_tanf_on_ssi(person, period):
     # A-323 and A-332, item 5, edition of November 2024.
     if period.start < (2024, 11, 1):
         return np.zeros(person.count, dtype=bool)
-    on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    on_ssi = where(
+        reported(person, "receives_ssi", period),
+        person("receives_ssi", period),
+        person("ssi", period) > 0,
+    )
     # A-332, item 5: "ineligibility begins the first month following the recipient's
     # actual receipt of the SSI payment", so the month of the first payment counts.
     month = period.last_month
@@ -135,7 +143,9 @@ def nv_tanf_on_ssi(person, period):
     if period.start.month == 1:
         # Entries for one year don't show December. Then SSI counts as paid before.
         return on_ssi & (paid_before | ~reported(person, "receives_ssi", month))
-    return on_ssi & (paid_before | (person("ssi", month) > 0))
+    return on_ssi & where(
+        reported(person, "receives_ssi", month), paid_before, person("ssi", month) > 0
+    )
 
 
 class nv_tanf_gross_earned_income(Variable):
