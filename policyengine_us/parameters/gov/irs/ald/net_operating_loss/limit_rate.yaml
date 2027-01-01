@@ -1,0 +1,9 @@
+description: The IRS caps the deduction for net operating losses arising after 2017 at this share of taxable income remaining after older losses.
+values:
+  2021-01-01: 0.8
+metadata:
+  unit: /1
+  label: Net operating loss taxable income limit rate
+  reference:
+    - title: 26 U.S.C. § 172(a)(2)(B)
+      href: https://uscode.house.gov/us/usc/t26/s172/#a-2-B
