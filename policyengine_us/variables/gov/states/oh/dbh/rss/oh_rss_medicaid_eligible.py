@@ -23,9 +23,11 @@ class oh_rss_medicaid_eligible(Variable):
         "default to false. Setting medicaid_enrolled or "
         "takes_up_medicaid_if_eligible to false indicates lack of coverage "
         "and does not establish a denial. RSS uses this decision from August 1, 2016."
+        " The separate state-supplement-only Medicaid pathway is tested independently."
     )
     reference = (
         "https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1",
+        "https://web.archive.org/web/20180922102707id_/http://codes.ohio.gov:80/oac/5160:1-5-01",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20231201.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20250801.pdf#page=2",

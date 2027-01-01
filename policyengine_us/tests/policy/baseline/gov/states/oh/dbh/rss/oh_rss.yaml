@@ -722,6 +722,18 @@
     # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
     oh_rss: [0, 0]
 
+- name: Ohio RSS starts in the month a disabled applicant turns 18.
+  period: 2022-07
+  input:
+    state_code: {2022: OH}
+    age: {2022: 18}
+    monthly_age: {2022-06: 17, 2022-07: 18}
+    meets_ssi_disability_criteria: {2022: true}
+    oh_rss_certified: {2022-06: true, 2022-07: true}
+    oh_rss_medicaid_eligible: {2022-06: true, 2022-07: true}
+  output:
+    oh_rss: {2022-06: 0, 2022-07: 459}
+
 - name: Age attainment in July with a supplied birth month.
   period: 2026
   input:
