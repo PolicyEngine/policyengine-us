@@ -316,3 +316,148 @@
     mo_tanf_income_for_need_test: 200
     mo_tanf_countable_income: 110
     mo_tanf: 124
+
+- name: Double stepparents on one joint return each have a child from another relationship
+  period: 2025-01
+  input: &two_cases
+    people: &step_family
+      a: &first_parent {age: 36, person_id: 1}
+      b: &second_parent {age: 34, person_id: 2}
+      c: &older_child {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 92, is_tax_unit_dependent: true}
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true}
+    marital_units: &step_marriages
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+    tax_units: &step_returns
+      joint: {members: &step_members [a, b, c, d], filing_status: JOINT}
+    spm_units: &step_units
+      family: {members: *step_members}
+    households: &step_homes
+      home: {members: *step_members, state_code: MO}
+  output:
+    # DSS 0210.005.45 and Appendix B. Two grants of $234 with no income.
+    mo_tanf: 468
+
+- name: Double stepparents with a child in common keep one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 2}
+  output:
+    # DSS 0210.005.05 Jones example. Four people get $342.
+    mo_tanf: 342
+
+- name: Double stepparents with one wage earner deem into the other case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      b: {<<: *second_parent, employment_income_before_lsr: 10_800}
+  output:
+    # $900 - $90 - $678 = $132 deemed. $234 - $132 = $102.
+    # The earner fails the $678 need test.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf_eligible: true
+    mo_tanf: 102
+
+- name: Double stepparents with savings over the limit in one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      a: {<<: *first_parent, bank_account_assets: 1_001}
+  output:
+    # $1,001 exceeds $1,000. Only the other case receives $234.
+    mo_tanf: 234
+
+- name: Double stepparents with a deficit just under ten dollars in one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      a: {<<: *first_parent, child_support_received: 2_688.12}
+  output:
+    # $234 - $2,688.12 / 12 = $9.99 floors to $9, unpaid. Other grant $234.
+    mo_tanf: 234
+
+- name: Double stepparents before an unrelated family with no parent IDs
+  period: 2025-01
+  input:
+    people:
+      <<: *step_family
+      e: &unlinked_parent {age: 31}
+      f: &unlinked_child {age: 5, is_tax_unit_dependent: true}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      <<: *step_returns
+      single: {members: &other_members [e, f]}
+    spm_units:
+      <<: *step_units
+      other: {members: *other_members}
+    households:
+      <<: *step_homes
+      other: {members: *other_members, state_code: MO}
+  output:
+    # Two $234 grants and one independent $234 grant.
+    mo_tanf: [468, 234]
+
+- name: Double stepparents after an unrelated family with no parent IDs
+  period: 2025-01
+  input:
+    people:
+      e: *unlinked_parent
+      f: *unlinked_child
+      a: *first_parent
+      b: *second_parent
+      c: *older_child
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true}
+    marital_units:
+      adult: {members: [e]}
+      minor: {members: [f]}
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+    tax_units:
+      single: {members: *other_members}
+      joint: {members: *step_members, filing_status: JOINT}
+    spm_units:
+      other: {members: *other_members}
+      family: {members: *step_members}
+    households:
+      other: {members: *other_members, state_code: MO}
+      home: {members: *step_members, state_code: MO}
+  output:
+    # One independent $234 grant followed by $234 + $234.
+    mo_tanf: [234, 468]
+
+- name: Double stepparents with only one known parent per child
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 0}
+      d: {age: 7, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
+  output:
+    # Each child identifies a different spouse. $234 + $234 = $468.
+    mo_tanf: 468
+
+- name: Double stepparents cannot be inferred when one child has no parent IDs
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      d: {age: 7, person_id: 4, is_tax_unit_dependent: true}
+  output:
+    # Preserve the four-person $342 grant when parentage is unresolved.
+    mo_tanf: 342
