@@ -21,4 +21,7 @@ class tx_tanf_eligible_parent(Variable):
         # Must meet inclusion requirements
         inclusion_requirements = person("tx_tanf_categorically_eligible_person", period)
 
-        return is_parent & inclusion_requirements
+        # A-221 leaves out a grown child or a grandparent with a return of their own.
+        outside = person("tx_tanf_outside_adult", period)
+
+        return is_parent & inclusion_requirements & ~outside

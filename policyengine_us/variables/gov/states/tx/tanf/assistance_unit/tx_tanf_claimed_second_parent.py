@@ -41,7 +41,9 @@ class tx_tanf_claimed_second_parent(Variable):
         named_parents = np.zeros(person.count, dtype=bool)
         named_parents[first[same_unit]] = True
         named_parents[second[same_unit]] = True
-        included = person("tx_tanf_categorically_eligible_person", period)
+        included = person("tx_tanf_categorically_eligible_person", period) & ~person(
+            "tx_tanf_outside_adult", period
+        )
         another_adult = person.spm_unit.any(filer & included & ~named_parents)
 
         # A young dependent already counts as a child in the certified group.

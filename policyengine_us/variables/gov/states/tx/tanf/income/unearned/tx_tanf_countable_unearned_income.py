@@ -14,8 +14,13 @@ class tx_tanf_countable_unearned_income(Variable):
     defined_for = StateCode.TX
 
     def formula(spm_unit, period, parameters):
-        # Sum person-level gross unearned income
-        gross_unearned = add(spm_unit, period, ["tx_tanf_gross_unearned_income"])
+        # Sum person-level gross unearned income. § 372.403 leaves out adults
+        # outside the certified group.
+        person = spm_unit.members
+        gross_unearned = spm_unit.sum(
+            person("tx_tanf_gross_unearned_income", period)
+            * ~person("tx_tanf_outside_adult", period)
+        )
 
         # Apply household-level child support deduction (up to $75/month per household)
         child_support_deduction = spm_unit("tx_tanf_child_support_deduction", period)

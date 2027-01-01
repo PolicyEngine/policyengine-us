@@ -16,11 +16,13 @@ def gross_annual_cents(person, period, variable, sources):
     annual = 0
     for source in sources:
         annual = annual + cents(person(source, period.this_year))
-    return where(
+    amount = where(
         gross == add(person, period, sources),
         annual,
         cents(gross) * MONTHS_IN_YEAR,
     )
+    # § 372.403 leaves out the income of adults outside the certified group.
+    return amount * ~person("tx_tanf_outside_adult", period)
 
 
 def annual_deduction(deduction, monthly, annual_cents):
@@ -41,7 +43,10 @@ def unearned_annual_cents(spm_unit, period, p):
     deduction = spm_unit("tx_tanf_child_support_deduction", period)
     countable = spm_unit("tx_tanf_countable_unearned_income", period)
     # Preserve a supplied net amount when it differs from the components.
-    monthly = spm_unit("tx_tanf_gross_unearned_income", period)
+    monthly = spm_unit.sum(
+        person("tx_tanf_gross_unearned_income", period)
+        * ~person("tx_tanf_outside_adult", period)
+    )
     calculated = max_(monthly - deduction, 0).astype(countable.dtype)
     support = annual_deduction(
         deduction,

@@ -24,7 +24,9 @@ class tx_tanf_income_for_budgetary_needs_test(Variable):
         p = parameters(period).gov.states.tx.tanf.income
 
         # Earned income after work expense only (no 1/3 or 90% disregard)
-        gross_earned = person("tx_tanf_gross_earned_income", period)
+        gross_earned = person("tx_tanf_gross_earned_income", period) * ~person(
+            "tx_tanf_outside_adult", period
+        )
         work_expense = min_(p.deductions.work_expense, gross_earned)
         earned_after_work_expense = max_(gross_earned - work_expense, 0)
 

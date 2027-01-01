@@ -14,8 +14,10 @@ class tx_tanf_earned_income_after_disregard_person(Variable):
     defined_for = StateCode.TX
 
     def formula(person, period, parameters):
-        # Get gross earned income
-        gross_earned = person("tx_tanf_gross_earned_income", period)
+        # Get gross earned income. § 372.403 leaves out adults outside the group.
+        gross_earned = person("tx_tanf_gross_earned_income", period) * ~person(
+            "tx_tanf_outside_adult", period
+        )
         p = parameters(period).gov.states.tx.tanf.income
 
         is_continuing_recipient = person.spm_unit(

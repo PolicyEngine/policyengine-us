@@ -10,8 +10,10 @@ class tx_tanf_four_month_deduction_applies(Variable):
     documentation = (
         "True in a month with wages above the work expense if nobody in the "
         "unit reports used months of the 90% deduction from January of last year "
-        "through next January, TANF receipt is the same in all twelve months, and "
-        "everybody with such wages is in the certified group."
+        "through next January, TANF receipt is the same in all twelve months, "
+        "everybody with such wages is in the certified group or an adult outside "
+        "it (tx_tanf_outside_adult), and no other filer is unlikely to be a parent "
+        "(tx_tanf_has_unsettled_adult)."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
@@ -21,7 +23,9 @@ class tx_tanf_four_month_deduction_applies(Variable):
     def formula_2016_01_01(spm_unit, period, parameters):
         person = spm_unit.members
         p = parameters(period).gov.states.tx.tanf.income.deductions
-        works = person("tx_tanf_gross_earned_income", period) > p.work_expense
+        works = (
+            person("tx_tanf_gross_earned_income", period) > p.work_expense
+        ) & ~person("tx_tanf_outside_adult", period)
         certified = person("tx_tanf_eligible_child", period) | person(
             "tx_tanf_eligible_parent", period
         )
@@ -47,5 +51,6 @@ class tx_tanf_four_month_deduction_applies(Variable):
             spm_unit.any(works)
             & ~spm_unit.any(works & ~certified)
             & ~spm_unit.any(counted)
+            & ~spm_unit("tx_tanf_has_unsettled_adult", period)
             & same_all_year
         )

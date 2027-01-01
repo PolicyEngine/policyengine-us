@@ -1,0 +1,579 @@
+# Texas Works Handbook A-221 and 1 TAC §§ 372.104 and 372.403. Grants of 2026 for
+# a parent and child: $331, and $336 from October. With a second parent: $418 and
+# $425. Limits after four paid months: $163 and $206 (C-111).
+- name: A grown child who names the same parent is outside with their wages.
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 45, person_id: 1, employment_income: 3_000}
+      child: &child {age: 5, person_id: 2, parent_1_id: 1}
+      adult: &grown {age: 20, person_id: 3, parent_1_id: 1, employment_income: 2_400}
+    marital_units: &single
+      one: {members: [parent]}
+      two: {members: [child]}
+      three: {members: [adult]}
+    tax_units: &returns
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units: &unit
+      unit: {members: &all [parent, child, adult]}
+    households: &texas
+      home: {members: *all, state_code: TX}
+  output:
+    # 250 - 120 = 130. 4×(331 - 13) + 5×(331 - 130) + 3×(336 - 130).
+    tx_regular_tanf: 2895
+    tx_tanf_outside_adult: {2026-06: [false, false, true]}
+    tx_tanf_eligible_parent: {2026-06: [true, false, false]}
+    tx_tanf_has_unsettled_adult: {2026-06: false}
+
+- name: Without IDs a filer 15 years older than the child and 25 younger than the parent is outside.
+  period: 2026
+  input: &no_ids
+    <<: *home
+    people: &no_id_people
+      parent: &plain_parent {age: 45, employment_income: 3_000}
+      child: &plain_child {age: 5}
+      adult: {age: 20, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: Without IDs a filer 16 years older than the child keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      <<: *no_id_people
+      adult: {age: 21, employment_income: 2_400}
+  output:
+    # A brother or sister, or the child's young mother. Counted as a parent without
+    # the four months: 130 × 0.67 + 80 × 0.67 = 140.70. 9×277.30 + 3×284.30.
+    tx_regular_tanf: 3348.60
+    tx_tanf_has_unsettled_adult: {2026-06: true}
+  absolute_error_margin: 0.01
+
+- name: The IDs settle a brother or sister who is 16 years older.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *grown, age: 21}
+  output:
+    tx_regular_tanf: 2895
+
+- name: A filer of 20 who reports an own child may be the young mother.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      <<: *no_id_people
+      adult: {age: 20, employment_income: 2_400, own_children_in_household: 1}
+  output:
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: A filer of 20 beside a parent of 35 keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      <<: *no_id_people
+      parent: {age: 35, employment_income: 3_000}
+  output:
+    # 15 years older than the child and 15 younger than the parent.
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: Two filers of 20 with a child of 5 count as the parents.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      <<: *no_id_people
+      parent: {age: 20, employment_income: 3_000}
+  output:
+    tx_regular_tanf: 1588  # 4×(418 - 13 - 8), then 210 > 206
+
+- name: A filer 11 years older than the child isn't a parent.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      parent: {age: 30, employment_income: 3_000}
+      child: {age: 9}
+      adult: {age: 20, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: Without IDs a filer 20 years older than the parent is a grandparent.
+  period: 2026
+  input: &grand
+    <<: *no_ids
+    people: &grand_people
+      parent: {age: 25, employment_income: 3_000}
+      child: *plain_child
+      adult: {age: 45, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: Without IDs a filer 19 years older than the parent keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      <<: *grand_people
+      adult: {age: 44, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: The parent's own ID shows a grandparent 17 years older.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 25, parent_1_id: 3}
+      adult: {age: 42, person_id: 3, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: An entered partner 21 years older counts as the second parent.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      <<: *grand_people
+      adult: {age: 46, employment_income: 2_400, is_unmarried_partner_of_household_head: true}
+  output:
+    # 130 + 80 = 210 > 206 after four months. 4×(418 - 13 - 8).
+    tx_regular_tanf: 1588
+
+- name: A parent's brother with the same absent parent is outside.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 25, parent_1_id: 9}
+      adult: {<<: *grown, age: 27, parent_1_id: 9}
+  output:
+    tx_regular_tanf: 2895
+
+- name: Unmarried parents on two returns count without IDs.
+  period: 2026
+  input: &parents
+    <<: *no_ids
+    people: &parent_people
+      parent: {age: 35, employment_income: 3_000}
+      child: *plain_child
+      adult: &second {age: 34, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 1588  # 4×(418 - 13 - 8), then 210 > 206
+
+- name: Unmarried parents on two returns count with both IDs, 25 years apart.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 3}
+      adult: {age: 20, person_id: 3, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 1588
+
+- name: A second parent ID for somebody who lives elsewhere rules the partner out.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 35}
+      child: {<<: *child, parent_2_id: 99}
+      adult: {age: 34, person_id: 3, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: A child who names only the first of two filers leaves the second open.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 35}
+      child: *child
+      adult: {age: 34, person_id: 3, employment_income: 2_400}
+  output:
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: Only the filer who claims the child reports an own child.
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      <<: *parent_people
+      parent: {age: 35, employment_income: 3_000, own_children_in_household: 1}
+  output:
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: The wages of a grown child above the needs amount don't count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *grown, employment_income: 12_000}
+  output:
+    # With 1,000 - 120 = 880 the family would fail the test against $650.
+    tx_regular_tanf: 2895
+
+- name: Entered monthly wages of a grown child don't count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45, person_id: 1, tx_tanf_gross_earned_income: 3_000}
+      child: *child
+      adult: {age: 20, person_id: 3, parent_1_id: 1, tx_tanf_gross_earned_income: 2_400}
+  output:
+    tx_regular_tanf: 2895
+
+- name: Wages of a grown child don't count beside a parent who reports used months.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, tx_tanf_disregard_months_used: {2025-12: 1}}
+  output:
+    # Reported months keep the applicant's 33%. 130 × 0.67 = 87.10.
+    # 9×(331 - 87.10) + 3×(336 - 87.10).
+    tx_regular_tanf: 2941.80
+  absolute_error_margin: 0.01
+
+- name: The Social Security of a grandmother doesn't count.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      <<: *grand_people
+      adult: {age: 66, social_security: 9_600}
+  output:
+    tx_regular_tanf: 2895
+
+- name: A parent without wages gets the full grant beside a working grown child.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      parent: {age: 45}
+      child: {age: 9}
+      adult: {age: 19, employment_income: 5_000}
+  output:
+    tx_regular_tanf: 3987  # 9×331 + 3×336
+
+- name: The spouse of a grown child is outside too.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      spouse: {age: 24, person_id: 4, employment_income: 9_000}
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [child]}
+      three: {members: [adult, spouse]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult, spouse]}
+    spm_units: {unit: {members: &four [parent, child, adult, spouse]}}
+    households: {home: {members: *four, state_code: TX}}
+  output:
+    tx_regular_tanf: 2895
+    tx_tanf_outside_adult: {2026-06: [false, false, true, true]}
+
+- name: A grandmother's grown dependent is outside with his wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 25, tax_unit_role_input: HEAD}
+      child: {age: 5, tax_unit_role_input: DEPENDENT}
+      adult: {age: 60, tax_unit_role_input: HEAD}
+      son: {age: 30, tax_unit_role_input: DEPENDENT, employment_income: 5_000}
+    marital_units: &four_single
+      one: {members: [parent]}
+      two: {members: [child]}
+      three: {members: [adult]}
+      four: {members: [son]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult, son]}
+    spm_units: {unit: {members: &with_son [parent, child, adult, son]}}
+    households: {home: {members: *with_son, state_code: TX}}
+  output:
+    tx_regular_tanf: 3987
+    tx_tanf_outside_adult: {2026-06: [false, false, true, true]}
+
+- name: A grown child whom the parent can claim keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *grown, claimable_as_dependent_on_another_return: true}
+  output:
+    # A-1424 takes $313 off the parent's income, and the grant is $3,987 by law.
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: A grown child with no more than the work expense keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *grown, employment_income: 1_440}
+  output:
+    # The parent may be able to claim them (A-1424). 87.10 from the parent.
+    # 9×(418 - 87.10) + 3×(425 - 87.10).
+    tx_regular_tanf: 3991.80
+  absolute_error_margin: 0.01
+
+- name: A grown child with one dollar more than the work expense is outside.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *grown, employment_income: 1_441}
+  output:
+    tx_regular_tanf: 2895
+
+- name: A grown child without legal status or income doesn't count either way.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 20, person_id: 3, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+  output:
+    tx_regular_tanf: 2895
+    tx_tanf_has_unsettled_adult: {2026-06: false}
+
+- name: A brother or sister of 17 on a return of their own keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, tax_unit_role_input: HEAD}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      adult: {<<: *grown, age: 17, tax_unit_role_input: HEAD}
+  output:
+    # By law a third member of the group, as a child. Counted as a parent here.
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: A grown child with a baby on their own return keeps the applicant's amount.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      adult: {<<: *grown, age: 22}
+      baby: {age: 1, person_id: 4, parent_1_id: 3}
+    marital_units:
+      <<: *single
+      four: {members: [baby]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult, baby]}
+    spm_units: {unit: {members: &with_baby [parent, child, adult, baby]}}
+    households: {home: {members: *with_baby, state_code: TX}}
+  output:
+    # Two families by law, one of four here. 9×(470 - 140.70) + 3×(477 - 140.70).
+    tx_regular_tanf: 3972.60
+  absolute_error_margin: 0.01
+
+- name: A grandmother who claims the baby of a working daughter is outside.
+  period: 2026
+  input:
+    <<: *home
+    people: &three_ages
+      parent: *parent
+      child: &baby {age: 1, person_id: 2, parent_1_id: 3}
+      adult: *grown
+  output:
+    # The mother's wages count. 200 - 120 = 80. 4×(331 - 8) + 5×(331 - 80)
+    # + 3×(336 - 80).
+    tx_regular_tanf: 3315
+    tx_tanf_eligible_parent: {2026-06: [false, false, true]}
+    tx_tanf_outside_adult: {2026-06: [true, false, false]}
+
+- name: Without IDs the home with the claimed baby keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      <<: *no_id_people
+      child: {age: 1}
+  output:
+    tx_regular_tanf: 3348.60
+  absolute_error_margin: 0.01
+
+- name: A claimed second parent counts beside a working grandmother.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 3_000, tax_unit_role_input: HEAD}
+      second: {age: 34, person_id: 4, tax_unit_role_input: DEPENDENT}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 4, tax_unit_role_input: DEPENDENT}
+      adult: {age: 60, person_id: 3, employment_income: 2_400, tax_unit_role_input: HEAD}
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [second]}
+      three: {members: [child]}
+      four: {members: [adult]}
+    tax_units:
+      first: {members: [parent, second, child]}
+      second: {members: [adult]}
+    spm_units: {unit: {members: &claimed_home [parent, second, child, adult]}}
+    households: {home: {members: *claimed_home, state_code: TX}}
+  output:
+    # Both parents and the child. 4×(418 - 13) + 5×(418 - 130) + 3×(425 - 130).
+    tx_regular_tanf: 3945
+    tx_tanf_eligible_parent: {2026-06: [true, true, false, false]}
+
+- name: A third filer beside a couple who claim the child keeps the applicant's amount.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 3_000}
+      spouse: {age: 34}
+      child: *plain_child
+      adult: {age: 30, employment_income: 2_400}
+    marital_units:
+      one: {members: [parent, spouse]}
+      two: {members: [child]}
+      three: {members: [adult]}
+    tax_units:
+      first: {members: [parent, spouse, child]}
+      second: {members: [adult]}
+    spm_units: {unit: {members: &couple_home [parent, spouse, child, adult]}}
+    households: {home: {members: *couple_home, state_code: TX}}
+  output:
+    tx_regular_tanf: 3972.60  # 9×(470 - 140.70) + 3×(477 - 140.70)
+  absolute_error_margin: 0.01
+
+- name: A spouse on a separate return counts as before.
+  period: 2026
+  input:
+    <<: *no_ids
+    people:
+      parent: {age: 50, employment_income: 3_000}
+      child: *plain_child
+      adult: {age: 30, employment_income: 2_400}
+    marital_units:
+      one: {members: [parent, adult]}
+      two: {members: [child]}
+  output:
+    tx_regular_tanf: 1588  # 4×(418 - 13 - 8), then 210 > 206
+
+- name: A grandmother beside a parent on SSI keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      <<: *grand_people
+      parent: {age: 25, ssi: 7_200}
+  output:
+    # The parent is out of the grant. 80 × 0.67 = 53.60.
+    # 9×(331 - 53.60) + 3×(336 - 53.60).
+    tx_regular_tanf: 3343.80
+  absolute_error_margin: 0.01
+
+- name: A grandmother beside a parent of 17 keeps the applicant's amount.
+  period: 2026
+  input:
+    <<: *grand
+    people:
+      parent: {age: 17, tax_unit_role_input: HEAD}
+      child: {age: 1, tax_unit_role_input: DEPENDENT}
+      adult: {age: 45, employment_income: 2_400, tax_unit_role_input: HEAD}
+  output:
+    # § 372.403(5) counts her income. 9×(418 - 53.60) + 3×(425 - 53.60).
+    tx_regular_tanf: 4393.80
+  absolute_error_margin: 0.01
+
+- name: A grandmother who cares for a child alone stays in the group.
+  period: 2026
+  input:
+    people:
+      adult: {age: 58, person_id: 3, employment_income: 3_000}
+      child: {<<: *child, parent_1_id: 8, parent_2_id: 9}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+    tax_units: {first: {members: &pair [adult, child]}}
+    spm_units: {unit: {members: *pair}}
+    households: {home: {members: *pair, state_code: TX}}
+  output:
+    tx_regular_tanf: 2895
+
+- name: A family with a grown child beside unmarried parents without IDs.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      p2: &p2 {age: 35, employment_income: 3_000}
+      c2: *plain_child
+      a2: *second
+    marital_units: &six_single
+      <<: *single
+      four: {members: [p2]}
+      five: {members: [c2]}
+      six: {members: [a2]}
+    tax_units: &four_returns
+      <<: *returns
+      third: {members: [p2, c2]}
+      fourth: {members: [a2]}
+    spm_units:
+      one: {members: *all}
+      two: {members: &others [p2, c2, a2]}
+    households:
+      one: {members: *all, state_code: TX}
+      two: {members: *others, state_code: TX}
+  output:
+    tx_regular_tanf: [2895, 1588]
+
+- name: Unmarried parents without IDs beside a family with a grown child.
+  period: 2026
+  input:
+    people:
+      p2: *p2
+      c2: *plain_child
+      a2: *second
+      parent: *parent
+      child: *child
+      adult: *grown
+    marital_units: *six_single
+    tax_units: *four_returns
+    spm_units:
+      two: {members: *others}
+      one: {members: *all}
+    households:
+      two: {members: *others, state_code: TX}
+      one: {members: *all, state_code: TX}
+  output:
+    tx_regular_tanf: [1588, 2895]
+
+- name: Nobody is outside before January 2016.
+  period: 2015
+  input: *home
+  output:
+    tx_tanf_outside_adult: {2015-12: [false, false, false]}
+    tx_tanf_eligible_parent: {2015-12: [true, false, true]}
+
+- name: The grown child is outside from January 2016.
+  period: 2016
+  input: *home
+  output:
+    tx_tanf_outside_adult: {2016-01: [false, false, true]}
+    tx_tanf_eligible_parent: {2016-01: [true, false, false]}
