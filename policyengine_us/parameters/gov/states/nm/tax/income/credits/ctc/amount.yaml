@@ -23,6 +23,11 @@ metadata:
       href: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/608063af-0c4c-4f28-ba42-cf40e04557ca/PITbook2021.pdf
     - title: New Mexico Taxation and Revenue Department, FYI-109, 2026 Inflation Adjustments, page 3, Tax Year 2026 Child Income Tax Credit Income Table
       href: https://realfile.tax.newmexico.gov/FYI-109.pdf#page=3
+# NMSA 7-2-18.34(D) adjusts each amount for tax years up to 2031
+# (new_mexico_child_credit_amount): the 2023 table's amount times September
+# CPI-U over September 2022, rounded down to the whole dollar and never
+# lower than the year before's (FYI-109 names September 2022 as the base).
+# Later years keep 2031's amounts.
 brackets:
   - threshold:
       # If the AGI is less than 0, the filer may claim the full credit
@@ -33,6 +38,11 @@ brackets:
         2024-01-01: 622
         2025-01-01: 637
         2026-01-01: 656
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 25_000
     amount:
@@ -41,6 +51,11 @@ brackets:
         2024-01-01: 414
         2025-01-01: 424
         2026-01-01: 437
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 50_000
     amount:
@@ -49,6 +64,11 @@ brackets:
         2024-01-01: 207
         2025-01-01: 212
         2026-01-01: 218
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 75_000
     amount:
@@ -57,6 +77,11 @@ brackets:
         2024-01-01: 103
         2025-01-01: 106
         2026-01-01: 109
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 100_000
     amount:
@@ -65,6 +90,11 @@ brackets:
         2024-01-01: 77
         2025-01-01: 79
         2026-01-01: 82
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 200_000
     amount:
@@ -73,6 +103,11 @@ brackets:
         2024-01-01: 51
         2025-01-01: 53
         2026-01-01: 54
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced
   - threshold:
       2023-01-01: 350_000
     amount:
@@ -80,3 +115,8 @@ brackets:
         2023-01-01: 25
         2025-01-01: 26
         2026-01-01: 27
+      metadata:
+        calculated:
+          function: policyengine_us.parameter_calculations.states:new_mexico_child_credit_amount
+          inputs:
+            - gov.bls.cpi.cpi_u_nsa_september_spliced

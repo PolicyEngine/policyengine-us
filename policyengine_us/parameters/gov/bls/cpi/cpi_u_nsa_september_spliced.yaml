@@ -1,4 +1,4 @@
-description: Federal programs that index by September prices take the not seasonally adjusted Consumer Price Index for All Urban Consumers for September of the year before from this series.
+description: Federal programs and New Mexico's low-income rebate and child credit, which index by September prices, take the not seasonally adjusted Consumer Price Index for All Urban Consumers for September of the year before from this series.
 values:
   # Calculated (september_cpi_u_spliced): each published September stands.
   # A later September is the last published one grown by the change in the

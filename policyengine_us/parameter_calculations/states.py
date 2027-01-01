@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+from fractions import Fraction
 from typing import TYPE_CHECKING
 
 from policyengine_core.periods import MONTH, instant
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
 CPI_U = "gov.bls.cpi.cpi_u"
 CPI_U_NSA_DECEMBER = "gov.bls.cpi.cpi_u_nsa_december"
 CPI_W = "gov.bls.cpi.cpi_w"
+SEPTEMBER_CPI_U = "gov.bls.cpi.cpi_u_nsa_september_spliced"
 MONTHS_IN_YEAR = 12
 
 # Arkansas
@@ -247,6 +249,38 @@ def michigan_household_resources_limit(
         date = january(year)
         last_positive_step = math.ceil(1 / Decimal(str(rate(date)))) - 1
         values[date] = start(date) + last_positive_step * increment(date)
+    return values
+
+
+# New Mexico
+
+NM_CHILD_CREDIT_TABLE_YEAR = 2023
+NM_CHILD_CREDIT_LAST_ADJUSTED_YEAR = 2031
+
+
+def new_mexico_child_credit_amount(inputs: CalculationInputs) -> dict[str, int]:
+    """A New Mexico child income tax credit amount, NMSA 7-2-18.34(D), for the
+    years after its last law value, up to 2031.
+
+    Each year's amount is the 2023 table's amount times September CPI-U over
+    September 2022 (the September index's values for the year and for 2023),
+    rounded down to the whole dollar, and never below the year before's. The
+    statute adjusts the amounts for tax years up to 2031, so later years keep
+    2031's. The arithmetic is exact: each number counts as the decimal it
+    prints as. Values run to the earlier of 2031 and the year of the index's
+    last value.
+    """
+    index = InputSeries.of_input(inputs, SEPTEMBER_CPI_U)
+    own = InputSeries.own(inputs)
+    table_amount = Fraction(repr(own(january(NM_CHILD_CREDIT_TABLE_YEAR))))
+    table_level = Fraction(repr(index(january(NM_CHILD_CREDIT_TABLE_YEAR))))
+    amount = own.last_entry.value
+    values = {}
+    last_year = min(NM_CHILD_CREDIT_LAST_ADJUSTED_YEAR, index.last_year)
+    for year in range(own.last_year + 1, last_year + 1):
+        level = Fraction(repr(index(january(year))))
+        amount = max(amount, math.floor(table_amount * level / table_level))
+        values[january(year)] = amount
     return values
 
 

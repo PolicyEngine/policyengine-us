@@ -1,7 +1,6 @@
 """Unified script to extend all uprating factors through 2100."""
 
 import math
-from fractions import Fraction
 from types import MappingProxyType
 from typing import Dict, Mapping, Optional, Tuple
 
@@ -639,70 +638,6 @@ def get_projected_cpi_u_for_month(cpi: Parameter, month: Instant) -> float:
     return anchors[-1][1]
 
 
-def get_september_cpi_u_values(cpi: ParameterNode, year: int) -> Tuple[float, float]:
-    """The CPI-U for September two years and one year before ``year``.
-
-    CMS indexes the Medicaid home equity limits and the Part D low-income
-    subsidy resource limits for ``year`` by the change from September of
-    ``year - 2`` to September of ``year - 1`` in the not seasonally adjusted
-    CPI-U. ``cpi`` is the ``gov.bls.cpi`` node. The published Septembers in
-    ``cpi_u_nsa_september`` are used when both are available. Otherwise both
-    Septembers come from the model's not seasonally adjusted CPI-U series
-    through ``get_projected_cpi_u_for_month``, so the two are never mixed.
-    CBO supplies annual averages for projected months, so those months have
-    no seasonal pattern. Returns ``(prior September, later September)``.
-    """
-    september = cpi.cpi_u_nsa_september
-    # Only September instants are BLS values, so any other instant is
-    # skipped. The published years skip 1989 to 2017, so a year uses them
-    # only when both of its Septembers are published; otherwise a missing
-    # year would read the last September before it.
-    published = {
-        int(value.instant_str[:4])
-        for value in september.values_list
-        if value.instant_str.endswith("-09-01")
-    }
-    if {year - 2, year - 1} <= published:
-        return september(f"{year - 2}-09-01"), september(f"{year - 1}-09-01")
-    return (
-        get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 2}-09-01")),
-        get_projected_cpi_u_for_month(cpi.cpi_u, instant(f"{year - 1}-09-01")),
-    )
-
-
-def extend_nm_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) -> None:
-    """Project the New Mexico rebate and child credit under NMSA 7-2-14(F)
-    and 7-2-18.34(D). FYI-109 (October 2026), pp. 2-3, identifies the
-    respective September CPI-U bases as 2021 and 2022.
-    """
-    tax = parameters.gov.states.nm.tax.income
-    cpi = parameters.gov.bls.cpi
-    # Use the original table each year. Only the minimum depends on the
-    # preceding amount. Keep exact ratios through the whole-dollar floor.
-    septembers = {}
-    schedules = (
-        (tax.rebates.low_income.amount.children.values(), 2021, 2021, end_year),
-        ((tax.credits.ctc.amount,), 2023, 2022, min(end_year, 2031)),
-    )
-    for scales, table_year, base_year, last_year in schedules:
-        base = Fraction(str(cpi.cpi_u_nsa_september(f"{base_year}-09-01")))
-        for scale in scales:
-            for bracket in scale.brackets:
-                amount = bracket.amount
-                original = amount(f"{table_year}-01-01")
-                if not original:
-                    continue
-                published = max(int(v.instant_str[:4]) for v in amount.values_list)
-                previous = amount(f"{published}-01-01")
-                for year in range(published + 1, last_year + 1):
-                    if year not in septembers:
-                        _, current = get_september_cpi_u_values(cpi, year)
-                        septembers[year] = Fraction(str(current))
-                    projected = original * septembers[year] // base
-                    previous = max(previous, projected)
-                    amount.update(start=instant(f"{year}-01-01"), value=previous)
-
-
 def extend_nsa_cpi_u_projections(parameters: ParameterNode) -> None:
     """Append calendar-year CPI-U forecast points to the independent NSA series.
 
@@ -1174,7 +1109,6 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # Independent state schedules use unchained NSA observations and keep
     # published anchors; future monthly NSA values are explicitly forecasts.
     extend_nsa_cpi_u_projections(parameters)
-    extend_nm_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
 
     # The 26 U.S.C. 1(f)(3) index, which the limits on a dependent's standard
     # deduction (63(c)(4), 1987 and 1997 bases) and the educator expense cap

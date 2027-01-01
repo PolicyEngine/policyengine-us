@@ -64,9 +64,10 @@ def wisconsin_cpi(inputs: CalculationInputs) -> dict[str, float]:
 def september_cpi_u_spliced(inputs: CalculationInputs) -> dict[str, float]:
     """The not seasonally adjusted CPI-U for September of the year before.
 
-    CMS indexes the Medicaid home equity limits, and SSA the Part D
-    low-income subsidy and Medicare Savings Program resource limits, by
-    September CPI-U. Each published September stands. A later September is
+    CMS indexes the Medicaid home equity limits, SSA the Part D
+    low-income subsidy and Medicare Savings Program resource limits, and New
+    Mexico its low-income rebate and child credit, by September CPI-U. Each
+    published September stands. A later September is
     the last published one grown by the change in the model's CPI-U between
     the two Septembers (``get_projected_cpi_u_for_month``), so the level
     difference between the seasonally adjusted forecast and the published
