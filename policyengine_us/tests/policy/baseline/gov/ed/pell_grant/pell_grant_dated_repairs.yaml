@@ -181,3 +181,43 @@
       # The partner reports both children. 26,355 < 30,000 < 52,710
       # (175% and 350% of 15,060), so only the minimum is due.
       shared: {pell_grant: 740}
+
+# Schedule 1 line 3 rounds -999.50 to -1,000. The entered 1,000 leaves
+# 1,000 - 1,000 = 0 more to deduct. Without an entry the loss is already
+# on line 3. At -999.49 the entered deduction leaves 1,000 - 999 = 1.
+# All three have AGI 24,783 - 1,000 = 23,783 > 13,590 x 175% = 23,782.50.
+# Payroll tax rounds to 345 + 1,475 in each case. The 2022 Tax Table gives
+# 1,094 on 10,833. (23,783 - 1,094 - 1,820 - 17,310) / 2 = 1,779.50,
+# rounded to 1,780. 7,395 - 1,780 = 5,615.
+- name: Students with an entered or calculated loss at the half-dollar boundary
+  period: 2024
+  input:
+    people:
+      entered: &loss
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 24783, 2024: 24783}
+        self_employment_income: {2022: -999.50, 2024: -999.50}
+      blank: *loss
+      below: {<<: *loss, self_employment_income: {2022: -999.49, 2024: -999.49}}
+    tax_units:
+      first: {<<: &filed {pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}, members: [entered], loss_ald: {2022: 1000}}
+      second: {<<: *filed, members: [blank]}
+      third: {<<: *filed, members: [below], loss_ald: {2022: 1000}}
+    marital_units: &singles
+      first: {members: [entered]}
+      second: {members: [blank]}
+      third: {members: [below]}
+    spm_units: *singles
+    households:
+      first: {members: [entered], state_code: TX}
+      second: {members: [blank], state_code: TX}
+      third: {members: [below], state_code: TX}
+  output:
+    pell_grant_primary_income: [23783, 23783, 23783]
+    people:
+      entered: {pell_grant: 5615}
+      blank: {pell_grant: 5615}
+      below: {pell_grant: 5615}
