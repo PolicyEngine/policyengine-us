@@ -82,12 +82,16 @@ def people_who_count(person, period, *, for_family_size=False):
         grandparent = np.zeros(person.count, dtype=bool)
         for index in (first, second):
             grandparent[index[parent & (index >= 0)]] = True
+        # 8.9.3.11.C(1) counts the parents' legal dependents, including
+        # those who file their own returns.
         return (
             ~outside
             | ~couple.any(child_or_sibling)
             | couple.any(grandparent)
             | ~person("is_adult", year)
             | person("is_tax_unit_dependent", year)
+            | person("claimed_as_dependent_on_another_return", year)
+            | person.tax_unit.any(parent & filer)
         )
     # A dependent parent can be on the excluded grandparent's return.
     return (filer & ~outside) | (parent & unit.any(outside))
