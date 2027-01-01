@@ -1,11 +1,67 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    has_parent_ids,
     tax_unit_parent_indices,
 )
 
 
 NO_MEDICAID_CLAIMING_TAX_UNIT_ID = 0
+
+
+def no_parent_entries(person, period):
+    return ~person.tax_unit.any(
+        has_parent_ids(person, period)
+        | (person("own_children_in_household", period) > 0)
+    )
+
+
+def shares_claimed_children(person, period, claimed_child):
+    # Even across generations, infer a second parent if their count
+    # covers all the children and the head's exceeds the older dependents.
+    own = person("own_children_in_household", period)
+    children = person.tax_unit.sum(claimed_child)
+    grown = person.tax_unit.sum(
+        person("is_tax_unit_dependent", period) & ~claimed_child
+    )
+    filer_own = person.tax_unit.max(person("is_tax_unit_head", period) * own)
+    return (own > 0) & (own >= children) & (filer_own > grown)
+
+
+def listed_parent_adjustment(person, period, values):
+    """Adjust the shared tax total for each applicant under 435.603(f)."""
+    failed = person("medicaid_listed_claim_fails", period)
+    if not np.any(failed):
+        return 0
+    # A child claimed by the listed parent still counts in their own sum.
+    claimed = person("medicaid_claimed_by_listed_parent", period)
+    removed = person.tax_unit.sum(
+        values * claimed * medicaid_in_current_tax_household(person, period)
+    )
+    adjustment = where(claimed, 0, -removed)
+    dependent = person("is_tax_unit_dependent", period)
+    unlinked_child = (
+        dependent
+        & person("medicaid_non_filer_child_age_eligible", period)
+        & ~has_parent_ids(person, period)
+    )
+    if not np.any(unlinked_child):
+        return adjustment
+
+    # Without links, preserve both likely parents for the child. A head
+    # reporting all dependents as children identifies siblings instead.
+    head = person("is_tax_unit_head", period)
+    age = person("age", period)
+    partner = np.abs(person.tax_unit.max(head * age) - age) < PARENT_AGE_GAP
+    head_count = person.tax_unit.max(head * person("own_children_in_household", period))
+    restore = failed & where(
+        partner,
+        no_parent_entries(person, period),
+        ~person("medicaid_listed_adult_must_file", period)
+        & (head_count < person.tax_unit.sum(dependent)),
+    )
+    return adjustment + unlinked_child * person.tax_unit.sum(values * restore)
 
 
 def _sum_by_positive_id(target_id, member_id, values):

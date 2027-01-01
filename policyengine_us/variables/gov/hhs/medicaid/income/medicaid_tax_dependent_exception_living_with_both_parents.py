@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    shares_claimed_children,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
 )
@@ -41,18 +44,10 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             family_parents += (
                 (member >= 0) & parent[member] & ~is_in_law(member, own_index)
             )
-        # Even across generations, infer a second parent if their count
-        # covers all the children and the head's exceeds the older dependents.
         age = person("age", period)
         head = person("is_tax_unit_head", period)
         filer_age = person.tax_unit.max(head * age)
-        own = person("own_children_in_household", period)
-        children = person.tax_unit.sum(claimed_child)
-        grown = person.tax_unit.sum(
-            person("is_tax_unit_dependent", period) & ~claimed_child
-        )
-        filer_own = person.tax_unit.max(head * own)
-        shared = (own > 0) & (own >= children) & (filer_own > grown)
+        shared = shares_claimed_children(person, period, claimed_child)
         listed_partner = person("medicaid_listed_claim_fails", period) & (
             (np.abs(filer_age - age) < PARENT_AGE_GAP) | shared
         )

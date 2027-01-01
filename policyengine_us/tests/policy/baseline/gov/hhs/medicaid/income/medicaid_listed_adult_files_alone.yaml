@@ -515,3 +515,319 @@
   output:
     people:
       parent: {medicaid_household_size: 1, is_medicaid_eligible: true}
+
+- name: Claim repair with a named parent earning more
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &named_home
+      grandparent: {<<: *grandparent, age: 56, employment_income: 24400}
+      parent: {<<: *parent, age: 29, employment_income: 32100}
+      child: {<<: *child, age: 4}
+  # IRC 152(c)(4)(C): 24,400 < 32,100. Alone, 24,400 > 22,032.
+  # With the child, 29,868 < 32,100 < 35,064.
+  output: &higher_parent
+    people:
+      grandparent: {medicaid_household_size: 1, medicaid_household_income: 24400.0000, is_medicaid_eligible: false}
+      parent: {medicaid_household_size: 2, medicaid_household_income: 32100.0000, is_medicaid_eligible: false}
+      child: {is_medicaid_eligible: true}
+
+- name: Claim repair with one child reported by each generation
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {age: 56, employment_income: 24400, own_children_in_household: 1, is_tax_unit_head: true}
+      parent: {age: 29, employment_income: 32100, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 4, is_tax_unit_dependent: true}
+  # One child each gives the same split: 24,400 > 22,032 and 29,868 < 32,100 < 35,064.
+  output: *higher_parent
+
+- name: Claim repair one cent below the tie
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {grandparent: {<<: *grandparent, employment_income: 24999.99}, parent: *parent, child: *child}
+  # 24,999.99 > 22,032 alone. The parent claims the child, 25,000 < 29,868.
+  output: &tie_split
+    people:
+      grandparent: {medicaid_household_size: 1, is_medicaid_eligible: false}
+      parent: {medicaid_household_size: 2, is_medicaid_eligible: true}
+
+- name: Claim repair at the tie
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {grandparent: {<<: *grandparent, employment_income: 25000}, parent: *parent, child: *child}
+  # Equal AGI leaves the child with the parent. 22,032 < 25,000 < 29,868.
+  output: *tie_split
+
+- name: Claim repair one cent above the tie
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {grandparent: {<<: *grandparent, employment_income: 25000.01}, parent: *parent, child: *child}
+  # 25,000.01 wins the claim and is below 29,868. Alone, 25,000 > 22,032.
+  output:
+    people:
+      grandparent: {medicaid_household_size: 2, is_medicaid_eligible: true}
+      parent: {medicaid_household_size: 1, is_medicaid_eligible: false}
+
+- name: Claim repair keeps the parent's brother with the filer
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *grandparent, age: 52, employment_income: 34000}
+      second: {<<: *parent, employment_income: 34500}
+      child_of_3: {<<: *child, age: 4}
+      child_of_5: {age: 10, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+  # Both adults and the older child exceed 29,868. At age 4, 34,500 < 35,064.
+  output:
+    medicaid_household_size: [2, 2, 2, 2]
+    is_medicaid_eligible: [false, false, true, false]
+
+- name: Claim repair keeps both parents for twins without links
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people: &twins
+      first: &young_head {age: 30, employment_income: 23000, is_tax_unit_head: true}
+      second: &partner {age: 26, employment_income: 40000, is_tax_unit_dependent: true}
+      child_of_3: &four {age: 4, is_tax_unit_dependent: true}
+      child_of_5: *four
+  # 23,000 < 37,704, 40,000 > 22,032. Together 23,000 + 40,000 > 53,460.
+  output:
+    medicaid_household_size: [3, 1, 4, 4]
+    medicaid_household_income: [23000.0000, 40000.0000, 63000.0000, 63000.0000]
+    is_medicaid_eligible: [true, false, false, false]
+
+- name: Claim repair respects twins naming only the filer
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *young_head, person_id: 1}
+      second: {<<: *partner, person_id: 2}
+      child_of_3: {<<: *four, person_id: 3, parent_1_id: 1}
+      child_of_5: {<<: *four, person_id: 4, parent_1_id: 1}
+  # Only one parent identified. 23,000 < 44,268 for three.
+  output:
+    people:
+      child_of_3: &one_parent {medicaid_household_size: 3, medicaid_household_income: 23000.0000, is_medicaid_eligible: true}
+      child_of_5: *one_parent
+
+- name: Claim repair counts a nonfiling parent with child counts
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {age: 50, employment_income: 40000, own_children_in_household: 1, is_tax_unit_head: true}
+      parent: {age: 25, employment_income: 12000, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: *child_of_5
+  # 12,000 < 16,100 so only 40,000 counts. 12 * ceil(27,320 * 1.62 / 12) = 44,268.
+  output: &nonfiling_child
+    people:
+      child: {medicaid_household_size: 3, medicaid_household_income: 40000.0000, is_medicaid_eligible: true}
+
+- name: Claim repair counts a nonfiling parent without links
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &nonfilers
+      grandparent: &older_head {age: 50, employment_income: 40000, is_tax_unit_head: true}
+      parent: &nonfiling {age: 25, employment_income: 12000, is_tax_unit_dependent: true}
+      child: *child_of_5
+  # Three members and only the head's wages, 40,000 < 44,268.
+  output: *nonfiling_child
+
+- name: Claim repair just below the child limit
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *nonfilers, grandparent: {<<: *older_head, employment_income: 44267.99}}
+  # 44,267.99 < 44,268.
+  output: &within_limit {people: {child: {medicaid_household_size: 3, is_medicaid_eligible: true}}}
+
+- name: Claim repair at the child limit
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *nonfilers, grandparent: {<<: *older_head, employment_income: 44268}}
+  # 44,268 / 12 = 3,689, inclusive.
+  output: *within_limit
+
+- name: Claim repair one cent above the child limit
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *nonfilers, grandparent: {<<: *older_head, employment_income: 44268.01}}
+  # 44,268.01 > 44,268.
+  output: &over_limit {people: {child: {medicaid_household_size: 3, is_medicaid_eligible: false}}}
+
+- name: Claim repair one dollar above the child limit
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *nonfilers, grandparent: {<<: *older_head, employment_income: 44269}}
+  # 44,269 > 44,268.
+  output: *over_limit
+
+- name: Claim repair with both children reported by the head
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *nonfilers, grandparent: {<<: *older_head, own_children_in_household: 2}}
+  # The grown sibling is excluded. 40,000 > 35,064 for two.
+  output:
+    people:
+      child: {medicaid_household_size: 2, medicaid_household_income: 40000.0000, is_medicaid_eligible: false}
+
+- name: Claim repair infers three generations without entries
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &inferred
+      grandparent: &lower_head {age: 55, employment_income: 24000, is_tax_unit_head: true}
+      parent: &higher_adult {age: 28, employment_income: 26000, is_tax_unit_dependent: true}
+      child: *child_of_5
+  # 24,000 > 22,032. The parent claims the child, 26,000 < 29,868.
+  output:
+    people:
+      grandparent: {medicaid_household_size: 1, is_medicaid_eligible: false}
+      parent: {medicaid_household_size: 2, medicaid_household_income: 26000.0000, is_medicaid_eligible: true}
+      child: {is_medicaid_eligible: true}
+
+- name: Claim repair gives the higher earning grandparent the claim
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, grandparent: {<<: *lower_head, employment_income: 26000.01}}
+  # 26,000.01 > 26,000 so the parent files alone above 22,032.
+  output: &adult_alone {people: {parent: {medicaid_household_size: 1, is_medicaid_eligible: false}}}
+
+- name: Claim repair respects a named sibling
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      grandparent: {<<: *grandparent, employment_income: 24000}
+      parent: {<<: *parent, employment_income: 26000}
+      child: {<<: *child, parent_1_id: 1}
+  # 24,000 < 29,868 for two. Alone, 26,000 > 22,032.
+  output:
+    medicaid_household_size: [2, 1, 2]
+    medicaid_household_income: [24000.0000, 26000.0000, 24000.0000]
+    is_medicaid_eligible: [true, false, true]
+
+- name: Claim repair keeps shared children with unmarried parents fourteen years apart
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people:
+      first: {<<: *first, age: 44, employment_income: 20500}
+      second: {<<: *second, employment_income: 25500}
+      child_of_3: *child_of_3
+      child_of_5: *child_of_5
+  # 20,500 < 37,704 and 25,500 > 22,032. Both children count 46,000 < 53,460.
+  output:
+    medicaid_household_size: [3, 1, 4, 4]
+    is_medicaid_eligible: [true, false, true, true]
+
+- name: Claim repair with the linked family first
+  period: 2026
+  input:
+    people:
+      <<: [*twins, *named_home]
+      older: *older_head
+      adult: *nonfiling
+      younger: *child_of_5
+    marital_units: &mixed_singles
+      <<: [*apart, *unmarried_apart]
+      older: {members: [older]}
+      adult: {members: [adult]}
+      younger: {members: [younger]}
+    tax_units: &mixed_returns
+      linked: *generations
+      couple: *unmarried
+      low: &low_members {members: [older, adult, younger]}
+    families: *mixed_returns
+    spm_units: *mixed_returns
+    households:
+      linked: &linked_pa {<<: *generations, state_code: PA}
+      couple: &couple_pa {<<: *unmarried, state_code: PA}
+      low: &low_pa {<<: *low_members, state_code: PA}
+  # Separate returns: 24,400 > 22,032, 63,000 > 53,460 and 40,000 < 44,268.
+  output: &independent
+    people:
+      grandparent: {medicaid_household_size: 1, medicaid_household_income: 24400.0000, is_medicaid_eligible: false}
+      child_of_3: {medicaid_household_size: 4, medicaid_household_income: 63000.0000, is_medicaid_eligible: false}
+      younger: {medicaid_household_size: 3, medicaid_household_income: 40000.0000, is_medicaid_eligible: true}
+
+- name: Claim repair with the linked family last
+  period: 2026
+  input:
+    people:
+      <<: [*named_home, *twins, {older: *older_head, adult: *nonfiling, younger: *child_of_5}]
+    marital_units: *mixed_singles
+    tax_units: &reverse_returns
+      low: *low_members
+      couple: *unmarried
+      linked: *generations
+    families: *reverse_returns
+    spm_units: *reverse_returns
+    households: {low: *low_pa, couple: *couple_pa, linked: *linked_pa}
+  # Reversing returns keeps the same totals of 24,400, 63,000 and 40,000.
+  output: *independent
+
+- name: Claim repair with eleven years between adults
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, grandparent: {<<: *lower_head, age: 39}}
+  # 39 - 28 < 12. The child counts 24,000 + 26,000 > 44,268.
+  output:
+    medicaid_household_size: [2, 1, 3]
+    is_medicaid_eligible: [true, false, false]
+
+- name: Claim repair with twelve years between adults
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, grandparent: {<<: *lower_head, age: 40}}
+  # 40 - 28 = 12. The parent claims the child, 26,000 < 29,868.
+  output: &inferred_split
+    medicaid_household_size: [1, 2, 2]
+    is_medicaid_eligible: [false, true, true]
+
+- name: Claim repair with thirteen years between adults
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, grandparent: {<<: *lower_head, age: 41}}
+  # 41 - 28 > 12. The parent claims the child, 26,000 < 29,868.
+  output: *inferred_split
+
+- name: Claim repair with eleven years between dependent siblings
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, child: {<<: *child_of_5, age: 17}}
+  # 28 - 17 < 12. Alone, 26,000 > 22,032.
+  output: *adult_alone
+
+- name: Claim repair with twelve years between parent and child
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, child: {<<: *child_of_5, age: 16}}
+  # 28 - 16 = 12. With one child, 26,000 < 29,868.
+  output: *inferred_split
+
+- name: Claim repair with thirteen years between parent and child
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *inferred, child: {<<: *child_of_5, age: 15}}
+  # 28 - 15 > 12. With one child, 26,000 < 29,868.
+  output: *inferred_split

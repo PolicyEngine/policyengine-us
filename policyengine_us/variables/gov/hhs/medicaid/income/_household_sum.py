@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.model_api import where
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    listed_parent_adjustment,
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
     medicaid_in_current_tax_household,
@@ -46,6 +47,7 @@ def medicaid_household_sum(
     # elsewhere share (42 CFR 435.603(f)(2) and (f)(4)).
     tax_household = (
         person.tax_unit.sum(values * medicaid_in_current_tax_household(person, period))
+        + listed_parent_adjustment(person, period, values)
         + separate_spouse_values
         + person.tax_unit.sum(medicaid_filer_spouse_sum(person, period, values))
         + medicaid_external_claimed_sum(

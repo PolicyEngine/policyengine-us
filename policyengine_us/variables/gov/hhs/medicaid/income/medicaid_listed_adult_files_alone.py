@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    no_parent_entries,
+    shares_claimed_children,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     linked_child_count,
@@ -23,43 +26,31 @@ class medicaid_listed_adult_files_alone(Variable):
     )
 
     def formula(person, period, parameters):
-        # As in medicaid_listed_claim_fails.
-        if period.start.year < FIRST_MODELED_YEAR:
-            return person.filled_array(False)
-        # Nobody can claim this adult, so the threshold is a single filer's,
-        # not a dependent's.
-        irs = parameters(period).gov.irs
-        standard = irs.deductions.standard
-        exemption = irs.income.exemption
-        age = person("age", period)
-        aged = age >= standard.aged_or_blind.age_threshold
-        threshold = (
-            standard.amount.SINGLE
-            + aged * standard.aged_or_blind.amount.SINGLE
-            + (0 if exemption.suspended else exemption.amount)
-        )
-        gross_income = person("medicaid_irs_gross_income", period).astype(np.float64)
-        # IRC 6012(f) requires income strictly above the threshold.
-        excess = np.round(gross_income - threshold, 2)
-        rule = irs.income.filing_requirement.standard_deduction_rule.applies
-        must_file = where(rule, excess > 0, excess >= 0)
-        listed_filer = person("medicaid_listed_claim_fails", period) & must_file
+        listed_filer = person("medicaid_listed_adult_must_file", period)
         if not np.any(listed_filer):
             return listed_filer
 
         # IRC 152(c)(4)(C): a nonparent can claim the child only with
         # higher AGI. Otherwise count the child with the filing parent.
-        child = person("is_tax_unit_dependent", period) & ~person(
-            "medicaid_claimed_by_parent_in_tax_unit", period
-        )
-        has_child = linked_child_count(person, period, child) > 0
+        dependent = person("is_tax_unit_dependent", period)
+        claimed = person("medicaid_claimed_by_parent_in_tax_unit", period)
+        has_child = linked_child_count(person, period, dependent & ~claimed) > 0
         # For children without links, avoid treating a likely partner
         # of the head as the parent of a grandchild.
+        age = person("age", period)
         head_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
-        has_child |= (
-            person("own_children_in_household", period)
-            > linked_child_count(person, period)
-        ) & (np.abs(head_age - age) >= PARENT_AGE_GAP)
+        child = dependent & person("medicaid_non_filer_child_age_eligible", period)
+        shared = shares_claimed_children(person, period, child & claimed)
+        extra_children = person(
+            "own_children_in_household", period
+        ) > linked_child_count(person, period)
+        youngest = person.tax_unit.min(where(child, age, np.inf))
+        inferred = no_parent_entries(person, period) & (
+            age - youngest >= PARENT_AGE_GAP
+        )
+        has_child |= (np.abs(head_age - age) >= PARENT_AGE_GAP) & (
+            (extra_children & ~shared) | inferred
+        )
         agi = person("medicaid_adjusted_gross_income_person", period).astype(np.float64)
         filers = person("is_tax_unit_head_or_spouse", period)
         filer_agi = person.tax_unit.sum(filers * agi)
