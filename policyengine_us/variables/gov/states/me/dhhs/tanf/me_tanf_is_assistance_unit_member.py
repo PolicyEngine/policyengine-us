@@ -52,7 +52,19 @@ class me_tanf_is_assistance_unit_member(Variable):
         # Rule 124A II A(2). A grown child living with a participating
         # parent must still meet the age and school tests to count as a child.
         limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        grown = with_parent & (person("age_in_month", period) >= limit.non_student)
+        adult = person("age_in_month", period) >= limit.non_student
+        # II A(2). A child who ages out during the year can lack parent IDs.
+        # Use the same monthly membership for grant size and counted income.
+        # Leave ambiguous adults who started the year as adults alone.
+        started_minor = person("age_in_month", year.first_month) < limit.non_student
+        filer = person("is_tax_unit_head_or_spouse", year)
+        aging_out = (
+            started_minor
+            & ~filer
+            & ~has_parent_ids(person, year)
+            & person.spm_unit.any(member & adult & filer)
+        )
+        grown = (with_parent | aging_out) & adult
         if not np.any(grown):
             return member
 

@@ -130,3 +130,50 @@
     me_tanf_countable_unearned_income: {2026-01: 0.0000}
     me_tanf_countable_earned_income: {2026-01: 130.0000, 2026-02: 326.0000}
     me_tanf: {2026-01: 917, 2026-02: 726}
+
+- name: A farm worker turns eighteen in February beside one who stays seventeen
+  period: 2026
+  input:
+    people:
+      parent: &forty_two {age: 42}
+      worker: &birthday
+        age: 17
+        is_in_secondary_school: false
+        farm_operations_income: 36_000
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      a: &ten {age: 10}
+      b: &seven {age: 7}
+      adult: *forty_two
+      teen: &seventeen {age: 17, is_in_secondary_school: false, farm_operations_income: 36_000}
+      c: *ten
+      d: *seven
+    tax_units: &farms
+      first: &leaving {members: [parent, worker, a, b]}
+      second: &staying {members: [adult, teen, c, d]}
+    spm_units: *farms
+    households:
+      first: &leaving_me {<<: *leaving, state_code: ME}
+      second: &staying_me {<<: *staying, state_code: ME}
+  # II A(2). (3,000 - 108) / 2 = 1,446 exceeds both 1,324 and 1,356.
+  # From February three remain and get 8 * 917 + 3 * 943.
+  output:
+    me_tanf_assistance_unit_size: {2026-01: [4, 4], 2026-02: [3, 4]}
+    me_tanf: [10_165, 0]
+
+- name: A seventeen-year-old farm worker beside one who turns eighteen in February
+  period: 2026
+  input:
+    people:
+      adult: *forty_two
+      teen: *seventeen
+      c: *ten
+      d: *seven
+      parent: *forty_two
+      worker: *birthday
+      a: *ten
+      b: *seven
+    tax_units: &farms_reverse {first: *staying, second: *leaving}
+    spm_units: *farms_reverse
+    households: {first: *staying_me, second: *leaving_me}
+  # 1,446 bars payment while the worker counts. After January 8 * 917 + 3 * 943.
+  output: {me_tanf: [0, 10_165]}
