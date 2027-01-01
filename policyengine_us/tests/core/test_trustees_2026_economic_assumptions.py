@@ -14,7 +14,7 @@ from the law with both, in its order.
 Cost: the module builds one reformed system and copies the default tree once,
 both cached. It builds one more system, the assumption plus a cap-only policy,
 and keeps only the values its tests compare. The cases that apply the
-assumption with a policy derive a system each, about 6 seconds, and keep
+assumption with a policy derive a system each, 1.5 to 4 seconds, and keep
 only the cap, its copies and the wage base; cases that share a policy share
 the build. The two composition tests, last, free them and each build one more
 system, keeping only the values they compare.
@@ -179,7 +179,7 @@ def _release_cached_systems():
         _applied_once,
         _end_to_end,
         _cap_policy_run,
-        _with_cap_policy,
+        _cached_with_cap_policy,
     ):
         cached.cache_clear()
 
@@ -380,9 +380,15 @@ def _built_with(policy, policy_first=False):
     return {path: _entries(parameters, path) for path in (CAP, *COPIES, WAGE_BASE)}
 
 
-@lru_cache(maxsize=None)
 def _with_cap_policy(policy_cap, start_year=2027, policy_first=False):
-    """``_built_with`` a policy that sets the payroll cap from ``start_year``."""
+    """``_built_with`` a policy that sets the payroll cap from ``start_year``.
+
+    Cached by the values given, however the call passes them."""
+    return _cached_with_cap_policy(policy_cap, start_year, policy_first)
+
+
+@lru_cache(maxsize=None)
+def _cached_with_cap_policy(policy_cap, start_year, policy_first):
     return _built_with(_policy({CAP: policy_cap}, start_year), policy_first)
 
 
@@ -474,26 +480,14 @@ def test_wage_base_survives_a_2027_owners_draw_copy_policy(order):
 
 def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
     """A policy that means to credit the newly taxed earnings sets the wage
-    base itself. After the assumption in the tuple, it applies last, so its
-    wage base stands."""
+    base itself, and its wage base stands: core keeps a reform's own values
+    whatever it grows after them."""
     values = _built_with(_policy({CAP: math.inf, WAGE_BASE: math.inf}))
     for year in range(2027, LAST_TABLE_YEAR + 1):
         assert _value_of(values, WAGE_BASE, year) == math.inf, year
     assert [entry for entry in values[WAGE_BASE] if entry[0] <= "2026-12-31"] == (
         _entries(system.parameters, WAGE_BASE, "2026-12-31")
     )
-
-
-def _cap_policy(value, start_year=2027):
-    def modify_parameters(parameters):
-        get_parameter(parameters, CAP).update(start=f"{start_year}-01-01", value=value)
-        return parameters
-
-    class reform(Reform):
-        def apply(self):
-            self.modify_parameters(modify_parameters)
-
-    return reform
 
 
 def _leaves(tree):
@@ -514,7 +508,7 @@ def _cap_policy_run():
     2027, and keep only every parameter's values and one worker's covered
     earnings, so the system itself is freed."""
     built = CountryTaxBenefitSystem(
-        reform=(trustees_2026_economic_assumptions_reform, _cap_policy(math.inf))
+        reform=(trustees_2026_economic_assumptions_reform, _policy({CAP: math.inf}))
     )
     situation = {
         "people": {
@@ -532,7 +526,7 @@ def _cap_policy_run():
 def test_a_cap_only_policy_moves_no_other_parameter():
     """In a built system, a policy that changes only the payroll cap leaves
     every other parameter equal to the assumption baseline's, entry for
-    entry. The replayed passes stand for this build."""
+    entry."""
     with_policy, _ = _cap_policy_run()
     baseline = _leaves(_reformed())
     assert with_policy.keys() == baseline.keys()
@@ -716,13 +710,19 @@ WRITTEN = (NAWI, UPRATING, *SOI_TOTALS)
 def test_the_function_writes_only_the_paths_and_the_income_totals():
     """Applied to a copy of the tree, the function writes the two paths and the
     SOI income totals as a system built with the reform holds them, and leaves
-    every other parameter here on its law values. Core grows those from the
-    paths only in a system it builds."""
-    applied = _snapshot(_applied_once())
-    reformed = _snapshot(_reformed())
-    for path in TOUCHED:
-        expected = reformed[path] if path in WRITTEN else DEFAULT_BEFORE[path]
-        assert applied[path] == expected, path
+    every other parameter on its law values. Core grows those from the paths
+    only in a system it builds."""
+    applied = _leaves(_applied_once())
+    default = _leaves(system.parameters)
+    assert applied.keys() == default.keys()
+    moved = sorted(
+        name
+        for name in default
+        if name not in WRITTEN and applied[name] != default[name]
+    )
+    assert moved == []
+    for path in WRITTEN:
+        assert applied[path] == _entries(_reformed(), path), path
 
 
 END_TO_END_YEAR = 2060
@@ -919,8 +919,8 @@ def _cap_policies():
     that year up to no cap.
 
     The wage base and the copies grow from the NAWI and their own values, so
-    no cap-only policy should reach them. 2027, the first year whose cap the
-    assumption doesn't state, and no cap are drawn often.
+    no cap-only policy should reach them. 2027, the last year whose cap the
+    cap's file states, and no cap are drawn often.
     """
     years = st.one_of(st.just(2027), st.integers(2027, LAST_TABLE_YEAR))
     return years.flatmap(
@@ -938,7 +938,7 @@ def _cap_policies():
     )
 
 
-# Each example builds a system, about 6 seconds, so this test draws fewer.
+# Each example derives a system, 1.5 to 4 seconds, so this test draws fewer.
 BUILT_PROPERTIES = settings(PROPERTIES, max_examples=10)
 
 

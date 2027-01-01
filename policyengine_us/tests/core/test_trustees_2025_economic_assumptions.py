@@ -2,7 +2,8 @@
 the payroll cap, or only its owners' draw copy, leaves the benefit wage base
 on the assumption's path.
 
-The assumption can be applied after a policy. It writes only its NAWI path.
+The assumption can be applied after a policy. It writes only its NAWI path
+and the SOI income totals.
 The wage base and the owners' draw copy each grow from their own values by
 the growth block in their metadata, so the wage base reads neither the
 payroll cap nor the draw copy.
@@ -12,7 +13,7 @@ assumption with a policy builds a system from the law with both, in its order.
 
 Cost: the module builds two systems, the assumption alone and the assumption
 plus a cap-only policy, keeping only the values its tests compare. Each
-replay derives one more system, about 6 seconds, and keeps only the cap, its
+replay derives one more system, 1.5 to 4 seconds, and keeps only the cap, its
 copies and the wage base.
 """
 
@@ -180,7 +181,7 @@ def test_the_copy_moves_to_the_trustees_path_and_the_wage_base_stays():
 def test_a_cap_only_policy_moves_no_other_parameter():
     """In a built system, a policy that removes the payroll cap from 2027
     leaves every other parameter equal to the assumption baseline's, entry
-    for entry. The replays below stand for this build."""
+    for entry."""
     baseline, _ = _run(False)
     with_policy, _ = _run(True)
     assert with_policy.keys() == baseline.keys()
@@ -238,7 +239,7 @@ def test_a_policy_after_the_assumption_keeps_the_wage_base_it_sets():
     )
 
 
-# Each example builds a system, about 6 seconds, so the test draws 10.
+# Each example derives a system, 1.5 to 4 seconds, so the test draws 10.
 PROPERTIES = settings(
     max_examples=10,
     deadline=None,

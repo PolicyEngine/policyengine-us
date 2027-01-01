@@ -189,6 +189,13 @@ def apply_trustees_2025_economic_assumptions(
     *,
     end_year: int = 2100,
 ) -> None:
+    """Put the NAWI on the 2025 Trustees' path, and project the SOI income
+    totals from it.
+
+    The amounts that grow from the NAWI follow the path only when this runs
+    as a reform on a system, which core then grows again: on a tree by itself
+    it writes only the path and the totals.
+    """
     apply_trustees_2025_nawi_projection(parameters, end_year=end_year)
     apply_trustees_2025_soi_income_projection(parameters, end_year=end_year)
     # The payroll cap, its current-law copies, the benefit wage base and the

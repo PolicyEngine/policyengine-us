@@ -38,7 +38,10 @@ and benefit base and its current-law copies (the owners' draw's and the
 employer payroll tax response's), the wage base, the quarter-of-coverage
 threshold, the earnings-test exempt amounts, the PIA bend points, the SGA
 amounts and every parameter whose ``uprating`` metadata names either path.
-Core grows them from the paths this module writes.
+Core grows them from the paths this module writes when the module runs as a
+reform on a system (``trustees_2026_economic_assumptions_reform``):
+``apply_trustees_2026_economic_assumptions`` on a tree by itself writes only
+the paths and the totals.
 
 Limits. Table VI.G1 labels the price series "Adjusted CPI" and Table V.B1
 labels it "Consumer Price Index"; neither names the CPI-W. The module treats
@@ -332,7 +335,12 @@ def apply_trustees_2026_economic_assumptions(
     *,
     end_year: int = 2100,
 ) -> None:
-    """Put Social Security's wage and price paths on the 2026 Trustees'."""
+    """Put Social Security's wage and price paths on the 2026 Trustees'.
+
+    The amounts that grow from the paths follow them only when this runs as a
+    reform on a system, which core then grows again: on a tree by itself it
+    writes only the paths and the SOI income totals.
+    """
     _check_end_year(
         end_year,
         TRUSTEES_2026_LAST_ACTUAL_SSA_UPRATING_YEAR + 1,
