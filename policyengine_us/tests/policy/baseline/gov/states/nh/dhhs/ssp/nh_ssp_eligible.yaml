@@ -1,0 +1,58 @@
+# 459.94 + 1,040.06 = 1,500.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 459.94
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 1_040.06
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: NH
+  output:
+    nh_ssp_eligible: [true, true]
+
+# 459.94 + 1,040.07 = 1,500.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 459.94
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 1_040.07
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: NH
+  output:
+    nh_ssp_eligible: [false, false]

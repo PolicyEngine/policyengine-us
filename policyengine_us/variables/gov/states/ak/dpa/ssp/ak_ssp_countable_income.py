@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+    ssi_self_employment_net,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
@@ -32,15 +36,25 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
+    separate = person("ssi_claim_is_joint", year) & ~couple_computation
+
+    def annual_cents(source):
+        amount = person(source, year)
+        if source == "ssi_earned_income":
+            # A spouse's excess business loss comes off, except in a month
+            # with separate budgets, as in ssi_marital_earned_income.
+            after_loss = person("ssi_earned_income_after_spousal_loss", year)
+            amount = where(separate, max_(amount, 0), after_loss)
+        return cents(amount)
+
     def yearly_average(source, unearned=False):
-        average = budget(cents(person(source, year))) / 100 / MONTHS_IN_YEAR
+        average = budget(annual_cents(source)) / 100 / MONTHS_IN_YEAR
         if unearned:
             average = average - person("ssi_child_support_exclusion", period)
         return average
 
     def monthly_income(name, source, unearned=False):
-        annual = cents(person(source, year))
-        total = budget(annual)
+        total = budget(annual_cents(source))
         average = yearly_average(source, unearned)
 
         # 7 AAC 40.300(c)-(d) counts wages and pensions when received.
@@ -56,11 +70,16 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
 
         # Input periods are shared across households. Only a nonzero
         # entry identifies a reported month for this person and source.
-        remaining = total.copy()
         if unearned:
-            remaining -= cents(
+            remaining = total - cents(
                 person("ssi_child_support_exclusion", year, options=[ADD])
             )
+        else:
+            gross = cents(
+                ssi_earned_income_before_nese_deduction(person, year, parameters)
+            )
+            gross_total = budget(gross)
+            remaining = gross_total.copy()
         missing = np.full(person.count, MONTHS_IN_YEAR)
         for month in supplied:
             value = cents(person(name, month))
@@ -75,12 +94,26 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         if not unearned:
             # 7 AAC 40.300(c) averages self-employment over the year.
             # Check each spouse before combining so offsets cannot hide wages.
-            business = cents(person("self_employment_income", year)) + cents(
-                person("sstb_self_employment_income", year)
-            )
+            sources = parameters(year).gov.ssa.ssi.income.sources
+            business = cents(ssi_self_employment_net(person, year, sources))
             wages = cents(person("employment_income", year))
             premiums = max_(0, cents(person("pre_tax_health_insurance_premiums", year)))
-            other = (wages > premiums) | (annual != business)
+            tolerance = max_(1, np.abs(business) * 1e-6)
+            other = (wages > premiums) | (np.abs(gross - business) > tolerance)
+
+            # Missing months absorb any positive remainder. Deduct only
+            # from schedules matching gross earnings within a cent per month.
+            unmatched = where(missing > 0, min_(0, remaining), remaining)
+            deduction = gross_total - total
+            use_gross = (
+                (missing < MONTHS_IN_YEAR)
+                & (np.abs(unmatched) <= MONTHS_IN_YEAR)
+                & (deduction > 0)
+                & (total > 0)
+            )
+            monthly = where(
+                use_gross, max_(0, monthly - deduction / 100 / MONTHS_IN_YEAR), monthly
+            )
             monthly = where((total <= 0) | (budget(other) > 0), monthly, average)
         # Compare in cents without treating a one-cent difference as
         # sub-cent because of binary floating point subtraction.
