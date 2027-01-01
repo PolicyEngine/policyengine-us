@@ -1,1 +1,0 @@
-Louisiana’s Child Care Assistance Program now uses 55% of state median income instead of 85% for new families from February 2016 through January 2021. A parent applying in January 2021 with $30,000 in annual wages and a four-year-old child no longer qualifies.
