@@ -19,11 +19,12 @@ class own_long_term_capital_loss_carryover(Variable):
         "long_term_capital_loss_carryover. No more of it counts than the net loss "
         "of the last earlier year with entered gains (on a joint return, the "
         "spouses' together), less what has since been entered as left of that "
-        "loss. That loss is projected too while the year's gains are blank. So "
-        "nothing counts after a year without a net loss, until a later year has "
-        "one. It also stops when another person's entry sets the gains that "
-        "include it to zero. A new loss from an estate or trust doesn't end it. "
-        "After a year with a net loss, enter what is left of it."
+        "loss. A capital_gains total counts as a long-term loss there. That loss "
+        "is projected too while the year's gains are blank. So nothing counts "
+        "after a year without a net loss, until a later year has one. It also "
+        "stops when another person's entry sets the gains that include it to zero. "
+        "A new loss from an estate or trust doesn't end it. After a year with a "
+        "net loss, enter what is left of it."
     )
 
     definition_period = YEAR

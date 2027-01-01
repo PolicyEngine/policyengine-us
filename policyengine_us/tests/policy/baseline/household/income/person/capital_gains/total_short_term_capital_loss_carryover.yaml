@@ -161,3 +161,51 @@
       owner: {members: [owner]}
   output:
     total_short_term_capital_loss_carryover: 3_000
+
+# In this couple and the next, one spouse's short-term gains took their carryover
+# up, and the other spouse has a long-term loss.
+- name: An amount of a joint loss ends an earlier one, whoever enters it
+  period: 2025
+  input:
+    people:
+      enters_the_loss:
+        age: {2024: 60, 2025: 61}
+        own_short_term_capital_loss_carryover: {2024: 7_500}
+        short_term_capital_gains: {2024: 1_000, 2025: 0}
+        own_long_term_capital_loss_carryover: {2025: 4_500}
+      had_the_loss:
+        age: {2024: 60, 2025: 61}
+        long_term_capital_gains: {2024: -8_500, 2025: 0}
+    marital_units:
+      couple: {members: [enters_the_loss, had_the_loss]}
+    tax_units:
+      couple: {members: [enters_the_loss, had_the_loss]}
+    households:
+      couple: {members: [enters_the_loss, had_the_loss]}
+  output:
+    # The return's net loss is 7,500. After the deduction, 4,500 is left.
+    total_short_term_capital_loss_carryover: 0
+
+- name: Zero covers the person's own loss of the last year with gains
+  period: 2025
+  input:
+    people:
+      blank:
+        age: {2023: 59, 2024: 60, 2025: 61}
+        own_short_term_capital_loss_carryover: {2023: 7_500}
+        short_term_capital_gains: {2023: 1_000, 2025: 0}
+      enters_zero:
+        age: {2023: 59, 2024: 60, 2025: 61}
+        capital_gains: {2023: -3_500}
+        estate_or_trust_long_term_capital_loss_carryover: {2024: 0}
+        own_long_term_capital_loss_carryover: {2025: 0}
+    marital_units:
+      couple: {members: [blank, enters_zero]}
+    tax_units:
+      couple: {members: [blank, enters_zero]}
+    households:
+      couple: {members: [blank, enters_zero]}
+  output:
+    # The net loss of 2023 is 2,500, and the deduction can take all of it. 2024
+    # has an entry, but none of gains.
+    total_short_term_capital_loss_carryover: 0

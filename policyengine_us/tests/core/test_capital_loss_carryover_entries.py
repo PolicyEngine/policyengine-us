@@ -58,13 +58,35 @@ def test_stored_gains_of_an_earlier_year_use_the_loss_up():
     assert simulation.calculate(TOTAL, 2025) == [0]
 
 
-def test_marginal_rate_leaves_the_carryover_alone():
-    # Both project to 3,775.08, so income stays at zero in the credit, and a
-    # raise of stored gains for 2025 isn't an entry.
-    people = {"owner": {OWN: {"2024": 3_000}, GAINS: {"2024": -3_000}}}
-    simulation = _owners(people)
+def test_an_array_over_typed_entries_counts_for_everyone():
+    # Gains took up what the other owner entered for 2024. The 900 is new.
+    other = {OWN: {"2024": 2_000}, GAINS: {"2024": 1_000}}
+    simulation = _owners({"owner": {OWN: {"2024": 3_000, "2025": 500}}, "other": other})
+    simulation.set_input(OWN, 2025, np.array([500.0, 900.0]))
+    assert simulation.calculate(TOTAL, 2025).tolist() == [500, 900]
+
+
+def _raise_gains(simulation):
+    """What marginal_tax_rate_on_capital_gains does: a branch with higher gains."""
+    gains = "long_term_capital_gains_before_response"
     raised = simulation.get_branch("raised")
-    before = simulation.calculate("long_term_capital_gains_before_response", 2025)
-    raised.set_input("long_term_capital_gains_before_response", 2025, before + 1_000)
-    for branch in (simulation, raised):
+    raised.set_input(gains, 2025, simulation.calculate(gains, 2025) + 1_000)
+    return raised
+
+
+def test_stored_gains_of_the_year_are_an_entry():
+    # The total of 2024 doesn't project, so the loss counts only with an entry
+    # of gains for 2025. Then it keeps its 5,000.
+    people = {"owner": {OWN: {"2024": 5_000}, "capital_gains": {"2024": -5_000}}}
+    simulation = _owners(people)
+    simulation.set_input(GAINS, 2025, np.array([1_200.0]))
+    for branch in (simulation, _raise_gains(simulation)):
+        assert branch.calculate(TOTAL, 2025) == [5_000]
+
+
+def test_gains_raised_for_a_marginal_rate_are_no_entry():
+    # With an entry of gains for 2025 the loss would keep its 3,000. A raise
+    # isn't one, so the loss projects on both branches: 3,000 -> 3,775.08.
+    simulation = _owners({"owner": {OWN: {"2024": 3_000}, GAINS: {"2024": -3_000}}})
+    for branch in (simulation, _raise_gains(simulation)):
         np.testing.assert_allclose(branch.calculate(TOTAL, 2025), [3_775.08], atol=0.01)

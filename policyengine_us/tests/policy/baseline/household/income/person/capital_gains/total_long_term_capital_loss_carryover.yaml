@@ -102,8 +102,10 @@
 # year's gains, and a beneficiary's share of an estate's or trust's loss
 # (26 U.S.C. 642(h)(1)) is their own carryover after the first year. So no more
 # of an earlier entry counts than the year's net loss, and none of it once the
-# person enters what is left. A trust's new loss is another loss. The expected
-# amounts leave out the deduction of up to 3,000, as if there were no income.
+# person enters what is left. A trust's new loss is another loss.
+# What the person enters for the year counts as entered. The rest is the model's
+# projection, not the law's amount: the deduction of up to 3,000 doesn't come
+# off, and a loss grows with the index while the year's gains are blank.
 - name: A loss entered as the person's own in the next year counts once
   period: 2025
   input:
@@ -215,8 +217,9 @@
       no_new_loss: {members: [no_new_loss]}
       two_trusts: {members: [two_trusts]}
   output:
-    # 3,000 of the first loss is left, and 500 comes from the trust. The entry
-    # for the second trust takes the place of the first one's.
+    # 3,000 of the first loss is left, and 500 comes from the trust. The last
+    # person enters both trusts' losses in one input, so 2025 has only the 500.
+    # What is left of the first is missing until it is entered as their own.
     total_long_term_capital_loss_carryover: [3_500, 3_500, 3_000, 500]
 
 # 26 CFR 1.642(h)-1: what is left of a trust's loss is the person's own.
@@ -759,7 +762,8 @@
   output:
     # Left for 2025 and projected: 3,000 -> 3,775.08; 3,000 - 1,000 = 2,000 ->
     # 2,516.72. The last owner has 3,000 of short-term loss left. The short-term
-    # carryover covers 1,000 of it, and the long-term one stands for 2,000.
+    # carryover covers 1,000 of it, and the long-term one stands for 2,000 until
+    # the owner enters the loss. By law all of it stays short-term.
     total_long_term_capital_loss_carryover: [3_775.08, 2_516.72, 2_516.72]
     # 1,000 -> 1,258.36.
     total_short_term_capital_loss_carryover: [1_258.36, 0, 1_258.36]
@@ -850,3 +854,80 @@
   output:
     # The gains of 2023 took up 5,000. The 2,000 of 2024 is another loss.
     total_long_term_capital_loss_carryover: 2_000
+
+# 26 U.S.C. 1212(b)(1)(A) and (B) carry each holding period's loss over on its
+# own. When spouses file apart after a joint return, 26 CFR 1.1212-1(c)(1)(iv)
+# gives each the loss that came from their own. So zero says nothing about the
+# other holding period or the other spouse. In each couple, the first spouse's
+# gains took the 7,500 up.
+- name: Zero covers only a loss of the person who enters it
+  period: 2025
+  input:
+    people:
+      long_gain:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 3_200}
+      long_loss:
+        age: {2024: 60, 2025: 61}
+        long_term_capital_gains: {2024: -3_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 0}
+      short_gain:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 3_200}
+        own_short_term_capital_loss_carryover: {2025: 0}
+      short_loss:
+        age: {2024: 60, 2025: 61}
+        short_term_capital_gains: {2024: -3_500, 2025: 0}
+      covered_gain:
+        age: {2024: 60, 2025: 61}
+        own_long_term_capital_loss_carryover: {2024: 7_500}
+        long_term_capital_gains: {2024: 1_000, 2025: 3_200}
+      covered_loss:
+        age: {2024: 60, 2025: 61}
+        short_term_capital_gains: {2024: -3_500, 2025: 0}
+        own_short_term_capital_loss_carryover: {2025: 0}
+    marital_units:
+      other_period: {members: [long_gain, long_loss]}
+      other_spouse: {members: [short_gain, short_loss]}
+      covered: {members: [covered_gain, covered_loss]}
+    tax_units:
+      other_period: {members: [long_gain, long_loss]}
+      other_spouse: {members: [short_gain, short_loss]}
+      covered: {members: [covered_gain, covered_loss]}
+    households:
+      other_period: {members: [long_gain, long_loss]}
+      other_spouse: {members: [short_gain, short_loss]}
+      covered: {members: [covered_gain, covered_loss]}
+  output:
+    # Each return has a net loss of 2,500. The deduction can take all of it, so
+    # zero from the spouse who had it ends the earlier amount.
+    total_long_term_capital_loss_carryover: [2_500, 0, 2_500, 0, 0, 0]
+
+- name: A projected amount a cent above the net loss doesn't count in full
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      owner:
+        own_long_term_capital_loss_carryover: {2024: 10_000}
+        long_term_capital_gains: {2024: -12_583.59, 2025: -8_832.60}
+    households:
+      owner: {members: [owner]}
+  output:
+    # 10,000 projects to 12,583.605.
+    total_long_term_capital_loss_carryover: 12_583.59
+
+# The model covers 2015 and later, so its index is flat before.
+- name: An entry for a year before the first one of the model projects
+  period: 2015
+  input:
+    people:
+      owner:
+        own_long_term_capital_loss_carryover: {2014: 3_000}
+        long_term_capital_gains: {2014: -3_000}
+    households:
+      owner: {members: [owner]}
+  output:
+    total_long_term_capital_loss_carryover: 3_000

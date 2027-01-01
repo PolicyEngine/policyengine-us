@@ -2,6 +2,7 @@ import numpy as np
 from policyengine_core.periods import YEAR
 
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
@@ -62,24 +63,26 @@ def carryover_from_entries(person, period, parameters, term):
        CFR 1.1212-1(c)(1)(ii)). The deduction of up to $3,000 a year doesn't
        come off, because it depends on taxable income. Where gains took a
        person's carryover up, its amount only stands for another loss of the
-       return. It ends once the entries reach the net loss less that deduction.
+       return. It ends once the entries can be all that is left: they cover each
+       loss in it, and reach the net loss less that deduction.
     3. A loss drops out with the gains that include it. Core sets blank gains to
        zero once another person enters some, and it doesn't project a
        capital_gains total.
 
     A dataset's records stand for similar people in later years, not for the
     same person a year on. Its projected amounts count, unless rule 1 replaces
-    them. So do the amounts of a calculation that doesn't list its people.
+    them. So do the amounts of a calculation that doesn't list its people, or that
+    has an entry for a year before the first one the model covers.
     """
     amounts = {part: entered_amount(person(part, period)) for part in PARTS[term]}
     if not any(np.any(amount) for amount in amounts.values()):
         return np.zeros(person.count)
     entered = {part: _has_amount(person, part, period) for part in PARTS[term]}
     # Without a projected amount, the earlier years don't matter.
-    if _lists_people(person) and any(
-        np.any(amount[~entered[part]]) for part, amount in amounts.items()
-    ):
-        shares = _shares_left(person, period, parameters)
+    projects = any(np.any(amount[~entered[p]]) for p, amount in amounts.items())
+    years = _entry_years(person, period) if projects and _lists_people(person) else []
+    if years and years[0].start.year >= FIRST_MODELED_YEAR:
+        shares = _shares_left(person, years, parameters)
     else:
         enters_left = np.any([entered[part] for part in LEFT[term]], axis=0)
         shares = {part: entered[part] | ~enters_left for part in PARTS[term]}
@@ -108,8 +111,9 @@ def _counts_total(person, period):
     )
 
 
-def _shares_left(person, period, parameters):
+def _shares_left(person, years, parameters):
     """For each input, the share of its amount that can still be there."""
+    period = years[-1]
     nobody = np.zeros(person.count, dtype=bool)
     counts = {part: nobody for part in TERM}
     # Whose amount the gains of the return's last year with gains include.
@@ -122,8 +126,10 @@ def _shares_left(person, period, parameters):
     loss = {term: np.zeros(person.count) for term in PARTS}
     projected_loss = loss
     least_left = np.zeros(person.count)
+    # Who has a loss of their own in it.
+    loses = {term: nobody for term in PARTS}
     previous = None
-    for year in _entry_years(person, period):
+    for year in years:
         if previous is not None:
             limit = parameters(previous).gov.irs.ald.loss.capital.max.JOINT
             least_left = least_left - limit * (year.start.year - previous.start.year)
@@ -133,18 +139,17 @@ def _shares_left(person, period, parameters):
             }
         previous = year
         entered = {part: _has_amount(person, part, year) for part in TERM}
-        all_is_entered = _left_is_entered(person, year, entered, least_left)
+        all_is_entered = _left_is_entered(
+            person, year, entered, loss, loses, least_left
+        )
         for part, term in TERM.items():
             enters_left = np.any([entered[name] for name in LEFT[term]], axis=0)
             ends = enters_left | taken_up[part] & all_is_entered
             counts[part] = entered[part] | counts[part] & ~ends
             in_loss[part] = in_loss[part] & ~entered[part]
             taken_up[part] = taken_up[part] & ~entered[part]
-        # Marginal tax rates are measured by raising everyone's stored gains of
-        # the year, so there an amount that is only stored isn't an entry.
-        enters = _entered if year == period else _entered_or_stored
-        enters_total = enters(person, TOTAL, year)
-        enters_gains = {term: enters(person, term, year) for term in PARTS}
+        enters_total = _enters_gains(person, TOTAL, year)
+        enters_gains = {term: _enters_gains(person, term, year) for term in PARTS}
         for term, who in enters_gains.items():
             set_to_zero = who.any() & ~who & gains_project[term]
             gains_project[term] = who | gains_project[term] & ~set_to_zero
@@ -163,7 +168,7 @@ def _shares_left(person, period, parameters):
             enters_total
             | enters_gains[SHORT_TERM]
             | enters_gains[LONG_TERM]
-            | enters(person, DISTRIBUTIONS, year)
+            | _enters_gains(person, DISTRIBUTIONS, year)
         )
         # Without an entry of gains, the year doesn't tell.
         tells = _on_return(person, enters_any_gains, year) > 0
@@ -173,6 +178,7 @@ def _shares_left(person, period, parameters):
             t: np.where(tells, net_loss[t], projected_loss[t]) for t in PARTS
         }
         least_left = np.where(tells, sum(net_loss.values()), least_left)
+        loses = {t: np.where(tells, gains[t] < 0, loses[t]) for t in PARTS}
         in_parts = ~_counts_total(person, year)
         for part, term in TERM.items():
             in_loss[part] = in_loss[part] | tells
@@ -215,13 +221,15 @@ def _growth(parameters, term, earlier, later):
         parameters(year).calibration.gov.irs.soi[f"{term}_per_capita"]
         for year in (earlier, later)
     ]
-    # The index starts in 2015, and core keeps it flat before.
-    return after / before if before else 1
+    return after / before
 
 
 def _share_within(most, amount):
-    """The share of an amount up to a limit, in the precision of stored amounts."""
-    within = amount <= most + 0.005 + 1e-6 * amount
+    """The share of an amount up to a limit, in the precision of stored amounts.
+
+    Storing an entry and then its projection rounds each by up to 1/2**24.
+    """
+    within = amount <= most + amount / 2**22
     return np.where(within, 1, most / np.where(within, 1, amount))
 
 
@@ -238,18 +246,27 @@ def _net_loss(person, year, gains):
     }
 
 
-def _left_is_entered(person, year, entered, least_left):
-    """Whether a return's entries of what is left reach the least that must be.
+def _left_is_entered(person, year, entered, loss, loses, least_left):
+    """Whether a return's entries of what is left can be all that is left.
 
-    Zero short-term loss, for example, says nothing about a long-term loss.
+    They have to reach the least that must be left, and to cover each holding
+    period with a loss. Zero covers only a loss of the person who enters it: it
+    says nothing about the other holding period or the spouse.
     """
-    left = [part for parts in LEFT.values() for part in parts]
-    amounts = [
-        np.where(entered[part], entered_amount(person(part, year)), 0) for part in left
-    ]
-    enters_left = np.any([entered[part] for part in left], axis=0)
-    reaches = np.round(_on_return(person, sum(amounts), year) - least_left, 2) >= 0
-    return (_on_return(person, enters_left, year) > 0) & reaches
+    enters_any, covers_all, total = False, True, 0
+    for term, left in LEFT.items():
+        enters = np.any([entered[part] for part in left], axis=0)
+        amount = np.zeros(person.count)
+        for part in left:
+            amount += np.where(entered[part], entered_amount(person(part, year)), 0)
+        covers = enters & ((amount > 0) | loses[term])
+        enters_any = enters_any | enters
+        covers_all = covers_all & (
+            (loss[term] <= 0) | (_on_return(person, covers, year) > 0)
+        )
+        total = total + amount
+    reaches = np.round(_on_return(person, total, year) - least_left, 2) >= 0
+    return (_on_return(person, enters_any, year) > 0) & covers_all & reaches
 
 
 def _gains_of_year(person, year):
@@ -316,6 +333,21 @@ def _entered_or_stored(person, name, year):
         return entered
     names = {name, PRE_RESPONSE_INPUTS.get(name, name)}
     stored = any(has_input_for_period(person.simulation, n, year) for n in names)
+    return np.full(person.count, stored)
+
+
+def _enters_gains(person, name, year):
+    """Who has an entry of gains for the year, and everyone if an array was stored.
+
+    Marginal tax rates are measured on a branch that stores everyone's gains with
+    a raise. That isn't an entry, so only the calculation's own inputs count.
+    """
+    entered = _entered(person, name, year)
+    if entered.any():
+        return entered
+    get_holder = person.simulation.get_holder
+    names = {name, PRE_RESPONSE_INPUTS.get(name, name)}
+    stored = any(year in get_holder(n).get_input_periods("default") for n in names)
     return np.full(person.count, stored)
 
 
