@@ -6,6 +6,7 @@ class savers_credit_other_annuity_income(Variable):
     entity = Person
     definition_period = YEAR
     unit = USD
+    uprating = "calibration.gov.irs.soi.taxable_pension_income"
     default_value = 0
     label = "Annuity income from outside a qualified retirement plan"
     documentation = (

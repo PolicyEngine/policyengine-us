@@ -1,0 +1,1 @@
+Count employer pensions from the two preceding years for the saver's credit, share them only between joint-filing spouses, and keep excluded annuities indexed with pension income. In 2026, separating an unrelated adult's pension restores $530 of annual credit in the example with inferred tax roles, compared with $1,000 when the adult is identified as a dependent.
