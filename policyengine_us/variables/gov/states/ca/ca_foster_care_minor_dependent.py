@@ -32,8 +32,17 @@ class ca_foster_care_minor_dependent(Variable):
         return dependent_by_placement(person, period, parameters)
 
 
-def dependent_by_placement(person, period, parameters):
+def each_age_in_month(person, period):
+    """Keep entered monthly ages, including zero, and fill missing rows."""
     age = person("age_in_month", period)
+    entered = reported(person, "age_in_month", period)
+    if not entered.any() or entered.all():
+        return age
+    return where(entered, age, person("age", period.this_year))
+
+
+def dependent_by_placement(person, period, parameters):
+    age = each_age_in_month(person, period)
     p = parameters(period).gov.states.ca.foster_care
     age_eligible = age < p.age_threshold
     placement = effective_placement(person, period, parameters, infant=False)
