@@ -1,0 +1,202 @@
+# 68 O.S. 2357.409(B), (D), (H). Four nursing rotations earn
+# 3 × $165 + $340 = $835. Tax remaining is $1,000 less available credit.
+- name: The approved award counts in the rotation year
+  period: 2026
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2026: 835}
+  output:
+    ok_faculty_preceptor_credit: 835.0000
+    ok_income_tax_before_refundable_credits: 165.0000
+
+- name: A fully used award leaves no credit the next year
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2026: 835}
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: Only the new single rotation counts
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2026: 835, 2027: 165}
+  output:
+    ok_faculty_preceptor_credit: 165.0000
+    ok_income_tax_before_refundable_credits: 835.0000
+
+- name: An explicit zero award leaves tax unchanged
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2026: 835, 2027: 0}
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+# Using $300 in 2026 leaves $835 - $300 = $535 for 2027.
+- name: The unused balance counts in the year entered
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_carryover: {2027: 535}
+  output:
+    ok_faculty_preceptor_credit: 535.0000
+    ok_income_tax_before_refundable_credits: 465.0000
+
+- name: Entering the balance does not also repeat the original award
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: {2026: 300, 2027: 1_000}
+    ok_faculty_preceptor_credit_awarded: {2026: 835}
+    ok_faculty_preceptor_credit_carryover: {2027: 535}
+  output:
+    ok_faculty_preceptor_credit: 535.0000
+    ok_income_tax_before_refundable_credits: 465.0000
+
+- name: A spent carryover does not recur
+  period: 2028
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_carryover: {2027: 535}
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: Using $335 of $535 leaves only $200 for 2028
+  period: 2028
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_carryover: {2027: 535, 2028: 200}
+  output:
+    ok_faculty_preceptor_credit: 200.0000
+    ok_income_tax_before_refundable_credits: 800.0000
+
+- name: A 2035 award cannot recur after the five subsequent years ending in 2040
+  period: 2041
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2035: 835}
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: The last carryover from 2035 does not repeat in 2041
+  period: 2041
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_carryover: {2040: 835}
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+# Only the household with one new rotation receives $165, in either order.
+- name: The first household has no new award
+  period: 2027
+  input:
+    people:
+      a: {}
+      b: {}
+    tax_units:
+      first:
+        members: [a]
+        ok_child_care_child_tax_credit: 0
+        ok_income_tax_before_credits: 1_000
+        ok_faculty_preceptor_credit_awarded: {2026: 835}
+      second:
+        members: [b]
+        ok_child_care_child_tax_credit: 0
+        ok_income_tax_before_credits: 1_000
+        ok_faculty_preceptor_credit_awarded: {2026: 835, 2027: 165}
+    households:
+      home_a: {members: [a], state_code: OK}
+      home_b: {members: [b], state_code: OK}
+  output:
+    ok_faculty_preceptor_credit: [0.0000, 165.0000]
+    ok_income_tax_before_refundable_credits: [1_000.0000, 835.0000]
+
+- name: The second household has no new award
+  period: 2027
+  input:
+    people:
+      a: {}
+      b: {}
+    tax_units:
+      first:
+        members: [a]
+        ok_child_care_child_tax_credit: 0
+        ok_income_tax_before_credits: 1_000
+        ok_faculty_preceptor_credit_awarded: {2026: 835, 2027: 165}
+      second:
+        members: [b]
+        ok_child_care_child_tax_credit: 0
+        ok_income_tax_before_credits: 1_000
+        ok_faculty_preceptor_credit_awarded: {2026: 835}
+    households:
+      home_a: {members: [a], state_code: OK}
+      home_b: {members: [b], state_code: OK}
+  output:
+    ok_faculty_preceptor_credit: [165.0000, 0.0000]
+    ok_income_tax_before_refundable_credits: [835.0000, 1_000.0000]
+
+- name: No award in the first credit year
+  period: 2026
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: Neither entry in the first carryover year
+  period: 2027
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: Neither entry in 2028
+  period: 2028
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0.0000
+    ok_income_tax_before_refundable_credits: 1_000.0000
+
+- name: A Texas household receives no Oklahoma credit
+  period: 2026
+  input:
+    state_code: TX
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+    ok_faculty_preceptor_credit_awarded: {2026: 835}
+  output:
+    ok_faculty_preceptor_credit: 0.0000

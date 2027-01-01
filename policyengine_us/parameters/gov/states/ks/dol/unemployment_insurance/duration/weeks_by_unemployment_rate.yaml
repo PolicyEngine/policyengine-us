@@ -2,8 +2,10 @@ description: Kansas provides this maximum number of weeks of benefits based on i
 
 brackets:
   - threshold:
-      2021-09-05: 0
+      2014-01-01: 0
     amount:
+      2014-01-01: 16
+      2020-01-01: 26
       2021-09-05: 16
   - threshold:
       2021-09-05: 0.05
@@ -21,5 +23,7 @@ metadata:
   period: year
   label: Kansas UI maximum weeks by unemployment rate
   reference:
+    - title: Kansas HB 2196 (2021), section 12, K.S.A. 44-704(j)-(l)
+      href: https://www.kslegislature.gov/li_2022/b2021_22/measures/documents/hb2196_enrolled.pdf
     - title: Kansas Statutes Annotated 44-704
       href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0004.html
