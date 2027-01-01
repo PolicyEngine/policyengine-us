@@ -1093,3 +1093,62 @@
   output:
     snap_counted_farm_profit:
       1995-01: [0, 0]
+
+- name: Case 48, other business profit counts after its costs beside wages entered by the month.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 9_600
+        monthly_employment_income: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 1_400, 2026-08: 1_400, 2026-09: 1_400, 2026-10: 1_400, 2026-11: 1_400, 2026-12: 1_400}
+        farm_operations_income: 6_000
+        self_employment_income_before_lsr: 2_909.88
+        self_employment_tax_expenses: 6_000
+      partner:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 9_600
+        monthly_employment_income: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 1_400, 2026-08: 1_400, 2026-09: 1_400, 2026-10: 1_400, 2026-11: 1_400, 2026-12: 1_400}
+        farm_operations_income: 6_000
+        partnership_income: 2_910
+      other_partner:
+        age: 45
+        weekly_hours_worked_before_lsr: 10
+        snap_abawd_countable_months_used: 3
+        weeks_worked: 52
+        employment_income_before_lsr: 9_600
+        monthly_employment_income: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 1_400, 2026-08: 1_400, 2026-09: 1_400, 2026-10: 1_400, 2026-11: 1_400, 2026-12: 1_400}
+        farm_operations_income: 6_000
+        partnership_income: 2_909.88
+    spm_units:
+      farmer_home:
+        members: [farmer]
+        housing_cost: 0
+      partner_home:
+        members: [partner]
+        housing_cost: 0
+      other_partner_home:
+        members: [other_partner]
+        housing_cost: 0
+    households:
+      farmer_home:
+        members: [farmer]
+        state_code: KS
+      partner_home:
+        members: [partner]
+        state_code: KS
+      other_partner_home:
+        members: [other_partner]
+        state_code: KS
+  output:
+    is_snap_work_registration_exempt_employed:
+      # The amounts of case 40. The farmer's profit is after the 6,000 of costs.
+      # (200 + 242.49 + 500) x 12 / 52 = 217.4977 and (200 + 242.50 + 500) x 12 / 52 = 217.5000.
+      2026-06: [false, true, false]

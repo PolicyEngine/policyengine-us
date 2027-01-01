@@ -23,6 +23,11 @@ def taxable_ss_magi_amount(tax_unit, period, parameters):
     for source in income_sources_without_ss:
         # Add positive values only - losses are deducted later.
         gross_income += on_return * max_(0, add(person, period, [source]))
+    # IRC 86(b)(2) does not add back the section 131 exclusion for
+    # qualified Medicaid waiver pay under IRS Notice 2014-7.
+    if period.start.year >= 2014 and "irs_employment_income" in gross_income_sources:
+        excluded = person("excluded_medicaid_waiver_payments", period)
+        gross_income -= on_return * excluded
     gross_income = tax_unit.sum(gross_income)
     # IRC 86(b)(2)(A): determined without regard to section 911. Income
     # inputs are net of the section 911 amounts; add them back in full
@@ -59,6 +64,8 @@ class taxable_ss_magi(Variable):
     definition_period = YEAR
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/pdf/USCODE-2024-title26-subtitleA-chap1-subchapB-partII-sec86.pdf#page=2",
+        "https://uscode.house.gov/us/usc/t26/s131/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=32",
     )
 

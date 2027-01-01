@@ -7,6 +7,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 36 M.R.S. § 5124-B (2016 and 2017 basic standard deduction)
+    href: https://legislature.maine.gov/statutes/36/title36sec5124-B.html
   - title: 36 M.R.S. Sec. 111(1-A) (Maine IRC conformity as amended through December 31, 2025)
     href: https://www.mainelegislature.org/legis/statutes/36/title36sec111.html
   - title: 36 MRSA § 5124-C (Maine standard deduction)
@@ -26,6 +28,7 @@ metadata:
   - title: P.L. 2025, c. 650, Pt. K, Sec. 15 (L.D. 2212) / 36 M.R.S. Sec. 5124-C(1-D) (Maine standard deduction equals the federal standard deduction from 2027)
     href: https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1491&item=37&snum=132#page=138
 SINGLE:
+  2016-01-01: 11_600
   2018-01-01: 12_000
   2019-01-01: 12_200
   2020-01-01: 12_400
@@ -36,6 +39,7 @@ SINGLE:
   2025-01-01: 15_000
   2026-01-01: 15_700
 JOINT:
+  2016-01-01: 23_200
   2018-01-01: 24_000
   2019-01-01: 24_400
   2020-01-01: 24_800
@@ -46,6 +50,7 @@ JOINT:
   2025-01-01: 30_000
   2026-01-01: 31_400
 SEPARATE:
+  2016-01-01: 11_600
   2018-01-01: 12_000
   2019-01-01: 12_200
   2020-01-01: 12_400
@@ -56,6 +61,7 @@ SEPARATE:
   2025-01-01: 15_000
   2026-01-01: 15_700
 HEAD_OF_HOUSEHOLD:
+  2016-01-01: 17_400
   2018-01-01: 18_000
   2019-01-01: 18_350
   2020-01-01: 18_650
@@ -66,6 +72,7 @@ HEAD_OF_HOUSEHOLD:
   2025-01-01: 22_500
   2026-01-01: 23_550
 SURVIVING_SPOUSE:
+  2016-01-01: 23_200
   2018-01-01: 24_000
   2019-01-01: 24_400
   2020-01-01: 24_800
