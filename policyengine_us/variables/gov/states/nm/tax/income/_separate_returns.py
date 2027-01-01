@@ -46,11 +46,27 @@ _BUSINESS = "nm_modified_gross_income_partnership_s_corp_income"
 
 
 def _cents(amount):
-    # Accept a whole cent only if storing it again produces exactly the
-    # original value. Carry genuine sub-cent fractions through the sum.
-    scaled = amount.astype(np.float64) * 100
+    # Allow one storage step on the original amount, never on total income.
+    dollars = amount.astype(np.float64)
+    scaled = dollars * 100
     nearest = np.rint(scaled)
-    return where((nearest / 100).astype(amount.dtype) == amount, nearest, scaled)
+    return where(
+        np.abs(dollars - nearest / 100) <= np.abs(np.spacing(amount)), nearest, scaled
+    )
+
+
+def _social_security_cents(tax_unit, period):
+    # Convert each person's annual benefit before summing. Apply the floor
+    # only to the return, including when a return total was supplied.
+    name = "tax_unit_social_security"
+    if has_input_for_period(tax_unit.simulation, name, period):
+        supplied = _supplied_returns(tax_unit, period, name)
+        entered = _cents(tax_unit(name, period))
+        if np.all(supplied):
+            return entered
+        calculated = tax_unit.sum(_cents(tax_unit.members("social_security", period)))
+        return where(supplied, entered, calculated)
+    return tax_unit.sum(_cents(tax_unit.members("social_security", period)))
 
 
 def _include_nonresident(person, period, source, amount):
@@ -60,7 +76,7 @@ def _include_nonresident(person, period, source, amount):
     if np.all(resident):
         return amount
     if source == _GAINS:
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         other = person("long_term_capital_gains", period) + carryover
     else:
         partnership = person("partnership_income", period)
@@ -79,7 +95,9 @@ def modified_gross_income(tax_unit, period, parameters, *, rebate=False):
     person = tax_unit.members
     total = 0
     for source in sources:
-        if source in _GROUP_SOURCES:
+        if rebate and source == "tax_unit_social_security":
+            total = total + max_(_social_security_cents(tax_unit, period), 0)
+        elif source in _GROUP_SOURCES:
             amount = add(tax_unit, period, [source])
             total = total + max_(_cents(amount) if rebate else amount, 0)
         else:
@@ -91,6 +109,8 @@ def modified_gross_income(tax_unit, period, parameters, *, rebate=False):
 
 
 def _supplied_returns(tax_unit, period, name):
+    from policyengine_core.periods import period as to_period
+
     # Core fills omitted rows with zero if anyone enters this variable.
     # A zero entered explicitly still replaces that return's sources.
     sim = tax_unit.simulation
@@ -100,24 +120,37 @@ def _supplied_returns(tax_unit, period, name):
         or {}
     )
     rows = situation.get("tax_units", {})
+    # Core stores an entry or an axis without a year in the standard year.
+    standard = getattr(sim, "_ltss_builder_default_period", None) or getattr(
+        sim, "default_input_period", None
+    )
+
+    def this_year(key):
+        if key is not None:
+            return to_period(str(key)) == period
+        return standard is None or to_period(standard).start.year == period.start.year
 
     def entered(row):
         value = row.get(name)
         if isinstance(value, dict):
             return any(
-                str(key) == str(period) and item is not None
-                for key, item in value.items()
+                this_year(key) and item is not None for key, item in value.items()
             )
-        return value is not None
+        return value is not None and this_year(None)
 
     mask = [entered(row) for row in rows.values()]
+    # Unlisted returns follow the listed ones at each point on the axes.
+    axes = situation.get("axes") or ()
+    points = prod(group[0]["count"] for group in axes if group)
+    mask.extend([False] * (tax_unit.count // points - len(mask)))
+    for group in axes:
+        for axis in group:
+            if axis["name"] == name and this_year(axis.get("period")):
+                mask[axis.get("index", 0)] = True
     if not any(mask):
         # Flat inputs and arrays supplied directly cover all returns.
         return np.ones(tax_unit.count, dtype=bool)
-    # Unlisted returns follow the listed ones at each point on the axes.
-    points = prod(group[0]["count"] for group in situation.get("axes") or () if group)
-    unlisted = tax_unit.count // points - len(mask)
-    return np.tile(mask + [False] * unlisted, points)
+    return np.tile(mask, points)
 
 
 def property_rebate_income(tax_unit, period, parameters):

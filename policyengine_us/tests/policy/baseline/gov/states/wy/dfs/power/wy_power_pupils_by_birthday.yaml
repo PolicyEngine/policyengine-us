@@ -1,0 +1,79 @@
+# W.S. 42-2-104(b): a child of 18 stays a dependent child while in secondary school and
+# expected to finish before 19. Each home has a parent, a child of 8 and an older child.
+- name: Who is still in high school after the 18th birthday, by birthday and entries
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      parent_october: {age: 42, is_in_secondary_school: false}
+      younger_october: {age: 8, is_in_secondary_school: false}
+      older_october: {age: 17, employment_income: 18_000, is_in_secondary_school: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      parent_july: {age: 42}
+      younger_july: {age: 8}
+      older_july: {age: 17, employment_income: 18_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      parent_may: {age: 42}
+      younger_may: {age: 8}
+      older_may: {age: 19, employment_income: 18_000, is_in_secondary_school: true, monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 19, 2026-06: 19, 2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19, 2026-12: 19}}
+      parent_december: {age: 42}
+      younger_december: {age: 8}
+      older_december: {age: 18, employment_income: 12_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}}
+      parent_college: {age: 42}
+      younger_college: {age: 8}
+      older_college: {age: 17, employment_income: 18_000, is_in_k12_school: false, is_full_time_college_student: true, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 18, 2026-12: 18}}
+      parent_february: {age: 42}
+      younger_february: {age: 8}
+      older_february: {age: 17, employment_income: 18_000, monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      parent_leaver: {age: 42}
+      younger_leaver: {age: 8}
+      older_leaver: {age: 18, is_full_time_student: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}}
+      parent_trade: {age: 42}
+      younger_trade: {age: 8}
+      older_trade: {age: 18, is_in_k12_school: false, is_full_time_student: true, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}}
+    tax_units:
+      home_october: {members: [parent_october, younger_october]}
+      own_october: {members: [older_october]}
+      home_july: {members: [parent_july, younger_july]}
+      own_july: {members: [older_july]}
+      home_may: {members: [parent_may, younger_may]}
+      own_may: {members: [older_may]}
+      home_december: {members: [parent_december, younger_december]}
+      own_december: {members: [older_december]}
+      home_college: {members: [parent_college, younger_college]}
+      own_college: {members: [older_college]}
+      home_february: {members: [parent_february, younger_february]}
+      own_february: {members: [older_february]}
+      home_leaver: {members: [parent_leaver, younger_leaver]}
+      own_leaver: {members: [older_leaver]}
+      home_trade: {members: [parent_trade, younger_trade]}
+      own_trade: {members: [older_trade]}
+    spm_units:
+      october: {members: [parent_october, younger_october, older_october]}
+      july: {members: [parent_july, younger_july, older_july]}
+      may: {members: [parent_may, younger_may, older_may]}
+      december: {members: [parent_december, younger_december, older_december]}
+      college: {members: [parent_college, younger_college, older_college]}
+      february: {members: [parent_february, younger_february, older_february]}
+      leaver: {members: [parent_leaver, younger_leaver, older_leaver]}
+      trade: {members: [parent_trade, younger_trade, older_trade]}
+    households:
+      october: {members: [parent_october, younger_october, older_october], state_code: WY}
+      july: {members: [parent_july, younger_july, older_july], state_code: WY}
+      may: {members: [parent_may, younger_may, older_may], state_code: WY}
+      december: {members: [parent_december, younger_december, older_december], state_code: WY}
+      college: {members: [parent_college, younger_college, older_college], state_code: WY}
+      february: {members: [parent_february, younger_february, older_february], state_code: WY}
+      leaver: {members: [parent_leaver, younger_leaver, older_leaver], state_code: WY}
+      trade: {members: [parent_trade, younger_trade, older_trade], state_code: WY}
+  output:
+    # Three people get $902 a month through June and $939 from July, two get $847 and $882.
+    # A pupil's wages count from the 18th birthday, less $600 a month.
+    # October, false entered for secondary school as the website does for a blank:
+    #   6 x $902 + 3 x $939 + 3 x ($939 - $900) = $8,346.
+    # July, 17 for the year: 6 x $902 + 6 x ($939 - $900) = $5,646.
+    # May, turns 19 before June: out of the unit all year, 6 x ($847 + $882) = $10,374.
+    # December, 18 for the year: 6 x $902 + 5 x $939 + $939 - $400 = $10,646.
+    # November, in college: 6 x $902 + 4 x $939 + 2 x $882 = $10,932.
+    # February, 17 for the year: $902 + 5 x $847 + 6 x $882 = $10,429.
+    # December, entered as no pupil, without wages: 6 x $902 + 5 x $939 + $882 = $10,989.
+    # December, studies full time but outside grades K-12: the same.
+    wy_power: [8_346, 5_646, 10_374, 10_646, 10_932, 10_429, 10_989, 10_989]

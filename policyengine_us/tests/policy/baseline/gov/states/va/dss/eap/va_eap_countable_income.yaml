@@ -73,7 +73,8 @@
         state_code: VA
   output:
     # 22,000 + max(-4,000, 0) + 6,000 = 28,000.
-    va_eap_countable_income: 28_000
+    # C.5.a gives (1,833 + 500) x 12.
+    va_eap_countable_income: 27_996
 
 - name: Case 4, interest and dividends count as unearned income.
   period: 2026
@@ -94,7 +95,8 @@
         state_code: VA
   output:
     # The manual counts all gross unearned income; 20,000 + 300 + 450.
-    va_eap_countable_income: 20_750
+    # C.5.a gives 1,729 x 12.
+    va_eap_countable_income: 20_748
 
 - name: Case 5, retiree with Social Security and a pension receives one elderly deduction.
   period: 2026
@@ -242,8 +244,9 @@
         members: [head, spouse]
         state_code: VA
   output:
-    # 30,000 + 10,000 - 600 = 39,400.
-    va_eap_countable_income: 39_400
+    # 30,000 and 10,000 before rounding, with one elderly deduction.
+    # C.5.a gives (2,500 + 833 - 50) x 12.
+    va_eap_countable_income: 39_396
 
 - name: Case 12, the deduction cannot push countable income below zero.
   period: 2026
@@ -292,7 +295,8 @@
   output:
     # 32,000 + 8,000 = 40,000 with a household size of 3.
     va_eap_household_size: 3
-    va_eap_countable_income: 40_000
+    # C.5.a gives (2,667 + 667) x 12.
+    va_eap_countable_income: 40_008
 
 - name: Case 14, child support received counts with wages.
   period: 2026
@@ -488,9 +492,9 @@
     # Earned 2,100 + 1,300 + 1,700 = 5,100. Unearned 3,100 + 900 + 4,200 +
     # 1,500 + 2,400 + 600 + 1,800 TANF + 3,600 + 1,100 + 2,700 + 3,300 +
     # 2,900 + 1,200 = 29,300. No member is elderly or disabled (employer
-    # disability benefits are not a B.6.c disability), so 5,100 + 29,300 =
-    # 34,400.
-    va_eap_countable_income: 34_400
+    # disability benefits are not a B.6.c disability), so the unrounded gross is 34,400.
+    # C.5.a gives 2,717 x 12 + 1,800 TANF.
+    va_eap_countable_income: 34_404
 
 - name: Case 22, a retiree's Medicare Part B premium is deducted when the household has no Social Security.
   period: 2026

@@ -8,7 +8,7 @@ class limited_business_loss(Variable):
     unit = USD
     documentation = (
         "Business, farm, rental, estate and partnership/S corporation losses of "
-        "members who are not dependents, deducted above the line up to the "
+        "members on the federal return, deducted above the line up to the "
         "section 461(l) limit: business income plus the threshold amount. "
         "loss_ald is this plus its two capital loss parts."
     )
@@ -26,7 +26,7 @@ class limited_business_loss(Variable):
         # A tax-unit dependent's business, rental and estate items belong on
         # the dependent's own return, as in irs_gross_income. They neither
         # add to this return's losses nor raise its Section 461(l) limit.
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
 
         # Section 461(l) compares business deductions to business gross
         # income/gains plus the threshold amount. In this model, positive
@@ -39,38 +39,36 @@ class limited_business_loss(Variable):
         sstb_se = person("sstb_self_employment_income", period)
         indiv_se_income = max_(0, non_sstb_se) + max_(0, sstb_se)
         indiv_se_loss = max_(0, -non_sstb_se) + max_(0, -sstb_se)
-        self_employment_income = tax_unit.sum(not_dependent * indiv_se_income)
-        self_employment_loss = tax_unit.sum(not_dependent * indiv_se_loss)
+        self_employment_income = tax_unit.sum(on_return * indiv_se_income)
+        self_employment_loss = tax_unit.sum(on_return * indiv_se_loss)
 
         # Schedule F farm business income/losses.
         indiv_farm_operations_income = max_(0, person("farm_operations_income", period))
         indiv_farm_loss = max_(0, -person("farm_operations_income", period))
-        farm_operations_income = tax_unit.sum(
-            not_dependent * indiv_farm_operations_income
-        )
-        farm_loss = tax_unit.sum(not_dependent * indiv_farm_loss)
+        farm_operations_income = tax_unit.sum(on_return * indiv_farm_operations_income)
+        farm_loss = tax_unit.sum(on_return * indiv_farm_loss)
 
         # Schedule E rental, farm-rent, and estate/trust items.
         indiv_rental_income = max_(0, person("rental_income", period))
         indiv_rental_loss = max_(0, -person("rental_income", period))
-        rental_income = tax_unit.sum(not_dependent * indiv_rental_income)
-        rental_loss = tax_unit.sum(not_dependent * indiv_rental_loss)
+        rental_income = tax_unit.sum(on_return * indiv_rental_income)
+        rental_loss = tax_unit.sum(on_return * indiv_rental_loss)
 
         indiv_farm_rent_income = max_(0, person("farm_rent_income", period))
         indiv_farm_rent_loss = max_(0, -person("farm_rent_income", period))
-        farm_rent_income = tax_unit.sum(not_dependent * indiv_farm_rent_income)
-        farm_rent_loss = tax_unit.sum(not_dependent * indiv_farm_rent_loss)
+        farm_rent_income = tax_unit.sum(on_return * indiv_farm_rent_income)
+        farm_rent_loss = tax_unit.sum(on_return * indiv_farm_rent_loss)
 
         indiv_estate_income = max_(0, person("estate_income", period))
         indiv_estate_loss = max_(0, -person("estate_income", period))
-        estate_income = tax_unit.sum(not_dependent * indiv_estate_income)
-        estate_loss = tax_unit.sum(not_dependent * indiv_estate_loss)
+        estate_income = tax_unit.sum(on_return * indiv_estate_income)
+        estate_loss = tax_unit.sum(on_return * indiv_estate_loss)
 
         # Partnership/S-corp losses (Schedule E)
         indiv_scorp_income = max_(0, person("partnership_s_corp_income", period))
         indiv_scorp_loss = max_(0, -person("partnership_s_corp_income", period))
-        partnership_s_corp_income = tax_unit.sum(not_dependent * indiv_scorp_income)
-        partnership_s_corp_loss = tax_unit.sum(not_dependent * indiv_scorp_loss)
+        partnership_s_corp_income = tax_unit.sum(on_return * indiv_scorp_income)
+        partnership_s_corp_loss = tax_unit.sum(on_return * indiv_scorp_loss)
 
         other_net_gain = tax_unit("other_net_gain", period)
         other_business_gain = max_(0, other_net_gain)
