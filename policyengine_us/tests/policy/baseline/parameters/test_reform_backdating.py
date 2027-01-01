@@ -435,7 +435,9 @@ def parameters_others_grow_from():
     names = set()
     for parameter in system.parameters.get_descendants():
         uprating = parameter.metadata.get("uprating")
-        if uprating is not None:
+        # A folder's block is on each of its parameters too, and core reads the
+        # ``start_instant`` form from a parameter's values, which a folder hasn't.
+        if uprating is not None and isinstance(parameter, Parameter):
             rule = read_uprating(uprating, parameter=parameter).rule
             index = getattr(rule, "index", None)
             names.add(index.parameter if index is not None else None)
