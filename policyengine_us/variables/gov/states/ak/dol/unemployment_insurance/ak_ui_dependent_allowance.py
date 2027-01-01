@@ -65,7 +65,16 @@ def _family_pair(person, year, age, filer, dependent, files_separately):
     not_spouse = reported(person, "is_tax_unit_spouse", year) & ~person(
         "is_tax_unit_spouse", year
     )
-    joint = joint & ~tax.any(files_separately | (not_spouse & (age < tax.max(age))))
+    # The head also has a false spouse flag. On a two-person joint return
+    # neither filer can be a ward. Only read filing status when entered,
+    # since its formula depends on unemployment compensation.
+    possible_ward = (
+        not_spouse & ~person("is_tax_unit_head", year) & (age < tax.max(age))
+    )
+    if has_input_for_period(person.simulation, "filing_status", year):
+        status = tax("filing_status", year)
+        possible_ward = possible_ward & (status != status.possible_values.JOINT)
+    joint = joint & ~tax.any(files_separately | possible_ward)
     partner = where(joint, tax.sum(row), home.sum(row * single)) - row
     partner = np.where(joint | separate, partner, 0).astype(int)
     alone = group.nb_persons() == 1

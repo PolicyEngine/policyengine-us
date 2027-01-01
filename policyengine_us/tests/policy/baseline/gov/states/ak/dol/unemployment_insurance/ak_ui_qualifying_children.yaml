@@ -2486,3 +2486,141 @@
     households: *ward_and_couple_homes
   output:
     ak_ui: [7400, 0, 0, 7880, 0, 0]  # Spouse 20 x $370, ward 20 x ($370 + $24).
+
+# AS 23.20.350(g) excludes a married child. The head of the couple's
+# return is not the person listed as spouse.
+- name: The married teenager heads a return with a cohabiting spouse
+  keywords: [minor_filer]
+  period: 2026
+  input: &minor_return
+    people: &minor_family
+      parent: &minor_parent {<<: *guardian, age: 45, weeks_unemployed: 27}
+      teen: &minor_head {<<: *non_spouse, parent_1_id: 1, is_tax_unit_head: true}
+      partner: &older_partner {age: 19, person_id: 3}
+    tax_units: &minor_returns
+      parent: {members: [parent]}
+      couple: &teen_return {members: [teen, partner], cohabitating_spouses: true}
+    households:
+      home: {members: [parent, teen, partner], state_code: AK}
+  output:
+    ak_ui: [9620.0000, 0, 0]  # 26 x $370.
+
+- name: A joint return identifies the married teenager beside one younger child
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    people:
+      parent: &short_claim {<<: *guardian, age: 45}
+      teen: {<<: *non_spouse, parent_1_id: 1}
+      partner: *older_partner
+      eight: &younger_child {age: 8, person_id: 4, parent_1_id: 1}
+    tax_units:
+      parent: {members: [parent, eight]}
+      couple: {<<: *teen_return, filing_status: JOINT}
+    households:
+      home: {members: [parent, teen, partner, eight], state_code: AK}
+  output:
+    ak_ui: [7880.0000, 0, 0, 0]  # 20 x ($370 + $24).
+
+- name: Two younger children count beside a married minor head and another family's ward
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    people:
+      parent: *short_claim
+      teen: *minor_head
+      partner: *older_partner
+      eight: *younger_child
+      six: {age: 6, person_id: 5, parent_1_id: 1}
+      guardian: *guardian
+      ward: *non_spouse
+      adult: *other_adult
+    tax_units:
+      <<: *ward_returns
+      parent: {members: [parent, eight, six]}
+      couple: *teen_return
+    households:
+      <<: *ward_home
+      home: {members: [parent, teen, partner, eight, six], state_code: AK}
+  output:
+    ak_ui: [8360.0000, 0, 0, 0, 0, 7880.0000, 0, 0]  # 20 x ($370 + 2 x $24), 20 x ($370 + $24).
+
+- name: A claimed sibling without court guardianship has the same entries as a ward
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    people: *guardian_and_ward
+    tax_units: *ward_returns
+    households: *ward_home
+  output:
+    ak_ui: [7880.0000, 0, 0]  # Estimate includes $480 too much. By law 20 x $370.
+
+- name: Entering zero excludes the claimed sibling without court guardianship
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    people:
+      <<: *guardian_and_ward
+      guardian: {<<: *guardian, ak_ui_qualifying_children: 0}
+    tax_units: *ward_returns
+    households: *ward_home
+  output:
+    ak_ui: [7400.0000, 0, 0]  # 20 x $370.
+
+- name: A sixteen-year-old head with a spouse three years older is married
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    <<: *minor_return
+    people:
+      <<: *minor_family
+      teen: {<<: *minor_head, age: 16}
+  output:
+    ak_ui: [9620.0000, 0, 0]  # 26 x $370.
+
+- name: An eighteen-year-old head is already outside the child age limit
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    <<: *minor_return
+    people:
+      <<: *minor_family
+      teen: {<<: *minor_head, age: 18}
+  output:
+    ak_ui: [9620.0000, 0, 0]  # 26 x $370.
+
+- name: A nineteen-year-old head is above the child age limit
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    <<: *minor_return
+    people:
+      <<: *minor_family
+      teen: {<<: *minor_head, age: 19}
+  output:
+    ak_ui: [9620.0000, 0, 0]  # 26 x $370.
+
+# AS 25.05.171(b) does not support inferring marriage below age 16
+# or when the older person is more than three years older.
+- name: A fifteen-year-old head with an eighteen-year-old on the return still counts
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    <<: *minor_return
+    people:
+      <<: *minor_family
+      teen: {<<: *minor_head, age: 15}
+      partner: {<<: *older_partner, age: 18}
+  output:
+    ak_ui: [10244.0000, 0, 0]  # 26 x ($370 + $24).
+
+- name: A seventeen-year-old head with a twenty-one-year-old on the return still counts
+  keywords: [minor_filer]
+  period: 2026
+  input:
+    <<: *minor_return
+    people:
+      <<: *minor_family
+      partner: {<<: *older_partner, age: 21}
+  output:
+    ak_ui: [10244.0000, 0, 0]  # 26 x ($370 + $24).
