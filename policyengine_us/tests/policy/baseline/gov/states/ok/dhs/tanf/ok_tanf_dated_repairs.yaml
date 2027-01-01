@@ -243,3 +243,45 @@
   output:
     # 12 x ($292 - ($500 - $240)/2) = $1,944.
     ok_tanf: 1944.0000
+
+# A reported demographic denial gives $0 even in the birthday month.
+# Without a denial, Schedule IX-A pays 12 x $225 = $2,700.
+- name: December eighteenth birthday with a demographic denial
+  period: 2026
+  input:
+    people: {a: *adult, b: &eighteen {age: 18, ok_tanf_birth_month: 12}}
+    spm_units: {one: &denied {members: [a, b], is_demographic_tanf_eligible: false}}
+    tax_units: {one: *ab}
+    households: {one: *home_ab}
+  output:
+    ok_tanf: 0.0000
+
+- name: December eighteenth birthday without a denial
+  period: 2026
+  input:
+    people: {c: *adult, d: *eighteen}
+    spm_units: {two: *cd}
+    tax_units: {two: *cd}
+    households: {two: *home_cd}
+  output:
+    ok_tanf: 2700.0000
+
+- name: Denied December birthday beside an eligible nine-year-old
+  period: 2026
+  input:
+    people: {a: *adult, b: *eighteen, c: *adult, d: *nine}
+    spm_units: {one: *denied, two: *cd}
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [0.0000, 2700.0000]
+
+- name: Eligible nine-year-old beside a denied December birthday
+  period: 2026
+  input:
+    people: {c: *adult, d: *nine, a: *adult, b: *eighteen}
+    spm_units: {two: *cd, one: *denied}
+    tax_units: *reversed
+    households: *reverse_homes
+  output:
+    ok_tanf: [2700.0000, 0.0000]

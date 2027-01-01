@@ -74,12 +74,15 @@ class ok_tanf_eligible(Variable):
             & ~outside_adult
             & (member | ~pregnancy_only)
         )
-        # Keep a negative unit input when the annual test would pass.
-        unit_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        # A denial belongs only to the reporting unit, even when a birth
+        # month supplies a qualification missing from the annual test.
+        name = "is_demographic_tanf_eligible"
+        entered = reported(spm_unit, name, period)
+        unit_eligible = spm_unit(name, period)
         demographic_eligible = where(
-            has_annual_qualification,
-            unit_eligible & has_qualification,
-            unit_eligible | has_qualification,
+            entered,
+            unit_eligible & (~has_annual_qualification | has_qualification),
+            has_qualification,
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).

@@ -1,1 +1,1 @@
-Exclude full-time dependent students’ earnings through the month they turn 19 for Oklahoma TANF.
+Oklahoma TANF now excludes full-time dependent students’ earnings through their 19th birthday month, ends the age extension for reported part-time pupils, and counts newborns from birth. It also respects each family’s demographic denial and gives minor filers who report no children the ordinary work deduction.
