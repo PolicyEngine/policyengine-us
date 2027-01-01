@@ -1,0 +1,3 @@
+West Virginia child care aid now covers an eligible foster child's care regardless of the foster parents' earnings, even when their own child also attends. In 2026, a foster parent earning $60,000 with both children in care at $710 each per month receives $8,520 instead of $0. The parents' own family qualifies separately and pays the applicable fee for its own child.
+
+When an own child also attends, foster siblings with a shared parent ID qualify together. In 2026, two siblings receiving $1,700 each per month exceed the $3,151 limit together. Without a shared parent ID, the same children at $693 per place can receive $16,632 a year instead of $0.

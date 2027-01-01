@@ -1,1 +1,0 @@
-Correct two expected amounts in tests of cash aid (TANF): in Virginia for a home with a grandmother and a mother who each have a child, and in D.C. for a parent and a pupil who both work. No calculation changes.
