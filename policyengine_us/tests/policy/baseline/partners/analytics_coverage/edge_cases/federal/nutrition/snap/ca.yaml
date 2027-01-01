@@ -345,5 +345,10 @@
         # 2, the CalWORKs grant excludes the head from the AU but counts in
         # full as unit-level unearned income, and the head's earnings count
         # at the 2/3 prorated share under 7 CFR 273.11(c)(2)-(3).
-        snap: 2598.0  # $213 for 9 months, $227 from October 2026
+        # MPP 44-315.34-.38 counts floor((20000 / 12 - 600) / 2) = 533.
+        # Grants: min(1175 - 533, 930) = 642, then min(1196 - 533, 947) = 663.
+        # SNAP net: $888.89 after the earned deduction, plus grant less
+        # $209 or $217 gives $1,322 or $1,335. Round 30% up (7 CFR 273.10).
+        # 9 x (546 - 397) + 3 x (562 - 401) = $1,824.
+        snap: 1824.0
         is_snap_eligible: true
