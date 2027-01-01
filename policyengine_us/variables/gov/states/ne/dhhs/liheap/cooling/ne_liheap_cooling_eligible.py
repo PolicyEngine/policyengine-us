@@ -46,16 +46,23 @@ class ne_liheap_cooling_eligible(Variable):
         dated = paid == add(spm_unit, period, ["ne_adc"])
         is_young_child = included & (age < p.adc_child_age_limit)
         months = period.get_subperiods(MONTH)
+        current_rule = period.start.year >= FIRST_FULL_SEASON
         covers_child = []
         for month in months:
             # An answer on who is paid settles it for that person.
             recipient = person("ne_adc_paid_recipient", month)
             paid_month = ~dated | (spm_unit("ne_adc", month) > 0)
+            # Before 2023, unit membership includes children still serving
+            # the five-year wait.
+            member = (
+                covered_by_grant(person, month, parameters)
+                if current_rule
+                else person("ne_adc_unit_member", month)
+            )
             covered = where(
                 recipient >= 0,
                 recipient == 1,
-                covered_by_grant(person, month, parameters)
-                & spm_unit.project(paid_month),
+                member & spm_unit.project(paid_month),
             )
             covers_child.append(spm_unit.any(is_young_child & covered))
         # A grant withheld under $10 counts as receipt (45 CFR
@@ -73,11 +80,7 @@ class ne_liheap_cooling_eligible(Variable):
             ]
         )
         # One month of coverage suffices for an annual paid grant.
-        current_rule = period.start.year >= FIRST_FULL_SEASON
-        if current_rule:
-            paid_for_child = receives_adc & np.logical_or.reduce(covers_child)
-        else:
-            paid_for_child = receives_adc & spm_unit.any(is_young_child)
+        paid_for_child = receives_adc & np.logical_or.reduce(covers_child)
         adc_child = paid_for_child | withheld_for_child
         elderly_member = spm_unit.any(included & (age >= p.elderly_age))
         # 476 NAC 2-003(C): a member with "a severe illness or condition which
