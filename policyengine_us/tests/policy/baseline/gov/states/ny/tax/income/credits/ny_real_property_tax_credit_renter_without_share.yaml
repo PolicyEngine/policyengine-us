@@ -332,3 +332,37 @@
     # A share alone confirms the child's $90,000 is in an owned home.
     # With no interest or at most $85,000, $1,050 - $720 gives $60.
     ny_real_property_tax_credit: [0.0000, 60.0000, 0.0000, 60.0000, 60.0000, 0.0000, 0.0000]
+
+- name: An exact share identifies the owner alongside a renter in 2026
+  period: 2026
+  input: &fraction_homes
+    people:
+      owner:
+        <<: *parent
+        age: 71
+        employment_income: 2_000
+        rent: 4_200
+        medicaid_ltss_home_ownership_share_numerator: {2024-06: 2, 2026-06: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2024-06: 25, 2026-06: 25}
+        medicaid_ltss_home_market_value: {2024-06: 100_000, 2026-06: 100_000}
+      minor: &minor_owner {<<: *child, age: 12, primary_residence_value: 92_000}
+      renter: {<<: *parent, age: 70, employment_income: 1_000, rent: 4_200}
+      dependent: *minor_owner
+    tax_units:
+      owners: &owners {members: [owner, minor], ny_household_gross_income: 2_000, ny_real_property_tax_credit_same_home_shares: true}
+      renters: {<<: *owners, members: [renter, dependent], ny_household_gross_income: 1_000}
+    households:
+      owned: {members: [owner, minor], state_code: NY}
+      rented: {members: [renter, dependent], state_code: NY}
+  output: &fraction_credit
+    # 606(e)(7)(C): 2/25 x $100,000 = $8,000, plus $92,000 gives
+    # $100,000 > $85,000. The unrelated renter owns nothing. $4,200
+    # x 25% - $1,000 x 3.5% = $1,015 > 0 gives $375 under Table A.
+    ny_real_property_tax_credit: [0.0000, 375.0000]
+
+- name: An exact share identifies the owner alongside a renter in 2024
+  period: 2024
+  input: *fraction_homes
+  # The same $100,000 exclusion applies. The renter gets the lesser
+  # of half the $1,015 excess ($507.50) and the $375 senior maximum.
+  output: *fraction_credit

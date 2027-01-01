@@ -137,9 +137,13 @@ class ny_real_property_tax_credit_potential(Variable):
         )
         whole_home = 0
         for month in period.get_subperiods(MONTH):
-            owner = property_claimant & (
-                person("medicaid_ltss_home_ownership_share", month) > 0
+            numerator = person("medicaid_ltss_home_ownership_share_numerator", month)
+            denominator = person(
+                "medicaid_ltss_home_ownership_share_denominator", month
             )
+            positive_fraction = (numerator > 0) & (numerator <= denominator)
+            decimal_share = person("medicaid_ltss_home_ownership_share", month)
+            owner = property_claimant & ((decimal_share > 0) | positive_fraction)
             filer_owns = filer_owns | tax_unit.any(owner)
             value = person("medicaid_ltss_home_market_value", month)
             whole_home = max_(whole_home, tax_unit.max(where(owner, value, 0)))
