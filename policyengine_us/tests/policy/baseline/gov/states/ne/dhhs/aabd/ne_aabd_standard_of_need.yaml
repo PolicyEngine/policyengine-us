@@ -1,5 +1,5 @@
 # 469 NAC 3-006.02B3a(1)(a): spouses living independently share the
-# separately modeled independent standard ($887), $443.50 each with no shelter
+# separately modeled independent standard ($1,187), $593.50 each with no shelter
 # costs. The third adult uses the 2026 $1,447 assisted living standard,
 # giving $1,447 - $994 SSI = $453.
 # https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=130
@@ -37,11 +37,11 @@
           2026: NE
   output:
     ne_aabd_couple_rate_applies: [true, true, false]
-    ne_aabd_standard_of_need: [443.5, 443.5, 1447]
+    ne_aabd_standard_of_need: [593.5, 593.5, 1447]
     ne_aabd: [0, 0, 453]
 
 # Nebraska DHHS 477-000-044, PDF p. 1 (effective January 1, 2025).
-# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf
 - name: Nebraska AABD alternate living standards in 2025
   period: 2025-01
   absolute_error_margin: 0.01
@@ -404,9 +404,9 @@
       second: {members: [alone], state_code: NE}
   output:
     ne_aabd_eligible: [true, false, false, true]
-    ne_aabd_standard_of_need: [1187, 0, 0, 564]
-    # 887 + 300 - 100 - 994
-    ne_aabd: [93, 0, 0, 0]
+    ne_aabd_standard_of_need: [1487, 0, 0, 764]
+    # 1,187 + 300 - 100 - 994
+    ne_aabd: [393, 0, 0, 0]
 
 - name: Count unemployment of the approved child without a general disregard
   period: 2026-01
@@ -427,8 +427,8 @@
     households:
       home: {members: [client, child], state_code: NE}
   output:
-    ne_aabd_standard_of_need: [1236, 0]
-    ne_aabd: [142, 0]
+    ne_aabd_standard_of_need: [1536, 0]
+    ne_aabd: [442, 0]
 
 - name: The approved child's mortgage is outside the client's shelter allowance
   period: 2026-01
@@ -446,8 +446,8 @@
         mortgage_payments: {2026: 1200}
         homeowners_insurance: {2026: 600}
   output:
-    ne_aabd_standard_of_need: [887, 0]
-    ne_aabd: [0, 0]
+    ne_aabd_standard_of_need: [1187, 0]
+    ne_aabd: [193, 0]
 
 - name: An ineligible spouse cannot add a second basic standard
   period: 2026-01
@@ -464,8 +464,8 @@
     households:
       home: {members: [client, spouse], state_code: NE}
   output:
-    ne_aabd_standard_of_need: [913, 0]
-    ne_aabd: [0, 0]
+    ne_aabd_standard_of_need: [1113, 0]
+    ne_aabd: [119, 0]
 
 - name: Recalculate without essential person if no need remains under prior Title 469
   period: 2021-01
@@ -504,7 +504,7 @@
       2026-02: [true, false]
     ne_aabd:
       2026-01: [0, 0]
-      2026-02: [93, 0]
+      2026-02: [393, 0]
 
 - name: Three members with balances summing to the exact resource maximum
   period: 2026-01
@@ -530,7 +530,7 @@
       home: {members: [client, first, second], state_code: NE}
   output:
     ne_aabd_eligible: [true, false, false]
-    ne_aabd: [115, 0, 0]
+    ne_aabd: [515, 0, 0]
 
 - name: Three members one cent below the resource maximum
   period: 2026-01
@@ -543,7 +543,7 @@
         bank_account_assets: {2026: 971.52}
   output:
     ne_aabd_eligible: [true, false, false]
-    ne_aabd: [115, 0, 0]
+    ne_aabd: [515, 0, 0]
 
 - name: Three members one cent above the resource maximum
   period: 2026-01
@@ -595,8 +595,8 @@
       home: {members: [client, a, b, c, d, e, f, g, h, i, j], state_code: NE}
   output:
     ne_aabd_standard_of_need:
-      2026-01: [2698, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      2026-02: [2920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      2026-01: [3798, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      2026-02: [4125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 
 - name: June and July straddle the amendment removing the essential person recalculation
   period: 2022-06
@@ -616,8 +616,8 @@
         pension_income: {2022: 18000}
   output:
     ne_aabd:
-      # Prior Title 469 pp. 125-126, solo standard 845 less FBR 841.
-      2022-06: [4, 0]
+      # Title 477 referral estimate, $611 + $281 shelter less $841 SSI.
+      2022-06: [51, 0]
       2022-07: [0, 0]
 
 - name: Single recipient with an ineligible spouse retains the historical shelter cap
@@ -638,18 +638,19 @@
         members: [applicant, spouse]
         state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
   output:
-    # 469 NAC 3-006.01A(1)(d) and 3-006.01A1. The $281 cap gives
-    # 12 x ($491 + $281 - $733) twice, then 12 x ($505 + $281
-    # less $735, $750, $771 and $783) = $468, $468, $612, $432,
-    # $180 and $36. Subtract $940 unused retirement without another
-    # disregard and floor each grant at zero.
+    # Keep the existing $281 shelter cap and apply the unused pension
+    # under 469 NAC 3-006.01A(1)(d) and 3-006.01A1.
+    # 2019 and 2020 use the Title 477 referral amounts as estimates.
+    # Before the unused pension, ($520 + $281 - $771) x 12 = $360
+    # and ($541 + $281 - $783) x 12 = $468. Subtracting $940 in
+    # unused retirement income reduces every grant to zero.
     ne_aabd_standard_of_need:
       2015: [9264, 0]
       2016: [9264, 0]
       2017: [9432, 0]
       2018: [9432, 0]
-      2019: [9432, 0]
-      2020: [9432, 0]
+      2019: [9612, 0]
+      2020: [9864, 0]
     ne_aabd:
       2015: [0, 0]
       2016: [0, 0]
@@ -679,7 +680,7 @@
     households:
       home: {members: [client, host], state_code: {2026: NE}}
   output:
-    ne_aabd: {2026-01: [664, 0], 2026-02: [714.01, 0]}
+    ne_aabd: {2026-01: [864, 0], 2026-02: [914.01, 0]}
   absolute_error_margin: 0.0001
 
 - name: July 2022 increases the married cap only for a spouse without earnings
@@ -704,5 +705,114 @@
       b: {members: [other, earner], state_code: {2022: NE}}
   output:
     ne_aabd_standard_of_need:
-      2022-06: [845, 0, 845, 0]
-      2022-07: [913, 0, 845, 0]
+      2022-06: [892, 0, 892, 0]
+      2022-07: [960, 0, 892, 0]
+
+- name: Nebraska raises care standards in September 2023 and again in January 2024.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: &age {2023: 70, 2024: 71}
+        ne_aabd_alternate_living_arrangement:
+          2023-08: BOARD_AND_ROOM
+          2023-09: BOARD_AND_ROOM
+          2024-01: BOARD_AND_ROOM
+      person2:
+        age: *age
+        ne_aabd_alternate_living_arrangement:
+          2023-08: ADULT_FAMILY_HOME
+          2023-09: ADULT_FAMILY_HOME
+          2024-01: ADULT_FAMILY_HOME
+      person3:
+        age: *age
+        ne_aabd_alternate_living_arrangement:
+          2023-08: ASSISTED_LIVING_FACILITY
+          2023-09: ASSISTED_LIVING_FACILITY
+          2024-01: ASSISTED_LIVING_FACILITY
+      person4:
+        age: *age
+        ne_aabd_alternate_living_arrangement:
+          2023-08: ASSISTED_LIVING_WAIVER
+          2023-09: ASSISTED_LIVING_WAIVER
+          2024-01: ASSISTED_LIVING_WAIVER
+      person5:
+        age: {2023: 14, 2024: 15}
+        meets_ssi_disability_criteria: {2023: true, 2024: true}
+        ne_aabd_alternate_living_arrangement:
+          2023-08: GROUP_HOME_CHILDREN
+          2023-09: GROUP_HOME_CHILDREN
+          2024-01: GROUP_HOME_CHILDREN
+    tax_units: &units
+      first: {members: [person1]}
+      second: {members: [person2]}
+      third: {members: [person3]}
+      fourth: {members: [person4]}
+      fifth: {members: [person5]}
+    marital_units: *units
+    households:
+      first: {members: [person1], state_code: &state {2023: NE, 2024: NE}}
+      second: {members: [person2], state_code: *state}
+      third: {members: [person3], state_code: *state}
+      fourth: {members: [person4], state_code: *state}
+      fifth: {members: [person5], state_code: *state}
+  output:
+    # N-FOCUS August and November 2023 releases.
+    # LB 227 raised personal needs by $11 except for waiver participants.
+    ne_aabd_standard_of_need:
+      2023-08: [918, 1_046, 1_356, 914, 982]
+      2023-09: [929, 1_057, 1_367, 914, 993]
+      2024-01: [958, 1_086, 1_396, 943, 1_022]
+    # Subtract individual SSI of $914 (2023) and $943 (2024).
+    ne_aabd:
+      2023-08: [4, 132, 442, 0, 68]
+      2023-09: [15, 143, 453, 0, 79]
+      2024-01: [15, 143, 453, 0, 79]
+
+- name: Nebraska increases the independent standard for one person in January 2024.
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: NE, 2024: NE}
+    age: {2023: 70, 2024: 71}
+    rent: {2023: 3_372, 2024: 3_372}
+  output:
+    # N-FOCUS November 2023 release. Add $281 monthly shelter.
+    ne_aabd_standard_of_need: {2023-12: 965, 2024-01: 994}
+    ssi: {2023-12: 914, 2024-01: 943}
+    ne_aabd: {2023-12: 51, 2024-01: 51}
+
+- name: Nebraska increases the independent standard for a couple in January 2024.
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: &ages {2023: 70, 2024: 71}
+      second:
+        age: *ages
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      couple: {members: [first, second]}
+    households:
+      couple: {members: [first, second], state_code: {2023: NE, 2024: NE}}
+  output:
+    # N-FOCUS November 2023 release. Each gets half of $1,067 or $1,111.
+    ne_aabd_standard_of_need:
+      2023-12: [533.5, 533.5]
+      2024-01: [555.5, 555.5]
+
+- name: Nebraska independent single at the shelter cap using the 2026 referral schedule.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    age: 70
+    rent: 3_372
+  output:
+    # DHHS 477-000-044, 2026. $764 + $281 shelter less $994 SSI.
+    ne_aabd_standard_of_need: 1_045
+    ssi: 994
+    ne_aabd: 51

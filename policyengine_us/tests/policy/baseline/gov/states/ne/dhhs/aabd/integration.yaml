@@ -28,10 +28,8 @@
     # Categorically eligible and receives SSI in NE => eligible.
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: INDEPENDENT
-    # Independent budget (2021 rates frozen through 2025):
-    # standard size 1 ($564) + actual shelter capped at $281 ($0 here) = $564.
-    ne_aabd_standard_of_need: 564
-    # Fill-the-gap: max(0, $564 - $967) = $0 because federal FBR exceeds NE budget.
+    # No shelter costs. Federal SSI exceeds the $737 independent standard.
+    ne_aabd_standard_of_need: 737
     ne_aabd: 0
 
 - name: Case 2, independent couple in Nebraska both receiving SSI.
@@ -68,11 +66,9 @@
     # Couple FBR (2025) = $1,450, split evenly between both SSI-eligible spouses.
     ssi: [725, 725]
     ne_aabd_eligible: [true, true]
-    # Independent budget for size 2 (2021 rates):
-    # standard size 2 ($887) + actual shelter capped at $349 ($0 here) = $887.
-    # Per-spouse share: $887 / 2 = $443.50.
-    ne_aabd_standard_of_need: [443.5, 443.5]
-    # Fill-the-gap: max(0, $443.50 - $725) = $0.
+    # With no shelter costs, each spouse gets half of the $1,146 standard.
+    ne_aabd_standard_of_need: [573, 573]
+    # Each spouse's $725 federal SSI exceeds $573.
     ne_aabd: [0, 0]
 
 - name: Case 3, single SSI recipient in an Assisted Living Facility.
@@ -209,10 +205,8 @@
     ssi: 967
     ne_aabd_eligible: true
     ne_aabd_living_arrangement: INDEPENDENT
-    # $0 shelter cost defaults: standard size 1 ($564) + actual shelter $0 = $564.
-    ne_aabd_standard_of_need: 564
-    # Fill-the-gap is bounded by the standard of need: max(0, $564 - $967) = $0.
-    # The formula must NOT add the negative income excess back into the supplement.
+    # The $737 standard is below federal SSI even with the business loss.
+    ne_aabd_standard_of_need: 737
     ne_aabd: 0
 
 - name: Case 7, mixed-arrangement spouses derive distinct living arrangements.
@@ -322,16 +316,13 @@
     # Fill-the-gap: max(0, $505 - $735) = $0; no shelter cost in this case.
     ne_aabd: 0
 
-- name: Case 9, post-2021 rates remain frozen so 2025-01 matches 2021 values.
+- name: Case 9, the single independent standard increases in January 2025.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 70
-        is_ssi_aged: true
-        is_ssi_eligible: true
-        ssi_countable_income: 0
+        age: {2024: 69, 2025: 70}
     marital_units:
       marital_unit:
         members: [person1]
@@ -344,10 +335,12 @@
     households:
       household:
         members: [person1]
-        state_code: NE
+        state_code: {2024: NE, 2025: NE}
   output:
-    # 2025 rates equal 2021 rates: standard size 1 ($564) + $0 actual shelter = $564.
-    ne_aabd_standard_of_need: 564
+    # With no shelter expenses, both monthly standards fall below federal SSI.
+    ne_aabd_standard_of_need: {2024-12: 713, 2025-01: 737}
+    ssi: {2024-12: 943, 2025-01: 967}
+    ne_aabd: {2024-12: 0, 2025-01: 0}
 
 - name: Case 11, non-Nebraska resident with otherwise eligible facts gets zero benefit.
   period: 2025-01
@@ -410,9 +403,7 @@
         members: [person1, person2]
         state_code: NE
   output:
-    # Couple FBR (2025) = $1,450; couple budget (2021 frozen) = $887 + $0 actual shelter = $887.
-    # Per spouse: standard_of_need = $887/2 = $443.50; federal_ssi = $725.
-    # Fill-the-gap: max(0, $443.50 - $725) = $0 each.
+    # Each spouse has $1,146 / 2 = $573 in need and receives $725 in SSI.
     ne_aabd_couple_rate_applies: [true, true]
     ne_aabd: [0, 0]
 
@@ -518,21 +509,17 @@
     # $20 is fully excluded -> ssi = FBR = $967.
     ssi: 967
     ne_aabd_eligible: true
-    # $0 shelter cost defaults: standard size 1 ($564) + $0 actual shelter = $564.
-    ne_aabd_standard_of_need: 564
-    # Fill-the-gap: max(0, $564 - $967) = $0.
+    # The full $967 SSI benefit exceeds the $737 standard.
+    ne_aabd_standard_of_need: 737
     ne_aabd: 0
 
-- name: Case 16a, boundary period 2020-01 still uses 2017 standard of need rates.
+- name: Case 16a, the single independent standard increases in January 2020.
   period: 2020-01
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 70
-        is_ssi_aged: true
-        is_ssi_eligible: true
-        ssi_countable_income: 0
+        age: {2019: 69, 2020: 70}
     marital_units:
       marital_unit:
         members: [person1]
@@ -545,14 +532,12 @@
     households:
       household:
         members: [person1]
-        state_code: NE
+        state_code: {2019: NE, 2020: NE}
   output:
-    # Federal SSI (2020) individual FBR = $783.
-    ssi: 783
-    # 2020 falls under 2017 NE rates: $505 + $0 actual shelter = $505.
-    ne_aabd_standard_of_need: 505
-    # Fill-the-gap: max(0, $505 - $783) = $0; no shelter cost in this case.
-    ne_aabd: 0
+    # With no shelter expenses, both monthly standards fall below federal SSI.
+    ne_aabd_standard_of_need: {2019-12: 520, 2020-01: 541}
+    ssi: {2019-12: 771, 2020-01: 783}
+    ne_aabd: {2019-12: 0, 2020-01: 0}
 
 - name: Case 16b, boundary period 2021-01 uses 2021 standard of need rates.
   period: 2021-01
@@ -649,9 +634,8 @@
     # Federal SSI: $967 - ($50 - $20) = $937.
     ssi: 937
     ne_aabd_eligible: true
-    # $0 shelter cost defaults: standard size 1 ($564) + $0 actual shelter = $564.
-    ne_aabd_standard_of_need: 564
-    # Fill-the-gap: max(0, $564 - $967 federal SSI rate) = $0.
+    # SSI of $937 plus $30 of countable income exceeds the $737 standard.
+    ne_aabd_standard_of_need: 737
     ne_aabd: 0
 
 - name: Case 20, independent single with below-cap shelter cost (2021).
@@ -936,13 +920,13 @@
     social_security_retirement:
       2022: 12_168
   output:
-    # Both months use $1,236 - ($12,168 / 12 - $20) = $242.
+    # Both months use $1,283 - ($12,168 / 12 - $20) = $289.
     ne_aabd_eligible:
       2022-06: true
       2022-07: true
     ne_aabd:
-      2022-06: 242
-      2022-07: 242
+      2022-06: 289
+      2022-07: 289
 
 - name: Case 24, eligible spouses each pay $600 a month for unlicensed board and room.
   period: 2025-01
@@ -1165,7 +1149,7 @@
 
 # In assisted living subtract $994 for SSI, or subtract countable income
 # from $1,447. Retirement excludes $20, wages exclude $85 then count half.
-# An approved second member raises independent need to $887 + $349.
+# An approved second member raises independent need to $1,187 + $349.
 
 - name: Payable SSI not claimed
   period: 2026-01
@@ -1233,7 +1217,7 @@
     households:
       p3a: {members: [p3a, p3b], state_code: {2026: NE}}
   output:
-    ne_aabd: [242, 0]
+    ne_aabd: [542, 0]
 
 - name: Spouse with no income and available total unspecified
   period: 2026-01
@@ -1830,7 +1814,20 @@
       p28a: {members: [p28a], state_code: {2026: NE}}
       p29a: {members: [p29a], state_code: {2026: NE}}
   output:
-    ne_aabd: [0, 1447, 0, 0, 242, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
+    ne_aabd: [0, 1447, 0, 0, 542, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
+
+- name: Nebraska assisted living rises with federal SSI in 2018, which has no published table.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NE
+    age: 70
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # $750 + $442 = $1,192.
+    ne_aabd_standard_of_need: 1_192
+    ssi: 750
+    ne_aabd: 442
 
 - name: A preceding joint return cannot dilute the applicant's mortgage
   period: 2026
@@ -1926,9 +1923,11 @@
         employment_income: {2022: 30000}
         ne_aabd_alternate_living_arrangement: {2022: ASSISTED_LIVING_FACILITY}
         takes_up_ssi_if_eligible: {2022: false}
+        # Prior 469 NAC 2-010.01B6c allows the June grant while SSI is pending.
+        ne_aabd_ssi_application_pending: {2022-06: true, 2022-07: false}
         ne_aabd_monthly_earnings: {2022-06: 0, 2022-07: 0}
-      below: {<<: *worker, ne_aabd_monthly_earnings: 1766.98}
-      equal: {<<: *worker, ne_aabd_monthly_earnings: 1767}
+      below: {<<: *worker, ne_aabd_ssi_application_pending: false, ne_aabd_monthly_earnings: 1766.98}
+      equal: {<<: *worker, ne_aabd_ssi_application_pending: false, ne_aabd_monthly_earnings: 1767}
     marital_units: &boundary_units
       zero: {members: [zero]}
       below: {members: [below]}
@@ -1941,9 +1940,10 @@
       equal: {members: [equal], state_code: {2022: NE}}
   output:
     # ($1,767 - $85) / 2 = $841. Two cents less leaves SSI payable.
+    # Title 477 proxy of $1,283 less $841 leaves $442.
     ne_aabd:
-      2022-06: [1236, 0, 0]
-      2022-07: [0, 0, 395]
+      2022-06: [1283, 0, 0]
+      2022-07: [0, 0, 442]
 
 - name: An explicit SSI decision controls even in a reported zero wage month
   period: 2026-07
@@ -1971,7 +1971,8 @@
     households:
       home: {members: [client, spouse], state_code: NE}
   output:
-    ne_aabd: {2020: [48, 0], 2020-01: [4, 0]}
+    # $1,225 less $783 SSI and $390 unused spouse income.
+    ne_aabd: {2020: [624, 0], 2020-01: [52, 0]}
 
 - name: Only a spouse included in the separate grant keeps the retirement income
   period: 2026
@@ -2064,7 +2065,8 @@
       c: {members: [prorated, child3], state_code: NE}
       d: {members: [unknown, child4], state_code: NE}
   output:
+    # At the shelter cap, $611 + $281 less $841 SSI leaves $51.
     ne_aabd:
-      2022: [0, 0, 48, 0, 0, 0, 48, 0]
-      2022-01: [0, 0, 4, 0, 0, 0, 4, 0]
-      2022-07: [0, 0, 4, 0, 0, 0, 4, 0]
+      2022: [0, 0, 612, 0, 0, 0, 612, 0]
+      2022-01: [0, 0, 51, 0, 0, 0, 51, 0]
+      2022-07: [0, 0, 51, 0, 0, 0, 51, 0]

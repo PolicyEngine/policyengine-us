@@ -1,0 +1,21 @@
+description: Nebraska provides this amount as the monthly standard of need for residents of long-term care facilities under the Aid to the Aged, Blind, or Disabled program.
+
+values:
+  2015-01-01: 50
+  2017-01-01: 60
+  # LB 227 increased the personal needs allowance effective September 2023.
+  2023-09-01: 75
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD long-term care standard of need
+  reference:
+    - title: Neb. Rev. Stat. 68-1006.01
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1006.01
+    - title: Nebraska DHHS N-FOCUS August 2023 Major Release, AABD Standard of Need Increase
+      href: https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2017-01-01, Manual Letter #01-2017)"
+      href: https://web.archive.org/web/20161221055507/https://dhhs.ne.gov/Documents/469-000-211.pdf
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2015-01-01, Manual Letter #74-2014)"
+      href: https://web.archive.org/web/20150907223322/https://dhhs.ne.gov/Documents/469-000-211.pdf

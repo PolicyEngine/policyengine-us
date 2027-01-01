@@ -42,9 +42,15 @@ def annual_need_cents(person, period, parameters):
         independent_total / 2,
         independent_total,
     )
+    # Outside long-term care, each standard is a fixed amount above federal SSI.
+    fbr = parameters(period).gov.ssa.ssi.amount.individual
+    standard = 100 * select(
+        [living_arrangement == LA.LONG_TERM_CARE, living_arrangement == LA.NONE],
+        [p.long_term_care_standard, 0],
+        default=fbr + p.alternate_living_fbr_offset[living_arrangement],
+    )
     # The board and room standard is a maximum that includes personal needs.
     # Use it in full unless the person reports what they pay.
-    standard = p.alternate_living_standard[living_arrangement] * 100
     charge = person("ne_aabd_board_and_room_charge", period)
     alternate_amount = where(
         (living_arrangement == LA.BOARD_AND_ROOM) & (charge > 0),

@@ -1,10 +1,34 @@
-description: Nebraska adds this amount per person beyond the independent living table for Aid to the Aged, Blind, or Disabled.
+description: Nebraska adds this amount to the independent living standard for each person after the third under the Aid to the Aged, Blind, or Disabled program.
+
+# Where a Title 469 cash table is unavailable, use the Title 477 payment
+# referral table as an estimate. Both schedules agree for 2021.
 values:
-  2021-01-01: 222
+  # Each table rises by this amount from three people through ten. NOTE: for the
+  # eleventh person on, the 2019 and 2021 tables add $199 and $222 instead.
+  2015-01-01: 191
+  2017-01-01: 197
+  2020-01-01: 216
+  2021-01-01: 227
+  2022-01-01: 250
+  2024-01-01: 302
+  2025-01-01: 313
+  2026-01-01: 327
 metadata:
   unit: currency-USD
   period: month
   label: Nebraska AABD additional person standard of need
   reference:
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2019 and 2020
+      href: https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2022
+      href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
+      href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026
+      href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 469-000-211 AABD or SDP Standard of Need
       href: https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2017-01-01, Manual Letter #01-2017)"
+      href: https://web.archive.org/web/20161221055507/https://dhhs.ne.gov/Documents/469-000-211.pdf
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2015-01-01, Manual Letter #74-2014)"
+      href: https://web.archive.org/web/20150907223322/https://dhhs.ne.gov/Documents/469-000-211.pdf

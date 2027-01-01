@@ -29,9 +29,9 @@
     state_code: {2026: NE}
     age: {2026: 75}
     ssi_countable_resources: {2026: 2_000.0001}
-    social_security_retirement: {2026: 8_400}
+    social_security_retirement: {2026: 9_600}
     takes_up_ssi_if_eligible: {2026: true}
   output:
     # $338.48 + $514.46 + $1,147.06 = $2,000 at the limit, stored as $2,000.0001.
-    # $8,400 / 12 - $20 = $680 exceeds $564 but falls below the $994 SSI rate.
+    # $9,600 / 12 - $20 = $780 exceeds $764 but falls below the $994 SSI rate.
     ne_aabd_eligible: true

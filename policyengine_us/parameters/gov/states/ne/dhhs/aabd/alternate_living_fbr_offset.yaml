@@ -1,0 +1,59 @@
+description: Nebraska sets the monthly standard of need at this amount above the federal Supplemental Security Income benefit rate for individuals in alternate living arrangements under the Aid to the Aged, Blind, or Disabled program.
+
+# Inferred, not stated in a rule. Every table found for 2015 through 2026 equals
+# the federal rate for one person plus these amounts. No 2018 table was found.
+BOARD_AND_ROOM:
+  2015-01-01: 4
+  # LB 227 raised the included personal needs allowance by $11.
+  2023-09-01: 15
+ADULT_FAMILY_HOME:
+  2015-01-01: 132
+  2023-09-01: 143
+ASSISTED_LIVING_FACILITY:
+  2015-01-01: 442
+  2023-09-01: 453
+ASSISTED_LIVING_WAIVER:
+  2015-01-01: 0
+GROUP_HOME_CHILDREN:
+  2015-01-01: 68
+  2023-09-01: 79
+# These arrangements do not use the federal rate.
+LONG_TERM_CARE:
+  2015-01-01: 0
+INDEPENDENT:
+  2015-01-01: 0
+NONE:
+  2015-01-01: 0
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD alternate living standard above the SSI federal benefit rate
+  breakdown:
+    - ne_aabd_living_arrangement
+  reference:
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2026)
+      href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
+      href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2023 alternate living arrangements
+      href: https://web.archive.org/web/20230328030905id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2022
+      href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2019 and 2020
+      href: https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS N-FOCUS November 2025 Interim Release, 2026 AABD Standard of Need Update
+      href: https://dhhs.ne.gov/Documents/IR_25_Nov.pdf#page=3
+    - title: Nebraska DHHS N-FOCUS November 2023 Interim Release, AABD Standard of Need Increases
+      href: https://dhhs.ne.gov/Documents/IR_23_Nov.pdf#page=4
+    - title: Nebraska DHHS N-FOCUS August 2023 Major Release, AABD Standard of Need Increase
+      href: https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
+    - title: Neb. Rev. Stat. 68-1006.01
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1006.01
+    - title: 469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2021-01-01)
+      href: https://dhhs.ne.gov/Documents/469-000-211.pdf
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2017-01-01, Manual Letter #01-2017)"
+      href: https://web.archive.org/web/20161221055507/https://dhhs.ne.gov/Documents/469-000-211.pdf
+    - title: "469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2015-01-01, Manual Letter #74-2014)"
+      href: https://web.archive.org/web/20150907223322/https://dhhs.ne.gov/Documents/469-000-211.pdf
