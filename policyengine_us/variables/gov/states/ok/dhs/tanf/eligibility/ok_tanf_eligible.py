@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ok_tanf_eligible(Variable):
@@ -31,6 +32,7 @@ class ok_tanf_eligible(Variable):
         part_time_extension = (
             (age >= age_limit.non_student)
             & person("is_in_secondary_school", year)
+            & reported(person, "is_full_time_student", year)
             & ~person("is_full_time_student", year)
             & ~person("is_pregnant", year)
         )
@@ -52,12 +54,9 @@ class ok_tanf_eligible(Variable):
                 | person("is_pregnant", year),
                 person_demographic_eligible,
             )
-            # No school extension is needed through the 18th birthday month.
-            part_time_extension = part_time_extension & ~(
-                known_month
-                & (age == age_limit.non_student)
-                & (period.start.month <= birth_month)
-            )
+            # The monthly child test already applies the attendance rule
+            # and honors the pupil's own school requirement entry.
+            part_time_extension = part_time_extension & ~known_month
         cannot_qualify = part_time_extension | (left_out & ~citizen_or_qualified)
         # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
         # but a child receiving SSI can still qualify a parent.

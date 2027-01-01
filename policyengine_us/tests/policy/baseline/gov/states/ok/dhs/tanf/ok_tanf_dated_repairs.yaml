@@ -45,3 +45,64 @@
     households: &reverse_homes {two: *home_cd, one: *home_ab}
   output:
     ok_tanf: [0.0000, 1350.0000]
+
+# OAC 340:10-5-1(a)(2) requires full-time school after March.
+# 3 x $292 + 9 x $225 = $2,901. With the extension, 12 x $292 = $3,504.
+- name: Part-time March pupil with a younger sibling and a parent reporting birth year
+  period: 2026
+  input: &march
+    people:
+      a: &dated {age: 40, birth_year: 1986}
+      b: &part {age: 18, ok_tanf_birth_month: 3, is_in_secondary_school: true, is_full_time_student: false}
+      e: &nine {age: 9}
+    spm_units: {one: &abe {members: [a, b, e]}}
+    tax_units: {one: *abe}
+    households: {one: &home_abe {members: [a, b, e], state_code: OK}}
+  output:
+    ok_tanf: {2026: 2901.0000, 2026-03: 292.0000, 2026-04: 225.0000}
+
+- name: Part-time March pupil with a younger sibling and no parent birth year
+  period: 2026
+  input:
+    <<: *march
+    people: {a: {age: 40}, b: *part, e: *nine}
+  output:
+    ok_tanf: 2901.0000
+
+- name: March pupil meets the school requirement by direct entry
+  period: 2026
+  input:
+    <<: *march
+    people: {a: *dated, b: {<<: *part, ok_tanf_child_meets_school_requirement: true}, e: *nine}
+  output:
+    ok_tanf: 3504.0000
+
+- name: March pupil with secondary enrollment alone and a sibling
+  period: 2026
+  input:
+    people: {c: *adult, d: &school {age: 18, ok_tanf_birth_month: 3, is_in_secondary_school: true}, f: *nine}
+    spm_units: {two: &cdf {members: [c, d, f]}}
+    tax_units: {two: *cdf}
+    households: {two: &home_cdf {members: [c, d, f], state_code: OK}}
+  output:
+    ok_tanf: 3504.0000
+
+- name: Part-time pupil beside a pupil with secondary enrollment alone
+  period: 2026
+  input:
+    people: {a: *dated, b: *part, e: *nine, c: *adult, d: *school, f: *nine}
+    spm_units: &triples {one: *abe, two: *cdf}
+    tax_units: *triples
+    households: &large_homes {one: *home_abe, two: *home_cdf}
+  output:
+    ok_tanf: [2901.0000, 3504.0000]
+
+- name: Pupil with secondary enrollment alone beside a part-time pupil
+  period: 2026
+  input:
+    people: {c: *adult, d: *school, f: *nine, a: *dated, b: *part, e: *nine}
+    spm_units: &backwards {two: *cdf, one: *abe}
+    tax_units: *backwards
+    households: &back_homes {two: *home_cdf, one: *home_abe}
+  output:
+    ok_tanf: [3504.0000, 2901.0000]

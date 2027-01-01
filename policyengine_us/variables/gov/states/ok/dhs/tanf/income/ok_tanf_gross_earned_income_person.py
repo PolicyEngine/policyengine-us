@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_child_in_spm_unit,
@@ -34,8 +35,11 @@ class ok_tanf_gross_earned_income_person(Variable):
             return earnings
 
         year = period.this_year
-        full_time = person("is_full_time_student", year)
-        full_time_secondary = full_time & person("is_in_secondary_school", year)
+        secondary = person("is_in_secondary_school", year)
+        full_time = person("is_full_time_student", year) | (
+            secondary & ~reported(person, "is_full_time_student", year)
+        )
+        full_time_secondary = full_time & secondary
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         age = person("age", year)
         child = age < where(

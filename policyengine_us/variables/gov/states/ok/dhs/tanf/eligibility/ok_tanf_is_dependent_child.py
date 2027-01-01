@@ -16,14 +16,16 @@ class ok_tanf_is_dependent_child(Variable):
         year = period.this_year
         age_limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         requirement = "ok_tanf_child_meets_school_requirement"
-        student = person(requirement, period)
-        # Once somebody has an entry, everybody without one reads as false or zero.
-        if has_input_for_period(person.simulation, requirement, period):
-            student = where(
-                reported(person, requirement, period),
-                student,
-                person("is_in_secondary_school", year),
-            )
+        # Secondary enrollment stands in for full-time attendance only
+        # when this pupil did not report otherwise (OAC 340:10-5-1(a)(2)).
+        full_time = person("is_full_time_student", year) | ~reported(
+            person, "is_full_time_student", year
+        )
+        student = where(
+            reported(person, requirement, period),
+            person(requirement, period),
+            person("is_in_secondary_school", year) & full_time,
+        )
         age_limit = where(student, age_limits.student, age_limits.non_student)
         age = person("age", year)
         birth_month = person("ok_tanf_birth_month", year)
