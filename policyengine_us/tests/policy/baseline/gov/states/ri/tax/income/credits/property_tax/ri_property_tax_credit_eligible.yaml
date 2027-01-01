@@ -323,9 +323,8 @@
 - name: "2025 joint return where the unclaimed spouse is disabled: property tax relief stays available (the claimable spouse is the head)"
   period: 2025
   input:
-    # Neither person receives SSI or the Rhode Island state supplement,
-    # which count as household income (R.I. Gen. Laws 44-33-3(7)), so
-    # household income stays $0.
+    # Section 44-33-3(2) requires a disability benefit. Person B's $1,200
+    # is the only household income. $1,000 - 3% of $1,200 = $964, capped at $695.
     people:
       person_a:
         age: 65
@@ -340,6 +339,7 @@
         ssi: 0
         ri_ssp: 0
         is_disabled: true
+        social_security_disability: 1_200
         real_estate_taxes: 500
         is_tax_unit_head: false
         is_tax_unit_spouse: true
@@ -359,15 +359,15 @@
 - name: "2025 joint return where the unclaimed spouse is disabled: property tax relief stays available (the claimable spouse is the spouse)"
   period: 2025
   input:
-    # Neither person receives SSI or the Rhode Island state supplement,
-    # which count as household income (R.I. Gen. Laws 44-33-3(7)), so
-    # household income stays $0.
+    # Section 44-33-3(2) requires a disability benefit. Person B's $1,200
+    # is the only household income. $1,000 - 3% of $1,200 = $964, capped at $695.
     people:
       person_b:
         age: 40
         ssi: 0
         ri_ssp: 0
         is_disabled: true
+        social_security_disability: 1_200
         real_estate_taxes: 500
         is_tax_unit_head: true
         is_tax_unit_spouse: false

@@ -1,0 +1,1 @@
+Rhode Island property tax relief now recognizes Social Security disability payments for filers and spouses under 65 even without a disability flag. The flag alone or with only retirement payments no longer qualifies them. This can change the annual credit by up to $695 in the 2025 model.

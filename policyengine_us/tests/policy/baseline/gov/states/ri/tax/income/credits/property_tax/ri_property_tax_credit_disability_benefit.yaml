@@ -1,0 +1,259 @@
+- name: Disabled renter under 65 with wages alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 20% of $12,000 - 6% of $20,000 = $1,200 before the cap.
+    # No disability benefit under 44-33-3(2), so no credit.
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled homeowner under 65 with wages alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 0
+    real_estate_taxes: 1_500
+  output:
+    # $1,500 - 6% of $20,000 = $300, excluded by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled renter receiving Social Security disability benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 5_000
+    social_security_disability: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # min(20% of $12,000 - 6% of ($5,000 + $15,000), $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Social Security disability benefit establishes disability without a flag
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    employment_income: 5_000
+    social_security_disability: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 44-33-3(2) applies. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Early retirement payments do not establish disability
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 63
+    is_disabled: true
+    employment_income: 5_000
+    social_security_retirement: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # $2,400 - 6% of $20,000 = $1,200, excluded by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled survivor retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 55
+    is_disabled: true
+    employment_income: 5_000
+    social_security_survivors: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # The payment may be for disability. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disabled renter reporting only a Social Security total retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 63
+    is_disabled: true
+    employment_income: 5_000
+    social_security: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # Benefit type unknown. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disabled SSI recipient retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    ssi: 6_000
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # Preserve SSI treatment. min($2,400 - 3% of $6,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: At 64 the disability flag alone is insufficient
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 64
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # $2,400 - 6% of $20,000 = $1,200, but neither test in 44-33-3 is met.
+    ri_property_tax_credit: 0.0000
+
+- name: At 65 age alone qualifies the renter
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 65
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 44-33-3(1) applies. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: The spouse with the disability payment qualifies the joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_tax_unit_head: true
+        is_disabled: true
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      spouse:
+        age: 48
+        is_tax_unit_spouse: true
+        social_security_disability: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    # Two people. min($2,400 - 5% of $12,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disability benefit required in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # min($2,400 - 6% of $20,000, $415) = $415 before exclusion by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Only the second household receives a disability benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      recipient:
+        age: 50
+        is_disabled: true
+        employment_income: 5_000
+        social_security_disability: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [recipient]}
+    households:
+      first: {members: [worker], state_code: RI}
+      second: {members: [recipient], state_code: RI}
+  output:
+    # Only the recipient gets min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: [0.0000, 695.0000]
+
+- name: Only the first household receives a disability benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 50
+        is_disabled: true
+        employment_income: 5_000
+        social_security_disability: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      worker:
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [recipient]}
+      second: {members: [worker]}
+    households:
+      first: {members: [recipient], state_code: RI}
+      second: {members: [worker], state_code: RI}
+  output:
+    # Only the recipient gets min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: [695.0000, 0.0000]
