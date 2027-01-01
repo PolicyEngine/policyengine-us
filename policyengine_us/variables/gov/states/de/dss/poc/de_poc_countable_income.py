@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
-    PRE_RESPONSE_INPUTS,
+from policyengine_us.tools.own_entries import (
+    defined_by_month,
+    entered_values as entered_values,
+    reported,
 )
 
 
@@ -80,62 +82,6 @@ def monthly_income(spm_unit, period, parameters):
     return spm_unit.sum(total)
 
 
-def entered_values(population, name, period):
-    """Recover row-level inputs before Core fills missing cells with defaults."""
-    simulation = population.simulation
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
-    )
-    rows = (situation or {}).get(population.entity.plural)
-    if not rows or population.count % len(rows):
-        return None
-    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
-        simulation, "default_input_period", None
-    )
-
-    def read(value):
-        # A yearly entry of a monthly variable counts for each month of that year.
-        year = period.start.year
-        if isinstance(value, dict):
-            # Core reads "2026-7" and "month:2026-07" as July 2026 too.
-            dated = {to_period(k): v for k, v in value.items() if v is not None}
-            # It also stores an entry for July 1 as July's.
-            first_day = period.first_day if period.unit == MONTH else period
-            keys = (period, first_day, period.this_year)
-            return next((dated[key] for key in keys if key in dated), None)
-        if default:
-            when = to_period(default)
-            if YEAR in (when.unit, period.unit):
-                return value if when.start.year == year else None
-            return value if when == period else None
-        return value
-
-    # The input builder stores wages under their pre-response names.
-    base = PRE_RESPONSE_INPUTS.get(name)
-    values = []
-    for row in rows.values():
-        value = read(row.get(name))
-        if value is None and base:
-            value = read(row.get(base))
-        values.append(value)
-    # Axes repeat the same base population for each point.
-    return values * (population.count // len(rows))
-
-
-def reported(population, name, period):
-    base = PRE_RESPONSE_INPUTS.get(name)
-    if not has_input_for_period(population.simulation, name, period) and not (
-        base and has_input_for_period(population.simulation, base, period)
-    ):
-        return np.zeros(population.count, dtype=bool)
-    values = entered_values(population, name, period)
-    if values is None:
-        # Flat inputs and direct array writes cover the whole population.
-        return np.ones(population.count, dtype=bool)
-    return np.array([value is not None for value in values])
-
-
 def income_period(person, name, month):
     # SSI is monthly, while earnings and most other sources are annual.
-    unit = person.simulation.get_holder(name).variable.definition_period
-    return month if unit == MONTH else month.this_year
+    return month if defined_by_month(person, name) else month.this_year
