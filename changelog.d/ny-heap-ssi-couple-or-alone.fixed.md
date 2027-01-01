@@ -1,1 +1,0 @@
-New York now tests income for SSI recipients who share a home and meals without being a couple and previously qualified for heating aid as living alone. Two siblings each earning $21,600 a year and receiving $136.50 a month in SSI get $435 instead of $496 in 2026 and $0 instead of $576 in 2023 for natural gas heat.
