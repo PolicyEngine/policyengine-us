@@ -99,3 +99,16 @@
     # Each 20,000 household is capped at 1,200. 90,000 exceeds 23,940.
     tx_ceap_countable_income: [20_000.0000, 20_000.0000, 90_000.0000]
     tx_ceap: [1_200.0000, 1_200.0000, 0.0000]
+
+- name: Practice profit beside a military pension.
+  period: 2026
+  input: {<<: *adult, sstb_self_employment_income: 10_000, military_retirement_pay: 10_000}
+  # 10,000 + 10,000 falls between 75% and 150%, capped at 1,200.
+  output: *tier
+
+- name: Practice profit before the 2024 plan year.
+  period: 2023
+  input: {<<: *adult, sstb_self_employment_income: 5_000}
+  output:
+    # The pre-2024 formula counts max(5,000, 0) = 5,000.
+    tx_ceap_countable_income: 5_000.0000

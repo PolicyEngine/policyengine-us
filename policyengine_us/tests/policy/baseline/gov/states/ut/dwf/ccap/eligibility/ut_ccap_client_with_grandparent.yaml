@@ -251,3 +251,17 @@
     ut_ccap_is_client: [false, true, false, true, true, false, false]
     ut_ccap_countable_income: {2026-01: [1_800.0000, 9_700.0000]}
     ut_ccap: [6_000.0000, 0.0000]
+
+- name: Case 16, the grandparent on one return with the parent and the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      one: {members: [grandparent, parent, child]}
+  output:
+    # The return pairs the two adults, but the parent names the grandparent
+    # as a parent. Only the child's parent counts, so 12 x 500 as in Case 1.
+    ut_ccap_is_client: [false, true, false]
+    ut_ccap_countable_income: {2026-01: 1_800.0000}
+    ut_ccap: 6_000.0000

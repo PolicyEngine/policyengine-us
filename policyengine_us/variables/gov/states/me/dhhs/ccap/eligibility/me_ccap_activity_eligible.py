@@ -1,4 +1,9 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_guardian import (
+    MECCAPGuardian,
+)
 
 
 class me_ccap_activity_eligible(Variable):
@@ -22,6 +27,13 @@ class me_ccap_activity_eligible(Variable):
         # Separate filers in the SPM unit need not be caregivers.
         child = person("me_ccap_eligible_child", period)
         carer = is_head_or_spouse & person.tax_unit.any(child)
+        if period.start.date >= date(2019, 11, 26):
+            # §§3.A.7 and 3.D.3 apply to every named guardian, even on
+            # another return. UNKNOWN alone leaves tax roles in place.
+            guardian = (
+                person("me_ccap_guardian", period.this_year) == MECCAPGuardian.YES
+            )
+            carer = where(person.spm_unit.any(guardian), guardian, carer)
         return where(
             spm_unit.any(family_adult),
             ~spm_unit.any(family_adult & ~individually_eligible),
