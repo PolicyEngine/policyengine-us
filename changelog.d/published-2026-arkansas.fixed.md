@@ -1,3 +1,0 @@
-Add Arkansas's 2026 standard deduction, low income tax tables, regular tax table ceiling, Indexed Tax Brackets card, limit of the additional tax credit for qualified individuals and average tuition amounts.
-Compare Arkansas's regular and low income tax tables after personal credits and the additional tax credit for qualified individuals. Filers who use the low income table give up the retirement income exemption and receive the 65 Special credit for each filer aged 65 or older.
-Keep a household's choice of Arkansas tax table or of separate returns from counting for the other households in the same calculation.
