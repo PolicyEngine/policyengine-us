@@ -343,3 +343,63 @@
     # Month starts use $36 through May and $37 from June.
     # (974 + 400) * 12 - (5 * 36 + 7 * 37) * 52 / 12 = 14,585.6667.
     household_child_care_subsidies: {2026: 14_585.6667}
+
+# Section 3042.92(c) requires 5 * 52 = 260 annually per provider.
+- name: Erie repair, center one cent short and relative below minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &distinct
+    <<: *home
+    households:
+      home: {<<: *erie, is_homeless: true}
+    people: &providers
+      mother: *mother
+      toddler: &center {<<: *toddler, pa_ccw_provider_type: CENTER, pre_subsidy_childcare_expenses: 259.99}
+      pupil: {<<: *pupil, pa_ccw_provider_type: R_N, pre_subsidy_childcare_expenses: 208}
+  output:
+    pa_ccw: 0.0000  # Both 259.99 and 208 fall short.
+
+- name: Erie repair, two different providers at four dollars a week.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 208}
+  output:
+    pa_ccw: 0.0000  # Each 208 / 52 = 4 < 5.
+
+- name: Erie repair, center exactly at minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 260}
+  output:
+    pa_ccw: 21.6667  # Only the center qualifies, 260 / 12.
+
+- name: Erie repair, center one cent above minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 260.01}
+  output:
+    pa_ccw: 21.6675  # Only the center qualifies, 260.01 / 12.
+
+- name: Erie repair, two children at the same center.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      mother: *mother
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 208}
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 208}
+  output:
+    pa_ccw: 34.6667  # (208 + 208) / 12, one provider above 260.

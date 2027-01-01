@@ -30,6 +30,7 @@ class pa_ccw(Variable):
         year = period.this_year
         charge_name = "pre_subsidy_childcare_expenses"
         person = spm_unit.members
+        minimum_cents = np.rint(p.min_dept_payment * 100 * WEEKS_IN_YEAR)
         # Manual 305.4.1: the lesser of the provider's rate and the MCCA, for
         # each child. The first whole month under Chapter 3042 is January 2024.
         # An equal split of the family's bill says nothing about one child.
@@ -52,7 +53,18 @@ class pa_ccw(Variable):
                 )
             )
             maximum = person("pa_ccw_maximum_monthly_payment", period)
-            covered = spm_unit.sum(min_(charges / 100 / MONTHS_IN_YEAR, maximum))
+            child_amount = min_(charges / 100 / MONTHS_IN_YEAR, maximum)
+            covered = spm_unit.sum(child_amount)
+            # Section 3042.92(c) applies to each provider. Different types
+            # identify separate providers. A positive family copayment has
+            # no provider assignment in the inputs.
+            provider = person("pa_ccw_provider_type", period)
+            payable = np.zeros_like(covered)
+            for category in provider.possible_values:
+                amount = spm_unit.sum(child_amount * (provider == category))
+                cents = np.rint(amount * 100 * MONTHS_IN_YEAR)
+                payable += where(cents >= minimum_cents, amount, 0)
+            covered = where(copay == 0, payable, covered)
             # A family total of zero is a blank. The charges entered for the
             # children are then the bill, each up to that child's own maximum.
             alone = (total == 0) & (spm_unit.sum(charges) > 0)
@@ -65,5 +77,4 @@ class pa_ccw(Variable):
         # Section 3042.92(c) pays nothing below $5 a week. Compare the year in
         # whole cents, so that exactly $260 is paid.
         yearly_cents = np.rint(benefit.astype(np.float64) * 100 * MONTHS_IN_YEAR)
-        minimum_cents = np.rint(p.min_dept_payment * 100 * WEEKS_IN_YEAR)
         return where(yearly_cents >= minimum_cents, benefit, 0)
