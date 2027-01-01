@@ -1,4 +1,5 @@
-Compare Kentucky child care income with the annual poverty guideline in cents from June 2019 through December 2021.
-Exclude a non-caregiving relative's earnings under the August 2016 rule, restoring $240 a year for the tested parents living with a working grandmother.
+Compare Kentucky child care income with the annual poverty guideline from June 2019 through December 2021, allowing two cents for rounding. This restores $3,840 a year for eleven people earning $115,120 in 2020. The model still pays $0 instead of $3,840 for thirteen people earning $133,040.04 a year because it cannot distinguish that wage from monthly income of $11,086.67.
+From September 2016 through May 2019, count only caretakers and possible caretakers for income, deduct their own support payments and include parents living in another unit at the same address. This restores $240 a year for the tested parents living with a working grandmother.
+Exclude grown siblings who are not responsible adults from family size and work requirements from September 2016, restoring up to $9,120 a year in the 2018 examples.
 Keep a child's foster status when another family reports a later placement, restoring the January family's annual benefit from $5,220 to $18,720.
-Limit protection waivers to family members so an unrelated teenager no longer triggers $18,720 in annual aid for an otherwise ineligible family.
+An unrelated teenager receiving protective services no longer triggers $18,720 in annual aid. A foster placement on a return with no adult still qualifies the family for that amount.

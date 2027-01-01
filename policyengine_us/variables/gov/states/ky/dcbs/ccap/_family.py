@@ -271,11 +271,13 @@ def parents(person, period, role, child):
         np.where(first >= 0, open_links[first], 0),
         np.where(second >= 0, open_links[second], 0),
     )
-    # Before June 2019 income includes the sibling's pay and the work test
-    # counts tax heads and spouses, so keep the sibling in the family size.
-    from_june_2019 = (period.start.year, period.start.month) >= (2019, 6)
+    # Section 7(2) took effect August 17, 2016. September was the first
+    # full month counting only the applicant and responsible adult.
+    from_september_2016 = (period.start.year, period.start.month) >= (2016, 9)
     sibling = (
-        from_june_2019 & (shared > 0) & (shared == person.household.sum(open_child))
+        from_september_2016
+        & (shared > 0)
+        & (shared == person.household.sum(open_child))
     )
     possible = (
         (role == 0)
