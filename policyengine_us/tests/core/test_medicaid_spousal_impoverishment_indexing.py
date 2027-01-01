@@ -117,7 +117,8 @@ def test_unpublished_standards_use_january_cpi_u_projections():
 def _standard(name, values, copied_values):
     """A standard's values, with the metadata its file states, except that
     its copies of the statutory base and indexing settings in ``arguments``
-    hold ``copied_values``, by argument, as the tree's own parameters do."""
+    hold ``copied_values``, by argument. The standards read their statutory
+    bases only from these copies, so the small tree holds no base."""
     metadata = metadata_in_file(f"{FEDERAL_FILES}/{name}.yaml")
     for argument, value in copied_values.items():
         metadata["calculated"]["arguments"][argument]["values"] = {"1989-01-01": value}
@@ -172,12 +173,6 @@ def _parameters(
                                             "maximum": _standard(
                                                 "csra/maximum", maximum, rounding
                                             ),
-                                            "minimum_base": {
-                                                "values": {"1989-01-01": minimum_base}
-                                            },
-                                            "maximum_base": {
-                                                "values": {"1989-01-01": 60_000}
-                                            },
                                         },
                                         "mmmna": {
                                             "maximum": _standard(
@@ -185,9 +180,6 @@ def _parameters(
                                                 mmmna_maximum,
                                                 rounding,
                                             ),
-                                            "maximum_base": {
-                                                "values": {"1989-01-01": 1_500}
-                                            },
                                         },
                                     }
                                 }

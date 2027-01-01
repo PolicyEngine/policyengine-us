@@ -135,6 +135,55 @@ POLICY_AMOUNTS_THAT_CALCULATIONS_COPY = {
 }
 # The years whose calculated amounts a policy from 2027 must leave.
 POLICY_YEARS = range(2027, 2101)
+# The amount each calculation's copy is of, by the calculation's function and
+# the argument that holds the copy. Each spousal impoverishment standard starts
+# from its own statutory base, the parameter named after it with `_base`.
+COPIED_AMOUNTS = {
+    ("home_equity_non_agricultural_limit", "agricultural_limit"): (
+        "gov.hhs.medicaid.eligibility.long_term_care.home_equity.agricultural_limit"
+    ),
+    ("part_a_reduced_premium", "full_premium"): "gov.hhs.medicare.part_a.full_premium",
+    ("part_d_irmaa_amount", "base_beneficiary_premium_percent"): (
+        "gov.hhs.medicare.part_d.base_beneficiary_premium_percent"
+    ),
+    ("spousal_impoverishment_standard", "base"): "{calculated}_base",
+    ("spousal_impoverishment_standard", "base_year"): (
+        f"{SPOUSAL_STANDARDS}.indexing.base_year"
+    ),
+    ("spousal_impoverishment_standard", "reference_month"): (
+        f"{SPOUSAL_STANDARDS}.indexing.reference_month"
+    ),
+    ("spousal_impoverishment_standard", "percentage_rounding_interval"): (
+        f"{SPOUSAL_STANDARDS}.indexing.percentage_rounding_interval"
+    ),
+    (
+        "arkansas_income_tax_index",
+        "uprating_cap",
+    ): "gov.states.ar.tax.income.uprating_cap",
+    ("louisiana_multiple_of_single_deduction", "single"): (
+        "gov.states.la.tax.income.deductions.standard.amount.SINGLE"
+    ),
+    ("michigan_household_resources_limit", "reduction_start"): f"{MI_REDUCTION}.start",
+    ("michigan_household_resources_limit", "reduction_rate"): f"{MI_REDUCTION}.rate",
+    ("michigan_household_resources_limit", "reduction_increment"): (
+        f"{MI_REDUCTION}.increment"
+    ),
+    ("wisconsin_head_of_household_crossover", "single_maximum"): (
+        f"{WI_STANDARD_DEDUCTION}.max.SINGLE"
+    ),
+    ("wisconsin_head_of_household_crossover", "head_of_household_maximum"): (
+        f"{WI_STANDARD_DEDUCTION}.max.HEAD_OF_HOUSEHOLD"
+    ),
+    ("wisconsin_head_of_household_crossover", "single_phase_out_rate"): (
+        f"{WI_STANDARD_DEDUCTION}.phase_out.single[1].rate"
+    ),
+    ("wisconsin_head_of_household_crossover", "head_of_household_phase_out_rate"): (
+        f"{WI_STANDARD_DEDUCTION}.phase_out.head_of_household[1].rate"
+    ),
+    ("wisconsin_head_of_household_crossover", "single_phase_out_start"): (
+        f"{WI_STANDARD_DEDUCTION}.phase_out.single[1].threshold"
+    ),
+}
 
 
 class DoublesTheStandardDeduction(Reform):
@@ -336,6 +385,26 @@ def test_each_copy_holds_its_amounts_law_values():
         f"from the amount's file: copy them again from it. {different}"
     )
     assert copied == set(POLICY_AMOUNTS_THAT_CALCULATIONS_COPY)
+
+
+def test_each_copy_is_of_the_amount_its_calculation_starts_from():
+    """Each copy names the policy amount that its function reads it as, and
+    each function's copies are all in `COPIED_AMOUNTS`."""
+    wrong = {}
+    copies_read = set()
+    for name, argument, copy in _copies():
+        function = system.parameters.get_child(name).metadata["calculated"]["function"]
+        function_name = function.split(":")[-1]
+        copies_read.add((function_name, argument))
+        expected = COPIED_AMOUNTS.get((function_name, argument), "")
+        expected = expected.format(calculated=name)
+        if copy["copy_of"] != expected:
+            wrong[f"{name}: {argument}"] = (copy["copy_of"], expected)
+    assert not wrong, (
+        "These copies name another amount than the one their calculation "
+        f"starts from (copy_of, expected): {wrong}"
+    )
+    assert copies_read == set(COPIED_AMOUNTS)
 
 
 @pytest.mark.parametrize("passes_the_system", [True, False])
