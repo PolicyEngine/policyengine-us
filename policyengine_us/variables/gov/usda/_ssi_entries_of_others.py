@@ -17,6 +17,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applie
     ssi_own_support_counts,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
     possible_parent,
 )
 
@@ -282,4 +283,22 @@ def rests_on_another_entry(person, month, parameters):
         if has_input_for_period(person.simulation, name, year):
             left_out = ~reported(person, name, year) & (add(person, year, parts) > 0)
             wrong = wrong | home.any(left_out)
+
+    # SSI counts a parent's pay and savings only if a parent id or a count of own
+    # children shows who the parent is, and most homes enter neither. Half of the pay,
+    # other income up to the individual rate and savings up to the limit never count for
+    # the child (20 CFR 416.1165(d) and 416.1202(b)). Anything above may be a parent's.
+    nobody_named = (
+        child
+        & ~has_parent_ids(person, year)
+        & ~person.tax_unit.any(possible_parent(person, year))
+        & home.any(~child & ~reported(person, "own_children_in_household", year))
+    )
+    if np.any(nobody_named):
+        share = 1 - p.income.exclusions.earned_share
+        income = person("ssi_unearned_income", month) + share * person(
+            "ssi_earned_income", month
+        )
+        above = home.sum(where(child, 0, income)) > p.amount.individual
+        wrong = wrong | (nobody_named & (above | resources_over_limit()))
     return wrong

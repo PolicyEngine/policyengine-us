@@ -46,7 +46,9 @@
     households:
       home: {members: [parent, pupil], state_code: DC}
   output:
-    dc_tanf: 6188.0000 # 12 * ($629 - ($6000 / 12 - $160) / 3)
+    # $629 - ($6000 / 12 - $160) / 3 = $515.67 a month, which D.C. rounds down to
+    # $515 (D.C. Code 4-208.04). 12 * $515.
+    dc_tanf: 6_180
 
 - name: POWER applicant whose child has left school
   period: 2026
