@@ -12,10 +12,12 @@
     oh_joint_filing_credit_eligible: true
     oh_joint_filing_credit_potential: 3
   output:
-    oh_eitc: 80
-    oh_cdcc: 20
-    oh_senior_citizen_credit: 0
-    oh_retirement_credit: 0
+    # R.C. 5747.98(A) and 5747.71 leave 100 - 20 - 30 - 40 - 5 - 3
+    # = 2 for EITC, exhausting liability before the school credit.
+    oh_retirement_credit: 20
+    oh_senior_citizen_credit: 30
+    oh_cdcc: 40
+    oh_exemption_credit: 5
+    oh_joint_filing_credit: 3
+    oh_eitc: 2
     oh_non_public_school_credits: 0
-    oh_exemption_credit: 0
-    oh_joint_filing_credit: 0

@@ -1,0 +1,129 @@
+- name: Ohio joint filers apply care, exemption and joint credits before EITC
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 30_000
+      spouse:
+        age: 34
+        employment_income: 6_000
+      child1:
+        age: 4
+      child2:
+        age: 2
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2]
+        tax_unit_childcare_expenses: 4_000
+    households:
+      home:
+        members: [head, spouse, child1, child2]
+        state_code: OH
+  output:
+    # Schedule lines 1-11: 26,050 x .0138462 + 350 x .0275,
+    # less 25% of $680 federal care credit and four $20 exemptions.
+    oh_income_tax_before_non_refundable_credits: 370.3185
+    oh_cdcc: 170.0000
+    oh_exemption_credit: 80.0000
+    oh_tax_before_joint_filing_credit: 120.3185
+    # Lines 12-13: 15% of line 11, then EITC capped at the other 85%.
+    oh_joint_filing_credit: 18.0478
+    oh_eitc: 102.2707
+    taxsim_state_eitc: 102.2707
+    state_eitc: 102.2707
+    oh_non_refundable_credits: 370.3185
+    oh_income_tax: 0.0000
+
+- name: Joint filing and EITC leave only ten dollars for school tuition
+  period: 2024
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 100
+    oh_exemption_credit_potential: 0
+    oh_joint_filing_credit_eligible: true
+    oh_joint_filing_credit_potential: 10
+    oh_eitc_potential: 80
+    oh_non_public_school_credits_potential: 30
+  output:
+    # R.C. 5747.98(A): school receives min(30, 100 - 10 - 80).
+    oh_joint_filing_credit: 10.0000
+    oh_eitc: 80.0000
+    oh_non_public_school_credits: 10.0000
+    oh_non_refundable_credits: 100.0000
+    oh_income_tax: 0.0000
+
+- name: School tuition precedes adoption when liability runs out
+  period: 2022
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 100
+    oh_exemption_credit_potential: 0
+    oh_joint_filing_credit_eligible: true
+    oh_joint_filing_credit_potential: 10
+    oh_eitc_potential: 80
+    oh_non_public_school_credits_potential: 30
+    oh_adoption_credit_person: 20
+  output:
+    # 100 - 10 - 80 = 10 for school. None of the raw $20 applies.
+    oh_joint_filing_credit: 10.0000
+    oh_eitc: 80.0000
+    oh_non_public_school_credits: 10.0000
+    oh_adoption_credit: 20.0000
+    oh_non_refundable_credits: 100.0000
+    oh_income_tax: 0.0000
+
+- name: Surplus liability allows adoption in 2022
+  period: 2022
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 150
+    oh_exemption_credit_potential: 0
+    oh_non_public_school_credits_potential: 30
+    oh_adoption_credit: 20
+  output:
+    # Both credits fit, leaving 150 - 30 - 20.
+    oh_non_refundable_credits: 50.0000
+    oh_income_tax: 100.0000
+
+- name: Adoption no longer enters the total in 2023
+  period: 2023
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 150
+    oh_exemption_credit_potential: 0
+    oh_non_public_school_credits_potential: 30
+    oh_adoption_credit: 20
+  output:
+    # Only school applies, leaving 150 - 30.
+    oh_non_refundable_credits: 30.0000
+    oh_income_tax: 120.0000
+
+- name: Exemption exactly exhausts liability before EITC
+  period: 2024
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 20
+    oh_exemption_credit_potential: 20
+    oh_eitc_potential: 20
+  output:
+    # 20 - 20 leaves no tax for EITC.
+    oh_exemption_credit: 20.0000
+    oh_eitc: 0.0000
+    oh_non_refundable_credits: 20.0000
+    oh_income_tax: 0.0000
+
+- name: Zero liability precludes both exemption and EITC
+  period: 2024
+  input:
+    state_code: OH
+    oh_income_tax_before_non_refundable_credits: 0
+    oh_exemption_credit_potential: 20
+    oh_eitc_potential: 20
+  output:
+    # Each nonrefundable amount is capped at zero.
+    oh_exemption_credit: 0.0000
+    oh_eitc: 0.0000
+    oh_non_refundable_credits: 0.0000
+    oh_income_tax: 0.0000
