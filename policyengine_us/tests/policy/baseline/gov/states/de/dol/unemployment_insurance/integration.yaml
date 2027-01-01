@@ -246,3 +246,25 @@
     de_ui_maximum_benefit_amount: [0, 10_350, 4_900, 6_900, 0]
     # 11 x 450, 11 x 213 and 11 x 300.
     de_ui: [0, 4_950, 2_343, 3_300, 0]
+
+# An earlier claim filed on February 5, 2025 paid nothing. The new claim is as in Case 6.
+# The claimant was paid 600 in March 2025 by the old job and 8,600 in November 2025 by a
+# new one. Person 1 enters the regular base period, October 2024 to September 2025, with
+# 600. Its weekly amount is the $20 minimum, so 8,600 meets the 10-times test, but 600 is
+# below 720. So the alternate one applies, January to December 2025 (person 2).
+- name: Case 8, the 10-times test met and too few wages in the regular base period.
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    state_code: [DE, DE]
+    de_ui_high_quarter_wages: [600, 8_600]
+    de_ui_second_high_quarter_wages: [0, 600]
+    de_ui_base_period_wages: [600, 9_200]
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [8_600, 8_600]
+    weeks_unemployed: [10, 10]
+  output:
+    de_ui_meets_requalifying_test: [true, true]
+    de_ui_monetarily_eligible: [false, true]
+    # 9,200 / 46 = 200 a week.
+    de_ui: [0, 2_000]

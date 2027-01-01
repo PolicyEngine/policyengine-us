@@ -20,13 +20,14 @@ class de_ui_base_period_wages(Variable):
     whose only pay is $9,200 in November 2025 has nothing in the regular one, so
     enter $9,200 from the alternate one.
 
-    For a later claim, use the new claim's base period, not the earlier one's. If
-    the claimant falls short of the 10-times test on the regular one, take out the
-    wages lost because of the earlier claim (§ 3315(6)b.) and then see whether
-    $720 is left there. A claimant who meets that test keeps them all. The law
-    says that such wages may not "be considered as wages in a subsequent base
-    period", so the model reads a regular base period without them as
-    insufficient. We found no decision on this. Having no work since an earlier
+    For a later claim, use the new claim's base period, not the earlier one's.
+    First see which wages in the regular one count: all of them if the claimant
+    meets the 10-times test there, and otherwise those left without the wages lost
+    because of the earlier claim (§ 3315(6)b.). If less than $720 counts, the
+    alternate one applies, whether the test was met or not. The law
+    says that the lost wages may not "be considered as wages in a subsequent base
+    period", so the model does not count them here either. We found no decision on
+    this. Having no work since an earlier
     year that paid benefits is not a lack of wages, so the alternate base period
     does not cure it.
 
