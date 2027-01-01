@@ -1,0 +1,1 @@
+Fixed North Carolina LIEAP's $85 monthly medical deduction ($1,020 annually) to count SSI only during the household's application season and require a surviving spouse or child of a veteran to have a disability of their own.

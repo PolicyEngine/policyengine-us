@@ -1,0 +1,289 @@
+# MPP 82-820.3 includes parents. MPP 44-111.22 exempts student earnings.
+- name: Aunt caring for a child whose parents live elsewhere
+  period: 2026
+  input:
+    people: &aunt_home
+      aunt: {age: 43, person_id: 1, rental_income: 31_200}
+      niece: {age: 7, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+    tax_units: &aunt_unit
+      a: {members: &a [aunt, niece]}
+    spm_units: *aunt_unit
+    households:
+      a: &ha {members: *a, county_str: LOS_ANGELES_COUNTY_CA}
+  # Exclude the aunt's rent. The model still pays for two, 12 × 930.
+  output: {ca_tanf_rental_income: [0, 0], ca_tanf: 11_160}
+
+- name: Grown child on the same return
+  period: 2026
+  input: &grown_home
+    people: &grown_people
+      adult: {age: 45}
+      minor: {age: 10}
+      grown: &grown {age: 20, rental_income: 31_200}
+    tax_units: &grown_unit
+      family: {members: &family [adult, minor, grown]}
+    spm_units: *grown_unit
+    households:
+      family: {members: *family, county_str: LOS_ANGELES_COUNTY_CA}
+  # Exclude the grown child's rent, leaving 12 × 1,175.
+  output: &full {ca_tanf_rental_income: [0, 0, 0], ca_tanf: 14_100}
+
+- name: Grown child claimed as a dependent
+  period: 2026
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      grown: {<<: *grown, is_tax_unit_dependent: true}
+  # Dependency does not change the exclusion or 12 × 1,175.
+  output: *full
+
+- name: Nine-year-old pupil receives rent
+  period: 2026
+  input: &siblings
+    people:
+      parent: {age: 35}
+      older: {age: 9, rental_income: 12_000}
+      younger: {age: 5}
+    tax_units: &siblings_unit
+      s: {members: &s [parent, older, younger]}
+    spm_units: *siblings_unit
+    households:
+      s: &hs {members: *s, county_str: LOS_ANGELES_COUNTY_CA}
+  # Student earnings are exempt, leaving 9 × 1,175 + 3 × 1,196.
+  output: &maximum {ca_tanf_rental_income: [0, 0, 0], ca_tanf: 14_163}
+
+- name: Parent of two young children receives rent
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: {age: 35, rental_income: 24_000}
+      older: {age: 8}
+      younger: {age: 5}
+  # (2,000 - 600) / 2 = 700 monthly, leaving 9 × 475 + 3 × 496.
+  output: &first_rent {ca_tanf_rental_income: [24_000.0000, 0, 0], ca_tanf: 5_763}
+
+- name: Second spouse receives rent on a joint return
+  period: 2026
+  input: &joint
+    people:
+      first: {age: 35}
+      second: {age: 33, rental_income: 24_000}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [first, second]}
+      minor: {members: [child]}
+    tax_units: &parents_unit
+      p: {members: &p [first, second, child]}
+    spm_units: *parents_unit
+    households:
+      p: &hp {members: *p, county_str: LOS_ANGELES_COUNTY_CA}
+  # Spouse's rent counts, leaving 14,163 - 12 × (2,000 - 600) / 2.
+  output: &second_rent {ca_tanf_rental_income: [0, 24_000.0000, 0], ca_tanf: 5_763}
+
+- name: First named parent receives rent on separate returns
+  period: 2026
+  input: &separate
+    <<: *joint
+    people: &parents
+      first: &landlord {age: 35, person_id: 31, rental_income: 24_000}
+      second: &second {age: 34, person_id: 32}
+      child: &child {age: 8, person_id: 33, parent_1_id: 31, parent_2_id: 32}
+    tax_units: &returns
+      p1: {members: [first, child]}
+      p2: {members: [second]}
+    marital_units: &unmarried
+      first: {members: [first]}
+      second: {members: [second]}
+      child: {members: [child]}
+  # Both belong to the unit, so 14,163 - 12 × (2,000 - 600) / 2.
+  output: *first_rent
+
+- name: Second named parent receives rent on separate returns
+  period: 2026
+  input:
+    <<: *separate
+    people: &second_owner
+      first: &first {age: 35, person_id: 31}
+      second: &owner {<<: *second, rental_income: 24_000}
+      child: *child
+  # The other parent's return gives the same 14,163 - 12 × 700.
+  output: *second_rent
+
+- name: Named parents combine rent and wages in 2019
+  period: 2019
+  input:
+    <<: *separate
+    people:
+      first: {<<: *first, rental_income: 4_200}
+      second: {<<: *second, employment_income: 600}
+      child: *child
+  # Floor((350 + 50 - 225) / 2) = 87. Pay 3 × 714 + 6 × 785 + 3 × 878 - 12 × 87.
+  output: {ca_tanf_rental_income: [4_200.0000, 0, 0], ca_tanf: 8_442}
+
+- name: Only named parent receives rent
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *parents
+      child: &one_link {age: 8, person_id: 33, parent_1_id: 31}
+  # Count the named parent's rent, leaving 12 × (1,175 - 700).
+  output: {ca_tanf_rental_income: [24_000.0000, 0, 0], ca_tanf: 5_700}
+
+- name: Unnamed adult on a separate return receives rent
+  period: 2026
+  input:
+    <<: *separate
+    people: {<<: *second_owner, child: *one_link}
+  # Exclude the unnamed adult's rent, leaving 12 × 1,175.
+  output: *full
+
+- name: Children thirteen years apart name the same parent
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: {age: 45, person_id: 1, rental_income: 24_000}
+      older: {age: 16, person_id: 2, parent_1_id: 1}
+      younger: {age: 3, person_id: 3, parent_1_id: 1}
+  # Both links confirm the parent, leaving 14,163 - 12 × 700.
+  output: *first_rent
+
+- name: Children thirteen years apart without parent IDs
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: {age: 45, rental_income: 24_000}
+      older: {age: 16}
+      younger: {age: 3}
+  # Ambiguous parentage leaves rent out and pays 9 × 1,175 + 3 × 1,196.
+  output: *maximum
+
+- name: Grandfather files separately from the named mother
+  period: 2026
+  input:
+    people: &grand_home
+      grandfather: {age: 55, person_id: 41, rental_income: 24_000}
+      mother: {age: 25, person_id: 42}
+      toddler: {age: 3, person_id: 43, parent_1_id: 42}
+    tax_units: &grand_returns
+      g1: {members: [grandfather]}
+      g2: {members: [mother, toddler]}
+    marital_units: &grand_units
+      grandfather: {members: [grandfather]}
+      mother: {members: [mother]}
+      toddler: {members: [toddler]}
+    spm_units:
+      g: {members: &g [grandfather, mother, toddler]}
+    households:
+      g: &hg {members: *g, county_str: LOS_ANGELES_COUNTY_CA}
+  # The grandfather is not the named parent, leaving 12 × 1,175.
+  output: *full
+
+- name: Only the younger child names the second adult
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *owner
+      child: *one_link
+      sibling: {age: 5, person_id: 34, parent_1_id: 31, parent_2_id: 32}
+    tax_units:
+      p1: {members: [first, child, sibling]}
+      p2: {members: [second]}
+    marital_units:
+      <<: *unmarried
+      sibling: {members: [sibling]}
+    spm_units:
+      p: {members: &four [first, second, child, sibling]}
+    households:
+      p: {members: *four, county_str: LOS_ANGELES_COUNTY_CA}
+  # One link out of two leaves the second adult's 24,000 at zero.
+  output: {ca_tanf_rental_income: [0, 0, 0, 0]}
+
+- name: Aunt, pupil, single parent, unmarried parents and grandfather together
+  period: 2026
+  input:
+    people:
+      <<: *aunt_home
+      parent: &parent {age: 35, person_id: 11}
+      older: &older {age: 9, person_id: 12, rental_income: 12_000}
+      younger: &younger {age: 5, person_id: 13}
+      renter: &renter {age: 35, person_id: 21, rental_income: 24_000}
+      eight: &eight {age: 8, person_id: 22}
+      five: &five {age: 5, person_id: 23}
+      first: *landlord
+      second: *second
+      child: *child
+      grandfather: {age: 55, person_id: 41, rental_income: 24_000}
+      mother: {age: 25, person_id: 42}
+      toddler: {age: 3, person_id: 43, parent_1_id: 42}
+    marital_units: &all_single
+      <<: [*grand_units, *unmarried]
+      aunt: {members: [aunt]}
+      niece: {members: [niece]}
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+      renter: {members: [renter]}
+      eight: {members: [eight]}
+      five: {members: [five]}
+    tax_units:
+      <<: [*grand_returns, *returns, *siblings_unit, *aunt_unit]
+      r: {members: &r [renter, eight, five]}
+    spm_units:
+      a: {members: *a}
+      s: {members: *s}
+      r: {members: *r}
+      p: {members: *p}
+      g: {members: *g}
+    households:
+      a: *ha
+      s: *hs
+      r: &hr {members: *r, county_str: LOS_ANGELES_COUNTY_CA}
+      p: *hp
+      g: *hg
+  # 12 × 930, 14,163, twice 14,163 - 12 × 700, then 12 × 1,175.
+  output:
+    ca_tanf_rental_income: [0, 0, 0, 0, 0, 24_000.0000, 0, 0, 24_000.0000, 0, 0, 0, 0, 0]
+    ca_tanf: [11_160, 14_163, 5_763, 5_763, 14_100]
+
+- name: Grandfather, unmarried parents, single parent, pupil and aunt together
+  period: 2026
+  input:
+    people:
+      <<: *grand_home
+      first: *landlord
+      second: *second
+      child: *child
+      renter: *renter
+      eight: *eight
+      five: *five
+      parent: *parent
+      older: *older
+      younger: *younger
+      aunt: {age: 43, person_id: 1, rental_income: 31_200}
+      niece: {age: 7, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+    marital_units: *all_single
+    tax_units:
+      <<: [*aunt_unit, *siblings_unit, *returns, *grand_returns]
+      r: {members: *r}
+    spm_units:
+      g: {members: *g}
+      p: {members: *p}
+      r: {members: *r}
+      s: {members: *s}
+      a: {members: *a}
+    households:
+      g: *hg
+      p: *hp
+      r: *hr
+      s: *hs
+      a: *ha
+  # 12 × 1,175, twice 14,163 - 12 × 700, then 14,163 and 12 × 930.
+  output:
+    ca_tanf_rental_income: [0, 0, 0, 24_000.0000, 0, 0, 24_000.0000, 0, 0, 0, 0, 0, 0, 0]
+    ca_tanf: [14_100, 5_763, 5_763, 14_163, 11_160]
