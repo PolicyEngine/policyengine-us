@@ -1,0 +1,240 @@
+# Cumberland licensed center. At these incomes the fee is $0 in 2026 and 6% of income in 2023.
+- name: Weekly hours for one child and daily hours for another.
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+        employment_income: {2023: 26_000}
+        weekly_hours_worked_before_lsr: {2023: 35}
+      toddler:
+        age: {2023: 2}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+      preschooler:
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 7}
+        childcare_days_per_week: {2023: 5}
+      pupil:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 0}
+    tax_units:
+      tax_unit:
+        members: &four [parent, toddler, preschooler, pupil]
+    spm_units:
+      spm_unit:
+        members: *four
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 26_000}
+    households:
+      household:
+        members: *four
+        state_code: {2023: ME}
+        county_str: {2023: CUMBERLAND_COUNTY_ME}
+  output:
+    # 7 x 5 = 35 hours is full time. The pupil is at home.
+    me_ccap_market_rate: [0.0000, 279.0000, 263.0800, 0.0000]
+    # min(26,000, (279 + 263.08) x 52 = 28,188.16) / 12 = 2,166.6667. $26,000 is 87% of the
+    # 2023 guideline of $30,000 for four, so the fee is 6%: 26,000 x 6% / 12 = 130.
+    me_ccap: 2_036.6667
+
+- name: Daily hours reach 30 a week beside a sibling's weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &thirty
+    people: &people
+      parent: &parent
+        age: {2026: 30}
+        employment_income: {2026: 20_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler: &toddler
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+      preschooler: &preschooler
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 6}
+        childcare_days_per_week: {2026: 5}
+    tax_units:
+      tax_unit:
+        members: &three [parent, toddler, preschooler]
+    spm_units:
+      spm_unit:
+        members: *three
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}
+    households:
+      household: &maine
+        members: *three
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # 6 x 5 = 30. (320 + 300) x 52 / 12 = 2,686.6667.
+    me_ccap_market_rate: [0.0000, 320.0000, 300.0000]
+    me_ccap: 2_686.6667
+
+- name: Daily hours stay under 30 a week beside a sibling's weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *thirty
+    people:
+      <<: *people
+      preschooler: {<<: *preschooler, childcare_hours_per_day: {2026: 5.8}}
+  output:
+    # 5.8 x 5 = 29. (320 + 225) x 52 / 12 = 2,361.6667.
+    me_ccap_market_rate: [0.0000, 320.0000, 225.0000]
+    me_ccap: 2_361.6667
+
+- name: An after-school bill shows care despite zero hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &after_school
+    people: &after_school_people
+      parent: *parent
+      a: &full
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+      b: &pupil
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+        after_school_expenses: {2026: 4_400}
+    tax_units:
+      tax_unit:
+        members: &family [parent, a, b]
+    spm_units:
+      spm_unit: &bill
+        members: *family
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 20_000}
+    households:
+      household: {<<: *maine, members: *family}
+  output: &both
+    # min(20,000, (300 + 171.76) x 52 = 24,531.52) / 12 = 1,666.6667.
+    me_ccap_market_rate: [0.0000, 300.0000, 171.7600]
+    me_ccap: 1_666.6667
+
+- name: An after-school bill of one dollar shows care too.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      <<: *after_school_people
+      b: {<<: *pupil, after_school_expenses: {2026: 1}}
+  output: *both
+
+- name: An after-school bill of zero leaves the child at home.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_school
+    people:
+      <<: *after_school_people
+      b: &at_home {<<: *pupil, after_school_expenses: {2026: 0}}
+  output:
+    # min(20,000, 300 x 52) / 12 = 1,300.
+    me_ccap_market_rate: [0.0000, 300.0000, 0.0000]
+    me_ccap: 1_300.0000
+
+- name: A family with daily hours comes before one with weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &two_families
+    people:
+      p1: *parent
+      a1: *full
+      b1: *at_home
+      p2: *parent
+      a2: &full_weekly
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+      b2: &home_weekly
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 0}
+    tax_units:
+      t1: {members: &first [p1, a1, b1]}
+      t2: {members: &second [p2, a2, b2]}
+    spm_units:
+      s1: {<<: *bill, members: *first}
+      s2: {<<: *bill, members: *second}
+    households:
+      h1: {<<: *maine, members: *first}
+      h2: {<<: *maine, members: *second}
+  output: &each_1300
+    # Each family gets 300 x 52 / 12 = 1,300, as it does alone.
+    me_ccap_market_rate: [0.0000, 300.0000, 0.0000, 0.0000, 300.0000, 0.0000]
+    me_ccap: [1_300.0000, 1_300.0000]
+
+- name: The family with weekly hours comes first.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_families
+    people:
+      p1: *parent
+      a1: *full_weekly
+      b1: *home_weekly
+      p2: *parent
+      a2: *full
+      b2: *at_home
+  output: *each_1300
+
+- name: A 2023 bill below the pooled rates, less the fee
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2023: 30}
+        employment_income: {2023: 26_000}
+        weekly_hours_worked_before_lsr: {2023: 35}
+      toddler:
+        age: {2023: 2}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 35}
+      preschooler:
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 7}
+        childcare_days_per_week: {2023: 5}
+      pupil:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_week: {2023: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, toddler, preschooler, pupil]
+    spm_units:
+      spm_unit:
+        members: [parent, toddler, preschooler, pupil]
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 21_840}
+    households:
+      household:
+        members: [parent, toddler, preschooler, pupil]
+        state_code: {2023: ME}
+        county_str: {2023: CUMBERLAND_COUNTY_ME}
+  output:
+    # 7 x 5 = 35 hours is full time. The pupil is at home.
+    me_ccap_market_rate: [0.0000, 279.0000, 263.0800, 0.0000]
+    # The bill of $21,840 is under the pooled rates: (21,840 - 1,560) / 12 = 1,690.
+    me_ccap: 1_690.0000

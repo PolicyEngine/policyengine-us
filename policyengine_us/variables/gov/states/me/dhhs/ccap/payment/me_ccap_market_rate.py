@@ -10,6 +10,9 @@ from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_provider_
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region import (
     MECCAPRegion,
 )
+from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_category import (
+    weekly_care_hours,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -18,16 +21,16 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
 def _outside_care(person, period):
     """Eligible children entered with zero care hours beside a sibling in care.
 
-    Blank hours, a charge of the child's own, days of attendance or a yes to
-    shares_childcare_bill leave the child's place open.
+    Blank hours, a charge of the child's own, an after-school bill, days of
+    attendance or a yes to shares_childcare_bill leave the child's place open.
     """
     year = period.this_year
     child = person("me_ccap_eligible_child", period)
-    # Anybody's hours show that the family filled in who is in care, also those
-    # of a brother or sister who is too old for the program.
-    in_care = person("childcare_hours_per_week", year) > 0
+    # A sibling can receive care even if too old for assistance.
+    in_care = weekly_care_hours(person, year) > 0
     entered_zero = np.zeros(person.count, dtype=bool)
     shows_care = person("childcare_attending_days_per_month", year) > 0
+    shows_care |= person("after_school_expenses", year) > 0
     for name in (
         "childcare_hours_per_week",
         "childcare_hours_per_day",
