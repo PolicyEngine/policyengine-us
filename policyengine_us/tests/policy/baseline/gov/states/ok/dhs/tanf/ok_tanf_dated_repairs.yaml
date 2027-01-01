@@ -186,7 +186,7 @@
   output:
     ok_tanf: [1044.0000, 87.0000]
 
-# OAC 340:10-3-33. The sibling gets the $120 expense at 25 hours:
+# OAC 340:10-3-33. The sibling outside full-time school gets $120 at 25 hours:
 # 12 x ($292 - ($500 - $120)/2) = $1,224. The minor parent gets $240:
 # 12 x ($225 - ($500 - $240)/2) = $1,140 in a two-person case.
 - name: Seventeen-year-old filing separately with no children and a preschool sibling
@@ -194,7 +194,9 @@
   input: &siblings
     people:
       a: &older {age: 43}
-      b: &teen {age: 17, tax_unit_role_input: HEAD, own_children_in_household: 0, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+      b: &teen
+        <<: &filer {age: 17, tax_unit_role_input: HEAD, own_children_in_household: 0, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+        is_full_time_student: false
       e: &three {age: 3}
     spm_units: {one: *abe}
     tax_units: {one: &ae {members: [a, e]}, separate: &b {members: [b]}}
@@ -205,7 +207,7 @@
 - name: Seventeen-year-old parent with a preschool child
   period: 2026
   input:
-    people: {c: &young_parent {<<: *teen, own_children_in_household: 1}, d: &dependent {age: 3, tax_unit_role_input: DEPENDENT}}
+    people: {c: &young_parent {<<: *filer, own_children_in_household: 1}, d: &dependent {age: 3, tax_unit_role_input: DEPENDENT}}
     spm_units: {two: *cd}
     tax_units: {two: *cd}
     households: {two: *home_cd}
@@ -315,3 +317,179 @@
     households: *reverse_homes
   output:
     ok_tanf: [0.0000, 1350.0000]
+
+# OAC 340:10-3-2(b). $9,000 - $5,000 exceeds the $1,000 reserve.
+- name: Dated case with a car before a December birth
+  period: 2022
+  input: &car
+    <<: *march
+    people: {a: *adult, b: *baby, e: *nine}
+    households: {one: {<<: *home_abe, household_vehicles_equity: 9000}}
+  output:
+    ok_tanf: 0.0000
+
+# OAC 340:10-3-57(e). ($1,500 - $120) / 2 - $398 = $292.
+- name: Dated case with an outside spouse before a December birth
+  period: 2022
+  input:
+    people:
+      a: *adult
+      s: {age: 40, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 18000}
+      e: *nine
+      b: *baby
+    spm_units: &family {one: {members: [a, s, e, b]}}
+    tax_units: *family
+    marital_units: {couple: {members: [a, s]}, child: *b, older: {members: [e]}}
+    households: {one: {members: [a, s, e, b], state_code: OK}}
+  output:
+    ok_tanf: 0.0000
+
+# OAC 340:10-3-26(2). $2,400 / 12 exceeds the one-person
+# standard and leaves $225 - $200 in December.
+- name: Dated case with support paid to an SSI parent
+  period: 2022
+  input:
+    <<: *march
+    people:
+      a: {age: 41, receives_ssi: true, child_support_received: 2400}
+      b: *baby
+      e: *nine
+  output:
+    ok_tanf: {2022: 25.0000, 2022-11: 0.0000, 2022-12: 25.0000}
+
+# OAC 340:10-3-40(17). Exclude $500 a month. Pay 12 x $292.
+- name: Dated case with a full-time pupil filing separately
+  period: 2026
+  input:
+    <<: *siblings
+    people: {a: *older, b: {<<: *teen, is_full_time_student: true}, e: *three}
+  output:
+    ok_tanf: 3504.0000
+
+- name: Dated case with a part-time pupil and no birthday
+  period: 2026
+  input:
+    <<: *march
+    people: {a: *adult, b: {<<: *part, ok_tanf_birth_month: 0}, e: *nine}
+  output:
+    # Keep the annual result of 12 x $292 without a birthday.
+    ok_tanf: 3504.0000
+
+- name: Dated case with a part-time pupil turning eighteen in January
+  period: 2026
+  input:
+    <<: *march
+    people: {a: *adult, b: {<<: *part, ok_tanf_birth_month: 1}, e: *nine}
+  output:
+    # OAC 340:10-3-56(a) includes January. $292 + 11 x $225.
+    ok_tanf: {2026: 2767.0000, 2026-01: 292.0000, 2026-02: 225.0000}
+
+# Schedule IX-A for one child without a payable adult pays 12 x $104.
+- name: Dated case with a grandmother outside the case
+  period: 2026
+  input:
+    <<: *june
+    people:
+      a: &grandmother {age: 60, ok_tanf_adult_outside_case: true}
+      b: &secondary_only {age: 18, is_in_secondary_school: true}
+  output:
+    ok_tanf: 1248.0000
+
+- name: Dated case with a grandmother beside a full-time entry
+  period: 2026
+  input:
+    people: {a: *grandmother, b: *secondary_only, c: *adult, d: *pupil}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [1248.0000, 1350.0000]
+
+- name: Dated case with a full-time entry beside a grandmother
+  period: 2026
+  input:
+    people: {c: *adult, d: *pupil, a: *grandmother, b: *secondary_only}
+    spm_units: *reversed
+    tax_units: *reversed
+    households: *reverse_homes
+  output:
+    ok_tanf: [1350.0000, 1248.0000]
+
+- name: Dated case with a first child born in December without reported pregnancy
+  period: 2021
+  input:
+    <<: *june
+    people: {a: *adult, b: *baby}
+  output:
+    # Only December qualifies for the two-person standard.
+    ok_tanf: {2021: 225.0000, 2021-11: 0.0000, 2021-12: 225.0000}
+
+- name: Dated case with pregnancy reported before a first birth
+  period: 2021
+  input:
+    <<: *june
+    people: {a: {age: 41, is_pregnant: true}, b: *baby}
+  output:
+    ok_tanf: {2021-11: 180.0000, 2021-12: 225.0000}
+
+- name: Dated case spanning the July 2023 membership change and August birth
+  period: 2023
+  input:
+    <<: *june
+    people: {a: *adult, b: {age: 0, ok_tanf_birth_month: 8}}
+  output:
+    ok_tanf: {2023-06: 0.0000, 2023-07: 0.0000, 2023-08: 225.0000, 2023-09: 225.0000}
+
+- name: Dated case with car equity one cent below the limit before birth
+  period: 2022
+  input:
+    <<: *car
+    households: {one: {<<: *home_abe, household_vehicles_equity: 5999.99}}
+  output:
+    ok_tanf: {2022-11: 225.0000, 2022-12: 292.0000}
+
+- name: Dated case with car equity at the limit before birth
+  period: 2022
+  input:
+    <<: *car
+    households: {one: {<<: *home_abe, household_vehicles_equity: 6000}}
+  output:
+    ok_tanf: {2022-11: 225.0000, 2022-12: 292.0000}
+
+- name: Dated case with car equity one cent above the limit before birth
+  period: 2022
+  input:
+    <<: *car
+    households: {one: {<<: *home_abe, household_vehicles_equity: 6000.01}}
+  output:
+    ok_tanf: {2022-11: 0.0000, 2022-12: 0.0000}
+
+- name: Dated case with a separate filer assumed in full-time school
+  period: 2026
+  input:
+    <<: *siblings
+    people: {a: *older, b: *filer, e: *three}
+  output:
+    ok_tanf: 3504.0000
+
+- name: Dated case with the student disregard starting in October 2021
+  period: 2021
+  input:
+    <<: *siblings
+    people: {a: *older, b: *filer, e: *three}
+  output:
+    ok_tanf_gross_earned_income_person:
+      2021-09: [0.0000, 500.0000, 0.0000]
+      2021-10: [0.0000, 0.0000, 0.0000]
+      2021-11: [0.0000, 0.0000, 0.0000]
+
+- name: Dated case with two children and a grandmother beside a full-time entry
+  period: 2026
+  input:
+    people: {a: *grandmother, b: *secondary_only, e: *nine, c: *adult, d: *pupil}
+    spm_units: {one: *abe, two: *cd}
+    tax_units: {one: *abe, two: *cd}
+    households: {one: *home_abe, two: *home_cd}
+  output:
+    # Schedule IX-B pays 12 x $205 for two children.
+    ok_tanf: [2460.0000, 1350.0000]
