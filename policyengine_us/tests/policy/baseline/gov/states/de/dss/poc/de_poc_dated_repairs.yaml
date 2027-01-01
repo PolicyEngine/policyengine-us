@@ -63,3 +63,57 @@
   # 20 / 5 = 12 / 3 = 4. Both pay ($290 + $190) x 52 / 12.
   output:
     de_poc: {2026-09: [2080.0000, 2080.0000]}
+
+- name: Delaware toddler and preschooler share a bill with hours only for the toddler
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shared
+    <<: *care
+    people: &sharers
+      p: *worker
+      t: &young {<<: *toddler, shares_childcare_bill: true}
+      s: &older {age: 4, shares_childcare_bill: true}
+    spm_units:
+      first: &large {<<: *first, spm_unit_pre_subsidy_childcare_expenses: 34000}
+  # ($290 + $255) x 52 / 12, then ($319 + $280.50) x 52 / 12.
+  output:
+    de_poc: {2026-09: 2361.6667, 2026-10: 2597.8333}
+
+- name: Delaware preschooler sharing the bill beside one without a reported share
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shares
+    <<: *pair
+    people:
+      <<: *sharers
+      q: *worker
+      u: *toddler
+      v: &unreported {age: 4}
+    spm_units:
+      first: *large
+      second: {<<: [*second, *large]}
+  # ($290 + $255) x 52 / 12 versus the toddler alone at $290 x 52 / 12.
+  output:
+    de_poc: {2026-09: [2361.6667, 1256.6667]}
+
+- name: Delaware preschooler without a reported share beside one sharing the bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people: {p: *worker, t: *toddler, s: *unreported, q: *worker, u: *young, v: *older}
+  # $290 x 52 / 12 versus ($290 + $255) x 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667]}
+
+- name: Delaware preschooler with a reported zero bill and a share
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      <<: *sharers
+      s: {<<: *older, pre_subsidy_childcare_expenses: 0}
+  # The explicit zero leaves only $290 x 52 / 12.
+  output:
+    de_poc: {2026-09: 1256.6667}
