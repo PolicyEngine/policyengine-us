@@ -28,15 +28,16 @@ class ca_tanf_farm_and_partnership_profit(Variable):
         "CalWORKs counts farm profit and profit from working in a partnership "
         "as earnings for a parent whom every child at home names, for the named "
         "parent of a half-sibling, for a parent or a parent's spouse in a clear "
-        "case and for a pregnant person without a child. A loss in one reduces "
-        "the profit in the other."
+        "case, for a nonparent caretaker who joins the unit and for a pregnant "
+        "person without a child. A loss in one reduces the profit in the other."
     )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CA
     reference = (
+        # PDF pages 10, 38, 48
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=10",
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=38",
+        # PDF pages 16, 19
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
     )
 

@@ -3,6 +3,9 @@ from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_tanf_grant_before_minimum import (
     drop_cents,
 )
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_tanf_pregnancy_special_need import (
+    _payment_covers_month,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_is_assistance_unit_member import (
     receives_ssi_or_ssp,
 )
@@ -79,7 +82,11 @@ class ca_tanf_unaided_nonparent_caretaker(Variable):
             maximum = maximum_payment(
                 person, month, parameters, children + 1, qualifies
             )
-            special_need = pregnant * p.special_needs.pregnancy
+            # From July 2022, ca_tanf_pregnancy_special_need pays by the month.
+            covered = pregnant
+            if pregnant.any() and month.start >= (2022, 7, 1):
+                covered = pregnant & _payment_covers_month(person, month)
+            special_need = covered * p.special_needs.pregnancy
             income = drop_cents(income_after_disregards(p.income, *joint_income))
             aided = aided + max_(maximum + special_need - income, 0)
             maximum = maximum_payment(person, month, parameters, children, higher)

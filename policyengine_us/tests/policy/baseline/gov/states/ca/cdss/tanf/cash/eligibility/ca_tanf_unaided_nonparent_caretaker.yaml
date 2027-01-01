@@ -207,3 +207,92 @@
     ca_tanf_assistance_unit_size: 3
     ca_tanf_has_other_adult: false
     ca_tanf: 14_163
+
+- name: Case 7, a relative's rent, farm profit and partnership share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true, rental_income: 9_600}
+      child1: {age: 8}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true, rental_income: 14_400}
+      child2: {age: 8}
+      aunt3: {age: 43, person_id: 1, farm_operations_income: 9_600}
+      child3: {age: 7, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      aunt4: {age: 43, person_id: 1, partnership_income: 14_400}
+      child4: {age: 7, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      grandparent5: {age: 60, is_grandparent_raising_grandchild: true, farm_rent_income: 9_600}
+      child5: {age: 8}
+    spm_units:
+      low_rent: {members: [grandparent1, child1], is_tanf_enrolled: true}
+      higher_rent: {members: [grandparent2, child2], is_tanf_enrolled: true}
+      farm: {members: [aunt3, child3], is_tanf_enrolled: true}
+      partnership: {members: [aunt4, child4], is_tanf_enrolled: true}
+      farm_rent: {members: [grandparent5, child5], is_tanf_enrolled: true}
+    tax_units:
+      low_rent: {members: [grandparent1, child1]}
+      higher_rent: {members: [grandparent2, child2]}
+      farm: {members: [aunt3, child3]}
+      partnership: {members: [aunt4, child4]}
+      farm_rent: {members: [grandparent5, child5]}
+    households:
+      low_rent: {members: [grandparent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      higher_rent: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      farm: {members: [aunt3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      partnership: {members: [aunt4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      farm_rent: {members: [grandparent5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-133.1 counts them as earnings of a relative in the unit. $800 a month counts
+    # for ($800 - $600) x 50% = $100: $830 x 9 + $847 x 3 = $10,011, more than $9,753.
+    # $1,200 would count for $300 and leave $7,611, so those relatives stay out.
+    ca_tanf_unaided_nonparent_caretaker: [false, false, true, false, false, false, true, false, false, false]
+    ca_tanf: [10_011, 9_753, 10_011, 9_753, 10_011]
+
+- name: Case 8, a pregnancy that starts in September.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt1: {age: 30, person_id: 1, is_pregnant: true, pension_income: 2_400, current_pregnancy_month: {2026-09: 1}}
+      child1: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      aunt2: {age: 30, person_id: 1, is_pregnant: true, current_pregnancy_month: {2026-09: 1}}
+      child2: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+    spm_units:
+      pension: {members: [aunt1, child1], is_tanf_enrolled: true}
+      no_income: {members: [aunt2, child2], is_tanf_enrolled: true}
+    tax_units:
+      pension: {members: [aunt1, child1]}
+      no_income: {members: [aunt2, child2]}
+    households:
+      pension: {members: [aunt1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      no_income: {members: [aunt2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The pregnancy adds $100 a month from September on, 4 x $100 = $400. With $200 a month
+    # of pension that gives $730 x 9 + $747 x 3 + $400 = $9,211, less than $9,753. Without
+    # income it gives $11,211 + $400 = $11,611.
+    ca_tanf_unaided_nonparent_caretaker: [true, false, false, false]
+    ca_tanf: [9_753, 11_611]
+
+- name: Case 9, a couple that farms beside a grandparent raising a grandchild.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, person_id: 1, farm_operations_income: 24_000}
+      parent2: {age: 34, person_id: 2}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      child2: {age: 8}
+    spm_units:
+      couple: {members: [parent1, parent2, child1], is_tanf_enrolled: true}
+      grandparent: {members: [grandparent2, child2], is_tanf_enrolled: true}
+    tax_units:
+      couple: {members: [parent1, parent2, child1]}
+      grandparent: {members: [grandparent2, child2]}
+    households:
+      couple: {members: [parent1, parent2, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The couple's $2,000 a month counts for $700: $475 x 9 + $496 x 3 = $5,763. Each home
+    # gets what it would get alone.
+    ca_tanf: [5_763, 9_753]

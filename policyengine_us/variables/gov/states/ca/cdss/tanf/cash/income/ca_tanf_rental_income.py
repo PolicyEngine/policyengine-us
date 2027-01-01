@@ -15,12 +15,11 @@ class ca_tanf_rental_income(Variable):
     definition_period = YEAR
     defined_for = StateCode.CA
     reference = (
-        # MPP 44-101(e)(2)(B), 44-113.1 and 44-113.212
+        # MPP 44-101(e)(2)(B), 44-111.22, 44-113.1, 44-113.212 and 44-133.1
+        # PDF pages 11, 19, 35, 38, 48
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11",
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35",
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=38",
-        # MPP 44-111.22 and 82-820.3
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=19",
+        # MPP 82-820.3 and 82-828.21
+        # PDF pages 16, 19
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
     )
 
@@ -31,6 +30,8 @@ class ca_tanf_rental_income(Variable):
             return rent
         # MPP 82-820.3: the unit has the child, the siblings and their parents.
         # Another relative's rent doesn't count, nor a child's own (44-111.22).
+        # A nonparent caretaker's does if they join the unit (82-828.21 and 44-133.1).
+        # Membership leaves out one who doesn't.
         in_case = income_is_in_case(person, period) & person(
             "ca_tanf_parent_or_spouse", period
         )
@@ -40,4 +41,6 @@ class ca_tanf_rental_income(Variable):
         children = person.household.sum(child)
         together = person.spm_unit.sum(child) == children
         named = linked_child_count(person, period, child) == children
-        return where(in_case | (named & together & (children > 0)), rent, 0)
+        caretaker = person("ca_tanf_nonparent_caretaker", period)
+        counts = in_case | caretaker | (named & together & (children > 0))
+        return where(counts, rent, 0)

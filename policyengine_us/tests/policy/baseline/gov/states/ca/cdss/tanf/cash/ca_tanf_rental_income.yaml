@@ -198,8 +198,9 @@
     spm_units: *pair
     households:
       first: {members: *both, county_str: LOS_ANGELES_COUNTY_CA}
-  # Grandparent rent excluded. The existing additional-adult rule pays 12 × 930.
-  output: {ca_tanf: 11_160}
+  # In the unit, half of 2,000 - 600 would leave 230 a month. She stays out
+  # (MPP 82-828.21), and the child alone gets 9 × 809 + 3 × 824.
+  output: {ca_tanf: 9_753}
 
 - name: Adult presumed to be the parent without the grandparent entry
   period: 2026
@@ -218,8 +219,8 @@
     people:
       adult: {age: 60, rental_income: 30_000, is_grandparent_raising_grandchild: true}
       child: {age: 8}
-  # No rent counts, preserving 12 × 930.
-  output: {ca_tanf: 11_160}
+  # She stays out of the unit, so no rent counts. 9 × 809 + 3 × 824.
+  output: {ca_tanf: 9_753}
 
 - name: Parent on SSI
   period: 2026

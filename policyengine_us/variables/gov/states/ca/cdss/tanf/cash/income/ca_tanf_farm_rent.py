@@ -11,16 +11,16 @@ class ca_tanf_farm_rent(Variable):
     documentation = (
         "CalWORKs counts positive net farm rent as earnings for a parent whom "
         "every child at home names, for the named parent of a half-sibling, for "
-        "a parent or a parent's spouse in a clear case and for a pregnant person "
-        "without a child."
+        "a parent or a parent's spouse in a clear case, for a nonparent caretaker "
+        "who joins the unit and for a pregnant person without a child."
     )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CA
     reference = (
+        # PDF pages 11, 35-36, 48
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11",
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35",
-        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=36",
+        # PDF pages 16, 19
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
     )
 

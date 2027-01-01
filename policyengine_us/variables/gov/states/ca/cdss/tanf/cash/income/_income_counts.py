@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_is_assistance_unit_member import (
+    receives_ssi_or_ssp,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -52,9 +55,11 @@ def is_parent_of_half_sibling(person, year, child):
     if not np.any((first >= 0) & (second >= 0)):
         return result
     complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    # Of the children, the unit leaves out only those on SSI or its supplement. Don't
+    # read the membership variable: a nonparent caretaker's depends on this income.
     eligible = (
         child
-        & person("ca_tanf_is_assistance_unit_member", year)
+        & ~receives_ssi_or_ssp(person, year)
         & person("ca_tanf_immigration_status_eligible_person", year)
     )
     for adult in household_member_indices(person):
@@ -78,7 +83,9 @@ def income_counts(person, year, parameters):
     MPP 82-820.33 puts a child's parent into the case. So the income counts for
     a parent whom every child at home names, on any tax return, for the named
     parent of a half-sibling, and in a clear case for each parent and parent's
-    spouse. Without a child, the case is the pregnant person (MPP 82-820.24).
+    spouse. MPP 44-133.1 also counts it for a nonparent caretaker who joins the case
+    (MPP 82-828.21). Membership leaves out one who doesn't. Without a child, the
+    case is the pregnant person (MPP 82-820.24).
     """
     child = parent_roles(person, year, parameters)[0]
     children = person.household.sum(child)
@@ -88,4 +95,9 @@ def income_counts(person, year, parameters):
     named = named & (person.spm_unit.sum(child) == children)
     parent = person("ca_tanf_parent_or_spouse", year)
     clear = parent & _income_is_in_case(person, year, child)
-    return where(person.spm_unit.any(child), named | clear, person("is_pregnant", year))
+    caretaker = person("ca_tanf_nonparent_caretaker", year)
+    return where(
+        person.spm_unit.any(child),
+        named | clear | caretaker,
+        person("is_pregnant", year),
+    )
