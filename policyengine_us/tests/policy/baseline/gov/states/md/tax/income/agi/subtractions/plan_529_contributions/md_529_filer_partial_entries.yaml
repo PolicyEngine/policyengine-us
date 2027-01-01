@@ -266,3 +266,149 @@
       child: {<<: *student, is_tax_unit_head: true}
   output:
     md_529_deduction: [0.0000, 0.0000]
+
+# Maryland Tax-General 10-208(o)(2)(i) and (3)(i). Only the filer's
+# contribution counts, capped at $2,500 for the one beneficiary here.
+- name: Relationship entries identify the student whose parent gave the whole amount.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &dependent_parent
+        <<: *giver
+        age: 47
+        employment_income: 3_100
+        is_parent_of_filer_or_spouse: true
+      child: &college_filer
+        <<: *student
+        age: 21
+        employment_income: 34_000
+      other: &neighbor {<<: *other, age: 38}
+  output:
+    # Neither filer contributed.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries exclude the parent's gift with the other return first.
+  period: 2026
+  input: &reversed
+    people:
+      other: *neighbor
+      parent: *dependent_parent
+      child: *college_filer
+    tax_units:
+      other_unit: &other_unit {members: [other], filing_status: SINGLE}
+      family: *family
+    households:
+      other_home: &other_home {members: [other], state_code: MD}
+      home: *home
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries count only the college student's gift.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &small_gift {<<: *dependent_parent, investment_in_529_plan_indv: 100}
+      child: &student_gift {<<: *college_filer, investment_in_529_plan_indv: 2_500}
+      other: *neighbor
+  output:
+    # The student's $2,500 counts and the parent's $100 does not.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries count the student's gift with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *small_gift
+      child: *student_gift
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]
+
+- name: Relationship entries exclude an unrelated adult's gift on a single return.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &unrelated
+        <<: *giver
+        age: 31
+        employment_income: 3_000
+        is_related_to_head_or_spouse: false
+      child: &single_student {<<: *student, age: 22, employment_income: 53_000}
+      other: *neighbor
+    tax_units:
+      family: &single {<<: *family, filing_status: SINGLE}
+      other_unit: *other_unit
+  output:
+    # The unrelated adult gave $2,500 and the student gave nothing.
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries exclude the unrelated gift with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *unrelated
+      child: *single_student
+    tax_units:
+      other_unit: *other_unit
+      family: *single
+  output:
+    md_529_deduction: [0.0000, 0.0000]
+
+- name: Relationship entries identify the student when both spouse flags are false.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: &non_spouse_parent
+        <<: *dependent_parent
+        employment_income: 3_200
+        investment_in_529_plan_indv: 0
+        is_tax_unit_spouse: false
+      child: &non_spouse_student
+        <<: *student_gift
+        age: 22
+        employment_income: 38_000
+        is_tax_unit_spouse: false
+      other: *neighbor
+  output:
+    # The student gave the full $2,500 limit.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries with false spouse flags work with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *neighbor
+      parent: *non_spouse_parent
+      child: *non_spouse_student
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]
+
+- name: Relationship entries leave the older contributor filing for an unrelated student.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *students
+      child: &unrelated_student {<<: *student, is_related_to_head_or_spouse: false}
+  output:
+    # The student's higher earnings cannot transfer the older filer's $2,500 gift.
+    md_529_deduction: [2_500.0000, 0.0000]
+
+- name: Relationship entries leave the older filer in place with the other return first.
+  period: 2026
+  input:
+    <<: *reversed
+    people:
+      other: *other
+      parent: *giver
+      child: *unrelated_student
+  output:
+    md_529_deduction: [0.0000, 2_500.0000]

@@ -86,10 +86,16 @@ class md_529_deduction(Variable):
         possible_child = (members("age", period) < age_limit) | members(
             "is_permanently_and_totally_disabled", period
         )
+        # A filer's parent or an unrelated dependent cannot be the
+        # qualifying child, even when the other adult is a student.
+        not_filer = members("is_parent_of_filer_or_spouse", period) | ~members(
+            "is_related_to_head_or_spouse", period
+        )
+        shown = tax_unit.sum(candidates & not_filer) == 1
         check_income = (
             inferred
             & (tax_unit.sum(candidates) == 2)
-            & ~tax_unit.any(candidates & possible_child)
+            & (shown | ~tax_unit.any(candidates & possible_child))
         )
         if check_income.any():
             below = meets_qualifying_relative_income_test(
@@ -100,7 +106,11 @@ class md_529_deduction(Variable):
                 irs.income.exemption.amount,
                 includes_care_benefits=True,
             )
-            identified = check_income & (tax_unit.sum(candidates & below) == 1)
+            identified = (
+                check_income
+                & (tax_unit.sum(candidates & below) == 1)
+                & (~shown | tax_unit.any(candidates & not_filer & below))
+            )
             use_income = tax_unit.project(identified)
             head = where(use_income, candidates & ~below, head)
             counts = where(use_income & candidates & below, 0, counts)
