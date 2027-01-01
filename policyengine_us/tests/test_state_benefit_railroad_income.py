@@ -527,6 +527,12 @@ NO_RAILROAD_INCOME = {
     + "mn/dcyf/ccap/income/countable_income/rsdi_sources.yaml": SOCIAL_SECURITY_ONLY,
     _STATES + "ms/dom/wd/eligibility/income/sources/unearned.yaml": UNRESOLVED,
     _STATES + "mt/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
+    # EP-300 300.09 B.4.a.v, page 13.
+    _STATES + "nc/ncdhhs/lieap/medical_deduction_programs.yaml": (
+        "The manual gives the medical deduction to a railroad pensioner who is "
+        "also eligible for Medicare. The list tests each entry alone, so "
+        "railroad benefits would reach pensioners without Medicare."
+    ),
     _STATES + "nc/ncdhhs/scca/income/sources.yaml": UNRESOLVED,
     _STATES + "nd/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
     _STATES + "nh/dhhs/ccap/income/countable_income/sources.yaml": NH_CCAP,
