@@ -1,0 +1,23 @@
+- name: A dependent teenager's wages count only when the teenager is a parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      child: {age: 4}
+      teen: {age: 16, employment_income: {2025: 18_000}}
+      other: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      preschooler: {age: 4}
+      young_parent: {age: 16, own_children_in_household: 1, employment_income: {2025: 18_000}}
+    tax_units:
+      first: {members: [parent, child, teen]}
+      second: {members: [other, preschooler, young_parent]}
+    spm_units:
+      first: {members: [parent, child, teen], tanf: {2025: 0, 2026: 0}}
+      second: {members: [other, preschooler, young_parent], tanf: {2025: 0, 2026: 0}}
+    households:
+      first: {members: [parent, child, teen], state_code: WA}
+      second: {members: [other, preschooler, young_parent], state_code: WA}
+  output:
+    # PAO-44(1). $27,000 < $139,313 × .84 × .36 = $42,128.25.
+    # With a parent marker retain $27,000 + $18,000 = $45,000.
+    wa_eceap: [0, 15_638.0000, 0, 0, 0, 0]

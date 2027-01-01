@@ -204,7 +204,12 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
             & ~family_of_one
             & ~has_exact_income
             & ~verified
-            & ((unrelated_children > 0) | (income_year != year) | supplied)
+            & (
+                (unrelated_children > 0)
+                | (income_year != year)
+                | supplied
+                | (not rules)
+            )
         )
         if adjust.any():
             adjusted = eceap_countable_family_income(
@@ -213,7 +218,8 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
                 income_year,
                 parameters,
                 unrelated if policy.foster_child_family_of_one else False,
-                person("is_child", year),
+                year,
+                family_rules=rules,
             )
             annual = where(adjust, adjusted, annual)
         income = where(selected & ~has_exact_income, annual, income)
