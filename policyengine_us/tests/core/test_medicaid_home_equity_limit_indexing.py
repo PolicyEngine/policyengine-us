@@ -167,6 +167,27 @@ def test_cumulative_home_equity_indexing_rounds_once_matching_statute():
     assert home_equity.minimum_limit("2028-01-01") == 501_000
 
 
+def test_a_september_below_the_2009_base_keeps_the_base_amount():
+    """A fall in the index is not an increase: a September CPI-U below
+    September 2009's leaves the minimum limit at its $500,000 base, and a
+    later rise grows it from that base again."""
+    home_equity = _home_equity_tree(
+        minimum={"2026-01-01": 500_000},
+        agricultural={"2026-01-01": 750_000},
+        non_agricultural={"2026-01-01": 750_000, "2028-01-01": 1_000_000},
+        september_cpi={
+            "2010-01-01": 100.0,
+            "2026-01-01": 100.0,
+            "2027-01-01": 98.0,
+            "2028-01-01": 101.0,
+        },
+    )
+    # 500,000 x 0.98 = 490,000, below the base.
+    assert home_equity.minimum_limit("2027-01-01") == 500_000
+    # 500,000 x 1.01 = 505,000.
+    assert home_equity.minimum_limit("2028-01-01") == 505_000
+
+
 def test_non_agricultural_limit_is_the_indexed_maximum_until_the_2028_cap():
     assert HOME_EQUITY.limit("2027-01-01") == HOME_EQUITY.agricultural_limit(
         "2027-01-01"

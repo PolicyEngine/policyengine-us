@@ -49,7 +49,7 @@ def _wi_independent_indexed_amount(base, index, base_index, prior):
 
 
 def _nearest_100_half_down(amount):
-    # Independent of round_ar_income_tax_bound: decimal half-down rounding
+    # Independent of round_arkansas_bound: decimal half-down rounding
     # after rounding the float product to the cent.
     cents = Decimal(str(round(amount, 2)))
     return int((cents / 100).quantize(Decimal(1), rounding=ROUND_HALF_DOWN) * 100)

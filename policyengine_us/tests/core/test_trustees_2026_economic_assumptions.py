@@ -26,6 +26,7 @@ import yaml
 from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 from policyengine_core.parameters import Parameter, ParameterNode
+from policyengine_core.parameters.growth import get_uprating_dependency_name
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 from policyengine_core.reforms import Reform
 
@@ -83,8 +84,9 @@ SOI_TOTALS = tuple(
     f"calibration.gov.irs.soi.{name}"
     for name in TRUSTEES_2025_SOI_INCOME_UPRATING_PARAMETERS
 )
-# Parameters whose uprating metadata names each path (the cap names NAWI too,
-# but the cap extension sets it), as a walk of the tree found them.
+# Parameters whose uprating metadata names each path, as a walk of the tree
+# found them, other than the cap, its copies and the wage-indexed amounts,
+# which grow from NAWI by the growth blocks in their files.
 UPRATING_READERS = (
     "gov.ssa.ssi.amount.couple",
     "gov.ssa.ssi.amount.individual",
@@ -559,6 +561,23 @@ def test_a_short_end_year_keeps_the_cbo_income_totals(end_year):
             assert _value(tree, path, 2040) == _value(system.parameters, path, 2040), (
                 path
             )
+
+
+def test_the_tree_has_the_expected_readers():
+    """A new reader of either path needs a look before it joins the reach.
+    Core reads each parameter's uprating metadata, in the older form and in
+    the four-part block, for the index it names."""
+    grown_from_nawi = {CAP, *COPIES, *WAGE_INDEXED}
+    readers_by_index = {UPRATING: set(), NAWI: set()}
+    for parameter in system.parameters.get_descendants():
+        if not isinstance(parameter, Parameter):
+            continue
+        index = get_uprating_dependency_name(parameter)
+        if index in readers_by_index:
+            readers_by_index[index].add(parameter.name)
+    assert readers_by_index[UPRATING] == set(UPRATING_READERS)
+    assert readers_by_index[NAWI] - grown_from_nawi == set(NAWI_READERS)
+    assert grown_from_nawi <= readers_by_index[NAWI]
 
 
 @lru_cache(maxsize=None)
