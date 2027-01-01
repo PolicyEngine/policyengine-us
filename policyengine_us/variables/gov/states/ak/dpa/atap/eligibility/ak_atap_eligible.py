@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     reported_false,
 )
@@ -31,15 +34,23 @@ class ak_atap_eligible(Variable):
         person = spm_unit.members
         year = period.this_year
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        age = each_age_in_month(person, period)
+        student = person("is_in_secondary_school", year)
+        full_time = person("is_full_time_student", year)
         part_time_pupil = (
-            (person("age_in_month", period) >= p.non_student)
-            & person("is_in_secondary_school", year)
+            (age >= p.non_student)
+            & student
             & reported_false(person, "is_full_time_student", year)
-            & ~person("is_full_time_student", year)
+            & ~full_time
             & ~person("is_pregnant", year)
         )
         qualifies = person("is_person_demographic_tanf_eligible", period)
-        nobody_else = ~spm_unit.any(qualifies & ~part_time_pupil)
+        # Federal eligibility uses annual age. A sibling may still be
+        # under the Alaska limit in the month being tested.
+        child_this_month = (age < p.non_student) | (
+            (age < p.student) & student & full_time
+        )
+        nobody_else = ~spm_unit.any((qualifies & ~part_time_pupil) | child_this_month)
         demographic = demographic & ~(
             spm_unit.any(qualifies & part_time_pupil) & nobody_else
         )

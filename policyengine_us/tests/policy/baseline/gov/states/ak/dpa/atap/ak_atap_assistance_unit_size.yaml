@@ -1,0 +1,56 @@
+- name: A nonstudent sibling turns 18 in December beside a part-time pupil of 18
+  period: 2026
+  input: &birthday
+    people: &people
+      parent: &parent {age: 35, person_id: 1, is_tax_unit_head: true, pre_subsidy_rent: 12_000}
+      pupil: &part {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: false}
+      sibling: &sibling
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        is_in_secondary_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+    tax_units: &units
+      a: &a {members: [parent, pupil, sibling]}
+    spm_units: *units
+    households:
+      ha: &ha {<<: *a, state_code: AK}
+  output:
+    # AS 47.27.900(9)(A). Only the sibling qualifies through November.
+    # 7 AAC 45.525 gives 11 × floor(1,908 × 821 / 1,908) + 0.
+    ak_atap: 9_031
+    ak_atap_eligible: {2026-11: true, 2026-12: false}
+
+- name: A nonstudent sibling already 18 and a part-time pupil of 18
+  period: 2026
+  input:
+    <<: *birthday
+    people: {<<: *people, sibling: &older {<<: *sibling, monthly_age: {2026-01: 18}}}
+  output:
+    ak_atap: 0.0000  # Neither child qualifies in any month.
+
+- name: December birthday beside a family with two 18-year-olds all year
+  period: 2026
+  input: &pair
+    people: &both
+      <<: *people
+      adult: *parent
+      student: *part
+      other: *older
+    tax_units: &two
+      <<: *units
+      b: &b {members: [adult, student, other]}
+    spm_units: *two
+    households: {ha: *ha, hb: &hb {<<: *b, state_code: AK}}
+  output:
+    ak_atap: [9_031, 0]  # 11 × 821 and no qualifying child.
+
+- name: Two 18-year-olds all year beside the December birthday
+  period: 2026
+  input:
+    people: {adult: *parent, student: *part, other: *older, parent: *parent, pupil: *part, sibling: *sibling}
+    tax_units: &reverse {b: *b, a: *a}
+    spm_units: *reverse
+    households: {hb: *hb, ha: *ha}
+  output:
+    ak_atap: [0, 9_031]  # No qualifying child and 11 × 821.

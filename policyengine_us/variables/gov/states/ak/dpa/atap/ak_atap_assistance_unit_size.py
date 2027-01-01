@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     reported_false,
 )
@@ -53,6 +56,19 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
     age_eligible_child = person("age", year) < where(student, p.student, p.non_student)
+    age = each_age_in_month(person, period)
+    full_time = person("is_full_time_student", year)
+    part_time = (
+        student
+        & (age >= p.non_student)
+        & reported_false(person, "is_full_time_student", year)
+        & ~full_time
+    )
+    # Count the sibling who preserves eligibility until their birthday.
+    age_eligible_child = age_eligible_child | (
+        person.spm_unit.any(age_eligible_child & part_time)
+        & ((age < p.non_student) | ((age < p.student) & student & full_time))
+    )
     # Resolve parental roles before counting qualifying children so an
     # 18-year-old secondary-school student who is a parent or spouse is
     # not counted as an additional child.
@@ -90,12 +106,7 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     own_income = person("tanf_gross_earned_income", period) + person(
         "tanf_gross_unearned_income", period
     )
-    part_time_pupil = (
-        child
-        & (person("age_in_month", period) >= p.non_student)
-        & reported_false(person, "is_full_time_student", year)
-        & ~person("is_full_time_student", year)
-    )
+    part_time_pupil = child & part_time
     # A part-time pupil's income still counts here. Until it's left out too, a
     # home with such income keeps its size.
     counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
