@@ -1,3 +1,14 @@
+## [2.305.5] - 2027-01-01
+
+### Fixed
+
+- Massachusetts TAFDC now excludes unrelated children and their income unless the child is a parent or pregnant, and both programs use corrected April 2025 payment tables. EAEDC accounts for custody, separate applicants, spouse income and TAFDC priority. In 2026, two sisters aged 70 in living arrangement A with no income or SSI eligibility receive $10,586.40 a year instead of $6,890.40.
+- Fixed New Mexico's senior property tax rebate so a filer who spent more than six months in custody cannot qualify. On a joint return, the other spouse can still qualify independently.
+- Fixed the Oklahoma sales tax credit so an unrelated inmate the filer cannot claim no longer reduces the credit by $40 a year.
+- Use each member's age in the month to decide whether a SNAP household has an elderly member, unless yearly elderly status is entered. The deduction for medical costs still uses the yearly age. Clarify how new applicants in every state should report energy assistance in July 2025.
+- SNAP now excludes goods reported as part of strike benefits and continues to count cash strike pay, including tax-exempt gifts.
+
+
 ## [2.305.4] - 2027-01-01
 
 ### Fixed

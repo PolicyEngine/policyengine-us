@@ -1,1 +1,0 @@
-Use each member's age in the month to decide whether a SNAP household has an elderly member, unless yearly elderly status is entered. The deduction for medical costs still uses the yearly age. Clarify how new applicants in every state should report energy assistance in July 2025.
