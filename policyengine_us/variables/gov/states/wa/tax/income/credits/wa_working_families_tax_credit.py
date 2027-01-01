@@ -116,6 +116,10 @@ class wa_working_families_tax_credit(Variable):
         filing_status_eligible = eitc_filing_status_eligible(
             tax_unit, period, parameters, frozen_eitc.eligibility.separate_filer
         )
+        if not p.waives_separated_spouse_rule:
+            filing_status_eligible &= ~tax_unit(
+                "eitc_childless_filer_with_spouse_on_another_return", period
+            )
         eitc_eligible = (
             income_eligible
             & federal_demographic_eligible

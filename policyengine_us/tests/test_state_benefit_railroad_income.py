@@ -533,6 +533,7 @@ NO_RAILROAD_INCOME = {
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),
+    _STATES + "tx/tdhca/ceap/vulnerable/disability_indicators.yaml": SIGNAL,
     # Read both with the per-applicant income rules that
     # PolicyEngine/policyengine-us#12304 tracks.
     _STATE_CODE + "wa/dcyf/eceap/wa_eceap_family_income.py": ECEAP,
@@ -617,6 +618,12 @@ NO_RAILROAD_INCOME = {
     "wa_pte_tax_exempt_social_security.py": (
         "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
         "The model has no separate amount for them yet."
+    ),
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_combined_disposable_income.py": (
+        "RCW 84.36.383(7)(g) also counts railroad benefits. This total adds "
+        "one spouse's untaxed Social Security beside the same gap in AGI. "
+        "PolicyEngine/policyengine-us#10696 splits railroad benefits."
     ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
@@ -866,6 +873,7 @@ FEDERAL_GAPS = {
         "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
         "Repair due by January 15, 2027."
     ),
+    "is_lifeline_eligible": "Lifeline income test: TX LifeLine",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
     # out. PolicyEngine/policyengine-us#10696 splits out the tax-free amounts.
@@ -906,6 +914,12 @@ FEDERAL_GAPS = {
         "RCW 84.36.383(7)(g) counts untaxed railroad benefits too, "
         "but the model has no separate amount for them."
     ),
+    # IRC 85(c)(2)(A) tests AGI after section 86, which also taxes the Social
+    # Security-equivalent share of tier 1. The federal amount omits that share.
+    # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
+    "taxable_unemployment_compensation": (
+        "Taxable unemployment: IL BAP finds the 2020 exclusion from it"
+    ),
     # IL FPP reads the list to see which additions medicaid_magi_person divides.
     "gov.hhs.medicaid.income.modification": "MAGI additions list: IL FPP",
     "tax_unit_medicaid_income_level": "MAGI ratio: 17 CHIP premiums, IN HIP, MI, MT",
@@ -917,11 +931,13 @@ FEDERAL_GAPS = {
     # 42 CFR 457.315(a) gives CHIP the same household income, over the poverty
     # guideline for CHIP's household size.
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
+    "is_chip_eligible_child": "CHIP test for a child: premiums in 11 states",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
@@ -931,6 +947,10 @@ FEDERAL_GAPS = {
     "is_aca_coverage_family_member": "ACA coverage family: NM and RI premium help",
     "is_aca_marketplace_enrollee": "Marketplace enrollment: WA Cascade Care",
     "pays_aca_premium": "ACA premium payer: CT and NJ premium help",
+    # The share reads which members are Marketplace enrollees.
+    "marketplace_share_of_year_outside_family_medicaid": (
+        "Marketplace months after family Medicaid: Covered Connecticut"
+    ),
     # The take-up price response reads ACA MAGI and the credit, so it carries
     # the MAGI gap above.
     "effective_takes_up_aca": "ACA take-up response: CT, NM and RI premium help",
@@ -972,12 +992,30 @@ NOT_A_GAP = {
     "aca_ptc_coverage_family_premium_by_month": (
         "the price of a health plan; the household's income isn't read here"
     ),
+    "enrolls_in_aca_marketplace": (
+        "Marketplace enrollment: Covered Connecticut reads only an entered answer"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # il_bap_eligible compares the names of a person's income entries for two years.
+    # It reads no amount from these, and railroad_benefits is one of its names.
+    "gov.irs.gross_income.sources": "Gross income list: IL BAP reads only the names",
+    "long_term_capital_gains_before_response": (
+        "Capital gains: IL BAP checks only whether they were entered"
+    ),
     # The guideline is a limit and holds no income. The ratio above has the gap.
     "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
+    # Puerto Rico's own credit stands in the list of refundable state credits. It
+    # takes taxable Social Security out of earned gross income, and Puerto Rico's
+    # gross income list holds no railroad benefits to take out.
+    "pr_earned_income_credit": "Puerto Rico credit: earned gross income only",
+    # WA's exemption adds a person's losses back, and reads the list only to see
+    # whether a reform repealed the deduction.
+    "loss_ald_person": "A person's loss deduction: WA exemption income",
+    "above_the_line_deductions_person": "A person's deductions: WA exemption income",
+    "gov.irs.ald.deductions": "Deduction list: WA exemption income",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
