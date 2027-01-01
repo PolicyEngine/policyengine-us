@@ -1,3 +1,18 @@
+## [2.306.11] - 2027-01-01
+
+### Fixed
+
+- CalWORKs now excludes people who receive California’s Cash Assistance Program for Immigrants (CAPI) all year and leaves their income out of the family’s grant calculation.
+  In Los Angeles County in 2026, a child whose parent receives CAPI and a $7,680 pension gets $8,847 a year instead of $3,531, and a child whose parent receives CAPI without a pension gets $8,847 instead of $11,211.
+  Alameda County no longer pays General Assistance to people receiving CAPI all year.
+- From 2022, household and SPM benefits count Los Angeles County General Relief, worth $2,652 a year for one person or $4,500 for a couple without income. From that year, pensions, interest, unemployment pay and other countable cash received by the claimant reduce the grant in full, so a person with a $30,000 pension gets $0 instead of $2,652. CAPI recipients and parents with a child under 18 no longer qualify.
+  The same exclusion applies to parents of full-time secondary students aged 18, including parents who file separately. Other adult dependents have separate budgets, so an adult child without income can receive $2,652 a year even when the parent's pension exceeds $221 a month.
+- Medicaid now allocates untaxed Social Security between joint filers according to each spouse's benefits. This corrects household income for children who live with only one spouse and are outside the joint return.
+- Wyoming and Hawaii unemployment claims with reported prior payments now use the original weekly limits and remaining balance, and Hawaii credits a waiting week already served.
+  Iowa and Rhode Island now apply the unemployment limits of the day the benefit year began, if it began within the year, and Maine and Oregon use reported filing dates.
+  Dependents' own non-mortgage interest no longer counts in the filers' federal interest deduction, and dependents' Ohio and Delaware income additions no longer count in the filers' state tax, when filing roles are clear.
+
+
 ## [2.306.10] - 2027-01-01
 
 ### Fixed

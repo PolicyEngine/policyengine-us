@@ -1,1 +1,0 @@
-Medicaid now allocates untaxed Social Security between joint filers according to each spouse's benefits. This corrects household income for children who live with only one spouse and are outside the joint return.
