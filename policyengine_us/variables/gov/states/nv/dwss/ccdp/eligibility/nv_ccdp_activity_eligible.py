@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
     child_of_foster_teen,
     foster_parent_is_minor,
@@ -6,6 +7,9 @@ from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_prote
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -50,8 +54,8 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     year = period.this_year
     placed = person("nv_ccdp_protective_care_group", period) > 0
     child = nv_ccdp_child_in_month(person, period, parameters)
-    # A foster teenager's child shares the group but keeps the ordinary
-    # activity test unless a foster license is recorded in the home.
+    # Without a recorded license, check the named parents in addition
+    # to the ordinary activity test for the foster teenager's child.
     served, teen_row = child_of_foster_teen(person, period, parameters)
     served = served & placed
     placed = placed & ~served
@@ -102,10 +106,29 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # From age 18 the parent's own activity can replace the license holder's.
     both = spm_unit.project(verified) | (active[teen_row] & ~minor[teen_row])
     plan = spm_unit.project(_unit_activity(spm_unit, period))
+    # MS 450.1. A blank school answer defaults to attendance for a minor.
+    # The child's certificate preserves eligibility across a parent's birthday.
+    age = each_age_in_month(person, period)
+    january = each_age_in_month(person, year.first_month)
+    certified = person.spm_unit("nv_ccdp_in_certification_period", period)
+    k12 = person("is_in_k12_school", year)
+    answered = reported(person, "is_in_k12_school", year)
+    limit = parameters(
+        period
+    ).gov.states.nv.dwss.ccdp.eligibility.foster_minor_parent_age_limit
+    parents_ok = np.ones(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, year):
-        both = both & ((parent < 0) | covered[parent] | plan[parent])
-    with_license = both | plan
-    return where(served & has_license, with_license, result) | waiver
+        parent_age = where(certified, min_(age[parent], january[parent]), age[parent])
+        pupil = (parent_age < limit) & (k12[parent] | ~answered[parent])
+        parents_ok = parents_ok & (
+            (parent < 0) | covered[parent] | pupil | plan[parent]
+        )
+    with_license = (both & parents_ok) | plan
+    without_license = (result & parents_ok) | plan
+    return (
+        where(served, where(has_license, with_license, without_license), result)
+        | waiver
+    )
 
 
 def _ordinary_activity(spm_unit, period, child, minor):

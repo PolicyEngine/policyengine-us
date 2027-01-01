@@ -88,7 +88,12 @@ def child_of_foster_teen(person, period, parameters):
     # Keep the annual foster group when the parent turns 18. Activity
     # and the school wage exemption use the parent's monthly age.
     teen = foster & (
-        person("is_child", year) | foster_parent_is_minor(person, period, parameters)
+        person("is_child", year)
+        | foster_parent_is_minor(person, period, parameters)
+        | (
+            each_age_in_month(person, year.first_month)
+            < p.foster_minor_parent_age_limit
+        )
     )
     units = person.spm_unit.reference_entity.members_entity_id
     row = np.full(person.count, -1)
