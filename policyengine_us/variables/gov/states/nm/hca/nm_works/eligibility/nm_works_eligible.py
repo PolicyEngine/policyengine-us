@@ -17,9 +17,20 @@ class nm_works_eligible(Variable):
         demographic_eligible = spm_unit("nm_works_demographic_eligible", period)
         person = spm_unit.members
         member = case_member(person, period)
-        immigration_eligible = spm_unit.any(
-            member & has_eligible_status(person, period.this_year, parameters)
-        )
+        status = has_eligible_status(person, period.this_year, parameters)
+        immigration_eligible = spm_unit.any(member & status)
+        if period.start < (2024, 7, 1):
+            # 8.102.400.9(C) and 8.102.410.10(A) NMAC. Before the state
+            # child and pregnancy formulas start, TANF supplies the age,
+            # student and pregnancy tests. A citizen adult alone cannot
+            # qualify the group through an ineligible child.
+            qualifying = person("is_person_demographic_tanf_eligible", period) | person(
+                "nm_works_dependent_child_eligible", period
+            )
+            pregnancy = person("nm_works_qualifying_pregnancy", period)
+            immigration_eligible = immigration_eligible & (
+                spm_unit.all(status) | spm_unit.any((qualifying & status) | pregnancy)
+            )
         resources_eligible = spm_unit("nm_works_resources_eligible", period)
         gross_income_eligible = spm_unit("nm_works_gross_income_eligible", period)
         net_income_eligible = spm_unit("nm_works_net_income_eligible", period)
