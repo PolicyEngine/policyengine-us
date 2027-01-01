@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 class wi_shares_income_eligible(Variable):
@@ -21,11 +22,16 @@ class wi_shares_income_eligible(Variable):
         # calendar month) are tested against 200% of the federal poverty
         # guideline (Section 6.1.1); enrolled assistance groups remain
         # eligible until income exceeds 85% of the state median income
-        # (Section 6.1.2). spm_unit_fpg and hhs_smi are annual dollar amounts,
-        # so reading them with the bare monthly period auto-divides them to
-        # monthly values.
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
+        # (Section 6.1.2). Both monthly limits use the assistance group size.
+        monthly_fpg = spm_unit("wi_shares_group_fpg", period)
         monthly_smi = spm_unit("hhs_smi", period)
+        outside = spm_unit.sum(spm_unit.members("wi_shares_is_outside_group", period))
+        if np.any(outside):
+            year = period.this_year
+            size = max_(spm_unit("spm_unit_size", year) - outside, 1)
+            state_code = spm_unit.household("state_code_str", year)
+            group_smi = smi(size, state_code, year, parameters) / MONTHS_IN_YEAR
+            monthly_smi = where(outside > 0, group_smi, monthly_smi)
         initial_limit = monthly_fpg * p.initial_fpg_rate
         ongoing_limit = monthly_smi * p.ongoing_smi_rate
         income_limit = where(enrolled, ongoing_limit, initial_limit)

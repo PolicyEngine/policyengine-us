@@ -1,0 +1,176 @@
+- name: Pregnancy Medicaid excludes an Indiana HIP adult in 2016
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 14_400, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # No HIP member, 12 × $0.
+
+- name: Pregnancy Medicaid excludes an adult from the February 2015 HIP start
+  period: 2015
+  input: {state_code: IN, age: 28, employment_income: 14_400, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # No HIP member, 11 × $0.
+
+- name: Pregnancy Medicaid still excludes an Indiana HIP adult in 2017
+  period: 2017
+  input: {state_code: IN, age: 28, employment_income: 14_400, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # No HIP member, 12 × $0.
+
+- name: Indiana HIP adult without pregnancy owes the income share
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 14_400}
+  output:
+    in_hip_power_account_contribution: 288.0000  # $14,400 × 2%.
+
+- name: Pregnancy Medicaid continues for the first 60 days postpartum
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 14_400, under_60_days_postpartum: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Annual exclusion, 12 × $0.
+
+- name: Indiana HIP member with a pregnant spouse owes the household share
+  period: 2016
+  input:
+    people:
+      a: {age: 30, employment_income: 20_000}
+      b: {age: 28, is_pregnant: true}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 400.0000  # One member, max($20,000 × 2%, $12).
+
+- name: Indiana HIP member with a pregnant spouse owes only one minimum
+  period: 2016
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 28, is_pregnant: true}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 12.0000  # One member × 12 months × $1.
+
+- name: SSI Medicaid excludes an Indiana parent from HIP in 2015
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 40
+        receives_ssi:
+          2015-01: true
+          2015-02: true
+          2015-03: true
+          2015-04: true
+          2015-05: true
+          2015-06: true
+          2015-07: true
+          2015-08: true
+          2015-09: true
+          2015-10: true
+          2015-11: true
+          2015-12: true
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IN}
+  output:
+    in_hip_power_account_contribution: 0.0000  # No enrolled adult, 11 × $0.
+
+- name: Indiana adult on SSI without a child remains outside HIP
+  period: 2016
+  input: {state_code: IN, age: 40, receives_ssi: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Adult category already excludes SSI, 12 × $0.
+
+- name: Pregnant Indiana adult below the two-person limit is excluded
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 17_000, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnancy Medicaid, 12 × $0.
+
+- name: Pregnant Indiana adult above the two-person limit remains outside HIP
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 25_000, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Above adult limit, 12 × $0.
+
+- name: Indiana adult above the one-person limit remains outside HIP
+  period: 2016
+  input: {state_code: IN, age: 28, employment_income: 17_000}
+  output:
+    in_hip_power_account_contribution: 0.0000  # Above adult limit, 12 × $0.
+
+- name: Indiana HIP fixed tiers retain the 2018 pregnancy charge pending review
+  period: 2018
+  input: {state_code: IN, age: 28, employment_income: 14_400, is_pregnant: true}
+  output:
+    in_hip_power_account_contribution: 180.0000  # Existing 76–100% FPL tier, 12 × $15.
+
+- name: Indiana pregnancy exclusion is isolated from another member and Ohio
+  period: 2016
+  input:
+    people:
+      a: {age: 28, employment_income: 14_400, is_pregnant: true}
+      b: {age: 28, employment_income: 14_400}
+      c: {age: 28, employment_income: 14_400, is_pregnant: true}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    families:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    households:
+      first: {members: [a], state_code: IN}
+      second: {members: [b], state_code: IN}
+      third: {members: [c], state_code: OH}
+  output:
+    in_hip_power_account_contribution: [0.0000, 288.0000, 0.0000]  # Excluded, $14,400 × 2%, Ohio.
+
+- name: Ohio first leaves both Indiana HIP calculations unchanged
+  period: 2016
+  input:
+    people:
+      c: {age: 28, employment_income: 14_400, is_pregnant: true}
+      b: {age: 28, employment_income: 14_400}
+      a: {age: 28, employment_income: 14_400, is_pregnant: true}
+    marital_units:
+      first: {members: [c]}
+      second: {members: [b]}
+      third: {members: [a]}
+    families:
+      first: {members: [c]}
+      second: {members: [b]}
+      third: {members: [a]}
+    spm_units:
+      first: {members: [c]}
+      second: {members: [b]}
+      third: {members: [a]}
+    tax_units:
+      first: {members: [c]}
+      second: {members: [b]}
+      third: {members: [a]}
+    households:
+      first: {members: [c], state_code: OH}
+      second: {members: [b], state_code: IN}
+      third: {members: [a], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 288.0000, 0.0000]  # Ohio, $14,400 × 2%, excluded.

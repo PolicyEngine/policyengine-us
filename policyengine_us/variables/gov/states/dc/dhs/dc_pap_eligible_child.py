@@ -30,10 +30,12 @@ class dc_pap_eligible_child(Variable):
             # or were set later, and then they cover everybody.
             entered |= not entered.any()
         full_time = person("is_full_time_student", year) | ~entered
+        # is_in_k12_school is worked out only through 17, so at 18 it is an entry.
+        in_school = person("is_in_secondary_school", year) | (
+            person("is_in_k12_school", year) & (person("age", year) >= p.minor_child)
+        )
         annual_status = (
-            person("is_in_secondary_school", year)
-            & full_time
-            & ~person("is_full_time_college_student", year)
+            in_school & full_time & ~person("is_full_time_college_student", year)
         )
         full_time_secondary_student = where(status == -1, annual_status, status == 1)
         graduates_by_19 = person("dc_pap_expected_to_graduate_by_19", period)

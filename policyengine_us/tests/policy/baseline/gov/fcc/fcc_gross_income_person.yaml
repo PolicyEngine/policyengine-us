@@ -40,3 +40,60 @@
   output:
     # The reported 800 already includes the 500 of wages.
     fcc_gross_income_person: 800
+
+- name: Wyoming Lifeline counts a dependent's reported taxable care benefits
+  period: 2025
+  input:
+    people:
+      p_taxable: {age: 45, employment_income: 26000, ssi: 0, medicaid_enrolled: false}
+      c_taxable: {is_tax_unit_dependent: true, age: 25, employment_income: 4000, dependent_care_employer_benefits: 2000, taxable_dependent_care_benefits_reported: 2000, ssi: 0, medicaid_enrolled: false}
+      p_excluded: {age: 45, employment_income: 26000, ssi: 0, medicaid_enrolled: false}
+      c_excluded: {is_tax_unit_dependent: true, age: 25, employment_income: 4000, dependent_care_employer_benefits: 2000, taxable_dependent_care_benefits_reported: 0, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      taxable: {members: [p_taxable, c_taxable]}
+      excluded: {members: [p_excluded, c_excluded]}
+    families:
+      taxable: {members: [p_taxable, c_taxable]}
+      excluded: {members: [p_excluded, c_excluded]}
+    spm_units:
+      taxable: {members: [p_taxable, c_taxable], phone_cost: 600, snap: 0}
+      excluded: {members: [p_excluded, c_excluded], phone_cost: 600, snap: 0}
+    households:
+      taxable: {members: [p_taxable, c_taxable], state_code: WY}
+      excluded: {members: [p_excluded, c_excluded], state_code: WY}
+  output:
+    # 26000 + (4000 - 2000) + line 1e gives 30000 or 28000 against 28552.50.
+    fcc_gross_income_person: [26000, 4000, 26000, 2000]
+    lifeline: [0, 111]
+
+- name: Wyoming ACP includes the exact two-person income limit
+  period: 2023
+  input:
+    people:
+      p_below: {age: 45, employment_income: 439.95, wic: 0, ssi: 0, medicaid_enrolled: false}
+      c_below: {is_tax_unit_dependent: true, age: 25, employment_income: 35000, taxable_interest_income: 1000.01, rental_income: 1000.01, dividend_income: 1000.01, taxable_pension_income: 1000.01, wic: 0, ssi: 0, medicaid_enrolled: false}
+      p_exact: {age: 45, employment_income: 439.96, wic: 0, ssi: 0, medicaid_enrolled: false}
+      c_exact: {is_tax_unit_dependent: true, age: 25, employment_income: 35000, taxable_interest_income: 1000.01, rental_income: 1000.01, dividend_income: 1000.01, taxable_pension_income: 1000.01, wic: 0, ssi: 0, medicaid_enrolled: false}
+      p_above: {age: 45, employment_income: 439.97, wic: 0, ssi: 0, medicaid_enrolled: false}
+      c_above: {is_tax_unit_dependent: true, age: 25, employment_income: 35000, taxable_interest_income: 1000.01, rental_income: 1000.01, dividend_income: 1000.01, taxable_pension_income: 1000.01, wic: 0, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      below: {members: [p_below, c_below]}
+      exact: {members: [p_exact, c_exact]}
+      above: {members: [p_above, c_above]}
+    families:
+      below: {members: [p_below, c_below]}
+      exact: {members: [p_exact, c_exact]}
+      above: {members: [p_above, c_above]}
+    spm_units:
+      below: {members: [p_below, c_below], snap: 0, lifeline: 0, broadband_cost: 600, is_approved_for_free_or_reduced_price_school_meals: false}
+      exact: {members: [p_exact, c_exact], snap: 0, lifeline: 0, broadband_cost: 600, is_approved_for_free_or_reduced_price_school_meals: false}
+      above: {members: [p_above, c_above], snap: 0, lifeline: 0, broadband_cost: 600, is_approved_for_free_or_reduced_price_school_meals: false}
+    households:
+      below: {members: [p_below, c_below], state_code: WY}
+      exact: {members: [p_exact, c_exact], state_code: WY}
+      above: {members: [p_above, c_above], state_code: WY}
+  output:
+    # 35000 + 4 × 1000.01 + parent wages gives 39439.99, 39440, 39440.01.
+    # 47 CFR 54.1800(j)(2), (m) includes 2 × (14580 + 5140) = 39440.
+    is_acp_eligible: [true, true, false]
+    acp: [360, 360, 0]

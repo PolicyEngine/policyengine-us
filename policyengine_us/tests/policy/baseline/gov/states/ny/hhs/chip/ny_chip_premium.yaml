@@ -40,10 +40,9 @@
   output:
     ny_chip_premium: 0
 
-# The 2026 income-levels chart keeps the CHPlus bands at 222/250/300/350
-# percent FPL, so a family just above 222 percent FPL pays 15 dollars in
-# every month of 2026.
-- name: New York Child Health Plus at 222.5 percent FPL pays 15 dollars per month throughout 2026.
+# Section 2510(9)(e)(i), effective October 1, 2022: "no payments are
+# required" below 223 percent FPL. At 222.5 percent each month costs $0.
+- name: New York Child Health Plus at 222.5 percent FPL owes nothing throughout 2026.
   period: 2026
   input:
     people:
@@ -60,10 +59,10 @@
         state_code: NY
   output:
     ny_chip_premium:
-      2026-01: 15
-      2026-02: 15
-      2026-03: 15
-      2026: 180 # 12 x 15
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026: 0 # 12 x 0
 
 - name: New York Child Health Plus below 222 percent FPL owes no premium in 2024 after 9 dollar tier elimination.
   period: 2024
