@@ -38,22 +38,28 @@ def left_out_of_income(tax_unit, period):
     left_out = max_(0, pension - person("taxable_pension_income", period)) + max_(
         0, withdrawals - person("taxable_retirement_distributions", period)
     )
-    return tax_unit.sum(filer * left_out)
+    # An entered AGI already holds the return's whole income.
+    own_agi = reported(tax_unit, "adjusted_gross_income", period)
+    return where(own_agi, 0, tax_unit.sum(filer * left_out))
 
 
 def pension_benefit_by_return(tax_unit, period, *, subtracted=False):
     """Each return's own entry or, without one, its calculated deduction."""
     name = "mi_pension_benefit"
     benefit = tax_unit(name, period)
-    if not has_input_for_period(tax_unit.simulation, name, period):
-        return benefit
-    calculated = calculated_pension_benefit(tax_unit, period)
+    if has_input_for_period(tax_unit.simulation, name, period):
+        calculated = calculated_pension_benefit(tax_unit, period)
+        entered = reported(tax_unit, name, period)
+    else:
+        calculated = benefit
+        entered = np.zeros(tax_unit.count, dtype=bool)
     if subtracted:
         # Core fills missing federal totals with zero when another return
-        # enters them. Avoid subtracting omitted income twice from AGI.
+        # enters them, whether or not anybody enters this deduction. MCL
+        # 206.30(1)(f) deducts retirement income only to the extent included in AGI.
         # MCL 206.30(1)(p) still reduces the investment limit by the full deduction.
         calculated = max_(0, calculated - left_out_of_income(tax_unit, period))
-    return where(reported(tax_unit, name, period), benefit, calculated)
+    return where(entered, benefit, calculated)
 
 
 class mi_pension_benefit(Variable):

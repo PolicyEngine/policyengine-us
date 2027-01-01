@@ -604,3 +604,124 @@
     marital_units: {pensioner: *alone, above: *above_member, at_limit: *limit_member, below: *below_member}
     households: {pensioner: *entered_home, above: *above_home, at_limit: *limit_home, below: *below_home}
   output: *limit_result
+
+# Nobody enters mi_pension_benefit from here on. MCL 206.30(1)(f) deducts
+# retirement income "to the extent included in adjusted gross income". Beside a
+# return that enters a federal total, this return's own parts are missing there.
+- name: Withdrawal total only - pension total and IRA alone in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: &both_sources {age: 73, employment_income: 34_000, taxable_pension_income: 15_000, taxable_ira_distributions: 15_000}
+    tax_units: {filer: &filer_unit {members: [filer], filing_status: SINGLE}}
+    marital_units: {filer: &filer_member {members: [filer]}}
+    households: {filer: &filer_home {members: [filer], state_code: MI}}
+  output:
+    # ($64,000 - $30,000 - $4,000) x 4.25%.
+    mi_subtractions: 30_000.0000
+    mi_income_tax_before_non_refundable_credits: 1_275.0000
+
+- name: Withdrawal total only - filer before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &filer_first
+    people:
+      filer: *both_sources
+      pensioner: &total17 {age: 73, taxable_retirement_distributions: 3_500}
+    tax_units:
+      filer: *filer_unit
+      pensioner: &plain_unit {members: [pensioner], filing_status: SINGLE}
+    marital_units: {filer: *filer_member, pensioner: *alone}
+    households: {filer: *filer_home, pensioner: *entered_home}
+  output: &only_total17
+    # Federal income holds $49,000, without the IRA, so only the $15,000 pension
+    # comes off. ($49,000 - $15,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 15_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - filer after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &filer_last
+    people: {pensioner: *total17, filer: *both_sources}
+    tax_units: {pensioner: *plain_unit, filer: *filer_unit}
+    marital_units: {pensioner: *alone, filer: *filer_member}
+    households: {pensioner: *entered_home, filer: *filer_home}
+  output: *only_total17
+
+- name: Withdrawal total only - couple before the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: &pair_head {age: 81, taxable_interest_income: 51_000, taxable_private_pension_income: 8_000, taxable_ira_distributions: 14_000}
+      spouse: &pair_spouse {age: 71}
+      pensioner: &total25 {age: 81, taxable_retirement_distributions: 3_500}
+    tax_units: {couple: *joint_unit, pensioner: *plain_unit}
+    marital_units: {couple: *partners, pensioner: *alone}
+    households: {couple: *joint_home, pensioner: *entered_home}
+  output: &pair25
+    # The whole $22,000 still lowers the investment limit, $29,376 - $22,000.
+    # Alone ($73,000 - $22,000 - $7,376 - $11,600) x 4.25% = $1,361.02, and here
+    # ($59,000 - $8,000 - $7,376 - $11,600) x 4.25%.
+    tax_units:
+      couple: {mi_interest_dividends_capital_gains_deduction: 7_376.0000, mi_subtractions: 15_376.0000, mi_income_tax_before_non_refundable_credits: 1_361.0200}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - couple after the other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: {pensioner: *total25, head: *pair_head, spouse: *pair_spouse}
+    tax_units: {pensioner: *plain_unit, couple: *joint_unit}
+    marital_units: {pensioner: *alone, couple: *partners}
+    households: {pensioner: *entered_home, couple: *joint_home}
+  output: *pair25
+
+- name: Pension total only - private pension before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people:
+      filer: *worker
+      pensioner: &pension_total {age: 73, taxable_pension_income: 3_500}
+  output: &only_pension17
+    # Federal income holds only the wages. ($34,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 0.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Pension total only - private pension after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    people: {pensioner: *pension_total, filer: *worker}
+  output: *only_pension17
+
+- name: Withdrawal total only - entered federal AGI before the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_first
+    people: {filer: *both_sources, pensioner: *total17}
+    tax_units:
+      filer: &filer_agi {<<: *filer_unit, adjusted_gross_income: 64_000}
+      pensioner: &pensioner_agi {<<: *plain_unit, adjusted_gross_income: 3_500}
+  output: &entered_agi17
+    # The entered AGI holds both the pension and the IRA, so both come off.
+    # ($64,000 - $30,000 - $4,000) x 4.25%.
+    tax_units:
+      filer: {mi_subtractions: 30_000.0000, mi_income_tax_before_non_refundable_credits: 1_275.0000}
+      pensioner: *no_tax
+
+- name: Withdrawal total only - entered federal AGI after the other return in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    <<: *filer_last
+    tax_units: {pensioner: *pensioner_agi, filer: *filer_agi}
+  output: *entered_agi17
