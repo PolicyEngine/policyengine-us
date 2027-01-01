@@ -34,7 +34,11 @@ class md_tca_gross_earned_income(Variable):
             & ~person.spm_unit.any(parent)
         )
         child = child_by_age_or_school(person, year, p) & ~(parent | minor_parent)
-        excluded = child | (person("ssi", period) > 0)
+        excluded = (
+            child
+            | (person("ssi", period) > 0)
+            | person("md_tca_excluded_adult_child", period)
+        )
         wages, business = earnings_in_cents(person, period, parameters)
         annual = wages + business
         # A direct monthly total has no reliable breakdown. Zero can be padding.

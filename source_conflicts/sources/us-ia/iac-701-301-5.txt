@@ -1,0 +1,10 @@
+Source: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+Retrieved: 2026-12-24
+SHA-256 (source PDF): not recorded. These excerpts were copied from the quotations in https://github.com/PolicyEngine/policyengine-us/pull/11296#issuecomment-8038483101, whose author opened the PDF on the retrieval date.
+Extraction: excerpts of rule 701-301.5, Iowa Administrative Code 2/5/25, pages 7 and 8. [...] marks words the quotation leaves out.
+
+Page 7, rule 701-301.5(11) and (11)b
+Single taxpayers and taxpayers filing married filing separately whose net income as computed under Iowa Code section 422.7, plus [...] the federal standard deduction or itemized deductions to the extent it does not exceed federal adjusted gross income, the personal exemption allowed for federal purposes, the qualified business income deduction allowed for federal purposes, and any net operating loss carryover is $9,000 or less are exempt [...] b. If the payment of tax would reduce the net income to less than $9,000, the tax is reduced to an amount which will allow the taxpayer to retain a net income of $9,000.
+
+Page 8, rule 701-301.5(13)d and e
+d. If the payment of tax would reduce the net income to less than $24,000, the tax is reduced to an amount which will allow the taxpayer to retain a net income of $24,000. e. For taxpayers that file married filing separately, the combined net income of both spouses must be less than $32,000 for either of them to qualify for this exemption.

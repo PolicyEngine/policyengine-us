@@ -53,7 +53,8 @@ def income_before_unit_support(spm_unit, period, parameters, earnings, wage_rate
     # An SSI recipient is outside the unit, and none of that person's income
     # counts, not even a share (TCA Manual 907.2 B).
     on_ssi = person("ssi", period) > 0
-    prorated = undocumented & ~on_ssi
+    excluded = person("md_tca_excluded_adult_child", period)
+    prorated = undocumented & ~on_ssi & ~excluded
     # COMAR 07.03.03.13 A(3): take the disregards of E(3) off an undocumented
     # member's own income, divide by the unit's size plus that member, and
     # multiply by the unit's size. Dropping fractions of a cent keeps later
@@ -72,7 +73,7 @@ def income_before_unit_support(spm_unit, period, parameters, earnings, wage_rate
     unearned = spm_unit("md_tca_countable_unearned_income", period)
     income = earnings + unearned - not_counted
     # Support that a unit member pays comes off the unit's income (E(3)(d)).
-    in_unit = ~(undocumented | on_ssi)
+    in_unit = ~(undocumented | on_ssi | excluded)
     unit_support = spm_unit.sum(support_paid * in_unit)
     return income, unit_support
 

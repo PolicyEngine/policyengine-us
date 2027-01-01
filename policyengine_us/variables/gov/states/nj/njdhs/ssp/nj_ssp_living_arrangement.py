@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _co_resident_spouse_index,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -52,7 +56,7 @@ class nj_ssp_living_arrangement(Variable):
     def formula(person, period, parameters):
         care = person("nj_ssp_care_setting", period)
         federal = person("ssi_federal_living_arrangement", period)
-        medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        medical = in_medicaid_facility(person, period)
         # 42 U.S.C. 1382(e)(1)(G) and 20 CFR 416.2040(c): a protected
         # temporary stay keeps the supplement of the home.
         other_medical = (
@@ -67,6 +71,16 @@ class nj_ssp_living_arrangement(Variable):
                 person("is_ssi_ineligible_spouse", period.this_year).astype(int),
             )
             > 0
+        )
+        # SSI counts no ineligible spouse without a residence, but "A transient
+        # recipient who co-exists only with an ineligible spouse also qualifies
+        # as OS code C" (SI 01415.058 J.1).
+        spouse = _co_resident_spouse_index(person, period.this_year)
+        abd = person("is_ssi_aged_blind_disabled", period.this_year)
+        ineligible_spouse = ineligible_spouse | (
+            person.household("is_homeless", period.this_year)
+            & (spouse >= 0)
+            & (abd != abd[np.maximum(spouse, 0)])
         )
         no_others = person.household.nb_persons() == 2
         return select(
