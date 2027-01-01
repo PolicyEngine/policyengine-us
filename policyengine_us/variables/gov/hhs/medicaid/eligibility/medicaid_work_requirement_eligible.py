@@ -97,6 +97,7 @@ class medicaid_work_requirement_eligible(Variable):
         was_recently_incarcerated = person(
             "was_recently_incarcerated_for_medicaid_ce", period
         )
+        lives_with_own_child = person("lives_with_own_child_for_medicaid_ce", period)
         # Optional short-term hardship exceptions (42 CFR 435.555(d)(1) and
         # (d)(4)), elected by the state and requested by the person:
         # hospitalization / services of similar acuity, and travel outside the
@@ -127,6 +128,7 @@ class medicaid_work_requirement_eligible(Variable):
             | treatment_program_participant
             | is_incarcerated
             | was_recently_incarcerated
+            | lives_with_own_child
             | is_hospitalized
             | has_long_distance_medical_travel
         )

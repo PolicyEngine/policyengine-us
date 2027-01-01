@@ -1,0 +1,13 @@
+description: Washington combines separate filers' activities for capital gains thresholds and caps in addition to sharing the standard deduction.
+values:
+  0000-01-01: false
+  # Laws of 2025, chapter 409, section 10 added subsection (4). Section 16 puts it
+  # into force on January 1, 2026 (note after RCW 82.87.160).
+  2026-01-01: true
+metadata:
+  label: Washington combined capital gains thresholds and caps
+  period: year
+  unit: bool
+  reference:
+    - title: RCW 82.87.120(4), 2026 text
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=82.87.120

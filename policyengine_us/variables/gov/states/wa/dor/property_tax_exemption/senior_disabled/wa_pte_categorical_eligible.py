@@ -1,6 +1,23 @@
 from policyengine_us.model_api import *
 
 
+def qualifies_as_survivor(person, period, assessment_age, threshold):
+    # WAC 458-16A-130(2)(d) and (4)(a): a survivor continues the exemption on a
+    # home they own and occupy. Paying the property tax alone doesn't show that.
+    owner_occupant = person.tax_unit("wa_pte_owner_occupant", period)
+    death = person("wa_pte_partner_death_year", period)
+    recipient = person("wa_pte_late_partner_received_exemption", period)
+    years_since_death = period.last_year.start.year - death
+    return (
+        owner_occupant
+        & recipient
+        & (death > 0)
+        & (years_since_death >= 0)
+        & np.isfinite(assessment_age)
+        & (assessment_age - years_since_death >= threshold)
+    )
+
+
 def collection_year_fact(person, name, period):
     return person(name, period)
 
@@ -58,5 +75,9 @@ class wa_pte_categorical_eligible(Variable):
         p = parameters(period).gov.states.wa.dor.property_tax_exemption.senior_disabled
         # RCW 84.36.381(3)(a)(i): age 61 at filing-year end corresponds to
         # age 62 at collection-year end.
-        senior = person("age", period) >= p.age_threshold
-        return senior | qualifies_by_disability(person, period, p.veteran)
+        age = person("age", period)
+        senior = age >= p.age_threshold
+        survivor = qualifies_as_survivor(
+            person, period, age - 1, p.survivor_age_threshold
+        )
+        return senior | survivor | qualifies_by_disability(person, period, p.veteran)

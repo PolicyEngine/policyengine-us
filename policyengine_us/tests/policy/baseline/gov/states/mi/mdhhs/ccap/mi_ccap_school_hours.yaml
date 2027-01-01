@@ -1,0 +1,300 @@
+# BEM 710 p.1 and BEM 706 pp.10-12. At the RFT 270 five-star infant
+# rate, 30, 60 and 90 hours x $9.60 x 26 pay periods pay $7,488,
+# $14,976 and $22,464. All incomes below have a zero family contribution.
+- name: Full-time status alone supplies no hours.
+  period: 2026
+  input: &home
+    people:
+      parent: &student
+        age: 24
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        is_full_time_student: true
+      infant: &infant
+        age: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        immigration_status: CITIZEN
+        mi_ccap_provider_type:
+          2026-01: CENTER
+          2026-02: CENTER
+          2026-03: CENTER
+          2026-04: CENTER
+          2026-05: CENTER
+          2026-06: CENTER
+          2026-07: CENTER
+          2026-08: CENTER
+          2026-09: CENTER
+          2026-10: CENTER
+          2026-11: CENTER
+          2026-12: CENTER
+        mi_ccap_star_rating:
+          2026-01: STAR_5
+          2026-02: STAR_5
+          2026-03: STAR_5
+          2026-04: STAR_5
+          2026-05: STAR_5
+          2026-06: STAR_5
+          2026-07: STAR_5
+          2026-08: STAR_5
+          2026-09: STAR_5
+          2026-10: STAR_5
+          2026-11: STAR_5
+          2026-12: STAR_5
+        pre_subsidy_childcare_expenses: 30_000
+    tax_units: {unit: {members: &pair [parent, infant]}}
+    spm_units: {unit: {members: *pair}}
+    households: {home: {members: *pair, state_code: MI}}
+  output: &none
+    # No activity hours or travel, so no block.
+    mi_ccap_activity_eligible: {2026-01: true}
+    mi_ccap_authorized_hours: {2026-01: 0}
+    mi_child_care_subsidies: 0
+
+- name: Zero school hours add no travel.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 0}
+      infant: *infant
+  # 2 x 0 + 0 = 0.
+  output: *none
+
+- name: Five hours reach the first tier exactly.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 5}
+      infant: *infant
+  output: &first
+    # 2 x 5 + 10 = 20, block 30.
+    mi_ccap_authorized_hours: {2026-01: 20}
+    mi_child_care_subsidies: 7_488
+
+- name: A fraction above 20 moves to the second tier.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 5.01}
+      infant: *infant
+  output: &second
+    # 2 x 5.01 + 10 = 20.02 rounds to 21, tier 40, block 60.
+    mi_ccap_authorized_hours: {2026-01: 40}
+    mi_child_care_subsidies: 14_976
+
+- name: Twelve hours of class and study.
+  period: 2026
+  input: &school
+    <<: *home
+    people:
+      parent: &twelve {<<: *student, mi_ccap_weekly_school_hours: 12}
+      infant: *infant
+  # 2 x 12 + 10 = 34, tier 40, block 60.
+  output: *second
+
+- name: Twenty-five hours reach 60 exactly.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 25}
+      infant: *infant
+  output:
+    # 2 x 25 + 10 = 60, block 60.
+    mi_ccap_authorized_hours: {2026-01: 60}
+    mi_child_care_subsidies: 14_976
+
+- name: A fraction above 60 reaches the largest block.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 25.01}
+      infant: *infant
+  output: &fourth
+    # 2 x 25.01 + 10 = 60.02 rounds to 61, tier 80, block 90.
+    mi_ccap_authorized_hours: {2026-01: 80}
+    mi_ccap: {2026-01: 1_872}  # $22,464 / 12 = $1,872
+
+- name: Fifteen hours of class and fifteen of study.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 30}
+      infant: *infant
+  # 2 x 30 + 10 = 70, tier 80, block 90.
+  output: *fourth
+
+- name: Forty hours reach the maximum tier.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, mi_ccap_weekly_school_hours: 40}
+      infant: *infant
+  output: &maximum
+    # 2 x 40 + 10 = 90, block 90.
+    mi_ccap_authorized_hours: {2026-01: 90}
+    mi_ccap: {2026-01: 1_872}  # $22,464 / 12 = $1,872
+
+- name: Work alone receives one travel allowance.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &worker {<<: *student, weekly_hours_worked_before_lsr: 10, employment_income: 7_500}
+      infant: *infant
+  # 2 x 10 + 10 = 30, tier 40, block 60. $625/month is below $1,763.
+  output: *second
+
+- name: Work and school each receive travel time.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *worker, mi_ccap_weekly_school_hours: 12}
+      infant: *infant
+  # 20 + 10 + 24 + 10 = 64, tier 80, block 90.
+  output: *fourth
+
+- name: Part-time attendance with approved hours qualifies.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, is_full_time_student: false, mi_ccap_weekly_school_hours: 6}
+      infant: *infant
+  output:
+    # 2 x 6 + 10 = 22, tier 40, block 60.
+    <<: *second
+    mi_ccap_activity_eligible: {2026-01: true}
+
+- name: No full-time status or reported activity.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *student, is_full_time_student: false}
+      infant: *infant
+  output:
+    # No need reason and zero hours give $0.
+    <<: *none
+    mi_ccap_activity_eligible: {2026-01: false}
+
+- name: Full-time worker sets the higher need without reported school hours.
+  period: 2026
+  input: &three
+    people:
+      parent: &full {age: 24, weekly_hours_worked_before_lsr: 40, employment_income: 20_000}
+      other: *student
+      infant: *infant
+    tax_units: {unit: {members: &trio [parent, other, infant]}}
+    spm_units: {unit: {members: *trio}}
+    households: {home: {members: *trio, state_code: MI}}
+  # max(80 + 10, 0) = 90. $20,000 / 12 is below $2,221 for three.
+  output: *maximum
+
+- name: Full-time worker still sets the higher need with reported school hours.
+  period: 2026
+  input:
+    <<: *three
+    people: {parent: *full, other: *twelve, infant: *infant}
+  # max(90, 24 + 10) = 90, block 90.
+  output: *maximum
+
+- name: School exceeds the other parent's five hours of work.
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: &short {age: 24, weekly_hours_worked_before_lsr: 5, employment_income: 4_000}
+      other: *twelve
+      infant: *infant
+  # max(10 + 10, 24 + 10) = 34, tier 40, block 60. $4,000 / 12 < $2,221.
+  output: *second
+
+- name: A dependent aged 17 cannot raise the parent's authorization.
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: *short
+      other: &dependent {<<: *twelve, age: 17, is_tax_unit_dependent: true}
+      infant: *infant
+  # Only the parent's 2 x 5 + 10 = 20 counts, block 30.
+  output: *first
+
+- name: An adult dependent cannot raise the parent's authorization.
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: *short
+      other: {<<: *dependent, age: 19}
+      infant: *infant
+  # The dependent's 34 hours are excluded. The parent has 20, block 30.
+  output: *first
+
+- name: School hours start counting in November 2024.
+  period: 2024
+  input:
+    <<: *home
+    people:
+      parent: *twelve
+      infant: {age: 1, is_tax_unit_dependent: true, is_full_time_student: false}
+  output:
+    # October counts only work (0). November adds 24 + 10 = 34, tier 40.
+    mi_ccap_authorized_hours: {2024-10: 0, 2024-11: 40}
+
+- name: Part-time school becomes a need reason in November 2024.
+  period: 2024
+  input:
+    <<: *home
+    people:
+      parent: {<<: *twelve, is_full_time_student: false}
+      infant: {age: 1, is_tax_unit_dependent: true, is_full_time_student: false}
+  output:
+    # No work or full-time status. Only November counts the 12 school hours.
+    mi_ccap_activity_eligible: {2024-10: false, 2024-11: true}
+
+- name: Only the first household reports school hours.
+  period: 2026
+  input: &two
+    people: {parent: *twelve, infant: *infant, second: *student, baby: *infant}
+    tax_units: &units
+      first: {members: *pair}
+      second_unit: {members: &second_pair [second, baby]}
+    spm_units: *units
+    households:
+      first: {members: *pair, state_code: MI}
+      second_home: {members: *second_pair, state_code: MI}
+  output:
+    # 24 + 10 = 34 gives block 60. The second household has zero hours.
+    mi_ccap_authorized_hours: {2026-01: [40, 0]}
+    mi_child_care_subsidies: [14_976, 0]
+
+- name: Only the second household reports school hours.
+  period: 2026
+  input:
+    <<: *two
+    people: {parent: *student, infant: *infant, second: *twelve, baby: *infant}
+  output:
+    # First household has zero hours. Second has 24 + 10 = 34, block 60.
+    mi_ccap_authorized_hours: {2026-01: [0, 40]}
+    mi_child_care_subsidies: [0, 14_976]
+
+- name: Annual aid stops at the infant's bill.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *twelve
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: 6_000}
+  output:
+    # 24 + 10 = 34, tier 40. min(60 x $9.60 x 26, $6,000) = $6,000.
+    mi_ccap_authorized_hours: {2026-01: 40}
+    mi_child_care_subsidies: 6_000
