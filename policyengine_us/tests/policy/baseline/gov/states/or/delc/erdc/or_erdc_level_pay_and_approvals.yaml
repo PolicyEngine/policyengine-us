@@ -1,0 +1,464 @@
+# OAR 414-175-0075(8)(b). At 20.01 x 4.3 hours the January wage is met.
+# 6 x $860 + 6 x $15,797.48 / 12 / $15.55 x 1.25 x $4.
+- name: Level wages one cent below the combined minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      parent: &level
+        age: {2026: 35}
+        employment_income: {2026: 15797.48}
+        weekly_hours_worked_before_lsr: {2026: 20.01}
+        or_erdc_applicable_minimum_wage: &rates {2026-01: 15.05, 2026-07: 15.55}
+      child: &child
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 10320}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 215}
+        or_erdc_provider_bills_by_hour: {2026: true}
+    tax_units: &unit
+      family: {members: [parent, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units: *unit
+    households:
+      family: {members: [parent, child], state_code: {2026: OR}}
+  output:
+    or_erdc: 7699.7878
+
+# $15,797.50 covers 86.043 x 6 x $30.60, so 12 x $860.
+- name: Wages one cent above the combined minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *level, employment_income: {2026: 15797.50}}
+      child: *child
+  output:
+    or_erdc: 10320
+
+# Both halves limited to 6 x $15,539 / 12 x (1 / 15.05 + 1 / 15.55) x 1.25 x $4 in total.
+- name: Level wages below both monthly rates
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *level, employment_income: {2026: 15539}}
+      child: *child
+  output:
+    or_erdc: 5079.4607
+
+# 94.6 hours at level pay. 6 x $860 + 6 x $17,368.56 / 12 / $15.55 x 1.25 x $4.
+- name: Self-employment alone at the combined minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &self
+        age: {2026: 35}
+        self_employment_income: {2026: 17368.56}
+        weekly_hours_worked_before_lsr: {2026: 22}
+        or_erdc_applicable_minimum_wage: *rates
+      child: *child
+  output:
+    or_erdc: 7952.3730
+
+# Wages can cover 94.6 x 6 x $30.60 with a July raise, so 12 x $860.
+- name: Employment at the combined minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *level, employment_income: {2026: 17368.56}, weekly_hours_worked_before_lsr: {2026: 22}}
+      child: *child
+  output:
+    or_erdc: 10320
+
+# $17,652.36 = 94.6 x 12 x $15.55, so 12 x $860.
+- name: Self-employment meets the higher wage all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *self, self_employment_income: {2026: 17652.36}}
+      child: *child
+  output:
+    or_erdc: 10320
+
+# $1,553.16 < $1,578.96 < $1,604.76. 6 x $860 + 6 x $1,578.96 / $15.55 x 1.25 x $4.
+- name: Reported level pay at 24 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &monthly
+        <<: *level
+        employment_income: {2026: 18947.52}
+        weekly_hours_worked_before_lsr: {2026: 24}
+        or_erdc_countable_earned_income:
+          2026-01: 1578.96
+          2026-02: 1578.96
+          2026-03: 1578.96
+          2026-04: 1578.96
+          2026-05: 1578.96
+          2026-06: 1578.96
+          2026-07: 1578.96
+          2026-08: 1578.96
+          2026-09: 1578.96
+          2026-10: 1578.96
+          2026-11: 1578.96
+          2026-12: 1578.96
+      child: *child
+  output:
+    or_erdc: 8206.2251
+
+# Pay equals 103.2 x each month's wage, so 12 x $860.
+- name: Reported pay rises with the wage at 24 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *monthly
+        or_erdc_countable_earned_income:
+          2026-01: 1553.16
+          2026-02: 1553.16
+          2026-03: 1553.16
+          2026-04: 1553.16
+          2026-05: 1553.16
+          2026-06: 1553.16
+          2026-07: 1604.76
+          2026-08: 1604.76
+          2026-09: 1604.76
+          2026-10: 1604.76
+          2026-11: 1604.76
+          2026-12: 1604.76
+      child: *child
+  output:
+    or_erdc: 10320
+
+# $18,947.52 = 103.2 x 6 x $30.60, so 12 x $860.
+- name: Only annual wages at 24 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *level, employment_income: {2026: 18947.52}, weekly_hours_worked_before_lsr: {2026: 24}}
+      child: *child
+  output:
+    or_erdc: 10320
+
+# Zero countable amounts leave the $18,947.52 wage test intact, so 12 x $860.
+- name: Zero countable pay each month at 24 hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *monthly
+        or_erdc_countable_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: *child
+  output:
+    or_erdc: 10320
+
+# 107.5 x $15.05 and $15.55 give $1,617.875 and $1,671.625. The next cents reach them. 12 x $860.
+- name: Monthly pay meets both whole-cent thresholds
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &boundary
+        <<: *level
+        employment_income: {2026: 19737}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_countable_earned_income: &thresholds
+          2026-01: 1617.88
+          2026-02: 1617.88
+          2026-03: 1617.88
+          2026-04: 1617.88
+          2026-05: 1617.88
+          2026-06: 1617.88
+          2026-07: 1671.63
+          2026-08: 1671.63
+          2026-09: 1671.63
+          2026-10: 1671.63
+          2026-11: 1671.63
+          2026-12: 1671.63
+      child: *child
+  output:
+    or_erdc: 10320
+
+# 6 x $860 + 6 x $1,671.62 / $15.55 x 1.25 x $4.
+- name: One cent below the whole-cent July threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *boundary
+        or_erdc_countable_earned_income:
+          <<: *thresholds
+          2026-07: 1671.62
+          2026-08: 1671.62
+          2026-09: 1671.62
+          2026-10: 1671.62
+          2026-11: 1671.62
+          2026-12: 1671.62
+      child: *child
+  output:
+    or_erdc: 8384.9904
+
+# OAR 414-175-0075(10). (11 x 230 + 215) x $5 - 12 x $10.
+- name: No November approval during a yearly approval
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &worker
+        age: {2026: 35}
+        employment_income: {2026: 36000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &cancelled
+        <<: *child
+        pre_subsidy_childcare_expenses: {2026: 13800}
+        or_erdc_monthly_billed_hours: {2026: 230}
+        or_erdc_approved_payable_hours: {2026: 230, 2026-11: 0}
+  output:
+    or_erdc: 13605
+
+# (11 x 230 + 220) x $5 - 12 x $10.
+- name: Reduced November approval
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: {<<: *cancelled, or_erdc_approved_payable_hours: {2026: 230, 2026-11: 220}}
+  output:
+    or_erdc: 13630
+
+# 12 x (230 x $5 - $10).
+- name: Yearly approval without overrides
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: &approved {<<: *cancelled, or_erdc_approved_payable_hours: {2026: 230}}
+  output:
+    or_erdc: 13680
+
+# 12 x (215 x $5 - $10).
+- name: No approval all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: {<<: *cancelled, or_erdc_approved_payable_hours: {2026: 0}}
+  output:
+    or_erdc: 12780
+
+# (11 x 215 + 230) x $5 - 12 x $10.
+- name: Approval for November alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: &november {<<: *cancelled, or_erdc_approved_payable_hours: {2026-11: 230}}
+  output:
+    or_erdc: 12855
+
+# Without a wage to apply, 12 x $860.
+- name: No wage schedule entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: &unknown
+        age: {2026: 35}
+        employment_income: {2026: 15797.48}
+        weekly_hours_worked_before_lsr: {2026: 20.01}
+      child: *child
+  output:
+    or_erdc: 10320
+
+# $5,160 + annual pay x 2.5 / 15.55 for each worker with a wage schedule.
+# $12,780 + $75 per approved month (11, 12, 1). No schedule pays 12 x $860.
+- name: Wage schedules and November approvals stay with their families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *level
+      ac: *child
+      b: *self
+      bc: *child
+      c: *worker
+      cc: *cancelled
+      d: *worker
+      dc: *approved
+      e: *worker
+      ec: *november
+      f: *unknown
+      fc: *child
+    tax_units: &families
+      a: &a {members: [a, ac]}
+      b: &b {members: [b, bc]}
+      c: &c {members: [c, cc]}
+      d: &d {members: [d, dc]}
+      e: &e {members: [e, ec]}
+      f: &f {members: [f, fc]}
+    spm_units: *families
+    marital_units: &singles
+      a: {members: [a]}
+      ac: {members: [ac]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+      e: {members: [e]}
+      ec: {members: [ec]}
+      f: {members: [f]}
+      fc: {members: [fc]}
+    households:
+      a: &ha {<<: *a, state_code: {2026: OR}}
+      b: &hb {<<: *b, state_code: {2026: OR}}
+      c: &hc {<<: *c, state_code: {2026: OR}}
+      d: &hd {<<: *d, state_code: {2026: OR}}
+      e: &he {<<: *e, state_code: {2026: OR}}
+      f: &hf {<<: *f, state_code: {2026: OR}}
+  output:
+    or_erdc: [7699.7878, 7952.3730, 13605, 13680, 12855, 10320]
+
+# 12 x $860, then $12,780 + $75 x (1, 12, 11), then $5,160 + annual pay x 2.5 / 15.55.
+- name: Wage schedules and November approvals in reverse order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      f: *unknown
+      fc: *child
+      e: *worker
+      ec: *november
+      d: *worker
+      dc: *approved
+      c: *worker
+      cc: *cancelled
+      b: *self
+      bc: *child
+      a: *level
+      ac: *child
+    tax_units: &reverse {f: *f, e: *e, d: *d, c: *c, b: *b, a: *a}
+    spm_units: *reverse
+    marital_units: *singles
+    households: {f: *hf, e: *he, d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    or_erdc: [10320, 12855, 13680, 13605, 7952.3730, 7699.7878]
+
+# $5,160 + 30 x monthly pay / 15.55, using $1,578.96 and $15,797.48 / 12.
+- name: Monthly entry next to annual wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *monthly, bc: *child, a: *level, ac: *child}
+    tax_units: &pair {b: *b, a: *a}
+    spm_units: *pair
+    marital_units: &pair_singles
+      b: {members: [b]}
+      bc: {members: [bc]}
+      a: {members: [a]}
+      ac: {members: [ac]}
+    households: {b: *hb, a: *ha}
+  output:
+    or_erdc: [8206.2251, 7699.7878]
+
+# $5,160 + 30 x monthly pay / 15.55, using $15,797.48 / 12 and $1,578.96.
+- name: Annual wages next to a monthly entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *level, ac: *child, b: *monthly, bc: *child}
+    tax_units: &pair_reverse {a: *a, b: *b}
+    spm_units: *pair_reverse
+    marital_units: *pair_singles
+    households: {a: *ha, b: *hb}
+  output:
+    or_erdc: [7699.7878, 8206.2251]
+
+# (11 x 200 + 215) x $4 - 12 x $10. November alone would need all 250 hours.
+- name: November zero cancels a 250-hour annual approval
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        pre_subsidy_childcare_expenses: {2026: 9800}
+        or_erdc_monthly_billed_hours: {2026: 200, 2026-11: 250}
+        or_erdc_monthly_billed_charge: {2026: 800, 2026-11: 1000}
+        or_erdc_approved_payable_hours: {2026: 250, 2026-11: 0}
+  output:
+    or_erdc: 9540
+
+# 94.6 x $15.05 = $1,423.73 and 94.6 x $15.55 = $1,471.03, so 12 x $860.
+- name: Self-employment with a reported July increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *self
+        or_erdc_countable_earned_income:
+          2026-01: 1423.73
+          2026-02: 1423.73
+          2026-03: 1423.73
+          2026-04: 1423.73
+          2026-05: 1423.73
+          2026-06: 1423.73
+          2026-07: 1471.03
+          2026-08: 1471.03
+          2026-09: 1471.03
+          2026-10: 1471.03
+          2026-11: 1471.03
+          2026-12: 1471.03
+      child: *child
+  output:
+    or_erdc: 10320
