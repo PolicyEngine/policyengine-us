@@ -441,10 +441,10 @@
     # Second: net 656, 30% is 196.80, up to 197, and 298 - 197 = 101.
     snap: [197, 101]
 
-# Ohio Adm. Code 5101:4-2-02(B)(1): categorical eligibility goes up to 200 percent
-# of the poverty guideline for every household from October 1, 2024. Two people:
-# 130 percent is $2,136.33 in September 2024 (2023 guideline, $19,720), 200 percent
-# is $3,406.67 from October (2024 guideline, $20,440).
+# Ohio Adm. Code 5101:4-2-02(B)(1): from October 1, 2024 the gross income limit for
+# categorical eligibility is 200 percent of the poverty guideline without an elderly
+# or disabled member too. For two people 130 percent is $2,136.33 in September 2024
+# (2023 guideline, $19,720), and Ohio's table gives $3,407 from October.
 # https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
 - name: Ohio parent with $2,600 a month, last month of the 130 percent limit
   period: 2024-09

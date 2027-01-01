@@ -34179,6 +34179,9 @@ candidates:
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 101, October 1, 2024, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
   - kind: manual
     citation: Minnesota DHS Combined Manual 0019.06, Gross Income Limits, issued 10/2025 (archived)
     url: https://web.archive.org/web/20251204200921/https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001906
@@ -34207,13 +34210,17 @@ candidates:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_rounded_up_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: open
   note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
     household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    For Ohio from October 2024, PE-US follows the state's tables too. Ohio Adm. Code 5101:4-4-11(A) has the state
+    issue its income standards in them, and they round 200% up to the next dollar.
     The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
@@ -46310,7 +46317,7 @@ candidates:
   years:
     from: 2025
     type: federal-fiscal
-  question: From October 1, 2024, is Ohio's gross income limit for SNAP broad-based categorical eligibility 200 percent of the poverty guideline for every household, or still 130 percent without an elderly or disabled member?
+  question: From October 1, 2024, is Ohio's gross income limit for SNAP broad-based categorical eligibility 200 percent of the poverty guideline, or still 130 percent, for a household without an elderly or disabled member?
   sources:
   - kind: regulation
     citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024
@@ -46325,9 +46332,9 @@ candidates:
     citation: USDA FNS, Broad-Based Categorical Eligibility chart, November 2026, Ohio row
     url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
   readings:
-    regulation: Every household at or below 200 percent that gets the Ohio careline notice is categorically eligible. Letter 451 announces the same limit and date.
+    regulation: The limit is 200 percent, at or below, with or without an elderly or disabled member. The household must be given a notice and a text message about the Ohio careline. Letter 451 announces the same limit and date.
     chart: USDA's chart lists Ohio at 130 percent.
-  example: One person of 40 without a disability and with $2,000 a month in October 2024 is categorically eligible under the rule ($2,510) and not under the chart ($1,631.50).
+  example: One person of 40 without a disability and with $2,000 a month in October 2024 and with both careline messages is within the rule's limit ($2,510) and over the chart's ($1,631.50).
   pe_us:
     follows: statute
     code:
@@ -46335,4 +46342,4 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: ruled
-  note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that every household gets the careline notice. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.
+  note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.

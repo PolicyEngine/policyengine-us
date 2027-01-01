@@ -123,11 +123,10 @@ ND:
   2015-10-01: 2
 OH:
   2015-10-01: 1.3
-  # Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024: a household
-  # with gross income "at or below two hundred per cent of the federal poverty
-  # level" that gets the Ohio careline notice is categorically eligible. The
-  # rule no longer sets a lower limit for a household without an elderly or
-  # disabled member.
+  # Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024: "gross income at
+  # or below two hundred per cent of the federal poverty level", with or without
+  # an elderly or disabled member. The household must also be given a notice and a
+  # text message about the Ohio careline, which the model assumes.
   2024-10-01: 2
 OK:
   2015-10-01: 1.3

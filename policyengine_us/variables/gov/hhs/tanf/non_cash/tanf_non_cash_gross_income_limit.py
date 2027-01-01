@@ -14,12 +14,15 @@ class tanf_non_cash_gross_income_limit(Variable):
         "Monthly gross income limit for the TANF non-cash benefit "
         "conferring SNAP broad-based categorical eligibility. Hawaii's "
         "schedule effective October 2026 applies its percentage to the "
-        "rounded monthly poverty guideline."
+        "rounded monthly poverty guideline. Ohio's, from October 2024, rounds "
+        "its percentage up to the next dollar."
     )
     reference = (
         # PDF pages 28-29.
         "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-2.pdf#page=28",
         "https://humanservices.hawaii.gov/bessd/snap/#:~:text=SNAP%20Gross%20Monthly%20Income%20Eligibility%20Standards",
+        # Ohio's table of limits.
+        "https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3",
     )
 
     def formula(spm_unit, period, parameters):
@@ -51,4 +54,13 @@ class tanf_non_cash_gross_income_limit(Variable):
                 spm_unit, period, parameters, 1.0
             )
             fpg = where(state == "HI", rounded_fpg, fpg)
-        return gross_limit * fpg
+        limit = gross_limit * fpg
+        rounds_up = np.isin(state, limits.gross_limit_rounded_up_states)
+        if not np.any(rounds_up):
+            return limit
+        # These states round like the federal standards, with the amount for each
+        # person above eight rounded up separately.
+        rounded_limit = snap_monthly_income_standard(
+            spm_unit, period, parameters, gross_limit
+        )
+        return where(rounds_up, rounded_limit, limit)
