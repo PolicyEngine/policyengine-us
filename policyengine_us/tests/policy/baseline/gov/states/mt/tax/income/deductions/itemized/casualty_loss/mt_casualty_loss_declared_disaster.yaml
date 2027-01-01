@@ -1,0 +1,313 @@
+- name: A federally declared disaster loss reduces Montana income tax
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # Form 2 line 15 and Form 4684 give 22,000 - 100 - 10% x 40,000.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+    # Observed tax fell from $1,571.0000 to $575.2382. Itemizing replaces
+    # the $5,090 standard deduction. Taxable income is approximately
+    # 40,000 - 2,710 - 17,900 - 2,236.0288 = 17,153.9712.
+    # Form 2 rates give 470 + 6% x (17,153.9712 - 15,400) = 575.2383.
+    mt_income_tax: 575.2383
+
+- name: An unstated disaster portion counts for nothing
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    casualty_loss: 22_000
+  output:
+    # No stated loss remains above the $100 reduction.
+    mt_casualty_loss_deduction_joint: 0.0000
+
+- name: An explicit zero excludes the whole loss
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 0
+  output:
+    # max(0 - 100 - 4,000, 0) = 0.
+    mt_casualty_loss_deduction_joint: 0.0000
+
+- name: Only part of the loss came from the disaster
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 10_000
+  output:
+    # 10,000 - 100 - 4,000 = 5,900.
+    mt_casualty_loss_deduction_joint: 5_900.0000
+
+- name: The actual loss caps the stated disaster amount
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 30_000
+  output:
+    # min(30,000, 22,000) - 100 - 4,000 = 17,900.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+
+- name: The reduced disaster loss equals the Montana AGI floor
+  period: 2022
+  input:
+    state_code: MT
+    mt_agi_joint: 40_000
+    casualty_loss: 4_100
+    casualty_loss_from_declared_disaster: 4_100
+  output:
+    # 4,100 - 100 - 4,000 = 0.
+    mt_casualty_loss_deduction_joint: 0.0000
+
+- name: The reduced disaster loss exceeds the floor by one dollar
+  period: 2022
+  input:
+    state_code: MT
+    mt_agi_joint: 40_000
+    casualty_loss: 4_101
+    casualty_loss_from_declared_disaster: 4_101
+  output:
+    # 4,101 - 100 - 4,000 = 1.
+    mt_casualty_loss_deduction_joint: 1.0000
+
+- name: A declared loss qualifies before the restriction
+  period: 2017
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # 22,000 - 100 - 4,000 = 17,900.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+
+- name: No disaster entry is needed before the restriction
+  period: 2017
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: 40_000
+    casualty_loss: 22_000
+  output:
+    # The full loss counts, so 22,000 - 100 - 4,000 = 17,900.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+
+- name: First year of the disaster restriction
+  period: 2018
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # 22,000 - 100 - 4,000 = 17,900.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+
+- name: Last year of the Montana casualty deduction
+  period: 2023
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # 22,000 - 100 - 4,000 = 17,900.
+    mt_casualty_loss_deduction_joint: 17_900.0000
+
+- name: Montana ends the separate casualty deduction
+  period: 2024
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: 40_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # No Montana line for the loss, so the deduction is zero.
+    mt_casualty_loss_deduction_joint: 0.0000
+
+- name: A spouse's unstated loss stays out of the joint amount
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+        casualty_loss: 30_000
+        casualty_loss_from_declared_disaster: 30_000
+      second:
+        age: 40
+        casualty_loss: 5_000
+    tax_units:
+      couple:
+        members: [first, second]
+        mt_agi_joint: 100_000
+    households:
+      home:
+        members: [first, second]
+        state_code: MT
+  output:
+    # 30,000 + 0 - 100 - 10,000 = 19,900.
+    mt_casualty_loss_deduction_joint: 19_900.0000
+
+- name: Both spouses report losses from the same disaster
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+        casualty_loss: 30_000
+        casualty_loss_from_declared_disaster: 30_000
+      second:
+        age: 40
+        casualty_loss: 5_000
+        casualty_loss_from_declared_disaster: 5_000
+    tax_units:
+      couple:
+        members: [first, second]
+        mt_agi_joint: 100_000
+    households:
+      home:
+        members: [first, second]
+        state_code: MT
+  output:
+    # 30,000 + 5,000 - 100 - 10,000 = 24,900.
+    mt_casualty_loss_deduction_joint: 24_900.0000
+
+- name: Spouses filing separately on one return use their own disaster loss and AGI
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+        casualty_loss: 30_000
+        casualty_loss_from_declared_disaster: 30_000
+        mt_agi_indiv: 60_000
+      second:
+        age: 40
+        mt_agi_indiv: 40_000
+    tax_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MT
+  output:
+    # First spouse gets 30,000 - 100 - 6,000 = 23,900. Second has no loss.
+    mt_casualty_loss_deduction_indiv: [23_900.0000, 0.0000]
+
+- name: Negative Montana AGI cannot increase a disaster loss
+  period: 2022
+  input:
+    state_code: MT
+    age: 40
+    employment_income: 40_000
+    mt_agi_joint: -10_000
+    casualty_loss: 22_000
+    casualty_loss_from_declared_disaster: 22_000
+  output:
+    # 22,000 - 100 - 10% x max(-10,000, 0) = 21,900.
+    mt_casualty_loss_deduction_joint: 21_900.0000
+
+- name: Parents cannot claim their dependent's disaster loss
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+      second:
+        age: 40
+      child:
+        age: 17
+        casualty_loss: 10_000
+        casualty_loss_from_declared_disaster: 10_000
+    tax_units:
+      family:
+        members: [first, second, child]
+    households:
+      home:
+        members: [first, second, child]
+        state_code: MT
+  output:
+    # Excluding the child leaves 0 + 0 of eligible losses.
+    mt_casualty_loss_deduction_joint: 0.0000
+
+- name: Only the first household states a disaster loss
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 40_000
+        casualty_loss: 22_000
+        casualty_loss_from_declared_disaster: 22_000
+      second:
+        age: 40
+        employment_income: 40_000
+        casualty_loss: 22_000
+    tax_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+    households:
+      home1:
+        members: [first]
+        state_code: MT
+      home2:
+        members: [second]
+        state_code: MT
+  output:
+    # First gets 22,000 - 100 - 4,000. Second states nothing and gets zero.
+    mt_casualty_loss_deduction_joint: [17_900.0000, 0.0000]
+
+- name: Only the second household states a disaster loss
+  period: 2022
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 40_000
+        casualty_loss: 22_000
+      second:
+        age: 40
+        employment_income: 40_000
+        casualty_loss: 22_000
+        casualty_loss_from_declared_disaster: 22_000
+    tax_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+    households:
+      home1:
+        members: [first]
+        state_code: MT
+      home2:
+        members: [second]
+        state_code: MT
+  output:
+    # First states nothing and gets zero. Second gets 22,000 - 100 - 4,000.
+    mt_casualty_loss_deduction_joint: [0.0000, 17_900.0000]

@@ -242,8 +242,8 @@
   output:
     # The federal deduction is already the owner's 10,000. The equal split
     # would move 5,000 of it to the other spouse. The last owner has the only
-    # business in the home, so the Form 4797 gain is the owner's too (2022
-    # Form 2 instructions p. 11), and 600 of it moves from the other spouse.
+    # business in the home, so the model takes the Form 4797 gain for the
+    # owner's too, and 600 of it moves from the other spouse.
     mt_loss_ald_reallocation: [0, 0, 0, 0, 0, 0, 0, 0, 600, -600]
 
 - name: Beside other business income only a loss up to the single Form 461 limit follows the owner.
@@ -596,3 +596,68 @@
     # 80,000 - 5,540 - 2,960 = 71,500: 802 + 6.75% x 49,900 = 4,170.25.
     mt_income_tax_indiv: [79.60, 4_170.25]
     mt_income_tax: 4_249.85
+
+- name: A Form 4797 gain larger than the Schedule C loss keeps the equal split of both.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 40, employment_income: 10_000, self_employment_income: -6_000}
+      b: {age: 40, employment_income: 42_000}
+      c: {age: 40, employment_income: 10_000}
+      d: {age: 40, employment_income: 42_000, self_employment_income: -6_000}
+      e: {age: 40, employment_income: 10_000, self_employment_income: -6_000}
+      f: {age: 40, employment_income: 42_000}
+    tax_units:
+      larger: {members: [a, b], mt_tax_unit_itemizes: false, other_net_gain: 12_000}
+      other_order: {members: [c, d], mt_tax_unit_itemizes: false, other_net_gain: 12_000}
+      smaller: {members: [e, f], mt_tax_unit_itemizes: false, other_net_gain: 5_000}
+    marital_units:
+      larger: {members: [a, b]}
+      other_order: {members: [c, d]}
+      smaller: {members: [e, f]}
+    households:
+      larger: {members: [a, b], state_code: MT}
+      other_order: {members: [c, d], state_code: MT}
+      smaller: {members: [e, f], state_code: MT}
+  output:
+    # 2022 Form 2 instructions p. 11: if both spouses own the property, each
+    # reports half of the income. No entry says who owns it. In the first two
+    # couples each column has half of the 12,000 and of the 6,000:
+    # 10,000 + 6,000 - 3,000 and 42,000 + 6,000 - 3,000. In the third the gain
+    # is within the loss: 10,000 - 6,000 + 5,000 and 42,000.
+    mt_agi_indiv: [13_000, 45_000, 13_000, 45_000, 9_000, 42_000]
+    # 13,000 - 2,600 - 2,710 = 7,690: 83 + 3% x 1,890 = 139.70.
+    # 45,000 - 5,090 - 2,710 = 37,200: 734 + 6.75% x 17,400 = 1,908.50.
+    # 9,000 - 2,260 - 2,710 = 4,030: 33 + 2% x 730 = 47.60. 34,200: 1,706.
+    mt_income_tax_indiv: [139.70, 1_908.50, 139.70, 1_908.50, 47.60, 1_706]
+    mt_income_tax: [2_048.20, 2_048.20, 1_753.60]
+
+- name: A Form 4797 gain a dollar below and above the Schedule C loss.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, self_employment_income: -6_000}
+      b: {age: 40}
+      c: {age: 40, self_employment_income: -6_000}
+      d: {age: 40}
+      e: {age: 40, self_employment_income: -6_000}
+      f: {age: 40}
+    tax_units:
+      below: {members: [a, b], other_net_gain: 5_999}
+      at: {members: [c, d], other_net_gain: 6_000}
+      above: {members: [e, f], other_net_gain: 6_001}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: MT}
+      at: {members: [c, d], state_code: MT}
+      above: {members: [e, f], state_code: MT}
+  output:
+    # Up to 6,000 the other half of the gain moves to the owner: 2,999.50 and
+    # 3,000. Above it half of the 6,000 loss moves to the spouse, as without a
+    # known owner.
+    mt_loss_ald_reallocation: [2_999.50, -2_999.50, 3_000, -3_000, 3_000, -3_000]

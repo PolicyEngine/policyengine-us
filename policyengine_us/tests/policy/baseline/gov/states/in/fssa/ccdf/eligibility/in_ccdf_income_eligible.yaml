@@ -5976,3 +5976,29 @@
     # The Max SMI column, sizes 1 to 20: 85% of the October 2023 state median
     # income, rounded up to the next dollar.
     in_ccdf_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: Expanded CCDF income limit applies when applications open in August 2023.
+  period: 2023
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income: 26_400
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+        is_in_ccdf_enrolled: false
+    households:
+      household:
+        members: [adult, child]
+        state_code: IN
+  output:
+    # $26,400 / 12 = $2,200 monthly. The two-person FPG is $19,720.
+    # July limit = $19,720 * 1.27 / 12 = $2,087.03.
+    # August limit = $19,720 * 1.50 / 12 = $2,465.
+    in_ccdf_income_eligible:
+      2023-07: false
+      2023-08: true

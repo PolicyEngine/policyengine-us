@@ -33,7 +33,7 @@ class mt_applicable_ald_deductions(Variable):
         # instructions have each spouse claim their own, which is what this
         # uses. mt_loss_ald_reallocation assigns eligible Schedule C losses,
         # and a net capital loss beside them, to their owners. It divides
-        # other losses equally. It also moves half of a Form 4797 gain to the
+        # other losses equally. It can also move half of a Form 4797 gain to the
         # owner, which lowers the owner's amount here and raises the spouse's.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         deductions = person("above_the_line_deductions_person", period) - person(

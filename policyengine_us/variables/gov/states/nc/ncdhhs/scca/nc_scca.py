@@ -1,9 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
+    nc_scca_child_bills,
     nc_scca_payment_after_fee,
 )
-from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    reports_childcare_charge,
+from policyengine_us.variables.gov.states.nc.ncdhhs.scca.nc_scca_level_of_care import (
+    nc_scca_level_of_care,
 )
 
 
@@ -22,24 +23,15 @@ class nc_scca(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        year = period.this_year
-        market_rate = person("nc_scca_market_rate", period)
-        covered = person("nc_scca_child_care_covered", period)
-        # A bill entered for one child stays with that child. The rest of the
-        # family's bill belongs to the other children whose care is covered, in
-        # proportion to their rates, so it is paid up to the sum of those rates.
-        # An entered 0 means free care only beside another child's own bill. A
-        # charge entered for an adult, such as the parent who pays, isn't a bill
-        # for a child.
-        charge = person("pre_subsidy_childcare_expenses", year)
-        reported = reports_childcare_charge(person, year) & (person("age", year) < 18)
-        has_own_bill = reported & spm_unit.project(
-            spm_unit.any(reported & (charge > 0))
+        market_rate = person("nc_scca_market_rate", period) * nc_scca_level_of_care(
+            person, period, parameters
         )
-        own_bill = where(has_own_bill, charge, 0)
-        family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
-        rest = max_(family_bill - spm_unit.sum(own_bill), 0)
-        weight = market_rate * (covered & ~has_own_bill)
+        covered = person("nc_scca_child_care_covered", period)
+        own_bill, rest, can_share = nc_scca_child_bills(spm_unit, period.this_year)
+        # What the children's own bills leave of the family's bill belongs to the
+        # other children whose care is covered, in proportion to their rates, so
+        # it is paid up to the sum of those rates.
+        weight = market_rate * (covered & can_share)
         rest_per_weight = rest / max_(spm_unit.sum(weight), 1)
         bill = (own_bill + spm_unit.project(rest_per_weight) * weight) / MONTHS_IN_YEAR
         payment = nc_scca_payment_after_fee(

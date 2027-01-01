@@ -14,9 +14,9 @@ class mt_loss_ald_reallocation(Variable):
         "is known. Other business income doesn't change that as long as the "
         "single Form 461 threshold covers each owner's loss. A net capital "
         "loss beside such a loss stays with the spouse who had it. A Form "
-        "4797 gain beside such a loss goes to its owner if the other spouse "
-        "has no business income or loss. Otherwise nothing says whose gain it "
-        "is, and the return retains the equal split. So do all other losses."
+        "4797 gain up to the amount of such a loss counts as its owner's if the "
+        "other spouse has no business income or loss. With a larger gain or two "
+        "owners the return retains the equal split. So do all other losses."
     )
     definition_period = YEAR
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
@@ -71,10 +71,11 @@ class mt_loss_ald_reallocation(Variable):
         # Match limited_business_loss at federal storage precision first.
         se = filer * person("self_employment_income", period)
         sstb = filer * person("sstb_self_employment_income", period)
-        # Form 4797 gains are entered for the return. Form 2 gives a sole
-        # proprietorship's income to its owner too, so a gain goes with the
-        # loss if the other spouse has no business. Otherwise nothing says
-        # whose gain it is, and the return keeps the equal split.
+        # A Form 4797 gain is entered for the return, and nothing says whose it
+        # is. If only one spouse has a business, a gain up to the loss counts
+        # as that spouse's. That brings both columns nearer to Form 2 even if
+        # the property belonged to both. A larger gain wouldn't, so the return
+        # keeps the equal split then, and also if both have a business.
         has_business = has_business | (se != 0) | (sstb != 0)
         one_owner = unit.sum(has_business) == 1
         owner_known = owner_known & ((net_gain == 0) | one_owner)
@@ -83,6 +84,7 @@ class mt_loss_ald_reallocation(Variable):
         )
         limits = parameters(period).gov.irs.ald.loss.max
         raw_loss = max_(0, -se) + max_(0, -sstb)
+        owner_known = owner_known & (net_gain <= unit.sum(raw_loss))
         joint_limit = unit.sum(max_(0, se) + max_(0, sstb)) + limits.JOINT
         expected = min_(unit.sum(raw_loss), joint_limit)
         business = unit("limited_business_loss", period)
