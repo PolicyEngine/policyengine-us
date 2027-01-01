@@ -9,8 +9,8 @@ class la_liheap_energy_cost(Variable):
     label = "Louisiana LIHEAP total energy cost"
     documentation = (
         "Annual residential energy bills from all vendors, less the HUD "
-        "utility allowance for subsidized households without a counted elderly "
-        "member, plus the rental unit's heating and cooling cost included in "
+        "utility allowance unless the applicant is exempt (a counted elderly "
+        "member if unknown), plus the heating and cooling cost included in "
         "the rent. Negative, without the cost included in the rent, when the "
         "allowance exceeds the vendor bills."
     )
@@ -32,9 +32,13 @@ class la_liheap_energy_cost(Variable):
             spm_unit.household("is_in_public_housing", period)
         )
         person = spm_unit.members
-        elderly = spm_unit.any(
-            person("is_citizen_or_legal_immigrant", period)
-            & (person("age", period) >= p.elderly_age)
+        applicant = person("is_la_liheap_applicant", period)
+        identified = spm_unit.sum(applicant) == 1
+        older = person("is_citizen_or_legal_immigrant", period) & (
+            person("age", period) >= p.elderly_age
+        )
+        elderly = where(
+            identified, spm_unit.any(applicant & older), spm_unit.any(older)
         )
         # Vendor energy costs - utility allowance = TEC; a negative TEC is not
         # eligible (April 2026 guide, Section 4.1 C.2), and "households
