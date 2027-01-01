@@ -318,3 +318,67 @@
   output:
     # Only the default subtracts $400 before halving $6,000 - $115.
     ms_wd_countable_earned_income: [2742.5000, 2742.5000, 2942.5000, 2942.5000]
+
+- name: Case 20, annual cent around the unearned limit for couples and singles.
+  period: 2019-06
+  absolute_error_margin: 0.001
+  input:
+    # Chapter 400.06, add back twelve $50 exclusions to 135% of the guideline.
+    # Couple $16,910 x 1.35 + $600 = $23,428.50, single $12,490 x 1.35 + $600 = $17,461.50.
+    people:
+      below: {disability_benefits: {2019: 23_428.49}}
+      spouse1: {age: {2019: 40}}
+      equal: {disability_benefits: {2019: 23_428.50}}
+      spouse2: {age: {2019: 40}}
+      above: {disability_benefits: {2019: 23_428.51}}
+      spouse3: {age: {2019: 40}}
+      single1: {disability_benefits: {2019: 17_461.49}}
+      single2: {disability_benefits: {2019: 17_461.50}}
+      single3: {disability_benefits: {2019: 17_461.51}}
+    marital_units: &units
+      a: {members: [below, spouse1]}
+      b: {members: [equal, spouse2]}
+      c: {members: [above, spouse3]}
+      d: {members: [single1]}
+      e: {members: [single2]}
+      f: {members: [single3]}
+    households:
+      a: {members: [below, spouse1], state_code: {2019: MS}}
+      b: {members: [equal, spouse2], state_code: {2019: MS}}
+      c: {members: [above, spouse3], state_code: {2019: MS}}
+      d: {members: [single1], state_code: {2019: MS}}
+      e: {members: [single2], state_code: {2019: MS}}
+      f: {members: [single3], state_code: {2019: MS}}
+  output:
+    # Annual benefits / 12 - $50. Only the cent above each limit disqualifies.
+    ms_wd_countable_unearned_income: [1902.3742, 1902.3742, 1902.3750, 1902.3750, 1902.3758, 1902.3758, 1405.1242, 1405.1250, 1405.1258]
+    ms_wd_unearned_income_eligible: [true, true, true, true, false, false, true, true, false]
+
+- name: Case 21, annual cent around the earned limit for couples and singles.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    # Chapter 400.06, double 250% of the guideline and restore 12 x ($50 + $65).
+    # Couple $21,640 x 5 + $1,380 = $109,580, single $15,960 x 5 + $1,380 = $81,180.
+    people:
+      below: {employment_income: {2026: 109_579.99}}
+      spouse1: {age: {2026: 40}}
+      equal: {employment_income: {2026: 109_580}}
+      spouse2: {age: {2026: 40}}
+      above: {employment_income: {2026: 109_580.01}}
+      spouse3: {age: {2026: 40}}
+      single1: {employment_income: {2026: 81_179.99}}
+      single2: {employment_income: {2026: 81_180}}
+      single3: {employment_income: {2026: 81_180.01}}
+    marital_units: *units
+    households:
+      a: {members: [below, spouse1], state_code: {2026: MS}}
+      b: {members: [equal, spouse2], state_code: {2026: MS}}
+      c: {members: [above, spouse3], state_code: {2026: MS}}
+      d: {members: [single1], state_code: {2026: MS}}
+      e: {members: [single2], state_code: {2026: MS}}
+      f: {members: [single3], state_code: {2026: MS}}
+  output:
+    # (Annual wages / 12 - $115) / 2. Compare before rounding away half a cent.
+    ms_wd_countable_earned_income: [4508.3329, 4508.3329, 4508.3333, 4508.3333, 4508.3338, 4508.3338, 3324.9996, 3325.0000, 3325.0004]
+    ms_wd_earned_income_eligible: [true, true, true, true, false, false, true, true, false]

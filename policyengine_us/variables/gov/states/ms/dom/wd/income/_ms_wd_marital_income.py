@@ -1,9 +1,30 @@
 """The couple's income for Mississippi Working Disabled, less what an ineligible spouse's income is excluded for."""
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
-def ms_wd_marital_income(person, period):
+def ms_wd_annual_fpg(person, period, parameters):
+    p = parameters(period).gov.hhs.fpg
+    group = person.household("state_group_str", period)
+    additional = person.marital_unit.nb_persons() - 1
+    return (
+        p.first_person[group].astype(np.float64)
+        + additional * p.additional_person[group]
+    )
+
+
+def _annual_income(person, period, gross_variable, sources):
+    # Monthly float32 amounts can lose the cent that decides eligibility.
+    if has_input_for_period(person.simulation, gross_variable, period):
+        return person(gross_variable, period).astype(np.float64) * MONTHS_IN_YEAR
+    return sum(
+        np.round(person(source, period.this_year).astype(np.float64), 2)
+        for source in sources
+    )
+
+
+def ms_wd_marital_income(person, period, annual_sources=None):
     """Return the marital unit's gross unearned and earned income.
 
     Working Disabled uses liberalized budgeting (Chapter 400, 400.10.05).
@@ -30,20 +51,35 @@ def ms_wd_marital_income(person, period):
     NOTE: The model has no application input, so two spouses who each meet
     both tests are budgeted as a Working Disabled couple.
     """
-    unearned = person("ms_wd_gross_unearned_income", period)
-    earned = person("ms_wd_gross_earned_income", period)
+    if annual_sources is None:
+        unearned = person("ms_wd_gross_unearned_income", period)
+        earned = person("ms_wd_gross_earned_income", period)
+    else:
+        # Keep the monthly budget in double precision for the limit tests.
+        unearned = (
+            _annual_income(
+                person, period, "ms_wd_gross_unearned_income", annual_sources.unearned
+            )
+            / MONTHS_IN_YEAR
+        )
+        earned = (
+            _annual_income(
+                person, period, "ms_wd_gross_earned_income", annual_sources.earned
+            )
+            / MONTHS_IN_YEAR
+        )
     has_spouse = person.marital_unit.nb_persons() > 1
     can_join_couple = person("ms_wd_disability_eligible", period) & person(
         "ms_wd_work_eligible", period
     )
     ineligible_spouse = has_spouse & ~can_join_couple
-    child_support = person("child_support_expense", period, options=[DIVIDE])
+    child_support = person("child_support_expense", period.this_year).astype(np.float64)
     alimony = where(
         person("alimony_is_court_ordered", period.this_year),
-        person("alimony_expense", period, options=[DIVIDE]),
+        person("alimony_expense", period.this_year).astype(np.float64),
         0,
     )
-    support = max_(child_support + alimony, 0)
+    support = max_(child_support + alimony, 0) / MONTHS_IN_YEAR
     allocation = person.marital_unit.sum(
         where(
             can_join_couple,
