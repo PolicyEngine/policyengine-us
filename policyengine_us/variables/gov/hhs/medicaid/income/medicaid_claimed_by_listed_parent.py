@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    listed_parent_child,
     no_parent_entries,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -26,9 +27,7 @@ class medicaid_claimed_by_listed_parent(Variable):
         )
         if not np.any(parent):
             return parent
-        child = person("is_tax_unit_dependent", period) & person(
-            "medicaid_non_filer_child_age_eligible", period
-        )
+        child = listed_parent_child(person, period)
         unit = person.tax_unit.reference_entity.members_entity_id
         linked = np.zeros(person.count, dtype=bool)
         for index in co_resident_parent_indices(person, period):

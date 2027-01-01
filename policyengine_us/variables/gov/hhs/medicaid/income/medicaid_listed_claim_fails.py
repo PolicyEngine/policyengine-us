@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    linked_child_count,
+)
 
 
 class medicaid_listed_claim_fails(Variable):
@@ -41,10 +45,29 @@ class medicaid_listed_claim_fails(Variable):
                 != person.tax_unit("tax_unit_id", period)
             )
         )
-        return (
+        failed = (
             person("is_tax_unit_dependent", period)
             & ~valid
             & (person("age", period) >= student_limit)
             & (person.marital_unit.nb_persons() == 1)
             & ~other_claim
         )
+        if not np.any(failed):
+            return failed
+        # If two adults have counts left over but neither can account for
+        # all unnamed children, splitting the return would arbitrarily
+        # choose which children go with which parent. Keep the listed unit.
+        unnamed = (
+            person("is_tax_unit_dependent", period)
+            & person("medicaid_non_filer_child_age_eligible", period)
+            & ~has_parent_ids(person, period)
+        )
+        children = person.tax_unit.sum(unnamed)
+        remaining = person("own_children_in_household", period) - linked_child_count(
+            person, period
+        )
+        adult = person("is_tax_unit_head_or_spouse", period) | failed
+        ambiguous = (person.tax_unit.sum(adult & (remaining > 0)) > 1) & (
+            person.tax_unit.max(adult * remaining) < children
+        )
+        return failed & ~ambiguous

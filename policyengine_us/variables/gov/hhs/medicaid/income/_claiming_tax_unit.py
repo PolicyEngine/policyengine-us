@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     tax_unit_parent_indices,
 )
@@ -26,7 +27,82 @@ def shares_claimed_children(person, period, claimed_child):
         person("is_tax_unit_dependent", period) & ~claimed_child
     )
     filer_own = person.tax_unit.max(person("is_tax_unit_head", period) * own)
-    return (own > 0) & (own >= children) & (filer_own > grown)
+    # Two counts of one identify the only child regardless of the adults'
+    # ages, unless an ID already accounts for one of those counts.
+    only_child = (
+        (children == 1)
+        & (grown == 1)
+        & (own == 1)
+        & (filer_own == 1)
+        & ~person.tax_unit.any(has_parent_ids(person, period))
+    )
+    return only_child | ((own > 0) & (own >= children) & (filer_own > grown))
+
+
+def listed_parent_child(person, period):
+    # IRC 152(c)(3)(A) includes full-time students through age 23 even
+    # where the state's Medicaid non-filer child age limit is lower.
+    return person("is_tax_unit_dependent", period) & (
+        person("medicaid_non_filer_child_age_eligible", period)
+        | person("is_qualifying_child_dependent", period)
+    )
+
+
+def listed_student_household(person, period, values, household):
+    """Use the new return for a student outside the non-filer age range."""
+    claimed = person("medicaid_claimed_by_listed_parent", period)
+    student = claimed & ~person("medicaid_non_filer_child_age_eligible", period)
+    if not np.any(student):
+        return household
+    parent = person("medicaid_listed_adult_must_file", period) & ~person(
+        "medicaid_listed_adult_files_alone", period
+    )
+    new_return = parent | claimed
+    unique = person.tax_unit.sum(parent) == 1
+    return where(
+        unique & person.tax_unit.any(student) & new_return,
+        person.tax_unit.sum(values * new_return),
+        household,
+    )
+
+
+def possible_second_parent(person, period, failed):
+    """Retain the old tax total for a child naming just the head."""
+    from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+        _entered,
+    )
+
+    first, second = co_resident_parent_indices(person, period)
+    head = person("is_tax_unit_head", period)
+    named = np.maximum(first, second)
+    first_id = person("parent_1_id", period)
+    second_id = person("parent_2_id", period)
+    child = (
+        (named >= 0)
+        & head[named]
+        & ((first_id == 0) | (second_id == 0) | (first_id == second_id))
+        & person("is_tax_unit_dependent", period)
+        & person("medicaid_non_filer_child_age_eligible", period)
+    )
+    if not np.any(child):
+        return child
+    entered = _entered(person, "own_children_in_household", period)
+    candidate = failed & (person.tax_unit.sum(failed) == 1)
+    if entered is not None:
+        candidate &= ~entered | (person("own_children_in_household", period) > 0)
+    home = person.household.reference_entity.members_entity_id
+    possible = person.filled_array(False)
+    for member in group_member_indices(person.tax_unit):
+        related = (
+            (first[named] == member)
+            | (second[named] == member)
+            | (first[member] == named)
+            | (second[member] == named)
+        )
+        possible |= (
+            (member >= 0) & candidate[member] & (home[member] == home) & ~related
+        )
+    return child & possible
 
 
 def listed_parent_adjustment(person, period, values):
@@ -46,6 +122,8 @@ def listed_parent_adjustment(person, period, values):
         & person("medicaid_non_filer_child_age_eligible", period)
         & ~has_parent_ids(person, period)
     )
+    possible = possible_second_parent(person, period, failed)
+    adjustment += possible * person.tax_unit.sum(values * failed)
     if not np.any(unlinked_child):
         return adjustment
 

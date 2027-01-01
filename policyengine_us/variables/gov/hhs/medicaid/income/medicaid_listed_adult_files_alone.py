@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    listed_parent_child,
     no_parent_entries,
     shares_claimed_children,
 )
@@ -32,14 +33,13 @@ class medicaid_listed_adult_files_alone(Variable):
 
         # IRC 152(c)(4)(C): a nonparent can claim the child only with
         # higher AGI. Otherwise count the child with the filing parent.
-        dependent = person("is_tax_unit_dependent", period)
+        child = listed_parent_child(person, period)
         claimed = person("medicaid_claimed_by_parent_in_tax_unit", period)
-        has_child = linked_child_count(person, period, dependent & ~claimed) > 0
+        has_child = linked_child_count(person, period, child & ~claimed) > 0
         # For children without links, avoid treating a likely partner
         # of the head as the parent of a grandchild.
         age = person("age", period)
         head_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
-        child = dependent & person("medicaid_non_filer_child_age_eligible", period)
         shared = shares_claimed_children(person, period, child & claimed)
         extra_children = person(
             "own_children_in_household", period

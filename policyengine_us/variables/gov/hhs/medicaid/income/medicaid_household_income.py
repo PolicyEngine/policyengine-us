@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     listed_parent_adjustment,
+    listed_student_household,
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
     medicaid_in_current_tax_household,
@@ -181,6 +182,9 @@ def calculated_medicaid_household_income(person, period, parameters):
     )
     household_income = where(
         non_filer_rules, non_filer_household_income, tax_route_income
+    )
+    household_income = listed_student_household(
+        person, period.this_year, tax_member_income, household_income
     )
     # As in medicaid_household_size, a listed adult who files alone.
     household_income = where(

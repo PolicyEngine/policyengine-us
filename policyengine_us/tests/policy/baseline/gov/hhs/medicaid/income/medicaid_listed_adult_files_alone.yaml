@@ -164,11 +164,11 @@
     families: *all_three
     spm_units: *all_three
     households: *generations_home
-  # 55 - 28 = 27 years is at least 12. 30,000 > 29,868 for 2 and 25,000 > 22,032
-  # for 1. The child qualifies on 30,000 < 35,064, and on the 25,000 of the parent.
+  # Both report the only child. Under (f)(2)(ii), 55,000 > 44,268.
+  # The filer exceeds 29,868 for two and the other parent exceeds 22,032.
   output:
-    medicaid_household_size: [2, 1, 2]
-    is_medicaid_eligible: [false, false, true]
+    medicaid_household_size: [2, 1, 3]
+    is_medicaid_eligible: [false, false, false]
 
 - name: Naming the listing return as the claimant doesn't save a failed claim
   period: 2026
@@ -344,7 +344,11 @@
       grandparent: {age: 55, employment_income: 10000, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 28, employment_income: 25000, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: {age: 5, is_tax_unit_dependent: true}
-  output: *parent_with_child
+  # Two parents report the only child. The filer can claim the child,
+  # so (f)(1) leaves the other parent alone at 25,000 > 22,032.
+  output:
+    people:
+      parent: {medicaid_household_size: 1, medicaid_household_income: 25000.0000, is_medicaid_eligible: false}
 
 # Both counts cover both children. Under (f)(2)(ii) and (f)(3) each child
 # counts both parents and the sibling. 40,000 + 25,000 > 53,460 for four.
@@ -540,8 +544,13 @@
       grandparent: {age: 56, employment_income: 24400, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 29, employment_income: 32100, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: {age: 4, is_tax_unit_dependent: true}
-  # One child each gives the same split: 24,400 > 22,032 and 29,868 < 32,100 < 35,064.
-  output: *higher_parent
+  # Both report the only child. Under (f)(1) the filer claims the child,
+  # 24,400 < 29,868 and 32,100 > 22,032. Under (f)(2)(ii), 56,500 > 44,268.
+  output:
+    people:
+      grandparent: {medicaid_household_size: 2, medicaid_household_income: 24400.0000, is_medicaid_eligible: true}
+      parent: {medicaid_household_size: 1, medicaid_household_income: 32100.0000, is_medicaid_eligible: false}
+      child: {is_medicaid_eligible: false}
 
 - name: Claim repair one cent below the tie
   period: 2026
@@ -611,10 +620,11 @@
       second: {<<: *partner, person_id: 2}
       child_of_3: {<<: *four, person_id: 3, parent_1_id: 1}
       child_of_5: {<<: *four, person_id: 4, parent_1_id: 1}
-  # Only one parent identified. 23,000 < 44,268 for three.
+  # No second parent ID or count. Keep main for each twin, since
+  # 23,000 + 40,000 = 63,000 > 53,460 with both possible parents.
   output:
     people:
-      child_of_3: &one_parent {medicaid_household_size: 3, medicaid_household_income: 23000.0000, is_medicaid_eligible: true}
+      child_of_3: &one_parent {medicaid_household_size: 4, medicaid_household_income: 63000.0000, is_medicaid_eligible: false}
       child_of_5: *one_parent
 
 - name: Claim repair counts a nonfiling parent with child counts
@@ -625,10 +635,11 @@
       grandparent: {age: 50, employment_income: 40000, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 25, employment_income: 12000, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: *child_of_5
-  # 12,000 < 16,100 so only 40,000 counts. 12 * ceil(27,320 * 1.62 / 12) = 44,268.
-  output: &nonfiling_child
+  # Both report the only child. Under (f)(3) the nonfiling parent is
+  # still a parent. 40,000 + 12,000 = 52,000 > 44,268.
+  output:
     people:
-      child: {medicaid_household_size: 3, medicaid_household_income: 40000.0000, is_medicaid_eligible: true}
+      child: {medicaid_household_size: 3, medicaid_household_income: 52000.0000, is_medicaid_eligible: false}
 
 - name: Claim repair counts a nonfiling parent without links
   period: 2026
@@ -639,7 +650,9 @@
       parent: &nonfiling {age: 25, employment_income: 12000, is_tax_unit_dependent: true}
       child: *child_of_5
   # Three members and only the head's wages, 40,000 < 44,268.
-  output: *nonfiling_child
+  output:
+    people:
+      child: {medicaid_household_size: 3, medicaid_household_income: 40000.0000, is_medicaid_eligible: true}
 
 - name: Claim repair just below the child limit
   period: 2026
@@ -831,3 +844,259 @@
     people: {<<: *inferred, child: {<<: *child_of_5, age: 15}}
   # 28 - 15 > 12. With one child, 26,000 < 29,868.
   output: *inferred_split
+
+# PA 2026. Under 42 CFR 435.603(f)(2)-(3), keep main's two possible
+# parents without a second parent ID or an own-child count. The child
+# limit for three is 12 x ceil(27,320 x 1.62 / 12) = 44,268.
+# MACStats Exhibit 22 PA FY 2024 times CMS NHE growth, 16,486 / 15,474
+# x 13,082 / 12,442. Child 5,126.28 becomes 5,742.4732, parent 6,486.92
+# becomes 7,266.6659 and other adult 7,974.18 becomes 8,932.6987.
+- name: Closing one child names only the filer
+  period: 2026
+  input: &one_unknown
+    <<: *grandparent_home
+    people: &one_people
+      grandparent: &a {person_id: 1, age: 39, employment_income: 31186, is_tax_unit_head: true}
+      parent: &b {person_id: 2, age: 28, employment_income: 25851, is_tax_unit_dependent: true}
+      child: &c {person_id: 3, parent_1_id: 1, age: 1, is_tax_unit_dependent: true}
+  # 31,186 + 25,851 = 57,037 > 44,268.
+  output: &one_out {people: {child: {medicaid_household_size: 3, medicaid: 0.0000}}}
+
+- name: Closing one child with a reported zero
+  period: 2026
+  input:
+    <<: *one_unknown
+    people: &one_zero {<<: *one_people, parent: {<<: *b, own_children_in_household: 0}}
+  # One parent. 31,186 < 35,064 for two.
+  output: &one_in {people: {child: {medicaid_household_size: 2, is_medicaid_eligible: true, medicaid: 5742.4732}}}
+
+- name: Closing two children name only the filer
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people: &two_people
+      first: {<<: *a, age: 37, employment_income: 41502}
+      second: &d {<<: *b, age: 26, employment_income: 28926}
+      child_of_3: {<<: *c, person_id: 4, age: 2}
+      child_of_5: *c
+  # Without the second ID or count keep main. 41,502 + 28,926 = 70,428 > 53,460.
+  output: &two_out
+    people:
+      child_of_3: &four_out {medicaid_household_size: 4, medicaid: 0.0000}
+      child_of_5: *four_out
+
+- name: Closing two children with a reported zero
+  period: 2026
+  input:
+    <<: *unmarried_home
+    people: &two_zero {<<: *two_people, second: {<<: *d, own_children_in_household: 0}}
+  # One parent. 41,502 < 44,268 for three.
+  output: &two_in
+    people:
+      child_of_3: &three_in {medicaid_household_size: 3, is_medicaid_eligible: true, medicaid: 5742.4732}
+      child_of_5: *three_in
+
+- name: Closing both adults report the only child
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &both_people
+      grandparent: {age: 43, employment_income: 32000, own_children_in_household: 1, is_tax_unit_head: true}
+      parent: {age: 30, employment_income: 25500, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: *four
+  # 32,000 > 29,868, 25,500 > 22,032 and 57,500 > 44,268.
+  output: &both_out
+    medicaid_household_size: [2, 1, 3]
+    medicaid: [0.0000, 0.0000, 0.0000]
+
+- name: Closing student aged 19
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &students
+      grandparent: {<<: *grandparent, age: 59, employment_income: 24600}
+      parent: {<<: *parent, age: 37, employment_income: 26500}
+      child: &student {<<: *child, age: 19, is_full_time_student: true}
+  # IRC 152(c)(3)-(4). 24,600 < 26,500 so the parent claims the student.
+  # 24,600 > 22,032 for one and 26,500 < 29,868 for two.
+  output: &student_out
+    medicaid_household_size: [1, 2, 2]
+    is_medicaid_eligible: [false, true, true]
+    medicaid: [0.0000, 7266.6659, 8932.6987]
+
+- name: Closing unassigned children
+  period: 2026
+  input:
+    people: &uncertain
+      g: {<<: *grandparent, age: 54, employment_income: 31200, own_children_in_household: 2}
+      p: {<<: *parent, age: 29, employment_income: 32300, own_children_in_household: 2}
+      x: {<<: *child, age: 3}
+      y: *child_of_5
+      z: {age: 10, is_tax_unit_dependent: true}
+    marital_units: &five_singles
+      g: {members: [g]}
+      p: {members: [p]}
+      x: {members: [x]}
+      y: {members: [y]}
+      z: {members: [z]}
+    tax_units: &five_units
+      five: &five {members: [g, p, x, y, z]}
+    families: *five_units
+    spm_units: *five_units
+    households: &five_pa
+      five: {<<: *five, state_code: PA}
+  # Each has one count left for two children. Without y and z's IDs
+  # keep main's 31,200 + 32,300 = 63,500, above both limits for five.
+  output: &uncertain_out
+    people:
+      g: {medicaid: 0.0000}
+      z: {medicaid: 0.0000}
+
+# Each pair keeps the separate calculations above in both orders.
+# 57,037 exceeds 44,268 while 41,502 is below it.
+- name: Closing missing count before zero
+  period: 2026
+  input: &pair
+    people: {<<: [*two_zero, *one_people]}
+    marital_units: {<<: [*unmarried_apart, *apart]}
+    tax_units: &pair_units {one: *generations, two: *unmarried}
+    families: *pair_units
+    spm_units: *pair_units
+    households: {one: *linked_pa, two: *couple_pa}
+  output: &pair_out
+    medicaid: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 5742.4732, 5742.4732]
+
+- name: Closing zero before missing count
+  period: 2026
+  input: &reverse_pair
+    people: {<<: [*one_people, *two_zero]}
+    marital_units: {<<: [*apart, *unmarried_apart]}
+    tax_units: &pair_back {two: *unmarried, one: *generations}
+    families: *pair_back
+    spm_units: *pair_back
+    households: {two: *couple_pa, one: *linked_pa}
+  output:
+    medicaid: [0.0000, 0.0000, 5742.4732, 5742.4732, 0.0000, 0.0000, 0.0000]
+
+# 31,186 is below 35,064 while 70,428 exceeds 53,460.
+- name: Closing zero before two children naming one parent
+  period: 2026
+  input: {<<: *pair, people: {<<: [*two_people, *one_zero]}}
+  output:
+    medicaid: [0.0000, 0.0000, 5742.4732, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Closing two children naming one parent before zero
+  period: 2026
+  input: {<<: *reverse_pair, people: {<<: [*one_zero, *two_people]}}
+  output:
+    medicaid: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 5742.4732]
+
+# Both counts identify the only child at 57,500. In the other home
+# the missing IDs preserve main's 63,500 except for x at 32,300.
+- name: Closing shared child before ambiguous counts
+  period: 2026
+  input: &large_pair
+    people: {<<: [*uncertain, *both_people]}
+    marital_units: {<<: [*five_singles, *apart]}
+    tax_units: &large_units {one: *generations, five: *five}
+    families: *large_units
+    spm_units: *large_units
+    households: {one: *linked_pa, five: {<<: *five, state_code: PA}}
+  output:
+    medicaid: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 5742.4732, 0.0000, 0.0000]
+
+- name: Closing ambiguous counts before shared child
+  period: 2026
+  input: &large_back
+    people: {<<: [*both_people, *uncertain]}
+    marital_units: {<<: [*apart, *five_singles]}
+    tax_units: &large_reverse {five: *five, one: *generations}
+    families: *large_reverse
+    spm_units: *large_reverse
+    households: {five: {<<: *five, state_code: PA}, one: *linked_pa}
+  output:
+    medicaid: [0.0000, 0.0000, 5742.4732, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+# 26,500 qualifies for two. The other home's zero leaves 41,502 for three.
+- name: Closing student before reported zero
+  period: 2026
+  input: {<<: *pair, people: {<<: [*two_zero, *students]}}
+  output:
+    medicaid: [0.0000, 7266.6659, 8932.6987, 0.0000, 0.0000, 5742.4732, 5742.4732]
+
+- name: Closing reported zero before student
+  period: 2026
+  input: {<<: *reverse_pair, people: {<<: [*students, *two_zero]}}
+  output:
+    medicaid: [0.0000, 0.0000, 5742.4732, 5742.4732, 0.0000, 7266.6659, 8932.6987]
+
+# IRC 152(c)(3)(A). Under 19 qualifies without study. Full-time study
+# extends the test through 23 only. The parent has the higher AGI.
+- name: Closing student age boundaries in increasing order
+  period: 2026
+  input: &ages
+    people: &age_people
+      grandparent: *grandparent
+      parent: {<<: *parent, age: 40, employment_income: 41000}
+      child: {<<: *student, age: 18}
+      first: *grandparent
+      second: {<<: *parent, age: 40, employment_income: 41000}
+      child_of_3: {<<: *student, age: 20}
+      child_of_5: {<<: *student, age: 22, person_id: 4}
+      g: *grandparent
+      p: {<<: *parent, age: 40, employment_income: 41000}
+      x: {<<: *student, age: 23}
+      y: {<<: *student, age: 24, person_id: 4}
+      z: {<<: *student, age: 25, person_id: 5}
+    marital_units: {<<: [*apart, *unmarried_apart, *five_singles]}
+    tax_units: &age_units {one: *generations, two: *unmarried, five: *five}
+    families: *age_units
+    spm_units: *age_units
+    households: {one: *linked_pa, two: *couple_pa, five: {<<: *five, state_code: PA}}
+  output: &age_out
+    people:
+      child: &claimed_student {medicaid_claimed_by_listed_parent: true}
+      child_of_3: *claimed_student
+      child_of_5: *claimed_student
+      x: *claimed_student
+      y: &older_student {medicaid_claimed_by_listed_parent: false}
+      z: *older_student
+
+- name: Closing student age boundaries in reverse household order
+  period: 2026
+  input:
+    <<: *ages
+    tax_units: &age_back {five: *five, two: *unmarried, one: *generations}
+    families: *age_back
+    spm_units: *age_back
+    households: {five: {<<: *five, state_code: PA}, two: *couple_pa, one: *linked_pa}
+  output: *age_out
+
+# The first child names an absent second parent. The other two name a
+# filer whose own parent is the listed adult. Neither home has another
+# possible parent. 31,186 < 35,064 for two and 41,502 < 44,268 for three.
+- name: Closing another parent ID before a grandparent ID
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: [*two_people, *one_people]
+      child: &absent_id {<<: *c, parent_2_id: 99}
+      first: &younger_filer {<<: *a, age: 37, employment_income: 41502, parent_1_id: 2}
+      second: &older_parent {<<: *d, age: 60}
+  output: &different_ids
+    people:
+      child: {medicaid_household_size: 2, medicaid: 5742.4732}
+      child_of_3: *three_in
+      child_of_5: *three_in
+
+- name: Closing a grandparent ID before another parent ID
+  period: 2026
+  input:
+    <<: *reverse_pair
+    people:
+      <<: [*one_people, *two_people]
+      child: *absent_id
+      first: *younger_filer
+      second: *older_parent
+  output: *different_ids
