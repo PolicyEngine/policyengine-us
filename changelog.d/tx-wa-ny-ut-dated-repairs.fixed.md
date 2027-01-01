@@ -1,0 +1,1 @@
+Calculate missing Texas Lifeline income ratios from 2025 when another household supplies a ratio, preventing up to $300 a year in excess nonrural Tribal support.
