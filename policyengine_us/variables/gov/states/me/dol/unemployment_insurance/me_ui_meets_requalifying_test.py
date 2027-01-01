@@ -81,5 +81,6 @@ class me_ui_meets_requalifying_test(Variable):
             # A form can come later still within 14 days of pay day (§ 2(D)) or
             # with good cause (§ 2(D)(1)). Those days are not covered here.
             last_filing_day=34,
+            filing_days=person("unemployment_insurance_filing_day", period),
             maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
         )
