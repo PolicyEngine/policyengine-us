@@ -431,7 +431,9 @@
       <<: *sharing_people
       younger: {<<: *young, shares_childcare_bill: true}
   output:
-    il_tanf: 6984
+    # PM 08-01-02-d: $2,100 / 24 = $87.50 for the teen. PM 10-01-02
+    # rounds the grant down each month: 9 x $664 + 3 x $684.
+    il_tanf: 8028
 
 - name: Recipient limit with a sharing entry only in the first family
   period: 2026

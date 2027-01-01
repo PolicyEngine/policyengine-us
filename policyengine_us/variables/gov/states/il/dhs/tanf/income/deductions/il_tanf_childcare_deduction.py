@@ -157,10 +157,9 @@ def il_tanf_recipient_charges(spm_unit, period):
     entered = reported(person, "shares_childcare_bill", year)
     if not entered.any():
         return charge
-    older = recipient & (person("age_in_month", period) >= 13)
     marked = entered & person("shares_childcare_bill", year)
-    only_older = spm_unit.any(marked) & ~spm_unit.any(marked & ~older)
-    use_shares = only_older & ~spm_unit.any(charge > 0)
+    all_recipients = spm_unit.any(marked) & ~spm_unit.any(marked & ~recipient)
+    use_shares = all_recipients & ~spm_unit.any(charge > 0)
     bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     use_net = (bill == 0) & reported(spm_unit, "childcare_expenses", year)
     if use_net.any():
