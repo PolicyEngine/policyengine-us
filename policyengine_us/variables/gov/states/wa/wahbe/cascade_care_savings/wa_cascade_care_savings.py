@@ -171,7 +171,22 @@ class wa_cascade_care_savings(Variable):
         annual = min_(base_annual, cap)
         dated = (plan < 0) & (monthly >= 0).any(axis=0) & ((share == 1) | aligned)
         months = max_(1, MONTHS_IN_YEAR * share)
-        net = max_(0, prices - aca_ptc / months)
+        # Spread a reported annual credit. For a calculated credit, match
+        # each month's benchmark to that month's plan (26 CFR 1.36B-3(d)).
+        credit = aca_ptc / months
+        calculate = dated & (aca_ptc > 0) & ~reported(tax_unit, "aca_ptc", period)
+        if calculate.any():
+            income = max_(0, tax_unit("aca_magi", period)).astype(np.float64)
+            rate = tax_unit("aca_required_contribution_percentage", period)
+            contribution = income * rate / MONTHS_IN_YEAR
+            benchmark = np.stack(
+                [
+                    tax_unit("aca_ptc_slcsp", month)
+                    for month in period.get_subperiods(MONTH)
+                ]
+            )
+            credit = where(calculate, max_(0, benchmark - contribution), credit)
+        net = max_(0, prices - credit)
         awards = min_(base_annual / months, net)
         annual = where(dated, awards.sum(axis=0), annual)
         eligible = tax_unit("wa_cascade_care_savings_eligible", period)
