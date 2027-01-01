@@ -17,7 +17,9 @@ def _raises_child(person, period):
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
-    child = minor & person("is_ar_sra_age_eligible", period)
+    child = person("is_ar_sra_age_eligible", period) & (
+        person("childcare_attending_days_per_month", year) > 0
+    )
     first, second = co_resident_parent_indices(person, year)
     unlinked_child = child & (first < 0) & (second < 0)
     custodian = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(

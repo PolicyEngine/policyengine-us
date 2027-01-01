@@ -477,3 +477,79 @@
   # 90,695 > 64,459.92 in the first home, income 0 in the second.
   output:
     ar_sra: [0.0000, 770.0000]
+
+- <<: *case
+  name: SRA attendance, grandfather with a 12-year-old son outside care
+  input: &son_home
+    people: &son_people
+      parent: *daughter
+      child: *grandchild
+      relative: &two_children {<<: *grandfather, own_children_in_household: 2}
+      son: &twelve {<<: *teenager, age: 12}
+    tax_units: &son_returns
+      family: &family_return {members: [parent, child]}
+      other: {members: [relative, son]}
+    spm_units:
+      family: &four_budget {<<: *budget, members: [parent, child, relative, son]}
+    households:
+      home: &four_home {<<: *house, members: [parent, child, relative, son]}
+  # FSU §4.1. Only the toddler attends. Her mother earns $0, so 22 x $35 = $770.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA attendance, grandfather with a 12-year-old son in care
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      son: {<<: *twelve, childcare_attending_days_per_month: 1}
+  # His father earns $90,000 / 12 = $7,500, above 85% x $90,280 / 12.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA attendance, farmer with a disabled 18-year-old in care
+  input: &disabled_home
+    people:
+      farmer: &linked_farmer {<<: *adult, age: 41, person_id: 11, farm_operations_income: 90_000}
+      student: &student
+        <<: *child
+        age: 18
+        is_disabled: true
+        is_full_time_college_student: true
+        pre_subsidy_childcare_expenses: 20_000
+        person_id: 12
+        parent_1_id: 11
+    tax_units:
+      farm: &farm_return {members: [farmer, student]}
+    spm_units:
+      farm: &farm_budget {<<: *budget, members: [farmer, student]}
+    households:
+      farm: &farm_house {<<: *house, members: [farmer, student]}
+  # CCDF §2.2.1 covers disability through 18. $90,000 > 85% x $61,390.40.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA attendance, grandfather before farmer with disabled student
+  input:
+    people: {<<: *son_people, farmer: *linked_farmer, student: *student}
+    tax_units: {<<: *son_returns, farm: *farm_return}
+    spm_units: {family: *four_budget, farm: *farm_budget}
+    households: {home: *four_home, farm: *farm_house}
+  # Toddler gets 22 x $35. The farm exceeds the two-person limit.
+  output: {ar_sra: [770.0000, 0.0000]}
+
+- <<: *case
+  name: SRA attendance, farmer with disabled student before grandfather
+  input:
+    people:
+      farmer: *linked_farmer
+      student: *student
+      parent: *daughter
+      child: *grandchild
+      relative: *two_children
+      son: *twelve
+    tax_units: {farm: *farm_return, family: *family_return, other: {members: [relative, son]}}
+    spm_units: {farm: *farm_budget, family: *four_budget}
+    households: {farm: *farm_house, home: *four_home}
+  # Farm exceeds the limit. Toddler gets 22 x $35.
+  output: {ar_sra: [0.0000, 770.0000]}
