@@ -157,3 +157,46 @@
   # four pay 4 x $58, and five or more pay the weekly rate.
   output:
     de_poc_maximum_weekly_benefit: [190.0000, 190.0000, 27.0000, 232.0000, 255.0000, 135.0000]
+
+- name: Delaware authorized care with zero weekly hours beside omitted hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people:
+      p: *worker
+      t: *young
+      s: &zero {<<: *older, childcare_hours_per_week: 0}
+      q: *worker
+      u: *young
+      v: *older
+  # $290 alone versus $290 + $255, then $319 alone versus $319 + $280.50.
+  # Multiply each weekly amount by 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667], 2026-10: [1382.3333, 2597.8333]}
+
+- name: Delaware authorized care with omitted hours beside zero weekly hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people: {p: *worker, t: *young, s: *older, q: *worker, u: *young, v: *zero}
+  # Reverse the families. ($290 + $255) and $290, each x 52 / 12.
+  output:
+    de_poc: {2026-09: [2361.6667, 1256.6667]}
+
+- name: Delaware authorized care with zero or one daily hour on a shared bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people:
+      p: *worker
+      t: *young
+      s: {<<: *older, childcare_hours_per_day: 0}
+      q: *worker
+      u: *young
+      v: {<<: *zero, childcare_hours_per_day: 1}
+  # One positive hour establishes attendance. $290 and ($290 + $255) x 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667]}

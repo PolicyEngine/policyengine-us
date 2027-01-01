@@ -1,2 +1,3 @@
-Include Delaware children explicitly sharing a child care bill when only a sibling has reported hours.
-Use weekly hours and days of care to determine Delaware Purchase of Care school-age rates when daily hours are missing.
+Delaware Purchase of Care now pays for reported days below a full week. In 2026, a schoolchild attending three four-hour days receives $5,928 a year at a center.
+When a sibling attends, a reported bill share can establish care if hours are missing. Reporting zero hours without any positive hours leaves only the attending sibling's benefit.
+Daily hours still determine the school-age rate when supplied. Otherwise weekly hours are divided by reported days, assuming five days when omitted. In 2026, 20 hours over six days with days omitted can pay $9,880 instead of $7,020. A toddler and a schoolchild averaging 21.25 hours across school and summer weeks can receive $25,337 instead of $23,192 because one average cannot distinguish those schedules.
