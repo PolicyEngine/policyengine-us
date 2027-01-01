@@ -144,11 +144,15 @@ class va_tanf_childcare_deduction(Variable):
         # weekly schedule, use only that worker's own annual entry.
         missing = (monthly_hours == -1) & (weekly_hours == 0) & (earnings > 0)
         if np.any(missing):
-            annual = entered_values(person, "va_tanf_dependent_care_monthly_hours", year)
+            annual = entered_values(
+                person, "va_tanf_dependent_care_monthly_hours", year
+            )
             if annual is not None:
                 schedule = np.asarray(annual, dtype=np.float64)
-                part_time |= missing & (schedule >= 0) & (
-                    schedule < getattr(p, "full_time_monthly_hours", 0)
+                part_time |= (
+                    missing
+                    & (schedule >= 0)
+                    & (schedule < getattr(p, "full_time_monthly_hours", 0))
                 )
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
         works = (hours > 0) | (earnings > 0)

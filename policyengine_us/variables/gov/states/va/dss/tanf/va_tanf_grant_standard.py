@@ -20,7 +20,9 @@ def standard_unit_size(spm_unit, period):
     # §§302.7 D.1 and 302.4: an explicit nonparticipant remains outside
     # even when another adult receives SSI. Without an entry the relative
     # can be the caretaker in that adult's place.
-    entered = reported(spm_unit, "va_tanf_has_nonparticipating_relative", period.this_year)
+    entered = reported(
+        spm_unit, "va_tanf_has_nonparticipating_relative", period.this_year
+    )
     person = spm_unit.members
     left_out = ~person("va_tanf_unit_member", period)
     child = person("va_tanf_is_dependent_child", period)

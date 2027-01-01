@@ -1,5 +1,5 @@
 # Virginia TANF Manual §§ 302.8 A–B and 304 Appendix 2, Arlington.
-# Four people get $681 until the younger parent turns 18. Then 2 × $489.
+# Missing day means day 2. Keep $681 through the birthday month, then 2 × $489.
 - name: Younger parent turns 18 in December
   period: 2026
   input: &generations
@@ -15,7 +15,7 @@
     households:
       first: &home {<<: *first, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    va_tanf: {2026-11: 681, 2026-12: 978, 2026: 8469} # 11 × 681 + 978
+    va_tanf: {2026-11: 681, 2026-12: 681, 2026: 8172} # 12 × 681
 
 - name: Younger parent turns 18 in July
   period: 2026
@@ -23,7 +23,7 @@
     <<: *generations
     people: {<<: *december, younger: {<<: *younger, social_security_birth_month: 7}}
   output:
-    va_tanf: 9954 # 6 × (681 + 978)
+    va_tanf: 9657 # 7 × 681 + 5 × 978
 
 - name: Younger parent turns 18 in January
   period: 2026
@@ -31,7 +31,7 @@
     <<: *generations
     people: {<<: *december, younger: {<<: *younger, social_security_birth_month: 1}}
   output:
-    va_tanf: 11736 # 12 × 978
+    va_tanf: 11439 # 681 + 11 × 978
 
 - name: December parent beside a parent with no reported birth month
   period: 2026
@@ -51,7 +51,7 @@
       first: *home
       second: &other {<<: [*second, *home]}
   output:
-    va_tanf: [8469, 11736] # Missing month keeps 12 × 978.
+    va_tanf: [8172, 11736] # 12 × 681. Missing month keeps 12 × 978.
 
 - name: Parent with no reported month before the December parent
   period: 2026
@@ -59,7 +59,7 @@
     <<: *birthdays
     spm_units: {second: *second, first: *first}
   output:
-    va_tanf: [11736, 8469]
+    va_tanf: [11736, 8172] # 12 × 978 and 12 × 681.
 
 - name: July parent beside a January parent
   period: 2026
@@ -73,7 +73,7 @@
       child: {age: 7, person_id: 7, parent_1_id: 5}
       infant: {age: 1, person_id: 8, parent_1_id: 6}
   output:
-    va_tanf: [9954, 11736]
+    va_tanf: [9657, 11439] # 7 × 681 + 5 × 978 and 681 + 11 × 978.
 
 - name: January parent before the July parent
   period: 2026
@@ -81,7 +81,7 @@
     <<: *summer
     spm_units: {second: *second, first: *first}
   output:
-    va_tanf: [11736, 9954]
+    va_tanf: [11439, 9657] # 681 + 11 × 978 and 7 × 681 + 5 × 978.
 
 # § 305.3 B.5. At 30 hours, ($700 - $209) × .8 = $392.80 through
 # September, then ($700 - $217) × .8 = $386.40. Drop cents monthly.
@@ -152,23 +152,29 @@
     # § 305.3 B.5. $489 less $392.80 or $386.40, no adult care.
     va_tanf: 1170 # 9 × 96 + 3 × 102
 
-- name: Care for an incapacitated grandmother in the unit
+- name: Care for an incapacitated father in the unit
   period: 2026
   input:
-    <<: *adult_care
-    # A 70-year-old can qualify for calculated SSI even without a report.
-    people: {<<: *three, grandmother: &member {<<: *senior, receives_ssi: false, ssi: 0}}
+    people:
+      mother: &mom {<<: *worker, person_id: 10}
+      child: &son {<<: *eight, parent_1_id: 10, parent_2_id: 20}
+      father: &dad {age: 35, person_id: 20, is_incapable_of_self_care: true, ssi: 0, care_expenses: 2400}
+    tax_units: &parents
+      first: &trio {members: [mother, child, father]}
+    spm_units: *parents
+    households:
+      first: {<<: [*trio, *home]}
   output:
-    # $587 - earnings + min($200, $175) gives 9 × 369 + 3 × 375.
+    # §302.3 (4) includes the father. $587 - earnings + $175 gives 9 × 369 + 3 × 375.
     va_tanf: 4446
 
 - name: Adult care with the SSI grandmother first
   period: 2026
   input: &adults
-    people: {<<: *three, parent: *worker, son: *eight, relative: *member}
+    people: {<<: *three, parent: *mom, son: *son, father: *dad}
     tax_units: &kin_pair
       first: *kin
-      second: &other_kin {members: [parent, son, relative]}
+      second: &other_kin {members: [parent, son, father]}
     spm_units: *kin_pair
     households:
       first: *kin_home
@@ -176,7 +182,7 @@
   output:
     va_tanf: [1170, 4446]
 
-- name: Adult care with the participating grandmother first
+- name: Adult care with the participating father first
   period: 2026
   input:
     <<: *adults
@@ -252,3 +258,287 @@
     spm_units: {two: *other_care, one: *care}
   output:
     va_tanf: [2610, 1730]
+
+- name: Arlington monthly ages show the younger parent is 18 from August
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *december
+      younger:
+        <<: *younger
+        social_security_birth_month: 7
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  output:
+    va_tanf: 9657 # §302.8 A, 7 × 681 + 5 × 978
+
+- name: Arlington younger parent remains 17
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *december, younger: {<<: *younger, age: 17}}
+  output:
+    va_tanf: 8172
+
+- name: Arlington younger parent already 19
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *december, younger: {<<: *younger, age: 19}}
+  output:
+    va_tanf: 11736
+
+- name: Arlington younger parent already 21
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *december, younger: {<<: *younger, age: 21}}
+  output:
+    va_tanf: 11736
+
+- name: Arlington pooled infant bill with two older children filing separately
+  period: 2026
+  input: &large_pool
+    people:
+      mother: *worker
+      infant: *excluded
+      seven: {<<: *filer, age: 7}
+      nine: {<<: *filer, age: 9}
+    tax_units:
+      one: {members: [mother, infant]}
+      two: {members: [seven]}
+      three: {members: [nine]}
+    spm_units:
+      one: {members: &large_members [mother, infant, seven, nine], childcare_expenses: 4800}
+    households:
+      one: {<<: *home, members: *large_members}
+  output:
+    # Without bills, retain the smaller pooled limit of $200.
+    va_tanf: 4746 # 9 × 394 + 3 × 400
+
+- name: Arlington itemized bill belongs only to the SSI infant
+  period: 2026
+  input:
+    <<: *large_pool
+    people:
+      mother: *worker
+      infant: {<<: *excluded, va_tanf_dependent_care_expenses: 4800}
+      seven: {<<: *filer, age: 7, va_tanf_dependent_care_expenses: 0}
+      nine: {<<: *filer, age: 9, va_tanf_dependent_care_expenses: 0}
+  output:
+    va_tanf: 2346 # §305.3 B.5.c, 9 × 194 + 3 × 200
+
+- name: Arlington both children claimed elsewhere and no bill allocation
+  period: 2026
+  input:
+    <<: *pool
+    people: {<<: *siblings, infant: {<<: *filer, age: 1, receives_ssi: true}}
+    tax_units:
+      one: {members: [mother]}
+      two: {members: [infant]}
+      three: {members: [child]}
+  output:
+    va_tanf: 1170 # No dependent on the mother's return, 9 × 96 + 3 × 102.
+
+- name: Arlington SSI grandmother with two children on another return
+  period: 2026
+  input: &pooled_adult
+    people:
+      mother: *mom
+      adult: *senior
+      eight: {<<: *filer, age: 8, parent_1_id: 10}
+      five: {<<: *filer, age: 5, parent_1_id: 10}
+    tax_units:
+      one: {members: [mother, adult]}
+      two: {members: [eight]}
+      three: {members: [five]}
+    spm_units:
+      one: {members: &pooled_members [mother, adult, eight, five]}
+    households:
+      one: {<<: *home, members: *pooled_members}
+  output:
+    va_tanf: 2346 # §305.3 B.5.c, 9 × 194 + 3 × 200
+
+- name: Arlington annual part-time hours with no weekly schedule
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother:
+        age: 33
+        self_employment_income_before_lsr: 9600
+        va_tanf_dependent_care_monthly_hours: {2026: 100, 2026-02: -1, 2026-03: -1, 2026-04: -1, 2026-05: -1, 2026-06: -1, 2026-07: -1, 2026-08: -1, 2026-09: -1, 2026-10: -1, 2026-11: -1, 2026-12: -1}
+      infant: *included
+  output:
+    va_tanf: 1650 # §305.3 B.5, 9 × 136 + 3 × 142
+
+- name: Arlington pooled care for an included incapacitated father
+  period: 2026
+  input:
+    <<: *pooled_adult
+    people:
+      mother: *mom
+      adult: *dad
+      eight: {<<: *filer, age: 8, parent_1_id: 10, parent_2_id: 20}
+      five: {<<: *filer, age: 5, parent_1_id: 10, parent_2_id: 20}
+  output:
+    va_tanf_childcare_deduction: 2100.0000 # 12 × $175
+
+- name: Arlington child support eliminates one of two equal grants
+  period: 2026
+  input: &support
+    <<: *generations
+    people: &grown
+      <<: *december
+      younger: {<<: *younger, age: 26}
+    spm_units:
+      first: {<<: *first, va_tanf_child_support_received: 7800}
+  output:
+    va_tanf: 5868 # $650 less $100 exceeds $489. The other unit keeps 12 × $489.
+
+- name: Arlington support fully disregarded for two units
+  period: 2026
+  input:
+    <<: *support
+    spm_units:
+      first: {<<: *first, va_tanf_child_support_received: 1200}
+  output:
+    va_tanf: 11736
+
+- name: Arlington unequal grants use the lower payment when support is unassigned
+  period: 2026
+  input:
+    people:
+      <<: *grown
+      sibling: {age: 5, person_id: 5, parent_1_id: 1}
+    tax_units: &five_units
+      first: &five_members {members: [older, younger, schoolchild, baby, sibling]}
+    families: *five_units
+    spm_units:
+      first: {<<: *five_members, va_tanf_child_support_received: 7800}
+    households:
+      first: {<<: [*five_members, *home]}
+  output:
+    va_tanf: 6312 # 12 × min(587, 489 + 587 - 550)
+
+- name: Arlington nonparticipating grandmother beside another SSI adult
+  period: 2026
+  input: &extended
+    people:
+      mother: &daughter {age: 33, person_id: 10, parent_1_id: 20}
+      grandmother: &grand {age: 60, person_id: 20}
+      child: &linked {age: 8, parent_1_id: 10}
+      other: {age: 30, receives_ssi: true}
+    tax_units: &extended_units
+      first: &extended_members {members: [mother, grandmother, child, other]}
+    families: *extended_units
+    spm_units:
+      first: {<<: *extended_members, va_tanf_has_nonparticipating_relative: true}
+    households:
+      first: {<<: [*extended_members, *home]}
+  output:
+    va_tanf: 5868 # §§302.7 D.1 and 302.4, 12 × $489
+
+- name: Arlington mother starts SSI in July beside a nonparticipating grandmother
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      mother: {<<: *daughter, receives_ssi: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      grandmother: *grand
+      child: *linked
+      other: &little {age: 5, parent_1_id: 10}
+  output:
+    va_tanf: 6456 # 6 × ($587 + $489)
+
+- name: Arlington grandmother without a participation entry beside an SSI mother
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      mother: {<<: *daughter, receives_ssi: true}
+      grandmother: *grand
+      child: *linked
+      other: *little
+    spm_units: *extended_units
+  output:
+    va_tanf: 7044
+
+- name: Arlington small interest does not disqualify a working mother
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      mother: {<<: *daughter, self_employment_income_before_lsr: 14100, weekly_hours_worked_before_lsr: 30, interest_income: 60}
+      grandmother: *grand
+      child: {<<: *linked, va_tanf_dependent_care_expenses: 2100}
+      other: {<<: *little, va_tanf_dependent_care_expenses: 2100}
+    spm_units:
+      first: {<<: *extended_members, childcare_expenses: 4200}
+  output:
+    # §305.4 A.37. Floor $587 - .8 × ($1,175 - $209 or $217) + $350.
+    va_tanf: 1986 # 9 × 164 + 3 × 170
+
+- name: Arlington annual interest one cent below the limit before and after July
+  period: 2024
+  input:
+    state_code: VA
+    interest_income: 119.99
+  output:
+    va_tanf_unearned_income_before_deductions: {2024-06: 9.9992, 2024-07: 0.0000, 2024-08: 0.0000}
+
+- name: Arlington annual interest at the limit counts
+  period: 2026
+  input:
+    state_code: VA
+    interest_income: 120
+  output:
+    va_tanf_unearned_income_before_deductions: 120.0000
+
+- name: Arlington annual interest one cent above the limit counts
+  period: 2026
+  input:
+    state_code: VA
+    interest_income: 120.01
+  output:
+    va_tanf_unearned_income_before_deductions: 120.0100
+
+- name: Arlington annual schedule one hour below full time with no weekly hours
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother: {<<: *schedule, weekly_hours_worked_before_lsr: 0, va_tanf_dependent_care_monthly_hours: {2026: 119, 2026-02: -1}}
+      infant: *included
+  output:
+    va_tanf_childcare_deduction: {2026-02: 120.0000}
+
+- name: Arlington annual schedule exactly full time with no weekly hours
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother: {<<: *schedule, weekly_hours_worked_before_lsr: 0, va_tanf_dependent_care_monthly_hours: {2026: 120, 2026-02: -1}}
+      infant: *included
+  output:
+    va_tanf_childcare_deduction: {2026-02: 200.0000}
+
+- name: Arlington annual schedule one hour above full time with no weekly hours
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother: {<<: *schedule, weekly_hours_worked_before_lsr: 0, va_tanf_dependent_care_monthly_hours: {2026: 121, 2026-02: -1}}
+      infant: *included
+  output:
+    va_tanf_childcare_deduction: {2026-02: 200.0000}
+
+- name: Arlington interest exclusion applies separately to each member
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      mother: {age: 33, interest_income: 119.99}
+      infant: {<<: *included, interest_income: 120}
+  output:
+    va_tanf_unearned_income_before_deductions: 120.0000
