@@ -1,0 +1,64 @@
+- name: The direct Colorado addback starts in 2022.
+  period: 2021
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    adjusted_gross_income: 450_000
+    tax_unit_itemizes: true
+    itemized_taxable_income_deductions: 40_000
+    co_state_addback: 0
+  output:
+    # C.R.S. 39-22-104(3)(p) does not apply in 2021.
+    co_federal_deduction_addback_required: false
+    co_federal_deduction_addback: 0.0000
+
+- name: Overriding eligibility cannot start the amount before 2022.
+  period: 2021
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    co_federal_deduction_addback_required: true
+    itemized_taxable_income_deductions: 40_000
+    co_state_addback: 0
+  output:
+    # No amount before the effective date of (3)(p).
+    co_federal_deduction_addback: 0.0000
+
+- name: The 2022 itemizer threshold includes equality.
+  period: 2022
+  input:
+    state_code: [CO, CO]
+    adjusted_gross_income: [399_999, 400_000]
+    tax_unit_itemizes: [true, true]
+  output:
+    # AGI >= 400,000 under (3)(p).
+    co_federal_deduction_addback_required: [false, true]
+
+- name: The 2025 threshold includes equality.
+  period: 2025
+  input:
+    state_code: [CO, CO]
+    adjusted_gross_income: [299_999, 300_000]
+    tax_unit_itemizes: [true, true]
+  output:
+    # AGI >= 300,000 under (3)(p.5).
+    co_federal_deduction_addback_required: [false, true]
+
+- name: Only qualifying line 9 deductions reduce each 2025 itemizer's excess.
+  period: 2025
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    adjusted_gross_income: [320_000, 320_000, 320_000, 320_000, 320_000]
+    tax_unit_itemizes: [true, true, true, true, true]
+    itemized_taxable_income_deductions: [20_000, 20_000, 20_000, 20_000, 20_000]
+    co_state_addback: [0, 0, 0, 0, 1_000]
+    co_qualified_business_income_deduction_addback: [0, 0, 0, 0, 0]
+    co_other_additions: [3_000, 3_000, 8_000, 9_000, 5_000]
+    co_taxable_state_local_bond_interest: [0, 0, 0, 0, 2_000]
+    co_qualifying_conservation_addback: [0, 3_000, 8_000, 9_000, 3_000]
+  output:
+    # Line 4 = max(20,000 - 12,000 - state tax - conservation, 0).
+    co_federal_deduction_addback: [8_000.0000, 5_000.0000, 0.0000, 0.0000, 4_000.0000]
+    # Total = line 4 + state tax + full line 9, including unrelated amounts.
+    co_additions: [11_000.0000, 8_000.0000, 8_000.0000, 9_000.0000, 10_000.0000]

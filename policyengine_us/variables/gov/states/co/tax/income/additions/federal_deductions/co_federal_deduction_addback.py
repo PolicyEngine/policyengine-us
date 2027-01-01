@@ -29,7 +29,7 @@ class co_federal_deduction_addback(Variable):
     )
     defined_for = "co_federal_deduction_addback_required"
 
-    def formula(tax_unit, period, parameters):
+    def formula_2022(tax_unit, period, parameters):
         p = parameters(period).gov.states.co.tax.income.additions.federal_deductions
         if p.itemized_only:
             deductions = tax_unit("itemized_taxable_income_deductions", period)
@@ -49,4 +49,16 @@ class co_federal_deduction_addback(Variable):
         # included. It excludes a share of state income tax deducted by a
         # partnership or S corporation, which co_state_addback does not include.
         state_income_tax_addback = tax_unit("co_state_addback", period)
-        return max_(deductions - exemption - state_income_tax_addback, 0)
+        excess = deductions - exemption - state_income_tax_addback
+        if period.start.year == 2025:
+            # Rule 39-22-104(3)(p.5): count only conservation deductions
+            # already added back on line 9, excluding bond interest.
+            conservation = tax_unit("co_qualifying_conservation_addback", period)
+            other = tax_unit("co_other_additions", period)
+            bonds = tax_unit("co_taxable_state_local_bond_interest", period)
+            excess = excess - where(
+                tax_unit("tax_unit_itemizes", period),
+                max_(0, min_(conservation, other - bonds)),
+                0,
+            )
+        return max_(excess, 0)

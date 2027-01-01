@@ -20,7 +20,7 @@ class co_federal_deduction_addback_required(Variable):
     )
     defined_for = StateCode.CO
 
-    def formula(tax_unit, period, parameters):
+    def formula_2022(tax_unit, period, parameters):
         p = parameters(period).gov.states.co.tax.income.additions.federal_deductions
         # The statute applies to filers whose AGI is "equal to or exceeding"
         # the threshold, so use >= rather than >.
