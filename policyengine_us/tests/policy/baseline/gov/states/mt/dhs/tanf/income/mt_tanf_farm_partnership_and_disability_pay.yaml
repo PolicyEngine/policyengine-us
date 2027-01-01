@@ -491,3 +491,21 @@
     households: {f: *farm_house, s: *student_house}
   # Reversing the families gives ($725 - $600) * 12 and $575 * 12.
   output: {mt_tanf: [1_500.0000, 6_900.0000]}
+
+- name: Filing caretaker with farm profit beside an unrelated family without income
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1, farm_operations_income: 24_000}
+      grandchild: {age: 8, person_id: 2, parent_1_id: 101, parent_2_id: 102}
+      parent: {age: 40, person_id: 3}
+      child: {age: 8, person_id: 4, parent_1_id: 3}
+    tax_units: &two_returns
+      first: &first_home {members: [grandmother, grandchild]}
+      second: &second_home {members: [parent, child]}
+    spm_units: *two_returns
+    households:
+      first: {<<: *first_home, state_code: MT}
+      second: {<<: *second_home, state_code: MT}
+  # TANF 001: $24,000 / 12 exceeds $1,162. The other family gets $575 * 12.
+  output: {mt_tanf: [0.0000, 6_900.0000]}
