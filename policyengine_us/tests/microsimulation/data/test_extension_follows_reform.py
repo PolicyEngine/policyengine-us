@@ -345,16 +345,17 @@ def test_an_input_on_a_missing_series_per_person_fails_closed():
 
 def test_an_instance_with_an_open_ended_total_reads_its_series_at_once():
     """Core calculates a ``Reform`` instance's series again, so an open-ended
-    reform to a total moves the total's series per person from that date,
-    past the total's last value too."""
+    reform to a total moves the total's series per person from that date.
+    The reform ends the total there, so the series holds the value it has
+    there, past the total's last value too."""
     value = 1.1 * float(system.parameters.get_child(SOI_SS)("2026-01-01"))
     instance = Reform.from_dict({SOI_SS: {"2026-01-01": value}}, country_id="us")(
         system
     )
     series = instance.parameters.get_child(per_capita_path(SOI_SS))
-    population = instance.parameters.get_child(POPULATION)
+    held = value / instance.parameters.get_child(POPULATION)("2026-01-01")
     for date in ("2026-01-01", "2030-01-01"):
-        assert series(date) == pytest.approx(value / population(date), rel=1e-12)
+        assert series(date) == pytest.approx(held, rel=1e-12), date
 
 
 class _SocialSecurityTotal(Reform):
