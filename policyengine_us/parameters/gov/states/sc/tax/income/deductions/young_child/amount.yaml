@@ -6,6 +6,7 @@ values:
   2023-01-01: 4_610
   2024-01-01: 4_790
   2025-01-01: 4_930
+  2026-01-01: 5_040
 
 metadata:
   unit: currency-USD
@@ -30,3 +31,5 @@ metadata:
       href: https://dor.sc.gov/forms-site/Forms/IITPacket_2023.pdf#page=29
     - title: SC 1040 tax form instructions (2024)
       href: https://dor.sc.gov/forms-site/Forms/SC1040Instr_2024.pdf#page=16
+    - title: South Carolina Department of Revenue, What's new for tax year 2026
+      href: https://dor.sc.gov/iit

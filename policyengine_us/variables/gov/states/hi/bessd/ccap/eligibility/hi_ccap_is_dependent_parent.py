@@ -13,15 +13,32 @@ PARENT_AGE_GAP = 15
 
 
 def remaining_own_children(person, period, child):
-    """Reported children beyond named children and possible grown children."""
+    """Reported children beyond named children and possible grown children.
+
+    A grown person whose entries name both parents counts only as the child
+    of those two and of their husbands or wives, who can report a stepchild
+    if they are at least PARENT_AGE_GAP years older.
+    """
     first, second = co_resident_parent_indices(person, period)
+    open_slot = (person("parent_1_id", period) == 0) | (
+        person("parent_2_id", period) == 0
+    )
     age = person("age", period)
     index = np.arange(person.count)
+    filer = person("is_tax_unit_head_or_spouse", period)
     accounted = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.household):
-        named = (first[member] == index) | (second[member] == index)
-        grown = ~child[member] & (age >= age[member] + PARENT_AGE_GAP)
-        accounted += (member >= 0) & (named | grown)
+        at_home = member >= 0
+        named = at_home & ((first[member] == index) | (second[member] == index))
+        stepparent = person.marital_unit.any(named) | (
+            filer & person.tax_unit.any(named & filer)
+        )
+        grown = (
+            ~child[member]
+            & (open_slot[member] | stepparent)
+            & (age >= age[member] + PARENT_AGE_GAP)
+        )
+        accounted += named | (at_home & grown)
     return person("own_children_in_household", period) - accounted
 
 
