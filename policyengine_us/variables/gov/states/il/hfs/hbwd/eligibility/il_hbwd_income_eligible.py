@@ -18,7 +18,7 @@ from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import
 )
 
 
-def adult_budget(person, year, minor, child, earned, other):
+def adult_budget(person, year, minor, child, earned, other, child_limit):
     """Count the same people for income and family size under 120.510(f)."""
     applicant = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -70,6 +70,10 @@ def adult_budget(person, year, minor, child, earned, other):
             & minor[row]
             & ((linked & ~independent[row]) | dependent)
         )
+        # Section 120.510(f)(3) allows each child to be left out.
+        # Since 2022 the guideline increases equally for each child.
+        # Compare the extra income with that increase in annual cents.
+        include &= other[row] <= child_limit
         income += where(include, other[row], 0)
         size += include
     return income, size
@@ -114,7 +118,11 @@ class il_hbwd_income_eligible(Variable):
         # A reported unit budget keeps the unit's guideline as well.
         calculate = ~minor & ~unit.project(reported(unit, name, period))
         if calculate.any():
-            budget, size = adult_budget(person, year, minor, child, earned, other)
+            extra = parameters(year).gov.hhs.fpg.additional_person[group]
+            child_limit = extra.astype(np.float64) * p.income.limit * 100
+            budget, size = adult_budget(
+                person, year, minor, child, earned, other, child_limit
+            )
             income = where(calculate, budget, income)
             limit = where(
                 calculate & (size != person.spm_unit.nb_persons()),
