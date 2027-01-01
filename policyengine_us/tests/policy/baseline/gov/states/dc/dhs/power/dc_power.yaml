@@ -78,3 +78,23 @@
     # The grandparent and grandchild meet the $4,750 limit: $629 - $0 = $629.
     dc_power_eligible: [false, true]
     dc_power: [0, 629]
+
+- name: A disability pension comes off a POWER grant.
+  # The parent can't work. POWER has TANF's factors, standards and methodology (D.C.
+  # Code 4-205.72(a)).
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, weekly_hours_worked: {2026: 0}, disability_benefits: {2026: 2_400}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+    spm_units:
+      unit1: {members: [parent, child], is_tanf_enrolled: {2026-01: false}}
+    households:
+      home1: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    # $629 - $200 a month.
+    dc_tanf: 0
+    dc_power: 429

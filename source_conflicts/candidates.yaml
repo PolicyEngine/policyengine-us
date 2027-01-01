@@ -12,6 +12,32 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us:qualified-tips-sstb-transition
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does a taxpayer in a listed tipped occupation qualify for the tip deduction when the business is a specified service trade or business during the IRS transition?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(d)(2)(B) and the paragraph following (d)(2)(C)
+    url: https://www.law.cornell.edu/uscode/text/26/224#d_2_B
+  - kind: guidance
+    citation: IRS Notice 2025-69, Part III.A.1 and III.A.2, pp. 15–16 and 18
+    url: https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15
+  readings:
+    statute: The trade or business in which the person receives the tips must be outside the specified service trade or business definition. For an employee the employer's business governs.
+    other: For IRS enforcement and administration, treat employees and non-employees in a listed occupation as receiving tips outside a specified service trade or business until January 1 of the first calendar year following publication of final regulations on this specific determination and associated reporting.
+  example: A single filer with a valid SSN and $5,000 of tips from a listed occupation in a specified service trade or business has a $0 deduction under the statutory exclusion, or $5,000 under the IRS transition if all other requirements are met and modified AGI is $100,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction_occupation_requirement_met.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11145
+  state: ruled
+  note: The model applies the statutory exclusion by default. A study may explicitly enable the administrative transition for a covered period. Treasury Decision 10044 reserved the applicable paragraph and did not end the transition.
 - id: us-sc:oss-net-income-limit-equality
   program: optional-state-supplementation
   years:
@@ -21839,6 +21865,34 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:chplus-free-coverage-limit
+  program: chip
+  years:
+    from: 2022
+    type: calendar
+  question: Does a New York family with income above 222 and below 223 percent of the poverty level owe a Child Health Plus premium?
+  sources:
+  - kind: statute
+    citation: N.Y. Public Health Law 2510(9)(e)(i) and (ii)
+    url: https://www.nysenate.gov/legislation/laws/PBH/2510
+  - kind: guidance
+    citation: NY State of Health, 2026 Income Levels for Medicaid, Child Health Plus and Essential Plan
+    url: https://info.nystateofhealth.ny.gov/sites/default/files/2026%20Income%20Levels_for%20Medicaid,%20CHPlus%20&%20EP.pdf
+  - kind: agency-practice
+    citation: New York State Department of Health, Child Health Plus, Eligibility and Cost, revised February 2026
+    url: https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm
+  readings:
+    statute: From October 1, 2022 no payment is required for children "whose family household income is less than two hundred twenty-three percent of the non-farm federal poverty level".
+    other: The chart lists "Free CHPlus" at "< 222% FPL" and the "$15 Premium" at ">222% to 250% FPL". The Department's table ends free insurance for a family of four at $6,105 a month, which is 222 percent.
+  example: In 2026 a couple with two school-age children and $73,400 in wages is at 222.4 percent. The statute charges nothing. The chart charges $30 a month, or $360 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/family_cap.yaml
+    prs: []
+  state: ruled
+  note: PolicyEngine follows the statute. The two limits are $330 of yearly income apart for a family of four in 2026.
 - id: us-ny:child-care-credit-self-employment-earned-income
   program: income-tax
   years:
@@ -29875,12 +29929,12 @@ candidates:
     regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
   example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
     - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
     prs: []
-  state: unreviewed
+  state: ruled
 - id: us-wa:wccc-snap-eligible-or-receiving
   program: child-care-assistance
   years:
@@ -32737,6 +32791,47 @@ candidates:
     (b)(1)(C)(ii)(II), which is for a parent who "is not a single parent". Under the repository's rule that the
     administering agency breaks such ties, the model follows the guide and counts filers who receive the credit and
     do not file jointly.
+- id: us:pell-grant-award-above-remaining-cost
+  program: pell-grant
+  years:
+    from: 2015
+    to: 2023
+    type: program
+    note: A period is the award year that starts in it. The Student Aid Index replaced the expected family contribution from 2024-25.
+  question: Does a Pell Grant stop at the cost of attendance less the expected family contribution when the payment
+    schedule's $100 rows and columns give more?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(b)(3) and (b)(4), 2018 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partA-subpart1-sec1070a.htm
+  - kind: regulation
+    citation: 34 CFR 690.62, July 1, 2022 edition
+    url: https://www.govinfo.gov/content/pkg/CFR-2022-title34-vol4/pdf/CFR-2022-title34-vol4-sec690-62.pdf
+  - kind: guidance
+    citation: GEN-23-02, 2023-2024 Federal Pell Grant Payment Schedule, full-time table (PDF pages 4-5)
+    url: https://fsapartners.ed.gov/sites/default/files/2023-01/2023-24PaymentSchedule.pdf#page=4
+  - kind: manual
+    citation: 2023-2024 Federal Student Aid Handbook, Volume 7, Chapter 2
+    url: https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2023-2024/vol7/ch2-calculating-pell-grants
+  readings:
+    statute: Section 1070a(b)(3) reduces the grant until the grant and the expected family contribution together do not
+      exceed the cost of attendance. Section 1070a(b)(4) then allows no grant below the minimum for the academic year.
+    other: The schedule takes the middle of each $100 row of costs and of each $100 column of contributions, and the
+      handbook says that the Scheduled Award is always taken from the schedule. A cell can exceed the remaining cost
+      by up to $100.
+  example: In 2023-24 a student with a cost of attendance of $4,000 and an expected family contribution of 3,300 has
+    $700 of remaining cost, below the $750 minimum, so the statute gives no grant. The schedule's cell gives $800.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/pell_grant.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11057
+  state: unreviewed
+  note: 34 CFR 690.62 says that the award is based upon the schedules and does not lift the statute's limit, so the model
+    takes the scheduled award and then applies the limit. The two readings differ only for costs less than $50 above
+    the year's maximum grant or below it. The model tests the published minimum, which is at most $40.50 above ten
+    percent of the maximum.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
@@ -35505,6 +35600,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11368
   state: open
+- id: us-mn:mfip-housing-grant-child-only-cases
+  program: mfip
+  years:
+    from: 2015
+    type: calendar
+    note: The housing assistance grant started on July 1, 2015.
+  question: Does a family get the MFIP housing assistance grant if only its children are in the MFIP unit, because its only parent gets SSI or is undocumented?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.32, subdivision 1(a)(2), with section 142G.01, subdivision 8
+    url: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
+  - kind: manual
+    citation: Minnesota Combined Manual 0013.03.09, MFIP housing assistance grant, issue date 07/2026, PDF page 373
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-086994.pdf#page=373
+  - kind: agency-practice
+    citation: Minnesota DHS, MFIP and DWP characteristics of cases and people, December 2017 (DHS-4219T), PDF page 11
+    url: https://www.lrl.mn.gov/docs/2020/other/200398.pdf#page=11
+  readings:
+    statute: A child-only case, a unit that "does not include a caregiver, but only includes a minor child", gets no grant.
+    other: The manual excludes only units of relative caregivers who aren't in the grant themselves. The state's report says that 58 percent of child-only cases get the grant.
+  example: In October 2026 a parent on SSI with one child and no other income gets no housing assistance grant under the statute, and $120 a month under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/housing_assistance_grant/mn_mfip_housing_assistance_grant_eligible.py
+    prs: []
+  state: unreviewed
 - id: us-wi:school-property-credit-lookup-tables
   program: school-property-tax-credit
   years:
