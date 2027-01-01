@@ -284,3 +284,56 @@
   output:
     # $1,210 - $656 = $554 above the $552 standard beside 11 x $450.
     ky_ktap: [0, 4950]
+
+- name: College stepparent aged 19 and a child receiving survivor benefits
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &student_home
+    <<: *home
+    people:
+      parent: *parent
+      child: &survivor {<<: *child, survivor_benefits: 1_200}
+      step: &student_step {<<: *worker, age: 19, is_full_time_college_student: true}
+  output:
+    # Section 5(2)(w) excludes $14,496 / 12. Only $1,200 / 12 remains.
+    # Section 9 pays 12 x ($552 - $100) x 55%.
+    ky_ktap_attributed_income: 0.0000
+    ky_ktap: 2_983.2000
+
+- name: College stepparent aged 19 beside a student aged 20
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: &students
+      <<: *both
+      child: *survivor
+      child2: *survivor
+      step: *student_step
+      step2: &older_step {<<: *student_step, age: 20}
+  output:
+    # At 20, $1,208 - $175 - $481 = $552. With $100 more, no grant.
+    ky_ktap: [2_983.2000, 0.0000]
+
+- name: College stepparent aged 20 beside a student aged 19
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      <<: *students
+      step: *older_step
+      step2: *student_step
+  output:
+    ky_ktap: [0.0000, 2_983.2000]
+
+- name: College stepparent with a reported surplus from other income
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    spm_units:
+      group: {<<: *group, ky_ktap_attributed_income: {2024-01: 50}}
+  output:
+    # January pays ($552 - $100 - $50) x 55%, then 11 x $248.60.
+    ky_ktap: 2_955.7000

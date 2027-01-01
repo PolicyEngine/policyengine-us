@@ -19,7 +19,8 @@ class ky_ktap_attributed_income(Variable):
         "Section 7 amount, including zero, for other income or deductions. "
         "The estimate assumes one marked wage earner with only personal needs. "
         "From 2016, unless ky_ktap_attributed_income is entered, the estimate "
-        "excludes recipients of SSI or state supplementation and uses the "
+        "excludes recipients of SSI or state supplementation and students "
+        "under 20, and uses the "
         "month's tanf_gross_earned_income when entered."
     )
     definition_period = MONTH
@@ -50,7 +51,13 @@ def wage_surplus(spm_unit, period, parameters):
         # Section 5(2)(bb) and (dd) exclude the income of these recipients.
         receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
         supplement = person("ky_ktap_receives_state_supplementation", period)
-        marked = marked & ~receives_ssi & ~supplement
+        # Section 5(2)(w) excludes school attendees' earnings before
+        # Section 7 determines any surplus available to the group.
+        age = person("age_in_month", period)
+        student = (age < p.income.deductions.student_earnings_age_limit) & person(
+            "ky_ktap_attends_school", period
+        )
+        marked = marked & ~receives_ssi & ~supplement & ~student
         # Read the month's earnings as the group's own are read.
         monthly = gross_without_losses(
             person,
