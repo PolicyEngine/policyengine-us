@@ -386,3 +386,76 @@
     is_tax_unit_spouse: [false, false, false]
     filing_status: [SINGLE, SINGLE]
     income_tax: [2171.50, 0]
+
+# By law the filer is single. The model works out a dependent's income only
+# from 2015 on, so 2014 stays as it was.
+# IRC 3101(a), (b)(1): 6.2% + 1.45% = 7.65% of each worker's wages.
+# 40,000 * 7.65% = 3,060.0000 and 38,000 * 7.65% = 2,907.0000.
+- name: Before 2015 the unrelated adult leaves payroll tax calculable
+  period: 2014
+  input: &early_return
+    people: *tx_people
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output:
+    employee_payroll_tax: 3_060.0000
+    filing_status: JOINT
+
+- name: Before 2015 the neighbor listed first keeps single payroll tax
+  period: 2014
+  input:
+    people:
+      neighbor: &worker {age: 35, employment_income: 38000}
+      filer: *tx_filer
+      adult: *unrelated
+    tax_units: &worker_first
+      single: &worker_unit {members: [neighbor]}
+      unit: &early_unit {members: [filer, adult]}
+    marital_units:
+      single: *worker_unit
+      first: &early_filer {members: [filer]}
+      second: &early_adult {members: [adult]}
+    spm_units: *worker_first
+    families: *worker_first
+    households:
+      other_home: &worker_home {members: [neighbor], state_name: TX}
+      home: &early_home {members: [filer, adult], state_name: TX}
+  output:
+    employee_payroll_tax: [2_907.0000, 3_060.0000]
+    filing_status: [SINGLE, JOINT]
+
+- name: Before 2015 the neighbor listed last keeps single payroll tax
+  period: 2014
+  input:
+    people:
+      filer: *tx_filer
+      adult: *unrelated
+      neighbor: *worker
+    tax_units: &worker_last
+      unit: *early_unit
+      single: *worker_unit
+    marital_units:
+      first: *early_filer
+      second: *early_adult
+      single: *worker_unit
+    spm_units: *worker_last
+    families: *worker_last
+    households:
+      home: *early_home
+      other_home: *worker_home
+  output:
+    employee_payroll_tax: [3_060.0000, 2_907.0000]
+    filing_status: [JOINT, SINGLE]
+
+- name: From 2015 the unrelated adult cannot file jointly under IRC 6013(a)
+  period: 2015
+  input: *early_return
+  output: &early_single
+    employee_payroll_tax: 3_060.0000
+    filing_status: SINGLE
+
+- name: In 2016 the unrelated adult still cannot file jointly
+  period: 2016
+  input: *early_return
+  output: *early_single
