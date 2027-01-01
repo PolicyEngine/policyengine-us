@@ -2,10 +2,21 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg as poverty_guideline
 
 
+def ceap_qualified(spm_unit, period, parameters):
+    qualified = spm_unit.members("is_citizen_or_legal_immigrant", period)
+    if period.start.year == 2024:
+        # 8 USC 1641(b)(8), Pub. L. 118-42: COFA residents qualified on
+        # March 9. Use the year-end list for the indivisible annual benefit.
+        p = parameters(period.stop).gov.dhs.immigration
+        status = spm_unit.members("immigration_status", period)
+        return qualified | np.isin(status.decode_to_str(), p.qualified_noncitizen_status)
+    return qualified
+
+
 def ceap_fpg(spm_unit, period, parameters):
     # 10 TAC 6.309(c)(1)-(2): in mixed households all adults' income
     # counts, but only qualified members determine the guideline.
-    qualified = spm_unit.members("is_citizen_or_legal_immigrant", period)
+    qualified = ceap_qualified(spm_unit, period, parameters)
     size = spm_unit.sum(qualified)
     mixed = (size > 0) & spm_unit.any(~qualified)
     guideline = spm_unit("spm_unit_fpg", period)
