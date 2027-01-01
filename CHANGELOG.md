@@ -1,3 +1,10 @@
+## [2.305.15] - 2027-01-01
+
+### Fixed
+
+- Delaware couples who enter the federal casualty loss deduction and only one spouse's disaster loss now split the deduction in proportion to both losses when it exceeds the stated loss but fits within their combined losses. With losses of $20,000 each and a $31,900 deduction, each column now shows $15,950 instead of $31,900 in one and $0 in the other.
+
+
 ## [2.305.14] - 2027-01-01
 
 ### Fixed
