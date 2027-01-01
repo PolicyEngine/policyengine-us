@@ -1,3 +1,11 @@
+## [2.305.18] - 2027-01-01
+
+### Fixed
+
+- For care home residents who first qualify by age, Delaware and District of Columbia supplements now start with SSI in the month after they turn 65. For someone turning 65 on July 15, 2026 with no income, the annual supplement is $700 instead of $840 in a Delaware certified residential care home and $3,405 instead of $4,086 in a District adult foster care home with 30 residents.
+- From June 2019, Kentucky's child care aid no longer treats a grown sibling filing a separate tax return as the child's other parent when every eligible child with a missing parent ID names the same parent in the home as the sibling. In 2025, a Jefferson County parent earning $12,000 with a grown child earning $36,000 and a four-year-old in full-day care receives $9,840 a year instead of $7,200.
+
+
 ## [2.305.17] - 2027-01-01
 
 ### Fixed
