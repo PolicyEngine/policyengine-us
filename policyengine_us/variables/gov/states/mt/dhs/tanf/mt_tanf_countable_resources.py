@@ -35,12 +35,13 @@ class mt_tanf_countable_resources(Variable):
             counted = 0
             for kind in kinds:
                 amount = person(kind, period.this_year)
-                both = spm_unit.sum(amount)
                 hers = spm_unit.sum(where(beside, 0, amount))
-                # Equal halves of a married couple show a joint account that she
-                # can use.
-                joint = married & (np.abs(both - 2 * hers) < 0.015)
-                counted = counted + where(joint, both, hers)
+                his = spm_unit.sum(where(beside, amount, 0))
+                # The survey behind these entries (SIPP, for example TJSCHKVAL)
+                # gives each spouse half of a joint account. So only what he has
+                # beyond hers is surely his alone. Either half can hold an odd cent.
+                shared = where(his - hers < 0.015, his, hers)
+                counted = counted + hers + where(married, shared, 0)
             cash_assets = where(spm_unit.any(beside) & explained, counted, cash_assets)
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)

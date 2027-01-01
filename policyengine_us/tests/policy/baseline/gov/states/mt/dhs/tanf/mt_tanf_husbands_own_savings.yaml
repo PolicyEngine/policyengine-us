@@ -29,7 +29,7 @@
   # Exclude all $2,500 + $1,500, leaving $0 and the full $425.
   output: *full
 
-- name: Her share of savings is exactly at the limit
+- name: Her savings at the limit beside more of her husband's
   period: 2026-01
   input:
     <<: *couple
@@ -37,10 +37,10 @@
       woman: {<<: *woman, bank_account_assets: 3_000}
       husband: *saver
   output:
-    # $7,000 - $4,000 = $3,000 meets the limit, leaving $425.
-    mt_tanf_countable_resources: 3000.0000
-    mt_tanf_resources_eligible: true
-    mt_tanf: 425.0000
+    # Both amounts can hold half of $6,000 in joint accounts. Only $1,000 is surely his.
+    mt_tanf_countable_resources: 6000.0000
+    mt_tanf_resources_eligible: false
+    mt_tanf: 0.0000
 
 - name: Her savings exceed the limit by one dollar
   period: 2026-01
@@ -50,8 +50,8 @@
       woman: {<<: *woman, bank_account_assets: 3_001}
       husband: *saver
   output:
-    # $7,001 - $4,000 = $3,001 > $3,000, so no grant.
-    mt_tanf_countable_resources: 3001.0000
+    # $3,001 + $3,001 = $6,002 > $3,000, so no grant.
+    mt_tanf_countable_resources: 6002.0000
     mt_tanf_resources_eligible: false
     mt_tanf: 0.0000
 

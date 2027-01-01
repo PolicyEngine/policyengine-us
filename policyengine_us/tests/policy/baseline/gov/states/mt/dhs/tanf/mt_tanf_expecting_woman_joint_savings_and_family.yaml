@@ -43,7 +43,7 @@
     mt_tanf_countable_resources: 3001.0000
     mt_tanf: 0.0000
 
-- name: Different balances of a married couple are two accounts
+- name: Almost equal balances of a married couple can be a joint account
   period: 2026-01
   input:
     <<: *couple
@@ -51,9 +51,9 @@
       woman: *half
       husband: {<<: *his_half, bank_account_assets: 2_001}
   output:
-    # Only her $2,000 counts.
-    mt_tanf_countable_resources: 2000.0000
-    mt_tanf: 425.0000
+    # $2,000 + $2,000 = $4,000 > $3,000. Only $1 is surely his.
+    mt_tanf_countable_resources: 4000.0000
+    mt_tanf: 0.0000
 
 - name: Equal balances of unmarried parents are two accounts
   period: 2026-01
@@ -416,3 +416,140 @@
   output:
     # $446 > $365 in the first unit. Her mother's pay isn't deemed in the second.
     mt_tanf: [0.0000, 425.0000]
+
+# In SIPP, the source of these entries, each spouse has half of a joint account.
+- name: A joint account of $4,000 and $100 of his own
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: *half
+      husband: &half_and_own {<<: *his_half, bank_account_assets: 2_100}
+  output:
+    # $2,100 - $2,000 = $100 is his. $2,000 + $2,000 = $4,000 > $3,000.
+    mt_tanf_countable_resources: 4000.0000
+    mt_tanf: 0.0000
+
+- name: A joint account of $4,000 and $100 of her own
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 2_100}
+      husband: *his_half
+  output:
+    # $2,100 + $2,000 = $4,100 > $3,000.
+    mt_tanf_countable_resources: 4100.0000
+    mt_tanf: 0.0000
+
+- name: A joint account of $2,000 and $3,000 of his own
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_000}
+      husband: {<<: *his_half, bank_account_assets: 4_000}
+  output:
+    # $4,000 - $1,000 = $3,000 is his. $1,000 + $1,000 = $2,000.
+    mt_tanf_countable_resources: 2000.0000
+    mt_tanf: 425.0000
+
+- name: A joint account exactly at the limit and $1,000 of his own
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_500}
+      husband: {<<: *his_half, bank_account_assets: 2_500}
+  output:
+    # $1,500 + $1,500 = $3,000 meets the limit.
+    mt_tanf_countable_resources: 3000.0000
+    mt_tanf: 425.0000
+
+- name: A joint account one dollar over the limit and $1,000 of his own
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_500.50}
+      husband: {<<: *his_half, bank_account_assets: 2_500.50}
+  output:
+    # $1,500.50 + $1,500.50 = $3,001 > $3,000.
+    mt_tanf_countable_resources: 3001.0000
+    mt_tanf: 0.0000
+
+- name: His half of a joint account holds the odd cent
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 1_500}
+      husband: {<<: *his_half, bank_account_assets: 1_500.01}
+  output:
+    # $1,500 + $1,500.01 = $3,000.01 > $3,000.
+    mt_tanf: 0.0000
+
+- name: Her savings at the limit beside more of the unmarried father's
+  period: 2026-01
+  input: &unmarried
+    <<: *couple
+    people:
+      woman: {<<: *half, bank_account_assets: 3_000}
+      husband: &unmarried_saver {age: 30, is_tax_unit_head: true, bank_account_assets: 4_000}
+    marital_units: &apart
+      hers: {members: [woman]}
+      his: {members: [husband]}
+    tax_units: *apart
+  output:
+    # $3,000 of hers meets the limit.
+    mt_tanf_countable_resources: 3000.0000
+    mt_tanf: 425.0000
+
+- name: Her savings one dollar over the limit beside the unmarried father's
+  period: 2026-01
+  input:
+    <<: *unmarried
+    people:
+      woman: {<<: *half, bank_account_assets: 3_001}
+      husband: *unmarried_saver
+  output:
+    # $3,001 > $3,000.
+    mt_tanf_countable_resources: 3001.0000
+    mt_tanf: 0.0000
+
+- name: Joint and own savings beside a home where only he has savings
+  period: 2026-01
+  input:
+    people:
+      a: *half
+      b: *half_and_own
+      c: *no_savings
+      d: *saver
+    marital_units: *pairs
+    tax_units: *pairs
+    spm_units: *pairs
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+  output:
+    # $2,000 + $2,000 in the first home. None of his $4,000 in the second.
+    mt_tanf_countable_resources: [4000.0000, 0.0000]
+    mt_tanf: [0.0000, 425.0000]
+
+- name: The home where only he has savings comes first
+  period: 2026-01
+  input:
+    people:
+      c: *no_savings
+      d: *saver
+      a: *half
+      b: *half_and_own
+    marital_units: *reversed_pairs
+    tax_units: *reversed_pairs
+    spm_units: *reversed_pairs
+    households:
+      second: {members: [c, d], state_code: MT}
+      first: {members: [a, b], state_code: MT}
+  output:
+    mt_tanf_countable_resources: [0.0000, 4000.0000]
+    mt_tanf: [425.0000, 0.0000]
