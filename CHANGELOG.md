@@ -1,3 +1,13 @@
+## [2.305.12] - 2027-01-01
+
+### Fixed
+
+- Fixed New Mexico's senior property tax rebate from 2021 so tenants in taxable public housing can exclude the share of annual rent paid for untaxed homes.
+- Correct Ohio Works First payments before the year's first application and during reported gaps, and restore the initial income test after more than four months out. For a family of two in 2026, an April 16 application with no income changes annual benefits from $5,991.50 to $4,428.50. With $1,000 in monthly wages, a January return followed by a March 1 exit and an August 1 return changes annual benefits from $1,752 to $292. The initial test now subtracts verified care that the family pays for itself, and grandparents without a minor child of their own stay out of the group if parent IDs show that each minor lives with a parent who is in the group. A family whose application is turned down gets nothing until it applies again. An application made after the first of a month can still start aid in the next month. If the year's first application follows a break and the family leaves out the exit date, it loses the months before the break, in one example $1,263 a year; entering the date settles it.
+- Restore Covered Connecticut, Massachusetts ConnectorCare and Washington Cascade Care Savings for otherwise eligible couples who file jointly only for a refund when a reform abolishes the federal premium tax credit.
+- Wisconsin Shares now has an exemption for a parent who can neither take part in an approved activity nor care for the child. In the model it starts in January 2026. Enter `wi_shares_certified_exempt_from_activity` as true for that parent if a doctor, physician assistant, nurse practitioner, psychiatrist or psychologist has stated both limits in writing. The other parent must be in an approved activity. Without the entry nothing changes. An Adams County couple with one parent who earns $48,000, one exempt parent and a two-year-old in care for 36 hours a week at $12,000 a year receives $700.56 in June 2026 instead of $0.
+
+
 ## [2.305.11] - 2027-01-01
 
 ### Fixed
