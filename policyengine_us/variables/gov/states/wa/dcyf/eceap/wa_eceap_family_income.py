@@ -1,14 +1,28 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     group_member_indices,
+    linked_child_count,
 )
 
 
 def dependent_nonparents(person, year, income_year):
     # PAO-44(1). Keep earnings when ordinary or ECEAP links identify
     # a parent, even if the applicant's family size remains unresolved.
-    exclude = person("is_child", year) & person("is_tax_unit_dependent", year)
-    exclude &= ~person("is_parent", year)
+    is_child = person("is_child", year)
+    age = person("age", year)
+    oldest_adult = person.tax_unit.max(where(is_child, 0, age))
+    # A partial input for is_parent can mask the formula for other families.
+    exclude = (
+        is_child
+        & ~person("is_tax_unit_head", year)
+        & ~person("is_tax_unit_spouse", year)
+        & ~person("is_parent", year)
+        & (person("own_children_in_household", year) <= 0)
+        & (linked_child_count(person, year) == 0)
+        & (person.marital_unit.nb_persons() == 1)
+        & (oldest_adult - age >= PARENT_AGE_GAP)
+    )
     # PAO-45(3) payments are reported only for an applicant's parents
     # or guardians, including a minor paying support to another household.
     exclude &= person("wa_eceap_child_support_paid", income_year) <= 0
@@ -83,7 +97,9 @@ class wa_eceap_family_income(Variable):
         "the whole unit. "
         "Verified application cents take precedence over yearly totals. "
         "Calendar-year ordinary countable income of the SPM family. Omit "
-        "earnings of dependent minors without a parent or guardian role. Exclude "
+        "a minor's earnings only when an adult on the same return is at least "
+        "12 years older, the minor files as neither head nor spouse, lives in "
+        "a one-person marital unit and has no parent or guardian marker. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
