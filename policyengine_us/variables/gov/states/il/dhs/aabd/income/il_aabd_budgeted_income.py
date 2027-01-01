@@ -7,13 +7,16 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 class il_aabd_budgeted_income(Variable):
     value_type = float
     entity = Person
-    label = "Illinois AABD countable income including an applying spouse's excess"
+    label = "Illinois AABD countable income including support from a spouse or parents"
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.IL
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=56693",
         "https://www.dhs.state.il.us/page.aspx?item=56700",
+        # PM and WAG 09-02-03-b: support from a relative at home.
+        "https://www.dhs.state.il.us/page.aspx?item=15767",
+        "https://www.dhs.state.il.us/page.aspx?item=15768",
         # PM 09-02-04-b: a relative doesn't live with a facility resident.
         "https://www.dhs.state.il.us/page.aspx?item=15775",
         # 89 Ill. Adm. Code 113.111 protects SSI from diversion.
@@ -49,8 +52,41 @@ class il_aabd_budgeted_income(Variable):
         apart = custody | person("il_aabd_long_term_care_resident", period)
         separate_budgets = apart | apart[spouse]
         spouse_has_more_income = countable_income[spouse] > countable_income
-        return countable_income + where(
+        budget = countable_income + where(
             both_applying & spouse_has_more_income & ~separate_budgets,
             excess[spouse],
             0,
+        )
+        # WAG 09-02-03-b: a spouse at home who isn't applying gives the net
+        # income above their own needs, but no SSI. So do the parents of a child
+        # under 18. SSI covers the allowance of a resident child, so the child's
+        # part needs no test of where each of them lives.
+        supported = (spouse_index >= 0) & applicant & ~applicant[spouse]
+        supported = supported & ~separate_budgets
+        year = period.this_year
+        child = applicant & person("is_child", year)
+        if not np.any(supported | child):
+            return budget
+        own_needs = add(
+            person,
+            period,
+            [
+                "il_aabd_grant_amount",
+                "il_aabd_utility_allowance_person",
+                "il_aabd_personal_allowance",
+                "il_aabd_shelter_allowance",
+            ],
+        )
+        earnings = person("il_aabd_gross_earned_income", period)
+        expenses = person("il_aabd_expense_exemption_person", period)
+        net_income = max_(earnings - expenses, 0) + person(
+            "il_aabd_gross_unearned_income", period
+        )
+        support = max_(min_(net_income - own_needs, net_income - ssi), 0)
+        parents = person("is_ssi_ineligible_parent", year)
+        from_parents = person.spm_unit.sum(where(parents, support, 0))
+        return (
+            budget
+            + where(supported, support[spouse], 0)
+            + where(child, from_parents, 0)
         )
