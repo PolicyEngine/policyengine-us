@@ -1,0 +1,314 @@
+# 2026 rates in a licensed center: $495 x 52 = $25,740 for an infant and
+# $439 x 52 = $22,828 at age four in full-time care, $204 x 52 = $10,608 for a
+# child of eight at 20 hours. Every family here pays no share.
+- name: Another adult's high school attendance cannot stand in for the idle parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &one_return
+    people: &unlinked
+      parent: &idle_parent {age: 40}
+      student: &student {age: 18, is_in_secondary_school: true}
+      infant: &infant {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      child: &preschooler {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      return: {members: [parent, student, infant, child]}
+    spm_units:
+      family: {members: [parent, student, infant, child], spm_unit_assets: 0}
+    households:
+      home: {members: [parent, student, infant, child], state_code: VT}
+  output:
+    # The parent has no service need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: The idle parent counts three children beside the student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people:
+      <<: *unlinked
+      parent: {<<: *idle_parent, own_children_in_household: 3}
+  output:
+    # A count of three still leaves the parent without a service need, $0.
+    vt_child_care_subsidies: 0
+
+- name: The parent works and the older child attends high school
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people:
+      <<: *unlinked
+      parent: {<<: *idle_parent, employment_income: 30_000}
+  output:
+    # $25,740 + $22,828. $30,000 is below 175% of $33,000.
+    vt_child_care_subsidies: 48_568
+
+- name: An 18-year-old parent in high school files with the infant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *student
+      infant: *infant
+    spm_units:
+      family: {members: [parent, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [parent, infant], state_code: VT}
+  output:
+    # The filer is the identified caretaker, and high school is a service
+    # need (Regulations II B 1 e 4), $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: Student and idle parent beside a family with a parent in high school
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *unlinked
+      p: *student
+      i: *infant
+    tax_units:
+      return: {members: [parent, student, infant, child]}
+      other: {members: [p, i]}
+    spm_units:
+      family: {members: [parent, student, infant, child], spm_unit_assets: 0}
+      other: {members: [p, i], spm_unit_assets: 0}
+    households:
+      home: {members: [parent, student, infant, child], state_code: VT}
+      other: {members: [p, i], state_code: VT}
+  output:
+    # $0 and $25,740, as in each home alone.
+    vt_child_care_subsidies: [0, 25_740]
+
+# Regulations I B 17(d) and CDD.1110 A.1.c put unmarried parents with a child
+# in common and either parent's other children in one family. A.2 and A.5 ask
+# for a service need of each caretaker in it.
+- name: Both parents of the older child work
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &in_common
+    people: &couple
+      worker: &worker {age: 35, employment_income: 24_000, person_id: 1, own_children_in_household: 2}
+      infant: &linked_infant {<<: *infant, parent_1_id: 1}
+      other: &working_other {age: 33, employment_income: 24_000, person_id: 2, own_children_in_household: 1}
+      older: &shared {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 2, parent_2_id: 1}
+    tax_units: &returns
+      first: {members: [worker, infant]}
+      second: {members: [other, older]}
+    spm_units: &units
+      home: {members: [worker, infant, other, older], spm_unit_assets: 0}
+    households: &homes
+      home: {members: [worker, infant, other, older], state_code: VT}
+  output:
+    # $25,740 + $10,608. $48,000 is below 175% of $33,000.
+    vt_child_care_subsidies: 36_348
+
+- name: The infant names an absent parent and the older child is shared
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *in_common
+    people: &idle_couple
+      <<: *couple
+      infant: {<<: *linked_infant, parent_2_id: 99}
+      other: &idle_other {age: 33, person_id: 2, own_children_in_household: 1}
+  output:
+    # The idle parent of the shared child belongs to the family, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Parents with a child in common before parents of separate children
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      <<: *idle_couple
+      w: &one_child {<<: *worker, own_children_in_household: 1}
+      i: *linked_infant
+      o: *idle_other
+      c: &separate {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 2}
+    tax_units:
+      <<: *returns
+      third: {members: [w, i]}
+      fourth: {members: [o, c]}
+    spm_units:
+      <<: *units
+      second: {members: [w, i, o, c], spm_unit_assets: 0}
+    households:
+      <<: *homes
+      second: {members: [w, i, o, c], state_code: VT}
+  output:
+    # $0 + $0 and $25,740 + $0.
+    vt_child_care_subsidies: [0, 25_740]
+
+- name: Parents of separate children before parents with a child in common
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      worker: *one_child
+      infant: *linked_infant
+      other: *idle_other
+      older: *separate
+      w: *worker
+      i: *linked_infant
+      o: *idle_other
+      c: *shared
+  output:
+    # $25,740 + $0 and $0 + $0.
+    vt_child_care_subsidies: [25_740, 0]
+
+# Own-child counts alone show a child in common too: a caretaker counts more
+# children than the entries link or claim, and no grown child explains it.
+- name: Counts of two and one without parent IDs
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &counts_only
+    people: &two_and_one
+      worker: &counts_two {age: 35, employment_income: 24_000, own_children_in_household: 2}
+      infant: *infant
+      other: &counts_one {age: 33, own_children_in_household: 1}
+      older: &unlinked_older {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units: *returns
+    spm_units: *units
+    households: *homes
+  output:
+    # The worker's second child is the older one, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: The infant names the worker and only counts cover the older child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *counts_only
+    people:
+      worker: *worker
+      infant: *linked_infant
+      other: *idle_other
+      older: *unlinked_older
+  output:
+    vt_child_care_subsidies: 0
+
+- name: Counts of two and one before counts of one each
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_counting_homes
+    <<: *two_homes
+    people:
+      <<: *two_and_one
+      w: &counts_own {age: 35, employment_income: 24_000, own_children_in_household: 1}
+      i: *infant
+      o: *counts_one
+      c: *unlinked_older
+  output:
+    # $0 + $0 and $25,740 + $0.
+    vt_child_care_subsidies: [0, 25_740]
+
+- name: Counts of one each before counts of two and one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_counting_homes
+    people:
+      worker: *counts_own
+      infant: *infant
+      other: *counts_one
+      older: *unlinked_older
+      w: *counts_two
+      i: *infant
+      o: *counts_one
+      c: *unlinked_older
+  output:
+    vt_child_care_subsidies: [25_740, 0]
+
+- name: A grandmother's count includes her grown daughter at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 24_000, own_children_in_household: 2}
+      child: *preschooler
+      daughter: {age: 20, own_children_in_household: 1}
+      infant: *infant
+    tax_units:
+      first: {members: [grandmother, child]}
+      second: {members: [daughter, infant]}
+    spm_units:
+      family: {members: [grandmother, child, daughter, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [grandmother, child, daughter, infant], state_code: VT}
+  output:
+    # The grandmother works, $22,828 for her child. The daughter has no
+    # service need for the infant, $0.
+    vt_child_care_subsidies: 22_828
+
+# A primary caretaker may be a minor (CDD.1110 A.4).
+- name: A 17-year-old parent at home counts both shared children
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &young
+    people: &young_couple
+      worker: {age: 19, is_tax_unit_head: true, employment_income: 24_000, person_id: 1, own_children_in_household: 2}
+      infant: *linked_infant
+      other: &young_parent {age: 17, is_tax_unit_head: true, person_id: 2, own_children_in_household: 2}
+      older: {age: 3, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 2}
+    tax_units: *returns
+    spm_units: *units
+    households: *homes
+  output:
+    # The infant may be the second child of the parent at home, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: A 17-year-old at home counts only the child who names them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *young
+    people:
+      <<: *young_couple
+      worker: {age: 19, is_tax_unit_head: true, employment_income: 24_000, person_id: 1, own_children_in_household: 1}
+      other: {<<: *young_parent, own_children_in_household: 1}
+  output:
+    # Separate children, $25,740 + $0.
+    vt_child_care_subsidies: 25_740
+
+- name: A grandmother's own child beside a 17-year-old parent at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 24_000, person_id: 1}
+      child: {<<: *preschooler, parent_1_id: 1}
+      teen: {age: 17, person_id: 2, is_tax_unit_dependent: true}
+      infant: {<<: *infant, parent_1_id: 2}
+    tax_units:
+      return: {members: [grandmother, child, teen, infant]}
+    spm_units:
+      family: {members: [grandmother, child, teen, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [grandmother, child, teen, infant], state_code: VT}
+  output:
+    # The grandmother works, so her child gets $22,828. The teenager has no
+    # service need for the infant, $0.
+    vt_child_care_subsidies: 22_828
+
+- name: A grandmother's count includes a 17-year-old parent on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, is_tax_unit_head: true, employment_income: 24_000, own_children_in_household: 2}
+      child: *preschooler
+      teen: {age: 17, is_tax_unit_head: true}
+      infant: *infant
+    tax_units:
+      first: {members: [grandmother, child]}
+      second: {members: [teen, infant]}
+    spm_units:
+      family: {members: [grandmother, child, teen, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [grandmother, child, teen, infant], state_code: VT}
+  output:
+    # $22,828 for the grandmother's child and $0 for the infant.
+    vt_child_care_subsidies: 22_828

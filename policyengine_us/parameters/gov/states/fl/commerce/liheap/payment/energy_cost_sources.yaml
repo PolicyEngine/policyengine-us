@@ -1,0 +1,20 @@
+description: Florida adds these household energy bills to compute the energy burden under the Low Income Home Energy Assistance Program.
+# The matrix divides average monthly household energy cost by average monthly
+# household income. Energy included in the rent has no cost input, so the burden
+# counts only separately billed energy.
+values:
+  2026-10-01:
+    - pre_subsidy_electricity_expense
+    - gas_expense
+    - bottled_gas_expense
+    - fuel_oil_expense
+    - wood_expense
+    - coal_expense
+    - other_heating_fuel_expense
+metadata:
+  unit: list
+  period: year
+  label: Florida LIHEAP energy cost sources
+  reference:
+    - title: Florida FY2027 LIHEAP Payment Matrix, energy burden footnote
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
