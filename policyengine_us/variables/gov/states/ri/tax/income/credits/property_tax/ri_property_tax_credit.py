@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ri_property_tax_credit(Variable):
@@ -66,7 +67,14 @@ class ri_property_tax_credit_potential(Variable):
         # counts. Rent beside an owner stays in the home or comes from a roomer,
         # whom (5) leaves out, so an owner's claim takes no rent of others and a
         # renter's no property tax.
-        household_tax = where(property_tax > 0, household_total(net_tax), 0)
+        # A qualifying renter cannot claim a nonqualifying spouse's property
+        # tax. An explicit eligibility input supplies the claimant decision.
+        owner = tax_unit.any(
+            person("ri_property_tax_qualifying_filer", period)
+            & (person("real_estate_taxes", period) > 0)
+        )
+        owner |= reported(tax_unit, "ri_property_tax_credit_eligible", period)
+        household_tax = where(owner & (property_tax > 0), household_total(net_tax), 0)
         household_rent = where(rent > 0, household_total(net_rent), 0)
         household_costs = household_tax + household_rent * p.rate.rent
         uncapped_credit = max_(household_costs - threshold, 0)
