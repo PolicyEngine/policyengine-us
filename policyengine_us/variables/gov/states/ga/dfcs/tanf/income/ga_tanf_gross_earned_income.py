@@ -1,12 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._parents import (
+    is_parent_or_spouse,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
     truncate_monthly_amount,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    has_parent_ids,
-    linked_child_count,
 )
 
 
@@ -17,22 +16,9 @@ SELF_EMPLOYMENT_SOURCES = (
 
 
 def _parents_farm_profit(person, period):
-    year = period.this_year
-    child = person("ga_tanf_is_child", period)
-    adult = ~child & ~person("is_grandparent_raising_grandchild", year)
-    # Infer parenthood from filing status only for children without parent IDs.
-    unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
-    filer = person("is_tax_unit_head_or_spouse", year)
-    # A grandparent's own-child count may refer to the adult parent.
-    linked_adults = linked_child_count(person, year, ~child)
-    parent = adult & (
-        (linked_child_count(person, year, child) > 0)
-        | (person("own_children_in_household", year) > linked_adults)
-        | (filer & unlinked_child)
-    )
-    member = parent | (adult & person.marital_unit.any(parent))
     # Chart 1530.1 includes farming. Losses cannot offset other earnings.
-    return where(member, max_(person("farm_operations_income", period), 0), 0)
+    profit = max_(person("farm_operations_income", period), 0)
+    return where(is_parent_or_spouse(person, period), profit, 0)
 
 
 class ga_tanf_gross_earned_income(Variable):

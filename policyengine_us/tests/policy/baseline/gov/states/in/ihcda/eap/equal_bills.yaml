@@ -1,0 +1,622 @@
+- name: Case 1, PY2024 roommates aged 40 and 62 with equal bills get the vulnerability points.
+  # Nobody has income. (8 + 2 + 3 + 4) x $25 + $150 = $575. Section 3.4 awards the
+  # points once per household.
+  period: 2024
+  input:
+    people:
+      younger:
+        age: 40
+      older:
+        age: 62
+    spm_units:
+      unit_younger:
+        members: [younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_older:
+        members: [older]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [younger, older]
+        state_code: IN
+  output:
+    in_eap: [0, 575]
+
+- name: Case 2, PY2024 the same roommates in the other order.
+  # The home gets the same $575.
+  period: 2024
+  input:
+    people:
+      older:
+        age: 62
+      younger:
+        age: 40
+    spm_units:
+      unit_older:
+        members: [older]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger:
+        members: [younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [older, younger]
+        state_code: IN
+  output:
+    in_eap: [575, 0]
+
+- name: Case 3, PY2024 a bill that is one dollar larger still decides, beside other homes.
+  # The younger resident with the larger bills gets (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2024
+  input:
+    people:
+      younger1:
+        age: 40
+      older1:
+        age: 62
+      younger2:
+        age: 40
+      older2:
+        age: 62
+      younger3:
+        age: 40
+      older3:
+        age: 62
+      alone:
+        age: 40
+    spm_units:
+      unit_younger1:
+        members: [younger1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_older1:
+        members: [older1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger2:
+        members: [younger2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_001
+        pre_subsidy_electricity_expense: 1_001
+      unit_older2:
+        members: [older2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger3:
+        members: [younger3]
+        heating_type: NATURAL_GAS
+        gas_expense: 999
+        pre_subsidy_electricity_expense: 999
+      unit_older3:
+        members: [older3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_alone:
+        members: [alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      equal_home:
+        members: [younger1, older1]
+        state_code: IN
+      more_home:
+        members: [younger2, older2]
+        state_code: IN
+      less_home:
+        members: [younger3, older3]
+        state_code: IN
+      own_home:
+        members: [alone]
+        state_code: IN
+  output:
+    in_eap: [0, 575, 475, 0, 0, 575, 475]
+
+- name: Case 4, PY2024 the homes of Case 3 in reverse order.
+  # No amount changes.
+  period: 2024
+  input:
+    people:
+      alone:
+        age: 40
+      older3:
+        age: 62
+      younger3:
+        age: 40
+      older2:
+        age: 62
+      younger2:
+        age: 40
+      older1:
+        age: 62
+      younger1:
+        age: 40
+    spm_units:
+      unit_alone:
+        members: [alone]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_older3:
+        members: [older3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger3:
+        members: [younger3]
+        heating_type: NATURAL_GAS
+        gas_expense: 999
+        pre_subsidy_electricity_expense: 999
+      unit_older2:
+        members: [older2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger2:
+        members: [younger2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_001
+        pre_subsidy_electricity_expense: 1_001
+      unit_older1:
+        members: [older1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_younger1:
+        members: [younger1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      own_home:
+        members: [alone]
+        state_code: IN
+      less_home:
+        members: [older3, younger3]
+        state_code: IN
+      more_home:
+        members: [older2, younger2]
+        state_code: IN
+      equal_home:
+        members: [older1, younger1]
+        state_code: IN
+  output:
+    in_eap: [475, 575, 0, 0, 475, 575, 0]
+
+- name: Case 5, PY2024 the higher income band counts when the bills are equal.
+  # $5,000 quarterly is above $3,719 for one person and $4,863 for two.
+  # (6 + 2 + 3) x $25 + $150 = $425 in both orders, as for a home of two.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+        employment_income: 20_000
+      c:
+        age: 40
+        employment_income: 20_000
+      d:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+  output:
+    in_eap: [0, 425, 425, 0]
+
+- name: Case 6, PY2024 one side and the other of the lowest income band.
+  # $14,876 is $3,719 quarterly: both units earn 8 points and the first gets $475.
+  # $14,880 is $3,720 quarterly: 6 points, $425. If the two are roommates, stating so
+  # gives $475, because the limit for two is $4,863.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+        employment_income: 14_876
+      c:
+        age: 40
+      d:
+        age: 40
+        employment_income: 14_880
+      e:
+        age: 40
+        employment_income: 14_880
+      f:
+        age: 40
+      g:
+        age: 40
+      h:
+        age: 40
+        employment_income: 14_880
+        in_eap_resident_type: MEMBER
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_e:
+        members: [e]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_f:
+        members: [f]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_g:
+        members: [g]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_h:
+        members: [h]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+      home3:
+        members: [e, f]
+        state_code: IN
+      home4:
+        members: [g, h]
+        state_code: IN
+  output:
+    in_eap: [475, 0, 0, 425, 425, 0, 475, 0]
+
+- name: Case 7, PY2021 all utilities in rent for both units.
+  # No dwelling points. (8 + 2 + 4) x $25 + $125 = $475 in both orders. Without a
+  # vulnerable member, the unit that reports the fuel gets (8 + 2) x $25 + $125 = $375.
+  period: 2021
+  input:
+    people:
+      a:
+        age: 40
+        rent: 4_800
+      b:
+        age: 62
+        rent: 4_800
+      c:
+        age: 62
+        rent: 4_800
+      d:
+        age: 40
+        rent: 4_800
+      e:
+        age: 40
+        rent: 4_800
+      f:
+        age: 40
+        rent: 4_800
+      g:
+        age: 40
+        rent: 4_800
+      h:
+        age: 40
+        rent: 4_800
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+      unit_e:
+        members: [e]
+      unit_f:
+        members: [f]
+        heating_type: NATURAL_GAS
+      unit_g:
+        members: [g]
+        heating_type: NATURAL_GAS
+      unit_h:
+        members: [h]
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+        tenant_pays_utilities: false
+      home2:
+        members: [c, d]
+        state_code: IN
+        tenant_pays_utilities: false
+      home3:
+        members: [e, f]
+        state_code: IN
+        tenant_pays_utilities: false
+      home4:
+        members: [g, h]
+        state_code: IN
+        tenant_pays_utilities: false
+  output:
+    in_eap: [0, 475, 475, 0, 0, 375, 375, 0]
+
+- name: Case 8, PY2025 the higher income band sets both payments.
+  # $6,000 quarterly is between $4,029 and $6,044 for one person.
+  # (4 + 3 + 0) x $25 + $75 = $250 in both orders.
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+        employment_income: 24_000
+      c:
+        age: 40
+        employment_income: 24_000
+      d:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+  output:
+    in_eap: [0, 250, 250, 0]
+
+- name: Case 9, PY2024 the dwelling type that one unit reports holds for the home.
+  # Section 8.4 gives an apartment one point: (8 + 1 + 3) x $25 + $150 = $450, also where
+  # the unit with the larger bills leaves the type out. The last home reports none.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+      c:
+        age: 40
+      d:
+        age: 40
+      e:
+        age: 40
+      f:
+        age: 40
+      g:
+        age: 40
+      h:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+        in_eap_dwelling_type: MULTI_UNIT
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+        in_eap_dwelling_type: MULTI_UNIT
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_e:
+        members: [e]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_500
+        pre_subsidy_electricity_expense: 1_500
+      unit_f:
+        members: [f]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+        in_eap_dwelling_type: MULTI_UNIT
+      unit_g:
+        members: [g]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_h:
+        members: [h]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+      home3:
+        members: [e, f]
+        state_code: IN
+      home4:
+        members: [g, h]
+        state_code: IN
+  output:
+    in_eap: [450, 0, 450, 0, 450, 0, 475, 0]
+
+- name: Case 10, PY2024 a stated roommate counts whoever pays the larger bills.
+  # Stated: $5,000 quarterly for two, (6 + 2 + 3 + 4) x $25 + $150 = $525.
+  # Unstated: the unit with the larger bills counts alone, $475.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 62
+        employment_income: 20_000
+        in_eap_resident_type: MEMBER
+      c:
+        age: 40
+      d:
+        age: 62
+        employment_income: 20_000
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_500
+        pre_subsidy_electricity_expense: 1_500
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_500
+        pre_subsidy_electricity_expense: 1_500
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+  output:
+    in_eap: [525, 0, 475, 0]
+
+- name: Case 11, PY2027 equal gas and propane bills.
+  # (9 + 3 + 6) x $25 + $125 = $575 in both orders.
+  period: 2027
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+      c:
+        age: 40
+      d:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_b:
+        members: [b]
+        heating_type: PROPANE
+        bottled_gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_c:
+        members: [c]
+        heating_type: PROPANE
+        bottled_gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1:
+        members: [a, b]
+        state_code: IN
+      home2:
+        members: [c, d]
+        state_code: IN
+  output:
+    in_eap: [0, 575, 575, 0]

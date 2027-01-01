@@ -1,9 +1,6 @@
-# HB 4168 (2026): A.R.S. 43-1022(34) subtracts IRC 21 child and dependent
-# care expenses for a qualifying individual that exceed the federal IRC 21
-# credit (CDCC). The expense base is cdcc_relevant_expenses, which applies the
-# IRC 21 dollar and earned-income limits and equals 0 when there is no
-# qualifying individual (count_cdcc_eligible == 0). The subtraction is floored
-# at zero.
+# From 2026, A.R.S. 43-1022(34) subtracts care paid less excluded benefits
+# and the federal credit, without the federal dollar or earnings limits.
+# A return without actual or deemed earnings keeps the federal expense base.
 
 - name: Case 1, childcare expenses exceed the federal credit.
   absolute_error_margin: 0.01
@@ -40,7 +37,7 @@
 # Regression (flagged by Daphne): a dependent who is NOT an IRC 21 qualifying
 # individual (age 14, over the CDCC child-age limit of 13, not disabled)
 # generates no subtraction even with childcare expenses and earnings, because
-# cdcc_relevant_expenses is 0 when count_cdcc_eligible == 0.
+# cdcc_qualified_care_expenses is 0 when count_cdcc_eligible == 0.
 - name: Case 4, no IRC 21 qualifying individual yields no subtraction.
   absolute_error_margin: 0.01
   period: 2026
@@ -65,7 +62,7 @@
     az_dependent_care_expense_subtraction: 0
 
 # Positive case: a young qualifying child (age 5) with childcare expenses that
-# exceed the federal CDCC. The subtraction equals cdcc_relevant_expenses - cdcc.
+# exceed the federal CDCC expense limit.
 - name: Case 5, young qualifying child with expenses exceeding the federal credit.
   absolute_error_margin: 0.01
   period: 2026
@@ -88,8 +85,9 @@
     # cdcc_relevant_expenses = min($5,000, $3,000 limit, $40,000 earnings)
     #   = $3,000
     # cdcc = $3,000 * 0.37 rate = $1,110
-    # subtraction = max($3,000 - $1,110, 0) = $1,890
-    az_dependent_care_expense_subtraction: 1_890
+    # subtraction = max($5,000 - $1,110, 0) = $3,890
+    cdcc: 1_110
+    az_dependent_care_expense_subtraction: 3_890
 
 # Fixed by the federal base branch, pinned here: A.R.S. 43-1022(34) subtracts
 # care expenses "for a qualifying individual under section 21" above the
@@ -383,3 +381,79 @@
         state_code: AZ
   output:
     az_dependent_care_expense_subtraction: 3_000
+
+- name: Arizona expenses on either side of the one and two person federal limits
+  period: 2026
+  input:
+    state_code: [AZ, AZ, AZ, AZ, AZ, AZ]
+    count_cdcc_eligible: [1, 1, 1, 2, 2, 2]
+    cdcc_credit_earned_income_limit: [8_000, 8_000, 8_000, 8_000, 8_000, 8_000]
+    cdcc_qualified_care_expenses: [2_999, 3_000, 3_001, 5_999, 6_000, 6_001]
+    cdcc: [0, 0, 0, 0, 0, 0]
+  output:
+    # Only the federal base stops at $3,000 or $6,000. Arizona subtracts paid expenses minus $0.
+    cdcc_relevant_expenses: [2_999, 3_000, 3_000, 5_999, 6_000, 6_000]
+    az_dependent_care_expense_subtraction: [2_999, 3_000, 3_001, 5_999, 6_000, 6_001]
+
+- name: Care for a dependent incapable of self-care costs more than earnings
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 2_000
+      child:
+        age: 14
+        is_incapable_of_self_care: true
+    tax_units:
+      family:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 5_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: AZ
+  output:
+    # Federal expenses stop at earnings. Arizona subtracts $5,000 - $0.
+    cdcc_relevant_expenses: 2_000
+    cdcc: 0
+    az_dependent_care_expense_subtraction: 5_000
+
+- name: Reported taxable care benefits affect only the reporting family
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 1_500
+        taxable_dependent_care_benefits_reported: 500
+      child_a:
+        age: 5
+      parent_b:
+        age: 35
+        employment_income: 40_000
+        dependent_care_employer_benefits: 1_500
+      child_b:
+        age: 5
+    tax_units:
+      family_a:
+        members: [parent_a, child_a]
+        tax_unit_childcare_expenses: 5_000
+        cdcc: 600
+      family_b:
+        members: [parent_b, child_b]
+        tax_unit_childcare_expenses: 5_000
+        dependent_care_assistance_qualified_expenses: 5_000
+        cdcc: 600
+    households:
+      home_a:
+        members: [parent_a, child_a]
+        state_code: AZ
+      home_b:
+        members: [parent_b, child_b]
+        state_code: AZ
+  output:
+    # A excludes $1,500 - $500. B excludes the full $1,500.
+    # $5,000 - exclusion - $600 gives $3,400 and $2,900 respectively.
+    az_dependent_care_expense_subtraction: [3_400, 2_900]
