@@ -1,3 +1,11 @@
+## [2.306.38] - 2027-01-01
+
+### Fixed
+
+- In 2026, a Texas nursing home resident on Medicare with a $12,000 pension and a spouse earning $40,000 at home now gets $2,434.80 a year in premium help instead of $0. If the spouse at home is on Medicare too, the resident's own income still decides, against the limit for one person. If Medicaid pays for a single Texas resident's care all year, the Qualifying Individual group closes, and annual help falls from $2,434.80 to $0 with a $20,280 pension. In Florida and the other states that buy Part B for every group of their Medicaid plan, the state now pays the standard premium of residents whose care Medicaid pays, whatever their income. The payment starts in the second month after the first month on Medicaid, or goes on without a gap if a savings program paid before. In 2026 a single Florida resident with a $28,200 pension owes $1,623.20 instead of $2,434.80 if Medicaid pays for the care from July, and still owes $2,434.80 if it pays only from December. Care entered only from January counts as care that began in January. Medicaid that rests only on a federal demonstration isn't part of a state's Medicaid plan, but the model can't tell it apart. Residents keep Extra Help with prescription drug costs through Medicaid.
+- When one spouse lives in a medical facility and the other at home, Medicare Savings Programs now count only the own income of the spouse at home too, with a separate income exclusion and the limit for one person. In 2026 a Pennsylvania couple with pensions of $15,000 and $12,000 and high medical bills pays nothing for Part B instead of $4,869.60 if the spouse with $12,000 is in care all year, and still pays $4,869.60 if both remain home. If a move during the year brings one of them into the Qualified Medicare Beneficiary group, its payments start in the month after, unless a Medicare Savings Program paid already. The entry `ssi_temporary_institutionalization_applies` keeps a couple together during a temporary stay. Clarified that exactly 120% of poverty enters the federal QI income band only when neither QMB nor SLMB covers it. In 2026, $19,392 of pension less $240 falls in Vermont QMB, Washington SLMB and Texas QI.
+
+
 ## [2.306.37] - 2027-01-01
 
 ### Fixed
