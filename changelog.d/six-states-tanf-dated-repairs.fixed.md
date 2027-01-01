@@ -1,0 +1,1 @@
+Exclude reported school pupils’ earnings from Pennsylvania TANF, check the support payer’s SSI status for Utah FEP, and honor reported zero-earnings months for seasonal West Virginia WORKS farmers. A West Virginia parent of two reporting six months at zero and six at $1,200 on $7,200 of annual farm profit receives $3,252 instead of $1,092 in 2026.
