@@ -904,3 +904,200 @@
     spm_units: {unit: {<<: *both_teens, childcare_expenses: {2026: 3300.12}}}
   output:
     il_tanf_childcare_deduction: 275.0000 # $100 + min($175.01, $175)
+
+# WAG 25-03-05 and PM 10-01-02: 9 x $777 + 3 x $797 = $9,384
+# for three. Under PM 08-01-02-d only the teen's share reduces pay.
+- name: Named care for both ages at the teen limit
+  period: 2026
+  input: &mixed_shares
+    <<: *sharing
+    people: &mixed_members
+      <<: *sharing_people
+      younger: &sharing_child {<<: *young, shares_childcare_bill: true}
+    spm_units:
+      unit: &full_bill {<<: *shared, spm_unit_pre_subsidy_childcare_expenses: 4200}
+  output:
+    il_tanf: 9084 # $9,384 - 12 x ($800 / 4 - $350 / 2)
+
+- name: Named care for the five-year-old alone
+  period: 2026
+  input: &young_share
+    <<: *mixed_shares
+    people: {<<: *mixed_members, older: *teen_without_charge}
+  output:
+    il_tanf: 6984 # $9,384 - 12 x $200, all care paid directly
+
+- name: Named care for both ages beside a younger child alone
+  period: 2026
+  input: &mixed_pair
+    people:
+      <<: *mixed_members
+      other_parent: *parent
+      other_younger: *sharing_child
+      other_older: *teen_without_charge
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *full_bill, second: &second_full {<<: *full_bill, members: *others}}
+  output:
+    il_tanf: [9084, 6984]
+
+- name: Named care for a younger child alone beside both ages
+  period: 2026
+  input:
+    <<: *mixed_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *second_full, second: *full_bill}
+  output:
+    il_tanf: [6984, 9084]
+
+- name: Named care for a one-year-old cannot borrow the teen's intake limit
+  period: 2026
+  input:
+    <<: *young_share
+    people:
+      parent: {<<: *parent, employment_income: 16800}
+      younger: {<<: *sharing_child, age: 1}
+      older: *teen_without_charge
+    spm_units: {unit: {<<: *full_bill, is_tanf_enrolled: false}}
+  output:
+    il_tanf: 0 # $1,400 - $200 - at most $362 exceeds even $797
+
+- name: Named care shares one cent below and above the limit at ages twelve and thirteen
+  period: 2026-10
+  input:
+    <<: *mixed_pair
+    people:
+      parent: *parent
+      younger: {<<: *sharing_child, age: {2026: 12}}
+      older: {<<: *sharing_child, age: {2026: 13}}
+      other_parent: *parent
+      other_younger: *sharing_child
+      other_older: {<<: *sharing_child, age: {2026: 14}}
+    spm_units:
+      first: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 4199.76}}
+      second: {<<: *unit, members: *others, spm_unit_pre_subsidy_childcare_expenses: {2026: 4200.24}}
+  output:
+    il_tanf_childcare_deduction: [174.9900, 175.0000] # min($175, annual / 24)
+
+- name: Named care at zero leaves the balance for the second teen
+  period: 2026
+  input: &free_four
+    people: &four_people
+      parent: {<<: *parent, employment_income: 19200}
+      younger: &free_child {<<: *young, age: 4, pre_subsidy_childcare_expenses: 0}
+      older: {<<: *teen, pre_subsidy_childcare_expenses: 1200}
+      oldest: {<<: *young, age: 16}
+    households:
+      home: &four_house {<<: *house, members: &four [parent, younger, older, oldest]}
+    tax_units: {return: {members: *four}}
+    spm_units:
+      unit: &four_unit {<<: *unit, members: *four, childcare_expenses: 3000}
+  output:
+    # WAG 25-03-05: 9 x $938 + 3 x $963 - 12 x ($400 - $100 - $150).
+    il_tanf: 9531
+
+- name: Named care at zero leaves the whole bill for the teen
+  period: 2026
+  input:
+    <<: *no_share
+    people: {parent: *parent, younger: *free_child, older: *teen_without_charge}
+    spm_units: {unit: &free_unit {<<: *unit, childcare_expenses: 1800}}
+  output:
+    il_tanf: 8784 # $9,384 - 12 x ($200 - $150)
+
+- name: Named care at zero with two teens beside one teen
+  period: 2026
+  input: &free_pair
+    people:
+      <<: *four_people
+      other_parent: *parent
+      other_younger: *free_child
+      other_older: *teen_without_charge
+    households: {first: *four_house, second: *second_house}
+    tax_units: {first: {members: *four}, second: {members: *others}}
+    spm_units: {first: *four_unit, second: &other_free {<<: *free_unit, members: *others}}
+  output:
+    il_tanf: [9531, 8784]
+
+- name: Named care at zero with one teen beside two teens
+  period: 2026
+  input:
+    <<: *free_pair
+    households: {first: *second_house, second: *four_house}
+    tax_units: {first: {members: *others}, second: {members: *four}}
+    spm_units: {first: *other_free, second: *four_unit}
+  output:
+    il_tanf: [8784, 9531]
+
+- name: Named care for a dependent parent whose linked baby has free care
+  period: 2026
+  input: &teen_parent_home
+    <<: *home
+    people: &linked_people
+      parent: {<<: *parent, age: 45, person_id: 1, employment_income: 10560}
+      younger: {<<: *free_child, age: 1, person_id: 2, parent_1_id: 3}
+      older: {<<: *teen, age: 17, person_id: 3, parent_1_id: 1, pre_subsidy_childcare_expenses: 2016}
+  output:
+    il_tanf: 8760 # $9,384 - 12 x ($880 / 4 - $168)
+
+- name: Named care for a dependent parent with free care and no links
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 45, employment_income: 10560}
+      younger: {<<: *free_child, age: 1}
+      older: {<<: *teen, age: 17, is_parent: true, pre_subsidy_childcare_expenses: 2016}
+  output:
+    il_tanf: 8760 # Same $168 monthly charge for the parent
+
+- name: Named care beside an applicant spouse without incapacity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &applicant_worker {<<: *parent, employment_income: 16560}
+      younger: &charged_child {<<: *young, pre_subsidy_childcare_expenses: 2100}
+      older: &spouse {age: 35, immigration_status: CITIZEN, is_tax_unit_spouse: true, care_expenses: 1200}
+    spm_units: {unit: *applying}
+  output:
+    # 112.143(b)(1): only the child's $175 counts. $1,380 - $175 - $362 > $797.
+    il_tanf: 0
+
+- name: Named care for a dependent parent beside an applicant spouse
+  period: 2026
+  input: &adult_pair
+    people:
+      <<: *linked_people
+      other_parent: {<<: *applicant_worker, person_id: 4}
+      other_younger: {<<: *charged_child, person_id: 5}
+      other_older: {<<: *spouse, person_id: 6}
+    households: *houses
+    tax_units: *returns
+    spm_units: {first: *unit, second: *other_application}
+  output:
+    il_tanf: [8760, 0]
+
+- name: Named care beside an applicant spouse then a dependent parent
+  period: 2026
+  input:
+    <<: *adult_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *other_application, second: *unit}
+  output:
+    il_tanf: [0, 8760]
+
+- name: Named care net of an entered subsidy before the program list begins
+  period: 2014
+  input:
+    people:
+      parent: {age: 35, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 10560}
+      child: {age: 14, immigration_status: CITIZEN, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1800}
+    households: {home: {members: *two, state_code: IL}}
+    tax_units: {return: {members: *two}}
+    spm_units: {unit: {members: *two, is_tanf_enrolled: true, child_care_subsidies: 480}}
+  output:
+    # SSA POMS SI CHI00830.403, Group II: 12 x ($307 - ($880 / 4 - ($150 - $40))).
+    il_tanf: 2364
