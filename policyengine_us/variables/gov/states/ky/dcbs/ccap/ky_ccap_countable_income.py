@@ -38,8 +38,10 @@ class ky_ccap_countable_income(Variable):
         carer = person("ky_ccap_is_caretaker", period)
         uncertain = person("ky_ccap_may_be_caretaker", period)
         gross = add(person, period, p.sources)
-        child_support = add(spm_unit, period, ["child_support_expense"])
-        return max_(0, spm_unit.sum(where(carer | uncertain, gross, 0)) - child_support)
+        child_support = add(person, period, ["child_support_expense"])
+        after_support = gross - child_support
+        net = where(carer, after_support, where(uncertain, max_(0, after_support), 0))
+        return max_(0, family_total(spm_unit, period, net))
 
     def formula_2019_05_31(spm_unit, period, parameters):
         # Section 8(2): gross income received or anticipated by the applicant
