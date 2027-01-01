@@ -272,7 +272,7 @@
   output:
     mn_itemized_deductions: 14_900  # 10,000 + 15,000 - 100 - 10,000
 
-- name: Montana still uses the activation flag
+- name: Montana counts a loss from a declared disaster
   period: 2022
   input:
     age: 39
@@ -280,4 +280,5 @@
     casualty_loss: 30_000
     casualty_loss_from_declared_disaster: 30_000
   output:
-    mt_casualty_loss_deduction_joint: 0  # Inactive flag gives 0 even for 30,000.
+    # 2022 Montana Form 2 instructions, line 15, p. 35. 30,000 - 100 - 10% x 0 = 29,900.
+    mt_casualty_loss_deduction_joint: 29_900

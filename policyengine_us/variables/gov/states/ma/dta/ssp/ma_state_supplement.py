@@ -20,6 +20,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_monthly_joint_claim,
+    _ssi_separate_budgets,
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ma.dta.ssp.ma_maximum_state_supplement import (
@@ -135,7 +136,7 @@ def _precise_countable_income(person, period, parameters, deeming_applies):
     # SSI takes a spouse's excess business loss off these earnings, except in
     # a month with separate budgets for the two spouses.
     earned = where(
-        person("ssi_claim_is_joint", period) & ~joint,
+        _ssi_separate_budgets(person, period),
         _monthly_cash_income(person, period, "ssi_earned_income"),
         _monthly_cash_income(person, period, "ssi_earned_income_after_spousal_loss"),
     )
@@ -246,8 +247,13 @@ class ma_state_supplement(Variable):
         abd = person("is_ssi_aged_blind_disabled", period.this_year)
         meets_resource_test = person("meets_ssi_resource_test", period)
         # 106 CMR 327.120 and 327.320 ask both an individual and a couple to
-        # meet SSI's resource test.
-        eligible = abd & meets_resource_test
+        # meet SSI's resource test. Under 106 CMR 327.120 the SSI application
+        # is the application for the supplement. There is no separate one.
+        eligible = (
+            abd
+            & meets_resource_test
+            & person("takes_up_ssi_if_eligible", period.this_year)
+        )
         couple_supplement = _ssi_couple_total(
             person, period.this_year, state_supplement
         )

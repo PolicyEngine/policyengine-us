@@ -1,0 +1,257 @@
+# 26 USC 6428(g)(1)(C) and 6428A(g)(3) require a valid number for
+# at least one spouse and for each qualifying child counted.
+- name: Only the second filer has an SSN and has no tax role
+  period: 2020
+  input:
+    people:
+      head: &head {age: 40, employment_income: 60000, is_tax_unit_head: true, ssn_card_type: NONE}
+      other: &other {age: 38}
+      child: &child {age: 9, is_tax_unit_dependent: true}
+    tax_units: &joint
+      unit: {members: [head, other, child], filing_status: JOINT}
+    households: &home
+      home: {members: [head, other, child], state_code: NV}
+  # One filer and one child give $1,200 + $500 and $600 + $600.
+  output: &one_child
+    rrc_adult_count_with_valid_ssn: 1
+    rrc_cares: 1700.0000
+    rrc_caa: 1200.0000
+
+- name: Only the explicitly marked spouse has an SSN
+  period: 2020
+  input:
+    people:
+      head: *head
+      other: &spouse {age: 38, is_tax_unit_spouse: true}
+      child: *child
+    tax_units: *joint
+    households: *home
+  # The marked spouse and child give $1,200 + $500 and $600 + $600.
+  output: *one_child
+
+- name: Only the head has an SSN and the second filer has no role
+  period: 2020
+  input:
+    people:
+      head: {age: 40, employment_income: 60000, is_tax_unit_head: true}
+      other: &no_ssn {age: 38, ssn_card_type: NONE}
+      child: *child
+    tax_units: *joint
+    households: *home
+  # The head and child give $1,200 + $500 and $600 + $600.
+  output: *one_child
+
+- name: Neither joint filer has an SSN
+  period: 2020
+  input:
+    people:
+      head: *head
+      other: *no_ssn
+      child: *child
+    tax_units: *joint
+    households: *home
+  # No filer with an SSN means $0 for adults and $0 for children.
+  output: &zero
+    rrc_adult_count_with_valid_ssn: 0
+    rrc_cares: 0.0000
+    rrc_caa: 0.0000
+
+- name: Only one of two children has an SSN
+  period: 2020
+  input:
+    people:
+      head: *head
+      other: *other
+      child: *child
+      younger: {age: 6, is_tax_unit_dependent: true, ssn_card_type: NONE}
+    tax_units:
+      unit: {members: [head, other, child, younger], filing_status: JOINT}
+    households:
+      home: {members: [head, other, child, younger], state_code: NV}
+  # Only one child adds to the filer amounts, $1,200 + $500 and $600 + $600.
+  output: *one_child
+
+- name: Three children have SSNs and only the unmarked filer has one
+  period: 2020
+  input:
+    people:
+      head: *head
+      other: *other
+      child: *child
+      younger: {age: 6, is_tax_unit_dependent: true}
+      youngest: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, other, child, younger, youngest], filing_status: JOINT}
+    households:
+      home: {members: [head, other, child, younger, youngest], state_code: NV}
+  # $1,200 + 3 × $500 and $600 + 3 × $600.
+  output:
+    rrc_adult_count_with_valid_ssn: 1
+    rrc_cares: 2700.0000
+    rrc_caa: 2400.0000
+
+- name: Only an eligible absent spouse has an SSN
+  period: 2020
+  input:
+    people: &pair {head: *head, child: *child}
+    tax_units:
+      unit: {members: [head, child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+    households: &pair_home
+      home: {members: [head, child], state_code: NV}
+  # YES establishes one filer, giving $1,200 + $500 and $600 + $600.
+  output: *one_child
+
+- name: The absent filer is ineligible and the head has no SSN
+  period: 2020
+  input:
+    people: *pair
+    tax_units:
+      unit: {members: [head, child], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+    households: *pair_home
+  # NO leaves zero eligible filers and $0 for the child.
+  output: *zero
+
+- name: The absent filer's eligibility is unspecified and the head has no SSN
+  period: 2020
+  input:
+    people: *pair
+    tax_units:
+      unit: {members: [head, child], filing_status: JOINT}
+    households: *pair_home
+  # No established filer SSN gives $0 + $0 for each rebate.
+  output: *zero
+
+- name: The unmarked second filer can be claimed on another return
+  period: 2020
+  input:
+    people:
+      head: *head
+      other: {age: 38, claimable_as_dependent_on_another_return: true}
+      child: *child
+    tax_units: *joint
+    households: *home
+  # The existing count excludes this adult, leaving $0 + $0 in the model.
+  output: *zero
+
+- name: Joint income is $10,000 above the phase-out threshold
+  period: 2020
+  input:
+    people:
+      head: {age: 40, employment_income: 160000, is_tax_unit_head: true, ssn_card_type: NONE}
+      other: *other
+      child: *child
+    tax_units: *joint
+    households: *home
+  # Subtract 5% × ($160,000 - $150,000) = $500 from $1,700 and $1,200.
+  output:
+    rrc_adult_count_with_valid_ssn: 1
+    rrc_cares: 1200.0000
+    rrc_caa: 700.0000
+
+- name: A single filer without an SSN has a child with one
+  period: 2020
+  input:
+    people: *pair
+    tax_units:
+      unit: {members: [head, child], filing_status: SINGLE}
+    households: *pair_home
+  # No filer SSN gives $0 for the adult and $0 for the child.
+  output: *zero
+
+- name: Unmarked spouse, neither SSN, marked spouse and single filer together
+  period: 2020
+  input:
+    people:
+      a: *head
+      b: *other
+      c: *child
+      d: *head
+      e: *no_ssn
+      f: *child
+      g: *head
+      h: *spouse
+      i: *child
+      j: *head
+      k: *child
+    tax_units:
+      unmarked: &unmarked {members: [a, b, c], filing_status: JOINT}
+      neither: &neither {members: [d, e, f], filing_status: JOINT}
+      marked: &marked {members: [g, h, i], filing_status: JOINT}
+      single: &single {members: [j, k], filing_status: SINGLE}
+    households:
+      unmarked: &first {members: [a, b, c], state_code: NV}
+      neither: &second {members: [d, e, f], state_code: NV}
+      marked: &third {members: [g, h, i], state_code: NV}
+      single: &fourth {members: [j, k], state_code: NV}
+  # Units 1 and 3 get $1,200 + $500 and $600 + $600. The others get $0.
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 0, 1, 0]
+    rrc_cares: [1700.0000, 0.0000, 1700.0000, 0.0000]
+    rrc_caa: [1200.0000, 0.0000, 1200.0000, 0.0000]
+
+- name: The same four returns in reverse order
+  period: 2020
+  input:
+    people:
+      j: *head
+      k: *child
+      g: *head
+      h: *spouse
+      i: *child
+      d: *head
+      e: *no_ssn
+      f: *child
+      a: *head
+      b: *other
+      c: *child
+    tax_units:
+      single: *single
+      marked: *marked
+      neither: *neither
+      unmarked: *unmarked
+    households:
+      single: *fourth
+      marked: *third
+      neither: *second
+      unmarked: *first
+  # Units 2 and 4 get $1,200 + $500 and $600 + $600. The others get $0.
+  output:
+    rrc_adult_count_with_valid_ssn: [0, 1, 0, 1]
+    rrc_cares: [0.0000, 1700.0000, 0.0000, 1700.0000]
+    rrc_caa: [0.0000, 1200.0000, 0.0000, 1200.0000]
+
+- name: A marked spouse on another return must not change child counts or phase-outs
+  period: 2020
+  input:
+    people:
+      a: *head
+      b: *other
+      c: *child
+      d: {age: 6, is_tax_unit_dependent: true, ssn_card_type: NONE}
+      e: *head
+      f: *other
+      g: *child
+      h: {age: 6, is_tax_unit_dependent: true}
+      i: {age: 3, is_tax_unit_dependent: true}
+      j: {age: 40, employment_income: 160000, is_tax_unit_head: true, ssn_card_type: NONE}
+      k: *other
+      l: *child
+      m: *head
+      n: *spouse
+      o: *child
+    tax_units:
+      two: {members: [a, b, c, d], filing_status: JOINT}
+      three: {members: [e, f, g, h, i], filing_status: JOINT}
+      reduced: {members: [j, k, l], filing_status: JOINT}
+      control: {members: [m, n, o], filing_status: JOINT}
+    households:
+      two: {members: [a, b, c, d], state_code: NV}
+      three: {members: [e, f, g, h, i], state_code: NV}
+      reduced: {members: [j, k, l], state_code: NV}
+      control: {members: [m, n, o], state_code: NV}
+  # Add $500 and $600 per qualifying child (1, 3, 1, 1) to $1,200 and $600.
+  # Only the third return loses 5% of $10,000 = $500 from each rebate.
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 1, 1, 1]
+    rrc_cares: [1700.0000, 2700.0000, 1200.0000, 1700.0000]
+    rrc_caa: [1200.0000, 2400.0000, 700.0000, 1200.0000]

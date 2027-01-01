@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     adults_yearly_income,
+    monthly_wages,
 )
 
 
@@ -26,8 +27,19 @@ class ia_cca_countable_income(Variable):
     incorrectly leaves out the wages
     of a minor who applies for a child who isn't entered as theirs, and of a
     married minor who isn't entered as a tax unit head or spouse.
+
+    Four weekly or two biweekly paychecks count as a month's wages
+    (ia_cca_employment_pay_frequency). Iowa counts other weekly and biweekly
+    income the same way. The model incorrectly counts a twelfth of the year
+    for it. Without that entry, wages count as weekly pay from July 2022
+    through June 2024, which is wrong for pay once or twice a month, and as a
+    twelfth of the year in other months, which is wrong for weekly and
+    biweekly pay.
     """
-    reference = "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4"
+    reference = (
+        "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4",
+        "https://hhs.iowa.gov/media/3816/download#page=64",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.hhs.cca.income
@@ -45,7 +57,7 @@ class ia_cca_countable_income(Variable):
             (age <= p.minor_earnings_age)
             | ((age <= p.minor_student_age) & is_full_time_student)
         )
-        wage_income = add(person, period, p.countable_income.earned_sources)
+        wage_income = monthly_wages(person, period, parameters)
         # A net loss in self-employment income cannot offset other earned or
         # unearned income (IAC 441-170.2(1)"c"(1)), so the per-person
         # self-employment total is floored at zero.
