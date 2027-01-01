@@ -146,7 +146,9 @@
     <<: *home
     people: {<<: *people, younger: {age: 5, parent_1_id: 12}}
   output:
-    va_tanf: 8_172 # Different parents retain four, 12 × $681.
+    # TANF Manual 302.8 B: each adult is responsible for one child only, so the
+    # home holds two assistance units of two, 12 × ($489 + $489).
+    va_tanf: 11_736
 
 - name: Grandmother receives a pension
   period: 2026
