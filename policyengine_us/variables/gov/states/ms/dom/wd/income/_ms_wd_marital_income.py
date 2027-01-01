@@ -18,10 +18,11 @@ def _annual_income(person, period, gross_variable, sources):
     # Monthly float32 amounts can lose the cent that decides eligibility.
     if has_input_for_period(person.simulation, gross_variable, period):
         return person(gross_variable, period).astype(np.float64) * MONTHS_IN_YEAR
-    return sum(
+    amounts = [
         np.round(person(source, period.this_year).astype(np.float64), 2)
         for source in sources
-    )
+    ]
+    return np.sum(amounts, axis=0)
 
 
 def ms_wd_marital_income(person, period, annual_sources=None):
