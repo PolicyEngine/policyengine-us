@@ -1,4 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    own_gross_income,
+)
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_income_test,
+)
+from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
+    head_or_spouse_candidates,
+)
 from policyengine_us.variables.gov.states.md.tax.income.agi.subtractions.plan_529_contributions._contributions import (
     cents,
     contributor,
@@ -58,6 +68,39 @@ class md_529_deduction(Variable):
         head = where(tax_unit.project(second_files), second, first)
         spouse = second & tax_unit.project(joint)
 
+        # IRC 152(c)(3), (d)(1)(B). When neither adult can be a qualifying
+        # child, only the one below the income limit can be a dependent.
+        inferred = ~joint & ~tax_unit("tax_unit_roles_supplied", period)
+        if has_input_for_period(members.simulation, "is_tax_unit_head", period):
+            inferred = inferred & ~tax_unit.any(first)
+        candidates = head_or_spouse_candidates(members, period)
+        irs = parameters(period).gov.irs
+        ages = irs.dependent.ineligible_age
+        age_limit = where(
+            members("is_full_time_student", period), ages.student, ages.non_student
+        )
+        possible_child = (members("age", period) < age_limit) | members(
+            "is_permanently_and_totally_disabled", period
+        )
+        check_income = (
+            inferred
+            & (tax_unit.sum(candidates) == 2)
+            & ~tax_unit.any(candidates & possible_child)
+        )
+        if check_income.any():
+            below = meets_qualifying_relative_income_test(
+                members,
+                period,
+                parameters,
+                own_gross_income(members, period, parameters),
+                irs.income.exemption.amount,
+                includes_care_benefits=True,
+            )
+            identified = check_income & (tax_unit.sum(candidates & below) == 1)
+            use_income = tax_unit.project(identified)
+            head = where(use_income, candidates & ~below, head)
+            counts = where(use_income & candidates & below, 0, counts)
+
         # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
         # Only remove a dependent's contribution from an unexplained total
         # when the filer says the total includes it.
@@ -83,11 +126,11 @@ class md_529_deduction(Variable):
         filer_count = tax_unit.sum(where(head | spouse, counts, 0)).astype(np.int64)
         all_counts = tax_unit.sum(counts).astype(np.int64)
         shared = where(filer_count > 0, filer_count, all_counts)
-        head_total, head_deduction, head_count = contributor(
+        head_total, head_deduction, head_count, head_gifts, head_excess = contributor(
             tax_unit, head, amounts, counts, shared, from_head, limit, sole_filer_total
         )
-        spouse_total, spouse_deduction, spouse_count = contributor(
-            tax_unit, spouse, amounts, counts, shared, from_spouse, limit
+        spouse_total, spouse_deduction, spouse_count, spouse_gifts, spouse_excess = (
+            contributor(tax_unit, spouse, amounts, counts, shared, from_spouse, limit)
         )
         filers = head_total + spouse_total
         deduction = head_deduction + spouse_deduction
@@ -110,5 +153,43 @@ class md_529_deduction(Variable):
         )
         per_pair = (head_count > 0) & (spouse_count > 0) & ~single_count
         estimate_limit = where(per_pair, limit, return_limit)
-        estimate = min_(eligible, estimate_limit * max_(pairs, 1))
+        # Section 10-208(o)(4) leaves listed excess for later years.
+        consistent = joint & (head_gifts + spouse_gifts <= eligible)
+        available = eligible - where(consistent, head_excess + spouse_excess, 0)
+        estimate = min_(available, estimate_limit * max_(pairs, 1))
+
+        # With one personal total, the joint balance belongs to the other
+        # spouse unless it falls short of that spouse's listed gifts.
+        partial = joint & ~complete & (shared == 0) & (head_gifts + spouse_gifts > 0)
+        if partial.any():
+            head_paid = tax_unit.sum(where(head, amounts, 0)).astype(np.int64)
+            spouse_paid = tax_unit.sum(where(spouse, amounts, 0)).astype(np.int64)
+            balance = eligible - head_paid - spouse_paid
+            missing_head = (head_paid == 0) & (spouse_paid > 0) & tax_unit.any(head)
+            missing_spouse = (spouse_paid == 0) & (head_paid > 0) & tax_unit.any(spouse)
+            missing_gifts = where(missing_head, head_gifts, spouse_gifts)
+            infer = (
+                partial
+                & (missing_head | missing_spouse)
+                & (balance > 0)
+                & (balance >= missing_gifts)
+            )
+            # A spouse with no list shares the return's listed beneficiaries.
+            # With a list, contributor counts one more for an unlisted balance.
+            listed = tax_unit.sum((from_head > 0) | (from_spouse > 0)).astype(np.int64)
+            missing = where(tax_unit.project(missing_head), head, spouse)
+            gifts = where(tax_unit.project(missing_head), from_head, from_spouse)
+            inferred_amounts = where(missing, tax_unit.project(balance), 0)
+            inferred_count = where(missing_gifts == 0, listed, 0)
+            _, other_deduction, _, _, _ = contributor(
+                tax_unit,
+                missing,
+                inferred_amounts,
+                counts,
+                inferred_count,
+                gifts,
+                limit,
+            )
+            known_deduction = where(missing_head, spouse_deduction, head_deduction)
+            estimate = where(infer, known_deduction + other_deduction, estimate)
         return where(complete, deduction, estimate) / 100

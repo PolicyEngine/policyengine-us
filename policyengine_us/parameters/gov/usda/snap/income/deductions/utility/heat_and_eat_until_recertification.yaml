@@ -1,6 +1,8 @@
 description: These states keep the Standard Utility Allowance for energy assistance until the next recertification of a household without an elderly or disabled member under the Supplemental Nutrition Assistance Program.
-# Read only where standard_with_energy_assistance.yaml is true, so only Georgia and
-# Kentucky have been checked. The monthly entry has_snap_qualifying_energy_assistance says
+# Only Georgia and Kentucky's certification periods have been checked. In every
+# other state the model requires an elderly or disabled member for the energy
+# assistance allowance from August 2025, the first full month after the law.
+# The monthly entry has_snap_qualifying_energy_assistance says
 # how long the assistance counts for a household.
 values:
   2010-01-01: []

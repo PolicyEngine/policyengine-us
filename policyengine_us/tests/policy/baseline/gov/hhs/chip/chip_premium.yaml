@@ -171,3 +171,119 @@
   output:
     chip_premium: 2_500
   absolute_error_margin: 0.01
+
+# Missouri Appendix E, family of two in tier 3. Six months at $198
+# and six at $203 total $2,406, below 5% of $58,000 ($2,900).
+- name: Missouri uses annual income for CHIP premiums without a monthly report
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 58_000}
+      child: {age: 10}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MO}
+    families:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+  output:
+    is_chip_eligible_child: [false, true]
+    chip_premium: 2_406
+
+# Missouri Appendix E for two: $2,900 is tier 1 (12 x $25).
+# At $5,000 or $58,000 / 12, tier 3 costs 6 x ($198 + $203).
+# Only $30,000 x 5% = $1,500 binds. At $3,337 tier 2 becomes
+# tier 1 in July, so 6 x ($81 + $25) = $636.
+# Alabama ALL Kids: ceil($21,640 x 146% / 12) = $2,633 and
+# ceil($21,640 x 156% / 12) = $2,814. Between them pay $52,
+# above them $104, even when annual wages average $2,500.
+- name: CHIP premiums use child reports independently across families and retain the annual cap
+  period: 2026
+  input:
+    people:
+      a0: {age: 35, employment_income: 58000}
+      c0: {age: 9, medicaid_current_monthly_household_income: 2900}
+      a1: {age: 35, employment_income: 30000}
+      c1: {age: 9, medicaid_current_monthly_household_income: 5000}
+      a2: {age: 35, employment_income: 58000}
+      c2: {age: 9}
+      a3: {age: 35, employment_income: 58000}
+      c3: {age: 9, medicaid_current_monthly_household_income: 2700}
+      a4: {age: 35, employment_income: 30000}
+      c4: {age: 9, medicaid_current_monthly_household_income: 5000}
+      a5: {age: 35, employment_income: 58000}
+      c5: {age: 9, medicaid_current_monthly_household_income: 3337}
+    households:
+      h0: {members: [a0, c0], state_code: MO}
+      h1: {members: [a1, c1], state_code: MO}
+      h2: {members: [a2, c2], state_code: MO}
+      h3: {members: [a3, c3], state_code: AL}
+      h4: {members: [a4, c4], state_code: AL}
+      h5: {members: [a5, c5], state_code: MO}
+    tax_units:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+      u5: {members: [a5, c5]}
+    families:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+      u5: {members: [a5, c5]}
+    spm_units:
+      u0: {members: [a0, c0]}
+      u1: {members: [a1, c1]}
+      u2: {members: [a2, c2]}
+      u3: {members: [a3, c3]}
+      u4: {members: [a4, c4]}
+      u5: {members: [a5, c5]}
+    marital_units:
+      a0: {members: [a0]}
+      c0: {members: [c0]}
+      a1: {members: [a1]}
+      c1: {members: [c1]}
+      a2: {members: [a2]}
+      c2: {members: [c2]}
+      a3: {members: [a3]}
+      c3: {members: [c3]}
+      a4: {members: [a4]}
+      c4: {members: [c4]}
+      a5: {members: [a5]}
+      c5: {members: [c5]}
+  output:
+    mo_chip_premium: [300, 2406, 2406, 0, 0, 636]
+    al_chip_premium: [0, 0, 0, 52, 104, 0]
+    chip_premium: [300, 1500, 2406, 52, 104, 636]
+
+# For three, ceil($27,320 x 156% / 12) = $3,552. One child
+# pays $52 at $3,500 and the other $104 at $60,000 / 12.
+- name: Alabama prices enrolled siblings separately when one reports income
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 60000}
+      first: {age: 9, medicaid_current_monthly_household_income: 3500}
+      second: {age: 10}
+    tax_units:
+      unit: {members: [adult, first, second]}
+    households:
+      home: {members: [adult, first, second], state_code: AL}
+    families:
+      family: {members: [adult, first, second]}
+    spm_units:
+      unit: {members: [adult, first, second]}
+    marital_units:
+      adult: {members: [adult]}
+      first: {members: [first]}
+      second: {members: [second]}
+  output:
+    chip_premium: 156

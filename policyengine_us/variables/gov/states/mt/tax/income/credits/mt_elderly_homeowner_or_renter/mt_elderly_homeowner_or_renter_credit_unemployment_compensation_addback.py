@@ -6,9 +6,10 @@ class mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback(Va
     entity = Person
     label = "Montana elderly homeowner/renter credit unemployment compensation add-back"
     documentation = (
-        "Unemployment compensation a household member received that neither "
-        "federal adjusted gross income nor a dependent's own gross income "
-        "counts. For a filer this is the part excluded from 2020 federal "
+        "Unemployment compensation otherwise missing from household income. "
+        "The household income formula counts all of a dependent's compensation, "
+        "including the part excluded under IRC 85(c). "
+        "For a filer this is the part excluded from 2020 federal "
         "gross income under IRC 85(c), which gross household income counts as "
         "nontaxable income. For a person recorded as both a dependent and the "
         "head or spouse, whom neither income path counts, it is all of their "
@@ -37,9 +38,9 @@ class mt_elderly_homeowner_or_renter_credit_unemployment_compensation_addback(Va
         # Gross household income counts all the unemployment compensation a
         # member received, taxable or not. Federal AGI already counts the
         # taxable part of a filer's (irs_gross_income counts people who are
-        # not dependents), and a dependent's own gross income counts all of a
-        # dependent's (dependent_gross_income counts people who are not the
-        # head or spouse, without the IRC 85(c) exclusion). Add the rest.
+        # not dependents). The household income formula counts all compensation
+        # for dependents other than heads or spouses, including the part
+        # excluded under IRC 85(c). Add the rest.
         received = max_(0, person("total_unemployment_compensation", period))
         is_dependent = person("is_tax_unit_dependent", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)

@@ -4,12 +4,14 @@ values:
   # HRS 392-5(6) excludes federal employment.
   0000-01-01:
     - pre_tax_health_insurance_premiums
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
   # HRS 383-11(4)(A) covers 401(a) trusts and (1)(A) covers retirement
   # plan payments. The federal deferral limit starts in 1999, which
   # supplies wage history for the first modeled contribution year, 2000.
   1999-01-01:
     - pre_tax_health_insurance_premiums
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
     - traditional_401k_contributions
     - traditional_403b_contributions
@@ -17,6 +19,7 @@ values:
   2004-01-01:
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
     - traditional_401k_contributions
     - traditional_403b_contributions
@@ -25,6 +28,7 @@ values:
   2006-01-01:
     - pre_tax_health_insurance_premiums
     - health_savings_account_payroll_contributions
+    - s_corp_shareholder_health_insurance_premiums
     - military_basic_pay
     - traditional_401k_contributions
     - roth_401k_contributions

@@ -108,8 +108,9 @@ class mn_ccap_activity_eligible(Variable):
         "If the partner's own ID is left out, the counts in "
         "own_children_in_household decide. With a "
         "blank slot the partner remains a possible parent. For two separate "
-        "filers and one child with one parent ID, counts of one each in "
-        "own_children_in_household identify both parents only if the unnamed "
+        "filers and a child with one parent ID, own_children_in_household "
+        "identifies both parents if each filer counts everybody else but the "
+        "other filer, and two such children are in care or the unnamed "
         "filer is less than 12 years older than the named parent. A dependent "
         "may count an adult filer or spouse as a child. Age gaps are estimates. "
         "For an older dependent co-parent, name both parents on the child "
@@ -194,20 +195,25 @@ class mn_ccap_activity_eligible(Variable):
             )
             parent = named | (parent & ~explained)
 
-            # Only two separate filers reporting the same sole child can
-            # complete a partial link. Do not guess among other claimants.
-            claimant = head & (age >= 18) & (own_children == 1)
+            # Only two separate filers who both report everybody else as their
+            # own children can complete a partial link. Do not guess among
+            # other claimants.
+            others = person.household.nb_persons() - 2
+            claimant = head & (age >= 18) & (own_children == others)
             partial = linked & ((one == 0) ^ (two == 0))
+            partial_links = person.spm_unit.sum(child & partial)
             unambiguous = (
-                (person.spm_unit.nb_persons() == 3)
-                & (person.household.nb_persons() == 3)
+                (person.spm_unit.nb_persons() == others + 2)
                 & (person.spm_unit.sum(claimant) == 2)
-                & person.spm_unit.any(child & partial)
+                & (partial_links > 0)
                 & ~person.spm_unit.any(claimant & ((one != 0) | (two != 0)))
             )
-            # The older filer may be counting the named parent as a child.
+            # The older filer may be counting the named parent as a child. With
+            # two such children in care, the count still includes one of them.
             named_age = person.spm_unit.sum(age * (named & claimant))
-            parent |= claimant & unambiguous & (age < named_age + PARENT_AGE_GAP)
+            near_in_age = age < named_age + PARENT_AGE_GAP
+            siblings = (partial_links > 1) & (named_age > 0)
+            parent |= claimant & unambiguous & (near_in_age | siblings)
 
         caretaker = (filer & person.tax_unit.any(child)) | parent
         spouse = person.marital_unit.any(caretaker)
