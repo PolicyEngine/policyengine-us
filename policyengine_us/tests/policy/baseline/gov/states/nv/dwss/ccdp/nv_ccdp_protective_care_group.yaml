@@ -648,3 +648,49 @@
     people: {<<: *cash_people, worker: {person_id: 1, age: 35, employment_income: 84_000}}
   # The pupil works and TANF covers the partner. Both homes get 12 x $600.
   output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit reports TANF receipt before an enrolled neighbor.
+  keywords: &own_cash [toddler_unit_tanf]
+  period: 2026
+  input: &own_first
+    <<: *cash_neighbors
+    spm_units: {a: &own_receipt {<<: *family, receives_tanf: true}, b: *other, c: *enrolled, d: *last}
+  # POC 410 covers both toddler units for 12 x ($7,200 / 12). Neither partner has a bill.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit reports TANF receipt after an enrolled neighbor.
+  keywords: *own_cash
+  period: 2026
+  input: &own_last
+    <<: *reverse
+    people: &own_reversed {<<: *reversed, partner: *twenty}
+    spm_units: {c: *enrolled, d: *last, a: *own_receipt, b: *other}
+  # POC 410 still covers both bills for 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Without a recorded license the toddler's unit reports TANF receipt first.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *own_first
+    people: {<<: *cash_people, worker: &no_license_worker {person_id: 1, age: 35, employment_income: 84_000}}
+  # POC 410 covers both bills regardless of the license, 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Without a recorded license the toddler's unit reports TANF receipt last.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *own_last
+    people: {<<: *own_reversed, worker: *no_license_worker}
+  # Reversing the homes leaves 12 x $600 each under POC 410.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit explicitly reports no enrollment despite TANF receipt.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *receipt
+    spm_units: {a: {<<: *own_receipt, is_tanf_enrolled: false}, b: *other}
+  # Without POC 410 the inactive second parent fails MS 219, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}

@@ -126,8 +126,8 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         parents_ok = parents_ok & (
             (parent < 0) | covered[parent] | pupil | parent_plan[parent]
         )
-    with_license = (both & parents_ok) | plan
-    without_license = (result & parents_ok) | plan
+    with_license = (both & parents_ok) | parent_plan
+    without_license = (result & parents_ok) | parent_plan
     return (
         where(served, where(has_license, with_license, without_license), result)
         | waiver
