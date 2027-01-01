@@ -32,8 +32,8 @@
       family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
     households:
       home: {members: [parent, child], state_code: RI}
-  # These entries fit both a parent able to care and one unable to care.
-  # Keep main's $0 without is_incapable_of_self_care to distinguish them.
+  # Disability alone does not establish inability to provide routine care.
+  # Without is_incapable_of_self_care the benefit remains $0.
   output: {ri_ccap: 0.0000}
 
 - name: An only parent cannot provide routine care
@@ -43,7 +43,9 @@
     people:
       parent: &unable {<<: *disabled, is_incapable_of_self_care: true}
       child: *child
-  # Section 4.6.4 excuses the parent. $20,000 < $21,640 so $12,000 - $0.
+  # is_incapable_of_self_care stands for inability to provide routine care
+  # and assumes assessment, written medical verification and DHS approval
+  # under § 4.6.4(A)(1)(a), (c). $20,000 < $21,640 so $12,000 - $0.
   output: {ri_ccap: 12_000.0000}
 
 - name: Only the month of training qualifies
@@ -146,3 +148,131 @@
     households: {d: *hd, c: *hc, b: *hb, a: *ha}
   # MA and 19 hours fail. The statement and training each qualify.
   output: {ri_ccap_activity_eligible: {2026-05: [false, false, true, true]}}
+
+# Under § 4.6.2(A)(1)(a), both parents must qualify. With no income
+# the copay is $0 and the $9,600 bill is below $12,272, so each
+# qualifying month pays $9,600 / 12 = $800.
+- name: An idle dependent adult could be the second parent
+  period: 2026
+  input: &unmarried
+    people:
+      filer: *trainee
+      adult: &possible_parent {age: 32, is_tax_unit_dependent: true}
+      child: *child
+    marital_units:
+      first: {members: [filer]}
+      second: {members: [adult]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: &members [filer, adult, child]}
+    spm_units:
+      family: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      home: {members: *members, state_code: RI}
+  # The possible second parent is idle all year, so 0 x $800.
+  output: {ri_ccap: 0.0000}
+
+- name: May training cannot cover an idle possible co-parent
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      filer: &may {age: 30, is_in_work_program: {2026-05: true}}
+      adult: *possible_parent
+      child: *child
+  # Neither May nor the other eleven months qualify, so 0 x $800.
+  output: {ri_ccap: 0.0000}
+
+- name: A care exception cannot cover an idle possible co-parent
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      filer: &care {age: 30, is_incapable_of_self_care: true}
+      adult: *possible_parent
+      child: *child
+  # Section 4.6.4(A)(1)(a) excuses only one parent, so 0 x $800.
+  output: {ri_ccap: 0.0000}
+
+- name: The possible co-parent trains only in May
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      filer: *trainee
+      adult: {<<: *possible_parent, is_in_work_program: {2026-05: true}}
+      child: *child
+  # Both train only in May, so 1 x $800.
+  output: {ri_ccap: 800.0000}
+
+- name: Parent links show that the second parent lives elsewhere
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      filer: {<<: *trainee, person_id: 1}
+      adult: {<<: *possible_parent, person_id: 2}
+      child: {<<: *child, person_id: 3, parent_1_id: 1, parent_2_id: 4}
+  # Only the resident parent must train, so 12 x $800.
+  output: {ri_ccap: 9_600.0000}
+
+- name: A possible second parent trains alongside a care exception
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      filer: *care
+      adult: {<<: *possible_parent, is_in_work_program: true}
+      child: *child
+  # Section 4.6.4(A)(1)(a) excuses one of two, so 12 x $800.
+  output: {ri_ccap: 9_600.0000}
+
+- name: Two parents and a possible third exceed the care exception limit
+  period: 2026
+  input:
+    people:
+      filer: *care
+      spouse: *trainee
+      adult: {<<: *possible_parent, is_in_work_program: true}
+      child: *child
+    marital_units:
+      parents: {members: [filer, spouse]}
+      adult: {members: [adult]}
+      child: {members: [child]}
+    tax_units:
+      return: {members: &four [filer, spouse, adult, child]}
+    spm_units:
+      family: {members: *four}
+    households:
+      home: {members: *four, state_code: RI}
+  # Section 4.6.4(A)(1)(a) covers only one- and two-parent units.
+  output: {ri_ccap_activity_eligible: {2026-05: false}}
+
+- name: An annual denial affects only that family's annual training entry
+  period: 2026
+  input:
+    people:
+      a: *trainee
+      ac: *child
+      b: *trainee
+      bc: *child
+    tax_units: {a: *a, b: *b}
+    spm_units:
+      a: {<<: *a, meets_ccdf_activity_test: false, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      b: {<<: *b, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households: {a: *ha, b: *hb}
+  # Section 4.6.2(A)(3)(a) requires qualifying training. The first
+  # parent reports none (0 x $800), the second trains all year (12 x $800).
+  output: {ri_ccap: [0.0000, 9_600.0000]}
+
+- name: A specific month of training survives an annual denial
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent: *may
+      child: *child
+    spm_units:
+      family: {members: [parent, child], meets_ccdf_activity_test: false, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  # May alone qualifies under § 4.6.2(A)(3)(a), so 1 x $800.
+  output: {ri_ccap: 800.0000}
