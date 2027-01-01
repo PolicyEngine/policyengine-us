@@ -53,21 +53,27 @@ class tx_ceap_eligible(Variable):
         fpg = ceap_fpg(spm_unit, period, parameters, qualified)
         fpg_limit = fpg * p.income_limit
 
-        # SMI-based limit (FY 2024 only, removed in FY 2025+)
-        # per FY 2024 State Plan Section 2.1 vs FY 2025 State Plan Section 2.1
+        # uses_smi_threshold is true through 2024. The FY 2025 plan
+        # drops the median income test in Section 2.1.
         uses_smi = p.uses_smi_threshold
         smi_limit = 0
         if uses_smi:
-            # 10 TAC 6.309(c)(2) uses the same qualified household size
-            # for the median income test as for the poverty guideline.
-            state = spm_unit.household("state_code_str", period)
-            smi_limit = where(
-                spm_unit.any(~qualified),
-                liheap_smi_limit(
-                    spm_unit.sum(qualified), state, p_hhs.smi_limit, period, parameters
-                ),
-                spm_unit("hhs_smi", period) * p_hhs.smi_limit,
-            )
+            # Match ceap_fpg's full household size through 2023.
+            full_smi_limit = spm_unit("hhs_smi", period) * p_hhs.smi_limit
+            smi_limit = full_smi_limit
+            if period.start.year >= 2024:
+                # 10 TAC 6.309(c)(2) counts only qualified members.
+                size = spm_unit.sum(qualified)
+                mixed = (size > 0) & spm_unit.any(~qualified)
+                if np.any(mixed):
+                    state = spm_unit.household("state_code_str", period)
+                    smi_limit = where(
+                        mixed,
+                        liheap_smi_limit(
+                            size, state, p_hhs.smi_limit, period, parameters
+                        ),
+                        full_smi_limit,
+                    )
 
         income_limit = max_(fpg_limit, smi_limit)
         income_eligible = income <= income_limit

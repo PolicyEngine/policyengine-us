@@ -581,3 +581,59 @@
     households: {c: *hc, ab: *abh}
   output:
     tx_ceap: [1_200.0000, 1_500.0000]
+
+# The FY 2023 plan is silent on mixed household size. Preserve the
+# two-person calculation under 45 CFR 96.85(b): 88,783 x .68 x .60 =
+# 36,223.464, above 34,000 and the poverty limit of 19,720 x 1.5.
+# Income exceeds 75% of poverty. At age 60 all bills count under
+# 10 TAC 6.309(e), (i), giving min(3,000, 2,200) = 2,200.
+- name: CEAP median size - two people count in 2023
+  period: 2023
+  input: &median_pair
+    people:
+      a: &older_worker {age: 60, immigration_status: CITIZEN, employment_income: 34_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: true
+    tx_ceap: 2_200.0000
+
+# The last qualifying cent is 36,223.46. The same 2,200 cap applies
+# below and at that cent. Above it neither income test is met.
+- name: CEAP median size - 2023 full household limit and adjacent cents
+  period: 2023
+  input:
+    people: {a: *older_worker, b: *partner, c: *older_worker, d: *partner, e: *older_worker, f: *partner}
+    tax_units: {ab: *abt, cd: *cdt, ef: *eft}
+    spm_units:
+      ab: {<<: *electric_ab, tx_ceap_countable_income: 36_223.45}
+      cd: {<<: *electric_cd, tx_ceap_countable_income: 36_223.46}
+      ef: {members: [e, f], electricity_expense: 3_000, snap: 0, tx_ceap_countable_income: 36_223.47}
+    households: {ab: *abh, cd: *cdh, ef: *efh}
+  output:
+    tx_ceap_eligible: [true, true, false]
+    tx_ceap: [2_200.0000, 2_200.0000, 0.0000]
+
+# 10 TAC 6.309(c)(2). 34,000 exceeds both 15,060 x 1.5 and
+# 94,466 x .60 x .52 = 29,473.392. The unrelated citizen couple
+# qualifies at 94,466 x .60 x .68 = 38,542.128 and gets the 2,200 cap.
+- name: CEAP median size - only qualified members count in 2024
+  period: 2024
+  input:
+    people: {a: *older_worker, b: *partner, c: *older_worker, d: *citizen}
+    tax_units: {ab: *abt, cd: *cdt}
+    spm_units: {ab: *electric_ab, cd: *electric_cd}
+    households: {ab: *abh, cd: *cdh}
+  output:
+    tx_ceap_eligible: [false, true]
+    tx_ceap: [0.0000, 2_200.0000]
+
+# FY 2025 plan §2.1 drops the median test. 34,000 > 15,650 x 1.5.
+- name: CEAP median size - poverty limit alone in 2025
+  period: 2025
+  input: *median_pair
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
