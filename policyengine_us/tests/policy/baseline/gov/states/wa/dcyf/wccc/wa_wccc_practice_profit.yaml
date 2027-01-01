@@ -1,0 +1,312 @@
+- name: Practice profit puts the mother over both 2026 limits
+  period: 2026
+  input: &pair
+    people:
+      mother: &mother {person_id: 1, age: 30, employment_income: 33_000, sstb_self_employment_income: 27_000}
+      child: &child {person_id: 2, age: 2, parent_1_id: 1, wa_wccc_provider_type: CENTER}
+    spm_units:
+      family: &family {members: [mother, child], spm_unit_pre_subsidy_childcare_expenses: 7_200, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      mother: &return {members: [mother, child]}
+    marital_units: &singles
+      mother: {members: [mother]}
+      child: {members: [child]}
+    households:
+      home: &king {members: [mother, child], state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_child_care_subsidies: 0.0000  # 33,000 + 27,000 exceeds both 56,839.70 and 59,900.93.
+
+- name: Practice profit raises both copayments
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 6_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 5_910.0000  # 39,000 is 41.2% then 39.1% of SMI. 9 × (600 - 90) + 3 × (600 - 160).
+
+- name: Just below the January to September limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 23_839}, child: *child}
+  output:
+    wa_child_care_subsidies: 4_824.0000  # 56,839 < 56,839.70. 9 × (600 - 165) + 3 × (600 - 297).
+
+- name: Just above the January to September limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 23_840}, child: *child}
+  output:
+    wa_child_care_subsidies: 909.0000  # 56,840 > 56,839.70. Only 3 × (600 - 297).
+
+- name: Just below the October limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 26_900}, child: *child}
+  output:
+    wa_child_care_subsidies: 909.0000  # 59,900 < 59,900.93. Only 3 × (600 - 297).
+
+- name: Just above the October limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 26_901}, child: *child}
+  output:
+    wa_child_care_subsidies: 0.0000  # 59,901 exceeds the higher limit of 59,900.93.
+
+- name: A practice loss does not offset wages
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: -12_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 6_303.0000  # 33,000 + max(-12,000, 0). 9 × 535 + 3 × 496.
+
+- name: Zero practice profit leaves wages unchanged
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, sstb_self_employment_income: 0}, child: *child}
+  output:
+    wa_child_care_subsidies: 6_303.0000  # 33,000 + 0. 9 × 535 + 3 × 496.
+
+- name: Ordinary self-employment loss still offsets other income
+  period: 2026
+  input:
+    <<: *pair
+    people: {mother: {<<: *mother, self_employment_income: -6_000, sstb_self_employment_income: 12_000}, child: *child}
+  output:
+    wa_child_care_subsidies: 5_910.0000  # 33,000 - 6,000 + 12,000 = 39,000. 9 × 510 + 3 × 440.
+
+- name: Ordinary self-employment profit without a practice
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      mother: {person_id: 1, age: 30, employment_income: 33_000, self_employment_income: 6_000}
+      child: *child
+  output:
+    wa_child_care_subsidies: 5_910.0000  # 33,000 + 6,000 = 39,000. 9 × 510 + 3 × 440.
+
+- name: A student spouse's practice profit counts
+  period: 2026
+  input:
+    people:
+      mother: &wages {person_id: 1, age: 30, employment_income: 33_000}
+      child: *child
+      other: {person_id: 3, age: 32, is_full_time_student: true, sstb_self_employment_income: 27_000}
+    spm_units:
+      family: &trio {<<: *family, members: [mother, child, other]}
+    tax_units:
+      joint: {members: [mother, child, other]}
+    marital_units:
+      couple: {members: [mother, other]}
+      child: {members: [child]}
+    households:
+      home: &three {<<: *king, members: [mother, child, other]}
+  output:
+    wa_child_care_subsidies: 5_040.0000  # 60,000 for three is 51.3% then 48.7% of SMI. 9 × 435 + 3 × 375.
+
+- name: A sister outside the family keeps her practice income separate
+  period: 2026
+  input:
+    people:
+      mother: {<<: *wages, employment_income: 39_000, parent_1_id: 90, is_full_time_student: false}
+      child: *child
+      other: {person_id: 3, age: 33, parent_1_id: 90, is_full_time_student: true, sstb_self_employment_income: 43_000}
+    spm_units: {family: *trio}
+    tax_units: {mother: *return, other: {members: [other]}}
+    marital_units: {<<: *singles, other: {members: [other]}}
+    households: {home: *three}
+  output:
+    wa_child_care_subsidies: 5_910.0000  # Shared parent excludes the sister. 39,000 for two gives 9 × 510 + 3 × 440.
+
+- name: Practice as the only income in June 2026
+  period: 2026-06
+  input:
+    <<: *pair
+    people:
+      mother: {person_id: {2026: 1}, age: {2026: 30}, sstb_self_employment_income: {2026: 33_000}}
+      child: {person_id: {2026: 2}, age: {2026: 2}, parent_1_id: {2026: 1}, wa_wccc_provider_type: {2026: CENTER}}
+    households:
+      home: {<<: *king, state_code: {2026: WA}, county_str: {2026: KING_COUNTY_WA}}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: {2026: 7_200}, spm_unit_assets: {2026: 0}, snap: {2026: 0}}
+  output:
+    wa_wccc_countable_income: 2_750.0000  # 33,000 / 12.
+
+- name: Practice profit from the first month of the income list
+  period: 2018-07
+  input:
+    <<: *pair
+    people:
+      mother: {person_id: {2018: 1}, age: {2018: 30}, sstb_self_employment_income: {2018: 12_000}}
+      child: {person_id: {2018: 2}, age: {2018: 2}, parent_1_id: {2018: 1}, wa_wccc_provider_type: {2018: CENTER}}
+    households:
+      home: {<<: *king, state_code: {2018: WA}, county_str: {2018: KING_COUNTY_WA}}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: {2018: 7_200}, spm_unit_assets: {2018: 0}, snap: {2018: 0}}
+  output:
+    wa_wccc_countable_income: 1_000.0000  # 12,000 / 12.
+
+- name: Three separate families in descending order of profit
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      second: &second {<<: *wages, person_id: 3, sstb_self_employment_income: 6_000}
+      kid: &kid {<<: *child, person_id: 4, parent_1_id: 3}
+      third: &third {<<: *wages, person_id: 5}
+      baby: &baby {<<: *child, person_id: 6, parent_1_id: 5}
+    tax_units: {a: *return, b: &b {members: [second, kid]}, c: &c {members: [third, baby]}}
+    marital_units:
+      <<: *singles
+      second: &s {members: [second]}
+      kid: &k {members: [kid]}
+      third: &t {members: [third]}
+      baby: &u {members: [baby]}
+    spm_units: {a: *family, b: &family_b {<<: [*b, *family]}, c: &family_c {<<: [*c, *family]}}
+    households: {a: *king, b: &home_b {<<: [*b, *king]}, c: &home_c {<<: [*c, *king]}}
+  output:
+    wa_child_care_subsidies: [0.0000, 5_910.0000, 6_303.0000]  # Over both limits, 9 × 510 + 3 × 440, 9 × 535 + 3 × 496.
+
+- name: Three separate families in ascending order of profit
+  period: 2026
+  input:
+    people: {third: *third, baby: *baby, second: *second, kid: *kid, mother: *mother, child: *child}
+    tax_units: {c: *c, b: *b, a: *return}
+    marital_units: {third: *t, baby: *u, second: *s, kid: *k, mother: {members: [mother]}, child: {members: [child]}}
+    spm_units: {c: *family_c, b: *family_b, a: *family}
+    households: {c: *home_c, b: *home_b, a: *king}
+  output:
+    wa_child_care_subsidies: [6_303.0000, 5_910.0000, 0.0000]  # 9 × 535 + 3 × 496, 9 × 510 + 3 × 440, over both limits.
+
+- name: Only the first grandmother reports being outside the family for six months
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: &linked {<<: *wages, parent_1_id: 7}
+      child: *child
+      grandma: &reported
+        person_id: 7
+        age: 55
+        employment_income: 1_000
+        sstb_self_employment_income: 45_000
+        wa_wccc_is_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+      second: &linked_b {<<: *wages, person_id: 3, parent_1_id: 8}
+      kid: *kid
+      gran: &inferred {person_id: 8, age: 55, employment_income: 1_000, sstb_self_employment_income: 45_000}
+    tax_units: {a: *return, ga: &ga {members: [grandma]}, b: *b, gb: &gb {members: [gran]}}
+    marital_units: {<<: *singles, grandma: *ga, second: *s, kid: *k, gran: *gb}
+    spm_units:
+      a: &extended_a {<<: *family, members: [mother, child, grandma]}
+      b: &extended_b {<<: *family, members: [second, kid, gran]}
+    households:
+      a: &king_a {<<: *king, members: [mother, child, grandma]}
+      b: &king_b {<<: *king, members: [second, kid, gran]}
+  output:
+    # WAC 110-15-0015(1) leaves $33,000 for two in each home. 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [6_303.0000, 6_303.0000]
+
+- name: Only the second grandmother reports being outside the family for six months
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people: {second: *linked_b, kid: *kid, gran: *inferred, mother: *linked, child: *child, grandma: *reported}
+    tax_units: {b: *b, gb: *gb, a: *return, ga: *ga}
+    marital_units: {second: *s, kid: *k, gran: *gb, mother: {members: [mother]}, child: {members: [child]}, grandma: *ga}
+    spm_units: {b: *extended_b, a: *extended_a}
+    households: {b: *king_b, a: *king_a}
+  output:
+    # Both grandmothers remain outside under WAC 110-15-0015(1). 9 × 535 + 3 × 496.
+    wa_child_care_subsidies: [6_303.0000, 6_303.0000]
+
+- name: A sixteen year old's wages stay out of the mother's practice income test
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, employment_income: 54_000, sstb_self_employment_income: 11_000}
+      child: *child
+      other: {person_id: 3, parent_1_id: 1, age: 16, employment_income: 10_000}
+    tax_units: {a: {members: [mother, child, other]}}
+    marital_units: {<<: *singles, other: {members: [other]}}
+    spm_units: {family: *trio}
+    households: {home: *three}
+  output:
+    # WAC 110-15-0070(1)(k) leaves 54,000 + 11,000 for three. 9 × 435 + 3 × 375.
+    wa_child_care_subsidies: 5_040.0000
+
+- name: Earnings count at ages 18 and 19 but only interest counts at 17
+  keywords: [family_earnings]
+  period: 2026-06
+  input:
+    people:
+      mother: {age: {2026: 42}}
+      younger:
+        age: {2026: 17}
+        employment_income: {2026: 1_200}
+        self_employment_income: {2026: 1_200}
+        farm_operations_income: {2026: 1_200}
+        sstb_self_employment_income: {2026: 1_200}
+        interest_income: {2026: 120}
+      middle: {age: {2026: 18}, employment_income: {2026: 6_000}}
+      older: {age: {2026: 19}, sstb_self_employment_income: {2026: 12_000}}
+    tax_units: {a: &four {members: [mother, younger, middle, older]}}
+    spm_units: {a: *four}
+    households: {a: {<<: *four, state_code: {2026: WA}}}
+  output:
+    # WAC 110-15-0070(1)(k) excludes the minor's earnings. (120 + 6,000 + 12,000) / 12.
+    wa_wccc_countable_income: 1_510.0000
+
+- name: A mother claimed by her own mother is asked beside a family that reports membership
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      mother: *linked
+      child: *child
+      grandma: *reported
+      second: &claimed {<<: *linked_b, employment_income: 0, tax_unit_role_input: DEPENDENT}
+      kid: &claimed_kid {<<: *kid, tax_unit_role_input: DEPENDENT}
+      gran: &claimant {person_id: 8, age: 55, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units: {a: *return, ga: *ga, gb: &claims {members: [gran, second, kid]}}
+    marital_units: {<<: *singles, grandma: *ga, second: *s, kid: *k, gran: *gb}
+    spm_units: {a: *extended_a, b: *extended_b}
+    households: {a: *king_a, b: *king_b}
+  output:
+    # The first home keeps 9 × 535 + 3 × 496. In the second the grandmother is
+    # outside the family, and the mother has no activity (WAC 110-15-0020(2)).
+    wa_child_care_subsidies: [6_303.0000, 0.0000]
+
+- name: The same two families in the other order
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people: {second: *claimed, kid: *claimed_kid, gran: *claimant, mother: *linked, child: *child, grandma: *reported}
+    tax_units: {gb: *claims, a: *return, ga: *ga}
+    marital_units: {second: *s, kid: *k, gran: *gb, mother: {members: [mother]}, child: {members: [child]}, grandma: *ga}
+    spm_units: {b: *extended_b, a: *extended_a}
+    households: {b: *king_b, a: *king_a}
+  output:
+    wa_child_care_subsidies: [0.0000, 6_303.0000]  # The same homes as above.
+
+- name: A claimed mother's practice shows her work
+  keywords: [family_earnings]
+  period: 2026
+  input:
+    people:
+      second: {<<: *claimed, age: 22, sstb_self_employment_income: 3_000}
+      kid: *claimed_kid
+      gran: *claimant
+    tax_units: {gb: *claims}
+    marital_units: {second: *s, kid: *k, gran: *gb}
+    spm_units: {b: *extended_b}
+    households: {b: *king_b}
+  output:
+    # $3,000 for two is under 20% of the median income, so no copay. 12 × 600.
+    wa_child_care_subsidies: 7_200.0000

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
+    outside_family,
+)
 
 
 def decimal_values(values):
@@ -11,9 +14,16 @@ def decimal_values(values):
     return values.astype(np.float64)
 
 
+def family_size(spm_unit, period):
+    outside = outside_family(spm_unit.members, period) | spm_unit.members(
+        "wa_wccc_custodian_not_counted", period
+    )
+    return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside)
+
+
 def annual_smi_limit(spm_unit, period, parameters, rate):
     year = period.start.year - (period.start.month < 10)
-    size = spm_unit("spm_unit_size", period.this_year)
+    size = family_size(spm_unit, period)
     state = spm_unit.household("state_code_str", period.this_year)
     return smi(size, state, f"{year}-10-01", parameters) * rate
 

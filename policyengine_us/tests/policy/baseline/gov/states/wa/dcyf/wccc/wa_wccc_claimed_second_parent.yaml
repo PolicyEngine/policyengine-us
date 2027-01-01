@@ -79,8 +79,9 @@
   input:
     <<: *home
     people: {<<: *people, parent: {<<: *parent, is_in_k12_school: true}}
-  # K-12 attendance preserves $1,000 - $65 = $935.
-  output: *paid
+  # A parent in high school owes no copayment at any age (RCW 43.216.814(1),
+  # (3)(c)), so the whole $1,000 is paid.
+  output: {wa_wccc_eligible: true, wa_wccc: 1000.0000}
 
 - name: Claimed parent attends secondary school
   period: 2026-01
@@ -196,10 +197,10 @@
 
 - name: Grandmother claims both parents and grandchild
   period: 2026-01
-  input:
-    people:
+  input: &claims_both
+    people: &three_generations
       <<: *grand
-      fourth: {age: 26, person_id: 4, tax_unit_role_input: DEPENDENT}
+      fourth: &father {age: 26, person_id: 4, tax_unit_role_input: DEPENDENT}
       child: {<<: *child, parent_1_id: 2, parent_2_id: 4}
     tax_units: &four_tax
       unit: {members: &four [worker, parent, child, fourth]}
@@ -207,7 +208,41 @@
       unit: {<<: *spm, members: *four}
     households: &four_house
       unit: {<<: *house, members: *four}
-  # Neither parent files. $36,000 / $139,313 = 25.8%, so $1,000 - $65 = $935.
+  # WAC 110-15-0015(1)(b)(i): the family is both parents and their child. One
+  # parent may be unable to give care while the other works, 110-15-0020(2)(a).
+  # Neither works, and the grandmother's work isn't theirs, so $0.
+  output: *denied
+
+- name: Grandmother claims both working parents and grandchild
+  period: 2026-01
+  input:
+    <<: *claims_both
+    people:
+      <<: *three_generations
+      parent: {<<: *parent, age: 25, employment_income: 20_000}
+      fourth: {<<: *father, employment_income: 16_000}
+  # The parents' $36,000 / $117,022.92 = 30.8%, so $1,000 - $65 = $935.
+  output: *paid
+
+- name: Grandmother claims a working mother, an idle father and grandchild
+  period: 2026-01
+  input:
+    <<: *claims_both
+    people:
+      <<: *three_generations
+      parent: {<<: *parent, age: 25, employment_income: 36_000}
+  # The father is available for care, so $0.
+  output: *denied
+
+- name: Grandmother claims a working mother, a father who needs care himself and grandchild
+  period: 2026-01
+  input:
+    <<: *claims_both
+    people:
+      <<: *three_generations
+      parent: {<<: *parent, age: 25, employment_income: 36_000}
+      fourth: {<<: *father, is_incapable_of_self_care: true}
+  # WAC 110-15-0020(2)(a) excuses the father. At 30.8%, $1,000 - $65 = $935.
   output: *paid
 
 - name: Only the older child names both parents
