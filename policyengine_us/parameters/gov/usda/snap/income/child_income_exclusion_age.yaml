@@ -1,4 +1,4 @@
-description: The Department of Agriculture excludes earned income of a household member who is an elementary or secondary school student and younger than this age, under the Supplemental Nutrition Assistance Program.
+description: The Department of Agriculture excludes earned income of a household member who is an elementary or secondary school student of this age or younger, under the Supplemental Nutrition Assistance Program.
 values:
   # Section 807 replaced 21 with 17 and names no other date, so it took effect
   # when the act was approved.

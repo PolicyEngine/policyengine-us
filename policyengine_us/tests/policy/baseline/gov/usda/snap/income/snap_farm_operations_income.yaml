@@ -387,19 +387,39 @@
     # The pupil's farm income is excluded, so the parent's $1,000 stays.
     snap_earned_income: 1_000
 
-- name: A farmer enters SNAP farm profit below Schedule F profit after principal payments.
+- name: A North Dakota farmer enters SNAP farm profit below Schedule F profit after principal payments.
   period: 2026-01
   input:
-    state_code: KS
+    state_code: ND
     age: 35
     weekly_hours_worked_before_lsr: 40
     farm_operations_income: 12_000
-    # $12,000 less $12,000 of principal payments, 7 CFR 273.11(b)(1).
+    # North Dakota takes off the $12,000 of principal payments (SNAP Manual 705,
+    # 7 CFR 273.11(b)(1)).
     snap_farm_operations_income: 0
     housing_cost: 0
   output:
+    # Without income, one person gets the maximum allotment.
     snap_earned_income: 0
     snap: 298
+
+- name: A Kansas farmer's principal payments don't lower SNAP farm profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 35
+    weekly_hours_worked_before_lsr: 10
+    farm_operations_income: 12_000
+    # Kansas doesn't take off the $12,000 of principal payments (KEESM 7122.1).
+    snap_farm_operations_income: 1_000
+    housing_cost: 0
+  output:
+    # 1,000 x 12 / 52 = 230.77 a week, above 217.50, so the time limit doesn't apply.
+    # 1,000 - 200 - 209 = 591; 30% is 177.30, rounded up to 178; 298 - 178 = 120.
+    is_snap_work_registration_exempt_employed: true
+    snap_earned_income: 1_000
+    snap: 120
 
 - name: A farmer enters SNAP farm profit above Schedule F profit after depreciation.
   period: 2026-01
@@ -605,17 +625,18 @@
     snap_earned_income: 2_500
     snap: 0
 
-- name: A farmer with no SNAP farm profit and few hours stays under the time limit.
+- name: A North Dakota farmer with no SNAP farm profit and few hours stays under the time limit.
   period: 2026
   absolute_error_margin: 0.01
   input:
     age: 35
-    state_code: KS
+    state_code: ND
     weekly_hours_worked_before_lsr: 10
     farm_operations_income: 12_000
     snap_farm_operations_income: 0
   output:
-    # Allowed principal payments leave no farm profit, so no weekly earnings.
+    # North Dakota takes off principal payments, which leaves no farm profit and so no
+    # weekly earnings.
     snap_work_requirement_weekly_earnings: 0
     is_snap_work_registration_exempt_employed: false
 
@@ -2014,3 +2035,162 @@
     # 30% of 191 is 57.30, rounded up to 58; 546 - 58 = 488.
     snap_earned_income: 500
     snap: 488
+
+- name: A pupil's farm profit is excluded without an entry on school attendance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+      pupil: {age: 16, farm_operations_income: 6_000}
+    tax_units:
+      home: {members: [parent, pupil]}
+    spm_units:
+      home: {members: [parent, pupil], housing_cost: 0}
+    households:
+      home: {members: [parent, pupil], state_code: KS}
+  output:
+    # The parent's 1,000 a month counts, and the pupil's 500 doesn't, 7 CFR 273.9(c)(7).
+    # 1,000 - 200 - 209 = 591; 30% is 177.30, rounded up to 178; 546 - 178 = 368.
+    snap_earned_income: 1_000
+    snap: 368
+
+- name: A pupil's farm profit stays excluded beside another household that enters school attendance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+      pupil: {age: 16, farm_operations_income: 6_000}
+      other_parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 14_400}
+      other_child: {age: 8, is_in_k12_school: true}
+    tax_units:
+      home: {members: [parent, pupil]}
+      other_home: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, pupil], housing_cost: 0}
+      other_home: {members: [other_parent, other_child], housing_cost: 0}
+    households:
+      home: {members: [parent, pupil], state_code: KS}
+      other_home: {members: [other_parent, other_child], state_code: KS}
+  output:
+    # The parent's 1,000 a month counts, and the pupil's 500 doesn't, 7 CFR 273.9(c)(7).
+    # 1,000 - 200 - 209 = 591; 30% is 177.30, rounded up to 178; 546 - 178 = 368.
+    # Other household: 1,200 - 240 - 209 = 751; 30% is 225.30, rounded up to 226; 546 - 226 = 320.
+    snap_earned_income: [1_000, 1_200]
+    snap: [368, 320]
+
+- name: A pupil's farm profit stays excluded beside another household that enters school attendance, in the other order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 14_400}
+      other_child: {age: 8, is_in_k12_school: true}
+      parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+      pupil: {age: 16, farm_operations_income: 6_000}
+    tax_units:
+      other_home: {members: [other_parent, other_child]}
+      home: {members: [parent, pupil]}
+    spm_units:
+      other_home: {members: [other_parent, other_child], housing_cost: 0}
+      home: {members: [parent, pupil], housing_cost: 0}
+    households:
+      other_home: {members: [other_parent, other_child], state_code: KS}
+      home: {members: [parent, pupil], state_code: KS}
+  output:
+    # The amounts of the case above.
+    snap_earned_income: [1_200, 1_000]
+    snap: [320, 368]
+
+- name: Farm profit counts for a young person entered as out of school, beside a pupil without an entry.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+      school_leaver: {age: 16, is_in_k12_school: false, farm_operations_income: 6_000}
+      other_parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 12_000}
+      pupil: {age: 16, farm_operations_income: 6_000}
+    tax_units:
+      home: {members: [parent, school_leaver]}
+      other_home: {members: [other_parent, pupil]}
+    spm_units:
+      home: {members: [parent, school_leaver], housing_cost: 0}
+      other_home: {members: [other_parent, pupil], housing_cost: 0}
+    households:
+      home: {members: [parent, school_leaver], state_code: KS}
+      other_home: {members: [other_parent, pupil], state_code: KS}
+  output:
+    # 1,000 + 500 = 1,500. 1,500 - 300 - 209 = 991; 30% is 297.30, rounded up to 298;
+    # 546 - 298 = 248. The pupil's household gets 368, as above.
+    snap_earned_income: [1_500, 1_000]
+    snap: [248, 368]
+
+- name: A pupil's farm loss needs no entry beside another household that enters school attendance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer: {age: 45, weekly_hours_worked_before_lsr: 40, farm_operations_income: 12_000}
+      pupil: {age: 16, farm_operations_income: -6_000}
+      other_parent: {age: 45, weekly_hours_worked_before_lsr: 40, employment_income: 14_400}
+      other_child: {age: 8, is_in_k12_school: true}
+    tax_units:
+      home: {members: [farmer, pupil]}
+      other_home: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [farmer, pupil], housing_cost: 0}
+      other_home: {members: [other_parent, other_child], housing_cost: 0}
+    households:
+      home: {members: [farmer, pupil], state_code: KS}
+      other_home: {members: [other_parent, other_child], state_code: KS}
+  output:
+    # The pupil's farm income is excluded, loss included, so the farmer's 1,000 counts.
+    snap_earned_income: [1_000, 1_200]
+
+- name: Entered earnings count beside farm profit before the list of SNAP's earned income sources begins in 2009.
+  period: 2008-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 45
+        farm_operations_income: 12_000
+        snap_earned_income_person: 800
+        snap_income_counted_share: 1
+        snap_excluded_child_earner: false
+        snap_gross_self_employment_income_person: 0
+    spm_units:
+      home:
+        members: [adult]
+        snap_self_employment_income_after_expense_deduction: 0
+    households:
+      home:
+        members: [adult]
+        state_code: KS
+  output:
+    snap_earned_income: 800
+
+- name: Entered earnings count beside farm profit when the list of SNAP's earned income sources has begun.
+  period: 2009-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 45
+        farm_operations_income: 12_000
+        snap_earned_income_person: 800
+        snap_income_counted_share: 1
+        snap_excluded_child_earner: false
+        snap_gross_self_employment_income_person: 0
+    spm_units:
+      home:
+        members: [adult]
+        snap_self_employment_income_after_expense_deduction: 0
+    households:
+      home:
+        members: [adult]
+        state_code: KS
+  output:
+    snap_earned_income: 800

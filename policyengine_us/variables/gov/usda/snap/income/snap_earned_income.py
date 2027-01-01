@@ -22,7 +22,10 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     name = "snap_earned_income_person"
     employment = person(name, period)
     farm_profit = np.zeros_like(employment)
-    if np.any(person("snap_counted_farm_profit", period) > 0):
+    # The list of SNAP's earned sources starts in 2009. In an earlier month, only a
+    # total that was entered gets this far, and it counts as entered.
+    has_sources = period.start.year >= 2009
+    if has_sources and np.any(person("snap_counted_farm_profit", period) > 0):
         wages, farm_profit = counted_earned_sources(person, period, parameters)
         calculated = (wages + farm_profit).astype(np.float32)
         # In a home with farm profit, somebody else's entered total doesn't take away a
@@ -117,7 +120,11 @@ class snap_earned_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "SNAP earned income"
-    documentation = "Earned income for calculating the SNAP earned income deduction"
+    documentation = (
+        "Earned income for calculating the SNAP earned income deduction. The model "
+        "lists its sources from 2009, so an earlier month needs an entry of "
+        "snap_earned_income_person for each person with earnings."
+    )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",

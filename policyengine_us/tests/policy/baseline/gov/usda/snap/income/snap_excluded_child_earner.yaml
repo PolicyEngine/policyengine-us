@@ -318,3 +318,52 @@
       a: {members: [parent, pupil]}
   output:
     snap_earned_income_person: [0, 600, 0, 0]
+
+- name: A pupil without an entry on school attendance beside another family with one
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, employment_income: 12_000}
+      pupil: {age: 17, employment_income: 7_200}
+      school_leaver: {age: 17, employment_income: 7_200, is_in_k12_school: false}
+      adult_child: {age: 18, employment_income: 7_200}
+      other_parent: {age: 45}
+      other_child: {age: 8, is_in_k12_school: true}
+    tax_units:
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+      other_home: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+      other_home: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+      other_home: {members: [other_parent, other_child]}
+  output:
+    # Ages 5 to 17 count as in school without an entry of their own. 7,200 / 12 = 600.
+    snap_excluded_child_earner: [false, true, false, false, false, true]
+    snap_earned_income_person: [1_000, 0, 600, 600, 0, 0]
+
+- name: A pupil without an entry on school attendance beside another family with one, in the other order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 45}
+      other_child: {age: 8, is_in_k12_school: true}
+      parent: {age: 45, employment_income: 12_000}
+      pupil: {age: 17, employment_income: 7_200}
+      school_leaver: {age: 17, employment_income: 7_200, is_in_k12_school: false}
+      adult_child: {age: 18, employment_income: 7_200}
+    tax_units:
+      other_home: {members: [other_parent, other_child]}
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+    spm_units:
+      other_home: {members: [other_parent, other_child]}
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+    households:
+      other_home: {members: [other_parent, other_child]}
+      home: {members: [parent, pupil, school_leaver, adult_child]}
+  output:
+    snap_excluded_child_earner: [false, true, false, true, false, false]
+    snap_earned_income_person: [0, 0, 1_000, 0, 600, 600]
