@@ -9,7 +9,8 @@
     dc_ccsp_is_youngest_child: true
     spm_unit_size: 2
   output:
-    dc_ccsp_first_child_copay: 19.7
+    # $36,000 exceeds 170% of $21,150. First child full time: 10 × $3.13.
+    dc_ccsp_first_child_copay: 31.3
 
 - name: Case 2, size of 3, annual income $36000. 
   period: 2025-01
@@ -48,7 +49,8 @@
     dc_ccsp_is_youngest_child: true
     spm_unit_size: 2
   output:
-    dc_ccsp_first_child_copay: 9.8
+    # $36,000 exceeds 170% of $21,150. First child part time: 10 × $1.56.
+    dc_ccsp_first_child_copay: 15.6
 
 - name: First-child part-time care costs $7.30 per day in the 351–360% band.
   period: 2024-11

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class mi_exemptions(Variable):
@@ -21,9 +24,11 @@ class mi_exemptions(Variable):
         # Personal Exemptions & Stillborn Exemptions
         personal_exemption = tax_unit("mi_personal_exemptions", period)
 
-        # Disabled exemptions
-        disabled_people = add(
-            tax_unit, period, ["mi_disabled_exemption_eligible_person"]
+        # MCL 206.30(3): both special exemptions cover taxpayers and dependents.
+        person = tax_unit.members
+        included = ~unclaimable_unrelated_person(person, period, parameters)
+        disabled_people = tax_unit.sum(
+            person("mi_disabled_exemption_eligible_person", period) * included
         )
         disabled_exemption = disabled_people * p.disabled.amount.base
 
@@ -32,7 +37,9 @@ class mi_exemptions(Variable):
         # mi_qualified_disabled_veteran holds the test: any rating counts,
         # and since the model has no discharge input, a flagged veteran
         # stands for one with an honorable or general discharge.
-        disabled_veterans = add(tax_unit, period, ["mi_qualified_disabled_veteran"])
+        disabled_veterans = tax_unit.sum(
+            person("mi_qualified_disabled_veteran", period) * included
+        )
         disabled_veteran_exemption = disabled_veterans * p.disabled.amount.veteran
 
         # MCL 206.30(4): an individual who can be claimed as a dependent on

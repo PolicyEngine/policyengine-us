@@ -5,6 +5,12 @@ values:
   2022-01-01:
     - co_denver_property_tax_relief
     - la_general_relief
+  2025-01-01:
+    - co_denver_property_tax_relief
+    - ca_sf_caap
+    - ca_scc_general_assistance
+    - ca_smc_general_assistance
+    - la_general_relief
 
 metadata:
   unit: list

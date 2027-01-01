@@ -69,6 +69,7 @@ HOUSEHOLD_ONLY = {
     "ca_care": "utility bill discount",
     "ca_fera": "utility bill discount",
     "ca_la_ez_save": "utility bill discount",
+    "lifeline": "phone and internet bill discount",
     "ga_power_iqd": "utility bill discount",
     "ca_riv_share_payment": "utility bill credit",
     # The SPM values housing assistance at a capped amount of its own.
@@ -155,6 +156,9 @@ CASH_PAYMENTS = [
     ("ak_energy_relief", "person", "AK", 2026),
     ("ak_permanent_fund_dividend", "person", "AK", 2026),
     ("ca_capi", "spm_unit", "CA", 2026),
+    ("ca_sf_caap", "spm_unit", "CA", 2026),
+    ("ca_scc_general_assistance", "spm_unit", "CA", 2026),
+    ("ca_smc_general_assistance", "spm_unit", "CA", 2026),
     ("ca_la_expectant_parent_payment", "person", "CA", 2026),
     ("ca_la_infant_supplement", "household", "CA", 2026),
     ("co_denver_property_tax_relief", "spm_unit", "CO", 2026),

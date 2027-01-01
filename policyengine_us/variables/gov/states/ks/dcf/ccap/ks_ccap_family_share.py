@@ -36,7 +36,7 @@ class ks_ccap_family_share(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ks.dcf.ccap.family_share
         income = spm_unit("ks_ccap_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ks_ccap_family_size", period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         # CCAP requires a child, so the schedule starts at a family of 2;
         # families larger than the F-1 maximum use the largest column's values.

@@ -424,8 +424,8 @@
         state_code: PR
   output:
     refundable_ctc_barred_by_section_911_exclusion: false
-    refundable_ctc: 825
-    pr_refundable_ctc: 825
+    refundable_ctc: 612  # Local wages only: 8,000 × 7.65%.
+    pr_refundable_ctc: 612  # Same payroll route: 8,000 × 7.65%.
 
 # Proposed section 24A(c)(1) counts a "specified child": one who lives with the
 # taxpayer, is younger and under 18, and gets the taxpayer's unpaid care. It has
