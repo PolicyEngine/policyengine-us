@@ -37,11 +37,7 @@ def care_payer_status(person, period, part_time, inferred_part_time, hours_enter
     )
 
 
-def pooled_deduction(spm_unit, period, full_time_cap, recipients):
-    # Before individual limits, the unit shared both costs and limits.
-    costs = spm_unit("childcare_expenses", period) + add(
-        spm_unit, period, ["care_expenses"]
-    )
+def pooled_deduction(spm_unit, costs, full_time_cap, recipients):
     return min_(costs, spm_unit.sum(full_time_cap * recipients))
 
 
@@ -217,12 +213,24 @@ class va_tanf_childcare_deduction(Variable):
         # §305.3 B.5.c. Without individual bills, a separate filer cannot
         # increase the pooled deduction when a child is excluded.
         excluded_child = spm_unit.any(child & ~unit_member)
+        # Remove excluded adults' costs as well as their limits, even
+        # when an adult is also a tax dependent (§305.3 B.5.c).
+        excluded_adult = incapacitated_adult & ~unit_member
+        pooled_costs = spm_unit("childcare_expenses", period) + spm_unit.sum(
+            where(excluded_adult, 0, person("care_expenses", period))
+        )
         pooled = pooled_deduction(
-            spm_unit, period, full_time_cap, dependent | incapacitated_adult
+            spm_unit,
+            pooled_costs,
+            full_time_cap,
+            (dependent | incapacitated_adult) & ~excluded_adult,
         )
         if np.any(unresolved & excluded_child):
             included = pooled_deduction(
-                spm_unit, period, full_time_cap, (child | incapacitated_adult) & unit_member
+                spm_unit,
+                pooled_costs,
+                full_time_cap,
+                (child | incapacitated_adult) & unit_member,
             )
             pooled = where(excluded_child, min_(pooled, included), pooled)
         return where(unresolved, pooled, individual)
