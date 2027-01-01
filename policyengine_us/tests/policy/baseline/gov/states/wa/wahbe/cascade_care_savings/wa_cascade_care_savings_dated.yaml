@@ -292,3 +292,227 @@
     <<: *two_students
     tax_units: {together: *together, alone: *alone}
   output: {wa_cascade_care_savings: [6660.0000, 2220.0000]}
+
+- name: Closing credit case for a couple with a July increase in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      head: &head {age: 40, immigration_status: CITIZEN, employment_income: 33_840, tax_unit_role_input: HEAD}
+      spouse: &partner {age: 40, immigration_status: CITIZEN, tax_unit_role_input: SPOUSE}
+    households: &joint_home
+      home: {<<: *home, members: [head, spouse]}
+    tax_units:
+      joint: &joint
+        members: [head, spouse]
+        filing_status: JOINT
+        slcsp: &prices26
+          2026-01: 1800
+          2026-02: 1800
+          2026-03: 1800
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 2200
+          2026-08: 2200
+          2026-09: 2200
+          2026-10: 2200
+          2026-11: 2200
+          2026-12: 2200
+        monthly_selected_marketplace_plan_premium_proxy: *prices26
+  # Section 5(1)(c)-(d): the contribution exceeds 2 * $55 each month.
+  output: {wa_cascade_care_savings: 1320.0000}
+
+- name: Closing credit case for a couple with a July increase in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      head: {<<: *head, employment_income: 34_624}
+      spouse: *partner
+    tax_units:
+      joint:
+        <<: *joint
+        slcsp: &prices27
+          2027-01: 1800
+          2027-02: 1800
+          2027-03: 1800
+          2027-04: 1800
+          2027-05: 1800
+          2027-06: 1800
+          2027-07: 2200
+          2027-08: 2200
+          2027-09: 2200
+          2027-10: 2200
+          2027-11: 2200
+          2027-12: 2200
+        monthly_selected_marketplace_plan_premium_proxy: *prices27
+  # At 160% FPL the limit is 12 * 2 * $35.
+  output: {wa_cascade_care_savings: 840.0000}
+
+- name: Closing credit case for a plan below a changing benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &discount_home
+    people:
+      a: {<<: *adult, immigration_status: CITIZEN}
+    households: {home: *home}
+    tax_units:
+      unit: &discount
+        members: [a]
+        slcsp:
+          2026-01: 900
+          2026-02: 900
+          2026-03: 900
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+          2026-07: 1100
+          2026-08: 1100
+          2026-09: 1100
+          2026-10: 1100
+          2026-11: 1100
+          2026-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2026-01: 760
+          2026-02: 760
+          2026-03: 760
+          2026-04: 760
+          2026-05: 760
+          2026-06: 760
+          2026-07: 960
+          2026-08: 960
+          2026-09: 960
+          2026-10: 960
+          2026-11: 960
+          2026-12: 960
+  # 12 * ($30,000 * 6.17% / 12 - $140) = $171.
+  output: {wa_cascade_care_savings: 171.0000}
+
+- name: Closing credit case with an entered annual credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: {<<: *discount, aca_ptc: 9600}
+  # $800 monthly credit leaves zero for six months, then 6 * $55.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case with six plan months and a level benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: &half
+        members: [a]
+        slcsp: 12000
+        monthly_selected_marketplace_plan_premium_proxy: &six_months
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+  # Six covered months at the $55 limit.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case with zero benchmark outside the six plan months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: {<<: *half, slcsp: *six_months}
+  # The same six months have a net price above $55.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case one cent below, at and above the monthly award limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit:
+        <<: *discount
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *six_months
+          2026-01: 800.74
+          2026-02: 800.75
+          2026-03: 800.76
+  # $900 - $154.25 credit leaves $54.99, $55 and $55.01.
+  # July through December each leave $54.25. Total = 164.99 + 325.50.
+  output: {wa_cascade_care_savings: 490.4900}
+
+- name: Closing credit case one cent below, at and above the required contribution
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit:
+        members: [a]
+        slcsp:
+          <<: *six_months
+          2026-01: 154.24
+          2026-02: 154.25
+          2026-03: 154.26
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *six_months
+          2026-01: 40
+          2026-02: 40
+          2026-03: 40
+  # $154.25 contribution gives credits of $0, $0 and $0.01.
+  # $40 + $40 + $39.99 + 6 * $55.
+  output: {wa_cascade_care_savings: 449.9900}
+
+- name: Closing enrollee case with a citizen and a nonbuying undocumented spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {<<: *head, employment_income: 40_000, pays_aca_premium: true}
+      spouse: &nonbuyer {<<: *partner, immigration_status: UNDOCUMENTED, pays_aca_premium: false}
+    households:
+      home: {members: [head, spouse], state_code: WA, slcsp_age_0: 5040}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, selected_marketplace_plan_premium_proxy: 7200}
+  # $7,200 - ($8,419.824 - $40,000 * 6.07%) exceeds 12 * $55.
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
+    wa_cascade_care_savings_member_amount: [660.0000, 0.0000]
+    wa_cascade_care_savings: 660.0000
+
+- name: Closing enrollee case with a blank payer entry and an explicit nonbuyer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_buyer
+    households: *joint_home
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    people:
+      head: &assumed {<<: *head, immigration_status: UNDOCUMENTED, employment_income: 42_000}
+      spouse: *nonbuyer
+  # One assumed enrollee without federal subsidies gets 12 * $250.
+  output: &one_award
+    wa_cascade_care_savings_member_eligible: [true, false]
+    wa_cascade_care_savings_member_amount: [3000.0000, 0.0000]
+    wa_cascade_care_savings: 3000.0000
+
+- name: Closing enrollee case with a confirmed undocumented buyer and a nonbuyer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_buyer
+    people:
+      head: {<<: *assumed, pays_aca_premium: true}
+      spouse: *nonbuyer
+  output: *one_award
