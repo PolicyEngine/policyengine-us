@@ -123,6 +123,20 @@ def _september_resource_limit():
     )
 
 
+def _new_mexico_rebate():
+    """NMSA 7-2-14(F): the 2021 table's amounts times September CPI-U over
+    September 2021, rounded down to the dollar, never lower than the year
+    before. The index's 2022 value is September 2021, and on 1 January 2022
+    the 2021 table is the one in force."""
+    return _same_year(
+        SEPTEMBER_CPI,
+        {"base": {"period": 2022}},
+        1,
+        limit="previous_value",
+        rounding_type="downwards",
+    )
+
+
 VERMONT_CPI = "gov.states.vt.tax.income.cpi"
 WISCONSIN_CPI = "gov.states.wi.tax.income.cpi"
 SEPTEMBER_CPI = "gov.bls.cpi.cpi_u_nsa_september_spliced"
@@ -131,10 +145,21 @@ WISCONSIN = "gov/states/wi/tax/income"
 MICHIGAN = "gov/states/mi/tax/income/credits/homestead_property_tax"
 MEDICARE = "gov/hhs/medicare"
 HOME_EQUITY = "gov/hhs/medicaid/eligibility/long_term_care/home_equity"
+NEW_MEXICO = "gov/states/nm/tax/income"
+NEW_MEXICO_REBATE_TABLES = (
+    "one_exemption",
+    "two_exemptions",
+    "three_exemptions",
+    "four_exemptions",
+    "five_exemptions",
+    "six_exemptions",
+)
+NEW_MEXICO_CHILD_CREDIT = "gov.states.nm.tax.income.credits.ctc.amount"
 
 # (file under parameters/, place of the parameter in the file, its block).
-# A place is a tuple of keys: () for the file's own parameter, a breakdown
-# key, or ("brackets", i, "threshold").
+# A place is a tuple of keys: () for the file's own parameter or scale (a
+# scale's block grows each bracket's amount), a breakdown key, or
+# ("brackets", i, "threshold").
 DECLARED_GROWTH = [
     ("gov/irs/payroll/social_security/cap.yaml", (), _wage_indexed(1994, 60_600, 300)),
     (
@@ -273,6 +298,14 @@ DECLARED_GROWTH = [
         )
         for size in ("individual", "couple")
     ),
+    *(
+        (
+            f"{NEW_MEXICO}/rebates/low_income/amount/{table}.yaml",
+            (),
+            _new_mexico_rebate(),
+        )
+        for table in NEW_MEXICO_REBATE_TABLES
+    ),
 ]
 
 
@@ -354,6 +387,13 @@ ROUNDING = [
         0,
         False,
     ),
+    (
+        "gov.states.nm.tax.income.rebates.low_income.amount.two_exemptions[1].amount",
+        1,
+        0,
+        False,
+    ),
+    (f"{NEW_MEXICO_CHILD_CREDIT}[0].amount", 1, 0, False),
 ]
 
 
@@ -387,6 +427,14 @@ PUBLISHED = [
         2027,
         10_320,
     ),
+    # FYI-109, the 2026 tables: $0 to $1,000 of modified gross income with one
+    # exemption, and the child credit with AGI under $25,000.
+    (
+        "gov.states.nm.tax.income.rebates.low_income.amount.one_exemption[0].amount",
+        2026,
+        230,
+    ),
+    (f"{NEW_MEXICO_CHILD_CREDIT}[0].amount", 2026, 656),
 ]
 
 
@@ -395,6 +443,30 @@ PUBLISHED = [
 )
 def test_published_amounts_stay(path, year, amount):
     assert _value(system.parameters, path, year) == amount
+
+
+NEW_MEXICO_CHILD_CREDIT_LAST_YEAR = 2031
+
+
+def test_new_mexico_child_credit_amounts_are_calculated():
+    """NMSA 7-2-18.34(D) adjusts the child credit for tax years up to 2031,
+    which an uprating block can't state: it has no last year. So each
+    bracket's amount names a calculated parameter's function, and the amounts
+    stay at 2031's from then on."""
+    file = PARAMETERS / f"{NEW_MEXICO}/credits/ctc/amount.yaml"
+    brackets = yaml.load(file.read_text(), Loader=_DatesAsText)["brackets"]
+    scale = get_parameter(system.parameters, NEW_MEXICO_CHILD_CREDIT)
+    assert len(brackets) == len(scale.brackets) == 7
+    for bracket, built in zip(brackets, scale.brackets):
+        assert bracket["amount"]["metadata"]["calculated"] == {
+            "function": "policyengine_us.parameter_calculations.states:"
+            "new_mexico_child_credit_amount",
+            "inputs": [SEPTEMBER_CPI],
+        }
+        last = built.amount(f"{NEW_MEXICO_CHILD_CREDIT_LAST_YEAR}-01-01")
+        assert last > built.amount("2026-01-01")
+        for year in range(NEW_MEXICO_CHILD_CREDIT_LAST_YEAR + 1, LAST_YEAR + 1):
+            assert built.amount(f"{year}-01-01") == last, year
 
 
 def _one_percent_more_a_year(path, first_year=2027):

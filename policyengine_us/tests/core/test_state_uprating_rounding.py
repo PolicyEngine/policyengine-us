@@ -98,11 +98,14 @@ def test_ar_income_tax_bounds_round_to_nearest_100_from_2026():
     assert differs_from_rounding_down
 
 
-def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
-    from policyengine_us.parameters.uprating_extensions import (
-        extend_nm_cpi_u_indexed_amounts,
-    )
+NM_INCOME = "gov.states.nm.tax.income"
+NM_REBATE = f"{NM_INCOME}.rebates.low_income.amount"
+NM_CHILD_CREDIT = f"{NM_INCOME}.credits.ctc.amount"
+NM_FILES = "gov/states/nm/tax/income"
+SEPTEMBER_CPI = "gov.bls.cpi.cpi_u_nsa_september_spliced"
 
+
+def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
     amount = SYSTEM.parameters.gov.states.nm.tax.income.rebates.low_income.amount
     credit = SYSTEM.parameters.gov.states.nm.tax.income.credits.ctc.amount
     exemption_names = (
@@ -114,6 +117,7 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
         "six_exemptions",
     )
     projected_amounts = []
+    zero_amounts = []
 
     # New Mexico published its 2026 table in FYI-109, so 2027 is the first
     # year the model projects.
@@ -122,6 +126,8 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
         for bracket in scale.brackets:
             if bracket.amount("2026-01-01") > 0:
                 projected_amounts.append(bracket.amount)
+            else:
+                zero_amounts.append(bracket.amount)
 
     assert len(projected_amounts) == 121
     for parameter in projected_amounts + [b.amount for b in credit.brackets]:
@@ -130,6 +136,11 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
             value = parameter(f"{year}-01-01")
             assert value == floor(value) and value >= previous
             previous = value
+    # A bracket whose table amount is $0 stays at $0.
+    assert zero_amounts
+    for parameter in zero_amounts:
+        for year in range(2027, 2101):
+            assert parameter(f"{year}-01-01") == 0
     # FYI-109, 2026 table, modified gross income of $0 to $1,000: $230 for
     # one exemption and $538 for five.
     assert amount.one_exemption.brackets[0].amount("2026-01-01") == 230
@@ -140,27 +151,58 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
     assert amount.five_exemptions.brackets[0].amount("2027-01-01") == 558
     assert credit.brackets[0].amount("2026-01-01") == 656
 
-    # Double the 2021 index exactly, then reverse the increase. The first
-    # rebate must stay at 2 x $195, and the credit must retain its peak too.
-    september = Parameter(
-        "cpi_u_nsa_september",
-        data={
-            "2021-09-01": 274.310,
-            "2022-09-01": 296.808,
-            "2025-09-01": 324.800,
-            "2026-09-01": 548.620,
-            "2027-09-01": 274.310,
-        },
+
+def _nm_first_amounts_grown_with(september_index):
+    """The first amounts of New Mexico's one-exemption rebate table and child
+    credit table, grown by their files' metadata from ``september_index``:
+    the September CPI-U of the year before, by year."""
+    tree = tree_from_data(
+        data_at(
+            {
+                SEPTEMBER_CPI: {
+                    "values": {
+                        f"{year}-01-01": level
+                        for year, level in september_index.items()
+                    }
+                },
+                f"{NM_REBATE}.one_exemption": file_data(
+                    f"{NM_FILES}/rebates/low_income/amount/one_exemption.yaml"
+                ),
+                NM_CHILD_CREDIT: file_data(f"{NM_FILES}/credits/ctc/amount.yaml"),
+            }
+        )
     )
-    parameters = _raw_state_indexing_parameters(
-        "nm", cpi=SimpleNamespace(cpi_u_nsa_september=september)
+    root = grown(tree)
+    return (
+        root.get_child(f"{NM_REBATE}.one_exemption").brackets[0].amount,
+        root.get_child(NM_CHILD_CREDIT).brackets[0].amount,
     )
-    extend_nm_cpi_u_indexed_amounts(parameters, end_year=2028)
-    tax = parameters.gov.states.nm.tax.income
-    rebate = tax.rebates.low_income.amount.one_exemption.brackets[0].amount
-    child = tax.credits.ctc.amount.brackets[0].amount
+
+
+def test_nm_amounts_keep_their_peak_when_the_index_falls():
+    """NMSA 7-2-14(F) and 7-2-18.34(D) never lower an amount. September CPI-U
+    doubles its September 2021 level by September 2026, then falls back: the
+    first rebate stays at 2 x $195, and the child credit at
+    floor($600 x 548.620 / 296.808) = $1,109."""
+    rebate, child = _nm_first_amounts_grown_with(
+        {2022: 274.310, 2023: 296.808, 2026: 324.800, 2027: 548.620, 2028: 274.310}
+    )
     assert rebate("2028-01-01") == rebate("2027-01-01") == 390
     assert child("2028-01-01") == child("2027-01-01") == 1_109
+
+
+def test_nm_child_credit_grows_through_2031_only():
+    """NMSA 7-2-18.34(D) adjusts the child credit for tax years up to 2031.
+    September CPI-U rises 10% of its 2023 level each year from 2027: the
+    credit follows it to floor($600 x 150 / 100) = $900 in 2031, and later
+    years keep that."""
+    index = {2022: 100, 2023: 100, 2026: 100}
+    index.update({year: 100 + 10 * (year - 2026) for year in range(2027, 2036)})
+    _, child = _nm_first_amounts_grown_with(index)
+    assert child("2027-01-01") == 660
+    assert child("2031-01-01") == 900
+    for year in range(2032, 2036):
+        assert child(f"{year}-01-01") == 900
 
 
 def test_or_dependent_standard_deduction_uses_published_then_rounded_values():
