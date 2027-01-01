@@ -1,1 +1,1 @@
-Apply the federal five-year wait to New Hampshire FANF when no family member meets the immigration requirement. A parent and child two years into the wait with no income lose $1,082 a month ($12,984 annualized) in September 2026.
+New Hampshire's cash aid (FANF) now applies the federal five-year wait to permanent residents, conditional entrants and battered immigrants, unless a family member is a citizen, has waited five years or is exempt. A parent and child without income who have been permanent residents for two years get $0 a month in 2026 instead of $1,082.
