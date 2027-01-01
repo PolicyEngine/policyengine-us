@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    certificate_age,
     child_of_foster_teen,
     foster_parent_is_minor,
     nv_ccdp_child_in_month,
@@ -112,7 +113,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # MS 450.1. A blank school answer defaults to attendance for a minor.
     # The child's certificate preserves eligibility across a parent's birthday.
     age = each_age_in_month(person, period)
-    january = each_age_in_month(person, year.first_month)
+    protected_age = certificate_age(person, period, age)
     certified = person.spm_unit("nv_ccdp_in_certification_period", period)
     k12 = person("is_in_k12_school", year)
     answered = reported(person, "is_in_k12_school", year)
@@ -121,7 +122,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     ).gov.states.nv.dwss.ccdp.eligibility.foster_minor_parent_age_limit
     parents_ok = np.ones(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, year):
-        parent_age = where(certified, min_(age[parent], january[parent]), age[parent])
+        parent_age = where(certified, protected_age[parent], age[parent])
         pupil = (parent_age < limit) & (k12[parent] | ~answered[parent])
         parents_ok = parents_ok & (
             (parent < 0) | covered[parent] | pupil | parent_plan[parent]

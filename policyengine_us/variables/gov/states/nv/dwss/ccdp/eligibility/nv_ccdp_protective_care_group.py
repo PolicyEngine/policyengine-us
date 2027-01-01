@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
@@ -65,13 +66,25 @@ class nv_ccdp_protective_care_group(Variable):
         return where(served, groups[teen], groups)
 
 
-def _eligibility_age(person, period):
+def certificate_age(person, period, age):
     # 45 CFR 98.21(a), MS 210 and 211: a birthday cannot end an open
-    # certificate. Use January as the earliest observed month this year.
+    # certificate. Only an entered December age can establish a January birthday.
+    january = period.this_year.first_month
+    earliest = min_(age, each_age_in_month(person, january))
+    december = january.offset(-1)
+    entered = reported(person, "monthly_age", december) | reported(
+        person, "age_in_month", december
+    )
+    if np.any(entered):
+        prior = each_age_in_month(person, december)
+        return where(entered, min_(earliest, prior), earliest)
+    return earliest
+
+
+def _eligibility_age(person, period):
     age = each_age_in_month(person, period)
     certified = person.spm_unit("nv_ccdp_in_certification_period", period)
-    january = each_age_in_month(person, period.this_year.first_month)
-    return where(certified, min_(age, january), age)
+    return where(certified, certificate_age(person, period, age), age)
 
 
 def foster_parent_is_minor(person, period, parameters):
