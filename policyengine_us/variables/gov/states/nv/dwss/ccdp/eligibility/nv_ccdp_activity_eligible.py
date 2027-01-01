@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
     child_of_foster_teen,
+    foster_parent_is_minor,
     nv_ccdp_child_in_month,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -31,7 +32,8 @@ class nv_ccdp_activity_eligible(Variable):
             person("is_in_foster_care", period)
             | person("receives_or_needs_protective_services", period.this_year)
         )
-        return _ordinary_activity(spm_unit, period, child) | spm_unit.any(
+        minor = person("is_child", period.this_year)
+        return _ordinary_activity(spm_unit, period, child, minor) | spm_unit.any(
             in_protective_care
         )
 
@@ -61,10 +63,16 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         "nv_ccdp_protective_care_activity_waiver", period
     )
     # The foster teenager's caretakers don't decide about the other children.
-    own = _ordinary_activity(spm_unit, period, child & ~placed & ~served)
+    # MS 450.1 covers school attendance by a minor parent in foster care.
+    minor = where(
+        foster,
+        foster_parent_is_minor(person, period, parameters),
+        person("is_child", year),
+    )
+    own = _ordinary_activity(spm_unit, period, child & ~placed & ~served, minor)
     ordinary = spm_unit.project(own)
     if np.any(served):
-        toddler = _ordinary_activity(spm_unit, period, child & served)
+        toddler = _ordinary_activity(spm_unit, period, child & served, minor)
         ordinary = where(served, spm_unit.project(toddler), ordinary)
     if not np.any(placed):
         return ordinary | waiver
@@ -73,7 +81,9 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     # The group is a child placed with a licensed family (MS 216.4.3), so the
     # placement already implies the license. Use the parents entered as
     # licensed. If the home enters none, use the filers who claim the child.
-    active, covered = _activity_status(person, period, _minor_parents(person, period))
+    active, covered = _activity_status(
+        person, period, _minor_parents(person, period, minor)
+    )
     licensed = person("is_licensed_foster_parent", period) & ~placed
     claimant = (
         person.tax_unit.any(placed)
@@ -96,7 +106,7 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     return where(served & has_license, with_license, result) | waiver
 
 
-def _ordinary_activity(spm_unit, period, child):
+def _ordinary_activity(spm_unit, period, child, minor):
     # MS 400 series: the applicant, every other required adult and minor
     # parents must be in an approved Purpose of Care activity. MS 216.1 lists
     # a child's parents and stepparents, a minor parent's major parents, and
@@ -147,7 +157,7 @@ def _ordinary_activity(spm_unit, period, child):
         linked = child & (parent >= 0) & (unit[parent] == unit)
         named[parent[linked]] = True
     placed = person("nv_ccdp_protective_care_group", period) > 0
-    minor_parent = _minor_parents(person, period) & (~placed | named)
+    minor_parent = _minor_parents(person, period, minor) & (~placed | named)
     needs_parent = child | minor_parent
     is_linked_parent = np.zeros(person.count, dtype=bool)
     has_linked_parent = np.zeros(person.count, dtype=bool)
@@ -166,11 +176,11 @@ def _ordinary_activity(spm_unit, period, child):
     return modeled | _unit_activity(spm_unit, period)
 
 
-def _minor_parents(person, period):
+def _minor_parents(person, period, minor):
     year = period.this_year
     # An is_parent entry in one home blanks it in the others. The links stay.
     parent = person("is_parent", year) | (linked_child_count(person, year) > 0)
-    return person("is_child", year) & parent
+    return minor & parent
 
 
 def _activity_status(person, period, minor_parent):

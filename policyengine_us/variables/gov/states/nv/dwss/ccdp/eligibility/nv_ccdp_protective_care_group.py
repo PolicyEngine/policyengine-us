@@ -71,13 +71,18 @@ def _eligibility_age(person, period):
     return where(certified, min_(age, january), age)
 
 
+def foster_parent_is_minor(person, period, parameters):
+    p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
+    return _eligibility_age(person, period) < p.foster_minor_parent_age_limit
+
+
 def child_of_foster_teen(person, period, parameters):
     # MS 216.4.3.1: the child of a minor parent in foster care is served with
     # the parent. Returns these children and the row of their parent.
     year = period.this_year
     p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
     foster = person("is_in_foster_care", period)
-    teen = foster & person("is_child", year)
+    teen = foster & foster_parent_is_minor(person, period, parameters)
     units = person.spm_unit.reference_entity.members_entity_id
     row = np.full(person.count, -1)
     for parent in co_resident_parent_indices(person, year):

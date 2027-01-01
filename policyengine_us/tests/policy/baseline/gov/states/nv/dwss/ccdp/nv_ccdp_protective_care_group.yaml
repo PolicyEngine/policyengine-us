@@ -72,3 +72,111 @@
   input: *reverse
   # July through December pay 6 x $600 to the first home.
   output: {nv_ccdp: [3600.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: A foster pupil turns 18 in July 2024 without an open certificate.
+  period: 2024
+  input: &birthday
+    people: &birthday_people
+      worker: *worker
+      teen: &turns {<<: *teen, employment_income: 0, monthly_age: &july {
+        2024-07: 18, 2024-08: 18, 2024-09: 18, 2024-10: 18, 2024-11: 18, 2024-12: 18,
+        2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}}
+      child: &only {<<: *child, parent_2_id: 0}
+    tax_units: {a: *family}
+    spm_units: {a: *family}
+    households: {h: &single {<<: *home, members: [worker, teen, child]}}
+  # Ordinary income exceeds the limit through June. Already 18 in July,
+  # the parent has no adult activity and never qualifies under MS 216.4.3.1.
+  output: {nv_ccdp: 0.0000}
+
+- name: A foster pupil qualifies through June before turning 18 in July 2025.
+  period: 2025
+  input: *birthday
+  # MS 450.1 school attendance as a minor covers 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil turns 18 with ordinary income below the limit.
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, worker: {<<: *worker, employment_income: 18_000}}
+  # Even at $1,500/month, school alone covers only the minor months, 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil stays 17 throughout 2025.
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: &young {<<: *teen, employment_income: 0}}
+  # All 12 months as a minor qualify, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A July birthday in 2025 leaves another foster pupil's annual age intact.
+  period: 2025
+  input: &pair
+    people:
+      <<: *birthday_people
+      adult: *worker
+      pupil: *young
+      baby: *only
+    tax_units: &two {a: *family, c: *second}
+    spm_units: *two
+    households: {h: *single, j: &nearby {<<: *home, members: [adult, pupil, baby]}}
+  # Six minor months versus twelve, each at $600.
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+- name: A pupil aged 17 comes before a neighbor turning 18 in July 2025.
+  period: 2025
+  input: &pair_back
+    people:
+      adult: *worker
+      pupil: *young
+      baby: *only
+      worker: *worker
+      teen: *turns
+      child: *only
+    tax_units: &two_back {c: *second, a: *family}
+    spm_units: *two_back
+    households: {j: *nearby, h: *single}
+  # Twelve minor months versus six, each at $600.
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+- name: Only the neighbor still aged 17 qualifies in July 2024.
+  period: 2024
+  input: *pair
+  # Before July neither qualifies. Only the second home receives 6 x $600.
+  output: {nv_ccdp: [0.0000, 3600.0000]}
+
+- name: The pupil still aged 17 comes before the July 2024 birthday.
+  period: 2024
+  input: *pair_back
+  # Only the first home receives July through December, 6 x $600.
+  output: {nv_ccdp: [3600.0000, 0.0000]}
+
+- name: A lower-income birthday household comes before a pupil aged 17.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      worker: &low {<<: *worker, employment_income: 18_000}
+      teen: *turns
+      child: *only
+      adult: *worker
+      pupil: *young
+      baby: *only
+  # School covers six and twelve minor months respectively at $600.
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+- name: A pupil aged 17 comes before the lower-income birthday household.
+  period: 2025
+  input:
+    <<: *pair_back
+    people:
+      adult: *worker
+      pupil: *young
+      baby: *only
+      worker: *low
+      teen: *turns
+      child: *only
+  # School covers twelve and six minor months respectively at $600.
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
