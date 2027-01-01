@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security_benefit_levers import (
     benefit_with_levers,
@@ -11,18 +13,17 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
+    reported,
 )
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
     _INCOME_PARTS,
 )
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
     il_tanf_receives_ssi,
-    il_tanf_ssi_hidden_by_entry,
-    il_tanf_ssi_unknown,
 )
 
-# Don't restore disability benefits. PM 08-01-07-c exempts a parent's own
-# benefit up to the SSI payment level, but this formula counts it in full.
+# Don't restore disability benefits. Under PM 08-01-07-c a parent's own
+# benefit is exempt or takes the parent out of the case.
 _BENEFIT_KINDS = [
     "social_security_dependents",
     "social_security_retirement",
@@ -62,6 +63,7 @@ _SSI_PARTS = {
     **_PARTS,
     "social_security": [*_BENEFIT_KINDS, "social_security_disability"],
     "social_security_disability": ["social_security_disability_reported"],
+    "ssi_rental_income": ["rental_income"],
 }
 
 
@@ -76,7 +78,8 @@ def _own_amount(person, name, year, all_parts=_PARTS):
         spouse, survivor = government_pension_offsets(person, year)
         offset = spouse if component == "dependents" else survivor
         return max_(benefit_with_levers(person, year, component) - offset, 0)
-    return add(person, year, all_parts[name])
+    amount = add(person, year, all_parts[name])
+    return max_(amount, 0) if name == "ssi_rental_income" else amount
 
 
 def _hidden_amount(person, name, year, all_parts=_PARTS):
@@ -94,37 +97,118 @@ def _hidden_amount(person, name, year, all_parts=_PARTS):
     return where(blank, _own_amount(person, name, year, all_parts) + missing, 0)
 
 
-class il_tanf_hidden_ssi_countable_income(Variable):
+def il_tanf_hidden_disability(person, year):
+    """The disability benefit that another person's entry of a total hides."""
+    name = "social_security"
+    every_kind = _hidden_amount(person, name, year, _SSI_PARTS)
+    return np.zeros(person.count) + every_kind - _hidden_amount(person, name, year)
+
+
+def _step_hidden(person, name, when):
+    """Whether a step of SSI reads zero here because only other units enter it."""
+    if not has_input_for_period(person.simulation, name, when):
+        return np.zeros(person.count, dtype=bool)
+    return ~person.spm_unit.any(reported(person, name, when))
+
+
+def _ssi_reduction(person, period, parameters):
+    """Calculated SSI lost to income or savings that other people's entries hide."""
+    year = period.this_year
+    p = parameters(period).gov.ssa.ssi
+    sources = p.income.sources.unearned
+    hidden = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        hidden += _hidden_amount(person, source, year, _SSI_PARTS)
+    # If SSI's own total is hidden, the visible sources are missing too.
+    no_total = _step_hidden(person, "ssi_unearned_income", year)
+    no_total |= _step_hidden(person, "ssi_marital_unearned_income", period)
+    hidden += no_total * add(person, year, sources)
+    # If countable income is hidden, the payment leaves out every income.
+    no_income = _step_hidden(person, "ssi_countable_income", year)
+    no_income |= _step_hidden(person, "ssi_countable_income_monthly", period)
+    no_savings = _step_hidden(person, "ssi_countable_resources", year)
+    if not (np.any(hidden) or np.any(no_income) or np.any(no_savings)):
+        return hidden
+
+    # 20 CFR 416.1802(b)(1) counts an eligible couple's combined income.
+    couple = person("ssi_couple_computation_applies", period)
+    spouse = _ssi_spouse_index(person, period)
+    partner = np.maximum(spouse, 0)
+    hidden = hidden + where(couple, hidden[partner], 0)
+
+    # Apply SSI exclusions once to the combined income. Only the change
+    # in countable income reduces the calculated payment.
+    visible = person("ssi_marital_unearned_income", period)
+    counted = ssi_countable_income(person, period, parameters)
+    reduction = ssi_countable_income(
+        person,
+        period,
+        parameters,
+        unearned_income=visible + hidden / MONTHS_IN_YEAR,
+    ) - where(no_income, 0, counted)
+    # 20 CFR 416.1205: savings above the limit end SSI. A spouse's count too.
+    resources = p.eligibility.resources
+    savings = add(person, year, resources.countable)
+    savings = round_to_cents(savings + where(spouse >= 0, savings[partner], 0))
+    limit = where(spouse >= 0, resources.limit.couple, resources.limit.individual)
+    payment = person("ssi_if_takes_up", period)
+    return where(no_savings & (savings > limit), payment, reduction)
+
+
+class il_tanf_case_unknown(Variable):
+    value_type = bool
+    entity = Person
+    label = "Illinois TANF case left open by what other households' entries hide"
+    documentation = (
+        "The family keeps its case as the entries leave it. Nothing that they "
+        "hide comes back, and no claimed second parent joins."
+    )
+    definition_period = MONTH
+    defined_for = StateCode.IL
+    reference = "https://www.dhs.state.il.us/page.aspx?item=15286"  # PM 08-01-07-c
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        # A person on SSI is outside the case together with a hidden disability
+        # benefit. il_tanf_disability_excluded_parent tests a filer's benefit
+        # from October 2018. Nothing tests anybody else's, or an earlier one.
+        reduction = _ssi_reduction(person, period, parameters)
+        benefit = il_tanf_hidden_disability(person, year) > 0
+        benefit &= ~il_tanf_receives_ssi(person, period, hidden=reduction)
+        if period.start.date >= date(2018, 10, 1):
+            benefit &= ~person("is_tax_unit_head_or_spouse", period)
+        unit = person.spm_unit
+        unknown = unit.any(benefit)
+        hidden = _step_hidden(person, "ssi_earned_income", year)
+        hidden |= _step_hidden(person, "ssi_marital_earned_income", period)
+        if not np.any(hidden):
+            return unknown
+        # With SSI's earned income hidden, the calculated payment can be too high.
+        earnings = person("il_tanf_gross_earned_income", period) > 0
+        calculated = (
+            person("takes_up_ssi_if_eligible", year)
+            & (person("ssi_if_takes_up", period) > 0)
+            & ~reported(person, "ssi", period)
+        )
+        return unknown | (hidden & unit.any(earnings) & unit.any(calculated))
+
+
+class il_tanf_hidden_ssi_reduction(Variable):
     value_type = float
     dtype = np.float64
     entity = Person
-    label = "SSI countable income hidden by another person's entered total for Illinois TANF"
+    label = "Calculated SSI lost to income or savings that another person's entries hide, for Illinois TANF"
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.IL
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382a#b"
+    reference = (
+        "https://www.law.cornell.edu/uscode/text/42/1382a#b",
+        "https://www.law.cornell.edu/cfr/text/20/416.1205",
+    )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.ssa.ssi.income.sources.unearned
-        hidden = np.zeros(person.count, dtype=np.float64)
-        for source in sources:
-            hidden += _hidden_amount(person, source, period.this_year, _SSI_PARTS)
-        if not np.any(hidden):
-            return hidden
-        # 20 CFR 416.1802(b)(1) counts an eligible couple's combined income.
-        couple = person("ssi_couple_computation_applies", period)
-        spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
-        hidden = hidden + where(couple, hidden[spouse], 0)
-
-        # Apply SSI exclusions once to the combined income. Only the change
-        # in countable income reduces the calculated payment.
-        visible = person("ssi_marital_unearned_income", period)
-        return ssi_countable_income(
-            person,
-            period,
-            parameters,
-            unearned_income=visible + hidden / MONTHS_IN_YEAR,
-        ) - ssi_countable_income(person, period, parameters)
+        unknown = person("il_tanf_case_unknown", period)
+        return where(unknown, 0, _ssi_reduction(person, period, parameters))
 
 
 class il_tanf_gross_unearned_income(Variable):
@@ -147,13 +231,12 @@ class il_tanf_gross_unearned_income(Variable):
         # "There is no income available for the month expenses exceed gross rental
         # income."
         sources = parameters(period).gov.states.il.dhs.tanf.income.sources.unearned
-        receives_ssi = il_tanf_receives_ssi(person, period)
-        hidden_ssi = il_tanf_ssi_hidden_by_entry(person, period, receives_ssi)
-        # Add nothing back in a unit whose SSI can't be worked out.
-        known = ~(receives_ssi | il_tanf_ssi_unknown(person, period))
+        # Add nothing back for a person on SSI or in a unit whose case is open.
+        known = ~il_tanf_receives_ssi(person, period)
+        known &= ~person("il_tanf_case_unknown", period)
         total = 0
         for source in sources:
             hidden = _hidden_amount(person, source, period.this_year) * known
             amount = person(source, period) + hidden / MONTHS_IN_YEAR
             total = total + max_(amount, 0)
-        return total * ~hidden_ssi
+        return total

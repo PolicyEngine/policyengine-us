@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
     il_tanf_receives_ssi,
-    il_tanf_ssi_unknown,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
@@ -31,28 +30,22 @@ def _claimed_second_parent(person, period, child):
             "social_security_survivors_reported",
         ],
     )
-    receives_ssi = il_tanf_receives_ssi(person, period)
     disability = (person("social_security_disability", year) > 0) | (
         person("social_security_disability_reported", year) > 0
     )
     social_security = person("social_security", year)
     outside = (
-        receives_ssi
+        il_tanf_receives_ssi(person, period)
         | disability
         | ((social_security > 0) & (other_kinds <= 0))
         | (person("railroad_benefits", year) > 0)
         | (person("veterans_benefits", year) > 0)
     )
-    # An entered Social Security total can hide a disability payment.
-    # Keep the existing unit size when the budget omits that benefit.
-    # A parent on SSI leaves the case together with the benefit.
-    hidden_disability = disability & (social_security <= 0) & ~receives_ssi
     dependent = (
         person("is_tax_unit_dependent", period)
         & ~person("il_tanf_eligible_child", period)
         & ~outside
-        & ~person.spm_unit.any(hidden_disability)
-        & ~il_tanf_ssi_unknown(person, period)
+        & ~person("il_tanf_case_unknown", period)
     )
     filer = person("is_tax_unit_head_or_spouse", period)
     returns = person.tax_unit.reference_entity.members_entity_id
