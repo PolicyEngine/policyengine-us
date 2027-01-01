@@ -9,6 +9,9 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as SMALLEST_AGE_GAP,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
@@ -81,11 +84,16 @@ class me_tanf_is_assistance_unit_member(Variable):
             return member
 
         # A child can live in the same home on a separate grant.
+        # A blank or repeated ID leaves a place for the reported parent.
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        open_id = (first == 0) | (second == 0) | (first == second)
+        youngest = person.household.min(where(open_id, age, np.inf))
         parent_here = (
-            is_parent_of_child_in_spm_unit(person, year, has_parent_ids(person, year))
+            is_parent_of_child_in_spm_unit(person, year, has_ids)
             | child_in_other_unit
             | (person("own_children_in_household", year) > 0)
-            | person("is_parent", year)
+            | (person("is_parent", year) & (age - youngest >= SMALLEST_AGE_GAP))
         )
         # Default marital units can pair a parent and an adult child.
         home = person.household.reference_entity.members_entity_id
