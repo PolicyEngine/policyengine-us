@@ -363,13 +363,15 @@
   # The guardian needs 2 x 40 + 10 = 90 and 12 x 1,872 = 22,464.
   output: *everyone
 
-- name: The change starts in April.
+- name: The hours of the mother alone count from April.
   period: 2026-10
   input: *home
-  # March uses 2 x 40 + 10 = 90. April uses 2 x 5 + 10 = 20.
+  # The grandmother is outside the program group since October 2024 (BEM 205,
+  # pages 1 and 2). March still uses her hours, 2 x 40 + 10 = 90. April uses the
+  # mother's, 2 x 5 + 10 = 20 (BEM 703, page 4, in force from April 1, 2026).
   output:
     mi_ccap_is_outside_program_group:
-      2026-03: [false, false, false]
+      2026-03: [true, false, false]
       2026-04: [true, false, false]
     mi_ccap_authorized_hours: {2026-03: 90, 2026-04: 20}
 
