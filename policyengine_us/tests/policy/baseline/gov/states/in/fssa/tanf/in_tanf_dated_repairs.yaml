@@ -1,0 +1,62 @@
+- name: Stepfathers earning $600 and $1,000 beside an SSI recipient too young to parent the children
+  period: 2026-01
+  input: &steps
+    people:
+      m: &mother {age: 40, person_id: 1, is_tax_unit_head: true, is_parent: true}
+      s: &step {age: 42, is_parent: false, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 600}
+      g: &grown {age: 19, parent_1_id: 1, receives_ssi: true}
+      c: &young {age: 13}
+      d: &older {age: 15}
+      m2: *mother
+      s2: {<<: *step, tanf_gross_earned_income: 1_000}
+      g2: *grown
+      c2: *young
+      d2: *older
+      m3: *mother
+      s3: *step
+      g3: {<<: *grown, age: 25}
+      c3: *young
+      d3: *older
+    marital_units:
+      a: {members: [m, s]}
+      b: {members: [m2, s2]}
+      f: {members: [m3, s3]}
+      g: {members: [g]}
+      c: {members: [c]}
+      d: {members: [d]}
+      g2: {members: [g2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      g3: {members: [g3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units: &step_units
+      a: &low {members: [m, s, g, c, d]}
+      b: &high {members: [m2, s2, g2, c2, d2]}
+      f: &possible {members: [m3, s3, g3, c3, d3]}
+    spm_units: *step_units
+    households:
+      a: {<<: *low, state_code: IN}
+      b: {<<: *high, state_code: IN}
+      f: {<<: *possible, state_code: IN}
+  output:
+    # FSSA 3450.45.05 and 3050.10.00. $513 - ($600 - $90 - $248) = $251.
+    # $1,000 - $90 - $248 = $662 > $513. At 25 - 13 = 12 years the
+    # grown child could be the parent, so retain the full $513.
+    in_tanf: [251.0000, 0.0000, 513.0000]
+
+- name: A possible grandfather first, then the two stepfathers
+  period: 2026-01
+  input:
+    <<: *steps
+    tax_units: &reverse_steps
+      f: *possible
+      b: *high
+      a: *low
+    spm_units: *reverse_steps
+    households:
+      f: {<<: *possible, state_code: IN}
+      b: {<<: *high, state_code: IN}
+      a: {<<: *low, state_code: IN}
+  output:
+    in_tanf: [513.0000, 0.0000, 251.0000]

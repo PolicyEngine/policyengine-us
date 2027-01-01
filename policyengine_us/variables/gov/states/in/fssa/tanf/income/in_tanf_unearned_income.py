@@ -270,7 +270,9 @@ class in_tanf_unearned_income(Variable):
         # absence of links use the participating spouse of a presumed parent,
         # but no grandparent whose grown child at home can be the parent.
         married = partner >= 0
-        has_grown_child = linked_child_count(person, year, ~minor) > 0
+        youngest = person.spm_unit.min(where(in_unit & free_slot, age, np.inf))
+        grown_parent = ~minor & (age >= youngest + PARENT_AGE_GAP)
+        has_grown_child = linked_child_count(person, year, grown_parent) > 0
         stepparent = (
             outside
             & ~minor
