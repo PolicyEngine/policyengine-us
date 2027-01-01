@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     counted_child_support,
     is_unit_member,
+    on_ssi,
     own_total,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
@@ -19,26 +21,48 @@ PARENT_PAYMENTS = [
 ]
 
 
-def _parent_payments(person, period):
-    """Count the additional sources only for likely parents and their spouses."""
+def _parent_payments(person, period, parameters, counts):
+    """Count a parent's payments and deem a stepparent's excess income."""
     year = period.this_year
     child = person("de_tanf_is_dependent_child", period)
     adult = ~child & ~person("is_grandparent_raising_grandchild", year)
     # A grandparent's own-child count may refer to the grown parent.
     grown = linked_child_count(person, year, ~child)
     # Use the return's filers only for children without parent IDs.
-    unlinked_child = person.tax_unit.any(child & ~has_parent_ids(person, year))
+    unlinked_child = child & ~has_parent_ids(person, year)
     parent = adult & (
         (linked_child_count(person, year, child) > 0)
-        | (person("own_children_in_household", year) > grown)
-        | (person("is_tax_unit_head_or_spouse", year) & unlinked_child)
+        | (
+            person.spm_unit.any(unlinked_child)
+            & (person("own_children_in_household", year) > grown)
+        )
+        | (
+            person("is_tax_unit_head_or_spouse", year)
+            & person.tax_unit.any(unlinked_child)
+        )
     )
-    member = parent | (adult & person.marital_unit.any(parent))
-    return where(member, max_(add(person, period, PARENT_PAYMENTS), 0), 0)
+    annual = np.sum(
+        [person(name, year) for name in PARENT_PAYMENTS], axis=0, dtype=np.float64
+    )
+    monthly = np.round(max_(annual, 0) / MONTHS_IN_YEAR, 2)
+    payments = where(parent & counts, monthly, 0)
+    # DSSM 4005.3 deems income even when the stepparent is outside the unit.
+    step = adult & ~parent & person.marital_unit.any(parent & counts)
+    if not np.any(step & (monthly > 0)):
+        return payments
+    p = parameters(period).gov.states.de.dhss.tanf.income
+    size = np.ones(person.count, dtype=int)
+    published = p.standard_of_need_amount.calc(size)
+    state = person.household("state_group_str", year)
+    guideline = fpg(size, state, year, parameters) / MONTHS_IN_YEAR
+    need = where(published > 0, published, guideline * p.standard_of_need)
+    deemed = max_(monthly - need, 0)
+    return where(step & ~on_ssi(person, period), deemed, payments)
 
 
 class de_tanf_gross_unearned_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Delaware TANF gross unearned income per person"
     unit = USD
@@ -46,6 +70,7 @@ class de_tanf_gross_unearned_income(Variable):
     defined_for = StateCode.DE
     # DSSM 4006(4) and the State Plan's section on computing the benefit
     reference = (
+        "https://regulations.delaware.gov/api/AdminCode/title16/4000/e3ad16a9-edc5-4935-a97b-fb9e2ca33b12#page=7",
         # DSSM 4004.1 (disability pay) and 4005 (workers' compensation and pensions)
         "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5",
         "https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=7",
@@ -61,7 +86,9 @@ class de_tanf_gross_unearned_income(Variable):
         # (DSSM 4005.1).
         support = counted_child_support(person, period, counts)
         total = own_total(person, "tanf_gross_unearned_income", period, parameters)
+        income = where(counts, total, support)
         if period.start >= (2011, 10, 1):
             complete = reported(person, "tanf_gross_unearned_income", period)
-            total = total + where(complete, 0, _parent_payments(person, period))
-        return where(counts, total, support)
+            payments = _parent_payments(person, period, parameters, counts)
+            income = income + where(complete, 0, payments)
+        return income
