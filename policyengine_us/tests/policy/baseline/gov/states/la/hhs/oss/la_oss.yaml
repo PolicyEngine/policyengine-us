@@ -1,16 +1,7 @@
-# Unit tests for Louisiana Optional State Supplement (OSS) benefit amount.
-# Formula (monthly): la_oss = min(max(PNA - ssi - ssi_countable_income, 0), max_payment)
-# ssi is monthly. ssi_countable_income is annual; reading at MONTH yields annual / 12.
-#
-# Pre-July-2025: PNA = $38, max payment = $8. Federal SSI institutional FBR = $30.
-# From July 1, 2025: PNA = $45, max payment = $15.
-#
-# Test inputs pass ssi and ssi_countable_income directly so that the SSI formula
-# chain doesn't recompute them. SSI institutional rate is $30/mo; SSI =
-# max(FBR - countable, 0) when SSI is being received.
-#
-# Reference: LDH J-300, Z-700; SSA 2011 State Assistance Programs - Louisiana, Table 1.
-
+# Louisiana OSS uses gross income including SSI. Unit cases without
+# reported gross sources supply an SSI countable-income estimate instead.
+# H-831.6 and J-300 require at least $0.50 due and a $1 minimum payment.
+# The $38 allowance and $8 cap rise to $45 and $15 in July 2025.
 - name: Case 1, eligible individual receiving full institutional SSI with no other income (2024-01).
   period: 2024-01
   input:
@@ -223,3 +214,195 @@
         state_code: LA
   output:
     la_oss: 15
+
+- name: Case 14, Louisiana institutional supplement before the July 2025 increase.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    is_in_medicaid_facility: true
+  output:
+    ssi: 30
+    la_oss_eligible: true
+    # LDH Z-700, $38 allowance less $30 federal SSI.
+    la_oss: 8
+
+- name: Case 15, Louisiana raises the allowance and payment cap in July 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # LDH Z-700 and SPA 25-0013. Subtract $30 from $38 then $45.
+    ssi: {2025-06: 30, 2025-07: 30}
+    la_oss: {2025-06: 8, 2025-07: 15}
+
+- name: Case 16, gross pension income exceeds both personal allowances.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    pension_income: 660
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # The monthly pension is $55 before the SSI exclusion.
+    # H-831.6 and J-300 compare gross income against $38 and $45.
+    ssi: {2025-06: 0, 2025-07: 0}
+    la_oss: {2025-06: 0, 2025-07: 0}
+
+- name: Case 17, Louisiana pays one dollar when at least fifty cents remains.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        pension_income: 90
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 90.12
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # December 2016 H-831.6. $38 less $30 SSI and pensions of
+    # $7.50 or $7.51 leaves $0.50 or $0.49.
+    ssi: [30, 30]
+    la_oss: [1, 0]
+
+- name: Case 18, the July 2025 allowance increase moves the minimum payment boundary.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        pension_income: 174
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 174.12
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # J-300 and Z-700. $45 less $30 SSI and pensions of $14.50
+    # or $14.51 leaves $0.50 or $0.49 after the increase.
+    ssi: {2025-06: [30, 30], 2025-07: [30, 30]}
+    la_oss: {2025-06: [0, 0], 2025-07: [1, 0]}
+
+- name: Case 19, wages or a pension received through March count only through March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 180
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 60, 2026-04: 0}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 60
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 20, 2026-04: 0}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # I-1530 counts pensions and seasonal earnings in the month received.
+    # Through March, $45 - $30 SSI - $60 wages or $20 pension is below zero.
+    # From April, $45 - $30 = $15. A twelfth of the year's income would leave
+    # $0 for the wages and $10 for the pension in every month.
+    ssi: {2026-03: [30, 30], 2026-04: [30, 30]}
+    la_oss: {2026-03: [0, 0], 2026-04: [15, 15]}
+
+- name: Case 20, wages that ended before the facility stay leave no averaged income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    employment_income: 3_600
+    medicaid_ltss_reported_gross_earned_income: {2026-01: 600, 2026-07: 0}
+    ssi: {2026-07: 30}
+    ssi_lives_in_medical_treatment_facility: {2026-07: true}
+    ssi_medicaid_pays_majority_of_care: {2026-07: true}
+  output:
+    # Wages of $600 a month stopped in June. SSI countable income still
+    # averages the year, ($300 - $20 - $65) / 2 = $107.50, and must not
+    # replace the zero entered for July. $45 - $30 SSI = $15.
+    ssi_countable_income_monthly: {2026-07: 107.5}
+    la_oss: {2026-07: 15}
+
+- name: Case 21, an SSI countable income estimate is not raised to the minimum payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    la_oss_eligible: true
+    ssi: 0
+    ssi_countable_income: {2026: 534}
+  output:
+    # $45 less the $44.50 estimate.
+    la_oss: 0.50
+
+- name: Case 22, income entered as an SSI unearned total counts without the $20 exclusion.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    ssi_unearned_income: 660
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # J-300 counts the full $55 a month, which exceeds $45.
+    ssi: 0
+    la_oss: 0
+
+- name: Case 23, SSI inside the month's unearned entry counts once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 30
+        medicaid_ltss_ssi_income: 30
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 40
+        medicaid_ltss_ssi_income: 30
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # The first person has only SSI, so $45 - $30 = $15. The second also has a
+    # $10 pension, so $45 - $30 - $10 = $5.
+    ssi: [30, 30]
+    la_oss: [15, 5]

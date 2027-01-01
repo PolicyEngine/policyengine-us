@@ -11,7 +11,7 @@ class la_oss_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.LA
     reference = (
-        "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2",
+        "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=3",
         "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/H-800.pdf#page=9",
     )
 
@@ -21,7 +21,7 @@ class la_oss_eligible(Variable):
         # the categorical (aged/blind/disabled), resource, and nonfinancial
         # (immigration/residency) gates without imposing the federal income
         # test — which is what we want, since LA OSS also reaches non-SSI
-        # LTC residents whose countable income sits above the FBR but below
+        # LTC residents whose gross income sits above the FBR but below
         # the PNA.
         ssi_eligible = person("is_ssi_eligible", period)
         arrangement = person("ssi_federal_living_arrangement", period)
@@ -35,4 +35,7 @@ class la_oss_eligible(Variable):
         # (candidate us:ssi-state-supplement-section-1619a-recipients). Their
         # countable earnings exceed the personal care needs allowance, so
         # la_oss is $0 for them either way.
-        return ssi_eligible & in_medical_facility
+        # J-300 also leaves out SSI recipients who keep their full SSI during a
+        # temporary stay.
+        temporary = person("ssi_temporary_institutionalization_applies", period)
+        return ssi_eligible & in_medical_facility & ~temporary

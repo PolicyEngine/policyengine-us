@@ -147,7 +147,7 @@
     # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
     # SSI: max($30 - $857.50, 0) = $0.
     ssi: 0
-    # OSS: max($38 - $0 - $857.50, 0) = $0.
+    # OSS uses gross wages. $1,800 exceeds $38.
     la_oss: 0
 
 - name: Case 10, aged continuing recipient earning above SGA in a Medicaid facility is OSS eligible.
@@ -169,3 +169,17 @@
     # Aged people qualify for SSI through age, not section 1619(a).
     is_ssi_disabled_only_under_section_1619a: false
     la_oss_eligible: true
+
+- name: Case 11, a resident keeping full SSI during a temporary stay gets no supplement.
+  period: 2026
+  input:
+    state_code: LA
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: {2026-07: true, 2026-08: false}
+    ssi: {2026-07: 994, 2026-08: 30}
+  output:
+    # LDH J-300. An ordinary nursing facility stay qualifies in August.
+    la_oss_eligible: {2026-07: false, 2026-08: true}
+    la_oss: {2026-07: 0, 2026-08: 15}

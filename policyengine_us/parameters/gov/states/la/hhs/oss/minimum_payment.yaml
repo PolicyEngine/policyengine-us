@@ -1,0 +1,13 @@
+description: Louisiana pays at least this amount when issuing an Optional State Supplement.
+values:
+  2016-12-02: 1
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Louisiana OSS minimum payment
+  reference:
+    - title: Louisiana Medicaid Eligibility Manual H-831.6, December 2016
+      href: https://web.archive.org/web/20170212004403id_/http://dhh.louisiana.gov/assets/medicaid/MedicaidEligibilityPolicy/H-800.pdf#page=17
+    - title: "Louisiana Medicaid Eligibility Manual J-300, July 2025 #page 2-3"
+      href: https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2
