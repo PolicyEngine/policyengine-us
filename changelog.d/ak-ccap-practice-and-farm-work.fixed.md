@@ -1,0 +1,1 @@
+Alaska child care assistance now counts positive practice, farm, partnership and S corporation profits as work from January 2023, even without reported hours. A parent with $24,000 in practice profit and a $900 monthly Anchorage center bill can receive $9,840 a year instead of $0.

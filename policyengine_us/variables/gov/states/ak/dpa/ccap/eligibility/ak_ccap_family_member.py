@@ -16,6 +16,19 @@ def ccap_parent_activity(person, period):
     has_earning = (
         add(person, period, ["employment_income", "self_employment_income"]) > 0
     )
+    # January 2023 manual §§4080-2 H–J: assess each business separately.
+    if period.start.year >= 2023:
+        partnership = person("partnership_income", period)
+        corporation = person("s_corp_income", period)
+        # As for countable earnings, use the total only without separate amounts.
+        combined_only = (partnership == 0) & (corporation == 0)
+        has_earning |= (
+            (person("sstb_self_employment_income", period) > 0)
+            | (person("farm_operations_income", period) > 0)
+            | (partnership > 0)
+            | (corporation > 0)
+            | (combined_only & (person("partnership_s_corp_income", period) > 0))
+        )
     hours_worked = person("weekly_hours_worked", period.this_year)
     is_student = person("is_full_time_student", period.this_year)
     return has_earning | (hours_worked > 0) | is_student

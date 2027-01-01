@@ -214,7 +214,7 @@
   output:
     ak_ccap: 939  # Only the mother's 2,000 counts. 1,019 - 80.
 
-- name: Practice profit alone still fails the separate activity test
+- name: Practice profit alone meets the activity test without reported hours
   period: 2026-01
   input:
     <<: *practice_home
@@ -222,7 +222,8 @@
       parent: {age: 30, immigration_status: CITIZEN, sstb_self_employment_income: 24_000}
       child: *child
   output:
-    ak_ccap: 0  # No hours, wages, ordinary self-employment or study, so no award.
+    # January 2023 manual §§4070-3 D, 4080-2 H–J. Practice profit shows work.
+    ak_ccap: 939.0000  # min(1,200, 1,019) - 4% × (24,000 / 12).
 
 - name: Practice profit before the January 2023 manual
   period: 2022-12
@@ -415,3 +416,167 @@
     households: {hc: *hc, hb: *hb, ha: *ha}
   output:
     ak_ccap: [839, 849, 939]  # As alone. 1,019 less 180, 170 and 80.
+
+# January 2023 manual §§4070-3 D and 4080-2 H–J. No hours entered.
+# Each $24,000 profit yields $2,000 monthly and a 4% × $2,000 = $80 copay.
+- name: Business activity from a law practice with a $900 center bill
+  period: 2026-01
+  input: &no_hours
+    <<: *practice_home
+    people:
+      parent: &lawyer {age: 30, immigration_status: CITIZEN, sstb_self_employment_income: 24_000}
+      child: *child
+    spm_units:
+      unit: &center {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+  output:
+    ak_ccap: 820.0000  # 10,800 / 12 - 80, or 9,840 annually.
+
+- name: Business activity from a farm without reported hours
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: &grower {age: 30, farm_operations_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 820.0000  # 900 - 80.
+
+- name: Business activity from a partnership despite an equal S corporation loss
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: &partner {age: 30, partnership_income: 24_000, s_corp_income: -24_000}
+      child: *child
+  output:
+    ak_ccap: 820.0000  # 900 - 80, without offsetting the profit.
+
+- name: Business activity from an S corporation without reported hours
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: &owner {age: 30, s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 820.0000  # 900 - 80.
+
+- name: Business activity from a combined K-1 entry alone
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: &combined {age: 30, partnership_s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_ccap: 820.0000  # 900 - 80.
+
+- name: Business activity absent with zero practice profit and a farm loss
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: &inactive {age: 30, sstb_self_employment_income: 0, farm_operations_income: -12}
+      child: *child
+  output:
+    ak_ccap: 0.0000  # Neither business has positive profit.
+
+- name: Business activity absent when separate K-1 losses override a positive total
+  period: 2026-01
+  input:
+    <<: *no_hours
+    people:
+      parent: {<<: *combined, partnership_income: -12}
+      child: *child
+  output:
+    ak_ccap: 0.0000  # The only separate amount is a loss.
+
+- name: Business activity before the January 2023 manual excludes practice profit
+  period: 2022-12
+  input: *no_hours
+  output:
+    ak_ccap: 0.0000  # No other evidence of activity.
+
+- name: Business activity starts with the January 2023 manual for the lawyer
+  period: 2023-01
+  input: *no_hours
+  output:
+    ak_ccap_parent_in_eligible_activity: true  # 24,000 / 12 > 0.
+
+- name: Business activity in five unrelated homes beside a family with losses
+  period: 2026-01
+  input: &business_homes
+    people:
+      a: *lawyer
+      ac: *child
+      b: *grower
+      bc: *child
+      c: *partner
+      cc: *child
+      d: *owner
+      dc: *child
+      e: *combined
+      ec: *child
+      f: *inactive
+      fc: *child
+    tax_units: &business_units
+      ta: *ta
+      tb: *tb
+      tc: *tc
+      td: *td
+      te: {members: [e, ec]}
+      tf: {members: [f, fc]}
+    families: *business_units
+    marital_units:
+      ma: {members: [a]}
+      mac: {members: [ac]}
+      mb: {members: [b]}
+      mbc: {members: [bc]}
+      mc: {members: [c]}
+      mcc: {members: [cc]}
+      md: {members: [d]}
+      mdc: {members: [dc]}
+      me: {members: [e]}
+      mec: {members: [ec]}
+      mf: {members: [f]}
+      mfc: {members: [fc]}
+    spm_units:
+      a1: &a1 {<<: *center, members: [a, ac]}
+      b1: &b1 {<<: *center, members: [b, bc]}
+      c1: &c1 {<<: *center, members: [c, cc]}
+      d1: &d1 {<<: *center, members: [d, dc]}
+      e1: &e1 {<<: *center, members: [e, ec]}
+      f1: &f1 {<<: *center, members: [f, fc]}
+    households:
+      ha: *ha
+      hb: *hb
+      hc: *hc
+      hd: *hd
+      he: &home_e {<<: *anchorage, members: [e, ec]}
+      hf: &home_f {<<: *anchorage, members: [f, fc]}
+  output:
+    # Each working family gets 900 - 80. The loss alone shows no work.
+    ak_ccap: [820.0000, 820.0000, 820.0000, 820.0000, 820.0000, 0.0000]
+
+- name: Business activity with the family reporting losses first
+  period: 2026-01
+  input:
+    <<: *business_homes
+    people:
+      f: *inactive
+      fc: *child
+      e: *combined
+      ec: *child
+      d: *owner
+      dc: *child
+      c: *partner
+      cc: *child
+      b: *grower
+      bc: *child
+      a: *lawyer
+      ac: *child
+    spm_units: {f1: *f1, e1: *e1, d1: *d1, c1: *c1, b1: *b1, a1: *a1}
+    households: {hf: *home_f, he: *home_e, hd: *hd, hc: *hc, hb: *hb, ha: *ha}
+  output:
+    # No award for the loss, then 900 - 80 for each working family.
+    ak_ccap: [0.0000, 820.0000, 820.0000, 820.0000, 820.0000, 820.0000]
