@@ -303,9 +303,148 @@
         members: [recipient, first, second]
         state_code: NM
   output:
-    # 8.102.520.8 and .9 NMAC. Only the eligible parent's $3,600 / 12 counts.
-    # The other children's support counts once, less $50 and $200.
+    # 8.102.520.8 and .9(J) NMAC. Direct income is $3,600 / 12 in the
+    # first home and $300 - $50 - $200 of support in the second.
     nm_works_countable_unearned_income: {2026-01: [300.0000, 50.0000]}
-    # 8.102.500.8(D) NMAC. 9 x ($549 - $300) + 3 x ($550 - $300)
-    # and 12 x ($439 - $50).
-    nm_works: [2_991, 4_668]
+    # 8.102.500.8(D) NMAC. 9 x ($549 - $300) + 3 x ($550 - $300).
+    # 8.102.520.13(B)-(D) NMAC, November 15, 2007. The second home
+    # also counts a pension share, 12 x ($439 - $50 - $300 x 2/3).
+    nm_works: [2_991, 2_268]
+
+- name: Works status and military survivor pay of an undocumented parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, military_retirement_pay_survivors: 3_600}
+      first: {age: 6}
+      second: {age: 8}
+    tax_units: &survivor_unit
+      home: {members: [parent, first, second]}
+    spm_units: *survivor_unit
+    households:
+      home: {members: [parent, first, second], state_code: NM}
+  output:
+    # 8.102.520.13(D) NMAC. 12 x ($439 - $3,600 / 12 x 2/3).
+    nm_works: 2_868
+
+- name: Works status when a separate filer reports a child or leaves the relationship open
+  period: 2025
+  input:
+    people:
+      first: {age: 32, person_id: 1, immigration_status: UNDOCUMENTED, own_children_in_household: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      second: {age: 34, person_id: 3, immigration_status: UNDOCUMENTED, own_children_in_household: 1, pension_income: 4_800}
+      adult: {age: 32, person_id: 4, immigration_status: UNDOCUMENTED}
+      minor: {age: 5, person_id: 5}
+      relative: {age: 34, person_id: 6, immigration_status: UNDOCUMENTED, pension_income: 4_800}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second]}
+      adult: {members: [adult, minor]}
+      relative: {members: [relative]}
+    spm_units:
+      known: {members: [first, child, second]}
+      unknown: {members: [adult, minor, relative]}
+    households:
+      known: {members: [first, child, second], state_code: NM}
+      unknown: {members: [adult, minor, relative], state_code: NM}
+  output:
+    # 8.102.520.13(D) and 8.102.620.9(B)(4) NMAC. One child and two
+    # parents give 12 x ($327 - floor($400 / 3)) = $2,328.
+    # Without the relationship keep the prior roster, 12 x ($549 - $400).
+    nm_works: [2_328, 1_788]
+
+- name: Works status and a disabled child beside another household reporting SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, nm_works_benefit_group_member: true}
+      spouse: {age: 39, immigration_status: UNDOCUMENTED, nm_works_benefit_group_member: true}
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        ssi_section_1619a_continuing_recipient: true
+        employment_income_before_lsr: 26_400
+      other: {age: 60, ssi: 900}
+    tax_units: &ssi_units
+      family: {members: [parent, spouse, child]}
+      single: {members: [other]}
+    spm_units: *ssi_units
+    households:
+      family: {members: [parent, spouse, child], state_code: NM}
+      single: {members: [other], state_code: NM}
+  output:
+    # 8.102.400.10 and 8.102.520.9(I) NMAC. The child has no SSI and
+    # exempt wages, so two people get 12 x $439. The other adult has no child.
+    nm_works: [5_268, 0]
+
+- name: Works status with a roster entered only in another household
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      other: {age: 32, nm_works_benefit_group_member: true}
+      minor: {age: 6}
+    tax_units: &roster_units
+      ordinary: {members: [parent, child]}
+      entered: {members: [other, minor]}
+    spm_units: *roster_units
+    households:
+      ordinary: {members: [parent, child], state_code: NM}
+      entered: {members: [other, minor], state_code: NM}
+  output:
+    # 8.102.400.10 NMAC includes each parent and child, 12 x $439 each.
+    nm_works: [5_268, 5_268]
+
+- name: Works status of the only child receiving survivors benefits in 2022
+  period: 2022
+  input: &survivors_only_child
+    people:
+      adult: {age: 35}
+      child: {age: 7, immigration_status: UNDOCUMENTED, social_security_survivors: 4_920}
+    tax_units: &only_unit
+      home: {members: [adult, child]}
+    spm_units: *only_unit
+    households:
+      home: {members: [adult, child], state_code: NM}
+  output:
+    # 8.102.400.9(C) and 8.102.410.10(A) NMAC. No eligible child or pregnancy.
+    nm_works: 0
+
+- name: Works status of the only child receiving survivors benefits in 2023
+  period: 2023
+  input: *survivors_only_child
+  output:
+    # The August increase in the standard cannot qualify a child without status.
+    nm_works: 0
+
+- name: Works status of the only child beside an explicit citizenship entry
+  period: 2022
+  input:
+    people:
+      adult: {age: 35}
+      child: {age: 7, immigration_status: UNDOCUMENTED}
+      other: {age: 32, is_citizen_or_legal_immigrant: true}
+      minor: {age: 6}
+    tax_units: &status_units
+      excluded: {members: [adult, child]}
+      eligible: {members: [other, minor]}
+    spm_units: *status_units
+    households:
+      excluded: {members: [adult, child], state_code: NM}
+      eligible: {members: [other, minor], state_code: NM}
+  output:
+    # 8.102.400.9(C) NMAC. Only the second family has an eligible child.
+    # 8.102.500.8(D) NMAC gives two people 12 x $357.
+    nm_works: [0, 4_284]
+
+- name: Works status of an undocumented only child around July 2024
+  period: 2024
+  input: *survivors_only_child
+  output:
+    # 8.102.410.10(A) NMAC requires qualifying status throughout.
+    nm_works: {2024-06: 0, 2024-07: 0, 2024-08: 0}
