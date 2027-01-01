@@ -63,7 +63,9 @@ by default.
 
 Order with other reforms. The assumption rewrites the two paths for years
 after their last published values, so list it before any policy reform that
-sets one of them.
+sets one of them. List it before ``trustees_core_thresholds_reform`` too:
+each reform is applied once, in order, and that one wage-indexes the IRS
+thresholds on the NAWI path it finds.
 """
 
 from __future__ import annotations

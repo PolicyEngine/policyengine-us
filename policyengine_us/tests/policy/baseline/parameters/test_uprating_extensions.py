@@ -8,12 +8,6 @@ import pytest
 import yaml
 
 from policyengine_core.parameters import Parameter, ParameterNode
-from policyengine_core.parameters.operations.propagate_parameter_metadata import (
-    propagate_parameter_metadata,
-)
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
-)
 from policyengine_core.variables.variable import QuantityType
 
 from policyengine_us.model_api import calculate_output_add, calculate_output_divide
@@ -43,6 +37,7 @@ from policyengine_us.tests.core._parameter_trees import (
     metadata_in_file,
     tree_from_data,
 )
+from policyengine_us.tests.core.parameter_trees import built_tree
 
 
 PARAMETERS = system.parameters
@@ -1332,8 +1327,7 @@ def test_published_tax_parameters_survive_cpi_refresh():
 
     # Re-run metadata uprating from the source amounts, rather than from a
     # tree that already contains forecasts.
-    propagate_parameter_metadata(parameters)
-    uprate_parameters(parameters)
+    built_tree(parameters)
 
     for parameter, date, value in published:
         assert parameter(date) == value, (parameter.name, date)
@@ -1521,7 +1515,7 @@ def test_dependent_standard_deduction_base_mode_starts_after_last_encoded_year()
         },
     )
     set_irs_c_cpi_u_index(parameters, 2033)
-    uprate_parameters(parameters)
+    built_tree(parameters)
     dependent = parameters.gov.irs.deductions.standard.dependent
 
     # Encoded years keep their values, statutory or not.
@@ -1718,7 +1712,7 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
         },
     )
     set_irs_c_cpi_u_index(parameters, 2033)
-    uprate_parameters(parameters)
+    built_tree(parameters)
 
     cap = parameters.gov.irs.ald.educator_expense.cap
     # Encoded years keep their values, statutory or not.

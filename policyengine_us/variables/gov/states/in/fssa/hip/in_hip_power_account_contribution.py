@@ -19,7 +19,11 @@ class in_hip_power_account_contribution(Variable):
         "count of HIP-eligible adults and by twelve months. Returns zero when "
         "the collection flag is false (true value since 2020-03-01 per the "
         "COVID-19 public health emergency and continued suspension after the "
-        "2024 court ruling)."
+        "2024 court ruling). From February 2015 through December 2017 the "
+        "contribution is instead 2 percent of household income, at least $1 a "
+        "month for each paying member. Pregnant women, American Indians and "
+        "Alaska Natives, and SSI recipients pay nothing. Members in HIP Basic "
+        "paid nothing either, but no entry identifies them."
     )
     definition_period = YEAR
     defined_for = StateCode.IN
