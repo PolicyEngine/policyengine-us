@@ -1,3 +1,10 @@
+## [2.306.8] - 2027-01-01
+
+### Fixed
+
+- Missouri TANF now considers a relative who explicitly denies parenthood for optional caretaker inclusion when a child's parent IDs are unknown and no presumed parent remains on the return. A reported parent on another return in the home blocks this inference unless also marked as a non-parent caretaker. In 2026, an aunt with $24,000 in farm profit and one eligible child can receive $1,632 a year instead of $0.
+
+
 ## [2.306.7] - 2027-01-01
 
 ### Fixed
