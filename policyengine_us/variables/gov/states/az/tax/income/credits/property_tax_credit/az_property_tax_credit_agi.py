@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class az_property_tax_credit_agi(Variable):
@@ -81,7 +84,12 @@ class az_property_tax_credit_agi(Variable):
         capital_gains_in_agi = 0
         for source in ["capital_gains", "non_sch_d_capital_gains"]:
             if source in gross_income_sources:
-                capital_gains_in_agi += max_(0, person(source, period))
+                amount = (
+                    person_schedule_d_gains(person, period)
+                    if source == "capital_gains"
+                    else person(source, period)
+                )
+                capital_gains_in_agi += max_(0, amount)
         federal_capital_gains = tax_unit.sum(not_dependent * capital_gains_in_agi)
         if "loss_ald" in p.ald.deductions:
             # loss_ald adds limited_business_loss (section 461(l)) and the two
