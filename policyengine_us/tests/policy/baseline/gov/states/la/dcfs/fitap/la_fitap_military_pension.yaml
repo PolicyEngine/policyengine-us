@@ -321,7 +321,8 @@
       parent: {age: 45}
       older: {age: 10, immigration_status: UNDOCUMENTED, military_retirement_pay_survivors: 6000}
       younger: {age: 4}
-  output: *full # 5808 - 0
+  # LAC 67:III.1223(A) and 1229(G) exclude the sister and her annuity.
+  output: {la_fitap: 4512} # Parent and younger child, 12 x $376.
 
 - name: A sister with refugee status draws a survivor annuity
   period: 2026

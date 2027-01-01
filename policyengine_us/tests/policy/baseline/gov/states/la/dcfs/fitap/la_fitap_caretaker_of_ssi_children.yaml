@@ -63,9 +63,11 @@
       grandmother: {<<: *gm, state_code: LA}
   output:
     # C-122 excludes SSI children from size. One gets 12 x $244,
-    # two get 12 x $376. Section 1223 bars either undocumented adult.
+    # two get 12 x $376. LAC 67:III.1223(A) and 1229(G) exclude the
+    # undocumented spouse (one citizen at $244) or sole parent (zero, $0).
+    # Neither household qualifies for caretaker payments under C-122.
     la_fitap_flat_grant:
-      "2026-01": [244, 244, 376, 376, 376, 244, 244]
+      "2026-01": [244, 244, 376, 376, 244, 0, 244]
     la_fitap:
       "2026-01": [244, 244, 376, 376, 0, 0, 244]
       "2026": [2928, 2928, 4512, 4512, 0, 0, 2928]

@@ -1,5 +1,5 @@
-# Nobody is left out of the filing unit before 2018, so the unit's countable
-# income is the family's. The pay deductions start in July 2000 and the list of
+# Before 2018, use countable income as entered. The SSI exclusion starts
+# in February 2000. The pay deductions start in July 2000 and the list of
 # unearned income sources in July 2010, but a family can enter the amounts.
 - name: Entered grant and income in January 2000
   period: 2000-01
