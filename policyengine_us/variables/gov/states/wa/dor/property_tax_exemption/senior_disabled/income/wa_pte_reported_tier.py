@@ -6,11 +6,13 @@ from policyengine_us.tools.geography.county_helpers import (
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
     claim_year_report,
+    reported_income,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.income.wa_pte_tier import (
     property_tax_exemption_tier,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_categorical_eligible import (
+    qualifies_as_survivor,
     qualifies_by_disability,
 )
 from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled.wa_pte_eligible import (
@@ -92,8 +94,13 @@ class wa_pte_reported_tier(Variable):
         age = person("wa_pte_assessment_year_age", period)
         # The shared age parameter is expressed at the end of the collection year.
         senior = np.isfinite(age) & (age >= p.age_threshold - 1)
-        categorical = senior | qualifies_by_disability(
-            person, period, p.veteran, read=assessment_year_fact
+        survivor = qualifies_as_survivor(person, period, age, p.survivor_age_threshold)
+        categorical = (
+            senior
+            | survivor
+            | qualifies_by_disability(
+                person, period, p.veteran, read=assessment_year_fact
+            )
         )
         # Former RCW 84.36.381(2) asks who owns the residence, not who heads the
         # tax return, so an entered claimant replaces the default. By default a
@@ -111,13 +118,7 @@ class wa_pte_reported_tier(Variable):
         assessed_value = claim_year_report(
             tax_unit, "wa_pte_assessor_approved_value", period
         )
-        income = claim_year_report(
-            tax_unit, "wa_pte_reported_combined_disposable_income", period
-        )
-        # Only negative zero marks an omitted report. A loss or ordinary zero counts.
-        has_reported_income = np.isfinite(income) & (
-            (income != 0) | ~np.signbit(income)
-        )
+        income, has_reported_income = reported_income(tax_unit, period)
 
         fips = tax_unit.household("county_fips", period).astype(str)
         reported_county = (
