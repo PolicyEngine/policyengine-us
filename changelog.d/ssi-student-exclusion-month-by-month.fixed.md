@@ -1,1 +1,1 @@
-Used the month-by-month SSI student earned income exclusion (POMS SI 00820.510 B.5) in the state supplements of California, Iowa, Kentucky, Maryland, North Carolina, Ohio and Virginia, which spread the yearly amount evenly over the year.
+Used the month-by-month SSI student earned income exclusion (POMS SI 00820.510 B.5) in the state supplements of California, Iowa, North Carolina, Ohio and Virginia, which spread the yearly amount evenly over the year.
