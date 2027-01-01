@@ -155,12 +155,8 @@
       first: {members: [parent, dependent], eitc_spouses_lived_apart_last_six_months: true}
       second: {members: [spouse]}
   output:
-    tax_units:
-      first:
-        filing_status: HEAD_OF_HOUSEHOLD
-        ok_eitc: 26.9000
-      second:
-        ok_eitc: 0.0000
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    ok_eitc: [26.9000, 0.0000]
 
 - name: First year Oklahoma returns to 2020 rules
   period: 2022
