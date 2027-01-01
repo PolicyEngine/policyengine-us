@@ -135,17 +135,25 @@ def _income_left_out_for_status(person, period, parameters):
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
     complete = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
-    # A teen filer cannot be their own child. Only another child with
-    # incomplete links leaves room for a presumed parent.
+    # An incomplete link leaves room for a presumed parent only if the
+    # child isn't that filer or a known sibling. Check each child separately.
     unlinked = child & ~complete
-    may_have_child = (
-        (linked_child_count(person, year) > 0)
-        | (possible_parent(person, year) & (person.spm_unit.sum(unlinked) > unlinked))
-        | (
-            person("is_tax_unit_head_or_spouse", year)
-            & (person.tax_unit.sum(unlinked) > unlinked)
-        )
-    )
+    may_have_child = linked_child_count(person, year) > 0
+    own_row = np.arange(person.count)
+    for group, candidate in (
+        (person.spm_unit, possible_parent(person, year)),
+        (person.tax_unit, person("is_tax_unit_head_or_spouse", year)),
+    ):
+        for row in group_member_indices(group):
+            shared = (
+                (parent_1 != 0)
+                & ((parent_1 == parent_1[row]) | (parent_1 == parent_2[row]))
+            ) | (
+                (parent_2 != 0)
+                & ((parent_2 == parent_1[row]) | (parent_2 == parent_2[row]))
+            )
+            other_child = (row >= 0) & (row != own_row) & unlinked[row]
+            may_have_child |= candidate & other_child & ~shared
     parents_elsewhere = complete & (first < 0) & (second < 0)
     family = person.spm_unit
     no_parent_home = family.any(child) & ~family.any(child & ~parents_elsewhere)
