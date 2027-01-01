@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.wv.dhhr.ccap.wv_ccap_countable_income import (
+    EARNED_SOURCES,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
@@ -79,12 +82,9 @@ class wv_ccap(Variable):
 
         # Compare unearned income with Appendix A's rounded limit in annual
         # cents. SSI is the only monthly source.
-        earned = (
-            "employment_income",
-            "self_employment_income",
-            "farm_operations_income",
-        )
-        sources = [s for s in p.income.countable_income.sources if s not in earned]
+        sources = [
+            s for s in p.income.countable_income.sources if s not in EARNED_SOURCES
+        ]
         year = period.this_year
         income = np.zeros(person.count, dtype=np.float64)
         for source in sources:

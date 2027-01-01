@@ -293,3 +293,60 @@
   # Appendix A at 30,000 / 12 for two. Only the own child pays a fee.
   # 12 x (2 x 640 - 20 x 7.25).
   output: {wv_ccap: 13_620.0000}
+
+# Manual §§3.2.4.3-4, 4.3.7, 5.1.3 and 5.2.5.11 in one home with a law or health practice.
+- name: A practice, an own child, a foster child and a grown son at home
+  period: 2026
+  input: &son_home
+    people: &son_people
+      parent: &owner {person_id: 1, age: 45, sstb_self_employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+      own: &own_named {<<: *own, parent_1_id: 1, parent_2_id: 99}
+      foster: &placed_child {<<: *foster, parent_1_id: 81, parent_2_id: 82}
+      son: {person_id: 4, age: 22, parent_1_id: 1, sstb_self_employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      family: *family
+      son: {members: [son]}
+    spm_units: {a: &son_unit {members: [parent, own, foster, son]}}
+    households: {a: {<<: *son_unit, state_code: WV}}
+  # The son's practice stays out. 30,000 / 12 for two. 8,520 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_300.0000}
+
+- name: The practice exceeds the own family's limit beside a grown son
+  period: 2026
+  input:
+    <<: *son_home
+    people: {<<: *son_people, parent: {<<: *owner, sstb_self_employment_income: 60_000}}
+  # 60,000 / 12 > 3,151 for two. Only the foster child gets 12 x 710.
+  output: {wv_ccap: 8_520.0000}
+
+- name: A foster teenager's own practice earnings don't count
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      foster: &placed_teen {<<: *placed_child, age: 14, is_under_court_supervision: true, sstb_self_employment_income: 30_000}
+  # §5.2.5.11 leaves $0 for the teenager. The place costs 20 x 35 = 700.
+  # 12 x 700 + 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 15_180.0000}
+
+- name: A foster teenager's Social Security counts and the practice earnings don't
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      foster: {<<: *placed_teen, social_security: 27_876}
+  # 27,876 / 12 = 2,323 > 2,322 for one. Only the own child gets 12 x (710 - 20 x 7.25).
+  output: {wv_ccap: 6_780.0000}
+
+- name: Only the foster child attends in a home with a practice and a grown son
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      parent: {<<: *owner, sstb_self_employment_income: 60_000}
+      own: {<<: *own_named, childcare_attending_days_per_month: 0}
+  # The foster child is the whole family, with $0. 12 x 710.
+  output: {wv_ccap: 8_520.0000}

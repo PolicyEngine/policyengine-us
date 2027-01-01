@@ -3,11 +3,12 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
 )
 
-# Manual §5.2.5.11 leaves out these earnings of a child under 18.
+# Manual §5.2.5.11 excludes these earnings for most children under 18.
 EARNED_SOURCES = (
     "employment_income",
     "self_employment_income",
     "farm_operations_income",
+    "wv_ccap_practice_profit",
 )
 
 

@@ -226,3 +226,23 @@
     # refund. One child aged 4: $4,930 each.
     sc_dependent_exemption: 4930
     sc_young_child_deduction: 4930
+
+- name: 2026 parent with children aged 4 and 9 gets $5,040 for each and the young child deduction once
+  # https://dor.sc.gov/iit
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, employment_income: 50_000}
+      child_a: {age: 4}
+      child_b: {age: 9}
+    tax_units:
+      tax_unit:
+        members: [filer, child_a, child_b]
+    households:
+      household:
+        members: [filer, child_a, child_b]
+        state_code: SC
+  output:
+    # 2 x $5,040, and $5,040 for the child under 6.
+    sc_dependent_exemption: 10_080
+    sc_young_child_deduction: 5_040

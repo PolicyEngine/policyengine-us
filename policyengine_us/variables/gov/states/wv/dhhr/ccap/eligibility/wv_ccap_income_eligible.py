@@ -71,7 +71,7 @@ def _annual_income_cents(spm_unit, period, sources):
 
     person = spm_unit.members
     year = period.this_year
-    # Use the same family and earnings as wv_ccap_countable_income.
+    # Use the same family and earnings as the monthly fee calculation.
     member = person("wv_ccap_family_member", period)
     excluded = has_excluded_earnings(person, year)
     cents = np.zeros(person.count, dtype=np.float64)
