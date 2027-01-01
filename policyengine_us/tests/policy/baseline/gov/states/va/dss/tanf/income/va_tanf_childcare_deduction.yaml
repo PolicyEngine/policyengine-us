@@ -1689,7 +1689,9 @@
     households:
       family: {members: [family_parent, family_infant, family_older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    va_tanf_childcare_deduction: {2004-06: 0, 2004-07: 0}
+    # Manual §305.3 B.5 from July 2004. No earlier full-time brackets.
+    # July allows min($250, $200) + min($250, $175) = $375.
+    va_tanf_childcare_deduction: {2004-06: 0, 2004-07: 375}
 
 - name: Dependent mother working full time out of school beside a part-time grandmother
   period: 2026
@@ -1778,3 +1780,82 @@
     va_tanf_earned_income_before_deductions: {2026-01: [800, 800, 800, 800, 800]}
     va_tanf_childcare_deduction: {2026-01: [120, 120, 120, 200, 120]}
     va_tanf: [2826, 2826, 2826, 3786, 2826]
+
+- name: June hours for a working minor parent leave the other eleven months at 30 weekly hours
+  period: 2026
+  input:
+    people:
+      below_grandmother: {age: 40, person_id: 101}
+      below_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: {2026-06: 119}}
+      below_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      at_limit_grandmother: {age: 40, person_id: 101}
+      at_limit_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: {2026-06: 120}}
+      at_limit_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      above_grandmother: {age: 40, person_id: 101}
+      above_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: {2026-06: 121}}
+      above_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      default_hours_grandmother: {age: 40, person_id: 101}
+      default_hours_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: -1}
+      default_hours_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      weekly_grandmother: {age: 40, person_id: 101}
+      weekly_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30}
+      weekly_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: 2400}
+      off_grandmother: {age: 40, person_id: 101}
+      off_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: {2026-06: 0}}
+      off_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 0, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}}
+      off_named_grandmother: {age: 40, person_id: 101}
+      off_named_mother: {age: 17, person_id: 102, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 30, va_tanf_dependent_care_monthly_hours: {2026-06: 0}}
+      off_named_baby: {age: 1, parent_1_id: 102, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 0, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}, va_tanf_dependent_care_payer_id: 102}
+    tax_units:
+      below: &below_members {members: [below_grandmother, below_mother, below_baby]}
+      at_limit: &at_limit_members {members: [at_limit_grandmother, at_limit_mother, at_limit_baby]}
+      above: &above_members {members: [above_grandmother, above_mother, above_baby]}
+      default_hours: &default_hours_members {members: [default_hours_grandmother, default_hours_mother, default_hours_baby]}
+      weekly: &weekly_members {members: [weekly_grandmother, weekly_mother, weekly_baby]}
+      june_off: &off_members {members: [off_grandmother, off_mother, off_baby]}
+      off_named: &off_named_members {members: [off_named_grandmother, off_named_mother, off_named_baby]}
+    spm_units:
+      below: {<<: *below_members, childcare_expenses: 2400}
+      at_limit: {<<: *at_limit_members, childcare_expenses: 2400}
+      above: {<<: *above_members, childcare_expenses: 2400}
+      default_hours: {<<: *default_hours_members, childcare_expenses: 2400}
+      weekly: {<<: *weekly_members, childcare_expenses: 2400}
+      june_off: {<<: *off_members, childcare_expenses: 2200}
+      off_named: {<<: *off_named_members, childcare_expenses: 2200}
+    households:
+      below: {<<: *below_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      at_limit: {<<: *at_limit_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      above: {<<: *above_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      default_hours: {<<: *default_hours_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      weekly: {<<: *weekly_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      june_off: {<<: *off_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      off_named: {<<: *off_named_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # §502.1 pays 9 x floor(587 - .8 x (800 - 209)) + 3 x floor(587 - .8 x (800 - 217)) = $1,386.
+    # §305.3 B.5 adds 11 x $200 plus $120, $200 or $0 in June.
+    va_tanf: [3706, 3786, 3786, 3786, 3786, 3586, 3586]
+
+- name: December infant bill after a nonstudent sibling turns eighteen
+  period: 2026
+  input:
+    people:
+      exhausted_parent: {age: 40, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40}
+      exhausted_infant: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      exhausted_sibling: {age: 17, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, va_tanf_dependent_care_expenses: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100}}
+      remaining_parent: {age: 40, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40}
+      remaining_infant: {age: 1, is_tax_unit_dependent: true, va_tanf_dependent_care_expenses: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      remaining_sibling: {age: 17, is_tax_unit_dependent: true, is_full_time_student: false, is_in_secondary_school: false, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, va_tanf_dependent_care_expenses: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100}}
+    tax_units:
+      exhausted: &exhausted_members {members: [exhausted_parent, exhausted_infant, exhausted_sibling]}
+      remaining: &remaining_members {members: [remaining_parent, remaining_infant, remaining_sibling]}
+    spm_units:
+      exhausted: {<<: *exhausted_members, childcare_expenses: 1100}
+      remaining: {<<: *remaining_members, childcare_expenses: 1200}
+    households:
+      exhausted: {<<: *exhausted_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      remaining: {<<: *remaining_members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Keep the three-person standard. Eleven $100 bills leave $0 or $100
+    # for the infant in December, on top of $1,386 + $1,100.
+    va_tanf: [2486, 2586]
+    va_tanf_childcare_deduction: {2026-12: [0, 100]}

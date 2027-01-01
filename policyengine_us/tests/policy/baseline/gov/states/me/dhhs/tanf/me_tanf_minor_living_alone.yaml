@@ -1,0 +1,224 @@
+- name: (a) A 17-year-old living alone has no specified relative at home.
+  period: 2026
+  input: {state_code: ME, age: 17}
+  output:
+    # Rule 124A II E(1) bars all 9 x $260 + 3 x $267 = $3,141.
+    me_tanf: 0.0000
+
+- name: (b) Explicit defaults leave the 17-year-old without a relative.
+  period: 2026
+  input:
+    state_code: ME
+    age: 17
+    is_pregnant: false
+    current_pregnancy_month: 0
+    me_tanf_expected_delivery_date: "0001-01-01"
+    me_tanf_benefit_receipt_date: "0001-01-01"
+    parent_1_id: 0
+    parent_2_id: 0
+    is_parent: false
+    own_children_in_household: 0
+    is_in_secondary_school: false
+    is_full_time_student: false
+    receives_ssi: false
+    me_tanf_excluded_from_assistance_group: false
+    employment_income: 0
+    rent: 0
+  output:
+    # Neither E(1) nor E(2)(b) applies in any month, so 12 x $0.
+    me_tanf: 0.0000
+
+- name: (c) An eight-year-old living alone has no caretaker.
+  period: 2026
+  input: {state_code: ME, age: 8}
+  output:
+    # E(1) bars the same $3,141 even well below the school age threshold.
+    me_tanf: 0.0000
+
+- name: (d) A pregnant minor alone qualifies exactly 90 days before delivery.
+  period: 2026-01
+  input:
+    state_code: ME
+    age: 17
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-04-01"
+  output:
+    # E(2)(b). January 1 to April 1 is 90 days. Pay min($500, $436).
+    me_tanf: 436.0000
+
+- name: (e) An aunt outside the grant shares the minor's home.
+  period: 2026
+  input:
+    people:
+      minor: {age: 17}
+      aunt: {age: 40}
+    tax_units:
+      minor: {members: [minor]}
+      aunt: {members: [aunt]}
+    spm_units:
+      minor: {members: [minor]}
+      aunt: {members: [aunt]}
+    households:
+      home: {members: [minor, aunt], state_code: ME}
+  output:
+    # E(2)(a)(ii) and F(2)(a). Child only, 9 x $260 + 3 x $267.
+    # The aunt has no child in her own unit.
+    me_tanf: [3141.0000, 0.0000]
+
+- name: (f) A minor parent maintains a home for a baby.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+    tax_units:
+      family: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby]}
+    households:
+      home: {members: [parent, baby], state_code: ME}
+  output:
+    # E(3)(b) permits the parent to maintain the home. 9 x $686 + 3 x $705.
+    me_tanf: 8289.0000
+
+- name: (g) A 17-year-old pupil lives with a parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45}
+      pupil: {age: 17, is_in_secondary_school: true}
+    tax_units:
+      family: {members: [parent, pupil]}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: ME}
+  output:
+    # A(2)(a) and E(1) hold. Two people, 9 x $686 + 3 x $705.
+    me_tanf_demographic_eligible: {2026-01: true}
+    me_tanf: 8289.0000
+
+- name: (h) A pupil living alone turns 18 in July.
+  period: 2026
+  input:
+    state_code: ME
+    age: 17
+    is_in_secondary_school: true
+    monthly_age:
+      2026-01: 17
+      2026-02: 17
+      2026-03: 17
+      2026-04: 17
+      2026-05: 17
+      2026-06: 17
+      2026-07: 18
+      2026-08: 18
+      2026-09: 18
+      2026-10: 18
+      2026-11: 18
+      2026-12: 18
+  output:
+    # E(1) bars the first 6 x $260 and still applies after the birthday.
+    me_tanf:
+      2026-01: 0.0000
+      2026-02: 0.0000
+      2026-03: 0.0000
+      2026-04: 0.0000
+      2026-05: 0.0000
+      2026-06: 0.0000
+      2026-07: 0.0000
+      2026-08: 0.0000
+      2026-09: 0.0000
+      2026-10: 0.0000
+      2026-11: 0.0000
+      2026-12: 0.0000
+
+- name: (i) The lone minor comes first.
+  period: 2026
+  input:
+    people:
+      minor: {age: 17}
+      parent: {age: 17}
+      baby: {age: 0}
+    tax_units:
+      single: {members: [minor]}
+      family: {members: [parent, baby]}
+    spm_units:
+      single: {members: [minor]}
+      family: {members: [parent, baby]}
+    households:
+      single: {members: [minor], state_code: ME}
+      family: {members: [parent, baby], state_code: ME}
+  output:
+    # E(1) bars the single applicant. The family gets 9 x $686 + 3 x $705.
+    me_tanf: [0.0000, 8289.0000]
+
+- name: (i) The minor parent comes first.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+      minor: {age: 17}
+    tax_units:
+      family: {members: [parent, baby]}
+      single: {members: [minor]}
+    spm_units:
+      family: {members: [parent, baby]}
+      single: {members: [minor]}
+    households:
+      family: {members: [parent, baby], state_code: ME}
+      single: {members: [minor], state_code: ME}
+  output:
+    # The family gets 9 x $686 + 3 x $705. E(1) bars the single applicant.
+    me_tanf: [8289.0000, 0.0000]
+
+- name: (j) The relative requirement predates the child-only chart.
+  period: 2018
+  input: {state_code: ME, age: 17}
+  output:
+    # Maine State Plan (2015), p. 12. No relative, so none of the
+    # one-person maximum of 9 x $276 + 3 x $282 = $3,330 is payable.
+    me_tanf: 0.0000
+
+- name: (k) An eight-year-old with a parent passes all three tests.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        me_tanf_income_eligible: true
+        me_tanf_resources_eligible: true
+    households:
+      home: {members: [parent, child], state_code: ME}
+  output:
+    # Rule 118A II A(1), A(2)(a), E(2)(a)(i). Adult parent and child
+    # under 18 live together and both financial tests pass.
+    me_tanf_eligible: true
+
+- name: (l) With a parent at home either financial test can bar eligibility.
+  period: 2025-01
+  input:
+    people:
+      parent1: {age: 30}
+      child1: {age: 8}
+      parent2: {age: 30}
+      child2: {age: 8}
+    spm_units:
+      income:
+        members: [parent1, child1]
+        me_tanf_income_eligible: false
+        me_tanf_resources_eligible: true
+      resources:
+        members: [parent2, child2]
+        me_tanf_income_eligible: true
+        me_tanf_resources_eligible: false
+    households:
+      first: {members: [parent1, child1], state_code: ME}
+      second: {members: [parent2, child2], state_code: ME}
+  output:
+    # Both meet E(1), but one fails income and the other fails resources.
+    me_tanf_eligible: [false, false]

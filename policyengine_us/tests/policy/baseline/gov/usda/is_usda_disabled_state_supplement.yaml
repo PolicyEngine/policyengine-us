@@ -710,13 +710,11 @@
     is_usda_disabled: [true, false]
     snap_excess_medical_expense_deduction: [840, 0]
 
-# Massachusetts calculates its full $114.39 even for somebody who could get federal
-# SSI and doesn't take it up: $994 - ($1,000 - $20) = $14 a month. The supplement
-# goes with SSI (106 CMR 327.120), so it gives no status here. SNAP still counts it as
-# income: $1,114.39 - $209 = $905.39, 30% rounds up to $272, $298 - $272 = $26. From
-# October $897.39, $270, $306 - $270 = $36. 9 * $26 + 3 * $36 = $342. The $300 of
-# rent is less than half of the income. By law, without the supplement, $791, $238,
-# $60, then $783, $235, $71: 9 * $60 + 3 * $71 = $753.
+# This renter could get federal SSI, $994 - ($1,000 - $20) = $14 a month, and doesn't
+# take it up. The SSI application is the one for Massachusetts' supplement too (106 CMR
+# 327.120), so there is none. $1,000 - $209 = $791, 30% rounds up to $238, $298 - $238 =
+# $60. From October $783, $235, $306 - $235 = $71. 9 * $60 + 3 * $71 = $753. The $300 of
+# rent is less than half of the income.
 - name: Massachusetts renter who declines a federal payment
   period: 2026
   absolute_error_margin: 0.01
@@ -733,11 +731,14 @@
   output:
     ssi: 0
     ma_state_supplement:
-      2026-01: 114.39
+      2026-01: 0
     is_usda_disabled: false
     snap_excess_medical_expense_deduction: 0
-    snap: 342
+    snap: 753
 
+# An entered zero says that no federal SSI is paid, so the calculated $114.39 gives no
+# status. SNAP counts it as income: $1,114.39 - $209 = $905.39, 30% rounds up to $272,
+# $298 - $272 = $26. From October $897.39, $270, $36. 9 * $26 + 3 * $36 = $342.
 - name: The same Massachusetts renter with zero federal SSI entered
   period: 2026
   absolute_error_margin: 0.01
@@ -766,9 +767,10 @@
     snap_excess_medical_expense_deduction: 2_580  # 12 * ($250 - $35)
     snap: 3_600
 
-# $994 + $20 = $1,014 is the first pension without a federal payment. There is
-# nothing to decline there. One cent less leaves a calculated cent of SSI, for
-# which SSA would pay its $1 minimum (POMS SI 02001.005).
+# $994 + $20 = $1,014 is the first pension without a federal payment. One cent less
+# leaves a calculated cent of SSI, for which SSA would pay its $1 minimum (POMS SI
+# 02001.005). Without an application for SSI neither gets Massachusetts' supplement
+# (106 CMR 327.120). The last case of this file has the same pensions with one.
 - name: Massachusetts pensions on both sides of the federal limit
   period: 2026
   absolute_error_margin: 0.01
@@ -799,9 +801,9 @@
       unit_2: {members: [no_ssi], state_code: MA}
   output:
     ssi: [0, 0]
-    ma_state_supplement: [1_372.68, 1_372.68]
-    is_usda_disabled: [false, true]
-    snap_excess_medical_expense_deduction: [0, 2_580]
+    ma_state_supplement: [0, 0]
+    is_usda_disabled: [false, false]
+    snap_excess_medical_expense_deduction: [0, 0]
 
 # The first home left SSI countable income blank, so it is $0 beside the second
 # home's $1,000 a month, and Pennsylvania calculates $22.10 a month. The actual
@@ -906,8 +908,8 @@
     is_usda_disabled: [false, false, true]
     snap_excess_medical_expense_deduction: [0, 840]
 
-# The first home declines SSI and has the $342 from above. Beside a home that enters
-# ssi_if_takes_up, its blank entry is $0, but Massachusetts still calculates $114.39.
+# The first home declines SSI, so it gets no supplement and has the $753 from above, also
+# beside a home that enters ssi_if_takes_up.
 # The second home gets the $14 of SSI that it entered. The third has a $1,014
 # pension and entered zero, so no federal payment is due and its supplement counts.
 # Both have $1,128.39 - $209 - ($250 - $35) = $704.39, less than $300 + $914 - $352.195
@@ -948,10 +950,10 @@
       unit_3: {members: [enters_zero], state_code: MA, tenant_pays_utilities: false}
   output:
     ssi: [0, 168, 0]
-    ma_state_supplement: [1_372.68, 1_372.68, 1_372.68]
+    ma_state_supplement: [0, 1_372.68, 1_372.68]
     is_usda_disabled: [false, true, true]
     snap_excess_medical_expense_deduction: [0, 2_580, 2_580]
-    snap: [342, 3_600, 3_600]
+    snap: [753, 3_600, 3_600]
 
 - name: The same Massachusetts homes with the entered SSI first
   period: 2026
@@ -974,10 +976,10 @@
       unit_3: {members: [declines], state_code: MA, tenant_pays_utilities: false}
   output:
     ssi: [0, 168, 0]
-    ma_state_supplement: [1_372.68, 1_372.68, 1_372.68]
+    ma_state_supplement: [1_372.68, 1_372.68, 0]
     is_usda_disabled: [true, true, false]
     snap_excess_medical_expense_deduction: [2_580, 2_580, 0]
-    snap: [3_600, 3_600, 342]
+    snap: [3_600, 3_600, 753]
 
 # The same with uncapped_ssi, the amount from which SSI and the supplement come.
 - name: Massachusetts renter who declines SSI beside a home that enters its uncapped SSI
@@ -1001,9 +1003,9 @@
       unit_2: {members: [enters_uncapped], state_code: MA, tenant_pays_utilities: false}
   output:
     ssi: [0, 168]
-    ma_state_supplement: [1_372.68, 1_372.68]
+    ma_state_supplement: [0, 1_372.68]
     is_usda_disabled: [false, true]
-    snap: [342, 3_600]
+    snap: [753, 3_600]
 
 - name: The same Massachusetts homes with the entered uncapped SSI first
   period: 2026
@@ -1023,9 +1025,9 @@
       unit_2: {members: [declines], state_code: MA, tenant_pays_utilities: false}
   output:
     ssi: [168, 0]
-    ma_state_supplement: [1_372.68, 1_372.68]
+    ma_state_supplement: [1_372.68, 0]
     is_usda_disabled: [true, false]
-    snap: [3_600, 342]
+    snap: [3_600, 753]
 
 # The couple above, beside a home that enters its SSI countable income by month:
 # $22.10 - ($1,000 - $994) = $16.10 a month, and 12 * ($105 - $35) = $840 deducted.
@@ -1084,3 +1086,34 @@
     pa_ssp: [193.20, 265.20, 0]
     is_usda_disabled: [true, false, false]
     snap_excess_medical_expense_deduction: [840, 0]
+
+# With an application both get the supplement, the first beside its cent of SSI. Each
+# has all of the medical costs above $35 deducted, 12 * ($250 - $35) = $2,580.
+- name: Massachusetts pensions on both sides of the federal limit with an application for SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_cent_of_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_167.88  # 12 * $1,013.99
+        other_medical_expenses: 3_000
+      no_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168  # 12 * $1,014
+        other_medical_expenses: 3_000
+    tax_units: *massachusetts_units
+    spm_units: *massachusetts_units
+    families: *massachusetts_units
+    marital_units: *massachusetts_units
+    households:
+      unit_1: {members: [one_cent_of_ssi], state_code: MA}
+      unit_2: {members: [no_ssi], state_code: MA}
+  output:
+    ma_state_supplement: [1_372.68, 1_372.68]
+    is_usda_disabled: [true, true]
+    snap_excess_medical_expense_deduction: [2_580, 2_580]

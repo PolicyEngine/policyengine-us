@@ -251,8 +251,8 @@
   output:
     # Form 4684 lines 11 and 17 with the head's Montana AGI:
     # (30,000 - 100) - 10% x 60,000 = 23,900; none for the spouse.
-    # Adding the federal deduction of 30,000 - 10% x 100,000 = 20,000 to
-    # each column would give [43,900, 20,000].
+    # Adding the federal deduction of 30,000 - 100 - 10% x 100,000 = 19,900 to
+    # each column would give [43,800, 19,900].
     mt_itemized_deductions_indiv: [23_900, 0]
     # Each spouse's own wages, with no Montana additions or subtractions.
     mt_agi_indiv: [60_000, 40_000]
@@ -460,3 +460,19 @@
     mt_itemized_deductions_indiv: [0, 0, 0, 400, 400, 0, 800, 800, 0]
     # Joint charity remains intact regardless of the separate allocation rate.
     mt_itemized_deductions_joint: [0, 0, 0, 400, 0, 0, 800, 0, 0]
+
+- name: Worksheet VI-IDL uses each spouse's own column before adding medical costs
+  period: 2017
+  input:
+    people:
+      head: {age: 45, is_tax_unit_head: true, mt_agi_indiv: 166_900, mt_salt_deduction_indiv: 2_000, mt_medical_expense_deduction_indiv: 400}
+      spouse: {age: 45, is_tax_unit_spouse: true, mt_agi_indiv: 156_900, mt_salt_deduction_indiv: 2_000, mt_medical_expense_deduction_indiv: 400}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # 3% x ($166,900 - $156,900) = $300 for the head, zero for the spouse.
+    # Add $400 exempt medical costs to each limited subtotal exactly once.
+    mt_non_medical_itemized_deductions_indiv: [1_700, 2_000]
+    mt_itemized_deductions_indiv: [2_100, 2_400]

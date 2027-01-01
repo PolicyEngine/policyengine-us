@@ -6,6 +6,8 @@ metadata:
   period: year
   label: Florida LIHEAP child supplement maximum age
   reference:
+    - title: Florida FY2027 LIHEAP Payment Matrix, child additional assistance
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
     - title: Florida FY2026 LIHEAP Payment Matrix, child additional assistance
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/FL_BenefitMatrix_Heat-Cool_2026.pdf
     - title: Florida FY2025 LIHEAP Payment Matrix, child additional assistance

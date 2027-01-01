@@ -5,6 +5,8 @@ everybody who left it blank (PolicyEngine/policyengine-core#810).
 """
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
 )
@@ -14,8 +16,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
     ssi_own_support_counts,
 )
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    possible_parent,
 )
 
 # Each state's own countable income, which its supplement subtracts.
@@ -86,6 +88,25 @@ INCOME_TOTALS = {
 }
 
 
+def spouse_left_out(person, year):
+    """Whether SSI misses a spouse because another home lists its marital units.
+
+    The model then pairs nobody in the homes that don't list theirs. A child's
+    claim rests on the parents' marriage too.
+    """
+    couples = couples_by_household(person.simulation)
+    if couples is None:
+        return person.filled_array(False)
+    # A chart repeats the people in the same order.
+    row = np.arange(person.count)
+    place = row % len(couples[0])
+    spouse = couples[0][place]
+    unit = person.marital_unit.reference_entity.members_entity_id
+    left_out = (spouse >= 0) & (unit[row - place + spouse] != unit)
+    child = person("is_child", year)
+    return left_out | (child & person.household.any(left_out))
+
+
 def rests_on_another_entry(person, month, parameters):
     """Whether somebody else's entry left a zero that isn't this person's own.
 
@@ -96,20 +117,42 @@ def rests_on_another_entry(person, month, parameters):
     year = month.this_year
     home = person.household
     p = parameters(month).gov.ssa.ssi
+    # Another home's entry of is_child makes everybody else an adult.
+    child = person("is_child", year) | (person("age", year) < 18)
+    spouse = person("ssi_co_resident_spouse_index", year)
+
+    def of_spouse(values):
+        return where(spouse >= 0, values[np.maximum(spouse, 0)], np.zeros_like(values))
+
+    def counted_for(blank):
+        # A spouse's row counts for the claimant as well, and a parent's for a child.
+        return blank | of_spouse(blank) | (child & home.any(blank))
 
     def anybody_has(sources):
         return home.any(add(person, year, sources) > 0)
 
     def resources_over_limit():
-        resources = home.sum(add(person, year, p.eligibility.resources.countable))
-        return resources > p.eligibility.resources.limit.individual
+        name = "ssi_countable_resources"
+        own = add(person, year, p.eligibility.resources.countable)
+        own = where(reported(person, name, year), person(name, year), own)
+        limit = p.eligibility.resources.limit
+        return where(
+            spouse >= 0,
+            own + of_spouse(own) > limit.couple,
+            where(child, home.sum(own), own) > limit.individual,
+        )
 
     def two_eligible_spouses():
         return person("ssi_marital_both_eligible", year)
 
-    def ineligible_spouse():
-        married = person("ssi_co_resident_spouse_index", year) >= 0
-        return married & ~two_eligible_spouses()
+    def ineligible_spouse_has_income():
+        # More than is ever left without deeming (20 CFR 416.1163(d)).
+        income = of_spouse(
+            person("ssi_unearned_income", month)
+            + person("ssi_earned_income_after_spousal_loss", month)
+        )
+        deemed = income > p.amount.couple - p.amount.individual
+        return deemed & ~two_eligible_spouses()
 
     def spouse_income_deemed():
         # A spouse's income counts only above the couple rate less the individual
@@ -133,11 +176,11 @@ def rests_on_another_entry(person, month, parameters):
         ),
         (
             ["ssi_marital_earned_income"],
-            lambda: anybody_has(p.income.sources.earned),
+            lambda: anybody_has([*p.income.sources.earned, "ssi_earned_income"]),
         ),
         (
             ["ssi_marital_unearned_income"],
-            lambda: anybody_has(p.income.sources.unearned),
+            lambda: anybody_has([*p.income.sources.unearned, "ssi_unearned_income"]),
         ),
         (
             [
@@ -153,7 +196,8 @@ def rests_on_another_entry(person, month, parameters):
             ["ssi_claim_is_joint", "ssi_couple_computation_applies"],
             two_eligible_spouses,
         ),
-        (["is_ssi_ineligible_spouse"], ineligible_spouse),
+        # This says what the spouse is, so the spouse's row counts for the claimant.
+        (["is_ssi_ineligible_spouse"], ineligible_spouse_has_income, of_spouse),
         (
             [
                 "ssi_income_deemed_from_ineligible_spouse",
@@ -168,7 +212,18 @@ def rests_on_another_entry(person, month, parameters):
             ],
             spouse_income_deemed,
         ),
-        (["is_ssi_ineligible_parent"], lambda: person("is_child", year)),
+        (
+            ["is_ssi_ineligible_parent"],
+            lambda: child,
+            lambda blank: home.any(blank & ~child),
+        ),
+        (["is_child"], lambda: child),
+        # A parent whose child names no parent shows only through the count.
+        (
+            ["is_parent"],
+            lambda: child,
+            lambda blank: person.tax_unit.any(blank & possible_parent(person, year)),
+        ),
         (
             [
                 "ssi_unearned_income_deemed_from_ineligible_parent",
@@ -177,9 +232,12 @@ def rests_on_another_entry(person, month, parameters):
             lambda: ssi_parental_deemed_income(person, month, parameters) > 0,
         ),
         (
+            ["ssi_countable_resources", "ssi_resources_for_deeming"],
+            resources_over_limit,
+            counted_for,
+        ),
+        (
             [
-                "ssi_countable_resources",
-                "ssi_resources_for_deeming",
                 "ssi_resources_deemed_from_ineligible_spouse",
                 "ssi_resources_deemed_from_ineligible_parent",
                 "is_ssi_spousal_resource_deeming_applies",
@@ -195,7 +253,7 @@ def rests_on_another_entry(person, month, parameters):
         )
 
     wrong = person.filled_array(False)
-    for names, is_wrong in checks:
+    for names, is_wrong, *whose in checks:
         blank = [
             ~reported(person, name, when)
             for name in names
@@ -203,13 +261,20 @@ def rests_on_another_entry(person, month, parameters):
             if has_input_for_period(person.simulation, name, when)
         ]
         if np.any(blank):
-            wrong = wrong | (np.logical_or.reduce(blank) & is_wrong())
+            left_blank = np.logical_or.reduce(blank)
+            for counted in whose:  # Not the person's own row, or not only that one.
+                left_blank = counted(left_blank)
+            wrong = wrong | (left_blank & is_wrong())
 
     # Income that a blank total leaves out. A spouse's or a parent's counts for the
     # claimant too, so it matters whoever at home left the total blank.
     totals = {
         **INCOME_TOTALS,
         "ssi_earned_income": p.income.sources.earned,
+        "ssi_earned_income_after_spousal_loss": [
+            *p.income.sources.earned,
+            "ssi_earned_income",
+        ],
         "ssi_unearned_income": p.income.sources.unearned,
         "ssi_rental_income": ["rental_income"],
     }

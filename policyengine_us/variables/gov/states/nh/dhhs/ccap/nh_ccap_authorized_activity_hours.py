@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activity_eligible import (
+    activity_parents,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
+    full_time_student,
+)
 
 
 class nh_ccap_authorized_activity_hours(Variable):
@@ -11,8 +17,19 @@ class nh_ccap_authorized_activity_hours(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        hours = person("weekly_hours_worked", period.this_year)
-        # He-C 6910.07(p): for two-parent households, use the lowest hours
-        head_spouse_hours = where(is_head_or_spouse, hours, np.inf)
-        return spm_unit.min(head_spouse_hours)
+        year = period.this_year
+        parents = activity_parents(spm_unit, period)
+        hours = person("weekly_hours_worked", year)
+        # He-C 6910.16(a)(4) and 6910.07(i)(2): study and a disability qualify
+        # too, but their hours can't be entered. Count such a parent as
+        # full-time, except on their own or a joint return as before.
+        added = parents & ~person("is_tax_unit_head_or_spouse", year)
+        no_hours = added & (
+            full_time_student(person, year) | person("is_disabled", year)
+        )
+        if no_hours.any():
+            p = parameters(period).gov.states.nh.dhhs.ccap.service_level
+            hours = where(
+                no_hours, max_(hours, p.authorized_hours.thresholds[-1]), hours
+            )
+        return spm_unit.min(where(parents, hours, np.inf))
