@@ -1,0 +1,340 @@
+# MPP 44-133.5 and 44-315.34-.38. Los Angeles MAP for one and two people in 2026,
+# 734 and 930 a month, from October 747 and 947.
+- &case
+  name: Two homes each enter the same wages for one month, January first
+  period: 2026
+  absolute_error_margin: 0.1
+  input: &january_first
+    people:
+      a: &january
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_800
+        ca_tanf_earned_income_person: {2026-01: 2_400}
+      c: &child {age: 8}
+      b: &october
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 28_800
+        ca_tanf_earned_income_person: {2026-10: 2_400}
+      d: *child
+    marital_units: {a: {members: [a]}, c: {members: [c]}, b: {members: [b]}, d: {members: [d]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b, d]}}
+    spm_units:
+      s: {members: [a, c], is_tanf_enrolled: true}
+      r: {members: [b, d], is_tanf_enrolled: true}
+    households:
+      h: &home {members: [a, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      i: {<<: *home, members: [b, d]}
+  output:
+    # (2,400 - 600) / 2 = 900 counts every month. 9 x (930 - 900) + 3 x (947 - 900),
+    # the same as each home alone.
+    ca_tanf: [411, 411]
+
+- <<: *case
+  name: Two homes each enter the same wages for one month, October first
+  input:
+    <<: *january_first
+    people: {a: *october, c: *child, b: *january, d: *child}
+  # As above.
+  output: {ca_tanf: [411, 411]}
+
+- <<: *case
+  name: An entered month beside a home that enters only yearly wages
+  input:
+    <<: *january_first
+    people:
+      a: *january
+      c: *child
+      b: {age: 35, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      d: *child
+  # The second home counts (1,500 - 600) / 2 = 450. 9 x (930 - 450) + 3 x (947 - 450).
+  output: {ca_tanf: [411, 5_811]}
+
+- <<: *case
+  name: Undocumented parent and a citizen pupil of 18 who studies part time
+  input: &pupil
+    people:
+      a: &parent {age: 45, immigration_status: UNDOCUMENTED}
+      c: &part_time {age: 18, is_in_secondary_school: true, is_full_time_student: false}
+    marital_units: {a: {members: [a]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: *home}
+  # 45 CFR 260.30 asks for full-time study from 18 on. No eligible child, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: The same pupil studies full time
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {<<: *part_time, is_full_time_student: true}}
+  # One aided. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: The same pupil without an entry about full-time study
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {age: 18, is_in_secondary_school: true}}
+  # Attendance is taken as full time. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: A part-time pupil of 17 is a child
+  input:
+    <<: *pupil
+    people: {a: *parent, c: {<<: *part_time, age: 17}}
+  # Below 18, attendance doesn't matter. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Citizen parent, undocumented child and part-time pupil of 18
+  input: &three
+    people: {a: {age: 45}, b: {age: 8, immigration_status: UNDOCUMENTED}, c: *part_time}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: {members: [a, b, c], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c]}}
+  # No eligible child under MPP 82-820.2, $0.
+  output: {ca_tanf: 0, ca_tanf_mixed_status_aided_members: 0}
+
+- <<: *case
+  name: The pupil gets no aid beside an eligible child
+  input:
+    <<: *three
+    people: {a: *parent, b: *child, c: *part_time}
+  # Only the child of 8 is aided. 9 x 734 + 3 x 747.
+  output: {ca_tanf: 8_847, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Part-time and full-time pupils in two homes, part time first
+  input: &pupils
+    people: {a: *parent, c: *part_time, b: *parent, d: &blank {age: 18, is_in_secondary_school: true}}
+    marital_units: {a: {members: [a]}, c: {members: [c]}, b: {members: [b]}, d: {members: [d]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b, d]}}
+    spm_units:
+      s: {members: [a, c], is_tanf_enrolled: true}
+      r: {members: [b, d], is_tanf_enrolled: true}
+    households: {h: *home, i: {<<: *home, members: [b, d]}}
+  # The first home's entry says nothing about the second's pupil.
+  output: {ca_tanf: [0, 8_847]}
+
+- <<: *case
+  name: Part-time and full-time pupils in two homes, part time second
+  input:
+    <<: *pupils
+    people: {a: *parent, c: *blank, b: *parent, d: *part_time}
+  # As above.
+  output: {ca_tanf: [8_847, 0]}
+
+- <<: *case
+  name: Pregnant citizen with wages and an undocumented husband without income
+  period: 2025
+  input: &expecting
+    people:
+      a: &working {age: 30, is_pregnant: true, employment_income: 18_000}
+      c: &husband {age: 32, immigration_status: UNDOCUMENTED}
+    marital_units: {ac: {members: [a, c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: *home}
+  # MPP 44-133.51 and .514 count his needs only if he has income.
+  # 12 x (734 + 100 - (1,500 - 600) / 2).
+  output: {ca_tanf: 4_608, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: The husband has income, so his needs and his income count
+  period: 2025
+  input:
+    <<: *expecting
+    people: {a: *working, c: {<<: *husband, employment_income: 1_200}}
+  # 12 x (930 + 100 - (1,600 - 600) / 2).
+  output: {ca_tanf: 6_360, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Neither spouse has income
+  period: 2025
+  input:
+    <<: *expecting
+    people: {a: {age: 30, is_pregnant: true}, c: *husband}
+  # 12 x (734 + 100).
+  output: {ca_tanf: 10_008, ca_tanf_mixed_status_aided_members: 1}
+
+- <<: *case
+  name: Another home enters each month, and the husband's needs still count
+  period: 2025
+  input:
+    people:
+      a: &mother {age: 30, is_pregnant: true, employment_income: 17_160}
+      b: &father {age: 32, immigration_status: UNDOCUMENTED, employment_income: 1_200}
+      x: &twelve_months
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 12_000
+        ca_tanf_earned_income_person: {2025-01: 1_000, 2025-02: 1_000, 2025-03: 1_000, 2025-04: 1_000, 2025-05: 1_000, 2025-06: 1_000, 2025-07: 1_000, 2025-08: 1_000, 2025-09: 1_000, 2025-10: 1_000, 2025-11: 1_000, 2025-12: 1_000}
+      y: *child
+    marital_units: {ab: {members: [a, b]}, x: {members: [x]}, y: {members: [y]}}
+    tax_units: {t: {members: [a, b]}, u: {members: [x, y]}}
+    spm_units:
+      s: {members: [a, b], is_tanf_enrolled: true}
+      r: {members: [x, y], is_tanf_enrolled: true}
+    households:
+      h: {<<: *home, members: [a, b]}
+      i: {<<: *home, members: [x, y]}
+  # 12 x (930 + 100 - (1,530 - 600) / 2), as alone. 12 x (930 - (1,000 - 600) / 2).
+  output: {ca_tanf: [6_780, 8_760]}
+
+- <<: *case
+  name: The home that enters each month comes first
+  period: 2025
+  input:
+    people: {x: *twelve_months, y: *child, a: *mother, b: *father}
+    marital_units: {x: {members: [x]}, y: {members: [y]}, ab: {members: [a, b]}}
+    tax_units: {u: {members: [x, y]}, t: {members: [a, b]}}
+    spm_units:
+      r: {members: [x, y], is_tanf_enrolled: true}
+      s: {members: [a, b], is_tanf_enrolled: true}
+    households:
+      i: {<<: *home, members: [x, y]}
+      h: {<<: *home, members: [a, b]}
+  # As above.
+  output: {ca_tanf: [8_760, 6_780]}
+
+- <<: *case
+  name: She enters her wages by month and the husband enters his by year
+  period: 2025
+  input:
+    <<: *expecting
+    people:
+      a:
+        age: 30
+        is_pregnant: true
+        ca_tanf_earned_income_person: {2025-01: 1_500, 2025-02: 1_500, 2025-03: 1_500, 2025-04: 1_500, 2025-05: 1_500, 2025-06: 1_500, 2025-07: 1_500, 2025-08: 1_500, 2025-09: 1_500, 2025-10: 1_500, 2025-11: 1_500, 2025-12: 1_500}
+      c: *father
+  # 12 x (930 + 100 - (1,600 - 600) / 2).
+  output: {ca_tanf: 6_360}
+
+- <<: *case
+  name: The husband's business loss doesn't hide his wages
+  input:
+    <<: *expecting
+    people:
+      a: {age: 30, is_pregnant: true, employment_income: 12_000}
+      c: {<<: *father, self_employment_income: -1_200}
+  # His needs count. 9 x (930 + 100 - 200) + 3 x (947 + 100 - 200).
+  output: {ca_tanf: 10_011}
+
+- <<: *case
+  name: An undocumented wife who is pregnant too has income
+  period: 2025
+  input:
+    <<: *expecting
+    people:
+      a: {age: 30, is_pregnant: true, employment_income: 12_000}
+      c: {age: 32, is_pregnant: true, immigration_status: UNDOCUMENTED, employment_income: 6_000}
+  # MPP 44-133.521(a). 12 x (930 + 100 - (1,500 - 600) / 2).
+  output: {ca_tanf: 6_960}
+
+- <<: *case
+  name: The undocumented mother of a pregnant citizen adds no needs
+  period: 2025
+  input:
+    <<: *expecting
+    people: {a: {age: 26, is_pregnant: true, employment_income: 24_000}, c: {age: 50, immigration_status: UNDOCUMENTED}}
+    marital_units: {a: {members: [a]}, c: {members: [c]}}
+    tax_units: {t: {members: [a]}, u: {members: [c]}}
+  # MPP 82-836.1 and 44-133.5. 12 x (734 + 100 - (2,000 - 600) / 2).
+  output: {ca_tanf: 1_608}
+
+- <<: *case
+  name: A parent with income can claim the part-time pupil
+  input:
+    <<: *three
+    people: {a: {<<: *parent, employment_income: 18_000}, b: *child, c: *part_time}
+  # MPP 44-133.524 counts the pupil. 9 x (1,175 - 450) + 3 x (1,196 - 450).
+  output: {ca_tanf: 8_763}
+
+- <<: *case
+  name: A mixed-status couple applies beside a home that enters one month
+  period: 2025
+  input:
+    people:
+      a: &earner {age: 35, employment_income: 14_400}
+      b: &undocumented {<<: *earner, age: 33, immigration_status: UNDOCUMENTED}
+      c: *child
+      x: &one_month
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 12_000
+        ca_tanf_earned_income_person: {2025-01: 1_000}
+      y: *child
+    marital_units: &couple_first {ab: {members: [a, b]}, c: {members: [c]}, x: {members: [x]}, y: {members: [y]}}
+    tax_units: &returns {t: {members: [a, b, c]}, u: {members: [x, y]}}
+    spm_units: &applying
+      s: {members: [a, b, c]}
+      r: {members: [x, y], is_tanf_enrolled: true}
+    households: &homes
+      h: {<<: *home, members: [a, b, c]}
+      i: {<<: *home, members: [x, y]}
+  # WIC 11450.12. 2 x (1,200 - 450) = 1,500 is below 1,829 for three.
+  # 12 x (1,175 - (2,400 - 600) / 2). The other home gets 12 x (930 - 200).
+  output: {ca_tanf: [3_300, 8_760]}
+
+- <<: *case
+  name: The home that enters one month comes before the applicants
+  period: 2025
+  input: &applicants_last
+    people: {x: *one_month, y: *child, a: *earner, b: *undocumented, c: *child}
+    marital_units: {x: {members: [x]}, y: {members: [y]}, ab: {members: [a, b]}, c: {members: [c]}}
+    tax_units: {u: {members: [x, y]}, t: {members: [a, b, c]}}
+    spm_units:
+      r: {members: [x, y], is_tanf_enrolled: true}
+      s: {members: [a, b, c]}
+    households:
+      i: {<<: *home, members: [x, y]}
+      h: {<<: *home, members: [a, b, c]}
+  # As above.
+  output: {ca_tanf: [8_760, 3_300]}
+
+- <<: *case
+  name: Two citizens apply beside a home that enters one month
+  period: 2025
+  input:
+    people: {a: *earner, b: {<<: *earner, age: 33}, c: *child, x: *one_month, y: *child}
+    marital_units: *couple_first
+    tax_units: *returns
+    spm_units: *applying
+    households: *homes
+  # The same test and the same grant.
+  output: {ca_tanf: [3_300, 8_760]}
+
+- <<: *case
+  name: Two citizens apply after a home that enters one month
+  period: 2025
+  input:
+    <<: *applicants_last
+    people: {x: *one_month, y: *child, a: *earner, b: {<<: *earner, age: 33}, c: *child}
+  # As above.
+  output: {ca_tanf: [8_760, 3_300]}
+
+- <<: *case
+  name: Two citizens above the applicants' limit beside a home that enters one month
+  period: 2025
+  input:
+    people: {a: &above {age: 35, employment_income: 17_160}, b: {<<: *above, age: 33}, c: *child, x: *one_month, y: *child}
+    marital_units: *couple_first
+    tax_units: *returns
+    spm_units: *applying
+    households: *homes
+  # 2 x (1,430 - 450) = 1,960 exceeds 1,829, in January too.
+  output: {ca_tanf: [0, 8_760]}
+
+- <<: *case
+  name: Two citizens above the applicants' limit after a home that enters one month
+  period: 2025
+  input:
+    <<: *applicants_last
+    people: {x: *one_month, y: *child, a: *above, b: {<<: *above, age: 33}, c: *child}
+  # As above.
+  output: {ca_tanf: [8_760, 0]}

@@ -71,6 +71,7 @@
   input:
     state_code: [OH, OH, OH, OH]
     oh_liheap_household_size: [1, 8, 9, 10]
+    snap: [0, 0, 0, 0]
   output:
     oh_liheap_income_limit: [23_782, 77_540, 79_226, 84_105]
 

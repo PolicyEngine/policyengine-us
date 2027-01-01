@@ -53,6 +53,7 @@ class wa_millionaires_tax_base_income(Variable):
         )
         return (
             agi
+            + tax_unit("net_operating_loss_deduction", period)
             - federal_long_term_gain
             + long_term_loss_addback
             + tax_exempt_interest

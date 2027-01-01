@@ -176,8 +176,8 @@
       parent: *foster_parent
       child: *foster
       other: {<<: *care, person_id: 3}
-  # Mixed care retains the unit. $5,000 > $3,981.
-  output: {wv_ccap: 0}
+  # $5,000 > $3,151 for two. §§3.2.4.3-4 pay 12 x $710 for the foster child.
+  output: {wv_ccap: 8_520}
 
 - name: Case 16, foster parent does not work.
   period: 2026

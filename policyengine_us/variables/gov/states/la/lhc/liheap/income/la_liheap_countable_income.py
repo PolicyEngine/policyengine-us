@@ -65,4 +65,6 @@ class la_liheap_countable_income(Variable):
             + social_security
             + ssi
         )
-        return spm_unit.sum(person_income) + spm_unit("tanf", period)
+        annual = spm_unit.sum(person_income) + spm_unit("tanf", period)
+        recent = spm_unit("liheap_recent_monthly_income", period)
+        return where(recent >= 0, recent * MONTHS_IN_YEAR, annual)
