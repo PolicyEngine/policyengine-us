@@ -19,7 +19,7 @@ class ok_ccs_gross_income(Variable):
         partnership_s_corp_income = max_(person("partnership_s_corp_income", period), 0)
         # Sum each source separately to preserve the order of additions.
         included = ~outside_family(person, period, parameters)
-        income = sum(
-            spm_unit.sum(included * person(source, period)) for source in sources
-        )
+        income = 0
+        for source in sources:
+            income = income + spm_unit.sum(included * person(source, period))
         return income + spm_unit.sum(included * partnership_s_corp_income)
