@@ -1206,7 +1206,7 @@
     il_tanf: [0.0000, 7446.0000]
 
 # 42 USC 402(k)(5)(A): 2/3 x $300 offsets the entire $200 survivor benefit.
-# In January 2023 the two-person grant less the pension floors to $457 - $300.
+# In January 2023 the two-person grant less the pension is $458 - $300.
 - name: Mixed entries with an offset survivor benefit before a direct benefit
   period: 2023
   input:
@@ -1225,7 +1225,7 @@
       first: &january {<<: *pair, is_tanf_enrolled: {2023-01: true}}
       second: *alone
   output:
-    il_tanf: {2023-01: [157.0000, 0.0000]}
+    il_tanf: {2023-01: [158.0000, 0.0000]}
 
 - name: Mixed entries with a direct survivor benefit before an offset benefit
   period: 2023
@@ -1234,7 +1234,7 @@
     people: {other: *survivor, filer: *widow, child: *only_child}
     spm_units: {first: *alone, second: *january}
   output:
-    il_tanf: {2023-01: [0.0000, 157.0000]}
+    il_tanf: {2023-01: [0.0000, 158.0000]}
 
 # 820 ILCS 405/401, 403 and 500: round(16,150 / 26) = 621.
 # ceil(47% x 621) + ceil(17.3% x 621) = 292 + 108 = 400.
