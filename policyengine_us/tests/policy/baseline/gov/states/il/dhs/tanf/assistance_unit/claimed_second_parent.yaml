@@ -2160,8 +2160,8 @@
   output:
     il_tanf: [4128.0000, 0.0000]
 
-# The model always leaves out a claimed parent with a disability benefit. If an
-# entry hides the benefit, the filer's hidden pension stays out as well.
+# If another entry hides a claimed parent's reported disability benefit,
+# the case stays as on main. The filer's hidden pension stays out as well.
 - name: Hidden disability benefit of the claimed parent leaves the case as it is
   period: 2026
   input:
@@ -2562,3 +2562,62 @@
       2018-09: [0.0000, 318.0000]
       2018-10: [0.0000, 520.0000]
       2018-11: [0.0000, 520.0000]
+
+# PM 08-01-07-c exempts both payments below the $994 SSI level. The
+# railroad disability annuity is also included in gross railroad benefits.
+# $500 exceeds both payment differences ($160 and $166), so two people
+# receive 9 x 617 + 3 x 631. At $100 three receive 9 x 777 + 3 x 797.
+- name: Claimed parent status comparison with railroad disability of 500 monthly
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, railroad_benefits: 6000, railroad_disability_benefits: 6000}
+  output:
+    il_tanf: 7446.0000
+
+- name: Claimed parent status comparison with railroad disability of 100 monthly
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, railroad_benefits: 1200, railroad_disability_benefits: 1200}
+  output:
+    il_tanf: 9384.0000
+
+# PM 08-01-07-c exempts the payment up to $994 even outside the case.
+# TPS bars the first claimed parent. The citizen in the other family
+# joins the filing unit but leaves the payment group above $160 and $166.
+# Each family gets 9 x 617 + 3 x 631 = 7,446 (MR 25.39 and MR 26.25).
+- name: Claimed parent status comparison with SSDI of 500 monthly
+  period: 2026
+  input: &status_families
+    people:
+      <<: *parents
+      partner: {<<: *direct_500, immigration_status: TPS}
+      other: *second_filer
+      friend: {<<: *second_parent, social_security_disability: 6000}
+      kid: *second_child
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf_adult_in_filing_unit: {2026-01: [true, false, false, true, true, false]}
+    il_tanf: [7446.0000, 7446.0000]
+
+- name: Claimed parent status comparison with SSDI of 900 monthly
+  period: 2026
+  input:
+    <<: *status_families
+    people:
+      <<: *parents
+      partner: {<<: *partner, immigration_status: TPS, social_security_disability: 10800}
+      other: *second_filer
+      friend: {<<: *second_parent, social_security_disability: 10800}
+      kid: *second_child
+  output:
+    il_tanf_adult_in_filing_unit: {2026-01: [true, false, false, true, true, false]}
+    il_tanf: [7446.0000, 7446.0000]

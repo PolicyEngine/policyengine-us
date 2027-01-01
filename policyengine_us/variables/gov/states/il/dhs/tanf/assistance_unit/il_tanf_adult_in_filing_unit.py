@@ -37,12 +37,18 @@ def _claimed_second_parent(person, period, child):
     social_security = person("social_security", year)
     unspecified = (social_security > 0) & (other_kinds <= 0)
     railroad = person("railroad_benefits", year) > 0
+    outside = il_tanf_receives_ssi(person, period)
     if period.start.date >= date(2018, 10, 1):
         unspecified &= ~disability
-        railroad &= person("railroad_disability_benefits", year) <= 0
+        railroad_disability = person("railroad_disability_benefits", year) > 0
+        railroad &= ~railroad_disability
+        # A parent barred by status cannot enter the payment comparison.
+        # PM 08-01-07-c still exempts the payment up to the SSI level.
+        eligible = person("il_tanf_immigration_status_eligible_person", period)
+        outside = outside | (~eligible & (disability | railroad_disability))
     else:
         unspecified |= disability
-    outside = il_tanf_receives_ssi(person, period) | unspecified | railroad
+    outside = outside | unspecified | railroad
     outside |= person("veterans_benefits", year) > 0
     return (
         il_tanf_shared_child_dependent(person, period, child)
@@ -123,8 +129,9 @@ class il_tanf_adult_in_filing_unit(Variable):
         "adults. "
         "Leave out a claimed parent on SSI or with unspecified Social Security, "
         "railroad or veterans benefits that could be for their own disability. "
-        "From October 2018, compare identified disability payments for both "
-        "parents when determining payment eligibility. Social Security "
+        "From October 2018, leave out a claimed parent with an identified "
+        "disability payment who fails the immigration test. Compare both "
+        "eligible parents' payments when determining payment eligibility. Social Security "
         "entered as retirement, survivors or dependents benefits does not "
         "exclude a parent. "
         "Outside pregnancy-only cases, leave out a sibling past the child age "
