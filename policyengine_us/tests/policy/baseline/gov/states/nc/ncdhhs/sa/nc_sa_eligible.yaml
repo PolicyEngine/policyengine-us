@@ -189,3 +189,87 @@
     # SSI eligibility when the income would qualify.
     nc_sa_eligible: [false, false]
     nc_sa: [0, 0]
+
+# SA-3100 II.A.1 and SA-3110, PDF pages 6 and 55
+# https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=55
+- name: Birthday month, in-home applicant aged 64 in January and 65 in July.
+  period: 2026-01
+  input:
+    state_code: {2026: NC}
+    <<: &applicant
+      age: {2026: 65}
+      monthly_age: {2026-01: 64, 2026-07: 65}
+      nc_sa_care_setting: {2026-01: IN_HOME, 2026-07: IN_HOME}
+      social_security_retirement: {2026: 13_200}
+  output:
+    # No disability or blindness at 64. At 65, 1397 + 70 - (13200 / 12 - 20) = 387.
+    nc_sa_eligible: {2026-01: false, 2026-07: true}
+    nc_sa: {2026-01: 0, 2026-07: 387}
+
+- name: Birthday month, July birth month supplied without monthly age.
+  period: 2026-06
+  input:
+    state_code: {2026: NC}
+    <<: &july
+      age: {2026: 65}
+      social_security_birth_month: {2026: 7}
+      nc_sa_care_setting: {2026-06: IN_HOME, 2026-07: IN_HOME}
+      social_security_retirement: {2026: 13_200}
+  output:
+    # No aged eligibility in June. July pays 1467 - 1080 = 387.
+    nc_sa: {2026-06: 0, 2026-07: 387}
+
+- name: Birthday month, unrelated older worker keeps yearly age beside two applicants.
+  period: 2026-01
+  input:
+    people:
+      applicant: *applicant
+      july: *july
+      worker: &worker
+        age: {2026: 70}
+        meets_ssi_disability_criteria: {2026: true}
+        employment_income: {2026: 7_200}
+        social_security_retirement: {2026: 11_040}
+        nc_sa_care_setting: ADULT_CARE_HOME
+        medicaid_ltss_irwe_working_when_paid: true
+        medicaid_ltss_irwe_monthly_payments: 50
+        nc_sa_irwe_monthly_basic_cost: 50
+      neighbor: &neighbor
+        age: {2026: 65}
+        age_in_month: 65
+        nc_sa_care_setting: IN_HOME
+        social_security_retirement: {2026: 13_200}
+    marital_units: &units
+      a: {members: [applicant]}
+      b: {members: [july]}
+      c: {members: [worker]}
+      d: {members: [neighbor]}
+    households: &homes
+      a: {members: [applicant], state_code: {2026: NC}}
+      b: {members: [july], state_code: {2026: NC}}
+      c: {members: [worker], state_code: {2026: NC}}
+      d: {members: [neighbor], state_code: {2026: NC}}
+  output:
+    # SA-3210 p. 186, no continuation at 70. 1467 - (920 - 20 + (600 - 65) / 2)
+    # = 299.50, rounded to 300. Eligible retirees get 1467 - 1080 = 387.
+    nc_sa:
+      2026-01: [0, 0, 300, 387]
+      2026-06: [0, 0, 0, 0]
+      2026-07: [387, 387, 0, 0]
+
+- name: Birthday month, older worker and unrelated applicants in reverse order.
+  period: 2026-01
+  input:
+    people:
+      neighbor: *neighbor
+      worker: *worker
+      july: *july
+      applicant: *applicant
+    marital_units: *units
+    households: *homes
+  output:
+    # Same budgets in reverse order. No approved setting in a month pays zero.
+    nc_sa:
+      2026-01: [387, 300, 0, 0]
+      2026-06: [0, 0, 0, 0]
+      2026-07: [0, 0, 387, 387]

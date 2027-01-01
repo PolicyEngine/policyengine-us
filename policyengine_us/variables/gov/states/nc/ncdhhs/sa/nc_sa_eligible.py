@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class nc_sa_eligible(Variable):
@@ -9,7 +15,7 @@ class nc_sa_eligible(Variable):
     defined_for = StateCode.NC
     reference = (
         "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1",
-        # PDF pages 6-7, 40-41, 61, 190-191, 207, 209
+        # PDF pages 6-7, 40-41, 55, 61, 190-191, 207, 209
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=6",
         # PDF pages 14, 18, 41, 48
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-In-Home-Program-Manual-Rev-June-2026.pdf#page=14",
@@ -21,7 +27,7 @@ class nc_sa_eligible(Variable):
         p = parameters(period).gov.states.nc.ncdhhs.sa
         setting = person("nc_sa_care_setting", period)
         settings = setting.possible_values
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         in_home = (setting == settings.IN_HOME) | (setting == settings.IN_HOME_ENHANCED)
         adult = age >= p.minimum_adult_age
         age_eligible = adult | (person("is_blind", period.this_year) & ~in_home)
@@ -45,7 +51,14 @@ class nc_sa_eligible(Variable):
         # limit and the $20 and $65 exclusions as SA's own figures; they equal
         # SSI's, so the federal parameters are used and an SSI reform carries
         # over to SA.
-        aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
+        # SA-3110: eligibility starts in the month the applicant reaches 65.
+        aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
+        aged = (age >= aged_threshold) & ssi_age_reached(person, period, parameters)
+        aged_blind_disabled = (
+            aged
+            | person("is_blind", period.this_year)
+            | person("is_ssi_disabled", period.this_year)
+        )
         immigration_status = person("immigration_status", period.this_year)
         citizen = immigration_status == immigration_status.possible_values.CITIZEN
         immigration_eligible = citizen | person(

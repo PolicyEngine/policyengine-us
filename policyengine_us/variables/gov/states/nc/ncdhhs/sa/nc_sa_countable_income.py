@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
     ssi_need_based_pension,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class nc_sa_countable_income(Variable):
@@ -40,7 +43,7 @@ class nc_sa_countable_income(Variable):
         # accepts RSDI as a disabled person too.
         # Candidate: us-nc:special-assistance-work-expenses-at-65 until registered.
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        under_age_limit = person("age_in_month", period) < aged_threshold
+        under_age_limit = each_age_in_month(person, period) < aged_threshold
         blind = person("is_blind", period.this_year)
         disabled = person("meets_ssi_disability_criteria", period.this_year) | blind
         age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
