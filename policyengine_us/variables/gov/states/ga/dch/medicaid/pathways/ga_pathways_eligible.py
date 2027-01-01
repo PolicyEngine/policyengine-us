@@ -71,8 +71,15 @@ class ga_pathways_eligible(Variable):
             other_categories.append("meets_medicaid_medically_needy_limits")
         otherwise_eligible = add(person, year, other_categories) > 0
         # Someone can hold Part A alone, or be entered as holding Part B alone.
-        on_medicare = person("medicare_enrolled", year) | person(
-            "medicare_part_b_enrolled", year
+        # An enrollment entered for somebody else sets a blank one to false
+        # (policyengine-core issue 810), so eligibility with take-up counts too.
+        on_medicare = (
+            person("medicare_enrolled", year)
+            | person("medicare_part_b_enrolled", year)
+            | (
+                person("is_medicare_eligible", year)
+                & person("takes_up_medicare_if_eligible", year)
+            )
         )
         return (
             adult

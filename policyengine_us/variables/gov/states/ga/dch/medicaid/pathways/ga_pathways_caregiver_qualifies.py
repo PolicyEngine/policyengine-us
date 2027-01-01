@@ -17,10 +17,10 @@ class ga_pathways_caregiver_qualifies(Variable):
         "It finds the parent from the child's parent identifiers or, for a child "
         "without them, from own_children_in_household for an adult in the same tax "
         "unit; living together is not enough. It counts both parents of a child, "
-        "because no input says who mainly provides the daily care. Enter this "
-        "variable for a joint application, for a legal guardian, or to leave out a "
-        "parent who is not the main caregiver. When entering it for one person, "
-        "enter it for everyone in the simulation: anyone left out counts as false."
+        "unless one is entered as not primarily responsible in "
+        "medicaid_primary_care_status. Enter this variable for a joint application "
+        "or for a legal guardian. When entering it for one person, enter it for "
+        "everyone in the simulation: anyone left out counts as false."
     )
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2256/",
@@ -35,4 +35,8 @@ class ga_pathways_caregiver_qualifies(Variable):
         enrolled = person("receives_medicaid", period.this_year) | person(
             "has_chip_health_coverage_at_interview", period.this_year
         )
-        return is_parent_of_any(person, period.this_year, under_age & enrolled)
+        status = person("medicaid_primary_care_status", period.this_year)
+        declined = status == status.possible_values.NOT_RESPONSIBLE
+        return ~declined & is_parent_of_any(
+            person, period.this_year, under_age & enrolled
+        )

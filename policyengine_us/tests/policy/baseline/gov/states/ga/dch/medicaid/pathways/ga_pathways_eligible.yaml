@@ -438,3 +438,76 @@
     ga_pathways_eligible:
       2028-12: [true, true]
     is_medicaid_eligible: [false, true]
+
+- name: Case 29, another person's Medicare entry leaves an enrollee out of Pathways.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        meets_medicare_esrd_entitlement: true
+      person2:
+        age: 70
+        medicare_enrolled: true
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+  output:
+    # person1 is entitled to Medicare because of kidney failure and takes it up.
+    # Their income, $1,000 a month, and their 80 hours would meet the limits.
+    ga_pathways_eligible:
+      2026-12: [false, false]
+
+- name: Case 30, a parent who isn't mainly responsible for the care doesn't count.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 35
+        taxable_private_pension_income: 15_000
+        medicaid_primary_care_status: NOT_RESPONSIBLE
+      person2: {person_id: 2, parent_1_id: 1, age: 5, receives_medicaid: true}
+      person3:
+        person_id: 3
+        age: 35
+        taxable_private_pension_income: 15_000
+      person4: {person_id: 4, parent_1_id: 3, age: 5, receives_medicaid: true}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family1: {members: [person1, person2]}
+      family2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    # $15,000 / 12 = $1,250 is under the $1,803 limit for two. person1 says that
+    # somebody else mainly provides the care; person3 leaves the question blank.
+    ga_pathways_caregiver_qualifies:
+      2026-12: [false, false, true, false]
+    ga_pathways_eligible:
+      2026-12: [false, false, true, false]
