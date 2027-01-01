@@ -7,6 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     has_parent_ids,
     household_has_parent_ids,
     household_member_indices,
+    linked_child_count,
     unlinked_parent,
 )
 
@@ -99,6 +100,29 @@ def ssi_spousal_child_allocation_total(
         unlinked | (has_spouse & unlinked[safe_spouse])
     )
     linked_child = has_parent_ids(person, period)
+    if not include_siblings:
+        # Mississippi Chapter 400.11: a birth sibling may also be the
+        # couple's adopted child. Infer adoption only if one parent's
+        # remaining count covers every possible child, even those whose
+        # own income leaves no allocation.
+        remaining = person(
+            "own_children_in_household", period.this_year
+        ) - linked_child_count(person, period)
+        children = person("is_child", period.this_year) | person(
+            "is_ssi_ineligible_child", period
+        )
+        candidates = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            safe = np.maximum(member, 0)
+            candidates += (
+                (member >= 0)
+                & (member != own_index)
+                & (member != spouse)
+                & children[safe]
+                & (first[safe] != own_index)
+                & (second[safe] != own_index)
+            )
+        covers_children = (candidates > 0) & (remaining >= candidates)
     total = np.zeros(person.count)
     for child in household_member_indices(person):
         safe = np.maximum(child, 0)
@@ -118,6 +142,14 @@ def ssi_spousal_child_allocation_total(
         # Only a person with a co-resident spouse has income deemed, so
         # only that person's total takes their siblings.
         sibling = include_siblings & has_spouse & (shares_parent | names_parent_spouse)
+        if not include_siblings:
+            # The spouse's row refers to the same household member.
+            sibling = (
+                has_spouse
+                & children[safe]
+                & (shares_parent | shares_parent[safe_spouse])
+                & (covers_children | covers_children[safe_spouse])
+            )
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
