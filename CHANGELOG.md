@@ -1,3 +1,11 @@
+## [2.306.31] - 2027-01-01
+
+### Fixed
+
+- From February 2025, Georgia cash aid (TANF) counts disability pay from an insurer or another source than the employer, and strike benefits, as unearned income if a parent or their spouse receives them. For a parent with two children and $24,000 in disability pay, annual aid in 2026 falls from $3,360 to $0.
+- The new optional input `va_eap_fuel_wages` records a worker's gross pay in the month before applying for Virginia fuel assistance. Starting with benefit year 2017, the calculation uses that pay when all adult earners report it and SSI does not already establish last fall's income. If pay fell after the application, TANF and the person's other income count only above the pay that was lost. A Fairfax worker with $1,500 in October 2025 and $27,000 in wages in 2026 now receives $300.24 instead of $0.
+
+
 ## [2.306.30] - 2027-01-01
 
 ### Fixed
