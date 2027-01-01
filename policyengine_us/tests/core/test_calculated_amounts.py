@@ -158,8 +158,8 @@ NEW_MEXICO_CHILD_CREDIT = "gov.states.nm.tax.income.credits.ctc.amount"
 
 # (file under parameters/, place of the parameter in the file, its block).
 # A place is a tuple of keys: () for the file's own parameter or scale (a
-# scale's block grows each bracket's amount), a breakdown key, or
-# ("brackets", i, "threshold").
+# scale's block grows each bracket's amount, unless the bracket states its
+# own), a breakdown key, or ("brackets", i, "threshold").
 DECLARED_GROWTH = [
     ("gov/irs/payroll/social_security/cap.yaml", (), _wage_indexed(1994, 60_600, 300)),
     (

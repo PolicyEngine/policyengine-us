@@ -130,7 +130,8 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
                 zero_amounts.append(bracket.amount)
 
     assert len(projected_amounts) == 121
-    for parameter in projected_amounts + [b.amount for b in credit.brackets]:
+    credit_amounts = [bracket.amount for bracket in credit.brackets]
+    for parameter in projected_amounts + credit_amounts:
         previous = parameter("2026-01-01")
         for year in range(2027, 2101):
             value = parameter(f"{year}-01-01")
