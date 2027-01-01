@@ -17,7 +17,7 @@ class own_short_term_capital_loss_carryover(Variable):
         "years that have no entry, so enter 0 once the loss is used up."
     )
     definition_period = YEAR
-    uprating = "calibration.gov.irs.soi.short_term_capital_gains"
+    uprating = "calibration.gov.irs.soi.short_term_capital_gains_per_capita"
     reference = [
         dict(
             title="26 U.S. Code § 1212(b)(1)(A)",
