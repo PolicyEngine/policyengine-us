@@ -89,3 +89,289 @@
         members: [person1, person2]
   output:
     is_ssi_recipient_for_medicaid: [true, false]
+
+# Cases 11 to 15: $30,000 in 2026 wages is $2,500 a month. Countable earnings
+# are ($2,500 - $20 - $65) / 2 = $1,207.50, above the $994 federal benefit
+# rate, so SSI pays nothing. The wages are below SSA's 2026 section 1619(b)
+# thresholds: $66,078 in California, $46,831 in Oklahoma, $53,165 in Texas
+# and $55,480 in Connecticut (POMS SI 02302.200).
+# In California $36,000 gives ($3,000 - $85) / 2 = $1,457.50 a month,
+# exhausting the state supplement as well as the federal payment.
+- name: Case 10, California worker in section 1619(b) status qualifies through Section 1634 without an SSI payment.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    meets_ssi_disability_criteria: true
+    ssi_section_1619a_continuing_recipient: true
+    employment_income: 36_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+  output:
+    ssi: 0
+    ca_state_supplement_person: 0
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 11, Oklahoma worker in section 1619(b) status qualifies through SSI criteria.
+  period: 2026
+  input:
+    state_code: OK
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+  output:
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 12, section 1619(b) status in one month gives a Texas worker one month of Medicaid.
+  period: 2026
+  input:
+    state_code: TX
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+  output:
+    keeps_medicaid_under_section_1619: {2026-06: false, 2026-07: true}
+    is_ssi_recipient_for_medicaid: false
+    medicaid_category: SSI_RECIPIENT
+    medicaid_coverage_months_if_enrolled: 1
+
+- name: Case 13, Connecticut worker in section 1619(b) status who had Medicaid in the month before keeps the category.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_209b_ssi_recipient_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 14, Connecticut worker in section 1619(b) status without Medicaid in the month before is not in the category.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    medicaid_ltss_has_section_1619b_ssi_status: true
+    was_medicaid_eligible_before_section_1619: false
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+- name: Case 15, Connecticut report of Medicaid before section 1619 does not qualify a worker without section 1619 status.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_disabled: true
+    employment_income: 30_000
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+# $21,600 / 12 = $1,800 a month, above the 2026 non-blind SGA amount of
+# $1,690. Countable earnings are ($1,800 - $20 - $65) / 2 = $857.50, so
+# the section 1619(a) payment is ($994 - $857.50) x 12 = $1,638. The case
+# fails Connecticut's 209(b) income test, so only the continuation of
+# Medicaid from the month before section 1619 can place the person.
+- name: Case 16, Connecticut section 1619(a) recipient who had Medicaid in the month before keeps the category.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    ssi: 1_638
+    is_209b_ssi_recipient_for_medicaid: false
+    is_ssi_recipient_for_medicaid: true
+
+- name: Case 17, one prior Medicaid report covers the same worker in the next month of section 1619(b) status.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        is_disabled: true
+        employment_income: 30_000
+        medicaid_ltss_has_section_1619b_ssi_status:
+          2025-12: true
+          2026-01: true
+      person2:
+        age: 41
+        is_disabled: true
+        employment_income: 30_000
+        medicaid_ltss_has_section_1619b_ssi_status:
+          2025-12: true
+          2026-01: true
+        was_medicaid_eligible_before_section_1619:
+          2025-12: true
+    marital_units:
+      first: {members: [person1]}
+      second: {members: [person2]}
+    households:
+      household: {members: [person1, person2], state_code: CT}
+  output:
+    was_medicaid_eligible_before_section_1619:
+      2025-12: [false, true]
+      2026-01: [false, true]
+    # Status in January alone gives one month.
+    is_ssi_recipient_for_medicaid: [false, false]
+    medicaid_category: [NONE, SSI_RECIPIENT]
+
+- name: Case 18, reaching age 65 does not end a continuing disabled worker's section 1619(a) protection.
+  period: 2026
+  input:
+    state_code: CT
+    age: 67
+    meets_ssi_disability_criteria: true
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: false
+    ssi: 1_638
+    is_ssi_recipient_for_medicaid: true
+    is_medicaid_eligible: true
+
+- name: Case 19, blindness alone does not establish prior disability-based section 1619(a) entitlement.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    is_blind: true
+    employment_income: 21_600
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+- name: Case 20, earnings equal to the 2026 SGA level do not exceed it under section 1619(a).
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 20_280
+    ssi_section_1619a_continuing_recipient: true
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    was_medicaid_eligible_before_section_1619: true
+  output:
+    ssi_engaged_in_sga: false
+    is_ssi_recipient_for_medicaid: false
+
+- name: Case 21, a November SSI payment cannot establish Medicaid continuation when prior eligibility is first reported in December.
+  period: 2026
+  input:
+    state_code: CT
+    age: 40
+    employment_income: 21_600
+    meets_ssi_disability_criteria: true
+    ssi_section_1619a_continuing_recipient: true
+    is_209b_ssi_recipient_income_eligible_for_medicaid: false
+    ssi:
+      2026-11: 136.50
+      2026-12: 0
+    was_medicaid_eligible_before_section_1619:
+      2026-12: true
+  output:
+    is_ssi_recipient_for_medicaid: false
+
+# Cases 22 to 24: $48,000 in 2026 wages is $4,000 a month. Countable earnings
+# are ($4,000 - $85) / 2 = $1,957.50, above the $994 federal benefit rate, and
+# the wages are below the $53,165 Texas threshold. $48,000 is 306% of the 2025
+# guideline for one ($15,650), so the yearly contribution to a Marketplace
+# plan is 0.0996 x $48,000 = $4,780.80.
+- name: Case 22, January status pays one month of Medicaid and leaves the Texas worker's other months to the Marketplace credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 35
+    is_disabled: true
+    employment_income: 48_000
+    medicaid_ltss_has_section_1619b_ssi_status: {2026-01: true}
+    medicaid_cost_if_enrolled: 24_000
+    slcsp: 7_200
+  output:
+    # $24,000 x 1/12.
+    medicaid_cost: 2_000
+    # ($7,200 - $4,780.80) x 11/12.
+    used_aca_ptc: 2_217.6
+
+- name: Case 23, status after six months of family Medicaid fills the year.
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    is_disabled: true
+    employment_income: 48_000
+    medicaid_transitional_coverage_months: 6
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    is_ssi_recipient_for_medicaid: true
+    is_aca_marketplace_enrollee: false
+
+# $72,000 is 340% of the 2025 guideline for two ($21,150), so the contribution
+# is 0.0996 x $72,000 = $7,171.20. The yearly credit can't leave out a month
+# that only one of the two enrollees has in Medicaid.
+- name: Case 24, one spouse's January status leaves the couple's yearly credit whole.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        is_disabled: true
+        employment_income: 48_000
+        medicaid_ltss_has_section_1619b_ssi_status: {2026-01: true}
+        medicaid_cost_if_enrolled: 24_000
+      person2:
+        age: 35
+        employment_income: 24_000
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2], slcsp: 18_000}
+    households:
+      household: {members: [person1, person2], state_code: TX}
+  output:
+    is_aca_marketplace_enrollee: [true, true]
+    # $18,000 - $7,171.20.
+    aca_ptc_for_marketplace_months: 10_828.8
+    medicaid_cost: [2_000, 0]
+
+# $52,000 is below the Texas threshold too. Extra Help counts
+# ($52,000 - $240 - $780) / 2 = $25,490, above 1.5 x $15,960 = $23,940.
+- name: Case 25, one month of status gives a Texas worker with Medicare full-year Extra Help.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 45
+    is_disabled: true
+    employment_income: 52_000
+    is_medicare_eligible: true
+    medicare_part_d_enrolled: true
+    medicaid_ltss_has_section_1619b_ssi_status: {2026-01: true}
+  output:
+    medicaid_enrolled: true
+    part_d_lis_income_eligible: false
+    part_d_lis: 1_254

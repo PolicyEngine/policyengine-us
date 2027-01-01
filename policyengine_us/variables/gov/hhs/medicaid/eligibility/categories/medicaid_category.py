@@ -101,6 +101,12 @@ class medicaid_category(Variable):
         eligible = {
             variable: person(variable, period) for variable in variable_to_category
         }
+        if "is_ssi_recipient_for_medicaid" in categories:
+            # Section 1619 status for part of the year counts only for someone
+            # without any other category.
+            status = "keeps_medicaid_under_section_1619"
+            variable_to_category[status] = MedicaidCategory.SSI_RECIPIENT
+            eligible[status] = any_month(person, period, [status])
         # Work requirements are normally applied after category selection.
         # Preserve optional coverage when the adult work test fails, without
         # moving adult-only applicants into another optional pathway. A state

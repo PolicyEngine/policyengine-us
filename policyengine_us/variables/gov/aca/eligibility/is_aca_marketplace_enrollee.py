@@ -200,8 +200,8 @@ class is_aca_marketplace_enrollee(Variable):
         # the credit is unresolved. Preserve the credit for both groups
         # while still counting independently reported coverage.
         ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
-        # A Buy-In that leaves months of the year free bars the credit only
-        # in its own months (26 U.S.C. 36B(b)(1) and (c)(2)(B)(i)), which
+        # A Buy-In, or section 1619 status, that leaves months of the year free
+        # bars the credit only then (26 U.S.C. 36B(b)(1) and (c)(2)(B)(i)), which
         # marketplace_share_of_year_outside_family_medicaid takes off.
         buy_in_fraction = person("medicaid_part_year_buy_in_fraction", period)
         part_year_buy_in = buy_in_fraction > 0
