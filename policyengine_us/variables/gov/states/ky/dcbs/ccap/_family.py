@@ -117,6 +117,22 @@ def family_total(spm_unit, period, values):
     return np.bincount(index, weights=values, minlength=spm_unit.count)
 
 
+def counted_family_size(spm_unit, period):
+    """Count the family from its members."""
+    # Preserve a supplied size for members missing from a partial roster.
+    # An entered zero elsewhere cannot erase this family's members.
+    size = spm_unit("spm_unit_size", period.this_year)
+    unlisted = np.maximum(size - spm_unit.nb_persons(), 0)
+    member = spm_unit.members("ky_ccap_is_family_member", period)
+    return family_total(spm_unit, period, member) + unlisted
+
+
+def care_family_size(spm_unit, period):
+    """The family size, counted where another family's entry left a zero."""
+    size = spm_unit("ky_ccap_family_size", period)
+    return np.where(size > 0, size, counted_family_size(spm_unit, period))
+
+
 def family_care_days(spm_unit, period, days):
     """Charge for overlapping days only once across all siblings."""
     index = family_rows(spm_unit.members, period)
@@ -221,10 +237,26 @@ def parents(person, period, role, child):
     names_one = open_child & has_parent_ids(person, year)
     claimant = tax.any(names_one) & ~tax.any(identified)
     separate = ~tax.any(child) & (family_count(person, period, identified) < 2)
+    # A grown sibling could still be a different child's parent. Exclude
+    # the filer's whole return only if every child with a missing parent
+    # ID shares the same parent with the filer.
+    first, second = co_resident_parent_indices(person, year)
+    open_links = linked_child_count(person, year, open_child)
+    shared = np.maximum(
+        np.where(first >= 0, open_links[first], 0),
+        np.where(second >= 0, open_links[second], 0),
+    )
+    # Before June 2019 income includes the sibling's pay and the work test
+    # counts tax heads and spouses, so keep the sibling in the family size.
+    from_june_2019 = (period.start.year, period.start.month) >= (2019, 6)
+    sibling = (
+        from_june_2019 & (shared > 0) & (shared == person.household.sum(open_child))
+    )
     possible = (
         (role == 0)
         & filer
         & (claimant | separate)
+        & ~tax.any(filer & sibling)
         & ~claims_parent
         & blank
         # A blank filer cannot rely on a spouse who declined this month.

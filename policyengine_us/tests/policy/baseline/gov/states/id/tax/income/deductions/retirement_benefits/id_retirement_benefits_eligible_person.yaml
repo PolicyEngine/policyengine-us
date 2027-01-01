@@ -37,3 +37,16 @@
     is_tax_unit_head_or_spouse: true
   output:
     id_retirement_benefits_deduction_eligible_person: true
+
+- name: Idaho 63-year-old receiving Social Security disability benefits needs the Idaho classification for a public pension.
+  period: 2024
+  input:
+    state_code: ID
+    age: 63
+    social_security_disability: 12_000
+    is_tax_unit_head_or_spouse: true
+  output:
+    # Rule 130.01 (April 6, 2023) generally excludes FERS and requires
+    # civil service eligibility before 1984. SSDI alone cannot identify
+    # such a pension, so ages 62-64 need is_disabled or DISABLED here.
+    id_retirement_benefits_deduction_eligible_person: false

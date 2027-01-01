@@ -51,7 +51,11 @@ class md_tca_gross_earned_income(Variable):
                     person.simulation, gross, month
                 ):
                     reported |= person(gross, month) != 0
-            annual = where(reported, annual_cents(monthly) * MONTHS_IN_YEAR, annual)
+            # A yearly entry arrives as twelve float32 twelfths. Restore whole
+            # cents before dropping cents so a whole dollar isn't lost.
+            annual = where(
+                reported, np.round(annual_cents(monthly) * MONTHS_IN_YEAR), annual
+            )
         return where(excluded, 0, budget_earnings(annual, p))
 
 
