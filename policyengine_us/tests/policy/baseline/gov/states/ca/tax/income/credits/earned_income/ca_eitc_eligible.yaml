@@ -221,9 +221,9 @@
         members: [filer]
         state_code: CA
   output:
-    # $1,000 x 7.65% x 0.85.
+    # FTB 3514 midpoint $975.50 × 0.065025 rounds to $63.
     ca_eitc_eligible: true
-    ca_eitc: 65.025
+    ca_eitc: 63
 
 - name: 2025 joint return with one claimable spouse without a qualifying child is ineligible (the claimable spouse is the head)
   period: 2025
@@ -322,9 +322,9 @@
         members: [person_a, person_b]
         state_code: CA
   output:
-    # $1,000 x 7.65% x 0.85.
+    # FTB 3514 midpoint $975.50 × 0.065025 rounds to $63.
     ca_eitc_eligible: true
-    ca_eitc: 65.025
+    ca_eitc: 63
 
 - name: 2025 single filer who can be claimed as a dependent but has a qualifying child stays eligible
   period: 2025
@@ -790,3 +790,41 @@
     ca_eitc_eligible: false
     ca_eitc: 0
     ca_yctc: 0
+
+- name: 2026 filer with investment income at the CalEITC limit is eligible
+  period: 2026
+  input:
+    people:
+      person_1:
+        age: 30
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person_1]
+        eitc_relevant_investment_income: 4_978
+    households:
+      household:
+        members: [person_1]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 2: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_eitc_eligible: true
+
+- name: 2026 filer with investment income one dollar above the CalEITC limit is not eligible
+  period: 2026
+  input:
+    people:
+      person_1:
+        age: 30
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person_1]
+        eitc_relevant_investment_income: 4_979
+    households:
+      household:
+        members: [person_1]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 2: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_eitc_eligible: false

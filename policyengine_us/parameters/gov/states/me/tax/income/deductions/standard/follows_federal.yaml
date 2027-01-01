@@ -1,9 +1,8 @@
-description: Maine sets the standard deduction of a resident individual equal to the federal standard deduction when this is in effect.
+description: Maine uses the federal standard deduction for residents in 2015 and from 2027 onward.
 values:
-  # 36 M.R.S. Sec. 5124-C(1-B) and (1-C) set Maine's own basic standard
-  # deduction amounts for tax years 2025 and 2026, so Maine does not simply
-  # take the federal standard deduction in those years.
   0000-01-01: false
+  2015-01-01: true
+  2016-01-01: false
   # 36 M.R.S. Sec. 5124-C(1-D), enacted by P.L. 2025, c. 650, Pt. K, Sec. 15
   # (L.D. 2212): "For tax years beginning on or after January 1, 2027, the
   # standard deduction of a resident individual is equal to the federal
@@ -14,6 +13,10 @@ metadata:
   period: year
   label: Maine standard deduction follows the federal standard deduction
   reference:
+    - title: 36 M.R.S. § 5124-A (2015 resident standard deduction)
+      href: https://web.archive.org/web/20150909225949/http://legislature.maine.gov/statutes/36/title36sec5124-A.html
+    - title: 36 M.R.S. § 5124-B (2016 and 2017 resident standard deduction)
+      href: https://legislature.maine.gov/statutes/36/title36sec5124-B.html
     - title: P.L. 2025, c. 650, Pt. K, Sec. 15 (L.D. 2212) enacting 36 M.R.S. Sec. 5124-C, sub-Sec. 1-D
       href: https://legislature.maine.gov/legis/bills/getPDF.asp?paper=HP1491&item=37&snum=132#page=138
     - title: 36 M.R.S. Sec. 5124-C (Standard deduction; resident on or after January 1, 2018)

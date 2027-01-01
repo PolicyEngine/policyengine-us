@@ -1,0 +1,177 @@
+# Ohio, 2025. The two-person guideline is $15,650 + $5,500 = $21,150.
+- name: A specified service practice puts the family above the guideline
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 90_000}
+      child: {age: 4}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $90,000 > $21,150, so no funded place.
+    head_start_gross_income: 90_000.0000
+    is_head_start_income_eligible: [false, false]
+    head_start: [0.0000, 0.0000]
+
+- name: Farm profit puts the family above the guideline
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, farm_operations_income: 90_000}
+      child: {age: 4}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      # No categorical eligibility through cash assistance or SNAP.
+      unit: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $90,000 > $21,150, so no funded place.
+    head_start_gross_income: 90_000.0000
+    is_head_start_income_eligible: [false, false]
+    head_start: [0.0000, 0.0000]
+
+- name: Both kinds of profit qualify at the guideline and fail one dollar above it
+  period: 2025
+  input:
+    people:
+      a: {age: 30, farm_operations_income: 21_150}
+      b: {age: 4}
+      c: {age: 30, farm_operations_income: 21_151}
+      d: {age: 4}
+      e: {age: 30, sstb_self_employment_income: 21_150}
+      f: {age: 4}
+      g: {age: 30, sstb_self_employment_income: 21_151}
+      h: {age: 4}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d], state_code: OH}
+      three: {members: [e, f], state_code: OH}
+      four: {members: [g, h], state_code: OH}
+  output:
+    # $21,150 <= $21,150 < $21,151.
+    is_head_start_income_eligible: [true, true, false, false, true, true, false, false]
+
+- name: Modest practice income preserves Early Head Start for the younger child
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, sstb_self_employment_income: 17_100}
+      older: {age: 10}
+      younger: {age: 2}
+    tax_units:
+      return: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger]}
+    households:
+      home: {members: [parent, older, younger], state_code: OH}
+  output:
+    # $17,100 < $15,650 + 2 x $5,500 = $26,650.
+    head_start_gross_income: 17_100.0000
+    is_head_start_income_eligible: [true, true, true]
+    # Ohio FY2024 spending per place, $120,657,354 / 6,081 x 321.9 / 304.7.
+    early_head_start: [0.0000, 0.0000, 20_961.7393]
+
+- name: A practice loss cannot lower wages
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, employment_income: 21_151, sstb_self_employment_income: -5_000}
+      child: {age: 4}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $21,151 + max(-$5,000, 0) > $21,150.
+    head_start_gross_income: 21_151.0000
+    is_head_start_income_eligible: [false, false]
+
+- name: Ordinary self-employment still counts once
+  period: 2025
+  input:
+    people:
+      parent: {age: 30, employment_income: 0, self_employment_income: 30_000}
+      child: {age: 4}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # $0 + $30,000 = $30,000.
+    head_start_gross_income: 30_000.0000
+
+- name: Practice profits and wages stay in their respective homes
+  period: 2025
+  input:
+    people:
+      a: {age: 30, sstb_self_employment_income: 90_000}
+      b: {age: 4}
+      c: {age: 30, sstb_self_employment_income: 17_100}
+      d: {age: 10}
+      e: {age: 2}
+      f: {age: 30, employment_income: 15_000}
+      g: {age: 4}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+      three: {members: [f, g]}
+    households:
+      one: {members: [a, b], state_code: OH}
+      two: {members: [c, d, e], state_code: OH}
+      three: {members: [f, g], state_code: OH}
+  output:
+    # Only $90,000 exceeds the applicable guideline.
+    head_start_gross_income: [90_000.0000, 17_100.0000, 15_000.0000]
+    is_head_start_income_eligible: [false, false, true, true, true, true, true]
+
+- name: Wage household first and high practice profit last
+  period: 2025
+  input:
+    people:
+      f: {age: 30, employment_income: 15_000}
+      g: {age: 4}
+      c: {age: 30, sstb_self_employment_income: 17_100}
+      d: {age: 10}
+      e: {age: 2}
+      a: {age: 30, sstb_self_employment_income: 90_000}
+      b: {age: 4}
+    tax_units:
+      three: {members: [f, g]}
+      two: {members: [c, d, e]}
+      one: {members: [a, b]}
+    spm_units:
+      three: {members: [f, g]}
+      two: {members: [c, d, e]}
+      one: {members: [a, b]}
+    households:
+      three: {members: [f, g], state_code: OH}
+      two: {members: [c, d, e], state_code: OH}
+      one: {members: [a, b], state_code: OH}
+  output:
+    # $15,000 and $17,100 still qualify, $90,000 still exceeds $21,150.
+    head_start_gross_income: [15_000.0000, 17_100.0000, 90_000.0000]
+    is_head_start_income_eligible: [true, true, true, true, true, false, false]

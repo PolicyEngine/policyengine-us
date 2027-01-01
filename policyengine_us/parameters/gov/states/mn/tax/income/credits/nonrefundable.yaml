@@ -1,12 +1,18 @@
 description: Minnesota provides these nonrefundable tax credits.
 values:
-  2021-01-01:
+  2015-01-01:
     - mn_marriage_credit  # Minnesota marriage credit
+  2017-01-01:
+    - mn_marriage_credit
+    - mn_529_contribution_credit
+    - mn_student_loan_credit
 
 metadata:
   unit: list
   label: Minnesota nonrefundable tax credits
   reference:
+  - title: 2017 Minnesota Laws, 1st Special Session, chapter 1, article 1, sections 24 and 25
+    href: https://www.revisor.mn.gov/laws/2017/1/1/
   - title: 2021 Schedule M1C, Nonrefundable Credits
     href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1c_21.pdf
   - title: 2022 Schedule M1C, Nonrefundable Credits

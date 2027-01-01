@@ -1059,3 +1059,33 @@
   output:
     # DHS-6413O p. 6. $2 * 26 / 12 = $4.33 starting at $16,230.
     mn_ccap_copay: [0, 4.33, 4.33]
+
+- name: A reported renewal resets only that family's protected fee.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+    spm_units:
+      renewing:
+        members: [a]
+        spm_unit_size: {2026: 2}
+        mn_ccap_countable_income: {2026: 22000}
+        mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true}
+        mn_ccap_at_redetermination: {2026-10: true}
+      continuing:
+        members: [b]
+        spm_unit_size: {2026: 2}
+        mn_ccap_countable_income: {2026: 22000}
+        mn_ccap_enrolled: {2026-09: true, 2026-10: true, 2026-11: true}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+  output:
+    # DHS-6413N/O p. 6. Renewal sets $28 x 26 / 12 = $60.67.
+    # The other family keeps $27 x 26 / 12 = $58.50 under §142E.15.
+    mn_ccap_copay:
+      2026-09: [58.50, 58.50]
+      2026-10: [60.67, 58.50]
+      2026-11: [60.67, 58.50]
