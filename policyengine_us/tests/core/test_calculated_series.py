@@ -171,22 +171,25 @@ def test_a_reform_to_a_later_august_is_not_a_published_one():
     )
 
 
-@pytest.mark.parametrize("way", ["apply_reform", "reform="])
-def test_a_traced_simulation_records_a_reform_as_a_reform(way):
-    """A traced simulation's tree has a shallow copy of the law's top node,
-    whose children name the law's top node as their parent. A reform's writes
-    there still count as the reform's, not the law's: the C-CPI-U reform for
+@pytest.mark.parametrize(
+    "earlier_reform",
+    [None, {SINGLE_STANDARD_DEDUCTION: {"2026-01-01.2026-12-31": 20_000}}],
+    ids=["the law's tree", "a reformed tree"],
+)
+def test_a_traced_simulation_records_a_reform_as_a_reform(earlier_reform):
+    """A traced simulation's tree has a shallow copy of its top node, whose
+    children name the earlier top node as their parent. A reform applied then
+    still counts as the reform's, not the law's: the C-CPI-U reform for
     January 2030 alone leaves the IRS index for 2029 as it is."""
     own_value = system.parameters.get_child(C_CPI_U)("2030-01-01")
-    reform = reform_of({C_CPI_U: {"2030-01-01.2030-01-31": own_value}})
-    if way == "apply_reform":
+    if earlier_reform is None:
         simulation = Simulation(situation=SITUATION)
-        simulation.trace = True
-        root = simulation.tax_benefit_system.parameters
-        assert root.gov.parent is not root
-        simulation.apply_reform(reform)
     else:
-        simulation = Simulation(situation=SITUATION, reform=reform, trace=True)
+        simulation = Simulation(situation=SITUATION, reform=reform_of(earlier_reform))
+    simulation.trace = True
+    root = simulation.tax_benefit_system.parameters
+    assert root.gov.parent is not root
+    simulation.apply_reform(reform_of({C_CPI_U: {"2030-01-01.2030-01-31": own_value}}))
     reformed = simulation.tax_benefit_system.parameters.get_child(IRS_INDEX)
     assert reformed("2029-01-01") == (
         system.parameters.get_child(IRS_INDEX)("2029-01-01")
