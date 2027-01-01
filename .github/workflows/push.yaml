@@ -79,45 +79,55 @@ jobs:
     steps:
       # Every merge starts this job, and the jobs can wait long for a runner.
       # The first to get one versions main's newest commit, with every pending
-      # changelog fragment (towncrier builds all of changelog.d), once that
-      # commit is QUIET_SECONDS old. Without that time, a row of merges would
-      # make many versions, each with a full test run. A job does nothing when
+      # changelog fragment (towncrier builds all of changelog.d), once main has
+      # been quiet for QUIET_SECONDS. Without that time, a row of merges would
+      # make many versions, each with a full test run. If main never gets quiet,
+      # the version comes LIMIT_SECONDS after the first merge without one.
+      # Until then a job does nothing when
       # - main's newest commit is a version: it includes this job's merge, or
-      # - another merge came after this one within QUIET_SECONDS: that merge's
-      #   own job versions both.
-      # So the newest merge's job never leaves main without a version. It alone
-      # waits here. Any answer that doesn't show this commit on main (behind,
-      # diverged), or a failed lookup, versions this commit as before.
+      # - another merge came after this one: that merge's own job versions both.
+      # Only the newest merge's job waits here, so main gets its version unless
+      # that job fails or is cancelled; then re-run it. While the lookup fails or
+      # doesn't show this commit among main's newest 100, the job tries again,
+      # and after the quiet time it versions this commit.
       - name: Find the commit to version
         id: head
         env:
           GH_TOKEN: ${{ github.token }}
           QUIET_SECONDS: 180
+          LIMIT_SECONDS: 1800
         run: |
           current=true
           tip=$GITHUB_SHA
-          for _ in {1..40}; do
-            if ! answer=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${GITHUB_SHA}...main" --jq '
-              (if .status == "ahead" then .commits[-1] else .base_commit end) as $tip
-              | [.status, $tip.sha, (now - ($tip.commit.committer.date | fromdate) | floor),
-                 $tip.commit.message == "Update PolicyEngine US"] | join(" ")'); then
-              echo "::warning::Could not compare this commit with main; running versioning anyway."
+          for _ in {1..13}; do
+            # Main's newest commit and its age, the age of the first merge
+            # without a version (-1 if there is none), and whether this commit
+            # is on main.
+            if ! answer=$(gh api "repos/${GITHUB_REPOSITORY}/commits?sha=main&per_page=100" --jq '
+              def age: now - (.commit.committer.date | fromdate) | floor;
+              (map(.commit.message == "Update PolicyEngine US") | index(true)) as $version
+              | .[:$version] as $waiting
+              | [.[0].sha, (.[0] | age), (if $waiting == [] then -1 else $waiting[-1] | age end),
+                 any(.[]; .sha == env.GITHUB_SHA)] | join(" ")'); then
+              echo "::warning::Could not read main's newest commits."
+            fi
+            if ! [[ "$answer" =~ ^[0-9a-f]{40}\ -?[0-9]+\ -?[0-9]+\ true$ ]]; then
+              sleep 15
+              continue
+            fi
+            read -r newest quiet waiting _ <<< "$answer"
+            if [ "$waiting" = "-1" ]; then
+              current=false
+              echo "::notice title=Already versioned::main's newest version ${newest} includes ${GITHUB_SHA}."
               break
             fi
-            read -r status newest age versioned <<< "$answer"
-            if [ "$status" = "ahead" ]; then
-              if [ "$versioned" = "true" ]; then
-                current=false
-                echo "::notice title=Already versioned::main's newest version ${newest} includes ${GITHUB_SHA}."
-              elif [ "$age" -lt "$QUIET_SECONDS" ]; then
-                current=false
-                echo "::notice title=Versioning superseded::main has a newer merge, ${newest}. Its own versioning job bumps the version once with every pending changelog fragment, including this commit's. If that job fails, re-run it."
-              else
-                tip=$newest
-              fi
+            if [ "$quiet" -ge "$QUIET_SECONDS" ] || [ "$waiting" -ge "$LIMIT_SECONDS" ]; then
+              tip=$newest
               break
             fi
-            if [ "$status" != "identical" ] || [ "$age" -ge "$QUIET_SECONDS" ]; then
+            if [ "$newest" != "$GITHUB_SHA" ]; then
+              current=false
+              echo "::notice title=Versioning superseded::main has a newer merge, ${newest}. Its own versioning job bumps the version once with every pending changelog fragment, including this commit's. If that job fails, re-run it."
               break
             fi
             sleep 15
@@ -147,21 +157,33 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: 3.14
-      - name: Test guard without importing the country model
-        if: steps.head.outputs.current == 'true'
-        env:
-          RELEASE_LOCK_REAL_UV: "1"
-        run: python -m unittest discover -s .github/tests -p 'test_release_*.py' -v
-      - name: Check committed registry lock before bump
-        if: steps.head.outputs.current == 'true'
-        run: python .github/release_lock.py --committed
-      - name: Bump version once
-        if: steps.head.outputs.current == 'true'
-        run: python .github/bump_version.py
-      - name: Build changelog with isolated registry tooling
+      # GitHub accepts the push only while main is still at the commit that was
+      # versioned. If a merge came in between, everything runs again on main's
+      # newest commit, so that merge's changelog fragment goes into the version.
+      # If another job made a version in between, this job is done: any merge
+      # after that version has its own job. So has a merge that changed this
+      # workflow, and only that job has the new steps.
+      - name: Version main
         if: steps.head.outputs.current == 'true'
         run: |
-          python - <<'PYTHON'
+          git config user.name "Github Actions[bot]"
+          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
+          for attempt in {1..10}; do
+            tip=$(git rev-parse HEAD)
+            if [ "$tip" != "$GITHUB_SHA" ]; then
+              git fetch --depth=1 origin "$GITHUB_SHA"
+              if ! git diff --quiet "$GITHUB_SHA" "$tip" -- .github/workflows/push.yaml; then
+                echo "::notice title=Versioning superseded::A newer merge changed this workflow. Its own versioning job makes the version."
+                exit 0
+              fi
+            fi
+            echo "::group::Attempt ${attempt}: version ${tip}"
+            # Test the lock guard without importing the country model.
+            RELEASE_LOCK_REAL_UV=1 python -m unittest discover -s .github/tests -p 'test_release_*.py' -v
+            python .github/release_lock.py --committed
+            python .github/bump_version.py
+            # Build the changelog with isolated registry tooling.
+            python - <<'PYTHON'
           import os
           import subprocess
           import sys
@@ -186,29 +208,25 @@ jobs:
               check=True,
           )
           PYTHON
-      - name: Refresh and check release version in registry lock
-        if: steps.head.outputs.current == 'true'
-        run: python .github/release_lock.py --refresh
-      # GitHub accepts the push only while main is still at the commit that was
-      # versioned. If main moved, either another job has versioned it, or a
-      # newer merge's own job does.
-      - name: Update changelog
-        if: steps.head.outputs.current == 'true'
-        env:
-          TIP: ${{ steps.head.outputs.tip }}
-        run: |
-          git config user.name "Github Actions[bot]"
-          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-          git add pyproject.toml uv.lock CHANGELOG.md changelog.d
-          git commit -m "Update PolicyEngine US"
-          if git push origin HEAD:refs/heads/main; then
-            exit 0
-          fi
-          now=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ -n "$now" ] && [ "$now" != "$TIP" ]; then
-            echo "::notice title=Versioning superseded::main moved from ${TIP} to ${now} meanwhile."
-            exit 0
-          fi
+            python .github/release_lock.py --refresh
+            git add pyproject.toml uv.lock CHANGELOG.md changelog.d
+            git commit -m "Update PolicyEngine US"
+            echo "::endgroup::"
+            if git push origin HEAD:refs/heads/main; then
+              exit 0
+            fi
+            git fetch --depth=1 origin refs/heads/main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$tip" ]; then
+              echo "::error::The push was refused although main is still at ${tip}."
+              exit 1
+            fi
+            if [ "$(git show FETCH_HEAD:pyproject.toml | grep '^version = ')" != "$(git show "${tip}:pyproject.toml" | grep '^version = ')" ]; then
+              echo "::notice title=Already versioned::Another job versioned ${tip} meanwhile."
+              exit 0
+            fi
+            git reset --hard FETCH_HEAD
+          done
+          echo "::error::Main moved during each of ${attempt} attempts."
           exit 1
   Baseline:
     needs: ReleaseLock
