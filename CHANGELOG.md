@@ -1,3 +1,10 @@
+## [2.304.19] - 2027-01-01
+
+### Fixed
+
+- Two Kentucky spouses who both receive caretaker services now share the State Supplementation standard of $1,606 a month instead of $1,552. Two spouses of 70 without other income get $115 a month together in 2026, up from $61. If a spouse could have SSI but gets none, the standard stays at $1,552 until ky_ssp_care_receivers is entered as BOTH.
+
+
 ## [2.304.18] - 2027-01-01
 
 ### Fixed
