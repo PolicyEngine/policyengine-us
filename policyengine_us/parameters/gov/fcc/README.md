@@ -11,8 +11,9 @@ ends. The model rounds each entered bill to cents. Blank months and −1 entries
 share the remaining annual cost equally, retaining fractional cents. If bills
 exceed the annual cost, blank months get zero. Bills never carry forward.
 With no entered bills, each month keeps 1/12 of nonnegative annual cost after
-Lifeline. If only the annual cost after Lifeline is entered, the model adds
-annual Lifeline back before it subtracts the bills.
+Lifeline. If the only annual cost is after Lifeline and every entered bill
+is zero, blank months share that net cost directly. With a positive bill,
+the model adds annual Lifeline back before it subtracts the bills.
 
 When any bill is entered, only months with a positive bill (entered or
 estimated) share annual Lifeline. Each deduction is limited to the bill and

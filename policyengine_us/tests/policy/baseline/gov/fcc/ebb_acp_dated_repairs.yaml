@@ -23,3 +23,29 @@
       b: {<<: *gross, members: [b]}
   # 12 x $30 and 12 x $12.50.
   output: {acp: [360.0000, 150.0000]}
+
+- name: Tribal household with six zero bills beside one with no monthly entries
+  period: 2023
+  input:
+    people: *adults
+    households: &washington
+      a: &wa {members: [a], state_code: WA, is_on_tribal_land: true, is_rural: true}
+      b: {<<: *wa, members: [b]}
+    spm_units:
+      a: &half
+        <<: &phone {members: [a], phone_cost: 480, broadband_cost_after_lifeline: 120}
+        fcc_monthly_broadband_cost: {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 0, 2023-06: 0}
+      b: {<<: *phone, members: [b]}
+  # Phone covers 12 x $34.25. Net broadband is 6 x $20 or 12 x $10.
+  output: {lifeline: [411.0000, 411.0000], acp: [120.0000, 120.0000]}
+
+- name: Tribal household with no monthly entries beside six zero bills
+  period: 2023
+  input:
+    people: *adults
+    households: *washington
+    spm_units:
+      a: *phone
+      b: {<<: *half, members: [b]}
+  # 12 x $10 or 6 x $20 after 12 x $34.25 of Lifeline.
+  output: {lifeline: [411.0000, 411.0000], acp: [120.0000, 120.0000]}

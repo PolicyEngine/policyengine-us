@@ -35,6 +35,14 @@ def monthly_broadband_cost(spm_unit, period, month):
 
     annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
     lifeline = spm_unit("lifeline", period).astype(np.float64)
+    blanks = MONTHS_IN_YEAR - entered_count
+    # Zero bills mark months without service. The remaining cost is already net.
+    net_only = (
+        reported(spm_unit, "broadband_cost_after_lifeline", period)
+        & ~reported(spm_unit, "broadband_cost", period)
+        & (entered_total == 0)
+    )
+    net_bill = where(bill >= 0, 0, max_(net, 0) / max_(blanks, 1))
     # Some homes enter only the yearly cost after Lifeline.
     annual_cost = where(
         (annual_cost <= 0) & (estimate > 0),
@@ -43,13 +51,13 @@ def monthly_broadband_cost(spm_unit, period, month):
     )
     # Avoid counting a floating-point remainder as another service month.
     remaining = max_(np.round(annual_cost - entered_total, 2), 0)
-    blanks = MONTHS_IN_YEAR - entered_count
     bill = where(bill >= 0, bill, remaining / max_(blanks, 1))
     service_months = positive_count + where(remaining > 0, blanks, 0)
 
     monthly_limit = spm_unit("fcc_monthly_lifeline_limit", period)
     deduction = min_(monthly_limit, lifeline / max_(service_months, 1))
-    return where(entered_count > 0, max_(bill - deduction, 0), estimate)
+    discountable = where(net_only, net_bill, max_(bill - deduction, 0))
+    return where(entered_count > 0, discountable, estimate)
 
 
 class fcc_monthly_lifeline_limit(Variable):
