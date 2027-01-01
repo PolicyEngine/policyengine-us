@@ -56,13 +56,14 @@ def months_used_without_an_entry(person, year, parameters):
     used = where(is_subject | unsettled, -1, 0)
     state_code = person.household("state_code_str", year)
     county = person.household("county_str", year)
+    city = person.household("snap_abawd_waived_city", year).decode_to_str()
     # From October to December: the latest month with a waiver decides.
     for months_since in (2, 1, 0):
         month = january.offset(-1 - months_since, "month")
         # The lists of waived areas start in January 2018.
         listed = max(month.start, instant("2018-01-01"))
         abawd = parameters(listed).gov.usda.snap.work_requirements.abawd
-        was_waived = in_listed_abawd_waiver_area(abawd, state_code, county)
+        was_waived = in_listed_abawd_waiver_area(abawd, state_code, county, city)
         used = where(was_waived & (used != 0), months_since, used)
     return used
 

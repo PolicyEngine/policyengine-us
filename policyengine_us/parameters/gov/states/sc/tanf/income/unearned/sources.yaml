@@ -15,7 +15,7 @@ values:
     - veterans_benefits
     - workers_compensation
     - disability_benefits # Income maintenance insurance, including disability insurance
-    - child_support_received # Child support/direct
+    - tanf_child_support_income # Child support/direct
     - alimony_income
     - financial_assistance # Cash contributions
     - gi_cash_assistance

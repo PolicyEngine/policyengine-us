@@ -1,0 +1,362 @@
+# MCL 206.30(1)(p) and MI-1040 worksheet line 7 use income included in AGI.
+# Under 26 U.S.C. 1211(b), losses offset gains first, then up to $3,000
+# ($1,500 married filing separately) of other income.
+
+- name: A large loss reduces dividends only by the federal allowance
+  period: 2023
+  input: &senior
+    state_code: MI
+    age: 80
+    employment_income: 50_000
+    qualified_dividend_income: 5_000
+    long_term_capital_gains: -10_000
+  output:
+    # 5,000 - 3,000 = 2,000. Tax falls by 2,000 * 4.05% = 81.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A loss one cent below the limit counts in full
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *senior
+    long_term_capital_gains: -2_999.99
+  output:
+    # 5,000 - 2,999.99
+    mi_interest_dividends_capital_gains_deduction: 2_000.0100
+
+- name: A loss at the limit counts in full
+  period: 2023
+  input:
+    <<: *senior
+    long_term_capital_gains: -3_000
+  output:
+    # 5,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: The first cent above the limit does not reduce dividends
+  period: 2023
+  input:
+    <<: *senior
+    long_term_capital_gains: -3_000.01
+  output:
+    # 5,000 - min(3,000.01, 3,000)
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A loss equal to dividends still leaves a deduction
+  period: 2023
+  input:
+    <<: *senior
+    long_term_capital_gains: -5_000
+  output:
+    # 5,000 - min(5,000, 3,000)
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A negative worksheet amount stops at zero in 2021
+  period: 2021
+  input: &net_loss
+    <<: *senior
+    qualified_dividend_income: 2_000
+    long_term_capital_gains: -8_000
+  output:
+    # max(0, 2,000 - 3,000). With no other subtractions, total subtractions
+    # already stop at zero. Restoring 6,000 of other subtractions would save
+    # 6,000 * 4.25% = 255.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A negative worksheet amount also stops at zero in 2018
+  period: 2018
+  input: *net_loss
+  output:
+    # max(0, 2,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: The federal allowance also applies in 2021
+  period: 2021
+  input: *senior
+  output:
+    # min(12,127, 5,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A positive gain adds to dividends in 2021
+  period: 2021
+  input:
+    <<: *senior
+    long_term_capital_gains: 1_000
+  output:
+    # min(12,127, 5,000 + 1,000)
+    mi_interest_dividends_capital_gains_deduction: 6_000.0000
+
+- name: Married filing separately uses half the loss limit
+  period: 2023
+  input:
+    <<: *senior
+    filing_status: SEPARATE
+  output:
+    # 5,000 - 1,500
+    mi_interest_dividends_capital_gains_deduction: 3_500.0000
+
+- name: A spouse's loss offsets the other spouse's gain before the limit
+  period: 2023
+  input:
+    people:
+      head:
+        age: 80
+        is_tax_unit_head: true
+        employment_income: 50_000
+        qualified_dividend_income: 5_000
+        long_term_capital_gains: 4_000
+      spouse:
+        age: 80
+        is_tax_unit_spouse: true
+        long_term_capital_gains: -10_000
+    tax_unit:
+      members: [head, spouse]
+      filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # 5,000 + 4,000 - (4,000 + 3,000)
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A pension can reduce the state cap below net investment income
+  period: 2023
+  input:
+    <<: *senior
+    taxable_private_pension_income: 12_500
+  output:
+    # min(13,712 - 12,500, 5,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 1_212.0000
+
+- name: A dependent's loss belongs on the child's return
+  period: 2023
+  input:
+    people:
+      parent: &parent
+        age: 80
+        is_tax_unit_head: true
+        employment_income: 50_000
+        qualified_dividend_income: 5_000
+      child: &child
+        age: 10
+        is_tax_unit_dependent: true
+        long_term_capital_gains: -10_000
+    tax_unit: &family
+      members: [parent, child]
+      filing_status: SINGLE
+    household: &family_home
+      members: [parent, child]
+      state_code: MI
+  output:
+    # 5,000 - 0 filer losses
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A filer born after 1945 remains ineligible
+  period: 2023
+  input:
+    <<: *senior
+    age: 60
+  output:
+    # 2023 - 60 = 1963
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A loss alone cannot create a deduction
+  period: 2023
+  input:
+    <<: *senior
+    qualified_dividend_income: 0
+  output:
+    # max(0, 0 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: Each household uses its own filing status, dependents and age
+  period: 2023
+  input:
+    people:
+      single: &filer
+        <<: *parent
+        long_term_capital_gains: -10_000
+      separate: *filer
+      parent: *parent
+      child: *child
+      young: &young
+        <<: *filer
+        age: 60
+    tax_units:
+      single: &single {members: [single], filing_status: SINGLE}
+      separate: &separate {members: [separate], filing_status: SEPARATE}
+      parent: *family
+      young: &younger {members: [young], filing_status: SINGLE}
+    households:
+      single: &single_home {members: [single], state_code: MI}
+      separate: &separate_home {members: [separate], state_code: MI}
+      parent: *family_home
+      young: &young_home {members: [young], state_code: MI}
+  output:
+    # 5,000 less 3,000, 1,500 and 0 respectively, then an ineligible filer.
+    mi_interest_dividends_capital_gains_deduction: [2_000.0000, 3_500.0000, 5_000.0000, 0.0000]
+
+- name: Reversing the households preserves each deduction
+  period: 2023
+  input:
+    people:
+      young: *young
+      parent: *parent
+      child: *child
+      separate: *filer
+      single: *filer
+    tax_units:
+      young: *younger
+      parent: *family
+      separate: *separate
+      single: *single
+    households:
+      young: *young_home
+      parent: *family_home
+      separate: *separate_home
+      single: *single_home
+  output:
+    # Ineligible, then 5,000 less 0, 1,500 and 3,000 respectively.
+    mi_interest_dividends_capital_gains_deduction: [0.0000, 5_000.0000, 3_500.0000, 2_000.0000]
+
+- name: Repealing the federal loss deduction leaves all dividends in AGI
+  period: 2025
+  input:
+    <<: *senior
+    gov.irs.ald.deductions: []
+  output:
+    # 5,000 - 0 allowed loss
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+# MCL 206.30(1)(p) takes the deduction claimed under (1)(f)(iv) off the limit.
+# Subsection (8)(a)(ii) counts IRA withdrawals from age 59 1/2 on.
+- name: An IRA withdrawal above the limit leaves no deduction
+  period: 2025
+  input: &withdrawal
+    <<: *senior
+    qualified_dividend_income: 20_000
+    long_term_capital_gains: -30_000
+    taxable_ira_distributions: 20_000
+  output:
+    mi_retirement_benefits_deduction_tier_one: 20_000.0000
+    # max(0, 14,688 - 20,000) = 0, below 20,000 - 3,000 = 17,000.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: An IRA withdrawal at the limit leaves no deduction
+  period: 2025
+  input:
+    <<: *withdrawal
+    taxable_ira_distributions: 14_688
+  output:
+    # 14,688 - 14,688
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: An IRA withdrawal one dollar below the limit leaves one dollar
+  period: 2025
+  input:
+    <<: *withdrawal
+    taxable_ira_distributions: 14_687
+  output:
+    # min(14,688 - 14,687, 20,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 1.0000
+
+- name: A pension and an IRA withdrawal both lower the limit
+  period: 2023
+  input:
+    <<: *senior
+    taxable_private_pension_income: 4_000
+    taxable_ira_distributions: 8_000
+  output:
+    # min(13,712 - 4,000 - 8,000, 5,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 1_712.0000
+
+- name: A small IRA withdrawal leaves room for the net income
+  period: 2023
+  input:
+    <<: *senior
+    taxable_ira_distributions: 4_000
+  output:
+    # min(13,712 - 4,000, 5,000 - 3,000)
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A 401(k) withdrawal lowers the limit without any loss
+  period: 2023
+  input:
+    <<: *senior
+    qualified_dividend_income: 20_000
+    long_term_capital_gains: 0
+    taxable_401k_distributions: 10_000
+  output:
+    # min(13,712 - 10,000, 20,000)
+    mi_interest_dividends_capital_gains_deduction: 3_712.0000
+
+- name: A spouse of 58 has no IRA deduction to take off the joint limit
+  period: 2025
+  input: &younger_spouse
+    people:
+      head: &older
+        age: 84
+        is_tax_unit_head: true
+        qualified_dividend_income: 30_000
+      spouse: &saver
+        age: 58
+        is_tax_unit_spouse: true
+        taxable_ira_distributions: 10_000
+    tax_unit:
+      members: [head, spouse]
+      filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # min(29,376 - 0, 30,000). Withdrawals before 59 1/2 don't qualify.
+    mi_interest_dividends_capital_gains_deduction: 29_376.0000
+
+- name: A spouse of 60 takes the IRA deduction off the joint limit
+  period: 2025
+  input:
+    <<: *younger_spouse
+    people:
+      head: *older
+      spouse: {<<: *saver, age: 60}
+  output:
+    # min(29,376 - 10,000, 30,000)
+    mi_interest_dividends_capital_gains_deduction: 19_376.0000
+
+- name: A pension total in one home leaves the IRA withdrawal in the other
+  period: 2023
+  input:
+    people:
+      ira: &ira
+        <<: *parent
+        qualified_dividend_income: 20_000
+        taxable_ira_distributions: 10_000
+      pension: &pension
+        <<: *parent
+        qualified_dividend_income: 20_000
+        taxable_pension_income: 12_000
+    tax_units:
+      ira: &ira_return {members: [ira], filing_status: SINGLE}
+      pension: &pension_return {members: [pension], filing_status: SINGLE}
+    households:
+      ira: &ira_home {members: [ira], state_code: MI}
+      pension: &pension_home {members: [pension], state_code: MI}
+  output:
+    # 13,712 - 10,000 and 13,712 - 12,000, both below 20,000.
+    mi_interest_dividends_capital_gains_deduction: [3_712.0000, 1_712.0000]
+
+- name: The IRA withdrawal counts after a home with a pension total too
+  period: 2023
+  input:
+    people:
+      pension: *pension
+      ira: *ira
+    tax_units:
+      pension: *pension_return
+      ira: *ira_return
+    households:
+      pension: *pension_home
+      ira: *ira_home
+  output:
+    # 13,712 - 12,000 and 13,712 - 10,000, both below 20,000.
+    mi_interest_dividends_capital_gains_deduction: [1_712.0000, 3_712.0000]
