@@ -31,6 +31,10 @@ def adult_budget(person, year, minor, child, earned, other):
         spouse = where(partner, row, spouse)
 
     first, second = co_resident_parent_indices(person, year)
+    named = np.maximum(first, second)
+    blank = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    age = person("age", year)
+    own_child = person("own_children_in_household", year) > 0
     # A separate return alone doesn't establish independence under 120.510(f).
     # Keep linked children when claimability is unknown or another parent claims them.
     claimable = "claimable_as_dependent_on_another_return"
@@ -45,13 +49,14 @@ def adult_budget(person, year, minor, child, earned, other):
     for row in group_member_indices(person.spm_unit):
         linked = (first[row] == applicant) | (second[row] == applicant)
         linked |= (spouse >= 0) & ((first[row] == spouse) | (second[row] == spouse))
-        # Use the return as a proxy only without a known parent at home.
+        # A filer may be the unnamed parent. The 16-year gap is an
+        # inference from ages, not a limit on parents under 120.510(f).
+        close = np.abs(age - age[named[row]]) < 16
         dependent = (
             child[row]
             & filer
             & (tax[row] == tax)
-            & (first[row] < 0)
-            & (second[row] < 0)
+            & ((named[row] < 0) | (blank[row] & (own_child | close)))
         )
         include = (
             (row >= 0)
