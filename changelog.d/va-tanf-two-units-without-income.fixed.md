@@ -1,0 +1,1 @@
+Calculate separate Virginia TANF grants from October 2018 for a parent and their adult child who each have dependent children at home, when parent links identify both groups, everyone participates, and nobody has income all year.
