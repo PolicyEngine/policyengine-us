@@ -562,11 +562,17 @@ def _beside_expecting_woman(person, period, parameters):
 
 
 def _parent_or_child_of(person, period, people):
-    """Whom the parent ids make a parent or a child of one of these people."""
-    year = period.this_year
-    first, second = co_resident_parent_indices(person, year)
-    child = ((first >= 0) & people[first]) | ((second >= 0) & people[second])
-    return child | (linked_child_count(person, year, people) > 0)
+    """Whom the parent ids make a parent or a child of one of these people.
+
+    Only links within an SPM unit count, because each unit has its own case.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    related = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period.this_year):
+        here = (parent >= 0) & (unit[parent] == unit)
+        related |= here & people[parent]
+        related[parent[here & people]] = True
+    return related
 
 
 def _outside_the_childrens_case(person, period, parameters):

@@ -26,19 +26,22 @@ class mt_tanf_countable_resources(Variable):
         person = spm_unit.members
         beside = _beside_expecting_woman(person, period, parameters)
         if beside.any():
-            own = add(
-                person,
-                period.this_year,
-                ["bank_account_assets", "stock_assets", "bond_assets"],
-            )
-            # A total entered for the unit doesn't say whose savings they are.
-            explained = np.abs(spm_unit.sum(own) - cash_assets) < 0.005
-            hers = spm_unit.sum(where(beside, 0, own))
-            # Equal halves of a married couple show a joint account that she can use.
+            kinds = ["bank_account_assets", "stock_assets", "bond_assets"]
+            entered = add(spm_unit, period.this_year, kinds)
+            # A total entered for the unit doesn't say whose savings they are. But
+            # another home's total stores 0 for a home without one.
+            explained = (cash_assets == 0) | (np.abs(entered - cash_assets) < 0.005)
             married = spm_unit.any(beside & (person.marital_unit.nb_persons() == 2))
-            joint = married & (np.abs(spm_unit.sum(own) - 2 * hers) < 0.015)
-            his_own = spm_unit.any(beside) & explained & ~joint
-            cash_assets = where(his_own, hers, cash_assets)
+            counted = 0
+            for kind in kinds:
+                amount = person(kind, period.this_year)
+                both = spm_unit.sum(amount)
+                hers = spm_unit.sum(where(beside, 0, amount))
+                # Equal halves of a married couple show a joint account that she
+                # can use.
+                joint = married & (np.abs(both - 2 * hers) < 0.015)
+                counted = counted + where(joint, both, hers)
+            cash_assets = where(spm_unit.any(beside) & explained, counted, cash_assets)
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)
 
