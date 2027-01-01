@@ -44,13 +44,25 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         # Military (including Michigan National Guard) retirement benefits
         # Public and private retirement and pension benefits
         # Amount used for the federal credit for the elderly and totally and permanently disabled
-        reductions_pay = add(
-            person,
-            period,
-            [
-                "mi_military_retirement_subtraction",
-                "taxable_pension_income",
-            ],
+        # 2025 MI-1040 booklet, p. 17, worksheet line 3 uses Schedule 1
+        # line 27. Only qualifying IRA withdrawals count on Form 4884,
+        # even when an older spouse qualifies the return for this deduction.
+        retirement_sources = parameters(
+            period
+        ).gov.states.mi.tax.income.deductions.retirement_benefits.sources
+        ira_sources = [
+            "taxable_ira_distributions",
+            "taxable_roth_conversions",
+            "taxable_sep_distributions",
+        ]
+        other_sources = [s for s in retirement_sources if s not in ira_sources]
+        p_irs = parameters(period).gov.irs.income.exemption.traditional_distribution
+        ira_eligible = (person("age", period) >= p_irs.age_threshold) | person(
+            "is_disabled", period
+        )
+        reductions_pay = (
+            add(person, period, ["mi_military_retirement_subtraction", *other_sources])
+            + add(person, period, ira_sources) * ira_eligible
         )
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
