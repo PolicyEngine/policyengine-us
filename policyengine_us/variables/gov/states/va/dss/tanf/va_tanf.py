@@ -91,9 +91,14 @@ class va_tanf(Variable):
         second = monthly_second_unit_size(spm_unit, period, parameters)
         if not np.any(second):
             return combined
-        # Manual § 302.8 B. Each unit has one parent and no income.
+        # §302.8 B. Count support against one grant only. Without a
+        # recipient, use the lower total after each grant's payment rules.
         first = spm_unit("va_tanf_unit_size", period) - second
         first_grant = grant_standard(spm_unit, period, parameters, first)
         second_grant = grant_standard(spm_unit, period, parameters, second)
-        separate = payable(first_grant, tanf_max) + payable(second_grant, tanf_max)
+        support = countable_income.astype(np.float64)
+        separate = min_(
+            payable(first_grant - support, tanf_max) + payable(second_grant, tanf_max),
+            payable(first_grant, tanf_max) + payable(second_grant - support, tanf_max),
+        )
         return where(second > 0, separate, combined)

@@ -50,7 +50,7 @@ class va_tanf_in_second_unit(Variable):
             & unit.any(grandchild)
             & unit.any(child & ~grandchild)
         )
-        # Income allocation and deeming between units are unresolved.
+        # Only child support can be assigned to either unit here.
         # Check sources separately so a loss cannot offset a receipt.
         for month in months:
             if not np.any(eligible):
@@ -65,10 +65,16 @@ class va_tanf_in_second_unit(Variable):
             valid &= child | younger | ~minor
             sources = parameters(month).gov.hhs.tanf.cash.income.sources
             for source in (*sources.earned, *sources.unearned):
+                if source == "child_support_received":
+                    continue
                 valid &= add(person, month, [source]) == 0
+            support = add(person, month, ["child_support_received"])
+            gross = person("tanf_gross_unearned_income", month)
+            valid &= np.rint(gross.astype(np.float64) * 100) == np.rint(
+                support.astype(np.float64) * 100
+            )
             for name in (
                 "tanf_gross_earned_income",
-                "tanf_gross_unearned_income",
                 "ssi",
             ):
                 valid &= person(name, month) == 0
