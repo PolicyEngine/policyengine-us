@@ -1,13 +1,56 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
     may_be_unnamed_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     household_member_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
+
+
+def established_stepparent(person, period, child):
+    """Does the count require a stepchild with two absent parents?"""
+    spare = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    adult = ~child & (spare > 0)
+    if not np.any(adult):
+        return adult
+    age = person("age", period)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, period)
+    own = np.arange(person.count)
+    first_id = person("parent_1_id", period)
+    second_id = person("parent_2_id", period)
+    absent = (
+        (first_id != 0)
+        & (second_id != 0)
+        & (first_id != second_id)
+        & (first < 0)
+        & (second < 0)
+    )
+    alternatives = np.zeros(person.count, dtype=int)
+    stepchildren = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        candidate = (
+            adult
+            & (member >= 0)
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & (first[member] != own)
+            & (second[member] != own)
+        )
+        # Each grown child or child elsewhere can explain only one count.
+        # A child already living with a named parent does not establish
+        # that an unrelated second adult is a stepparent.
+        in_unit = child[member] & (unit[member] == unit)
+        alternatives += candidate & ~in_unit
+        stepchildren += candidate & in_unit & absent[member]
+    remaining = spare - alternatives
+    return (remaining > 0) & (remaining <= stepchildren)
 
 
 class nc_tanf_non_parent_caretaker(Variable):
@@ -32,30 +75,18 @@ class nc_tanf_non_parent_caretaker(Variable):
         grandparent = person("is_grandparent_raising_grandchild", period)
         count = person("own_children_in_household", period)
         linked = linked_child_count(person, period)
-        # A marked grandparent's only child in the unit is the grandchild.
-        # With another child, a parent flag alone can explain an open ID.
-        own_child = (count > 0) | (
+        # A parent flag can describe children outside the home. An explicit
+        # zero rules out an inferred relationship, never a named parent.
+        entered = reported(person, "own_children_in_household", period)
+        parent &= ~(grandparent & entered & (count == 0) & (linked == 0))
+        own_child = (count > linked) | (
             grandparent
             & person("is_parent", period)
-            & (count == 0)
+            & ~entered
             & (linked == 0)
             & (person.spm_unit.sum(child) >= 2)
         )
-        # Two absent parents can leave no ID for a resident stepparent.
-        # The excess count could instead refer to another co-resident.
-        first = person("parent_1_id", period)
-        second = person("parent_2_id", period)
-        blank = (first == 0) | (second == 0) | (first == second)
-        unit = person.spm_unit.reference_entity.members_entity_id
-        other_child = np.zeros(person.count, dtype=bool)
-        for member in household_member_indices(person):
-            other_child |= (
-                (member >= 0)
-                & (~child[member] | (unit[member] != unit))
-                & blank[member]
-                & (age - age[member] >= PARENT_AGE_GAP)
-            )
-        stepparent = ~grandparent & (count > linked) & ~other_child
+        stepparent = established_stepparent(person, period, child)
         parent_or_spouse = person.marital_unit.any(
             parent | (own_child & possible) | stepparent
         )

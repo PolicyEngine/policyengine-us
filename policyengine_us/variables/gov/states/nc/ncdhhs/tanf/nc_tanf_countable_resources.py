@@ -3,6 +3,9 @@ from policyengine_us.tools.cash_assets import cash_assets_without
 from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
     may_be_unnamed_parent,
 )
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_non_parent_caretaker import (
+    established_stepparent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -56,10 +59,15 @@ class nc_tanf_countable_resources(Variable):
                 ~person.spm_unit.any(~is_child)
                 & may_be_unnamed_parent(person, period, is_child & ~named_parent)
             )
+            # WF-104 p. 5 includes stepparents. Their resources still
+            # count under WF-115 I.C if their own status excludes them.
+            outside = person("nc_tanf_excluded_non_parent_adult", period)
+            if np.any(outside):
+                outside = outside & ~established_stepparent(person, period, is_child)
             excluded = (
                 excluded
                 | (is_child & ~qualified & ~minor_parent)
-                | person("nc_tanf_excluded_non_parent_adult", period)
+                | outside
                 | person("nc_tanf_non_parent_caretaker", period)
             )
         # Read the components from spm_unit_cash_assets.adds, so the

@@ -391,3 +391,250 @@
   output:
     # If the spouse is the parent, entering 6 as parent_2_id gives $3,264.
     nc_tanf: 2172
+
+- name: Work First review - an entered zero and an omitted count in separate homes
+  period: 2026
+  input:
+    people:
+      a: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, own_children_in_household: 0, workers_compensation: 7200}
+      b: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      c: {age: 17, parent_1_id: 7}
+      d: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      e: {age: 4, parent_1_id: 18, parent_2_id: 19}
+      f: {age: 17, parent_1_id: 17}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+  output:
+    # WF-114 I excludes the first caretaker. 12 x 472 / 2 and (12 x 544 - 2400) / 2.
+    nc_tanf: [2832.0000, 2064.0000]
+
+- name: Work First review - reversed children and zero own children at $200 a month
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, parent_1_id: 7}
+      child: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      adult: {age: 54, is_parent: true, own_children_in_household: 0, is_grandparent_raising_grandchild: true, workers_compensation: 2400}
+    households:
+      home: {members: [teen, child, adult], state_code: NC}
+  output:
+    # WF-114 I excludes the caretaker's compensation. 12 x 472 / 2.
+    nc_tanf: 2832.0000
+
+- name: Work First review - zero resident own children and no compensation
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_parent: true, own_children_in_household: 0, is_grandparent_raising_grandchild: true}
+      child: {age: 4}
+      teen: {age: 17}
+    households:
+      home: {members: [adult, child, teen], state_code: NC}
+  output:
+    # Two grandchildren alone get 12 x 472 / 2 under WF-114.
+    nc_tanf: 2832.0000
+
+- name: Work First review - a grandparent raising a stepchild and grandchild
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, own_children_in_household: 1, bank_account_assets: 5000}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      stepchild: {age: 17, parent_1_id: 6, parent_2_id: 7}
+    households:
+      home: {members: [adult, grandchild, stepchild], state_code: NC}
+  output:
+    # WF-104 includes the stepparent. WF-115 counts $5,000 > $3,000.
+    nc_tanf_countable_resources: 5000.0000
+    nc_tanf: 0.0000
+
+- name: Work First review - one grown child cannot explain two own children
+  period: 2026
+  input:
+    people:
+      child: {age: 8, parent_1_id: 8, parent_2_id: 9}
+      grown: {age: 20}
+      adult: {age: 45, own_children_in_household: 2, bank_account_assets: 5000}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [grown]}
+      three: {members: [child]}
+    households:
+      home: {members: [child, grown, adult], state_code: NC}
+  output:
+    # WF-104 and WF-115 include the stepparent's $5,000 > $3,000.
+    nc_tanf_countable_resources: 5000.0000
+    nc_tanf: 0.0000
+
+- name: Work First review - reversed homes on either side of the savings limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, own_children_in_household: 1, bank_account_assets: 3000.01}
+      b: {age: 8, parent_1_id: 9, parent_2_id: 8}
+      c: {age: 8, parent_1_id: 18, parent_2_id: 19}
+      d: {age: 35, own_children_in_household: 1, bank_account_assets: 3000}
+      e: {age: 35, own_children_in_household: 1, bank_account_assets: 2999.99}
+      f: {age: 8, parent_1_id: 28, parent_2_id: 29}
+    spm_units:
+      low: {members: [e, f]}
+      exact: {members: [c, d]}
+      high: {members: [a, b]}
+    households:
+      high: {members: [a, b], state_code: NC}
+      exact: {members: [c, d], state_code: NC}
+      low: {members: [e, f], state_code: NC}
+  output:
+    # WF-115 permits up to $3,000 inclusive. Two members get 12 x 472 / 2.
+    nc_tanf: [2832.0000, 2832.0000, 0.0000]
+
+- name: Work First review - a grown SSI recipient accounts for the parent's count
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, person_id: 1, own_children_in_household: 1, is_grandparent_raising_grandchild: true, bank_account_assets: 5000}
+      grown: {age: 26, person_id: 2, parent_1_id: 1, receives_ssi: true}
+      first: {age: 8, parent_1_id: 2}
+      second: {age: 5, parent_1_id: 2}
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [grown]}
+      c: {members: [first]}
+      d: {members: [second]}
+    households:
+      home: {members: [adult, grown, first, second], state_code: NC}
+  output:
+    # WF-114 excludes SSI recipients and non-parent caretakers. 12 x 472 / 2.
+    nc_tanf: 2832.0000
+
+- name: Work First review - railroad annuity of a lone stepparent
+  period: 2026
+  input:
+    people:
+      child: {age: 8, parent_1_id: 8, parent_2_id: 9}
+      adult: {age: 35, own_children_in_household: 1, railroad_benefits: 6528}
+    households:
+      home: {members: [child, adult], state_code: NC}
+  output:
+    # WF-114 I counts $6,528 / 12 = $544 above two people's $472 need.
+    nc_tanf: 0.0000
+
+- name: Work First review - reversed railroad households with and without a married parent
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 35, child_support_received: 7200}
+      b: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      c: {age: 8, parent_1_id: 1, parent_2_id: 9}
+      d: {age: 6, parent_1_id: 1, parent_2_id: 9}
+      e: {age: 6, parent_1_id: 19, parent_2_id: 11}
+      f: {age: 8, parent_1_id: 19, parent_2_id: 11}
+      g: {person_id: 12, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      h: {person_id: 11, age: 35, child_support_received: 7200}
+    marital_units:
+      one: {members: [a]}
+      two: {members: [b]}
+      three: {members: [c]}
+      four: {members: [d]}
+      five: {members: [e]}
+      six: {members: [f]}
+      couple: {members: [g, h]}
+    spm_units:
+      married: {members: [e, f, g, h], is_tanf_enrolled: {2026-01: true}}
+      separate: {members: [a, b, c, d], is_tanf_enrolled: {2026-01: true}}
+    households:
+      separate: {members: [a, b, c, d], state_code: NC}
+      married: {members: [e, f, g, h], state_code: NC}
+  output:
+    # WF-114 I and XII. January pays (594 - 6528 / 12) / 2 or 544 / 2.
+    # Each later month counts $600 support, exceeding either need standard.
+    nc_tanf: [25.0000, 272.0000]
+
+- name: Work First review - earnings by source and school attendance in mixed homes
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, employment_income: 120, self_employment_income: -120}
+      c: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+      d: {age: 40}
+      e: {age: 40}
+      f: {age: 18, is_in_secondary_school: false, nc_tanf_expected_to_graduate_by_19: true}
+    spm_units:
+      absent: {members: [e, f]}
+      unpaid: {members: [c, d]}
+      paid: {members: [a, b]}
+    households:
+      paid: {members: [a, b], state_code: NC}
+      unpaid: {members: [c, d], state_code: NC}
+      absent: {members: [e, f], state_code: NC}
+  output:
+    # Only the unpaid pupil qualifies under the modeled extension. 12 x 472 / 2.
+    nc_tanf_pupil_of_18: [false, false, true, false, false, false]
+    nc_tanf: [0.0000, 2832.0000, 0.0000]
+
+- name: Work First review - pupil age and positive earnings boundaries
+  period: 2026
+  input:
+    people:
+      younger: {age: 17, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+      loss: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, self_employment_income: -0.01}
+      zero: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, self_employment_income: 0}
+      profit: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, self_employment_income: 0.01}
+      older: {age: 19, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+    households:
+      home: {members: [younger, loss, zero, profit, older], state_code: NC}
+  output:
+    nc_tanf_pupil_of_18: [false, true, true, false, false]
+
+- name: Work First review - reversed parent flags and a named grown stepchild
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, parent_1_id: 7}
+      younger: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      parent: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      older: {age: 17, parent_1_id: 17}
+      child: {age: 4, parent_1_id: 18, parent_2_id: 19}
+      caretaker: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, own_children_in_household: 0, workers_compensation: 2400}
+      niece: {age: 7, parent_1_id: 28, parent_2_id: 29}
+      grown: {age: 20, parent_1_id: 21, parent_2_id: 22}
+      aunt: {age: 40, person_id: 21, own_children_in_household: 1, bank_account_assets: 5000}
+    households:
+      first: {members: [teen, younger, parent], state_code: NC}
+      second: {members: [older, child, caretaker], state_code: NC}
+      third: {members: [niece, grown, aunt], state_code: NC}
+    spm_units:
+      first: {members: [teen, younger, parent]}
+      second: {members: [older, child, caretaker]}
+      third: {members: [niece, grown, aunt]}
+    marital_units:
+      a: {members: [teen]}
+      b: {members: [younger]}
+      c: {members: [parent]}
+      d: {members: [older]}
+      e: {members: [child]}
+      f: {members: [caretaker]}
+      g: {members: [niece]}
+      h: {members: [grown]}
+      i: {members: [aunt]}
+  output:
+    # WF-114 I and WF-115. (12 x 544 - 2400) / 2, 12 x 472 / 2 and 12 x 362 / 2.
+    nc_tanf: [2064.0000, 2832.0000, 2172.0000]
+
+- name: Work First review - a stepparent excluded for status still has countable savings
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, own_children_in_household: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 5000}
+      child: {age: 8, parent_1_id: 8, parent_2_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    # WF-115 I.C counts an excluded parent's resources. $5,000 exceeds $3,000.
+    nc_tanf_countable_resources: 5000.0000
+    nc_tanf: 0.0000

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
     may_be_unnamed_parent,
 )
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_non_parent_caretaker import (
+    established_stepparent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -37,12 +40,17 @@ class nc_tanf_countable_railroad_benefits(Variable):
         # WF-114 section I counts the income of children and their parents,
         # "biological, adoptive, step", and not a non-parent caretaker's.
         age_limit = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility.age_limit
-        child = person("age", period) < age_limit
+        child = (person("age", period) < age_limit) | person(
+            "nc_tanf_pupil_of_18", period
+        )
         parent = is_parent_of_child_in_spm_unit(person, period, child)
+        parent = parent | established_stepparent(person, period, child)
         # WF-114, effective January 1, 2024, section I.
         if period.start >= (2024, 1, 1):
             parent = parent | missing_second_parent(person, period, child)
-        parent_or_spouse = person.marital_unit.any(parent)
+        parent_or_spouse = person.marital_unit.any(parent) & ~person(
+            "nc_tanf_non_parent_caretaker", period
+        )
         # A parent needs parent ids, is_parent or own_children_in_household. With
         # none of them, the inputs can't tell a parent from a caretaker, and the
         # adult's benefits stay out. A unit without a child is ineligible.

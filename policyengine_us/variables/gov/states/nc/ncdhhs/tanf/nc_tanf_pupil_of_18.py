@@ -11,10 +11,13 @@ class nc_tanf_pupil_of_18(Variable):
 
     def formula_1997(person, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.tanf
-        # Paid pupils also need an earnings exclusion in the support budget.
+        # A loss from another source cannot make a paid pupil unpaid.
+        paid = np.zeros(person.count, dtype=bool)
+        for source in p.income.earned:
+            paid |= person(source, period) > 0
         return (
             (person("age", period) == p.eligibility.age_limit)
             & person("is_in_secondary_school", period)
             & person("nc_tanf_expected_to_graduate_by_19", period)
-            & (add(person, period, p.income.earned) == 0)
+            & ~paid
         )
