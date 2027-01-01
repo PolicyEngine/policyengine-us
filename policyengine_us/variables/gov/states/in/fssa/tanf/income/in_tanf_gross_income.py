@@ -33,11 +33,12 @@ def is_clear_member(person, year):
     return (head | spouse) & ~home.any(possible_child)
 
 
-def counted_profit(person, period):
+def counted_profit(person, period, parameters):
     """The month's profit, unless entered totals of earnings already hold it.
 
     A month's own total does. So do the totals of other months if they match
-    the year's profit, as FSSA 3410.10 leaves seasonal profit in its season.
+    the year's profit, as FSSA 3410.10 leaves seasonal profit in its season,
+    and the person has no wages or self-employment income for the year.
     """
     year = period.this_year
     name = "tanf_gross_earned_income"
@@ -51,6 +52,11 @@ def counted_profit(person, period):
     # Whole dollars can miss the year's profit by a dollar a month. Totals beyond
     # that hold other pay, such as wages, and don't show a season.
     season = (total > 0) & (np.abs(total - profit) <= MONTHS_IN_YEAR)
+    # Beside yearly wages a match can be chance: half a year of equal wages and
+    # profit adds up to the year's profit. The list of sources starts in July 2010.
+    date = "2010-07-01" if period.start < (2010, 7, 1) else period
+    sources = parameters(date).gov.hhs.tanf.cash.income.sources.earned
+    season &= ~np.any([person(source, year) != 0 for source in sources], axis=0)
     held = reported(person, name, period) | season
     return where(is_clear_member(person, year) & ~held, profit, 0) / MONTHS_IN_YEAR
 
@@ -84,7 +90,8 @@ def is_full_time_pupil(person, period, parameters):
 
 def counted_earnings(person, period, parameters):
     """Monthly earnings, farm and partnership profit included."""
-    earned = person("tanf_gross_earned_income", period) + counted_profit(person, period)
+    profit = counted_profit(person, period, parameters)
+    earned = person("tanf_gross_earned_income", period) + profit
     # 470 IAC 10.3-4-4(a)(9), filed on October 31, 2007.
     if period.start < (2007, 12, 1):
         return earned
