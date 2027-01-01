@@ -1,0 +1,1 @@
+Kentucky's Child Care Assistance Program now counts a working partner's profit from the partnership. In 2025, a parent with $36,000 in profit and one four-year-old in full-time licensed care 20 days a month in Jefferson County gets $7,920 instead of $9,840, and a parent with $90,000 in profit gets nothing.
