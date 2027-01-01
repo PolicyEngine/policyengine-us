@@ -68,3 +68,13 @@ class va_tanf_in_second_unit(Variable):
                 valid &= person(name, month) == 0
             eligible &= ~unit.any(~valid)
         return eligible & (younger | grandchild)
+
+
+class va_tanf_second_unit_size(Variable):
+    value_type = int
+    entity = SPMUnit
+    definition_period = YEAR
+    defined_for = StateCode.VA
+    label = "Size of the second Virginia TANF assistance unit"
+    reference = va_tanf_in_second_unit.reference
+    adds = ["va_tanf_in_second_unit"]

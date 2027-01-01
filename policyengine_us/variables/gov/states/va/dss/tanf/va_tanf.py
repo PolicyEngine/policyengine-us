@@ -65,8 +65,7 @@ class va_tanf(Variable):
         combined = payable(payment, maximum)
         if period.start < (2018, 10, 1):
             return combined
-        in_second = spm_unit.members("va_tanf_in_second_unit", period.this_year)
-        second = spm_unit.sum(in_second).astype(int)
+        second = spm_unit("va_tanf_second_unit_size", period.this_year)
         if not np.any(second):
             return combined
         # Manual § 302.8 B. Each unit has one parent and no income.
