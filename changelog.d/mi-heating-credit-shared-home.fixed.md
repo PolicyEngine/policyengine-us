@@ -1,0 +1,1 @@
+Michigan home heating credit claimants can now enter how many claimants share their home. The standard calculation divides the personal allowance before subtracting household resources and preserves the full increase for the return's extra exemptions.
