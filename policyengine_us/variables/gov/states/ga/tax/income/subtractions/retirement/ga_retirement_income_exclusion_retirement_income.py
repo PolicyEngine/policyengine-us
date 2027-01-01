@@ -28,39 +28,19 @@ class ga_retirement_income_exclusion_retirement_income(Variable):
         military_pay = person("military_retirement_pay", period)
         military_exclusion = person("ga_military_retirement_exclusion_person", period)
         remaining_military_pay = max_(0, military_pay - military_exclusion)
-        # Schedule 1 subtracts U.S. obligations separately. Allocate only
-        # unassigned interest, proportionally to each filer's unused capacity.
-        unit = person.tax_unit
-        filer = person("is_tax_unit_head_or_spouse", period) & ~person(
-            "is_tax_unit_dependent", period
-        )
-        interest = filer * max_(0, person("taxable_interest_income", period))
-        assigned = filer * max_(0, person("us_govt_interest_person", period))
-        unassigned = max_(0, unit("us_govt_interest", period) - unit.sum(assigned))
-        capacity = max_(0, interest - assigned)
-        total = unit.sum(capacity)
-        fraction = np.divide(
-            min_(unassigned, total), total, out=np.zeros_like(total), where=total > 0
-        )
-        bonds = min_(interest, assigned) + capacity * fraction
-        # Section 135 interest already excluded federally is outside the overlap.
-        exclusions = above_the_line(parameters, period, ["us_bonds_for_higher_ed"])
-        education = max_(0, add(person, period, exclusions))
-        remaining = max_(0, bonds - education)
-        # A dependent may report education expenses on the filers' return.
-        unmatched = unit.sum(max_(0, education - bonds))
-        balance = unit.sum(remaining)
-        taxable_bonds = remaining * np.divide(
-            max_(0, balance - unmatched),
-            balance,
-            out=np.zeros_like(balance),
-            where=balance > 0,
+        # Schedule 1 subtracts interest on U.S. obligations separately, and
+        # the booklet keeps income that Georgia doesn't tax out of this
+        # calculation. Each item belongs to its owner. A return's total names
+        # no owner, so only the person's own entry counts.
+        us_obligations = min_(
+            max_(0, person("taxable_interest_income", period)),
+            max_(0, person("us_govt_interest_person", period)),
         )
         other_retirement_income = (
             add(person, period, p.sources)
             + remaining_military_pay
             + person("ga_retirement_exclusion_line_13_s_corp_income", period)
-            - taxable_bonds
+            - us_obligations
         )
         countable_other_retirement_income = max_(0, other_retirement_income)
         return countable_earned_income + countable_other_retirement_income

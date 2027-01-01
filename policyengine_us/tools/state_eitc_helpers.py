@@ -1,7 +1,11 @@
 """Shared helpers for state EITC formulas that partially track federal rules."""
 
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import get_branch_for_period, has_input
+from policyengine_us.tools.period_branch import (
+    _input_keys,
+    get_branch_for_period,
+    has_input,
+)
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
 )
@@ -244,6 +248,14 @@ def leaves_living_apart_blank(tax_unit, period):
     simulation = tax_unit.simulation
     if not has_input_for_period(simulation, name, period):
         return np.ones(tax_unit.count, dtype=bool)
+    # A later set_input supplies every row, even when the stored booleans
+    # match Core's initial fill values. Descendants inherit that answer.
+    replacements = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+    if replacements and any(
+        variable == name and when == period and (branch, when) in replacements
+        for variable, branch, when in _input_keys(simulation)
+    ):
+        return np.zeros(tax_unit.count, dtype=bool)
     situation = (
         getattr(simulation, "situation_input", None)
         or getattr(simulation, "_ltss_builder_input", None)
@@ -277,6 +289,7 @@ def eitc_filing_status_eligible(
     *,
     filing_status=None,
     living_apart_blank=False,
+    qualifying_child=None,
 ):
     """Apply IRC 32(d), optionally using a state's frozen exception switch.
 
@@ -288,6 +301,7 @@ def eitc_filing_status_eligible(
     IRC 32(c)(3)(D) limits the credit schedule, not the separated-spouse
     exception in IRC 32(d)(2)(B).
     A return marked in living_apart_blank counts as living apart.
+    qualifying_child replaces is_eitc_qualifying_child.
     """
 
     if separate_filer_eligible is None:
@@ -307,11 +321,12 @@ def eitc_filing_status_eligible(
     # household is still married for the EITC and needs the same exception.
     # is_separated on the head or spouse is the model's married-but-apart
     # indicator; head_of_household_eligible reads it for the 7703(b) route.
-    separated_head_of_household = (
-        filing_status == statuses.HEAD_OF_HOUSEHOLD
-    ) & tax_unit.any(
+    separated = tax_unit.any(
         person("is_tax_unit_head_or_spouse", period) & person("is_separated", period)
     )
+    separated_head_of_household = (
+        filing_status == statuses.HEAD_OF_HOUSEHOLD
+    ) & separated
     # IRC 7703(a)(2): "an individual legally separated from his spouse under
     # a decree of divorce or of separate maintenance shall not be considered
     # as married." Such a unit is unmarried for IRC 32(d)(2)(A), so neither
@@ -322,12 +337,22 @@ def eitc_filing_status_eligible(
         & person("is_separated_under_decree", period)
     )
     needs_exception = (separate | separated_head_of_household) & ~separated_under_decree
+    if qualifying_child is None:
+        qualifying_child = person("is_eitc_qualifying_child", period)
     has_resident_qualifying_child = tax_unit.any(
-        person("is_eitc_qualifying_child", period)
+        qualifying_child
         & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
     )
+    # Another return's explicit answer masks the variable's is_separated
+    # default on omitted rows. A blank alone grants no federal exception.
+    name = "eitc_spouses_lived_apart_last_six_months"
+    lived_apart = tax_unit(name, period)
+    if has_input_for_period(tax_unit.simulation, name, period):
+        lived_apart = where(
+            leaves_living_apart_blank(tax_unit, period), separated, lived_apart
+        )
     meets_separation_conditions = (
-        tax_unit("eitc_spouses_lived_apart_last_six_months", period)
+        lived_apart
         | tax_unit("eitc_legal_separation_and_apart_at_year_end", period)
         | living_apart_blank
     )

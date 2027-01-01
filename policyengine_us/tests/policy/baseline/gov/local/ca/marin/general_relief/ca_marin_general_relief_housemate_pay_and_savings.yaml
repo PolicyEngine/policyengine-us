@@ -1,0 +1,319 @@
+# Section 4.6.3 separates unmarried applicants from independent housemates.
+- name: Partner earns $200,000
+  period: 2026
+  input: &home
+    people:
+      a: &applicant {age: 37, immigration_status: CITIZEN}
+      b: &partner {age: 41, immigration_status: UNDOCUMENTED, is_unmarried_partner_of_household_head: true, employment_income: 200_000}
+    households:
+      wage: &marin {members: [a, b], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units: &returns {a: {members: [a]}, b: {members: [b]}}
+    marital_units: *returns
+    families: &family {wage: {members: [a, b]}}
+    spm_units: *family
+  # $387 x 6 months with no countable income.
+  output: &full {ca_marin_general_relief: 2322.0000}
+
+- name: Partner earns $150,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 150_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $220,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 220_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $300,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 300_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $500,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 500_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $750,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 750_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $1,000,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 1_000_000}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+# In each of the next four cases the two sums differed by over half a cent.
+- name: Partner earns $456,789.12
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 456789.12}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $456,792.12
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 456792.12}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $456,803.12
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 456803.12}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Partner earns $634,567.89
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 634567.89}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Applicant earns $1,200 and partner earns $300,000
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      a: {<<: *applicant, employment_income: 1_200}
+      b: {<<: *partner, employment_income: 300_000}
+  # $1,200 x (1 - 7.65% - 1.3%) / 12 = $91.05. ($387 - $91.05) x 6.
+  output: {ca_marin_general_relief: 1775.7000}
+
+- name: Partner earns $2,400
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 2_400}}
+  # $387 x 6, excluding partner pay.
+  output: *full
+
+- name: Unallocated $120 withholding keeps varying SSI pooled
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: *applicant
+      b: &varying
+        age: 70
+        immigration_status: CITIZEN
+        ssi:
+          2026-01: 250
+          2026-02: 300
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    spm_units:
+      wage: {members: [a, b], spm_unit_paycheck_withholdings: 120}
+  # $120 / 12 = $10 monthly deduction. $147 + $97 + 4 x $122 = $732.
+  output: {ca_marin_general_relief: 732.0000}
+
+- name: Unallocated $120 withholding keeps $60,000 pay pooled
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: {<<: *partner, employment_income: 60_000}}
+    spm_units:
+      wage: {members: [a, b], spm_unit_paycheck_withholdings: 120}
+  # ($60,000 - $120) / 12 exceeds $387.
+  output: &zero {ca_marin_general_relief: 0.0000}
+
+- name: Unmarried SSI recipient has $1,000 in the bank
+  period: 2026
+  input: &savings
+    <<: *home
+    people:
+      a: *applicant
+      b: &saver
+        age: 70
+        immigration_status: CITIZEN
+        bank_account_assets: 1_000
+        ssi:
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+  # Section 4.7.3 counts $0 for the applicant, so $387 x 6.
+  output: *full
+
+- name: Applicant at $400 with housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &at {<<: *applicant, bank_account_assets: 400}, b: *saver}
+  # $400 is allowed, so $387 x 6.
+  output: *full
+
+- name: Applicant one cent above $400 with housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &above {<<: *applicant, bank_account_assets: 400.01}, b: *saver}
+  # $400.01 exceeds $400, so no grant.
+  output: *zero
+
+- name: Applicant one cent below $400 with housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &below {<<: *applicant, bank_account_assets: 399.99}, b: *saver}
+  # $399.99 is below $400, so $387 x 6.
+  output: *full
+
+- name: Applicant at $400 without housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *at, b: &recipient {<<: *saver, bank_account_assets: 0}}
+  # $400 is allowed, so $387 x 6.
+  output: *full
+
+- name: Applicant one cent above $400 without housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *above, b: *recipient}
+  # $400.01 exceeds $400, so no grant.
+  output: *zero
+
+- name: Applicant one cent below $400 without housemate savings
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *below, b: *recipient}
+  # $399.99 is below $400, so $387 x 6.
+  output: *full
+
+- name: Only the household reports $1,000
+  period: 2026
+  input:
+    <<: *home
+    people: {a: *applicant, b: *recipient}
+    spm_units:
+      wage: {members: [a, b], spm_unit_cash_assets: 1_000}
+  # Ownership is unknown, so the pooled $1,000 exceeds $400.
+  output: *zero
+
+- name: SSI spouse filing separately has $1,000
+  period: 2026
+  input: &married
+    <<: *savings
+    marital_units: *family
+  # Shared savings of $1,000 exceed even the $800 couple limit.
+  output: *zero
+
+- name: SSI spouse filing separately has $300
+  period: 2026
+  input:
+    <<: *married
+    people: {a: *applicant, b: {<<: *saver, bank_account_assets: 300}}
+  # $300 passes either limit. ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: Housemate savings stay pooled in 2025
+  period: 2025
+  input:
+    <<: *home
+    people:
+      a: *applicant
+      b:
+        <<: *saver
+        ssi:
+          2025-01: 275
+          2025-02: 275
+          2025-03: 275
+          2025-04: 275
+          2025-05: 275
+          2025-06: 275
+          2025-07: 275
+          2025-08: 275
+          2025-09: 275
+          2025-10: 275
+          2025-11: 275
+          2025-12: 275
+  # Pooled $1,000 exceeds both the $200 and $400 limits.
+  output: *zero
+
+- name: High pay, unallocated withholding, separate savings and married savings
+  period: 2026
+  input:
+    people: {a: *applicant, b: *partner, c: *applicant, d: *varying, e: *applicant, f: *saver, g: *applicant, h: *saver}
+    households:
+      wage: *marin
+      direct: &direct {<<: *marin, members: [c, d]}
+      flat: &flat {<<: *marin, members: [e, f]}
+      couple: &couple {<<: *marin, members: [g, h]}
+    tax_units:
+      <<: *returns
+      c: &c {members: [c]}
+      d: &d {members: [d]}
+      e: &e {members: [e]}
+      f: &f {members: [f]}
+      g: &g {members: [g]}
+      h: &h {members: [h]}
+    marital_units: {<<: *returns, c: *c, d: *d, e: *e, f: *f, couple: &gh {members: [g, h]}}
+    families: {wage: &ab {members: [a, b]}, direct: &cd {members: [c, d]}, flat: &ef {members: [e, f]}, couple: *gh}
+    spm_units:
+      # A direct input otherwise fills missing totals with zero. Preserve
+      # wage's $16,939 + $14,368.86 + $36,734 of withholding.
+      wage: &earned {<<: *ab, spm_unit_paycheck_withholdings: 68041.86}
+      direct: &reported {<<: *cd, spm_unit_paycheck_withholdings: 120}
+      flat: *ef
+      couple: *gh
+  # 6 x $387, $147 + $97 + 4 x $122, 6 x $387, $1,000 > $800.
+  output:
+    ca_marin_general_relief: [2322.0000, 732.0000, 2322.0000, 0.0000]
+
+- name: The same four homes in reverse order
+  period: 2026
+  input:
+    people: {g: *applicant, h: *saver, e: *applicant, f: *saver, c: *applicant, d: *varying, a: *applicant, b: *partner}
+    households: {couple: *couple, flat: *flat, direct: *direct, wage: *marin}
+    tax_units: {g: *g, h: *h, e: *e, f: *f, c: *c, d: *d, a: {members: [a]}, b: {members: [b]}}
+    marital_units: {couple: *gh, e: *e, f: *f, c: *c, d: *d, a: {members: [a]}, b: {members: [b]}}
+    families: {couple: *gh, flat: *ef, direct: *cd, wage: *ab}
+    spm_units: {couple: *gh, flat: *ef, direct: *reported, wage: *earned}
+  # $1,000 > $800, 6 x $387, $147 + $97 + 4 x $122, 6 x $387.
+  output:
+    ca_marin_general_relief: [0.0000, 2322.0000, 732.0000, 2322.0000]
