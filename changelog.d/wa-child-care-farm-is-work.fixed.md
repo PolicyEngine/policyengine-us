@@ -1,0 +1,1 @@
+Washington's Working Connections Child Care now counts a parent's farm work like other self-employment, even when the farm loses money. For a King County couple with two children, $36,000 in wages, $900 in farm profit and $600 a month in child care costs, the 2026 subsidy rises from $0 to $6,303.

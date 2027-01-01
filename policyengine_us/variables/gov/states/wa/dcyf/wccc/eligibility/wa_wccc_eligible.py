@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
+    named_parents,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -9,7 +12,8 @@ def _has_idle_second_parent(spm_unit, period):
 
     wa_wccc_activity_eligible asks the filer and spouse of each return. Both
     of the child's parent ids must name people of this family. A count of own
-    children names nobody, and one id alone shows no second parent.
+    children names nobody, and one id alone shows no second parent. If an
+    adult of the home is outside the family, one id is enough.
     """
     person = spm_unit.members
     year = period.this_year
@@ -24,6 +28,11 @@ def _has_idle_second_parent(spm_unit, period):
         pair = pair & asked[other]
         named[own[pair]] = True
     second_parent = named & ~asked & ~person("is_child", year)
+    # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
+    # outside the family can't stand in for a parent whom the relative claims.
+    outside = person("wa_wccc_is_outside_family", period)
+    parent, _ = named_parents(person, period)
+    second_parent |= person.spm_unit.any(outside) & parent & ~asked & ~outside
     # The entries of work, training, study or a condition that rules out care
     # that are read here keep the aid, and so does a home that reports the
     # activity test as met.
