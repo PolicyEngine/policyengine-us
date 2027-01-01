@@ -346,3 +346,75 @@
     spm_units: {b: *neighbor_return, a: *teen_unit}
     households: {b: *neighbor_home, a: *teen_king}
   output: {wa_wccc: [0.0000, 6_303.0000]}
+
+# WAC 110-15-0070(1)(k) excludes only a minor child's earnings.
+# Without parent IDs, the grandmother and both dependents count.
+- name: A neighbor reports adulthood beside a dependent adult earning $30,000
+  keywords: [own_school_or_income]
+  period: 2026
+  input: &adult_pair
+    people:
+      grandma: *disabled_gran
+      mother: &adult_mother {person_id: 1, age: 22, employment_income: 30_000, tax_unit_role_input: DEPENDENT}
+      child: &unlinked {person_id: 2, age: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+      neighbor: &adult_neighbor {person_id: 4, age: 40, is_adult: true}
+    tax_units: {a: *teen_return, b: *neighbor_return}
+    spm_units: {a: *teen_unit, b: *neighbor_return}
+    households: {a: *teen_king, b: *neighbor_home}
+  # $42,000 is 35.9% then 34.1% of SMI for three. 9 × 535 + 3 × 496.
+  output: {wa_wccc: [6_303.0000, 0.0000]}
+
+- name: The neighbor reports adulthood first beside the $30,000 earner
+  keywords: [own_school_or_income]
+  period: 2026
+  input: &adult_pair_reversed
+    people: {neighbor: *adult_neighbor, grandma: *disabled_gran, mother: *adult_mother, child: *unlinked}
+    tax_units: {b: *neighbor_return, a: *teen_return}
+    spm_units: {b: *neighbor_return, a: *teen_unit}
+    households: {b: *neighbor_home, a: *teen_king}
+  output: {wa_wccc: [0.0000, 6_303.0000]}
+
+- name: A neighbor reports adulthood beside a dependent adult earning $65,000
+  keywords: [own_school_or_income]
+  period: 2026
+  input:
+    <<: *adult_pair
+    people:
+      grandma: *disabled_gran
+      mother: &higher_wages {<<: *adult_mother, employment_income: 65_000}
+      child: *unlinked
+      neighbor: *adult_neighbor
+  # $12,000 + $65,000 exceeds 60% of both medians for three.
+  output: {wa_wccc: [0.0000, 0.0000]}
+
+- name: The neighbor reports adulthood first beside the $65,000 earner
+  keywords: [own_school_or_income]
+  period: 2026
+  input:
+    <<: *adult_pair_reversed
+    people: {neighbor: *adult_neighbor, grandma: *disabled_gran, mother: *higher_wages, child: *unlinked}
+  output: {wa_wccc: [0.0000, 0.0000]}
+
+- name: A neighbor reports filing status beside a 17-year-old head without parent IDs
+  keywords: [own_school_or_income]
+  period: 2026
+  input:
+    people:
+      mother: &teen_filer {person_id: 1, age: 17, is_in_k12_school: false, employment_income: 25_000, tax_unit_role_input: HEAD}
+      child: *unlinked
+      neighbor: &filing_neighbor {person_id: 4, age: 40, is_tax_unit_head_or_spouse: true}
+    tax_units: {a: *return, b: *neighbor_return}
+    spm_units: {a: *family, b: *neighbor_return}
+    households: {a: *king, b: *neighbor_home}
+  # $25,000 is 26.4% then 25.04% of SMI for two. 9 × 535 + 3 × 496.
+  output: {wa_wccc: [6_303.0000, 0.0000]}
+
+- name: The neighbor reports filing status first beside the 17-year-old head
+  keywords: [own_school_or_income]
+  period: 2026
+  input:
+    people: {neighbor: *filing_neighbor, mother: *teen_filer, child: *unlinked}
+    tax_units: {b: *neighbor_return, a: *return}
+    spm_units: {b: *neighbor_return, a: *family}
+    households: {b: *neighbor_home, a: *king}
+  output: {wa_wccc: [0.0000, 6_303.0000]}

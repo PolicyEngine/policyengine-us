@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
     named_parents,
     outside_family,
@@ -40,10 +41,25 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     # RCW 43.216.814(3) bars asking whether the student's co-parent
     # can provide care. Check the links for each child separately.
     student = person("wa_wccc_high_school_parent", period)
-    waived_student = (
-        student
-        & parameters(period).gov.states.wa.dcyf.wccc.copay.equivalency_waiver_applies
-    )
+    p = parameters(period).gov.states.wa.dcyf.wccc
+    waived_student = person.filled_array(False)
+    if p.copay.equivalency_waiver_applies:
+        # Another person's answer can fill a blank with False. Infer school
+        # attendance only where the parent left the corresponding entry blank.
+        age = person("age", year)
+        k12 = where(
+            reported(person, "is_in_k12_school", year),
+            person("is_in_k12_school", year),
+            (age >= 5) & (age <= 17),
+        )
+        secondary = person("is_in_secondary_school", year)
+        limit = p.eligibility.income.equivalency_age_limit
+        studying = (k12 & ((age >= 14) | secondary)) | (
+            ~k12 & secondary & (age <= limit)
+        )
+        waived_student = student | (
+            studying & ~reported(person, "wa_wccc_high_school_parent", period)
+        )
     needs_activity = np.zeros(person.count, dtype=bool)
     for own, other in ((first, second), (second, first)):
         local = child & (own >= 0) & (units[own] == units)
@@ -110,8 +126,8 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | person("is_incapable_of_self_care", year)
         | student
     )
-    reported = spm_unit("meets_ccdf_activity_test", year)
-    return spm_unit.any(second_parent & ~may_qualify) & ~reported
+    activity_reported = spm_unit("meets_ccdf_activity_test", year)
+    return spm_unit.any(second_parent & ~may_qualify) & ~activity_reported
 
 
 class wa_wccc_eligible(Variable):

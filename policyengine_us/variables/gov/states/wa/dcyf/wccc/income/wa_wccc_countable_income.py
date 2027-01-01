@@ -12,13 +12,13 @@ def countable_sources(person, period, parameters, outside):
     # parent or a filer heading the family can have countable earnings.
     year = period.this_year
     minor_child = (
-        ~person("is_adult", year)
+        (person("age", year) < 18)
         & ~(
             person("is_parent", year)
             | (person("own_children_in_household", year) > 0)
             | (linked_child_count(person, year) > 0)
         )
-        & ~person("is_tax_unit_head_or_spouse", year)
+        & ~(person("is_tax_unit_head", year) | person("is_tax_unit_spouse", year))
     )
     earnings = (
         "employment_income",

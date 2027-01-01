@@ -823,3 +823,80 @@
     spm_units: {other: *waived, older: *too_old, unit: *at_limit}
     households: {other: *other_house, older: *older_house, unit: *student_house}
   output: {wa_wccc: [0.0000, 0.0000, 1000.0000]}
+
+# RCW 43.216.814(3). Equivalency training protects the co-parent through
+# age 21. Without the grandmother's wages, the full $12,000 / 12 is paid.
+- name: A neighbor reports student parent status beside mothers aged 21 and 22
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input:
+    people:
+      <<: *students
+      neighbor: &school_neighbor {<<: *neighbor, wa_wccc_high_school_parent: true}
+    tax_units: *student_returns
+    spm_units: {unit: *at_limit, older: *too_old, other: *other}
+    households: {unit: *student_house, older: *older_house, other: *other_house}
+  output: {wa_wccc: [1000.0000, 0.0000, 0.0000]}
+
+- name: The student parent reports first beside mothers aged 22 and 21
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input:
+    people:
+      neighbor: *school_neighbor
+      gran22: {<<: *worker, age: 58, person_id: 5}
+      mother22: {<<: *pupil, age: 22, person_id: 6}
+      child22: {<<: *child, person_id: 7, parent_1_id: 8, parent_2_id: 6}
+      father22: {<<: *father, person_id: 8}
+      worker: &school_gran {<<: *worker, age: 58}
+      parent: *pupil
+      child: &school_child {<<: *child, parent_1_id: 2, parent_2_id: 4}
+      fourth: *father
+    tax_units: {other: *other, older: {members: *older}, unit: {members: *four}}
+    spm_units: {other: *other, older: *too_old, unit: *at_limit}
+    households: {other: *other_house, older: *older_house, unit: *student_house}
+  output: {wa_wccc: [0.0000, 0.0000, 1000.0000]}
+
+- name: A neighbor reports K-12 attendance beside a mother aged 17 with no school entries
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input: &school_pair
+    people:
+      <<: *three_generations
+      parent: &school_teen {<<: *parent, age: 17}
+      neighbor: &k12_neighbor {<<: *neighbor, is_in_k12_school: true}
+    tax_units: {<<: *four_tax, other: *other}
+    spm_units: {unit: *at_limit, other: *other}
+    households: {unit: *student_house, other: *other_house}
+  # Age implies high school. The family has no income and pays no copay.
+  output: {wa_wccc: [1000.0000, 0.0000]}
+
+- name: The neighbor reports K-12 attendance first beside the mother aged 17
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input: &school_pair_reversed
+    people: {neighbor: *k12_neighbor, worker: *school_gran, parent: *school_teen, child: *school_child, fourth: *father}
+    tax_units: {other: *other, unit: {members: *four}}
+    spm_units: {other: *other, unit: *at_limit}
+    households: {other: *other_house, unit: *student_house}
+  output: {wa_wccc: [0.0000, 1000.0000]}
+
+- name: A mother aged 21 explicitly denies student parent status
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input:
+    <<: *school_pair
+    people:
+      <<: *three_generations
+      parent: &declined {<<: *pupil, wa_wccc_high_school_parent: false}
+      neighbor: *school_neighbor
+  # Her own answer controls. The idle father rules out aid.
+  output: {wa_wccc: [0.0000, 0.0000]}
+
+- name: The neighbor reports first beside the mother who denies student parent status
+  keywords: [own_school_or_income]
+  period: 2026-01
+  input:
+    <<: *school_pair_reversed
+    people: {neighbor: *school_neighbor, worker: *school_gran, parent: *declined, child: *school_child, fourth: *father}
+  output: {wa_wccc: [0.0000, 0.0000]}
