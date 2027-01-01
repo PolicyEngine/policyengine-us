@@ -1,0 +1,1 @@
+Apply the federal qualified business income deduction's wage and property limits separately when a person reports a second qualified business. Leave the second business entries at zero for a single business or an aggregated group.
