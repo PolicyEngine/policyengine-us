@@ -199,10 +199,11 @@ class wa_tanf_student_earnings_exempt(Variable):
     entity = Person
     label = "Washington TANF student earnings exemption"
     documentation = (
-        "A pupil's wages stay out through the month of the 18th birthday unless "
-        "social_security_birth_month and social_security_birth_day show a "
-        "birthday on the first. "
+        "A pupil's wages stay out through the month of the 18th birthday. "
         "Enter monthly_age for that month and the month before to show it. "
+        "If social_security_birth_month and social_security_birth_day show a "
+        "birthday on the first, they count from that month. At 18 they still "
+        "stay out while the pupil is in secondary school full time. "
         "The wages of a student of 19 or 20 stay out next to a younger sibling. "
         "They count when a child in the family could be the student's own: one who "
         "is at least 15 years younger. To show that the two are siblings, enter "
