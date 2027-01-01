@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_care_setting import (
     NJSSPCareSetting,
@@ -8,6 +9,13 @@ from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_care_setting impor
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
+
+
+def spouse_declines_ssi(person, period):
+    # SI 01415.058 J.1 includes a spouse who chooses not to apply.
+    spouse = _ssi_spouse_index(person, period)
+    claims = person("takes_up_ssi_if_eligible", period.this_year)
+    return (spouse >= 0) & claims & ~claims[np.maximum(spouse, 0)]
 
 
 class NJSSPLivingArrangement(Enum):
@@ -31,6 +39,9 @@ class nj_ssp_living_arrangement(Variable):
     reference = (
         "https://secure.ssa.gov/poms.nsf/lnx/0501415058#j1",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415025NY",
+        # Sections E.3 and F.4
+        "https://secure.ssa.gov/poms.nsf/lnx/0500520140",
+        "https://www.law.cornell.edu/cfr/text/20/416.2040",
     )
     documentation = """
     A separately purchasing couple sharing an address with others, or a couple
@@ -42,8 +53,12 @@ class nj_ssp_living_arrangement(Variable):
         care = person("nj_ssp_care_setting", period)
         federal = person("ssi_federal_living_arrangement", period)
         medical = federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
+        # 42 U.S.C. 1382(e)(1)(G) and 20 CFR 416.2040(c): a protected
+        # temporary stay keeps the supplement of the home.
         other_medical = (
-            person("ssi_lives_in_medical_treatment_facility", period) & ~medical
+            person("ssi_lives_in_medical_treatment_facility", period)
+            & ~medical
+            & ~person("ssi_temporary_institutionalization_applies", period)
         )
         ineligible_spouse = (
             _ssi_couple_total(
@@ -61,7 +76,7 @@ class nj_ssp_living_arrangement(Variable):
                 care == NJSSPCareSetting.CONGREGATE_CARE,
                 care == NJSSPCareSetting.RESIDENTIAL_HEALTH_CARE,
                 federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD,
-                ineligible_spouse & no_others,
+                (ineligible_spouse | spouse_declines_ssi(person, period)) & no_others,
             ],
             [
                 NJSSPLivingArrangement.NONE,

@@ -1,0 +1,154 @@
+# Dallas, two children. Monthly SMI = 112,239 × 0.84 / 12 = 7,856.73.
+# At monthly pay P, r = P / 7,856.73. The sliding fee is
+# P × (0.02 + (r - 0.01) × 0.0493 / 0.74 + 0.015 × r).
+# At 1,000 the notice shows 29.72. At 3,000 the unrounded F is 151.50012178…
+# 40 TAC §809.19(a)(2)(B) limits F to the latest assessed fee.
+- name: A yearly notice entry gives the monthly fee for all twelve months.
+  period: 2027
+  input: &annual
+    people: &people
+      parent: &parent {age: 30, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      child: &child {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      sibling: &sibling {<<: *child, age: 6}
+    spm_units:
+      unit: &assessed
+        <<: &unit
+          members: [parent, child, sibling]
+          spm_unit_size: 3
+          spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tx_ccs_fee_set_at_review: 29.72
+    households:
+      home: &home
+        members: [parent, child, sibling]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+  output:
+    # 12 × (500 - 29.72)
+    tx_ccs: 5_643.3600
+
+- name: A January notice lasts through December.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: &january {<<: *unit, tx_ccs_fee_set_at_review: {2027-01: 29.72}}
+  output:
+    tx_ccs: {2027-12: 470.2800, 2027: 5_643.3600}
+
+- name: A higher July assessment lets the computed fee apply again.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit:
+        <<: *unit
+        tx_ccs_fee_set_at_review: {2027-01: 29.72, 2027-07: 300}
+  output:
+    # 6 × (500 - 29.72) + 6 × (500 - F)
+    tx_ccs: {2027-06: 470.2800, 2027-07: 348.4999, 2027: 4_912.6793}
+
+- name: A zero assessment leaves the whole bill covered.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: {<<: *unit, tx_ccs_fee_set_at_review: 0}
+  output:
+    tx_ccs: 6_000.0000
+
+- name: The assessed fee applies after three waived months.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit:
+        <<: *assessed
+        tx_ccs_homeless_fee_waived: {2027-01: true, 2027-02: true, 2027-03: true}
+  output:
+    # 3 × 500 + 9 × (500 - 29.72)
+    tx_ccs: 5_732.5200
+
+- name: No entry leaves the sliding fee unchanged.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units: {unit: *unit}
+  output: &uncapped
+    # 6,000 - 12F
+    tx_ccs: 4_181.9985
+
+- name: A yearly website default leaves the sliding fee unchanged.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: {<<: *unit, tx_ccs_fee_set_at_review: -1}
+  output: *uncapped
+
+- name: Lower pay can reduce the fee below the assessment.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: {<<: *unit, tx_ccs_fee_set_at_review: 200}
+  output: *uncapped
+
+- name: An assessment from the previous December expires at year end in the model.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: {<<: *unit, tx_ccs_fee_set_at_review: {2026-12: 29.72}}
+  output: *uncapped
+
+- name: A negative July entry does not cancel a January assessment.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit:
+        <<: *unit
+        tx_ccs_fee_set_at_review: {2027-01: 29.72, 2027-07: -2}
+  output:
+    tx_ccs: 5_643.3600
+
+- name: A July notice has no effect in June.
+  period: 2027
+  input:
+    <<: *annual
+    spm_units:
+      unit: &july {<<: *unit, tx_ccs_fee_set_at_review: {2027-07: 29.72}}
+  output:
+    # 6 × (500 - F) + 6 × (500 - 29.72)
+    tx_ccs: {2027-06: 348.4999, 2027-07: 470.2800, 2027: 4_912.6793}
+
+- name: A second family's July notice leaves the first family's January fee intact.
+  period: 2027
+  input:
+    people: &both
+      <<: *people
+      p2: *parent
+      c2: *child
+      s2: *sibling
+    spm_units:
+      first: *january
+      second: &second {<<: *july, members: [p2, c2, s2]}
+    households:
+      a: *home
+      b: &other {<<: *home, members: [p2, c2, s2]}
+  output:
+    tx_ccs: [5_643.3600, 4_912.6793]
+
+- name: Reversing the families preserves each family's fee.
+  period: 2027
+  input:
+    people: *both
+    spm_units:
+      second: *second
+      first: *january
+    households:
+      b: *other
+      a: *home
+  output:
+    tx_ccs: [4_912.6793, 5_643.3600]

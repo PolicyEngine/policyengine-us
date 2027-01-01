@@ -145,14 +145,21 @@ class ca_tanf_has_other_adult(Variable):
     entity = SPMUnit
     label = "CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse"
     documentation = (
-        "MPP 82-820.3 excludes adults established to be neither a parent nor a "
-        "parent's spouse. Each child needs two distinct parent IDs and a parent "
-        "in the unit. Family links and explicit nonspouse entries can disprove "
-        "a marriage inferred from ages. With incomplete or ambiguous evidence, "
-        "keep the existing membership and parent estimates. If these count an "
-        "extra adult, the grant keeps January's maximum all year. Without ids, a "
-        "unique unused own-child count in the unit takes precedence over filing "
-        "status."
+        "The unit excludes SSI/SSP recipients. MPP 82-820.3 excludes adults "
+        "established to be neither a parent nor a parent's spouse. Each child "
+        "needs two distinct parent IDs and a parent in the unit. Family links and "
+        "explicit nonspouse entries can disprove a marriage inferred from ages. "
+        "One link each is enough for a grown sibling, a grandparent, an aunt or an "
+        "uncle: the unit excludes them and their income when every child names a "
+        "parent in the SPM unit, the ids show the relation and the adult has no "
+        "qualifying role. Take a parent, a child and a grown sibling in Los Angeles "
+        "in 2026. Removing $6,900 of counted sibling wages raises the grant by "
+        "$4,011 because the two-person maximum is $2,889 lower. With no income the "
+        "grant falls by $2,889. With "
+        "other incomplete or ambiguous evidence, keep the existing membership and "
+        "parent estimates. If these count an extra adult, the grant keeps "
+        "January's maximum all year. Without ids, a unique unused own-child count "
+        "in the unit takes precedence over filing status."
     )
     definition_period = YEAR
     defined_for = StateCode.CA

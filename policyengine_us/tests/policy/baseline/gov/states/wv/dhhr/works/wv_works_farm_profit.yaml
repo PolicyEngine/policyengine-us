@@ -1,0 +1,617 @@
+# W. Va. Code 9-9-3(j), Income Maintenance Manual 3.4.1.A, 4.5.2.A,
+# 4.5.4.A and Chapter 4 Appendix A. All grants below are annual.
+- name: A parent's farm profit exceeds the gross limit
+  period: 2026
+  input: &home
+    people: &family
+      parent: &farmer {age: 35, farm_operations_income: 48_000}
+      older: &older {age: 8}
+      younger: &younger {age: 6}
+    tax_units: &three {unit: {members: [parent, older, younger]}}
+    spm_units: *three
+    households: {home: {members: [parent, older, younger], state_code: WV}}
+  output:
+    wv_works: 0.0000  # 48,000 / 12 = 4,000 > 991.
+
+- name: The earned income disregard applies to farm profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: &small {age: 35, farm_operations_income: 7_200}}
+  output:
+    wv_works: 2184.0000  # 12 * (542 - 0.6 * 600).
+
+- name: The minimum payment raises a small grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_500}}
+  output:
+    wv_works: 420.0000  # 542 - 0.6 * 875 = 17, raised to 35 * 12.
+
+- name: Twenty cents below the net limit still qualifies
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_836}}
+  output:
+    wv_works: 420.0000  # 0.6 * 903 = 541.80 < 542, so 35 * 12.
+
+- name: Forty cents over the net limit disqualifies the family
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_848}}
+  output:
+    wv_works: 0.0000  # 0.6 * 904 = 542.40 > 542.
+
+- name: A farm loss contributes zero
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: -6_000}}
+  output:
+    wv_works: 6504.0000  # 12 * (542 - 0).
+
+- name: A farm loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, employment_income_before_lsr: 4_800, farm_operations_income: -6_000}
+  output:
+    wv_works: 3624.0000  # 12 * (542 - 0.6 * 400).
+
+- name: Wages and farm profit together exceed the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {<<: *small, employment_income_before_lsr: 4_800}}
+  output:
+    wv_works: 0.0000  # (4,800 + 7,200) / 12 = 1,000 > 991.
+
+- name: At the gross limit child care reduces countable income
+  period: 2026
+  input: &care
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 11_892}}
+    spm_units: {unit: {members: [parent, older, younger], childcare_expenses: 1_200}}
+  output:
+    wv_works: 568.8000  # 11,892 / 12 = 991, so 12 * (542 - 0.6 * 991 + 100).
+
+- name: Child care cannot restore eligibility above the gross limit
+  period: 2026
+  input:
+    <<: *care
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 11_904}}
+  output:
+    wv_works: 0.0000  # 11,904 / 12 = 992 > 991 before child care.
+
+- name: The parent's spouse farms and files separately
+  period: 2026
+  input: &couple
+    people: &four
+      <<: *family
+      parent: &mother {age: 35, person_id: 1}
+      adult: &father {<<: *farmer, person_id: 2}
+    tax_units:
+      <<: *three
+      other: {members: [adult]}
+    marital_units:
+      spouses: {members: [parent, adult]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units: {unit: {members: [parent, older, younger, adult]}}
+    households: {home: {members: [parent, older, younger, adult], state_code: WV}}
+  output:
+    wv_works: 0.0000  # The spouse's 4,000 a month exceeds the four-person limit.
+
+- name: An unmarried father's own child count identifies him
+  period: 2026
+  input:
+    <<: *couple
+    marital_units: &single
+      parent: {members: [parent]}
+      adult: {members: [adult]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    people: {<<: *four, adult: {<<: *father, own_children_in_household: 2}}
+  output:
+    wv_works: 0.0000  # 0.6 * 4,000 = 2,400 > 612.
+
+- name: Both children's IDs identify their unmarried father
+  period: 2026
+  input: &unmarried
+    <<: *couple
+    marital_units: *single
+    people:
+      <<: *four
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 6, parent_1_id: 1, parent_2_id: 2}
+  output:
+    wv_works: 0.0000  # 0.6 * 4,000 = 2,400 > 612.
+
+- name: A separate unmarried filer without links or a count remains unidentified
+  period: 2026
+  input:
+    <<: *unmarried
+    people: *four
+  output:
+    wv_works: 7344.0000  # No identified parental earnings, 12 * 612.
+
+- name: A grandfather on his own return keeps his farm profit outside the group
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &extended
+      <<: *four
+      adult: &grandfather {age: 62, person_id: 2, farm_operations_income: 30_000}
+  output:
+    wv_works: 7344.0000  # The existing size remains four, 12 * 612.
+
+- name: The children's IDs point only to their parent beside a farming grandfather
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      <<: *extended
+      older: {age: 8, parent_1_id: 1}
+      younger: {age: 6, parent_1_id: 1}
+  output:
+    wv_works: 7344.0000  # The parent earns zero, 12 * 612.
+
+- name: A grandmother raising grandchildren is outside the parent assumption
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 62, is_grandparent_raising_grandchild: true, farm_operations_income: 48_000}
+  output:
+    wv_works: 6504.0000  # No parental earnings, 12 * 542.
+
+- name: A minor child's farm profit is exempt
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &no_income {age: 35}
+      older: {age: 16, farm_operations_income: 5_000}
+      younger: *younger
+  output:
+    wv_works: 6504.0000  # The child's 5,000 is excluded, 12 * 542.
+
+- name: A distinct entered monthly total already covers all earnings
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *farmer
+        tanf_gross_earned_income:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+  output:
+    wv_works: 4344.0000  # 12 * (542 - 0.6 * 300).
+
+- name: The 2023 payment standard applies to the same type of earnings
+  period: 2023
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 4_800}}
+  output:
+    wv_works: 924.0000  # 12 * (317 - 0.6 * 400).
+
+- name: Five households keep their own farm income and state rules
+  period: 2026
+  input:
+    people:
+      high: *farmer
+      a: *older
+      b: *younger
+      low: *small
+      c: *older
+      d: *younger
+      parent: *mother
+      e: *older
+      f: *younger
+      grandfather: *grandfather
+      zero: *no_income
+      g: *older
+      h: *younger
+      ohio: *farmer
+      i: *older
+      j: *younger
+    tax_units:
+      high: &high {members: [high, a, b]}
+      low: &low {members: [low, c, d]}
+      parent: &parent {members: [parent, e, f]}
+      grandfather: &own {members: [grandfather]}
+      zero: &zero {members: [zero, g, h]}
+      ohio: &ohio {members: [ohio, i, j]}
+    spm_units:
+      high: *high
+      low: *low
+      extended: &together {members: [parent, e, f, grandfather]}
+      zero: *zero
+      ohio: *ohio
+    households:
+      high: &wv_high {<<: *high, state_code: WV}
+      low: &wv_low {<<: *low, state_code: WV}
+      extended: &wv_extended {<<: *together, state_code: WV}
+      zero: &wv_zero {<<: *zero, state_code: WV}
+      ohio: &oh {<<: *ohio, state_code: OH}
+  output:
+    # 4,000 > 991, then 12 * (542 - 360), 12 * 612 and 12 * 542.
+    wv_works: [0.0000, 2184.0000, 7344.0000, 6504.0000, 0.0000]
+    # Ohio ACT 297 gives 640 * 12 for three under the unchanged OWF inputs.
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 7680.0000]
+
+- name: Reversing household order preserves each grant
+  period: 2026
+  input:
+    people:
+      ohio: *farmer
+      i: *older
+      j: *younger
+      zero: *no_income
+      g: *older
+      h: *younger
+      parent: *mother
+      e: *older
+      f: *younger
+      grandfather: *grandfather
+      low: *small
+      c: *older
+      d: *younger
+      high: *farmer
+      a: *older
+      b: *younger
+    tax_units:
+      ohio: *ohio
+      zero: *zero
+      grandfather: *own
+      parent: *parent
+      low: *low
+      high: *high
+    spm_units:
+      ohio: *ohio
+      zero: *zero
+      extended: *together
+      low: *low
+      high: *high
+    households:
+      ohio: *oh
+      zero: *wv_zero
+      extended: *wv_extended
+      low: *wv_low
+      high: *wv_high
+  output:
+    # Ohio is outside WV, then 12 * 542, 12 * 612, 12 * (542 - 360), 4,000 > 991.
+    wv_works: [0.0000, 6504.0000, 7344.0000, 2184.0000, 0.0000]
+    # Ohio still pays 12 * 640 under ACT 297.
+    oh_owf: [7680.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: A grandfather's count can refer to his grown child
+  period: 2026
+  input: &generations
+    <<: *unmarried
+    people: &generations_people
+      parent: *no_income
+      adult: {age: 62, own_children_in_household: 1, farm_operations_income: 30_000}
+      older: {age: 9}
+      younger: {age: 4}
+  output:
+    wv_works: 7344.0000  # 62 - 35 = 27, so keep 12 * 612.
+
+- name: The grandfather's only linked child is an adult
+  period: 2026
+  input: &linked
+    <<: *generations
+    people: &linked_people
+      parent: {age: 35, person_id: 11, parent_1_id: 12}
+      adult: {age: 62, person_id: 12, own_children_in_household: 1, farm_operations_income: 30_000}
+      older: {age: 9, person_id: 13, parent_1_id: 11}
+      younger: {age: 4, person_id: 14, parent_1_id: 11}
+  output:
+    wv_works: 7344.0000  # The children name the parent with no income, 12 * 612.
+
+- name: The linked family reports a three-person assistance group
+  period: 2026
+  input:
+    <<: *linked
+    spm_units:
+      unit:
+        members: [parent, older, younger, adult]
+        wv_works_assistance_group_size:
+          2026-01: 3
+          2026-02: 3
+          2026-03: 3
+          2026-04: 3
+          2026-05: 3
+          2026-06: 3
+          2026-07: 3
+          2026-08: 3
+          2026-09: 3
+          2026-10: 3
+          2026-11: 3
+          2026-12: 3
+  output:
+    wv_works: 6504.0000  # Parent and two children, 12 * 542.
+
+- name: The filer claims another possible parent and both children
+  period: 2026
+  input: &shared_return
+    <<: *generations
+    tax_units: {unit: {members: [adult, parent, older, younger]}}
+    people: &shared_people
+      <<: *generations_people
+      adult: *grandfather
+  output:
+    wv_works: 7344.0000  # Both adults could be parents, keep 12 * 612.
+
+- name: One missing link does not make the grandfather a parent
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      <<: *shared_people
+      parent: *mother
+      older: {age: 9, person_id: 3, parent_1_id: 1}
+      younger: {age: 4, person_id: 4}
+  output:
+    wv_works: 7344.0000  # The older child names the other adult, 12 * 612.
+
+- name: Both children identify the older farmer as their second parent
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      parent: *mother
+      adult: *grandfather
+      older: {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+  output:
+    wv_works: 0.0000  # 30,000 / 12 = 2,500 > 1,196.
+
+- name: A farming aunt claims her sister and her sister's two children
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      <<: *shared_people
+      adult: {age: 45, farm_operations_income: 30_000}
+      parent: {age: 35, own_children_in_household: 2}
+  output:
+    wv_works: 7344.0000  # Only the sister is identified, 12 * 612.
+
+- name: A grown sibling on the parent's return farms
+  period: 2026
+  input: &siblings
+    <<: *home
+    marital_units: &three_single
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    people:
+      parent: *no_income
+      older: {age: 19, farm_operations_income: 3_600}
+      younger: {age: 4}
+  output:
+    wv_works: 6504.0000  # No identified parent's earnings, 12 * 542.
+
+- name: The family reports a two-person group excluding the grown sibling
+  period: 2026
+  input:
+    <<: *siblings
+    spm_units:
+      unit:
+        members: [parent, older, younger]
+        wv_works_assistance_group_size:
+          2026-01: 2
+          2026-02: 2
+          2026-03: 2
+          2026-04: 2
+          2026-05: 2
+          2026-06: 2
+          2026-07: 2
+          2026-08: 2
+          2026-09: 2
+          2026-10: 2
+          2026-11: 2
+          2026-12: 2
+  output:
+    wv_works: 5760.0000  # Parent and minor child, 12 * 480.
+
+- name: Complete earnings equal average wages from January through June
+  period: 2026
+  input: &seasonal
+    <<: *siblings
+    people: &seasonal_people
+      parent: &seasonal_parent
+        age: 35
+        employment_income_before_lsr: 6_000
+        farm_operations_income: 6_000
+        tanf_gross_earned_income:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 1_500
+          2026-08: 1_500
+          2026-09: 1_500
+          2026-10: 1_500
+          2026-11: 1_500
+          2026-12: 1_500
+      older: {age: 9}
+      younger: {age: 4}
+  output:
+    wv_works: 1452.0000  # 6 * (542 - 0.6 * 500), then 1,500 > 991.
+
+- name: Complete earnings equal average wages from July through December
+  period: 2026
+  input:
+    <<: *seasonal
+    people:
+      <<: *seasonal_people
+      parent:
+        <<: *seasonal_parent
+        tanf_gross_earned_income:
+          2026-01: 1_500
+          2026-02: 1_500
+          2026-03: 1_500
+          2026-04: 1_500
+          2026-05: 1_500
+          2026-06: 1_500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+  output:
+    wv_works: 1452.0000  # 1,500 > 991, then 6 * (542 - 0.6 * 500).
+
+- name: A sibling eleven years older cannot be the alternative parent
+  period: 2026
+  input: &age_gap
+    <<: *siblings
+    people: &ages
+      parent: {age: 43, farm_operations_income: 30_000}
+      older: {age: 19}
+      younger: *older
+  output:
+    wv_works: 0.0000  # 19 - 8 < 12, so 2,500 > 991.
+
+- name: A sibling twelve years older makes the return ambiguous
+  period: 2026
+  input:
+    <<: *age_gap
+    people: {<<: *ages, older: {age: 20}}
+  output:
+    wv_works: 6504.0000  # 20 - 8 = 12, keep 12 * 542.
+
+- name: A sibling thirteen years older also makes the return ambiguous
+  period: 2026
+  input:
+    <<: *age_gap
+    people: {<<: *ages, older: {age: 21}}
+  output:
+    wv_works: 6504.0000  # 21 - 8 > 12, keep 12 * 542.
+
+- name: The eight-year-old names the farmer despite a sibling aged twenty
+  period: 2026
+  input:
+    <<: *age_gap
+    people:
+      parent: {age: 43, person_id: 1, farm_operations_income: 30_000}
+      older: {age: 20, person_id: 2}
+      younger: {age: 8, person_id: 3, parent_1_id: 1}
+  output:
+    wv_works: 0.0000  # The link identifies the parent, 2,500 > 991.
+
+- name: An eleven-year gap makes the father's count unambiguous
+  period: 2026
+  input: &count_gap
+    <<: *unmarried
+    people: &count_people
+      parent: {age: 24}
+      adult: {age: 35, own_children_in_household: 2, farm_operations_income: 48_000}
+      older: {age: 4}
+      younger: {age: 2}
+  output:
+    wv_works: 0.0000  # 35 - 24 < 12, so 4,000 > 1,196.
+
+- name: A twelve-year gap makes the father's count ambiguous
+  period: 2026
+  input:
+    <<: *count_gap
+    people: {<<: *count_people, parent: {age: 23}}
+  output:
+    wv_works: 7344.0000  # 35 - 23 = 12, keep 12 * 612.
+
+- name: A thirteen-year gap also makes the father's count ambiguous
+  period: 2026
+  input:
+    <<: *count_gap
+    people: {<<: *count_people, parent: {age: 22}}
+  output:
+    wv_works: 7344.0000  # 35 - 22 > 12, keep 12 * 612.
+
+- name: A grandfather's links and an unmarried father's links stay separate
+  period: 2026
+  input: &linked_pair
+    people:
+      <<: *linked_people
+      mother: *mother
+      father: *father
+      a: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      b: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      <<: *single
+      mother: {members: [mother]}
+      father: {members: [father]}
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      <<: *three
+      adult: {members: [adult]}
+      mother: {members: [mother, a, b]}
+      father: {members: [father]}
+    spm_units:
+      generations: &generations_unit {members: [parent, older, younger, adult]}
+      parents: &parents_unit {members: [mother, a, b, father]}
+    households:
+      generations: &generations_home {<<: *generations_unit, state_code: WV}
+      parents: &parents_home {<<: *parents_unit, state_code: WV}
+  output:
+    wv_works: [7344.0000, 0.0000]  # 12 * 612, then 4,000 > 1,196.
+
+- name: The unmarried father's family comes before the grandfather's
+  period: 2026
+  input:
+    <<: *linked_pair
+    spm_units: {parents: *parents_unit, generations: *generations_unit}
+    households: {parents: *parents_home, generations: *generations_home}
+  output:
+    wv_works: [0.0000, 7344.0000]  # 4,000 > 1,196, then 12 * 612.
+
+- name: One parent's entered totals leave another parent's farm profit countable
+  period: 2026
+  input: &earnings_pair
+    people: {<<: *seasonal_people, high: *farmer, a: *older, b: *younger}
+    marital_units:
+      <<: *three_single
+      high: {members: [high]}
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units: &two_returns {seasonal: &seasonal_unit {members: [parent, older, younger]}, high: *high}
+    spm_units: *two_returns
+    households:
+      seasonal: &seasonal_home {<<: *seasonal_unit, state_code: WV}
+      high: *wv_high
+  output:
+    wv_works: [1452.0000, 0.0000]  # 6 * (542 - 0.6 * 500), then 4,000 > 991.
+
+- name: The parent without entered totals comes first
+  period: 2026
+  input:
+    <<: *earnings_pair
+    spm_units: {high: *high, seasonal: *seasonal_unit}
+    households: {high: *wv_high, seasonal: *seasonal_home}
+  output:
+    wv_works: [0.0000, 1452.0000]  # 4,000 > 991, then 6 * (542 - 0.6 * 500).

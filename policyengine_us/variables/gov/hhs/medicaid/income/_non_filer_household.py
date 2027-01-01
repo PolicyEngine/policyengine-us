@@ -8,8 +8,11 @@ from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
+    medicaid_step_parent_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
     has_parent_ids,
     group_member_indices,
     household_has_parent_ids,
@@ -72,6 +75,58 @@ def claimed_spouse_index(person, period):
     return spouse
 
 
+def _shared_child(person, period, in_law_unit, spouse):
+    """Identify the sole remaining child of an otherwise excluded filer."""
+    reported = person("own_children_in_household", period)
+    dependent = person("is_tax_unit_dependent", period)
+    step = medicaid_step_parent_index(person, period)
+    explained = linked_child_count(person, period) + np.bincount(
+        step[step >= 0], minlength=person.count
+    )
+    available = (
+        (reported == explained + 1)
+        & (reported > person.tax_unit.sum(dependent))
+        & person("is_tax_unit_head_or_spouse", period)
+    )
+    target = np.full(person.count, -1, dtype=int)
+    if not np.any(available):
+        return target
+    first, second = co_resident_parent_indices(person, period)
+    family = person.family.reference_entity.members_entity_id
+    unit = person.tax_unit.reference_entity.members_entity_id
+    age = person("age", period)
+    open_slot = (person("parent_1_id", period) == 0) | (
+        person("parent_2_id", period) == 0
+    )
+    eligible = (
+        dependent
+        & ~has_parent_ids(person, period)
+        & (person.marital_unit.nb_persons() == 1)
+        & (age < person.tax_unit.max(np.where(spouse >= 0, age, 0)))
+        & person("medicaid_non_filer_child_age_eligible", period)
+    )
+    own = np.arange(person.count)
+    count = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        possible = (
+            available
+            & (member >= 0)
+            & open_slot[member]
+            & (family == family[member])
+            & (age >= age[member] + PARENT_AGE_GAP)
+            & (first[member] != own)
+            & (second[member] != own)
+            & (step[member] != own)
+        )
+        count += possible
+        target = np.where(
+            possible & eligible[member] & (in_law_unit[member] == unit), member, target
+        )
+    unique = (count == 1) & (target >= 0)
+    candidates = np.bincount(target[unique], minlength=person.count)
+    return np.where(unique & (candidates[target] == 1), target, -1)
+
+
 def in_law_rule(person, period):
     """Return a test of whether one person is an in-law, not a parent, of another.
 
@@ -81,7 +136,8 @@ def in_law_rule(person, period):
     parents of the other spouse, or of anyone else whom the other return
     claims. Nor is such a filer's own spouse on a third return, or the
     person's spouse. Parent ids decide first: callers use this only for people
-    without ids.
+    without ids. A younger child can be shared when a reported count
+    leaves exactly one place and the links identify just one candidate.
     """
     spouse = claimed_spouse_index(person, period)
     if not np.any(spouse >= 0):
@@ -97,12 +153,18 @@ def in_law_rule(person, period):
         couple.nb_persons() == 2, couple.sum(filer_unit) - filer_unit, -1
     )
 
+    shared = _shared_child(person, period, in_law_unit, spouse)
+
     def is_in_law(parent, child):
         unit = in_law_unit[child]
-        return (unit >= 0) & (
-            (filer_unit[parent] == unit)
-            | (partner_unit[parent] == unit)
-            | (spouse[child] == parent)
+        return (
+            (unit >= 0)
+            & (shared[parent] != child)
+            & (
+                (filer_unit[parent] == unit)
+                | (partner_unit[parent] == unit)
+                | (spouse[child] == parent)
+            )
         )
 
     return is_in_law
