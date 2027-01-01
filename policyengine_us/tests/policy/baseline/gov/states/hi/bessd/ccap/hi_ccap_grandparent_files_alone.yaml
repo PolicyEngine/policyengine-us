@@ -1137,3 +1137,44 @@
       - - {<<: *cent_chart, index: 1}
   output:
     hi_ccap: {2026-01: [0.0000, 172.5909, 0.0000, 172.5900, 0.0000, 0.0000]}
+
+# Exhibit II for two. At $0 in January there is no copay, so aid is
+# $7,200 / 12 = $600. At the other chart point and in the other eleven
+# months, $60,000 / 12 = $5,000 exceeds $4,749. The other home always
+# has $5,000 a month and receives nothing.
+- name: January chart at zero beside a monthly entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *chart_first
+    people:
+      m1: &rich_chart_mother {<<: *chart_mother, employment_income_before_lsr: 60_000}
+      g1: *grandmother
+      c1: *chart_child
+      m2: *richer_m2
+      g2: *g2
+      c2: *c2
+    axes:
+      - - &zero_chart {<<: *chart, min: 0, max: 5_000, count: 2}
+  output:
+    hi_ccap: {2026-01: [600.0000, 0.0000, 0.0000, 0.0000]}
+    hi_child_care_subsidies: [600.0000, 0.0000, 0.0000, 0.0000]
+
+# Reverse the homes. Only the second has a $0 month and receives $600.
+- name: January chart at zero beside a monthly entry in reverse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *chart_second
+    people:
+      m2: *richer_m2
+      g2: *g2
+      c2: *c2
+      m1: *rich_chart_mother
+      g1: *grandmother
+      c1: *chart_child
+    axes:
+      - - {<<: *zero_chart, index: 1}
+  output:
+    hi_ccap: {2026-01: [0.0000, 600.0000, 0.0000, 0.0000]}
+    hi_child_care_subsidies: [0.0000, 600.0000, 0.0000, 0.0000]

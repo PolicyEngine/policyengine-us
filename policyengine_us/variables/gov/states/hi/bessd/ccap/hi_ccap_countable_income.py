@@ -56,6 +56,25 @@ def within_monthly_limit(annual_cents, monthly_limit):
     return annual_cents <= ceiling
 
 
+def charted(spm_unit, name, period):
+    """Identify units whose chart sets this month's income, including zero."""
+    simulation = spm_unit.simulation
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    homes = len(situation.get("spm_units", {})) or 1
+    dates = (str(period), str(period.this_year))
+    result = spm_unit.filled_array(False)
+    for dimension in situation.get("axes") or []:
+        for axis in dimension:
+            if axis.get("name") == name and str(axis.get("period")) in dates:
+                # Core repeats the original units in order at each chart point.
+                result[axis.get("index", 0) :: homes] = True
+    return result
+
+
 def annual_income_cents(spm_unit, period, parameters):
     # Preserve direct monthly inputs. For calculated income, compare before
     # Core stores the monthly result in single precision. Core also stores zero
@@ -65,9 +84,9 @@ def annual_income_cents(spm_unit, period, parameters):
     direct = np.zeros(spm_unit.count)
     if entered.any():
         monthly = spm_unit(name, period).astype(np.float64)
-        # Chart values have no individual entry. Omitted rows hold zero,
-        # so any nonzero amount was supplied.
-        entered |= monthly != 0
+        # A chart can set zero without an individual entry. Omitted rows
+        # also hold zero, so every nonzero amount was supplied.
+        entered |= charted(spm_unit, name, period) | (monthly != 0)
         direct = np.rint(monthly * 100) * MONTHS_IN_YEAR
     if entered.all():
         return direct
