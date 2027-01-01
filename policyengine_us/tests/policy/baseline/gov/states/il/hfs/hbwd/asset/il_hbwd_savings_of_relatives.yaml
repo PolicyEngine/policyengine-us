@@ -1,0 +1,333 @@
+# 89 Ill. Adm. Code 120.510(a), amended effective March 25, 2022:
+# "To be eligible for medical assistance under Health Benefits for Workers with
+# Disabilities, an individual must meet all of the following eligibility requirements"
+# "9) Have non-exempt assets at or below $25,000."
+# https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510
+# Illinois HFS: "Have countable assets of $25,000 or less - The applicant must
+# provide information about the assets owned, such as bank accounts, savings
+# accounts, motor vehicles, property, stocks, bonds, etc."
+# https://hfs.illinois.gov/medicalprograms/hbwd/eligibility.html
+
+- name: A. An adult worker lives with a mother whose savings exceed the limit
+  period: 2025-01
+  input: &home
+    people:
+      worker: &worker
+        age: 25
+        is_disabled: true
+        employment_income: 30_000
+        bank_account_assets: 1_000
+      mother: &mother
+        age: 52
+        employment_income: 35_000
+        bank_account_assets: 40_000
+    tax_units: &returns
+      worker_return: {members: [worker]}
+      mother_return: {members: [mother]}
+    marital_units: &singles
+      single_worker: {members: [worker]}
+      single_mother: {members: [mother]}
+    spm_units: &units
+      family: {members: [worker, mother]}
+    households: &homes
+      home: {members: [worker, mother], state_code: IL}
+  output: &adult
+    il_hbwd_countable_assets: [1_000.0000, 40_000.0000]
+    il_hbwd_asset_eligible: [true, false]
+    il_hbwd_eligible: [true, false]
+
+- name: B. Exactly $25,000 belongs to the worker
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, bank_account_assets: 25_000}
+      mother: *mother
+  output:
+    <<: *adult
+    il_hbwd_countable_assets: [25_000.0000, 40_000.0000]
+
+- name: C. The worker exceeds the limit by one cent
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, bank_account_assets: 25_000.01}
+      mother: *mother
+  output:
+    il_hbwd_countable_assets: [25_000.0100, 40_000.0000]
+    il_hbwd_asset_eligible: [false, false]
+    il_hbwd_eligible: [false, false]
+
+- name: D. Both balances together are below the limit
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: *worker
+      mother: {<<: *mother, bank_account_assets: 20_000}
+  output:
+    il_hbwd_countable_assets: [1_000.0000, 20_000.0000]
+    il_hbwd_asset_eligible: [true, true]
+    il_hbwd_eligible: [true, false]
+
+- name: E. Spouses on a joint return share $1,000 plus $40,000
+  period: 2025-01
+  input:
+    people:
+      worker: *worker
+      partner: &partner {age: 27, bank_account_assets: 40_000}
+    marital_units: &couple
+      couple: {members: [worker, partner]}
+    tax_units: *couple
+    spm_units: *couple
+    households: &pair
+      home: {members: [worker, partner], state_code: IL}
+  output: &combined
+    il_hbwd_countable_assets: [41_000.0000, 41_000.0000]
+    il_hbwd_asset_eligible: [false, false]
+    il_hbwd_eligible: [false, false]
+
+- name: F. Joint filers supply roles without a marital unit
+  period: 2025-01
+  input:
+    people:
+      worker: {<<: *worker, tax_unit_role_input: HEAD}
+      partner: {<<: *partner, tax_unit_role_input: SPOUSE}
+    tax_units: *couple
+    spm_units: *couple
+    households: *pair
+  output: *combined
+
+- name: G. An unmarried partner files separately
+  period: 2025-01
+  input:
+    people:
+      worker: *worker
+      partner: {<<: *partner, employment_income: 10_000}
+    tax_units: &separate
+      first: {members: [worker]}
+      second: {members: [partner]}
+    marital_units: *separate
+    spm_units: *couple
+    households: *pair
+  output:
+    il_hbwd_countable_assets: [1_000.0000, 40_000.0000]
+    il_hbwd_asset_eligible: [true, false]
+
+- name: H. Only the unit balance is known
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: {age: 25, is_disabled: true, employment_income: 30_000}
+      mother: {age: 52, employment_income: 35_000}
+    spm_units:
+      family: {members: [worker, mother], spm_unit_cash_assets: 41_000}
+  output: *combined
+
+- name: I. The minor keeps the unit total and the adult counts her own balance
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, age: 17, employment_income: 10_000}
+      mother: *mother
+  output:
+    il_hbwd_countable_assets: [41_000.0000, 40_000.0000]
+    il_hbwd_asset_eligible: [false, false]
+
+- name: A. Annual Medicaid uses January HBWD eligibility
+  period: 2025
+  input: *home
+  output:
+    is_medicaid_eligible: [true, false]
+
+- name: A. March retains the unit total
+  period: 2022-03
+  input: &home_2022
+    <<: *home
+    people:
+      worker:
+        age: {2022: 25}
+        is_disabled: {2022: true}
+        employment_income: {2022: 30_000}
+        bank_account_assets: {2022: 1_000}
+      mother:
+        age: {2022: 52}
+        employment_income: {2022: 35_000}
+        bank_account_assets: {2022: 40_000}
+    households:
+      home: {members: [worker, mother], state_code: {2022: IL}}
+  output:
+    il_hbwd_countable_assets: [41_000.0000, 41_000.0000]
+
+- name: A. April starts individual counting
+  period: 2022-04
+  input: *home_2022
+  output:
+    il_hbwd_countable_assets: [1_000.0000, 40_000.0000]
+
+- name: A. Only the second family reports a total
+  period: 2025-01
+  input:
+    people:
+      worker: *worker
+      mother: *mother
+      other: &other {age: 40, is_disabled: true, employment_income: 30_000}
+    tax_units: {<<: *returns, other_return: &alone {members: [other]}}
+    marital_units: {<<: *singles, other_single: *alone}
+    spm_units:
+      <<: *units
+      other_unit: &total {members: [other], spm_unit_cash_assets: 30_000}
+    households:
+      <<: *homes
+      other_home: &other_home {members: [other], state_code: IL}
+  output:
+    il_hbwd_countable_assets: [1_000.0000, 40_000.0000, 30_000.0000]
+    il_hbwd_asset_eligible: [true, false, false]
+
+- name: A. Only the first family reports a total
+  period: 2025-01
+  input:
+    people:
+      other: *other
+      worker: *worker
+      mother: *mother
+    tax_units:
+      other_return: *alone
+      worker_return: {members: [worker]}
+      mother_return: {members: [mother]}
+    marital_units:
+      other_single: *alone
+      single_worker: {members: [worker]}
+      single_mother: {members: [mother]}
+    spm_units:
+      other_unit: *total
+      family: {members: [worker, mother]}
+    households:
+      other_home: *other_home
+      home: {members: [worker, mother], state_code: IL}
+  output:
+    il_hbwd_countable_assets: [30_000.0000, 1_000.0000, 40_000.0000]
+    il_hbwd_asset_eligible: [false, true, false]
+
+- name: A. Explicit zero stocks and bonds leave bank balances unchanged
+  period: 2025-01
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, stock_assets: 0, bond_assets: 0}
+      mother: {<<: *mother, stock_assets: 0, bond_assets: 0}
+  output: *adult
+
+- name: J. Only the unmarried partner on one return has a role entered
+  period: 2025-01
+  input: &one_return
+    people:
+      worker: &saver {age: 32, is_disabled: true, employment_income: 27_000, bank_account_assets: 1_200}
+      partner: &companion {age: 34, bank_account_assets: 38_000, tax_unit_role_input: DEPENDENT}
+    tax_units: *couple
+    spm_units: *couple
+    households: *pair
+  output: &own_savings
+    il_hbwd_countable_assets: [1_200.0000, 38_000.0000]
+    il_hbwd_asset_eligible: [true, false]
+
+- name: J. Both people on that return have a role entered
+  period: 2025-01
+  input:
+    <<: *one_return
+    people:
+      worker: {<<: *saver, tax_unit_role_input: HEAD}
+      partner: *companion
+  output: *own_savings
+
+# $19,638.58 + $4,426.11 + $935.31 = $25,000.00, and one cent more.
+- name: K. Three accounts add up to the limit and to one cent more
+  period: 2026-01
+  input:
+    people:
+      worker: &three_accounts
+        age: 32
+        is_disabled: true
+        employment_income: 27_000
+        bank_account_assets: 19_638.58
+        stock_assets: 4_426.11
+        bond_assets: 935.31
+      other: {<<: *three_accounts, bond_assets: 935.32}
+    tax_units: &strangers
+      first: {members: [worker]}
+      second: {members: [other]}
+    marital_units: *strangers
+    spm_units: *strangers
+    households:
+      first: {members: [worker], state_code: IL}
+      second: {members: [other], state_code: IL}
+  output:
+    il_hbwd_countable_assets: [25_000.0000, 25_000.0100]
+    il_hbwd_asset_eligible: [true, false]
+
+# 120.381(a)(4) leaves out $4,500 of one car: $14,500.15 - $4,500 = $10,000.15.
+# $14,999.85 + $10,000.15 = $25,000.00, and one cent more.
+- name: L. Bank account and car add up to the limit and to one cent more
+  period: 2026-01
+  input:
+    people:
+      worker: &driver {age: 32, is_disabled: true, employment_income: 27_000, bank_account_assets: 14_999.85}
+      other: {<<: *driver, bank_account_assets: 14_999.86}
+    tax_units: *strangers
+    marital_units: *strangers
+    spm_units: *strangers
+    households:
+      first: &car {members: [worker], state_code: IL, household_vehicles_owned: 1, household_vehicles_value: 14_500.15}
+      second: {<<: *car, members: [other]}
+  output:
+    il_hbwd_countable_assets: [25_000.0000, 25_000.0100]
+    il_hbwd_asset_eligible: [true, false]
+
+# 120.510(b): "otherwise eligible for medical assistance without a spenddown".
+# $19,200 is below 138% of the poverty guideline ($20,782.80 for 2024 and
+# $21,597 for 2025), so the first worker has regular Medicaid and owes nothing.
+# $27,000 is above it: $2,250 a month less $75 and $239.12 for taxes is
+# $1,935.88, in the band from $1,751 to $2,000. $44 x 12 = $528.
+- name: M. Regular Medicaid beside a worker who needs the program
+  period: 2025
+  input:
+    people:
+      low: &low {age: 25, is_disabled: true, employment_income: 19_200, bank_account_assets: 10_000}
+      mother: &rich {age: 52, employment_income: 35_000, bank_account_assets: 40_000}
+      high: &high {age: 32, is_disabled: true, employment_income: 27_000, bank_account_assets: 10_000}
+      parent: &richer {age: 60, employment_income: 35_000, bank_account_assets: 50_000}
+    tax_units: &four_returns
+      low: {members: [low]}
+      mother: {members: [mother]}
+      high: {members: [high]}
+      parent: {members: [parent]}
+    marital_units: *four_returns
+    spm_units:
+      a: {members: [low, mother]}
+      b: {members: [high, parent]}
+    households:
+      a: &low_home {members: [low, mother], state_code: IL}
+      b: &high_home {members: [high, parent], state_code: IL}
+  output:
+    medicaid_category: [ADULT, NONE, WORKING_DISABLED_BUY_IN, NONE]
+    medicaid_premium: [0, 0, 528, 0]
+
+- name: M. The same two homes in reverse order
+  period: 2025
+  input:
+    people: {high: *high, parent: *richer, low: *low, mother: *rich}
+    tax_units: &reversed_returns
+      high: {members: [high]}
+      parent: {members: [parent]}
+      low: {members: [low]}
+      mother: {members: [mother]}
+    marital_units: *reversed_returns
+    spm_units:
+      b: {members: [high, parent]}
+      a: {members: [low, mother]}
+    households: {b: *high_home, a: *low_home}
+  output:
+    medicaid_premium: [528, 0, 0, 0]
