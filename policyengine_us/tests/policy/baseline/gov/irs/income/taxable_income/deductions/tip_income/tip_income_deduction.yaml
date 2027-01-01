@@ -2360,7 +2360,7 @@
     # min(1,200, 0) = 0.
     tip_income_deduction: 0
 
-- name: Without the split, an entry of zero keeps the model's own limit.
+- name: Without wages the reported zero replaces the business limit even without a split.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2372,9 +2372,9 @@
     reported_qualified_business_tips: 0
     state_code: TX
   output:
-    # min(1,200, 900 - (900 × 92.35% × 15.3% / 2)) = 836.42, as without the entry.
-    # If a job paid the tips, the law allows 1,200.
-    tip_income_deduction: 836.42
+    # All tips are business tips. The section 224(c) sum of zero replaces
+    # 900 - 63.58 of deductible SE tax, so min(1,200, 0) = 0.
+    tip_income_deduction: 0
 
 - name: With the split, a job's tips count in full next to an own business.
   period: 2025
@@ -2638,7 +2638,7 @@
     taxable_income: 73_350
     income_tax: 9_313.50
 
-- name: Without a split zero reported tips leave farm profit available to a losing business.
+- name: A reported zero keeps farm profit from covering a losing business's tips without a split.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -2653,8 +2653,8 @@
     state_code: LA
   output:
     # Section 224(c) allows zero for the losing business and no farm tips.
-    # Without a split, the shared limit is 5,000 - 4,500 × 92.35% × 15.3% / 2.
-    tip_income_deduction: 4_682.09
+    # With no wages the entered sum of zero replaces 5,000 - 317.91 of deductible SE tax.
+    tip_income_deduction: 0
 
 # In the next eight cases a job pays the tips next to the person's own consulting.
 # The entries don't show the employer. 26 U.S.C. 224(d)(2)(B) allows $0 if it is a
@@ -2800,3 +2800,698 @@
     # The final list of April 2026 adds code 810 for years from 2025 on (91 FR 19056).
     # Retail trade employs 56% and other services 35%, together 91%.
     tip_income_deduction: 1_900
+
+- name: A driver reports zero qualifying tips while two other couples leave the amounts unknown
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      driver: &loss_driver
+        age: 40
+        treasury_tipped_occupation_code: 802
+        employment_income: 0
+        self_employment_income: -1_000
+        farm_operations_income: 5_000
+        tip_income: 500
+        reported_qualified_business_tips: 0
+      spouse: &earner {age: 40, employment_income: 60_000}
+      unknown: {<<: *loss_driver, self_employment_tip_income: -1, reported_qualified_business_tips: -1}
+      second: *earner
+      omitted:
+        age: 40
+        treasury_tipped_occupation_code: 802
+        employment_income: 0
+        self_employment_income: -1_000
+        farm_operations_income: 5_000
+        tip_income: 500
+      third: *earner
+    tax_units:
+      a: {members: [driver, spouse], filing_status: JOINT}
+      b: {members: [unknown, second], filing_status: JOINT}
+      c: {members: [omitted, third], filing_status: JOINT}
+    households:
+      first_home: {members: [driver, spouse], state_code: TX}
+      second_home: {members: [unknown, second], state_code: TX}
+      third_home: {members: [omitted, third], state_code: TX}
+  output:
+    tip_income_deduction: [0, 500, 500]
+    qbi_tip_income_exclusion: [0, 0, 500, 0, 500, 0]
+    # Half SE tax = 4,000 × 92.35% × 15.3% / 2 = 282.59.
+    # Only the first driver rules out farm tips. The others lose 500 from QBI.
+    qualified_business_income: [3_717.41, 0, 3_217.41, 0, 3_217.41, 0]
+    qualified_business_income_deduction: [743.48, 643.48, 643.48]
+    # 63,717.41 less 31,500, deductible tips and 20% of QBI.
+    taxable_income: [31_473.93, 31_073.93, 31_073.93]
+    # 2,385 + 12% of taxable income over 23,850.
+    income_tax: [3_299.87, 3_251.87, 3_251.87]
+
+- name: Farm tips qualify but driving tips from a losing business do not
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown: &farmer
+        age: 40
+        treasury_tipped_occupation_code: 802
+        self_employment_income: -1_200
+        farm_operations_income: 7_200
+        tip_income: 600
+      driver: {<<: *farmer, reported_qualified_business_tips: 0}
+      farm: {<<: *farmer, self_employment_tip_income: 600, reported_qualified_business_tips: 600}
+      loss: {<<: *farmer, self_employment_tip_income: 600, reported_qualified_business_tips: 0}
+    tax_units:
+      a: {members: [unknown]}
+      b: {members: [driver]}
+      c: {members: [farm]}
+      d: {members: [loss]}
+  output:
+    # Without either entry the farm can cover all 600.
+    tip_income_deduction: [600, 0, 600, 0]
+    qbi_tip_income_exclusion: [600, 0, 600, 0]
+    # 6,000 less 6,000 × 92.35% × 15.3% / 2 = 5,576.11 before tips.
+    qualified_business_income: [4_976.11, 5_576.11, 4_976.11, 5_576.11]
+
+- name: Notice 2025-69 option treats a listed occupation as outside an SSTB
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    ssn_card_type: CITIZEN
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    tip_income: 5_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+  output:
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_deduction: 5_000
+
+- name: Notice 2025-69 option still requires a listed occupation
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    ssn_card_type: CITIZEN
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    tip_income: 5_000
+    treasury_tipped_occupation_code: 0
+    business_is_sstb: true
+  output:
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+
+- name: An SSTB loss blocks the deduction without the legacy flag
+  period: 2025
+  input: &sstb_loss
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: -10_000
+    tip_income: 5_000
+  output:
+    # Section 224(d)(2)(B) excludes the SSTB even when it loses money.
+    tip_income_deduction: 0
+    tip_income_deduction_occupation_requirement_met: false
+
+- name: Transition admits the listed occupation despite an SSTB loss
+  period: 2025
+  input: &sstb_loss_with_relief
+    <<: *sstb_loss
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+  output:
+    # Section 224(c) still limits the $5,000 of tips to $0 of net income.
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition keeps the business net income limit
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    sstb_self_employment_income: -10_000
+    tip_income: 5_000
+  output:
+    # The only business lost $10,000, so min($5,000, max($0, -$10,000)) is $0.
+    tip_income_deduction: 0
+
+- name: Transition limits tips when the legacy SSTB reports a loss
+  period: 2025
+  input: &legacy_sstb_loss
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    self_employment_income: -10_000
+    tip_income: 5_000
+  output:
+    # The flagged business lost $10,000, so none of its tips qualify.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition deducts self-employment tax from profit under the legacy SSTB flag
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *legacy_sstb_loss
+    self_employment_income: 3_000
+  output:
+    # $3,000 - ($3,000 x 92.35% x 15.3% x 50%) = $2,788.06.
+    tip_income_after_sstb_net_income_limit: 2_788.06
+    tip_income_deduction: 2_788.06
+
+- name: Transition limits sole proprietor tips to positive net income
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: 2_000
+    self_employment_tax_ald_person: 100
+    self_employed_health_insurance_ald_person: 300
+    self_employed_pension_contribution_ald_person: 200
+    tip_income: 5_000
+  output:
+    # Profit includes tips. Net is $2,000 - $100 - $300 - $200 = $1,400.
+    # The deduction is min($5,000, $1,400) with no MAGI phase-out.
+    tip_income_deduction: 1_400
+
+- name: Transition works for a profitable SSTB nonemployee without the legacy flag
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: 15_000
+    tip_income: 5_000
+  output:
+    # min($5,000, $15,000) is $5,000, and MAGI is below the phase-out.
+    tip_income_deduction: 5_000
+
+# With other earnings, the model cannot assign all tips to the losing SSTB.
+# Without a separate allocation, it keeps the $5,000 of reported tips.
+- name: Transition preserves tips when a worker has wages and an SSTB loss
+  period: 2025
+  input:
+    <<: *sstb_loss_with_relief
+    employment_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition preserves tips when a worker has farm income and an SSTB loss
+  period: 2025
+  input:
+    <<: *sstb_loss_with_relief
+    farm_operations_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition preserves tips when a worker has partnership earnings and an SSTB loss
+  period: 2025
+  input:
+    <<: *sstb_loss_with_relief
+    partnership_self_employment_net_earnings: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+# A break-even SSTB and an SSTB employee whose wages were not entered both
+# report no income. is_self_employed tells them apart.
+- name: Transition gives a self-employed worker no deduction when the SSTB breaks even
+  period: 2025
+  input: &break_even_sstb
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    is_self_employed: true
+    self_employment_income: 0
+    tip_income: 5_000
+  output:
+    # Section 224(c): min($5,000 of tips, $0 of net income) is $0.
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition keeps an SSTB employee's tips when wages were not entered
+  period: 2025
+  input: &sstb_without_income
+    <<: *break_even_sstb
+    is_self_employed: false
+  output:
+    # The business net income limit does not apply to an employee.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition uses the limited amount supplied for a break-even SSTB without the self-employment flag
+  period: 2025
+  input:
+    <<: *sstb_without_income
+    # min($5,000 of tips, $0 of net income).
+    tip_income_after_sstb_net_income_limit: 0
+  output:
+    tip_income_deduction: 0
+
+# is_self_employed also covers people who may receive tips outside a sole
+# proprietorship. Other income means the break-even case is not established.
+- name: Transition keeps tips when a self-employed worker also has wages
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    employment_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a self-employed worker has partnership income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    partnership_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a self-employed worker has S corporation income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    s_corp_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a worker has an SSTB profit and partnership income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 1_000
+    partnership_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when a worker has an SSTB loss and S corporation income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -1_000
+    s_corp_income: 40_000
+  output:
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition gives no deduction when both SSTB inputs report losses
+  period: 2025
+  input:
+    <<: *sstb_without_income
+    self_employment_income: -1_000
+    sstb_self_employment_income: -2_000
+  output:
+    # Neither business has net income, so any split of the tips gives $0.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+# With two SSTBs, the inputs do not say which one paid the tips. Section 224(c)
+# limits each business's tips to its own net income, so no split of the tips
+# can exceed the sum of the profits. A loss counts as $0.
+- name: Transition limits tips to the profit when a second SSTB loses money
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 100
+    sstb_self_employment_income: -1_000
+  output:
+    # max($0, $100) + max($0, -$1,000) = $100.
+    tip_income_after_sstb_net_income_limit: 100
+    tip_income_deduction: 100
+
+- name: Transition limits tips to the profit whichever SSTB input reports the loss
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -1_000
+    sstb_self_employment_income: 100
+  output:
+    # max($0, -$1,000) + max($0, $100) = $100.
+    tip_income_after_sstb_net_income_limit: 100
+    tip_income_deduction: 100
+
+- name: Transition limits tips to the sum of two SSTB profits
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 100
+    sstb_self_employment_income: 200
+  output:
+    # $100 + $200 = $300. Net earnings of $300 x 92.35% are below $400, so
+    # no self-employment tax is due.
+    tip_income_after_sstb_net_income_limit: 300
+    tip_income_deduction: 300
+
+- name: Transition deducts self-employment tax from the profit of one of two SSTBs
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 3_000
+    sstb_self_employment_income: -1_000
+  output:
+    # The tax applies to $3,000 - $1,000 = $2,000. Its deductible half is
+    # $2,000 x 92.35% x 15.3% x 50% = $141.30, and $3,000 - $141.30 = $2,858.70.
+    tip_income_after_sstb_net_income_limit: 2_858.70
+    tip_income_deduction: 2_858.70
+
+- name: Transition keeps tips when partnership and S corporation income is entered as a total
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    partnership_s_corp_income: 40_000
+  output:
+    # The other earnings may have paid the tips, so all $5,000 stay.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when an SSTB loss accompanies total partnership and S corporation income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -10_000
+    partnership_s_corp_income: 40_000
+  output:
+    # The other earnings may have paid the tips, so all $5,000 stay.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when wages are entered as IRS employment income
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    irs_employment_income: 40_000
+  output:
+    # The other earnings may have paid the tips, so all $5,000 stay.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps tips when wages are entered as payroll tax gross wages
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    payroll_tax_gross_wages: 40_000
+  output:
+    # The other earnings may have paid the tips, so all $5,000 stay.
+    tip_income_after_sstb_net_income_limit: 5_000
+    tip_income_deduction: 5_000
+
+- name: Transition keeps the two-SSTB limit when entered earned income is after self-employment tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *break_even_sstb
+    self_employment_income: 3_000
+    sstb_self_employment_income: -1_000
+    earned_income: 1_858.70
+  output:
+    # The limit does not read earned_income. It is $3,000 - $141.30 =
+    # $2,858.70, as in the case above without earned_income.
+    tip_income_after_sstb_net_income_limit: 2_858.70
+    tip_income_deduction: 2_858.70
+
+- name: Transition limits each person by their own entries in a mixed simulation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    people:
+      profitable_owner:
+        business_is_sstb: true
+        is_self_employed: true
+        self_employment_income: 3_000
+        tip_income: 5_000
+      break_even_owner:
+        business_is_sstb: true
+        is_self_employed: true
+        tip_income: 5_000
+      partnership_total_owner:
+        business_is_sstb: true
+        is_self_employed: true
+        partnership_s_corp_income: 40_000
+        tip_income: 5_000
+      sstb_employee:
+        business_is_sstb: true
+        tip_income: 5_000
+  output:
+    # Each amount matches the case above where that person is alone:
+    # $3,000 less $211.94 of self-employment tax; $0 of profit; and all
+    # $5,000 for the rest.
+    tip_income_after_sstb_net_income_limit: [2_788.06, 0, 5_000, 5_000]
+
+# Known limits. The model reads self-employment income by its parts only. In
+# these three cases a caller enters a total, and the result is not the right
+# amount. The caller has to enter the parts or the limited amount instead.
+- name: Known limit, a total that offsets an SSTB loss hides the other SSTB's profit
+  period: 2026
+  input:
+    <<: *break_even_sstb
+    self_employment_income: -100
+    total_self_employment_income: 0
+  output:
+    # The other SSTB earned $0 + $100 = $100, so the right amount is $100.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Known limit, SSTB profit entered only in a total does not block the deduction
+  period: 2026
+  input:
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    self_employment_income: 100
+    total_self_employment_income: 200
+    tip_income: 5_000
+  output:
+    # The hidden SSTB earned $200 - $100 = $100, so the right deduction is $0.
+    # Only the ordinary profit is visible. Section 224(c) caps tips at min($5,000, $100).
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_deduction: 100
+
+- name: Known limit, wages entered only in earned income are not seen beside an SSTB loss
+  period: 2026
+  input:
+    <<: *break_even_sstb
+    total_self_employment_income: -10_000
+    earned_income: -5_000
+  output:
+    # Wages are -$5,000 + $10,000 = $5,000 and paid the tips, so the right
+    # amount is $5,000.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition preserves the ordinary limit for a break-even business outside an SSTB
+  period: 2025
+  input:
+    <<: *break_even_sstb
+    business_is_sstb: false
+  output:
+    # Section 224(c) also caps non-SSTB tips at min($5,000, $0) = $0.
+    tip_income_after_sstb_net_income_limit: 0
+    tip_income_deduction: 0
+
+- name: Transition uses separately limited tips for mixed employment
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    employment_income: 40_000
+    sstb_self_employment_income: 0
+    tip_income: 5_000
+    # $2,000 in employee tips plus min($3,000 in business tips, $0 net).
+    tip_income_after_sstb_net_income_limit: 2_000
+  output:
+    # $2,000 remains under both the cap and the phase-out threshold.
+    tip_income_deduction: 2_000
+
+- name: A positive unlisted code does not qualify for transition
+  period: 2025
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 999_999
+    business_is_sstb: true
+    tip_income: 5_000
+  output:
+    # 999999 is absent from Table 1, so $5,000 times 0 is $0.
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+- name: A positive unlisted code does not qualify without the transition
+  period: 2025
+  input:
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 999_999
+    tip_income: 5_000
+  output:
+    # 999999 is absent from Table 1, so $5,000 times 0 is $0.
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+- name: Transition cannot apply before the first statutory year
+  period: 2024
+  input: &sstb_transition_outside_deduction
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    tip_income: 5_000
+  output:
+    # 2024 precedes the deduction, so the switch admits 0 of $5,000.
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+- name: Transition cannot apply after the statutory sunset
+  period: 2029
+  input: *sstb_transition_outside_deduction
+  output:
+    # 2029 follows the deduction's last tax year, so the switch admits 0 of $5,000.
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+- name: An unrelated service loss leaves the waiter's wages and tips alone
+  period: 2025
+  input:
+    <<: *sstb_loss
+    employment_income: 40_000
+  output:
+    # Wages cover all $5,000 of tips. The $10,000 loss covers none.
+    tip_income_deduction: 5_000
+
+- name: A separately entered zero for one family leaves the other family's limit intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    people:
+      first:
+        age: 40
+        business_is_sstb: true
+        treasury_tipped_occupation_code: 102
+        tip_income: 5_000
+        tip_income_after_sstb_net_income_limit: 0
+      second:
+        age: 40
+        treasury_tipped_occupation_code: 102
+        sstb_self_employment_income: 3_000
+        tip_income: 5_000
+    tax_units:
+      a: {members: [first], filing_status: SINGLE, adjusted_gross_income: 100_000}
+      b: {members: [second], filing_status: SINGLE, adjusted_gross_income: 100_000}
+    households:
+      home_a: {members: [first], state_code: TX}
+      home_b: {members: [second], state_code: TX}
+  output:
+    # The first business reports $0 after limits. The other gets
+    # min($5,000, $3,000 - $3,000 x 92.35% x 15.3% / 2) = $2,788.06.
+    tip_income_deduction: [0, 2_788.06]
+
+- name: Relief limits the business portion even when wages cover part of the tips
+  period: 2025
+  input:
+    <<: *sstb_loss_with_relief
+    employment_income: 2_000
+    sstb_self_employment_income: 100
+  output:
+    # $2,000 of job tips plus min($3,000, $100). No SE tax under $400.
+    tip_income_deduction: 2_100
+
+- name: Relief keeps the reported split when wages could cover every tip
+  period: 2028
+  input:
+    <<: *sstb_loss_with_relief
+    employment_income: 40_000
+    self_employment_tip_income: 3_000
+    sstb_self_employment_income: 100
+    tipped_employer_is_sstb: true
+  output:
+    # The notice admits both jobs. $5,000 - $3,000 + min($3,000, $100).
+    tip_income_deduction: 2_100
+
+- name: A positive unlisted code cannot qualify through the mixed job exception
+  period: 2025
+  input:
+    <<: *sstb_loss
+    treasury_tipped_occupation_code: 111
+    sstb_self_employment_income: 100
+    self_employment_tip_income: 0
+    sstb_employer_tip_income: 0
+  output:
+    # Code 111 is outside 101 through 110, so $5,000 x 0 = $0.
+    tip_income_deduction: 0
+
+- name: Under relief IRS wages alone do not assign tips to a job beside a service loss
+  period: 2026
+  input: &service_loss_job
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    treasury_tipped_occupation_code: 201
+    tip_income: 4_700
+    sstb_self_employment_income: -900
+    irs_employment_income: 60_000
+  output:
+    # Section 224(c) limits the presumed business tips to max(0, -$900).
+    tip_income_deduction: 0
+
+- name: Under relief the reported zero business share leaves all tips with the job
+  period: 2026
+  input:
+    <<: *service_loss_job
+    self_employment_tip_income: 0
+  output:
+    tip_income_deduction: 4_700
+
+- name: Under relief the service loss limits all reported business tips to zero
+  period: 2026
+  input:
+    <<: *service_loss_job
+    self_employment_tip_income: 4_700
+  output:
+    tip_income_deduction: 0
+
+- name: Under relief ordinary wages still cover the tips beside a service loss
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    treasury_tipped_occupation_code: 201
+    tip_income: 4_700
+    sstb_self_employment_income: -900
+    employment_income: 60_000
+  output:
+    tip_income_deduction: 4_700

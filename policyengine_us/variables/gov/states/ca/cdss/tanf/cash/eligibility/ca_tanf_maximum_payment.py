@@ -15,7 +15,7 @@ def is_set_directly(spm_unit, year, name):
     ) or reform_changed_variable(simulation.tax_benefit_system, name, year)
 
 
-def monthly_maximum_payment(spm_unit, month, parameters):
+def monthly_maximum_payment(spm_unit, month, parameters, one_person=False):
     """The Maximum Aid Payment in force in one month."""
     year = month.this_year
     p = parameters(month).gov.states.ca.cdss.tanf.cash.monthly_payment
@@ -23,6 +23,8 @@ def monthly_maximum_payment(spm_unit, month, parameters):
     # NOTE: a unit with no AU members is ineligible (ca_tanf_eligible), so
     # the lookup is floored at one person to keep the table index valid.
     unit_size = spm_unit("ca_tanf_assistance_unit_size", year)
+    if one_person:
+        unit_size = np.minimum(unit_size, 1)
     au_size = max_(min_(unit_size, p.max_au_size), 1)
     region1 = spm_unit.household("ca_tanf_region1", year)
     exempt = spm_unit("ca_tanf_exempt", year)
