@@ -223,10 +223,11 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
     Spouse B, 40, earns $5,000/year as a SNAP workfare participant. With A's
     income exempt the unit gets no SNAP, so B has no route to Medicaid and
     B's earnings are deemed: (5,000 / 12 - 65) / 2 = 175.83/month, a grant
-    of 856.17 paid as 856 (3.581(E)), or 10,272/year. Colorado ends no
+    of 856.17 paid as 856 (3.581(E)), from July on. Colorado ends no
     coverage over the community engagement requirement before July 2027. The
     three adults aged 40 have a July renewal, which makes the requirement
-    count for them."""
+    count for them. It also shows that B had Medicaid from January to June,
+    so B's client gets 6 x 1,032 + 6 x 856 = 11,328/year."""
     year = 2027
     people = {
         "client_a": {"age": {year: 62}},
@@ -272,7 +273,7 @@ def test_co_oap_medicaid_branch_keeps_reported_coverage():
     for name in variables:
         np.testing.assert_array_equal(results[0][name], results[1][name])
     assert results[0]["co_oap"][0] == pytest.approx(12_384)
-    assert results[0]["co_oap"][2] == pytest.approx(10_272)
+    assert results[0]["co_oap"][2] == pytest.approx(11_328)
 
 
 @pytest.mark.parametrize(

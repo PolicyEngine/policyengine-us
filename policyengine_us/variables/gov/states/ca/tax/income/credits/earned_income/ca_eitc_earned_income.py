@@ -67,6 +67,25 @@ def filers_disability_pay(tax_unit, period, parameters):
         dependent = dependent | (
             either_files & (~head | partner | below) & (pay < limit)
         )
+        # Once one family enters a role flag, Core reads false for each family
+        # that leaves it blank. That can take a spouse off the return or put a
+        # dependent on it. So such a family's pay stays out through 2025, unless
+        # its filers are its head and spouse and its other adults are entered as
+        # dependents.
+        blank = tax_unit.filled_array(False)
+        for name in ["is_tax_unit_head", "is_tax_unit_spouse", "is_tax_unit_dependent"]:
+            entered = reported(person, name, period)
+            blank = blank | (entered.any() & ~tax_unit.any(entered))
+        # The loop ends with the dependent flag.
+        entered_dependent = (role == role.possible_values.DEPENDENT) | (
+            entered & person("is_tax_unit_dependent", period)
+        )
+        clear = where(
+            filer,
+            person("is_tax_unit_head_or_spouse", period),
+            person("is_child", period) | entered_dependent,
+        )
+        filer = filer & ~tax_unit.project(blank & ~tax_unit.all(clear))
     return tax_unit.sum(pay * (filer & (named | ~dependent)))
 
 

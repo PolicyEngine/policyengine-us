@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.before_credits.pfic_deferred_tax import (
+    without_pfic_entries,
+)
 
 
 class ia_fedtax_deduction(Variable):
@@ -18,6 +21,7 @@ class ia_fedtax_deduction(Variable):
     defined_for = StateCode.IA
 
     def formula(person, period, parameters):
+        person = without_pfic_entries(person, period)
         # Iowa deducts the federal tax paid (IA 1040 line 31) and adds back
         # on line 28 the federal 1040 Schedule 2 taxes those payments also
         # covered, among them the excess advance premium tax credit repayment
