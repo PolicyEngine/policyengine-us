@@ -33,30 +33,45 @@ def reported_values(person, name, period, collection="people"):
 
 
 def unit_values(spm_unit, name, period, calculate):
-    # A direct monthly unit input bypasses the formula for every household.
+    # A monthly or annual unit input bypasses the formula for every household.
     # Keep explicit values (including zero) and fill only the missing units.
     values = spm_unit(name, period)
     reported = np.not_equal(reported_values(spm_unit, name, period, "spm_units"), None)
+    annual = reported_values(spm_unit, name, period.this_year, "spm_units")
+    reported |= np.not_equal(annual, None)
     if not np.any(reported) or np.all(reported):
         return values
-    annual = reported_values(spm_unit, name, period.this_year, "spm_units")
-    return where(reported | np.not_equal(annual, None), values, calculate())
+    return where(reported, values, calculate())
 
 
 def earnings_and_profit(person, period, parameters):
-    earnings = person("tanf_gross_earned_income", period)
+    name = "tanf_gross_earned_income"
+    earnings = person(name, period)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     wages = add(person, period, sources)
-    reported = np.not_equal(
-        reported_values(person, "tanf_gross_earned_income", period), None
+    year = period.this_year
+    reported = np.not_equal(reported_values(person, name, period), None)
+    annual = np.not_equal(reported_values(person, name, year), None)
+    if np.any(reported | annual):
+        earnings = where(reported | annual, earnings, wages)
+    own_total = np.rint(earnings.astype(np.float64) * 100) != np.rint(
+        wages.astype(np.float64) * 100
     )
-    # A monthly report replaces the entire input vector. Restore source
-    # earnings for everyone without a report, including explicit zeros
-    # only in the reporting person's total.
+    # A report that repeats the listed sources says nothing about profit.
+    # One distinct month establishes a total for this person's reported
+    # months only. All listed sources are annual.
     if np.any(reported):
-        annual = reported_values(person, "tanf_gross_earned_income", period.this_year)
-        earnings = where(reported | np.not_equal(annual, None), earnings, wages)
-    own_total = reported | (np.abs(earnings - wages) >= 0.01)
+        yearly_cents = sum(
+            np.rint(person(source, year).astype(np.float64) * 100) for source in sources
+        )
+        source_cents = np.rint(yearly_cents / MONTHS_IN_YEAR)
+        distinct = np.zeros(person.count, dtype=bool)
+        for month in year.get_subperiods(MONTH):
+            entries = reported_values(person, name, month)
+            present = np.not_equal(entries, None)
+            amounts = where(present, entries, 0).astype(np.float64)
+            distinct |= present & (np.rint(amounts * 100) != source_cents)
+        own_total = where(reported, distinct, own_total)
     # Manual 3.2.7.4 counts gross receipts. Use positive profits as proxies
     # without offsetting one business's income with another's loss.
     profit = max_(person("farm_operations_income", period), 0) + max_(
