@@ -7,7 +7,7 @@ changed grows again.
 """
 
 import pytest
-from policyengine_core.parameters import Parameter
+from policyengine_core.parameters import Parameter, UpratingRule, read_uprating
 from policyengine_core.parameters.value_sources import ValueSource
 from policyengine_core.reforms import Reform
 
@@ -60,10 +60,13 @@ INDEXES_AND_FORECASTS = {
     "calibration.gov.cbo.unemployment_compensation",
     "calibration.gov.census.populations.total",
     "calibration.gov.hhs.cms.chip_spending_per_enrollee",
+    "calibration.gov.hhs.cms.medicare_part_a_deductible",
+    "calibration.gov.hhs.cms.medicare_part_a_premium_per_enrollee",
     "calibration.gov.hhs.cms.medicare_part_b_premium_per_enrollee",
     "calibration.gov.hhs.medicare.per_capita_cost",
     "gov.aca.benchmark_premium_uprating",
     "gov.bls.cpi.cpi_u",
+    "gov.bls.cpi.cpi_u_nsa_september_spliced",
     "gov.hhs.fpg_uprating",
     "gov.hhs.uprating",
     "gov.irs.indexing.c_cpi_u",
@@ -79,6 +82,8 @@ INDEXES_AND_FORECASTS = {
     "gov.states.ny.tax.income.deductions.itemized.phase_out.cpi",
     "gov.states.or.tax.income.credits.ctc.cpi",
     "gov.states.ut.tax.income.credits.taxpayer.cpi",
+    "gov.states.vt.tax.income.cpi",
+    "gov.states.wi.tax.income.cpi",
     "gov.usda.snap.uprating",
 }
 
@@ -159,7 +164,12 @@ def test_no_parameter_grows_from_a_policy_amount():
         growth = parameter.metadata.get("uprating")
         if not isinstance(parameter, Parameter) or growth is None:
             continue
-        source = growth["parameter"] if isinstance(growth, dict) else growth
+        # Core reads the index from a plain path, the older form of block or the
+        # four-part block alike.
+        rule = read_uprating(growth, system, parameter).rule
+        if not isinstance(rule, UpratingRule):
+            continue
+        source = rule.index.parameter
         if source not in INDEXES_AND_FORECASTS:
             grows_from_another_amount[parameter.name] = source
     assert not grows_from_another_amount, (
