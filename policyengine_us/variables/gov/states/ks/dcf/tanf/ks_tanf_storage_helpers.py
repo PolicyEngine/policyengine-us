@@ -44,6 +44,15 @@ def is_clear_member(person, year):
     return member & ~home.any(maybe_grown_child)
 
 
+def support_cents(person, period):
+    # Keep the annual cent calculation when no allocation is requested.
+    if not np.any(person("child_support_for_beneficiary", period.this_year) > 0):
+        return annual_cents(person, "child_support_received", period)
+    # Recover annual cents from this month's allocation for both the
+    # eligibility test and the removal of assigned support from the grant.
+    return np.rint(entered_cents(person, "tanf_child_support_income", period))
+
+
 def gross_cents(person, period, parameters, kind):
     name = f"tanf_gross_{kind}_income"
     # Core stores zero for people without an entry once somebody enters the month.
@@ -59,7 +68,10 @@ def gross_cents(person, period, parameters, kind):
         return direct
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
-        total += annual_cents(person, source, period)
+        if source == "child_support_received":
+            total += support_cents(person, period)
+        else:
+            total += annual_cents(person, source, period)
     if kind == "earned":
         profit = farm_and_partnership_profit(person, period.this_year)
         # Count only minors, the head and spouse. Others keep the earlier result.

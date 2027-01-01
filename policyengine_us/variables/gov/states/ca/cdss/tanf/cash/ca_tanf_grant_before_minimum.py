@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    parent_roles,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
     is_set_directly,
     monthly_maximum_payment,
@@ -8,8 +11,12 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 )
 
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_countable_income_recipient import (
+    months_that_count,
     recipient_income,
     yearly_income,
+)
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
 )
 
 HALF_CENTS_PER_DOLLAR = 200
@@ -46,7 +53,7 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     months = year.get_subperiods(MONTH)
     earnings = [
         spm_unit.sum(
-            np.rint(person("ca_tanf_earned_income_person", month).astype(float) * 100)
+            np.rint(earned_in_month(person, month, parameters).astype(float) * 100)
         )
         for month in months
     ]
@@ -63,7 +70,11 @@ def monthly_income(spm_unit, period, parameters, annual_amount, has_other_adult)
     earned = earnings[period.start.month - 1] * MONTHS_IN_YEAR / 100
     if changed and not is_set_directly(spm_unit, year, "ca_tanf_earned_income_person"):
         annual_earned = yearly_income(
-            spm_unit, year, p.sources.earned, "ca_tanf_earned_income"
+            spm_unit,
+            year,
+            p.sources.earned,
+            "ca_tanf_earned_income",
+            share=months_that_count(spm_unit, year, parameters),
         )
         earned = where(varies, earned, annual_earned)
     amount = recipient_income(spm_unit, year, p, earned)
@@ -78,6 +89,7 @@ class ca_tanf_grant_before_minimum(Variable):
     definition_period = MONTH
     defined_for = "ca_tanf_eligible"
     reference = (
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=55",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
         "https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/12EAS.docx",
         "https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=3",
@@ -121,30 +133,48 @@ class ca_tanf_grant_before_minimum(Variable):
         prorated_fraction = np.zeros_like(au_size, dtype=float)
         mask = au_size != 0
         prorated_fraction[mask] = eligible_members[mask] / au_size[mask]
-        # The immigration proration applies to the MAP and income only. The
-        # pregnancy special need already counts only eligible pregnant AU
-        # members, and MPP 44-315.33-.38 add it in full to the MAP before
-        # income is deducted (WIC 11450(a)(1); MPP 44-315.46).
+        # Keep the share of MAP and income when the aided count is -1 or
+        # the family MAP was supplied directly. The special need already
+        # counts only eligible pregnant members (MPP 44-315.46).
         maximum_aid = prorated_fraction * maximum_payment + pregnancy_special_need
         benefit = max_(maximum_aid - prorated_fraction * countable_income, 0)
         # Cap the benefit at the MAP plus special needs for the AU
         # (MPP 44-315.38) so negative income cannot inflate it.
         grant = min_(benefit, maximum_aid)
-        # Without a child the pregnant person forms an AU of one (MPP 82-836.1).
-        # Pay the lesser of the family grant and the AU cap (MPP 44-315.35-.38).
         alone = pregnant_only & (au_size > 1)
-        if not alone.any() or is_set_directly(
+        aided = spm_unit("ca_tanf_mixed_status_aided_members", year)
+        mixed = aided >= 0
+        if not np.any(alone | mixed) or is_set_directly(
             spm_unit, year, "ca_tanf_maximum_payment"
         ):
             return grant
-        own_maximum = monthly_maximum_payment(
-            spm_unit, period, parameters, one_person=True
-        )
+
+        # Without a child the pregnant person forms an AU of one (MPP 82-836.1).
+        # Pay the lesser of the family grant and the AU cap (MPP 44-315.35-.38).
         # If nobody else's needs count, deduct income from her own maximum.
-        own_income = where(
-            others_needs_count(spm_unit, year, parameters),
-            0,
-            max_(countable_income, 0),
+        needs_count = others_needs_count(spm_unit, year, parameters)
+        one_person = monthly_maximum_payment(
+            spm_unit, period, parameters, np.minimum(au_size, 1)
         )
-        limit = max_(own_maximum + pregnancy_special_need - own_income, 0)
-        return where(alone, min_(grant, limit), grant)
+        own_income = where(needs_count, 0, max_(countable_income, 0))
+        limit = max_(one_person + pregnancy_special_need - own_income, 0)
+        grant = where(alone, min_(grant, limit), grant)
+
+        # MPP 44-315.35-.38 and 44-133.54, Example 2: compare the family's
+        # MAP less income with the aided members' MAP, adding the special
+        # need to both amounts. Without a child at home, the needs of an
+        # excluded father count only if he has income (MPP 44-133.51 and .514).
+        child, _, _, _ = parent_roles(person, year, parameters)
+        left_out = spm_unit.sum(is_member & ~immigration_eligible)
+        without_needs = left_out * ~(spm_unit.any(child) | needs_count)
+        family_size = (au_size - without_needs).astype(int)
+        family_maximum = monthly_maximum_payment(
+            spm_unit, period, parameters, family_size
+        )
+        own_maximum = monthly_maximum_payment(spm_unit, period, parameters, aided)
+        lesser = min_(
+            family_maximum + pregnancy_special_need - countable_income,
+            own_maximum + pregnancy_special_need,
+        )
+        lesser = where(aided > 0, max_(lesser, 0), 0)
+        return where(mixed, lesser, grant)

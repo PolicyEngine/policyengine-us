@@ -178,3 +178,27 @@
     ar_liheap_countable_income: 18_300
     ar_liheap_cooling_eligible: true
     ar_liheap_cooling: 85
+
+- name: Monthly assessed income replaces annual wages after exclusions.
+  period: 2025
+  input:
+    state_code: AR
+    age: 30
+    employment_income_before_lsr: 24_000
+    pre_subsidy_electricity_expense: 1_800
+    liheap_recent_monthly_income: 4_000
+  output:
+    # 4,000 x 12 exceeds the 27,011 limit.
+    ar_liheap_countable_income: 48_000
+    ar_liheap_cooling: 0
+
+- name: A reported zero month counts even with annual wages.
+  period: 2025
+  input:
+    state_code: AR
+    age: 30
+    employment_income_before_lsr: 24_000
+    liheap_recent_monthly_income: 0
+  output:
+    # 0 x 12 = 0.
+    ar_liheap_countable_income: 0

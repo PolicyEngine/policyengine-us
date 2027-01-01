@@ -15,8 +15,8 @@ error:
 
 A third check keeps each year's table its own: no jurisdiction's table is the
 same in two IRS table years. A year missing from the file silently takes a
-neighboring year's table. PolicyEngine-US extends each parameter's earliest
-value back to 2015 (`backdate_parameters` in policyengine_us/system.py), so
+neighboring year's table. The build copies each parameter's earliest value
+back to 2015 (`first_parameter_instant` in policyengine_us/system.py), so
 2015-2021 used the 2022 table, and then 2015-2017 the 2018 table, until their
 own tables were added.
 
