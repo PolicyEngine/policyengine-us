@@ -1,0 +1,276 @@
+# Annual inputs use the case year. Only the four-year-old receives care.
+# The parent is paid once a month, so a month's wages are a twelfth of the year's.
+- name: Four people at $5,500 a month reach B in October 2022.
+  period: 2022
+  input: &four
+    people: &people
+      parent: &parent {age: 35, employment_income: 66_000, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child: &child
+        age: 4
+        parent_1_id: 1
+        person_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        ia_cca_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 7_200
+      sibling: &sibling {age: 8, parent_1_id: 1, person_id: 3}
+      oldest: &oldest {age: 10, parent_1_id: 1, person_id: 4}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [sibling]}
+      o: {members: [oldest]}
+    families: {family: &group {members: [parent, child, sibling, oldest]}}
+    tax_units: {return: *group}
+    spm_units:
+      unit: &unit {<<: *group, spm_unit_assets: 0, ia_cca_enrolled: true}
+    households:
+      home: &home {<<: *group, state_code: IA}
+  # 5,436 <= 66,000 / 12 < 5,667. B pays 45%, leaving 7,200 / 12 x .55.
+  output: {ia_cca: {2022-10: 330.0000}}
+
+- name: Four people at $5,750 reach C in October 2022.
+  period: 2022
+  input: &higher
+    <<: *four
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 69_000}
+  # 5,667 <= 69,000 / 12 < 5,783. C leaves 600 x .40.
+  output: {ia_cca: {2022-10: 240.0000}}
+
+- name: Four people at $5,750 stay at A in October 2023.
+  period: 2023
+  input: *higher
+  # 5,625 <= 69,000 / 12 < 5,875. A leaves 600 x .67.
+  output: {ia_cca: {2023-10: 402.0000}}
+
+- name: Four people at $6,000 reach B in October 2023.
+  period: 2023
+  input: &six_thousand
+    <<: *four
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 72_000}
+  # 5,875 <= 72,000 / 12 < 6,125. B leaves 600 x .55.
+  output: {ia_cca: {2023-10: 330.0000}}
+
+- name: Four people at $6,200 reach C in October 2023.
+  period: 2023
+  input:
+    <<: *four
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 74_400}
+  # 6,125 <= 74,400 / 12 < 6,250. C leaves 600 x .40.
+  output: {ia_cca: {2023-10: 240.0000}}
+
+- name: Two people with $44,000 reach B in October 2022.
+  period: 2022
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 44_000}
+      child: *child
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    families: {family: &pair {members: [parent, child]}}
+    tax_units: {return: *pair}
+    spm_units: {unit: {<<: *unit, members: [parent, child]}}
+    households: {home: {<<: *home, members: [parent, child]}}
+  # 3,586 <= 44,000 / 12 < 3,739. B leaves 600 x .55.
+  output: {ia_cca: {2022-10: 330.0000}}
+
+- name: Three people with $60,000 reach B in October 2023.
+  period: 2023
+  input: &three
+    people: &trio
+      parent: {<<: *parent, employment_income: 60_000}
+      child: *child
+      sibling: *sibling
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [sibling]}
+    families: {family: &three_members {members: [parent, child, sibling]}}
+    tax_units: {return: *three_members}
+    spm_units: {unit: {<<: *unit, members: [parent, child, sibling]}}
+    households: {home: {<<: *home, members: [parent, child, sibling]}}
+  # 4,869 <= 60,000 / 12 < 5,076. B leaves 600 x .55.
+  output: {ia_cca: {2023-10: 330.0000}}
+
+- name: Three people with $55,000 retain B in October 2022.
+  period: 2022
+  input:
+    <<: *three
+    people:
+      <<: *trio
+      parent: {<<: *parent, employment_income: 55_000}
+  # 4,512 <= 55,000 / 12 < 4,704. B leaves 600 x .55.
+  output: {ia_cca: {2022-10: 330.0000}}
+
+- name: Four people at $6,000 retain A in October 2024.
+  period: 2024
+  input: *six_thousand
+  # 5,850 <= 72,000 / 12 < 6,110. A leaves 600 x .67.
+  output: {ia_cca: {2024-10: 402.0000}}
+
+- name: Four people at $5,782 exceed the October 2022 Exit limit.
+  period: 2022
+  input:
+    <<: *four
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 69_384}
+  # 69,384 / 12 > 27,750 x 2.50 / 12 = 5,781.25, so no benefit.
+  output: {ia_cca: {2022-10: 0.0000}}
+
+- name: The child in special-needs care keeps level A.
+  period: 2022
+  input:
+    <<: *four
+    people:
+      <<: *people
+      child: {<<: *child, is_disabled: true}
+  # 66,000 / 12 < special-needs B at 6,370. A leaves 600 x .67.
+  output: {ia_cca: {2022-10: 402.0000}}
+
+- name: Four-person floors in October 2022 include the first dollar of each band.
+  period: 2022-10
+  input:
+    state_code: {2022: [IA, IA, IA, IA]}
+    ia_cca_family_size: [4, 4, 4, 4]
+    ia_cca_countable_income: [5435.99, 5436, 5667, 5783]
+  # One cent below B gives A, then the exact B, C and D floors.
+  output: {ia_cca_exit_fee_level: [0, 1, 2, 3]}
+
+- name: Four-person floors in October 2023 include the first dollar of each band.
+  period: 2023-10
+  input:
+    state_code: {2023: [IA, IA, IA, IA]}
+    ia_cca_family_size: [4, 4, 4, 4]
+    ia_cca_countable_income: [5874.99, 5875, 6125, 6250]
+  # One cent below B gives A, then the exact B, C and D floors.
+  output: {ia_cca_exit_fee_level: [0, 1, 2, 3]}
+
+- name: June 2022 retains the four-person fallback.
+  period: 2022-06
+  input: &fallback
+    state_code: {2022: [IA, IA]}
+    ia_cca_family_size: [4, 4]
+    ia_cca_countable_income: [6109.99, 6110]
+  # The retained B floor is 6,110, so 6,109.99 stays at A.
+  output: {ia_cca_exit_fee_level: [0, 1]}
+
+- name: July 2024 resumes the four-person 2024 chart.
+  period: 2024-07
+  input:
+    <<: *fallback
+    state_code: {2024: [IA, IA]}
+  # B begins at 6,110, one cent above 6,109.99.
+  output: {ia_cca_exit_fee_level: [0, 1]}
+
+- name: Thirteen people in June 2023 use the July 2022 chart.
+  period: 2023-06
+  input: {state_code: {2023: IA}, ia_cca_family_size: 13, ia_cca_countable_income: 13755}
+  # 13,755 equals the B floor and is below C at 14,340.
+  output: {ia_cca_exit_fee_level: 1}
+
+- name: Thirteen people move to the new B floor in July 2023.
+  period: 2023-07
+  input:
+    state_code: {2023: [IA, IA]}
+    ia_cca_family_size: [13, 13]
+    ia_cca_countable_income: [14933.99, 14934]
+  # B starts at 14,934, one cent above 14,933.99.
+  output: {ia_cca_exit_fee_level: [0, 1]}
+
+- name: Nine people use the printed B floor in October 2023.
+  period: 2023-10
+  input:
+    state_code: {2023: [IA, IA]}
+    ia_cca_family_size: [9, 9]
+    ia_cca_countable_income: [10908.99, 10909]
+  # B starts at 10,909, one cent above 10,908.99.
+  output: {ia_cca_exit_fee_level: [0, 1]}
+
+- name: Iowa B and C families and a Nebraska family calculate independently.
+  period: 2022
+  input:
+    people:
+      parent: *parent
+      child: *child
+      sibling: *sibling
+      oldest: *oldest
+      p2: &p2 {<<: *parent, person_id: 5, employment_income: 69_000}
+      c2: &c2 {<<: *child, person_id: 6, parent_1_id: 5}
+      s2: &s2 {<<: *sibling, person_id: 7, parent_1_id: 5}
+      o2: &o2 {<<: *oldest, person_id: 8, parent_1_id: 5}
+      p3: &p3 {<<: *p2, person_id: 9}
+      c3: &c3 {<<: *child, person_id: 10, parent_1_id: 9}
+      s3: &s3 {<<: *sibling, person_id: 11, parent_1_id: 9}
+      o3: &o3 {<<: *oldest, person_id: 12, parent_1_id: 9}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [sibling]}
+      o: {members: [oldest]}
+      p2: {members: [p2]}
+      c2: {members: [c2]}
+      s2: {members: [s2]}
+      o2: {members: [o2]}
+      p3: {members: [p3]}
+      c3: {members: [c3]}
+      s3: {members: [s3]}
+      o3: {members: [o3]}
+    families: &groups
+      one: *group
+      two: &group2 {members: [p2, c2, s2, o2]}
+      three: &group3 {members: [p3, c3, s3, o3]}
+    tax_units: *groups
+    spm_units:
+      one: *unit
+      two: &unit2 {<<: *unit, members: [p2, c2, s2, o2]}
+      three: &unit3 {<<: *unit, members: [p3, c3, s3, o3]}
+    households:
+      one: *home
+      two: &home2 {<<: *group2, state_code: IA}
+      three: &home3 {<<: *group3, state_code: NE}
+  # 5,500 gives B (600 x .55), 5,750 gives C (600 x .40), NE gets zero.
+  output: {ia_cca: {2022-10: [330.0000, 240.0000, 0.0000]}}
+
+- name: Nebraska then Iowa C and B families keep the same benefits.
+  period: 2022
+  input:
+    people:
+      p3: *p3
+      c3: *c3
+      s3: *s3
+      o3: *o3
+      p2: *p2
+      c2: *c2
+      s2: *s2
+      o2: *o2
+      parent: *parent
+      child: *child
+      sibling: *sibling
+      oldest: *oldest
+    marital_units:
+      p3: {members: [p3]}
+      c3: {members: [c3]}
+      s3: {members: [s3]}
+      o3: {members: [o3]}
+      p2: {members: [p2]}
+      c2: {members: [c2]}
+      s2: {members: [s2]}
+      o2: {members: [o2]}
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [sibling]}
+      o: {members: [oldest]}
+    families: &reverse {three: *group3, two: *group2, one: *group}
+    tax_units: *reverse
+    spm_units: {three: *unit3, two: *unit2, one: *unit}
+    households: {three: *home3, two: *home2, one: *home}
+  # NE gets zero, then C (600 x .40) and B (600 x .55).
+  output: {ia_cca: {2022-10: [0.0000, 240.0000, 330.0000]}}

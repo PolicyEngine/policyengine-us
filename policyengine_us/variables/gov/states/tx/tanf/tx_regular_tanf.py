@@ -17,6 +17,15 @@ class tx_regular_tanf(Variable):
         payment_standard = spm_unit("tx_tanf_payment_standard", period)
         countable_income = spm_unit("tx_tanf_countable_income", period)
         p = parameters(period).gov.states.tx.tanf
+        used = spm_unit.any(
+            spm_unit.members("tx_tanf_disregard_used_this_month", period)
+        )
+        # A-1341.1 drops cents from the unit's adjusted income before subtraction.
+        countable_income = where(
+            used & ~spm_unit("tx_tanf_is_continuing_recipient", period),
+            np.floor(np.round(countable_income.astype(np.float64), 3)),
+            countable_income,
+        )
 
         # Calculate benefit as payment standard minus countable income
         calculated_benefit = max_(payment_standard - countable_income, 0)

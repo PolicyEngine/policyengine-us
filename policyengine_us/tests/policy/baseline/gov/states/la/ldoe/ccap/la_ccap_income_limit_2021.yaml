@@ -1,0 +1,219 @@
+# Two-person monthly SMI = $79,467 x 0.68 / 12 = $4,503.13.
+# Round 65% to $2,927 for applicants and 85% to $3,828 during certification.
+- name: Applicant below both limits
+  period: 2021-10
+  input: &home
+    people:
+      parent: &parent
+        age: {2021: 30}
+        employment_income: {2021: 24_000}
+        weekly_hours_worked_before_lsr: {2021: 40}
+      child: &child
+        age: {2021: 4}
+        childcare_hours_per_week: {2021: 40}
+        pre_subsidy_childcare_expenses: {2021: 24_000}
+    tax_units: &units
+      unit: {members: [parent, child]}
+    spm_units: *units
+    households:
+      home: {members: [parent, child], state_code: {2021: LA}}
+  output:
+    la_ccap_income_eligible: true  # $24,000 / 12 = $2,000 < $2,927.
+
+- name: Applicant exactly at the initial limit
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: {2021: 35_124}}
+      child: *child
+  output:
+    la_ccap_income_eligible: true  # $35,124 / 12 = $2,927, inclusive.
+
+- name: Applicant one dollar above the initial limit
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: {2021: 35_136}}
+      child: *child
+  output:
+    # $35,136 / 12 = $2,928 > $2,927, so no payment.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: Applicant between the two limits
+  period: 2021-10
+  input: &applicant
+    <<: *home
+    people:
+      parent: &worker {<<: *parent, employment_income: {2021: 38_400}}
+      child: *child
+  output:
+    # $38,400 / 12 = $3,200 > $2,927, so no payment.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: Certified family between the two limits
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: &enrolled {<<: *child, is_enrolled_in_ccdf: {2021: true}}
+  output:
+    la_ccap_income_eligible: true  # $38,400 / 12 = $3,200 < $3,828.
+
+- name: Applicant at the continuing limit
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: &upper {<<: *parent, employment_income: {2021: 45_936}}
+      child: *child
+  output:
+    # $45,936 / 12 = $3,828 > $2,927, so no payment.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: Certified family exactly at the continuing limit
+  period: 2021-10
+  input:
+    <<: *home
+    people: {parent: *upper, child: *enrolled}
+  output:
+    la_ccap_income_eligible: true  # $45,936 / 12 = $3,828, inclusive.
+
+- name: Applicant above both limits
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: &above {<<: *parent, employment_income: {2021: 46_800}}
+      child: *child
+  output:
+    # $46,800 / 12 = $3,900 > $2,927, so no payment.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: Certified family above both limits
+  period: 2021-10
+  input:
+    <<: *home
+    people: {parent: *above, child: *enrolled}
+  output:
+    # $46,800 / 12 = $3,900 > $3,828, so no payment.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: The limit of 55 percent still applies in January 2021
+  period: 2021-01
+  input: *applicant
+  output:
+    # $38,400 / 12 = $3,200. Two-person SMI = $77,354 x 0.68 / 12 = $4,383.39.
+    # At 55%, $2,410.87 rounds to $2,411, below $3,200. Even the October
+    # 2020 estimate gives only $79,467 x 0.68 / 12 x 0.55 = $2,476.72.
+    # https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=47
+    # https://www.doa.la.gov/media/4hwpirah/2102.pdf#page=86
+    la_ccap_income_eligible: false
+
+- name: Initial limit falls in February 2021
+  period: 2021-02
+  input: *applicant
+  output:
+    la_ccap_income_eligible: false  # $3,200 > $2,927.
+
+- name: Initial limit still applies in January 2022
+  period: 2022-01
+  input: &home_2022
+    <<: *home
+    people:
+      parent:
+        age: {2022: 30}
+        weekly_hours_worked_before_lsr: {2022: 40}
+        employment_income: {2022: 38_400}
+      child:
+        age: {2022: 4}
+        childcare_hours_per_week: {2022: 40}
+        pre_subsidy_childcare_expenses: {2022: 24_000}
+    households:
+      home: {members: [parent, child], state_code: {2022: LA}}
+  output:
+    la_ccap_income_eligible: false  # $38,400 / 12 = $3,200 > $2,927.
+
+- name: Initial limit rises in February 2022
+  period: 2022-02
+  input: *home_2022
+  output:
+    # $3,200 < round($81,779 x 0.68 / 12 x 0.85) = $3,939.
+    la_ccap_income_eligible: true
+
+- name: Applicant under the 2023 limit
+  period: 2023-10
+  input: &home_2023
+    <<: *home
+    people:
+      parent: &parent_2023
+        age: {2023: 30}
+        weekly_hours_worked_before_lsr: {2023: 40}
+        employment_income: {2023: 38_400}
+      child: &child_2023
+        age: {2023: 4}
+        childcare_hours_per_week: {2023: 40}
+        pre_subsidy_childcare_expenses: {2023: 24_000}
+    households:
+      home: {members: [parent, child], state_code: {2023: LA}}
+  output:
+    # $3,200 < round($83,464 x 0.68 / 12 x 0.85) = $4,020.
+    la_ccap_income_eligible: true
+
+- name: Certified family under the same 2023 limit
+  period: 2023-10
+  input:
+    <<: *home_2023
+    people:
+      parent: *parent_2023
+      child: {<<: *child_2023, is_enrolled_in_ccdf: {2023: true}}
+  output:
+    la_ccap_income_eligible: true  # $3,200 < $4,020.
+
+- name: Foster care bypasses the initial income limit
+  period: 2021-10
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    la_ccap_eligible: true  # Section 505 applies even though $3,200 > $2,927.
+
+- name: Enrollment affects only the certified Louisiana family
+  period: 2021-10
+  input:
+    people: {pa: *worker, ca: *child, pb: *worker, cb: *enrolled, pc: *worker, cc: *enrolled}
+    tax_units: &three
+      a: {members: [pa, ca]}
+      b: {members: [pb, cb]}
+      c: {members: [pc, cc]}
+    spm_units: *three
+    households:
+      a: &initial {members: [pa, ca], state_code: {2021: LA}}
+      b: &continuing {members: [pb, cb], state_code: {2021: LA}}
+      c: &texas {members: [pc, cc], state_code: {2021: TX}}
+  output:
+    # $2,927 < $3,200 < $3,828. Texas is outside Louisiana CCAP.
+    la_ccap_income_eligible: [false, true, false]
+
+- name: Enrollment stays local in reverse household order
+  period: 2021-10
+  input:
+    people: {pc: *worker, cc: *enrolled, pb: *worker, cb: *enrolled, pa: *worker, ca: *child}
+    tax_units: &reverse
+      c: {members: [pc, cc]}
+      b: {members: [pb, cb]}
+      a: {members: [pa, ca]}
+    spm_units: *reverse
+    households: {c: *texas, b: *continuing, a: *initial}
+  output:
+    # Texas is excluded, then $3,200 < $3,828 and $3,200 > $2,927.
+    la_ccap_income_eligible: [false, true, false]

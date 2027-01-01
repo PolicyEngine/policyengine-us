@@ -10,6 +10,11 @@ class fl_liheap(Variable):
     label = "Florida LIHEAP regular home energy assistance"
     defined_for = StateCode.FL
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf",
+        # The same matrix, posted for cooling
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Cooling_2027.pdf",
+        # Sections 2.4, 2.6, 3.4 and 3.6, PDF pages 9, 12
+        "https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=9",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/FL_BenefitMatrix_Heat-Cool_2026.pdf",
         # PDF pages 8-9, 23-24, 43
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/FL_PolicyManual_2023.pdf#page=8",
@@ -70,15 +75,25 @@ class fl_liheap(Variable):
         elderly = spm_unit.any(age >= p.payment.elderly_min_age)
         disabled = add(spm_unit, period, ["is_disabled"]) > 0
         child = spm_unit.any(age < p.payment.child_max_age + 1)
+        # Energy burden is average monthly household energy cost over average
+        # monthly household income; annual amounts give the same ratio. Any
+        # bill with no income is a high burden.
+        energy_cost = add(spm_unit, period, p.payment.energy_cost_sources)
+        high_burden = energy_cost > income * p.payment.high_energy_burden_rate
         supplement = p.payment.supplement
         supplements = (
             elderly * supplement.elderly
             + disabled * supplement.disabled
             + child * supplement.child
+            + high_burden * supplement.high_energy_burden
         )
         # FY2026 follows the operative October 2025 matrix ($200-$700), as
         # required by the manual; the FY2026 plan's estimated $400-$1,350
-        # extrema conflict with it. The FY2025 plan and matrix agree.
+        # extrema conflict with it. The FY2025 plan and matrix agree. FY2027
+        # follows the matrix effective October 1, 2026, posted for heating and
+        # cooling, which pays up to $950 with all additions; the FY2027 plan
+        # estimates a $900 maximum and lists $100, not $250, for an older adult
+        # under cooling.
         # One award per year is modeled. No actual-bill cap or HUD deduction
         # applies to regular benefits; previous awards require unavailable data.
         eligible = spm_unit("fl_liheap_eligible", period)

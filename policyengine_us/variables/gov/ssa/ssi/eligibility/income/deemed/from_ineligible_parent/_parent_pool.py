@@ -31,8 +31,11 @@ def _with_spouse_unit(person, safe_spouse, elsewhere, unit_values):
     pool, so its eligible children and its ineligible children's allocations
     must include the other unit's: 416.1165(e)(2) divides "the parental income
     to be deemed equally among those eligible children", and 416.1165(b)
-    allocates for "each ineligible child in the household".
+    allocates for "each ineligible child in the household". If only one
+    spouse's income counts on both returns, the children of both share it too.
     """
+    mutual = safe_spouse[safe_spouse] == np.arange(person.count)
+    elsewhere = elsewhere | (mutual & elsewhere[safe_spouse])
     return unit_values + person.tax_unit.sum(
         where(elsewhere, unit_values[safe_spouse], 0)
     )

@@ -308,11 +308,12 @@
         lcbp_age_0: 850
   output:
     slcsp_family_tier_category: CHILD_ONLY
-    slcsp_family_tier_multiplier: 0.412
-    slcsp: 230.72  # 560 * 0.412
+    # Two covered children pay twice the one-child rate, 2 * 0.412.
+    slcsp_family_tier_multiplier: 0.824
+    slcsp: 461.44  # 560 * 0.824
     lcbp_family_tier_category: CHILD_ONLY
-    lcbp_family_tier_multiplier: 0.412
-    lcbp: 350.20  # 850 * 0.412
+    lcbp_family_tier_multiplier: 0.824
+    lcbp: 700.40  # 850 * 0.824
 
 - name: VT high-income family still has gross family-tier SLCSP in 2026
   period: 2026-01

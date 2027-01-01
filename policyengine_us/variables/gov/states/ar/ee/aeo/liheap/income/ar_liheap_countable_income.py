@@ -41,8 +41,8 @@ class ar_liheap_countable_income(Variable):
         # inference can make a single parent's adult student the spouse (issue
         # 9868). Section 4.7 (page 56) excludes the earnings of members aged 18
         # in high school, dependent or not, "unless working full time or the
-        # individual is emancipated and applying as the head of household";
-        # those exceptions are not modeled. is_in_k12_school is imputed only
+        # individual is emancipated and applying as the head of household".
+        # is_in_k12_school is imputed only
         # through age 17, so a high school student 18 or older is captured via
         # is_in_secondary_school. Appendix F (page 158) excludes a child's
         # earnings only during at least half-time school attendance; following
@@ -59,8 +59,12 @@ class ar_liheap_countable_income(Variable):
             & (age <= p.full_time_student_age_limit)
         )
         high_school_student = in_high_school & (age <= p.high_school_student_age_limit)
-        counted_worker = (
-            (age >= p.earned_minimum_age) & ~dependent_student & ~high_school_student
+        student_exception = high_school_student & (
+            person("ar_liheap_works_full_time", period)
+            | person("ar_liheap_emancipated_applicant", period)
+        )
+        counted_worker = (age >= p.earned_minimum_age) & (
+            student_exception | (~dependent_student & ~high_school_student)
         )
         # Business inputs are already net of expenses, which stands in for the
         # manual's 10% operating-cost allowance on gross self-employment income
@@ -112,5 +116,7 @@ class ar_liheap_countable_income(Variable):
         )
         # Manual page 58: round monthly countable income to the nearest whole
         # dollar before the income limit and band tests.
-        monthly_income = np.floor(annual_income / MONTHS_IN_YEAR + 0.5)
+        recent = spm_unit("liheap_recent_monthly_income", period)
+        monthly = where(recent >= 0, recent, annual_income / MONTHS_IN_YEAR)
+        monthly_income = np.floor(monthly + 0.5)
         return monthly_income * MONTHS_IN_YEAR

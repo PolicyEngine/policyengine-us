@@ -166,6 +166,19 @@ def unlinked_parent(person, period):
     )
 
 
+def identified_parent(person, period):
+    """Include child counts and links even when another home supplies is_parent.
+
+    An explicit is_parent input defaults everyone else's value to False,
+    bypassing the formula that normally combines these two sources.
+    """
+    return (
+        person("is_parent", period)
+        | (person("own_children_in_household", period) > 0)
+        | (linked_child_count(person, period) > 0)
+    )
+
+
 def possible_parent(person, period):
     """Whether a person may be the parent of a child whose ids name no one.
 

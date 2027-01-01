@@ -1,0 +1,11 @@
+description: PolicyEngine models the federal joint gross income test for married dependents from 2018, including the strict threshold from 2026.
+values:
+  2013-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Married dependent combined income filing test
+  reference:
+    - title: 26 U.S. Code § 6012(f)(2) and (a)(1)(A)(iv)
+      href: https://uscode.house.gov/us/usc/t26/s6012/
