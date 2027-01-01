@@ -158,3 +158,150 @@
   output:
     tx_ceap_eligible: [true, false]
     tx_ceap: [1_200.0000, 0.0000]
+
+# FY 2026 plan §1.4. A qualified pension recipient bypasses the
+# $23,940 income test. $26,700 exceeds 75% of FPG, so (e) caps aid at $1,200.
+- name: CEAP qualification - reported veterans pension
+  period: 2026
+  input: &pension_home
+    people:
+      a: &veteran {age: 35, immigration_status: CITIZEN, is_severely_disabled: true, veterans_benefits: 26_700, receives_veterans_pension: true}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units:
+      ab: &electric_ab {members: [a, b], electricity_expense: 3_000, snap: 0}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 1_200.0000
+
+- name: CEAP qualification - veterans benefits without pension report
+  period: 2026
+  input:
+    people:
+      c: &no_report {age: 35, immigration_status: CITIZEN, is_severely_disabled: true, veterans_benefits: 26_700}
+      d: *partner
+    tax_units: {cd: *cdt}
+    spm_units:
+      cd: &electric_cd {members: [c, d], electricity_expense: 3_000, snap: 0}
+    households: {cd: *cdh}
+  output:
+    tx_ceap: 0.0000
+
+- name: CEAP qualification - pension recipient first
+  period: 2026
+  input:
+    people: {a: *veteran, b: *partner, c: *no_report, d: *partner}
+    tax_units: {ab: *abt, cd: *cdt}
+    spm_units: {ab: *electric_ab, cd: *electric_cd}
+    households: {ab: *abh, cd: *cdh}
+  output:
+    tx_ceap: [1_200.0000, 0.0000]
+
+- name: CEAP qualification - pension recipient last
+  period: 2026
+  input:
+    people: {c: *no_report, d: *partner, a: *veteran, b: *partner}
+    tax_units: {cd: *cdt, ab: *abt}
+    spm_units: {cd: *electric_cd, ab: *electric_ab}
+    households: {cd: *cdh, ab: *abh}
+  output:
+    tx_ceap: [0.0000, 1_200.0000]
+
+- name: CEAP qualification - before the pension rule
+  period: 2025
+  input: *pension_home
+  output:
+    tx_ceap: 0.0000
+
+- name: CEAP qualification - pension rule continues
+  period: 2027
+  input: *pension_home
+  output:
+    tx_ceap: 1_200.0000
+
+- name: CEAP qualification - unqualified spouse reports pension
+  period: 2026
+  input:
+    people:
+      a: *no_report
+      b: {age: 40, immigration_status: UNDOCUMENTED, receives_veterans_pension: true}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 0.0000
+
+# 8 USC 1641(b)(8), effective March 9, 2024. $14,000 / $20,440
+# is between 50% and 75%, as is $14,000 / $21,150 in 2025.
+- name: CEAP qualification - Micronesian partner in the year of admission
+  period: 2024
+  input: &cofa_home
+    people:
+      a: *worker
+      b: {age: 40, immigration_status: COFA_RESIDENT}
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap: 2_300.0000
+
+- name: CEAP qualification - COFA partner the following year
+  period: 2025
+  input: *cofa_home
+  output:
+    tx_ceap: 1_500.0000
+
+# 10 TAC 6.309(c)(1)-(2) requires at least one qualified member.
+- name: CEAP qualification - no qualified member
+  period: 2026
+  input:
+    people:
+      a: {age: 35, immigration_status: UNDOCUMENTED, employment_income: 14_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
+
+# FY 2024 plan §2.1 and 10 TAC 6.309(c). One qualified member:
+# floor(floor(94,466 x 0.60) x 0.52) = $29,473, above 150% of FPG.
+- name: CEAP qualification - mixed household above one-person median income limit
+  period: 2024
+  input:
+    people:
+      a: {age: 35, immigration_status: CITIZEN, is_severely_disabled: true, employment_income: 34_000}
+      b: *partner
+    tax_units: {ab: *abt}
+    spm_units: {ab: *electric_ab}
+    households: {ab: *abh}
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000
+
+- name: CEAP qualification - one cent below, at and one cent above the median income limit
+  period: 2024
+  input:
+    people: {a: *worker, b: *partner, c: *worker, d: *partner, e: *worker, f: *partner}
+    tax_units: {ab: *abt, cd: *cdt, ef: *eft}
+    spm_units:
+      ab: {members: [a, b], tx_ceap_countable_income: 29_472.99, electricity_expense: 3_000, snap: 0}
+      cd: {members: [c, d], tx_ceap_countable_income: 29_473, electricity_expense: 3_000, snap: 0}
+      ef: {members: [e, f], tx_ceap_countable_income: 29_473.01, electricity_expense: 3_000, snap: 0}
+    households: {ab: *abh, cd: *cdh, ef: *efh}
+  output:
+    tx_ceap_eligible: [true, true, false]
+    tx_ceap: [2_200.0000, 2_200.0000, 0.0000]
+
+- name: CEAP qualification - SNAP cannot replace a qualified member
+  period: 2026
+  input:
+    age: 40
+    state_code: TX
+    immigration_status: UNDOCUMENTED
+    receives_snap: true
+    electricity_expense: 3_000
+  output:
+    tx_ceap_eligible: false
+    tx_ceap: 0.0000

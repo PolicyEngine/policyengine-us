@@ -1,2 +1,4 @@
 Texas energy assistance uses each person's reported annual Medicare Part B premium when deducting Medicare payments from Social Security.
 For households with both qualified and unqualified members, only qualified members determine the poverty guideline for eligibility and the benefit tier. All adults' income still counts.
+Texas requires at least one qualified member. In 2024, the median income test also uses qualified household size. The annual calculation counts qualifying citizens of Micronesia, the Marshall Islands and Palau for all of 2024. A severely disabled US citizen and a Micronesian partner with $14,000 in wages and $3,000 in electricity bills receive $2,300 even if a decision before March 9 would have paid $2,200.
+From 2026, a qualified member who reports a means-tested veterans pension qualifies the household regardless of income.
