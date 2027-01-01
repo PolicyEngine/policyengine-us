@@ -35,8 +35,8 @@ def protection_marks(person, period):
     name = "is_in_foster_care"
     foster = person("is_in_foster_care", period)
     simulation = person.simulation
-    if simulation.tax_benefit_system.auto_carry_over_input_variables:
-        inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    if len(inputs) > 1:
         # Core carries the latest whole array. In sparse household records
         # a blank in a later array must not cancel an earlier true answer.
         for when in sorted(inputs, key=lambda p: p.start):
