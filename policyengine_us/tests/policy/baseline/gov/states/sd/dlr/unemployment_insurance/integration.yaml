@@ -245,7 +245,7 @@
 # - The first: 2 x 30 = 60 in 2025 and 10 x 400 = 4,000 in 2026.
 # - The second: 2 x 400 = 800 in 2025, more than the 466 that the wages left allow, and
 #   10 x 30 = 300 in 2026.
-- name: Pay since the earlier benefit year entered for one of the two years.
+- name: Enough pay since the earlier benefit year in the entries of only one of the two years.
   period: 2026
   absolute_error_margin: 0
   input:

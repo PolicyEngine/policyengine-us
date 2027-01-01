@@ -19,3 +19,234 @@
     state_code: IA
   output:
     ia_reduced_tax: 800
+
+- name: Separate senior filers retain the individual exemption amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $27,010 <= $32,000. The filer can owe at most $24,010 - $24,000 = $10.
+    # The spouse qualifies for the exemption, with $3,000 <= $24,000.
+    ia_is_tax_exempt: [false, true]
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: Separate senior filers retain the individual amount from 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Taxable income is $24,010 - $15,350 = $8,660.
+    # $6,000 × 4.4% + $2,660 × 4.82% - $60 = $332.21, cut to $10.
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: A spouse who elects to carry a loss bars the reduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, self_employment_income: -3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE, ia_elects_to_carry_net_operating_loss: true}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Combined income is $21,010, under $32,000, but the election bars both.
+    # ($24,010 - $17,350) × 3.8% - $60 = $193.08.
+    ia_is_tax_exempt: [false, false]
+    ia_income_tax_before_refundable_credits: [193.08, 0]
+
+- name: A spouse with a loss and no election leaves the reduction in place
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, self_employment_income: -3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: Separate senior filers at the combined limit keep the reduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 7_990}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $24,010 + $7,990 = $32,000, which does not exceed the limit.
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: Separate senior filers one dollar over the combined limit lose the reduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 7_991}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $32,001 exceeds $32,000. The alternate tax is $1 × 4.3% = $0.04 for the
+    # couple, and the $60 personal credits cover it.
+    ia_is_tax_exempt: [false, false]
+    ia_income_tax_before_refundable_credits: [0, 0]
+
+- name: A younger filer with a 65-year-old spouse retains the senior amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 64, employment_income: 24_010}
+      spouse: {age: 65, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # ($24,010 - $15,750) × 3.8% - $40 = $273.88, cut to $24,010 - $24,000.
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: Separate filers under 65 retain $9,000
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 9_100}
+      spouse: {age: 40, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+      return2: {members: [spouse], filing_status: SEPARATE, tax_unit_itemizes: true, itemized_taxable_income_deductions: 1_000}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $12,100 <= $13,500. ($9,100 - $1,000) × 3.8% - $40 = $267.80, cut to
+    # $9,100 - $9,000 = $100.
+    ia_reduced_tax: [100, 0]
+    ia_income_tax_before_refundable_credits: [100, 0]
+
+- name: A senior spouse sets the income limit for a claimed student's parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 23
+        employment_income: 24_010
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        ia_dependent_claimant_filing_status: SINGLE
+        ia_dependent_claimant_net_income: 24_000
+      spouse: {age: 65, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # The parent's $24,000 does not exceed the $24,000 senior limit.
+    ia_claimed_filer_income_disqualified: [false, false]
+    ia_reduced_tax: [10, 0]
+    ia_income_tax_before_refundable_credits: [10, 0]
+
+- name: A parent over the senior limit bars the claimed student
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 23
+        employment_income: 24_010
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+        ia_dependent_claimant_filing_status: SINGLE
+        ia_dependent_claimant_net_income: 24_001
+      spouse: {age: 65, employment_income: 3_000}
+    tax_units:
+      return1: {members: [filer], filing_status: SEPARATE}
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # ($24,010 - $15,750) × 3.8% - $40 = $273.88 without the reduction.
+    ia_claimed_filer_income_disqualified: [true, false]
+    ia_income_tax_before_refundable_credits: [273.88, 0]
+
+- name: No cap applies one dollar over the combined limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 66, employment_income: 24_010}
+      spouse: {age: 66, employment_income: 7_991}
+    tax_units:
+      return1:
+        members: [filer]
+        filing_status: SEPARATE
+        # Supplied so that the tax exceeds the $10 that a cap would leave.
+        ia_income_tax_consolidated: 1_000
+      return2: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [filer, spouse]}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # $1,000 - $60 of credits. ia_reduced_tax is infinite here, which a YAML
+    # test cannot compare.
+    ia_income_tax_before_refundable_credits: [940, 0]
