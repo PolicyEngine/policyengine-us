@@ -1,0 +1,1 @@
+Iowa FIP now excludes savings and real estate owned by SSI recipients and stepparents outside the grant from July 2025. A child with $1,000 whose parent receives SSI and owns $1,500 can receive $183 a month ($2,196 a year).
