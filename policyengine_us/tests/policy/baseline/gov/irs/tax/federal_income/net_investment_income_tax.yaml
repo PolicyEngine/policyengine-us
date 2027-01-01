@@ -766,3 +766,20 @@
     net_investment_income: 10_000
     # 3.8% of the lesser of 10,000 and 255,000 - 200,000.
     net_investment_income_tax: 380
+
+- name: Taxable annuity outside a retirement plan is net investment income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+    adjusted_gross_income: 341_970
+    taxable_annuity_income: 134_780
+    rental_income: 3_000
+    capital_gains: -3_010
+  output:
+    # The $3,000 allowed capital loss cancels the royalties; the annuity
+    # remains. Taxable pension income includes the annuity input.
+    taxable_pension_income: 134_780
+    net_investment_income: 134_780
+    net_investment_income_tax: 5_121.64

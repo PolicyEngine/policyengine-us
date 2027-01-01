@@ -8,4 +8,8 @@ class taxable_pension_income(Variable):
     unit = USD
     definition_period = YEAR
 
-    adds = ["taxable_public_pension_income", "taxable_private_pension_income"]
+    adds = [
+        "taxable_public_pension_income",
+        "taxable_private_pension_income",
+        "taxable_annuity_income",
+    ]

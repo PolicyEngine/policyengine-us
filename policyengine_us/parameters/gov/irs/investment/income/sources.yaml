@@ -9,6 +9,10 @@ values:
   2013-01-01:
     - taxable_interest_income
     - dividend_income
+    # Section 1411(c)(1)(A)(i): annuities are investment income except to the
+    # extent they arise from a retirement plan (section 1411(c)(5)). The
+    # non-retirement annuity input is separate from taxable pension income.
+    - taxable_annuity_income
     - rental_income
     # Form 4835 net farm rental income or loss goes on Schedule E line 40,
     # then into line 41 and Schedule 1 line 5, which Form 8960 line 4a takes.
