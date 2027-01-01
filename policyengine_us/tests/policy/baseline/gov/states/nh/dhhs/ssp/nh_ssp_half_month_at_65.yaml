@@ -1,0 +1,280 @@
+# He-W 642.02(a) and 670.04(b)-(d), (i). In 2026 the independent
+# standard is 994 + 27 - 13 = 1,008. With SSI, 1,008 - (994 - 13) = 27.
+- name: July 15 leaves the second half of July.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Nothing before July, then 1,008 / 2 + 5 x 27 = 639.
+    nh_ssp:
+      2026-06: 0
+      2026-07: 504
+      2026-08: 27
+      2026: 639
+
+- name: July 16 starts the last payable half month.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 16
+  output:
+    # 1,008 / 2 = 504, plus 5 x 27 = 639.
+    nh_ssp: {2026-07: 504, 2026: 639}
+
+- name: July 17 misses both half months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 17
+  output:
+    # 0 + 5 x 27 = 135.
+    nh_ssp: {2026-07: 0, 2026: 135}
+
+- name: July 31 misses both half months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 31
+  output:
+    # 0 + 5 x 27 = 135.
+    nh_ssp: {2026-07: 0, 2026: 135}
+
+- name: July 2 misses the first half despite SSI attainment on July 1.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 2
+  output:
+    # 1,008 / 2 = 504, plus 5 x 27 = 639.
+    nh_ssp: {2026-07: 504, 2026: 639}
+
+- name: July 1 leaves no June grant despite SSI attainment on June 30.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 1
+  output:
+    # SSI starts in July, so June pays zero and July to December pay 6 x 27.
+    nh_ssp: {2026-06: 0, 2026-07: 27, 2026: 162}
+
+- name: July 15 with Social Security preserves the half dollar.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    social_security: 4_800
+  output:
+    # (1,008 - (4,800 / 12 - 13)) / 2 = 310.50.
+    # SSI = 994 - (400 - 20) = 614. 310.50 + 5 x (1,008 - (1,014 - 13)) = 345.50.
+    nh_ssp: {2026-07: 310.5000, 2026-08: 7, 2026: 345.5000}
+
+- name: July 15 in residential care.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    nh_ssp_living_arrangement:
+      2026-01: RESIDENTIAL_CARE
+      2026-02: RESIDENTIAL_CARE
+      2026-03: RESIDENTIAL_CARE
+      2026-04: RESIDENTIAL_CARE
+      2026-05: RESIDENTIAL_CARE
+      2026-06: RESIDENTIAL_CARE
+      2026-07: RESIDENTIAL_CARE
+      2026-08: RESIDENTIAL_CARE
+      2026-09: RESIDENTIAL_CARE
+      2026-10: RESIDENTIAL_CARE
+      2026-11: RESIDENTIAL_CARE
+      2026-12: RESIDENTIAL_CARE
+  output:
+    # (994 + 207 - 13) / 2 = 594, plus 5 x 207 = 1,629.
+    nh_ssp: {2026-07: 594, 2026: 1_629}
+
+- name: July 15 with a reduced grant.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    nh_ssp_grant_reduction_applies:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    # 1,008 x 2/3 / 2 = 336, plus 5 x (27 x 2/3) = 426.
+    nh_ssp: {2026-07: 336, 2026: 426}
+
+- name: July without a birth day keeps the whole month.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+  output:
+    # Preserve 1,008 + 5 x 27 = 1,143.
+    nh_ssp: {2026-07: 1_008, 2026: 1_143}
+
+- name: No birth entries keep all twelve SSI months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+  output:
+    # 12 x 27 = 324.
+    nh_ssp: {2026-07: 27, 2026: 324}
+
+- name: July 15 at age 66 keeps all twelve SSI months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 66
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # 12 x 27 = 324.
+    nh_ssp: {2026-07: 27, 2026: 324}
+
+- name: Disability before July 15 keeps all twelve SSI months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_ssi_disabled: true
+    is_permanently_and_totally_disabled: true
+  output:
+    # 12 x 27 = 324.
+    nh_ssp: {2026-07: 27, 2026: 324}
+
+- name: Blindness before July 15 keeps all twelve SSI months.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    is_blind: true
+  output:
+    # 12 x 27 = 324.
+    nh_ssp: {2026-07: 27, 2026: 324}
+
+- name: February 15 precedes the first full month under He-W 642.02(a).
+  period: 2024
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # Preserve 943 + 27 - 13 = 957, plus 10 x 27 = 1,227.
+    nh_ssp: {2024-02: 957, 2024: 1_227}
+
+- name: March 15 falls in the first full month under He-W 642.02(a).
+  period: 2024
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # (943 + 27 - 13) / 2 = 478.50, plus 9 x 27 = 721.50.
+    nh_ssp: {2024-03: 478.5000, 2024: 721.5000}
+
+- name: July 15 in the first home leaves the second home unchanged.
+  period: 2026
+  input:
+    people:
+      dated: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+      undated: {age: 65}
+    marital_units:
+      first: {members: [dated]}
+      second: {members: [undated]}
+    families:
+      first: {members: [dated]}
+      second: {members: [undated]}
+    tax_units:
+      first: {members: [dated]}
+      second: {members: [undated]}
+    spm_units:
+      first: {members: [dated]}
+      second: {members: [undated]}
+    households:
+      first: {members: [dated], state_code: NH}
+      second: {members: [undated], state_code: NH}
+  output:
+    # First gets 1,008 / 2 + 5 x 27. Second keeps 12 x 27.
+    nh_ssp: {2026-07: [504, 27], 2026: [639, 324]}
+
+- name: July 15 in the second home leaves the first home unchanged.
+  period: 2026
+  input:
+    people:
+      undated: {age: 65}
+      dated: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+    marital_units:
+      first: {members: [undated]}
+      second: {members: [dated]}
+    families:
+      first: {members: [undated]}
+      second: {members: [dated]}
+    tax_units:
+      first: {members: [undated]}
+      second: {members: [dated]}
+    spm_units:
+      first: {members: [undated]}
+      second: {members: [dated]}
+    households:
+      first: {members: [undated], state_code: NH}
+      second: {members: [dated], state_code: NH}
+  output:
+    # First keeps 12 x 27. Second gets 1,008 / 2 + 5 x 27.
+    nh_ssp: {2026-07: [27, 504], 2026: [324, 639]}
+
+- name: Spouses sharing aid keep the group grant when one turns 65 on July 15.
+  period: 2026
+  input:
+    people:
+      older: {age: 70}
+      younger: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+    marital_units:
+      couple: {members: [older, younger]}
+    families:
+      family: {members: [older, younger]}
+    tax_units:
+      joint: {members: [older, younger]}
+    spm_units:
+      unit: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: NH}
+  output:
+    # Baseline only, not checked against the rule. Each gets (1,492 - 1,471) / 2
+    # = 10.50 per month and 12 x 10.50 = 126 per year.
+    nh_ssp: {2026-07: [10.5000, 10.5000], 2026: [126, 126]}

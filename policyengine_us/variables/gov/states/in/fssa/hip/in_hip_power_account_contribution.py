@@ -1,4 +1,10 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+contribution_by_income = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.hip._contribution_by_income"
+).contribution_by_income
 
 
 class in_hip_power_account_contribution(Variable):
@@ -20,6 +26,9 @@ class in_hip_power_account_contribution(Variable):
     reference = "https://www.in.gov/fssa/hip/about-hip/power-accounts/"
 
     def formula(tax_unit, period, parameters):
+        by_income = contribution_by_income(tax_unit, period, parameters)
+        if by_income is not None:
+            return by_income
         p = parameters(period).gov.states["in"].fssa.hip.power_account
         if not p.active:
             return 0

@@ -1,0 +1,1 @@
+Since October 2024, the District of Columbia’s child care fee starts just above 150 percent of the poverty guideline and changes just above each further ten percentage points, as the printed scale specifies. In 2026, a mother earning $41,100 with two children in full-time care ten days a month pays $452.40 a year, up from $0.
