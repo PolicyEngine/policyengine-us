@@ -36,7 +36,11 @@ class co_denver_property_tax_relief_applicant_property_taxes(Variable):
         if period.start.year < FIRST_MODELED_YEAR:
             dependent = person("is_tax_unit_dependent", period)
         else:
-            dependent = filers_dependent(person, period, parameters)
+            # A child filing separately can still be claimed, as in the
+            # program's income test. Claimability alone is insufficient.
+            dependent = filers_dependent(person, period, parameters) | person(
+                "claimed_as_dependent_on_another_return", period
+            )
         minor_dependent = dependent & ~adult
         # Count the child in the same unit whose income is tested.
         qualifies = qualifies_by_age_or_disability(

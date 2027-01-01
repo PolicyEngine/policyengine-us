@@ -428,3 +428,58 @@
   output:
     # 1,800 - 1,428 x 75,000 / 83,400 = 515.83.
     co_denver_property_tax_relief: 515.83
+
+- name: Dated Denver rebate for an owner claiming a 17-year-old who files separately
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner: &payer {age: 45, employment_income: 26_000, real_estate_taxes: 3_000}
+      child: &minor {age: 17, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      owner: &owner {members: [owner]}
+      child: &child {members: [child]}
+    spm_units:
+      first: &first {members: [owner, child]}
+    households:
+      first: &home {<<: *first, state_code: CO, in_denver: true}
+  output:
+    # Under 18. min(3,000, 1,800 - 1,428 x 26,000 / 83,400) = 1,354.8201.
+    co_denver_property_tax_relief: 1354.8201
+
+- name: Dated Denver rebates for separate filers claimed at 17 and 18
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: {owner: *payer, child: *minor, other: *payer, adult: &adult {<<: *minor, age: 18}}
+    tax_units: &separate
+      owner: *owner
+      child: *child
+      other: &other {members: [other]}
+      adult: &filer {members: [adult]}
+    marital_units: *separate
+    families: &units
+      first: *first
+      second: &second {members: [other, adult]}
+    spm_units: *units
+    households:
+      first: *home
+      second: &next {<<: *second, state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x 26,000 / 83,400 for the minor's unit only.
+    co_denver_property_tax_relief: [1354.8201, 0.0000]
+
+- name: Dated Denver rebates for separate filers claimed at 18 and 17
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: {other: *payer, adult: *adult, owner: *payer, child: *minor}
+    tax_units: &reverse {other: *other, adult: *filer, owner: *owner, child: *child}
+    marital_units: *reverse
+    families: &reversed_units {second: *second, first: *first}
+    spm_units: *reversed_units
+    households: {second: *next, first: *home}
+  output:
+    # At 18 there is no qualifying minor. The second unit gets
+    # 1,800 - 1,428 x 26,000 / 83,400.
+    co_denver_property_tax_relief: [0.0000, 1354.8201]
