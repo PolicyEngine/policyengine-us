@@ -10,14 +10,17 @@ class sd_ui_high_quarter_wages(Variable):
     claim. What is left after that goes in
     sd_ui_high_quarter_wages_after_removal.
 
-    For a claim that continues past January 1, enter the same amount again for
-    the new year. Left out, it grows with incomes, and so can the weekly
-    benefit amount.
+    For a claim that continues past January 1, leave the new year out, and enter
+    the day the benefit year began as a negative number. The amount then stays as
+    it is. Without that day it grows with incomes, and so can the weekly benefit
+    amount. sd_ui explains.
 
     Direct input; annual data cannot derive South Dakota base-period quarters.
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = "South Dakota UI high-quarter wages"
     unit = USD

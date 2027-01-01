@@ -366,3 +366,42 @@
   output:
     # Two in October ($320), only the mother in November ($254).
     nv_tanf: {2024-10: 320, 2024-11: 254}
+
+- name: A child on SSI who is also entered as outside the case leaves once
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      p: *parent
+      a: *older
+      b: {<<: *recipient, nv_tanf_is_assistance_unit_member: false}
+  output:
+    # 3 - 1 = 2 people, $320. Taken off twice it would be one, $254.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: Parents before a birth whose only child is entered as outside the case
+  period: 2026-09
+  input: &outside_child
+    people: {m: *mother, h: *husband, c: {age: {"2026": 4}, nv_tanf_is_assistance_unit_member: false}}
+    marital_units:
+      couple: {members: [m, h]}
+      child: {members: [c]}
+    spm_units:
+      s: {members: [m, h, c]}
+    households:
+      home: {members: [m, h, c], state_code: {"2026": NV}}
+  output:
+    # A-330, item 7: both parents of a child on SSI stay, 3 - 1 = 2, $320.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320
+
+- name: The same child entered through receives_ssi
+  period: 2026-09
+  input:
+    <<: *outside_child
+    people: {m: *mother, h: *husband, c: {age: {"2026": 4}, receives_ssi: true}}
+  output:
+    # Both ways to enter the child's SSI give the same $320.
+    nv_tanf_standard_unit_size: 2
+    nv_tanf: 320

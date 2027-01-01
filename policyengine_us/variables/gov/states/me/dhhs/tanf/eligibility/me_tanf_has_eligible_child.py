@@ -1,9 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    reported_caretaker,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.eligibility.me_tanf_pupil_lives_with_relative import (
     pupil_links,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -24,26 +27,35 @@ class me_tanf_has_eligible_child(Variable):
         year = period.this_year
         child = person("me_tanf_is_dependent_child", period)
         age_limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        # Keep the school-only presumption through the year a pupil turns
-        # 19. The actual child age limits use the month of assistance.
+        # me_tanf_is_dependent_child already tests attendance from 18 on. The
+        # actual child age limits use the month of assistance.
         january_age = person("age_in_month", year.first_month)
         below_federal_limit = january_age < age_limit.federal_student
-        # From 19 on, a pupil needs full-time attendance. A blank counts as full
-        # time, though another person's answer then stores false for it. For a
-        # pregnant pupil the school entry alone counts.
         full_time = person("is_full_time_student", year)
-        blank = ~reported(person, "is_full_time_student", year)
-        attendance = (
-            below_federal_limit | full_time | blank | person("is_pregnant", year)
-        )
         age = person("age_in_month", period)
         minor = age < age_limit.non_student
-        pupil = child & ~minor & attendance
+        # Rule 124A II E(1), E(3)(b). Look throughout the home, including
+        # excluded caretakers. Only two parent IDs that name people elsewhere
+        # show that the older minor isn't the parent.
+        household = person.household
+        alone = (household.nb_persons() == 1) & person("is_pregnant", year)
+        first, second = co_resident_parent_indices(person, year)
+        id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
+        complete = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
+        absent = complete & (first < 0) & (second < 0)
+        no_caretaker = (
+            (household.nb_persons() == 2)
+            & ~household.any(~minor)
+            & household.any(absent & (age < household.max(age)))
+            & ~household.any(reported_caretaker(person, year))
+        )
+        caretaker = ~alone & ~no_caretaker
+        pupil = child & ~minor
         chart = period.start.date >= date(2019, 10, 1)
         # Rule 118A II F(1) allows a child receiving SSI to qualify a
         # caretaker. Test immigration eligibility separately from membership.
         eligible_status = person("me_tanf_immigration_eligible_person", period)
-        eligible_child = child & minor & (eligible_status | (not chart))
+        eligible_child = child & minor & caretaker & (eligible_status | (not chart))
         if not np.any(pupil):
             return spm_unit.any(eligible_child)
 
@@ -84,10 +96,9 @@ class me_tanf_has_eligible_child(Variable):
                 & (~same_return | unrelated)
             )
         residence = where(unresolved | (not chart), earlier, residence)
-        # When pregnancy substitutes for full-time attendance, retain the
-        # earlier test. A blank that reads false meets either test, because it
-        # can also make the pupil a spouse on the parent's return.
-        residence = where(full_time, residence, earlier | (blank & residence))
+        # A blank that reads false meets either test, because it can also make
+        # the pupil a spouse on the parent's return.
+        residence = where(full_time, residence, earlier | residence)
         # Below 19, retain the school route for unresolved relationships.
         residence = where(below_federal_limit, possible, residence)
         return spm_unit.any(eligible_child | (pupil & residence & status))

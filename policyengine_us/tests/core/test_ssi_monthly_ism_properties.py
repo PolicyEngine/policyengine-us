@@ -558,6 +558,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
         "ssi_food_from_others_only_on_or_after_food_exclusion": zero.astype(bool),
         "ssi_shelter_support_value": zero,
+        "receives_veterans_pension": zero.astype(bool),
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
         "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
@@ -568,10 +569,19 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_income_deemed_from_ineligible_spouse_monthly": zero,
         "is_ssi_aged_blind_disabled": np.ones(3, dtype=bool),
         "is_child": zero.astype(bool),
+        # All three qualify by disability, so no payment waits for a birthday.
+        "age": np.full(3, 50.0),
+        "social_security_birth_month": zero,
+        "social_security_birth_day": zero,
+        "is_blind": zero.astype(bool),
+        "is_ssi_disabled": np.ones(3, dtype=bool),
+        "ssi_claim_is_joint": zero.astype(bool),
     }
 
     def person(name, period):
         return values[name]
+
+    person.count = 3
 
     # No one here has a student exclusion, so a couple's total is each row's zero.
     person.marital_unit = SimpleNamespace(sum=lambda values: values)
@@ -585,6 +595,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         ),
         tax_benefit_system=system,
         _get_visible_branch_names=lambda: ("default",),
+        _get_recorded_input_array=lambda name, period: None,
     )
 
     def parameters(period):

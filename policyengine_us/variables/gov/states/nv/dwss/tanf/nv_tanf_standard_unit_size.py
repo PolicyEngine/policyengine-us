@@ -54,7 +54,8 @@ class nv_tanf_standard_unit_size(Variable):
         "The minimum of one applies only to the standards tables. "
         "From November 2024, exclude people receiving SSI. "
         "From that month, before a birth, count only the pregnant woman "
-        "if there is no dependent child and nobody else has countable income."
+        "if the family has no child, in the case or outside it, and nobody else "
+        "has countable income."
     )
     definition_period = MONTH
     reference = (
@@ -81,14 +82,20 @@ class nv_tanf_standard_unit_size(Variable):
         outside = person("nv_tanf_exclude_outside_earnings", period)
         # Keep the sole caregiver until the C-140 relative rate is modeled.
         other_adult = nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters)
+        # One mask holds every reason, so nobody is taken off the size twice.
+        excluded = ~meets_requirement | (outside & spm_unit.project(other_adult))
+        # A-630.1.1 leaves out a child who isn't in the case, for example on SSI.
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        minor = person("age_in_month", period) < limit
+        excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
         on_ssi = nv_tanf_on_ssi(person, period)
-        excluded = (
-            ~meets_requirement | (outside & spm_unit.project(other_adult)) | on_ssi
-        )
+        excluded |= on_ssi
         if period.start >= (2024, 11, 1):
             # A-322: before the birth only the needs of the pregnant woman count.
             pregnant = person("is_pregnant", year)
-            child = person("nv_tanf_is_dependent_child", period)
+            # A-330, item 7: parents stay in the case if their only child is outside
+            # it because of SSI.
+            child = minor | person("nv_tanf_is_dependent_child", period)
             income = person("nv_tanf_gross_earned_income", period) + person(
                 "tanf_gross_unearned_income", period
             )
@@ -100,7 +107,7 @@ class nv_tanf_standard_unit_size(Variable):
                 & ~spm_unit.any(child)
                 & ~spm_unit.any(others_income)
             )
-            excluded = excluded | (spm_unit.project(only_unborn) & ~pregnant)
+            excluded |= spm_unit.project(only_unborn) & ~pregnant
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)

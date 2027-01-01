@@ -30,6 +30,6 @@ class sd_ui_maximum_benefit_amount(Variable):
         p = parameters(period).gov.states.sd.dlr.unemployment_insurance.mba
         base_period_wages = wages_used(person, period, "sd_ui_base_period_wages")
         wba = person("sd_ui_weekly_benefit_amount", period)
-        return np.floor(
-            min_(p.base_period_wages_share * base_period_wages, p.max_weeks * wba)
-        )
+        # Rounding to a billionth of a dollar only makes up for the decimals of one-third.
+        wage_limit = np.round(p.base_period_wages_share * base_period_wages, 9)
+        return np.floor(min_(wage_limit, p.max_weeks * wba))
