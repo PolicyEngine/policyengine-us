@@ -322,3 +322,35 @@
     # 2 * 50 + 10 * 100 = 1_100 stays with the second family.
     childcare_expenses: [300, 1_100]
     household_child_care_subsidies: [0, 10_900]
+
+- name: NJ repair, preschool child charge and unrelated pooled bill in both orders.
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &worker {age: 35, employment_income: 30_000, weekly_hours_worked_before_lsr: 35, is_full_time_student: false}
+      c1: &priced {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_provider_type: LICENSED_CENTER, nj_ccap_grow_nj_kids_rating: NONE, pre_subsidy_childcare_expenses: 24_000}
+      p2: *worker
+      c2: &unpriced {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35}
+      p3: *worker
+      c3: *unpriced
+      p4: *worker
+      c4: *priced
+    tax_units:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+      d: {members: [p4, c4]}
+    spm_units:
+      a: {members: [p1, c1], nj_ccap_copay: 100}
+      b: {members: [p2, c2], nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      c: {members: [p3, c3], nj_ccap_copay: 100, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      d: {members: [p4, c4], nj_ccap_copay: 100}
+    households:
+      a: {members: [p1, c1], state_code: NJ}
+      b: {members: [p2, c2], state_code: NJ}
+      c: {members: [p3, c3], state_code: NJ}
+      d: {members: [p4, c4], state_code: NJ}
+  output:
+    # CC-230 (03/26): min(24_000 / 12, 1_265.66) - 100 or 12_000 / 12 - 100.
+    nj_ccap: [1_165.6600, 900.0000, 900.0000, 1_165.6600]

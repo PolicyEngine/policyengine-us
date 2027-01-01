@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 
 
 class nj_ccap(Variable):
@@ -32,8 +35,20 @@ class nj_ccap(Variable):
         maximum_monthly_benefit = spm_unit.sum(
             person("nj_ccap_maximum_monthly_benefit", period) * in_care
         )
-        pre_subsidy_childcare_expenses = spm_unit(
+        family_bill = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
+        )
+        # An automatic split of the family bill is not a reported charge.
+        reported = reports_childcare_charge(person, period.this_year)
+        charges = person("pre_subsidy_childcare_expenses", period.this_year) / MONTHS_IN_YEAR
+        receiving_care = in_care & person("nj_ccap_eligible_child", period)
+        itemized = spm_unit.any(reported & receiving_care)
+        # Keep the pooled estimate if a larger bill covers unpriced care.
+        incomplete = spm_unit.any(receiving_care & ~reported) & (
+            family_bill > spm_unit.sum(charges)
+        )
+        pre_subsidy_childcare_expenses = where(
+            itemized & ~incomplete, spm_unit.sum(charges * receiving_care), family_bill
         )
         # N.J.A.C. 10:15-9.1(k): the remaining balance of the cost of care, up to
         # the maximum rates. The bill stands for the cost of care.
