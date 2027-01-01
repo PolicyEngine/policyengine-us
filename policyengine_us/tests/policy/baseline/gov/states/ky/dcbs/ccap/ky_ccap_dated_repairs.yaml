@@ -1,0 +1,33 @@
+- name: Thirteen people with monthly income just above and below twice the 2020 guideline.
+  period: 2020-01
+  input: &monthly
+    people: &large_people
+      parent: &working {age: 40, weekly_hours_worked_before_lsr: 35}
+      child: &child {age: 4, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      other: *working
+      second: *child
+    tax_units: &pairs
+      a: &a {members: [parent, child]}
+      b: &b {members: [other, second]}
+    spm_units:
+      a: &over {<<: *a, spm_unit_size: 13, ky_ccap_countable_income: 11_086.67}
+      b: &under {<<: *b, spm_unit_size: 13, ky_ccap_countable_income: 11_086.66}
+    households: &homes
+      a: &home_a {<<: *a, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      b: &home_b {<<: *b, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 8(1)(b): 2 x ($12,760 + 12 x $4,480) = $133,040.
+    # $11,086.67 x 12 = $133,040.04 fails. $11,086.66 x 12 = $133,039.92
+    # passes, paying 20 x ($41 - $25) = $320 a month.
+    ky_ccap_income_eligible: [false, true]
+    ky_ccap: [0.0000, 320.0000]
+
+- name: The thirteen-person family below the monthly cutoff comes first.
+  period: 2020-01
+  input:
+    <<: *monthly
+    spm_units: {b: *under, a: *over}
+  output:
+    # Only $133,039.92 qualifies for 20 x ($41 - $25).
+    ky_ccap_income_eligible: [true, false]
+    ky_ccap: [320.0000, 0.0000]
