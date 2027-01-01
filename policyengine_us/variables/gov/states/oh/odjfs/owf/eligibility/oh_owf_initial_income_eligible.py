@@ -17,16 +17,14 @@ class oh_owf_initial_income_eligible(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Get gross income (before any disregards) using federal TANF variables
+        # OAC 5101:1-23-20(H)(1)(a)-(c): gross earnings less verified, privately
+        # paid dependent care, plus unearned income, before any disregards.
         person = spm_unit.members
         member = person("oh_owf_in_assistance_group", period)
-        gross_income = spm_unit.sum(
-            member
-            * (
-                person("tanf_gross_earned_income", period)
-                + person("tanf_gross_unearned_income", period)
-            )
-        )
+        earned = spm_unit.sum(member * person("tanf_gross_earned_income", period))
+        unearned = spm_unit.sum(member * person("tanf_gross_unearned_income", period))
+        care = max_(spm_unit("oh_owf_dependent_care_deduction", period), 0)
+        gross_income = max_(earned - care, 0) + unearned
 
         # Get initial eligibility income limit (50% of FPL effective July 1)
         fpg = spm_unit("oh_owf_fpg", period)
