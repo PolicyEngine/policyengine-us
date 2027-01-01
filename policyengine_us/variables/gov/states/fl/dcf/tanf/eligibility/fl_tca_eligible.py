@@ -20,12 +20,14 @@ class fl_tca_eligible(Variable):
     A child with is_related_to_head_or_spouse set to false does not qualify
     if nobody else at home could be a parent or relative caretaker. For Florida
     cash assistance, leave this value true for a first cousin, niece, nephew
-    or stepsibling.
-    A high school student of 18 is the relative caretaker of a younger child only
-    if entries show a relative: the same parent_1_id or parent_2_id for both, which
-    can name a parent who lives elsewhere, or is_related_to_head_or_spouse set to
-    true for a child on the student's own return. That value is also the default,
-    so without any blank for it or for parent_1_id in the home it shows nothing.
+    or stepsibling. If the federal credits need false, as for a first cousin,
+    enter fl_tca_is_in_filing_unit for everybody, with true for the child.
+    A high school student of 18 counts as a relative caretaker of a younger child
+    unless an entry says otherwise: false for one of the two, or an unmarried
+    partner of the household head (is_unmarried_partner_of_household_head) who is
+    one of them or is the only filer on the return of one. The same parent_1_id or
+    parent_2_id for both shows a relative in any case. It can name a parent who
+    lives elsewhere.
     """
     definition_period = MONTH
     reference = (

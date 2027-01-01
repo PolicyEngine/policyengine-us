@@ -55,7 +55,7 @@
     <<: *friends
     people: {adult: *pupil, child: *child}
   output:
-    fl_tca: 0  # Nothing shows a relative. It can be a friend's child, $0.
+    fl_tca: 241  # Default related, adult caretaker and child, $241 - $0.
 
 - name: Both children are unrelated to the adult
   period: 2026-04
@@ -222,21 +222,23 @@
   period: 2026-04
   input: &partners
     people:
-      older: &payer {<<: *adult, age: {2026: 32}, fl_tca_is_in_filing_unit: false}
-      partner: &partner {age: {2026: 30}, fl_tca_is_in_filing_unit: true}
-      child: &eight {<<: *friend, fl_tca_is_in_filing_unit: true}
-      other: &six {<<: *eight, age: {2026: 6}}
+      older: &payer {<<: *adult, age: {2026: 32}}
+      partner: &partner {<<: *adult, age: {2026: 30}}
+      child: *friend
+      other: &six {<<: *friend, age: {2026: 6}}
     marital_units: &unmarried
       a: {members: [older]}
       b: {members: [partner]}
       c: {members: [child]}
       d: {members: [other]}
     tax_units: &four {unit: {members: [older, partner, child, other]}}
-    spm_units: *four
+    spm_units: &two_units
+      older: {members: [older]}
+      family: {members: [partner, child, other]}
     households:
       home: {members: [older, partner, child, other], state_code: {2026: FL}}
   output:
-    fl_tca: 303  # Parent and two children, $303 - $0.
+    fl_tca: [0, 303]  # Parent and two children, $303 - $0.
 
 - name: A husband and wife are both unrelated to the two children
   period: 2026-04
@@ -247,18 +249,18 @@
       c: {members: [child]}
       d: {members: [other]}
   output:
-    fl_tca: 0  # The entry covers both spouses. No parent or relative, $0.
+    fl_tca: [0, 0]  # The entry covers both spouses. No parent or relative, $0.
 
 - name: A husband and wife without entered marital units
   period: 2026-04
   input:
-    people: {older: *payer, partner: *partner, child: *eight, other: *six}
+    people: {older: *payer, partner: *partner, child: *friend, other: *six}
     tax_units: *four
-    spm_units: *four
+    spm_units: *two_units
     households:
       home: {members: [older, partner, child, other], state_code: {2026: FL}}
   output:
-    fl_tca: 0  # The model pairs the two adults on one return, $0.
+    fl_tca: [0, 0]  # The model pairs the two adults on one return, $0.
 
 - name: A child count shows a 17-year-old mother of a five-year-old
   period: 2026-04
@@ -303,7 +305,8 @@
         is_full_time_student: {2026: true}
         is_in_secondary_school: {2026: true}
         pre_subsidy_rent: {2026: 8_400}
-      other: *friend
+        parent_1_id: {2026: 99}
+      other: {<<: *friend, parent_1_id: {2026: 99}}
     spm_units:
       adult: {members: [adult]}
       family: {members: [child, other]}
@@ -380,3 +383,110 @@
       home: {members: [pupil, brother, a, b, c, d], state_code: {2026: FL}}
   output:
     fl_tca: 241  # Only the pupil and the brother are a family, $241 - $0.
+
+- name: An 18-year-old pupil cares for a younger sibling
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: {<<: *pupil, parent_1_id: {2026: 99}}
+      child: {<<: *child, parent_1_id: {2026: 99}}
+  output:
+    fl_tca: 241  # Adult sibling and child, $241 - $0.
+
+- name: The parent ID of a five-year-old names the 17-year-old mother
+  period: 2026-04
+  input:
+    <<: *young_mother
+    people:
+      adult: {age: {2026: 30}}
+      child: {<<: *mother, own_children_in_household: {2026: 0}, person_id: {2026: 1}}
+      other: {<<: *five, parent_1_id: {2026: 1}}
+  output:
+    fl_tca: [0, 241]  # Mother and child despite a 12-year gap, $241 - $0.
+
+# Core stores an age of zero for everybody without an entry of age_in_month.
+- name: Adult siblings beside a home that enters an age for the month
+  period: 2026-04
+  input:
+    people:
+      brother: &grown_brother {<<: *adult, parent_2_id: {2026: 99}}
+      b_child: &his_sister {<<: *friend, parent_1_id: {2026: 99}}
+      student: *pupil
+      s_child: *child
+      neighbor: &neighbor {age: {2026: 40}, age_in_month: {2026-04: 40}}
+    marital_units: &all_single
+      b: {members: [brother]}
+      bc: {members: [b_child]}
+      s: {members: [student]}
+      sc: {members: [s_child]}
+      n: {members: [neighbor]}
+    tax_units: &neighbor_last
+      b: &brothers {members: [brother, b_child]}
+      s: &students {members: [student, s_child]}
+      n: &next_door {members: [neighbor]}
+    spm_units: *neighbor_last
+    households:
+      b: &brothers_home {<<: *brothers, state_code: {2026: FL}}
+      s: &students_home {<<: *students, state_code: {2026: FL}}
+      n: &next_home {<<: *next_door, state_code: {2026: FL}}
+  output:
+    fl_tca: [241, 241, 0]  # Two people in the first two homes, $241 - $0.
+
+- name: The home that enters an age for the month comes first
+  period: 2026-04
+  input:
+    people:
+      neighbor: *neighbor
+      student: *pupil
+      s_child: *child
+      brother: *grown_brother
+      b_child: *his_sister
+    marital_units: *all_single
+    tax_units: &neighbor_first {n: *next_door, s: *students, b: *brothers}
+    spm_units: *neighbor_first
+    households: {n: *next_home, s: *students_home, b: *brothers_home}
+  output:
+    fl_tca: [0, 241, 241]  # Two people in the last two homes, $241 - $0.
+
+- name: An unrelated student of 18 beside a home that enters an age for the month
+  period: 2026-04
+  input:
+    people:
+      adult: *adult
+      student: {<<: *pupil, is_tax_unit_dependent: {2026: true}, is_related_to_head_or_spouse: {2026: false}}
+      neighbor: *neighbor
+    marital_units:
+      a: {members: [adult]}
+      s: {members: [student]}
+      n: {members: [neighbor]}
+    tax_units: &student_first
+      a: &student_pair {members: [adult, student]}
+      n: *next_door
+    spm_units: *student_first
+    households:
+      a: {<<: *student_pair, state_code: {2026: FL}}
+      n: *next_home
+  output:
+    fl_tca_is_in_filing_unit: [true, true, true]  # The rule is for children under 18.
+
+- name: A first cousin whom the filing entry puts in the family
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: {<<: *adult, fl_tca_is_in_filing_unit: true}
+      child: {<<: *friend, fl_tca_is_in_filing_unit: true}
+  output:
+    fl_tca: 241  # The federal credits need a cousin as unrelated. Two people, $241 - $0.
+
+- name: An own child and a first cousin whom the filing entry puts in the family
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: {<<: *adult, fl_tca_is_in_filing_unit: true}
+      child: {<<: *friend, fl_tca_is_in_filing_unit: true}
+      other: {<<: *child, age: {2026: 5}, fl_tca_is_in_filing_unit: true}
+  output:
+    fl_tca: 303  # Three people, $303 - $0.

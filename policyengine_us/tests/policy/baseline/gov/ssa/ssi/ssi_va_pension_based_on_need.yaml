@@ -1,0 +1,484 @@
+# POMS SI 00830.302 B.1 and SI 00810.420 A.1, A.3.
+- name: VA pension alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+  # 6,000 / 12 = 500. SSI = 994 - 500.
+  output: {ssi_countable_income_monthly: 500.0000, ssi: 494.0000}
+
+- name: Survivor at the basic VA limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 11_699}
+    receives_veterans_pension: true
+  # 11,699 / 12 = 974.9167. SSI = 994 - 974.9167.
+  output: {ssi_countable_income_monthly: 974.9167, ssi: 19.0833}
+
+- name: Social Security uses the entire exclusion
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    social_security_retirement: {2026: 4_800}
+  # 500 + 400 - 20 = 880. SSI = 994 - 880.
+  output: {ssi_countable_income_monthly: 880.0000, ssi: 114.0000}
+
+- name: Social Security equals the exclusion
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    social_security_retirement: {2026: 240}
+  # 500 + 20 - 20 = 500. SSI = 994 - 500.
+  output: {ssi_countable_income_monthly: 500.0000, ssi: 494.0000}
+
+- name: One unused cent cannot offset the pension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    social_security_retirement: {2026: 239.88}
+  # 500 + 19.99 - 19.99 = 500. SSI = 994 - 500.
+  output: {ssi_countable_income_monthly: 500.0000, ssi: 494.0000}
+
+- name: Ten unused dollars cannot offset the pension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    social_security_retirement: {2026: 120}
+  # 500 + 10 - 10 = 500. SSI = 994 - 500.
+  output: {ssi_countable_income_monthly: 500.0000, ssi: 494.0000}
+
+- name: All twenty dollars go to wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    employment_income: {2026: 6_000}
+  # 500 + (500 - 65 - 20) / 2 = 707.50. SSI = 994 - 707.50.
+  output: {ssi_countable_income_monthly: 707.5000, ssi: 286.5000}
+
+- name: Social Security and wages split the exclusion
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    employment_income: {2026: 6_000}
+    social_security_retirement: {2026: 120}
+  # 500 + (500 - 65 - 10) / 2 = 712.50. SSI = 994 - 712.50.
+  output: {ssi_countable_income_monthly: 712.5000, ssi: 281.5000}
+
+- name: Last cent of SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 11_927.88}, receives_veterans_pension: true}
+  output: {ssi: 0.0100} # 994 - 993.99
+
+- name: Pension equals the federal rate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 11_928}, receives_veterans_pension: true}
+  output: {ssi: 0.0000} # 994 - 994
+
+- name: Last cent under the old calculation
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 12_167.88}, receives_veterans_pension: true}
+  output: {ssi: 0.0000} # max(994 - 1,013.99, 0)
+
+- name: No SSI under either calculation
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 12_168}, receives_veterans_pension: true}
+  output: {ssi: 0.0000} # max(994 - 1,014, 0)
+
+- name: Eligible couple with one pension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 68}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # Each counts 500 / 2 and receives (1,491 - 500) / 2.
+  output:
+    ssi_countable_income_monthly: [250.0000, 250.0000]
+    ssi: [495.5000, 495.5000]
+
+- name: Younger spouse has Social Security
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 68, social_security_retirement: {2026: 7_200}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # (500 + 600 - 20) / 2 = 540. Each receives 745.50 - 540.
+  output:
+    ssi_countable_income_monthly: [540.0000, 540.0000]
+    ssi: [205.5000, 205.5000]
+
+- name: Older spouse has Social Security
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: {2026: 7_200}}
+      b: {age: 68, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # (600 - 20 + 500) / 2 = 540. Each receives 745.50 - 540.
+  output:
+    ssi_countable_income_monthly: [540.0000, 540.0000]
+    ssi: [205.5000, 205.5000]
+
+- name: Eligible couple with two pensions
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 68, veterans_benefits: {2026: 3_600}, receives_veterans_pension: true}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # (500 + 300) / 2 = 400. Each receives 745.50 - 400.
+  output:
+    ssi_countable_income_monthly: [400.0000, 400.0000]
+    ssi: [345.5000, 345.5000]
+
+- name: Spousal wages below the deeming threshold
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 55, employment_income: {2026: 3_600}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # 300 < 497. Only 500 counts and SSI = 994 - 500.
+  output:
+    ssi_countable_income_monthly: [500.0000, 0.0000]
+    ssi: [494.0000, 0.0000]
+
+- name: Spousal wages equal the deeming threshold
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 55, employment_income: {2026: 5_964}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # 497 = 1,491 - 994. Only 500 counts and SSI = 994 - 500.
+  output:
+    ssi_countable_income_monthly: [500.0000, 0.0000]
+    ssi: [494.0000, 0.0000]
+
+- name: Deeming starts one cent above the threshold
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 55, employment_income: {2026: 5_964.12}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # 497.01 > 497. Preserve the individual cap 994 - (500 - 20) pending #10532.
+  output: {ssi: [514.0000, 0.0000]}
+
+- name: Deemed wages retain the existing couple calculation
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 55, employment_income: {2026: 18_000}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # 480 + (1,500 - 65) / 2 = 1,197.50. SSI = 1,491 - 1,197.50.
+  # After #10532 the target is 500 + (1,500 - 85) / 2 = 1,207.50.
+  output:
+    ssi_countable_income_monthly: [1197.5000, 0.0000]
+    ssi: [293.5000, 0.0000]
+
+- name: Deemed Social Security uses the exclusion
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 63, social_security_retirement: {2026: 12_000}}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: TX}}
+  # 500 + 1,000 - 20 = 1,480. SSI = 1,491 - 1,480.
+  output:
+    ssi_countable_income_monthly: [1480.0000, 0.0000]
+    ssi: [11.0000, 0.0000]
+
+- name: Outside shelter support uses the exclusion
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    ssi_receives_outside_shelter_support: true
+  # 500 + (994 / 3 + 20) - 20 = 831.3333. SSI = 994 - 831.3333.
+  output: {ssi_countable_income_monthly: 831.3333, ssi: 162.6667}
+
+- name: One-third household reduction leaves the pension intact
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    ssi_lives_in_another_persons_household: true
+    ssi_receives_shelter_from_others_in_household: true
+    ssi_others_pay_all_meals: true
+  output: {ssi: 162.6667} # 994 * 2 / 3 - 500
+
+- name: VA benefits with no pension answer
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 6_000}}
+  # 500 - 20 = 480. SSI = 994 - 480.
+  output: {ssi_countable_income_monthly: 480.0000, ssi: 514.0000}
+
+- name: VA benefits explicitly identified as nonpension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 6_000}, receives_veterans_pension: false}
+  # 500 - 20 = 480. SSI = 994 - 480.
+  output: {ssi_countable_income_monthly: 480.0000, ssi: 514.0000}
+
+- name: Zero pension leaves Social Security unchanged
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 0}
+    receives_veterans_pension: true
+    social_security_retirement: {2026: 7_200}
+  # 600 - 20 = 580. SSI = 994 - 580.
+  output: {ssi_countable_income_monthly: 580.0000, ssi: 414.0000}
+
+- name: Supplied annual countable income takes precedence
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: TX
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+    ssi_countable_income: {2026: 5_000}
+  # 5,000 / 12 = 416.6667. SSI = 994 - 416.6667.
+  output: {ssi_countable_income_monthly: 416.6667, ssi: 577.3333}
+
+- name: Unrelated households keep separate pension and deeming decisions
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      b: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: false}
+      c: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true, social_security_retirement: {2026: 4_800}}
+      d: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      e: {age: 55, employment_income: {2026: 18_000}}
+    tax_units: {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}, four: {members: [d, e]}}
+    marital_units: {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}, four: {members: [d, e]}}
+    families: {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}, four: {members: [d, e]}}
+    spm_units: {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}, four: {members: [d, e]}}
+    households:
+      one: {members: [a], state_code: TX}
+      two: {members: [b], state_code: TX}
+      three: {members: [c], state_code: TX}
+      four: {members: [d, e], state_code: TX}
+  # 994 less 500, 480 and 880. Deeming retains 1,491 - 1,197.50.
+  output: {ssi: [494.0000, 514.0000, 114.0000, 293.5000, 0.0000]}
+
+- name: Reversing households leaves each benefit unchanged
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+      e: {age: 55, employment_income: {2026: 18_000}}
+      c: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true, social_security_retirement: {2026: 4_800}}
+      b: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: false}
+      a: {age: 70, veterans_benefits: {2026: 6_000}, receives_veterans_pension: true}
+    tax_units: {four: {members: [d, e]}, three: {members: [c]}, two: {members: [b]}, one: {members: [a]}}
+    marital_units: {four: {members: [d, e]}, three: {members: [c]}, two: {members: [b]}, one: {members: [a]}}
+    families: {four: {members: [d, e]}, three: {members: [c]}, two: {members: [b]}, one: {members: [a]}}
+    spm_units: {four: {members: [d, e]}, three: {members: [c]}, two: {members: [b]}, one: {members: [a]}}
+    households:
+      four: {members: [d, e], state_code: TX}
+      three: {members: [c], state_code: TX}
+      two: {members: [b], state_code: TX}
+      one: {members: [a], state_code: TX}
+  # Deeming retains 1,491 - 1,197.50. Singles get 994 less 880, 480 and 500.
+  output: {ssi: [293.5000, 0.0000, 114.0000, 514.0000, 494.0000]}
+
+- name: Pension in 2005
+  period: 2005-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2005: 3_600}, receives_veterans_pension: true}
+  output: {ssi: 279.0000} # 579 - 3,600 / 12
+
+- name: Pension in 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2027: 12_121}, receives_veterans_pension: true}
+  output: {ssi: 18.9167} # 1,029 - 12,121 / 12
+
+- name: North Carolina in-home SA with SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NC
+    nc_sa_care_setting: IN_HOME
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+  # SSI = 994 - 500. SA = 1,397 + 70 - (500 + 494).
+  output: {ssi: 494.0000, nc_sa_countable_income: 994.0000, nc_sa: 473.0000}
+
+- name: North Carolina in-home SA without SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NC
+    nc_sa_care_setting: IN_HOME
+    veterans_benefits: {2026: 14_400}
+    receives_veterans_pension: true
+  # 1,200 exceeds 994. SA = 1,397 + 70 - 1,200.
+  output: {ssi: 0.0000, nc_sa_countable_income: 1200.0000, nc_sa: 267.0000}
+
+- name: North Carolina adult care home without SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: NC
+    nc_sa_care_setting: ADULT_CARE_HOME
+    veterans_benefits: {2026: 14_400}
+    receives_veterans_pension: true
+  # 1,200 exceeds 994 so no SSI is assumed. SA = 1,467 - 1,200.
+  output: {ssi: 0.0000, nc_sa_countable_income: 1200.0000, nc_sa: 267.0000}
+
+- name: Ohio RSS with SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: OH
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    veterans_benefits: {2026: 6_000}
+    receives_veterans_pension: true
+  # SSI = 994 - 500. RSS = 1,800 - (500 + 494).
+  output: {ssi: 494.0000, oh_rss_countable_income: 994.0000, oh_rss: 806.0000}
+
+- name: Ohio RSS without SSI
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: OH
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    veterans_benefits: {2026: 14_400}
+    receives_veterans_pension: true
+  # 1,200 exceeds 994. RSS = 1,800 - 1,200.
+  output: {ssi: 0.0000, oh_rss_countable_income: 1200.0000, oh_rss: 600.0000}
+
+- name: Ohio RSS pools one pension for two certified spouses
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        oh_rss_certified: true
+        medicaid_enrolled: true
+        veterans_benefits: {2026: 6_000}
+        receives_veterans_pension: true
+      b: {age: 68, oh_rss_certified: true, medicaid_enrolled: true}
+    tax_units: {unit: {members: [a, b]}}
+    marital_units: {unit: {members: [a, b]}}
+    households: {home: {members: [a, b], state_code: OH}}
+  # SSI = (1,491 - 500) / 2. RSS = 1,800 - (500 + 991) / 2.
+  output:
+    ssi: [495.5000, 495.5000]
+    oh_rss_countable_income: [745.5000, 745.5000]
+    oh_rss: [1054.5000, 1054.5000]
+
+- name: Ohio extended the exclusion to need-based income in 2017
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: OH
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible: true
+    veterans_benefits: {2017: 6_000}
+    receives_veterans_pension: true
+  # SSI = 735 - 500. RSS counts 500 + 235 - 20.
+  output: {ssi: 235.0000, oh_rss_countable_income: 715.0000}
+
+- name: Survivor at the housebound limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 14_298}, receives_veterans_pension: true}
+  # The pooled 14,298 / 12 exceeds 994. B.2 would exclude the allowance.
+  output: {ssi: 0.0000}
+
+- name: Pooled amount treated as entirely pension
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {age: 70, state_code: TX, veterans_benefits: {2026: 8_400}, receives_veterans_pension: true}
+  # 994 - 700 = 294 is right for a $700 pension. It is $20 too low for a
+  # $500 survivors pension plus $200 compensation for one's own service,
+  # where 994 - (500 + 200 - 20) = 314.
+  output: {ssi_countable_income_monthly: 700.0000, ssi: 294.0000}

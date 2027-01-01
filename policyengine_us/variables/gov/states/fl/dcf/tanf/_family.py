@@ -11,12 +11,12 @@ from policyengine_us.model_api import (
     select,
     where,
 )
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
     monthly_average,
     sum_monthly_averages,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -583,19 +583,6 @@ def shares_parent(person, year, row):
     return np.any([(a != 0) & (a == b[row]) for a in ids for b in ids], axis=0)
 
 
-def says_related(person, year):
-    """Whether the person's own entry says that the filer is a relative.
-
-    A blank means yes too, and policyengine.org enters that yes and a parent id of
-    0 for every blank. So a yes counts only if somebody in the SPM unit still has a
-    blank for one of the two.
-    """
-    entry = "is_related_to_head_or_spouse"
-    entered = reported(person, entry, year)
-    filled = entered & reported(person, "parent_1_id", year)
-    return entered & person(entry, year) & person.spm_unit.any(~filled)
-
-
 def lives_with_no_relative(person, period, minor_child):
     """Minor children whom the entries show living with nobody who is a relative.
 
@@ -604,7 +591,8 @@ def lives_with_no_relative(person, period, minor_child):
     can be the child's relative or parent. Another person at home who is 18 or
     older, old enough to be the child's parent, or shown as a parent by a child
     count keeps the child eligible. So does anybody of 18 or older with the same
-    parent id.
+    parent id, and an entry of true for the child's fl_tca_is_in_filing_unit. That
+    entry helps a first cousin, whom the federal credits need as unrelated.
     """
     year = period.this_year
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -620,10 +608,12 @@ def lives_with_no_relative(person, period, minor_child):
         # A count of own children on the return contradicts the entry.
         & ~person.tax_unit.any(filer & has_own_children)
     )
+    if has_input_for_period(person.simulation, "fl_tca_is_in_filing_unit", period):
+        unrelated &= ~person("fl_tca_is_in_filing_unit", period)
     if not unrelated.any():
         return unrelated
     age = person("age", year)
-    of_age = person("age_in_month", period) >= 18
+    of_age = each_age_in_month(person, period) >= 18
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     own = np.arange(person.count)
     beside_filer = np.zeros(person.count, dtype=bool)
@@ -645,28 +635,36 @@ def lives_with_no_relative(person, period, minor_child):
 def can_care_for_child(person, period, parameters, minor_child, unrelated):
     """Whether another minor child in the SPM unit can live with each person.
 
-    That takes a possible parent, by age or a child count, or an adult relative
-    (section 414.0252(11)). A minor child of 18 in high school is an adult. The
-    entries must show the relative: a parent id that both share, or the younger
-    child's own entry for the head or spouse of the return. The entries of a
-    friend's child are the same otherwise.
+    That takes a parent or an adult relative (section 414.0252(11)). A parent id of
+    the child or a count of own children shows a parent, and anybody old enough can be
+    one. A minor child of 18 in high school is an adult. Beside a younger child who
+    isn't married, such a student counts as a relative unless an entry says otherwise:
+    is_related_to_head_or_spouse is false for one of the two, or one of them is an
+    unmarried partner of the household head or on a return of that partner without
+    another adult. A parent id that both share shows a relative in any case.
     """
     year = period.this_year
     shown_parent = (person("own_children_in_household", year) > 0) & (
         person.spm_unit.sum(minor_child) > minor_child
     )
     adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-    of_age = person("age_in_month", period) >= adult_age
-    single = person.marital_unit.nb_persons() < 2
-    child = minor_child & ~of_age & ~unrelated & single
-    related = says_related(person, year)
-    couple = head_and_spouse(person, year)
-    tax_unit = person.tax_unit.reference_entity.members_entity_id
-    relative = np.zeros(person.count, dtype=bool)
+    of_age = each_age_in_month(person, period) >= adult_age
+    # Section 414.0252(8): a minor child isn't married.
+    child = minor_child & ~of_age & (person.marital_unit.nb_persons() < 2)
+    partner = person("is_unmarried_partner_of_household_head", year)
+    related = person("is_related_to_head_or_spouse", year) & ~partner
+    # The partner's own return, if no other adult is on it.
+    partner_return = person.tax_unit.any(partner) & ~person.tax_unit.any(
+        of_age & ~partner
+    )
+    related &= ~partner_return
+    relative = related & person.spm_unit.any(child & related)
+    first, second = co_resident_parent_indices(person, period)
+    own = np.arange(person.count)
     for row in group_member_indices(person.spm_unit):
-        by_entry = related[row] & couple & (tax_unit[row] == tax_unit)
-        shown = by_entry | shares_parent(person, year, row)
-        relative |= (row >= 0) & child[row] & shown
+        names = (first[row] == own) | (second[row] == own)
+        shown_parent |= (row >= 0) & minor_child[row] & names
+        relative |= (row >= 0) & child[row] & shares_parent(person, year, row)
     return (
         can_be_parent(person, period, minor_child & ~unrelated)
         | shown_parent
@@ -686,7 +684,7 @@ def is_unrelated_child(person, period, parameters):
     adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
     return (
         unrelated
-        & (person("age_in_month", period) < adult_age)
+        & (each_age_in_month(person, period) < adult_age)
         & ~can_care_for_child(person, period, parameters, minor_child, unrelated)
         & ~person("fl_tca_pregnancy_eligible", period)
     )

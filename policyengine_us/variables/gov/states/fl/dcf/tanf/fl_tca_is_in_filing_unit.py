@@ -49,8 +49,8 @@ class fl_tca_is_in_filing_unit(Variable):
     mother of a parent who is a minor child stays in, and so does a grandmother
     with a minor child of her own, and a relative who qualifies because of
     pregnancy. Also false for a child under 18 who lives with no relative (see
-    fl_tca_eligible), unless the child can be another child's parent or qualifies
-    because of pregnancy. Everybody else in the SPM unit stays in, because the
+    fl_tca_eligible), unless the child is or can be another child's parent or
+    qualifies because of pregnancy. Everybody else in the SPM unit stays in, because the
     model can't tell which other adults are parents.
     In five cases the entries also fit a family with another grant, and nobody
     is left out. Then everybody's income counts. An SSI recipient and a grown
