@@ -279,8 +279,8 @@
     people: *couple
     spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
     households: {h: *home}
-  # No entered relationship, preserve 12 x (930 / 2 + 100).
-  output: {ca_tanf: 6780, ca_tanf_mixed_status_aided_members: -1}
+  # No entered relationship, preserve 9 x (930 / 2 + 100) + 3 x (947 / 2 + 100).
+  output: {ca_tanf: 6805.5000, ca_tanf_mixed_status_aided_members: -1}
 
 - <<: *case
   name: Two eligible adults with a pregnancy and an undocumented child
@@ -291,6 +291,12 @@
 - <<: *case
   name: Only child has a federally qualified trafficking status
   input: {<<: *pair, people: {a: *adult, c: {age: 8, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}}}
+  # MPP 42-431.23 and .3. Both eligible, 9 x 930 + 3 x 947.
+  output: {ca_tanf: 11211, ca_tanf_mixed_status_aided_members: -1}
+
+- <<: *case
+  name: Only child has a federally qualified status that the state list lacks
+  input: {<<: *pair, people: {a: *adult, c: {age: 8, immigration_status: CUBAN_HAITIAN_ENTRANT}}}
   # Preserve (9 x 930 + 3 x 947) / 2 pending state status coverage.
   output: {ca_tanf: 5605.5000, ca_tanf_mixed_status_aided_members: -1}
 

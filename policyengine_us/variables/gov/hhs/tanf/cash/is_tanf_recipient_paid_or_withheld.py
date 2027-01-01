@@ -1,11 +1,22 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
     receives_calworks_aid,
 )
+
+
+def dc_grant_withheld(spm_unit, period):
+    """Whether D.C. withheld a grant below its minimum in some month of the year."""
+    district = spm_unit.household("state_code", period) == StateCode.DC
+    withheld = np.zeros_like(district)
+    if district.any():
+        for month in period.get_subperiods(MONTH):
+            withheld = withheld | spm_unit("dc_tanf_payment_withheld", month)
+    return district & withheld
 
 
 class is_tanf_recipient_paid_or_withheld(Variable):
@@ -26,7 +37,9 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         "community work experience. Hawaii HAR 17-680-7(e) says "
         '"The family shall be considered a financial assistance recipient for '
         'all other purposes". Ohio also counts grants withheld under '
-        "OAC 5101:1-23-40(E). Every other state goes by the paid amount."
+        "OAC 5101:1-23-40(E). D.C. Code § 4-205.51 keeps a family with a grant below "
+        '$10 "eligible for TANF for all other purposes". Every other state goes by '
+        "the paid amount."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
@@ -39,16 +52,22 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
         "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-40",
         "https://www.law.cornell.edu/cfr/text/45/233.20#a_3_viii",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.51",
     )
 
     def formula(spm_unit, period, parameters):
         # Preserve the paid-amount test for earlier years, except in Arizona, whose
-        # minimum starts in July 2010.
-        return (spm_unit("tanf", period) > 0) | spm_unit("az_tanf_withheld_aid", period)
+        # minimum starts in July 2010, and in D.C., whose minimum starts in April 1999.
+        return (
+            (spm_unit("tanf", period) > 0)
+            | spm_unit("az_tanf_withheld_aid", period)
+            | dc_grant_withheld(spm_unit, period)
+        )
 
     def formula_2021_01_01(spm_unit, period, parameters):
         recipient = spm_unit("tanf", period) > 0
         recipient = recipient | spm_unit("az_tanf_withheld_aid", period)
+        recipient = recipient | dc_grant_withheld(spm_unit, period)
         state = spm_unit.household("state_code", period)
         california = state == StateCode.CA
         if california.any():
@@ -57,12 +76,27 @@ class is_tanf_recipient_paid_or_withheld(Variable):
             )
 
         hawaii = state == StateCode.HI
-        if hawaii.any() and not _payment_decides(
-            spm_unit, period, {"tanf", "tanf_if_takes_up", "hi_tanf"}, parameters
+        if (
+            hawaii.any()
+            and not parameters(period).gov.hhs.tanf.abolish_tanf
+            and not _payment_decides(
+                spm_unit,
+                period,
+                (),
+                parameters,
+                {"tanf", "tanf_if_takes_up", "hi_tanf"},
+            )
         ):
+            modeled = (
+                hawaii
+                & ~has_entry(spm_unit, "tanf", period, "spm_units")
+                & ~has_entry(spm_unit, "tanf_if_takes_up", period, "spm_units")
+            )
             for month in period.get_subperiods(MONTH):
                 recipient = recipient | (
-                    hawaii & spm_unit("hi_tanf_payment_withheld", month)
+                    modeled
+                    & ~has_entry(spm_unit, "hi_tanf", month, "spm_units")
+                    & spm_unit("hi_tanf_payment_withheld", month)
                 )
 
         ohio = state == StateCode.OH

@@ -5,6 +5,7 @@ values:
   2023-01-01: 4_525
   2024-01-01: 4_674
   2025-01-01: 4_814
+  2026-01-01: 4_978
 metadata:
   reference:
     - title: California Earned Income Tax Credit and Young Child Tax Credit Report Economic and Statistical Research Bureau
@@ -19,6 +20,8 @@ metadata:
       href: https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html
     - title: 2025 California Earned Income Tax Credit Booklet
       href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+    - title: 2026 California Earned Income Tax Credit Booklet
+      href: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
   unit: currency-USD
   period: year
   label: CalEITC investment income limit

@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import standard_of_need
 
 
@@ -20,10 +20,14 @@ class hi_tanf_standard_of_need(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.hi.dhs.tanf.standard_of_need
+        supplied = has_entry(spm_unit, "spm_unit_size", period, "spm_units")
+        total = where(
+            supplied, spm_unit("spm_unit_size", period.this_year), spm_unit.nb_persons()
+        )
+        excluded = ~spm_unit.members("hi_tanf_unit_member", period)
         size = where(
             spm_unit("hi_tanf_pregnancy_only", period),
             1,
-            spm_unit("spm_unit_size", period.this_year)
-            - spm_unit.sum(receives_ssi(spm_unit.members, period)),
+            total - spm_unit.sum(excluded),
         )
         return standard_of_need(size, p)
