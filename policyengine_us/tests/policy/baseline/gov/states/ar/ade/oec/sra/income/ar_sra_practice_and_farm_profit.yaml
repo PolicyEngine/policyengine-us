@@ -483,7 +483,8 @@
   input: &son_home
     people: &son_people
       parent: *daughter
-      child: *grandchild
+      # Itemize both families' charges when the student has a person-level bill.
+      child: &billed_toddler {<<: *grandchild, pre_subsidy_childcare_expenses: 20_000}
       relative: &two_children {<<: *grandfather, own_children_in_household: 2}
       son: &twelve {<<: *teenager, age: 12}
     tax_units: &son_returns
@@ -545,7 +546,7 @@
       farmer: *linked_farmer
       student: *student
       parent: *daughter
-      child: *grandchild
+      child: *billed_toddler
       relative: *two_children
       son: *twelve
     tax_units: {farm: *farm_return, family: *family_return, other: {members: [relative, son]}}
