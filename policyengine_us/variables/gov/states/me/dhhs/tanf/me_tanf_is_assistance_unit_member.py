@@ -61,6 +61,7 @@ class me_tanf_is_assistance_unit_member(Variable):
             is_parent_of_child_in_spm_unit(person, year, has_parent_ids(person, year))
             | child_in_other_unit
             | (person("own_children_in_household", year) > 0)
+            | person("is_parent", year)
         )
         # Default marital units can pair a parent and an adult child.
         home = person.household.reference_entity.members_entity_id

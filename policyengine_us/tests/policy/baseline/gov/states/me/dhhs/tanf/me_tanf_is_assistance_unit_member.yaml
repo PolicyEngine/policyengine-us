@@ -1,0 +1,40 @@
+- name: A grown child reports being a parent beside a grown nonparent
+  period: 2026
+  input:
+    people:
+      grand: &grand {age: 48, person_id: 1}
+      parent: &parent {age: 20, person_id: 2, parent_1_id: 1, is_parent: true}
+      child: &child {age: 7, person_id: 3, parent_1_id: 1}
+      baby: &baby {age: 1, person_id: 4}
+      adult: &adult {age: 48, person_id: 5}
+      sibling: &sibling {age: 20, person_id: 6, parent_1_id: 5, is_parent: false}
+      younger: &younger {age: 7, person_id: 7, parent_1_id: 5}
+      infant: &infant {age: 1, person_id: 8}
+    tax_units: &roles
+      first: &four {members: [grand, parent, child, baby]}
+      second: &three {members: [adult, sibling, younger, infant]}
+    spm_units: *roles
+    households:
+      first: &four_me {<<: *four, state_code: ME}
+      second: &three_me {<<: *three, state_code: ME}
+  # Rule 124A II A(2), F(1). The parent stays in the grant, the sibling leaves.
+  # Four get 9 * 1,155 + 3 * 1,187. Three get 9 * 917 + 3 * 943.
+  output: {me_tanf: [13_956, 11_082]}
+
+- name: A grown nonparent beside a grown child who reports being a parent
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      sibling: *sibling
+      younger: *younger
+      infant: *infant
+      grand: *grand
+      parent: *parent
+      child: *child
+      baby: *baby
+    tax_units: &reverse {first: *three, second: *four}
+    spm_units: *reverse
+    households: {first: *three_me, second: *four_me}
+  # Three get 9 * 917 + 3 * 943, four get 9 * 1,155 + 3 * 1,187.
+  output: {me_tanf: [11_082, 13_956]}
