@@ -16,7 +16,9 @@ def create_vt_dependent_exemption() -> Reform:
             person = tax_unit.members
             age = person("age", period)
             # Retain the baseline dependent taxpayer test and filing exception.
-            is_dependent = person("is_tax_unit_dependent", period) & ~person.tax_unit(
+            is_dependent = person(
+                "meets_irc_152_dependent_tests", period
+            ) & ~person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
 
@@ -54,7 +56,9 @@ def create_vt_dependent_exemption() -> Reform:
             person = tax_unit.members
             # Mask the fallback too, so disallowed children cannot reappear
             # as older dependents after the eligible count is reduced.
-            is_dependent = person("is_tax_unit_dependent", period) & ~person.tax_unit(
+            is_dependent = person(
+                "meets_irc_152_dependent_tests", period
+            ) & ~person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
             total_dependents = tax_unit.sum(is_dependent)

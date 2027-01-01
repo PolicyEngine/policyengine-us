@@ -12,7 +12,8 @@ class al_chip_premium(Variable):
         "the tax unit for enrolled children. Per-child fee capped at a "
         "family maximum, tiered by the tax unit's income using inclusive "
         "monthly dollar ceilings derived from the year's poverty guidelines. "
-        "The American Indian and Alaska Native No Fee exemption is not modeled."
+        "American Indian and Alaska Native children owe no premium under "
+        "42 CFR 457.535."
     )
     definition_period = YEAR
     defined_for = StateCode.AL
@@ -22,13 +23,19 @@ class al_chip_premium(Variable):
         "https://www.alabamapublichealth.gov/allkids/pay-your-premium.html",
         # PDF pages 97, 104
         "https://www.medicaid.gov/CHIP/Downloads/AL-23-0027-CC.pdf#page=97",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
     )
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        n_chip_children = tax_unit.sum(
-            person("is_chip_eligible_child", period) & person("chip_enrolled", period)
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged = (
+            person("is_chip_eligible_child", period)
+            & person("chip_enrolled", period)
+            & ~person("is_american_indian_or_alaska_native_for_chip", period)
         )
+        reported = person("medicaid_current_monthly_household_income", period)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         family_size = tax_unit("tax_unit_size", period)
         pregnant_count = add(tax_unit, period, ["current_pregnancies"])
@@ -51,9 +58,16 @@ class al_chip_premium(Variable):
                     monthly_limit * MONTHS_IN_YEAR / annual_fpg,
                     dtype=income_level.dtype,
                 )
-                amount = where(income_level > effective_limit, fee, amount)
+                above = where(
+                    reported >= 0,
+                    reported > tax_unit.project(monthly_limit),
+                    tax_unit.project(income_level > effective_limit),
+                )
+                amount = where(above, fee, amount)
             return amount
 
-        return min_(
-            n_chip_children * rounded_fee(p.per_child), rounded_fee(p.family_cap)
-        )
+        # Price each charged child separately. For mixed tiers apply
+        # the charged children's highest family maximum once.
+        fees = tax_unit.sum(charged * rounded_fee(p.per_child))
+        cap = tax_unit.max(charged * rounded_fee(p.family_cap))
+        return min_(fees, cap)

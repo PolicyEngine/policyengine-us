@@ -1,7 +1,7 @@
-description: Washington carries intermediate worksheet values at this modeled precision under the Low Income Home Energy Assistance Program.
-# Modeling convention: round the income/adjuster and subsequent quotient
-# to two decimal places, with half-up ties. The printed 0.46 and 0.84 carry
-# into the $336 example; the full tie convention is not explicit in policy.
+description: Washington rounds intermediate worksheet values to this increment under the Low Income Home Energy Assistance Program.
+# The FY2027 workbook rounds the adjusted income and the quotient to two
+# decimal places, with half-up ties. The FY2026 PDF prints the same rounded
+# steps (0.46 and 0.84 in its $336 example) without the formulas.
 values:
   2025-10-01: 0.01
 
@@ -12,3 +12,5 @@ metadata:
   reference:
     - title: "FY2026 Benefit Matrix, Actual and Surrogate Heat Cost worksheet"
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1
+    - title: FY2027 Benefit Matrix workbook, Calculation Worksheet sheet formulas
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WA.xlsx

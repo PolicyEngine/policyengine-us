@@ -1,6 +1,26 @@
 from policyengine_us.model_api import *
 
 
+class ri_ui_two_quarters_with_wages(Variable):
+    documentation = """
+    Confirm for this claimant and year only when exactly two quarters had
+    wages. With no reported second quarter, this makes the positive balance
+    after the highest quarter exact if it does not exceed the highest.
+    """
+
+    value_type = bool
+    entity = Person
+    label = "Exactly two Rhode Island UI base-period quarters had wages"
+    definition_period = YEAR
+    default_value = False
+    defined_for = StateCode.RI
+    reference = "https://webserver.rilegislature.gov/Statutes/TITLE28/28-44/28-44-6.htm"
+
+    def calculate_output(simulation, variable_name, period):
+        # An output hook prevents Core from carrying confirmation forward.
+        return simulation.calculate(variable_name, period)
+
+
 class ri_ui_second_high_quarter_wages(Variable):
     documentation = """
     Wages paid in the base-period quarter with the second-highest wages. Leave
@@ -8,8 +28,11 @@ class ri_ui_second_high_quarter_wages(Variable):
     Laws § 28-42-3(3)). ri_ui_base_period_wages says which wages to enter,
     including federal service and wages transferred from other states. This is
     a direct input that PolicyEngine cannot derive from annual data.
-    Leave blank if unknown. Any negative value means unreported. Enter zero
-    only if all wages were paid in one quarter.
+    Enter the actual second-highest quarter here, including zero if only
+    one quarter had wages. This takes priority over any confirmation.
+    A blank or negative value gives the lowest feasible weekly rate unless
+    ri_ui_two_quarters_with_wages and the wage totals establish the second
+    quarter exactly. Equal high and remaining wages alone do not prove it.
     """
 
     value_type = float

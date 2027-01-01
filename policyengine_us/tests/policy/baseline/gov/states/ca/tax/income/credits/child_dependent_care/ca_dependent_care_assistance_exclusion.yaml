@@ -319,3 +319,74 @@
     taxable_dependent_care_benefits: [0, 0, 200]
     adjusted_gross_income: 50_000
     standard_deduction_worksheet_earned_income_person: [50_000, 0, 6_200]
+
+- name: California benefit caps for cohabiting, separated and federally joint filers
+  period: 2025
+  input:
+    people:
+      together:
+        age: 40
+        employment_income: 104_000
+        dependent_care_employer_benefits: 5_000
+      together4:
+        age: 4
+      together8:
+        age: 8
+      apart:
+        age: 40
+        employment_income: 104_000
+        dependent_care_employer_benefits: 5_000
+        is_separated: true
+      apart4:
+        age: 4
+      apart8:
+        age: 8
+      joint:
+        age: 40
+        employment_income: 54_000
+        dependent_care_employer_benefits: 5_000
+      spouse:
+        age: 41
+        employment_income: 50_000
+      joint4:
+        age: 4
+      joint8:
+        age: 8
+    tax_units:
+      together_unit:
+        members: [together, together4, together8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+      apart_unit:
+        members: [apart, apart4, apart8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+      joint_unit:
+        members: [joint, spouse, joint4, joint8]
+        filing_status: JOINT
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+    households:
+      together_house:
+        members: [together, together4, together8]
+        state_code: CA
+      apart_house:
+        members: [apart, apart4, apart8]
+        state_code: CA
+      joint_house:
+        members: [joint, spouse, joint4, joint8]
+        state_code: CA
+  output:
+    # FTB 3506 line 22 and IRC 129(a)(2)(C). Only the first cap is
+    # $2,500, leaving $5,000 - $2,500 to add back to California income.
+    dependent_care_assistance_exclusion: [5_000, 5_000, 5_000]
+    ca_dependent_care_assistance_exclusion: [2_500, 5_000, 5_000]
+    ca_dependent_care_assistance_addition: [2_500, 0, 0]

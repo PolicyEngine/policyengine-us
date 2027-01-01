@@ -1,0 +1,123 @@
+# A business loss of the ineligible spouse comes off the claimant's earnings, a
+# twelfth each month (POMS SI 00820.210 B.2.c), also if another family enters its
+# earnings by month.
+- name: A spouse's farm loss counts in Alaska without other families
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_unearned_income: {2026-01: 120}}
+      farmer: {age: 60, farm_operations_income: -2_400}
+    marital_units:
+      loss_0: {members: [claimant, farmer]}
+    tax_units:
+      loss: {members: [claimant, farmer]}
+    households:
+      loss: {members: [claimant, farmer], state_code: AK}
+  output:
+    # A month: $31,212 / 12 - $2,400 / 12 = $2,401. ($2,401 - $65) / 2 + $120 - $20
+    # = $1,268. The standard is $521 + $994 = $1,515, and 12 x $247 = $2,964.
+    ak_ssp: [2_964, 0]
+
+- name: A spouse's farm loss counts in Alaska before a family that enters its months
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_unearned_income: {2026-01: 120}}
+      farmer: {age: 60, farm_operations_income: -2_400}
+      neighbor: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}}
+    marital_units:
+      loss_0: {members: [claimant, farmer]}
+      neighbor_0: {members: [neighbor]}
+    tax_units:
+      loss: {members: [claimant, farmer]}
+      neighbor: {members: [neighbor]}
+    households:
+      loss: {members: [claimant, farmer], state_code: AK}
+      neighbor: {members: [neighbor], state_code: AK}
+  output:
+    # A month: $31,212 / 12 - $2,400 / 12 = $2,401. ($2,401 - $65) / 2 + $120 - $20
+    # = $1,268. The standard is $521 + $994 = $1,515, and 12 x $247 = $2,964.
+    # The neighbor has no loss. $3,101 pays nothing. $2,101 leaves $1,118 of the
+    # $362 + $994 = $1,356 standard, and 6 x $238 = $1,428.
+    ak_ssp: [2_964, 0, 1_428]
+
+- name: A spouse's farm loss counts in Alaska after a family that enters its months
+  period: 2026
+  input:
+    people:
+      neighbor: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}}
+      claimant: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_unearned_income: {2026-01: 120}}
+      farmer: {age: 60, farm_operations_income: -2_400}
+    marital_units:
+      neighbor_0: {members: [neighbor]}
+      loss_0: {members: [claimant, farmer]}
+    tax_units:
+      neighbor: {members: [neighbor]}
+      loss: {members: [claimant, farmer]}
+    households:
+      neighbor: {members: [neighbor], state_code: AK}
+      loss: {members: [claimant, farmer], state_code: AK}
+  output:
+    # A month: $31,212 / 12 - $2,400 / 12 = $2,401. ($2,401 - $65) / 2 + $120 - $20
+    # = $1,268. The standard is $521 + $994 = $1,515, and 12 x $247 = $2,964.
+    # The neighbor has no loss. $3,101 pays nothing. $2,101 leaves $1,118 of the
+    # $362 + $994 = $1,356 standard, and 6 x $238 = $1,428.
+    ak_ssp: [1_428, 2_964, 0]
+
+- name: A spouse's farm loss comes off wages that the claimant enters by month
+  period: 2026
+  input:
+    people:
+      reporter: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}}
+      spouse: {age: 60, farm_operations_income: -2_400}
+    marital_units:
+      reported_0: {members: [reporter, spouse]}
+    tax_units:
+      reported: {members: [reporter, spouse]}
+    households:
+      reported: {members: [reporter, spouse], state_code: AK}
+  output:
+    # January to June: $3,101 - $200 = $2,901. ($2,901 - $65) / 2 + $100 = $1,518,
+    # above $1,515. From July $1,901 leaves $1,018, and 6 x $497 = $2,982.
+    ak_ssp: [2_982, 0]
+
+- name: A farm loss of a spouse in care stays out of the other's budget in Alaska
+  period: 2026
+  input:
+    people:
+      at_home: {age: 70, employment_income: 31_212}
+      in_care: {age: 70, farm_operations_income: -2_400, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      care_0: {members: [at_home, in_care]}
+    tax_units:
+      care: {members: [at_home, in_care]}
+    households:
+      care: {members: [at_home, in_care], state_code: AK}
+  output:
+    # 20 CFR 416.414(b)(3) gives the spouses separate budgets, so the loss stays out.
+    # ($2,601 - $85) / 2 = $1,258 leaves $98 of the $1,356 standard. The spouse in
+    # care gets the $170 institutional payment.
+    ak_ssp: {2026-06: [98, 170]}
+
+- name: A farm loss of a spouse in care stays out beside a family that enters its months
+  period: 2026
+  input:
+    people:
+      at_home: {age: 70, employment_income: 31_212}
+      in_care: {age: 70, farm_operations_income: -2_400, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      neighbor: {age: 70, employment_income: 31_212, pension_income: 1_440, ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}}
+    marital_units:
+      care_0: {members: [at_home, in_care]}
+      neighbor_0: {members: [neighbor]}
+    tax_units:
+      care: {members: [at_home, in_care]}
+      neighbor: {members: [neighbor]}
+    households:
+      care: {members: [at_home, in_care], state_code: AK}
+      neighbor: {members: [neighbor], state_code: AK}
+  output:
+    # 20 CFR 416.414(b)(3) gives the spouses separate budgets, so the loss stays out.
+    # ($2,601 - $85) / 2 = $1,258 leaves $98 of the $1,356 standard. The spouse in
+    # care gets the $170 institutional payment.
+    # The neighbor's June wages of $3,101 pay nothing.
+    ak_ssp: {2026-06: [98, 170, 0]}

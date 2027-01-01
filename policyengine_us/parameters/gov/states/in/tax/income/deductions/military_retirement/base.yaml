@@ -1,10 +1,18 @@
 description: Indiana deducts up to this base amount of military retirement pay or survivor benefits.
 values:
+  2015-01-01: 5_000
+  2018-01-01: 6_250
   2021-01-01: 6_250
 metadata:
   label: Indiana military retirement deduction base amount
   unit: currency-USD
   period: year
   reference:
+    - title: "2016 IT-40 Income Tax Form Instruction Booklet #page 16-17"
+      href: https://forms.in.gov/Download.aspx?id=12997#page=16
+    - title: 2018 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=13952#page=21
+    - title: Indiana Department of Revenue, 2019 Legislative Synopsis, HEA 1010, SEC. 1 (IC 6-3-2-4)
+      href: https://www.in.gov/dor/files/legislative-synopsis-2019.pdf#page=68
     - title: IC 6-3-2-4
       href: http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-2-4

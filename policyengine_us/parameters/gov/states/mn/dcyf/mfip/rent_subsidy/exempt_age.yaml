@@ -1,0 +1,16 @@
+description: Minnesota doesn't count a federal rent subsidy if a participant is at least this age under the Minnesota Family Investment Program.
+
+values:
+  2003-07-01: 60
+
+metadata:
+  unit: year
+  period: year
+  label: Minnesota MFIP rent subsidy exemption age
+  reference:
+    - title: Minn. Stat. 142G.31, subd. 6(b)(1)
+      href: https://www.revisor.mn.gov/statutes/cite/142G.31#stat.142G.31.6
+    - title: Minn. Stat. 256J.37 (2003), subd. 3a(b)(1) - effective July 1, 2003
+      href: https://www.revisor.mn.gov/statutes/2003/cite/256J.37
+    - title: Minn. Stat. 142G.32, subd. 1(a)(1) - the housing assistance grant with an exempt subsidy
+      href: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
