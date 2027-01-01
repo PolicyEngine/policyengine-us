@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 
-SOURCE_ALIASES = {"ny_safety_net_assistance_for_benefits": "ny_safety_net_assistance"}
+SOURCE_ALIASES = {
+    "ca_smc_general_assistance_countable_for_snap": "ca_smc_general_assistance",
+    "ny_safety_net_assistance_for_benefits": "ny_safety_net_assistance",
+}
 
 
 class census_money_income(Variable):
