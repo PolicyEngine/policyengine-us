@@ -16,16 +16,36 @@ def _monthly_earned_income(person, period, spouse):
     # Replace wages before flooring business losses. SI 00820.102 C.2
     # limits pretax salary reductions to the wages in each budget.
     year = period.this_year
+    months = year.get_subperiods(MONTH)
+    if not all(
+        has_input_for_period(person.simulation, "monthly_employment_income", month)
+        for month in months
+    ):
+        return average
+    pay = np.asarray(
+        [person("monthly_employment_income", month) for month in months],
+        dtype=np.float64,
+    )
+    complete = np.all(pay >= 0, axis=0)
     earned = person("ssi_earned_income", year).astype(np.float64)
     annual = person("employment_income", year).astype(np.float64)
     premiums = max_(0, person("pre_tax_health_insurance_premiums", year))
     annual_net = annual - min_(max_(0, annual), premiums)
-    monthly_net = max_(0, wages - premiums / MONTHS_IN_YEAR)
+    monthly_net = wages.astype(np.float64)
+    if np.any(premiums > 0):
+        # Settle the lowest wages first. Each capped month leaves its
+        # unused share for the remaining months, separately for each person.
+        paid = np.maximum(pay, 0)
+        remaining = np.minimum(premiums, paid.sum(axis=0))
+        for i, amount in enumerate(np.sort(paid, axis=0)):
+            share = remaining / (MONTHS_IN_YEAR - i)
+            remaining -= np.minimum(amount, share)
+        monthly_net = max_(0, monthly_net - share)
     # SI 00820.210 B.2.c also deducts the claimant's excess business loss.
     loss = min_(0, earned[np.maximum(spouse, 0)])
     adjusted = monthly_net + (earned - annual_net + loss) / MONTHS_IN_YEAR
     # A missing entry is -1. Explicit zero replaces the average.
-    return where((spouse >= 0) & (wages >= 0), max_(0, adjusted), average)
+    return where((spouse >= 0) & complete, max_(0, adjusted), average)
 
 
 def ineligible_spouse_income_after_support(
