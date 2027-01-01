@@ -23,4 +23,10 @@ class il_aabd_countable_unearned_income(Variable):
             "il_aabd_flat_exemption_excess_over_unearned_income", period
         )
         unearned_disregard = p.flat - wage_disregard
-        return max_(gross_unearned_income - unearned_disregard, 0)
+        # 113.120(a) excludes long-term group care from the flat exemption.
+        resident = person("il_aabd_long_term_care_resident", period)
+        return where(
+            resident,
+            gross_unearned_income,
+            max_(gross_unearned_income - unearned_disregard, 0),
+        )

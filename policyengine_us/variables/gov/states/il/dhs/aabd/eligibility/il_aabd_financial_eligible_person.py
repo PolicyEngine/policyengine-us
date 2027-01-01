@@ -6,11 +6,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 
 def _meets_payment_minimum(person, period, parameters, needs, shortfall, diversion):
     payment = parameters(period).gov.states.il.dhs.aabd.payment
-    setting = person("medicaid_ltss_setting", period)
-    facility = (
-        person("is_in_medicaid_facility", period)
-        | (setting == setting.possible_values.INSTITUTIONAL)
-        | person("il_aabd_county_sheltered_care", period)
+    facility = person("il_aabd_long_term_care_resident", period) | person(
+        "il_aabd_county_sheltered_care", period
     )
     minimum = payment.minimum_payment
     if diversion.any():

@@ -14,6 +14,8 @@ class il_aabd_budgeted_income(Variable):
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=56693",
         "https://www.dhs.state.il.us/page.aspx?item=56700",
+        # PM 09-02-04-b: a relative doesn't live with a facility resident.
+        "https://www.dhs.state.il.us/page.aspx?item=15775",
         # 89 Ill. Adm. Code 113.111 protects SSI from diversion.
         "https://www.ilga.gov/commission/jcar/admincode/089/089001130C01110R.html",
     )
@@ -42,7 +44,10 @@ class il_aabd_budgeted_income(Variable):
             | person("il_aabd_incarcerated_full_month", period)
             | (status == status.possible_values.D)
         )
-        separate_budgets = custody | custody[spouse]
+        # A relative doesn't live with a facility resident, not even one who
+        # shares the room there, so no excess reaches the other spouse.
+        apart = custody | person("il_aabd_long_term_care_resident", period)
+        separate_budgets = apart | apart[spouse]
         spouse_has_more_income = countable_income[spouse] > countable_income
         return countable_income + where(
             both_applying & spouse_has_more_income & ~separate_budgets,

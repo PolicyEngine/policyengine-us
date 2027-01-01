@@ -18,4 +18,6 @@ class il_aabd_flat_exemption_excess_over_unearned_income(Variable):
         # Outside-spouse support is a contribution and uses no disregard.
         contributions = add(person, period, ["alimony_income"])
         disregard_eligible_income = max_(gross_unearned_income - contributions, 0)
-        return max_(p.flat - disregard_eligible_income, 0)
+        # 113.120(a) excludes long-term group care from the flat exemption.
+        resident = person("il_aabd_long_term_care_resident", period)
+        return where(resident, 0, max_(p.flat - disregard_eligible_income, 0))

@@ -1,0 +1,13 @@
+description: Illinois provides this personal allowance amount to a long-term care facility resident under the Aid to the Aged, Blind or Disabled program.
+values:
+  2000-07-18: 30
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois AABD long-term care resident personal allowance
+  reference:
+    - title: Ill. Admin. Code tit. 89, § 113.247(c) - Personal Allowance Amounts
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-113.247
+    - title: "PM 11-02-02: Minimum Payment"
+      href: https://www.dhs.state.il.us/page.aspx?item=15965
