@@ -489,3 +489,198 @@
       b: {members: *withFriend, state_code: RI}
   # The entries leave his role open, so everybody counts, and she doesn't work.
   output: {ri_ccap: 0.0000}
+
+# Once every child names two parents, no other adult with a return can be one.
+# § 4.2(A)(26) counts a domestic partner only with a child in common.
+- name: Mother above the limit for two with her mother and a partner who isn't the child's father
+  period: 2025
+  input: &J
+    people: &peopleJ
+      mother3: &mother3 {<<: *mother, person_id: 41, parent_1_id: 43, employment_income: 57000}
+      child3: &child3 {<<: *child, person_id: 42, parent_1_id: 41, parent_2_id: 99}
+      grandmother3: {<<: *grandmother, person_id: 43}
+      partner3: &partner3 {age: 33, person_id: 44, is_full_time_student: true, employment_income: 12000}
+    marital_units: &singlesJ
+      j1: {members: [mother3]}
+      j2: {members: [child3]}
+      j3: {members: [grandmother3]}
+      j4: {members: [partner3]}
+    tax_units: &taxJ
+      j: {members: [mother3, child3]}
+      elder3: {members: [grandmother3]}
+      partner3: {members: [partner3]}
+    spm_units: &careJ
+      j: {members: &membersJ [mother3, child3, grandmother3, partner3], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeJ
+      j: {members: *membersJ, state_code: RI}
+  # 57,000 exceeds 55,201.50. With the partner it would be 69,000 for three,
+  # under 69,556.50.
+  output: {ri_ccap: 0.0000}
+
+- name: Mother under the limit for two with her mother and a partner who isn't the child's father
+  period: 2025
+  input:
+    <<: *J
+    people: {<<: *peopleJ, mother3: {<<: *mother3, employment_income: 38000}}
+  # Two people. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: The child names only the mother, so the partner may be the father
+  period: 2025
+  input: &K
+    people: &peopleK
+      mother4: &mother4 {<<: *mother3, person_id: 51, parent_1_id: 53}
+      child4: {<<: *child, person_id: 52, parent_1_id: 51}
+      grandmother4: {<<: *grandmother, person_id: 53}
+      partner4: {<<: *partner3, person_id: 54}
+    marital_units: &singlesK
+      k1: {members: [mother4]}
+      k2: {members: [child4]}
+      k3: {members: [grandmother4]}
+      k4: {members: [partner4]}
+    tax_units: &taxK
+      k: {members: [mother4, child4]}
+      elder4: {members: [grandmother4]}
+      partner4: {members: [partner4]}
+    spm_units: &careK
+      k: {members: &fourK [mother4, child4, grandmother4, partner4], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeK
+      k: {members: *fourK, state_code: RI}
+  # Three people. 10,800 - 7% of 69,000.
+  output: {ri_ccap: 5970.0000}
+
+- name: The partner is the father whom the child names
+  period: 2025
+  input:
+    <<: *J
+    people: {<<: *peopleJ, child3: {<<: *child3, parent_2_id: 44}}
+  # Three people. 10,800 - 7% of 69,000.
+  output: {ri_ccap: 5970.0000}
+
+- name: The mother's husband on a return of his own isn't the child's father
+  period: 2025
+  input:
+    <<: *J
+    marital_units:
+      j1: {members: [mother3, partner3]}
+      j2: {members: [child3]}
+      j3: {members: [grandmother3]}
+  # A parent's legal spouse counts. 10,800 - 7% of 69,000.
+  output: {ri_ccap: 5970.0000}
+
+- name: A second child names only the mother, so the partner may be that child's father
+  period: 2025
+  input:
+    <<: *J
+    people:
+      <<: *peopleJ
+      older3: {age: 10, person_id: 45, is_tax_unit_dependent: true, parent_1_id: 41}
+    marital_units: {<<: *singlesJ, j5: {members: [older3]}}
+    tax_units: {<<: *taxJ, j: {members: [mother3, child3, older3]}}
+    spm_units:
+      j: {members: &fiveJ [mother3, child3, grandmother3, partner3, older3], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      j: {members: *fiveJ, state_code: RI}
+  # Four people. 10,800 - 7% of 69,000.
+  output: {ri_ccap: 5970.0000}
+
+- name: No grandmother in the home and a partner who isn't the child's father
+  period: 2025
+  input:
+    people: {mother3: *mother3, child3: *child3, partner3: *partner3}
+    marital_units:
+      j1: {members: [mother3]}
+      j2: {members: [child3]}
+      j4: {members: [partner3]}
+    tax_units:
+      j: {members: [mother3, child3]}
+      partner3: {members: [partner3]}
+    spm_units:
+      j: {members: &threeJ [mother3, child3, partner3], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      j: {members: *threeJ, state_code: RI}
+  # 57,000 exceeds 55,201.50.
+  output: {ri_ccap: 0.0000}
+
+- name: A partner who isn't the child's father needs no work or study
+  period: 2025
+  input:
+    <<: *J
+    people:
+      <<: *peopleJ
+      mother3: {<<: *mother3, employment_income: 38000}
+      partner3: {age: 33, person_id: 44}
+  # Two people. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: A grandparent claims a student who names no parent and her child who names two
+  period: 2025
+  input:
+    <<: *A
+    people:
+      <<: *peopleA
+      student: {age: 20, person_id: 2, is_tax_unit_dependent: true, is_full_time_student: true}
+      toddler: {<<: *toddler, parent_2_id: 99}
+  # The filer is no parent of the child. The student has no income.
+  output: {ri_ccap: 10800.0000}
+
+- name: Two adults with returns of their own and no child
+  period: 2025
+  input:
+    people:
+      first: {age: 35, employment_income: 38000}
+      second: {age: 33, employment_income: 12000}
+    marital_units:
+      m1: {members: [first]}
+      m2: {members: [second]}
+    tax_units:
+      t1: {members: [first]}
+      t2: {members: [second]}
+    spm_units:
+      s: {members: [first, second]}
+    households:
+      h: {members: [first, second], state_code: RI}
+  # Both still count. 50,000 / 12.
+  output:
+    ri_ccap_countable_income:
+      2025-01: 4166.6667
+
+- name: Partner who may be the father beside a partner who isn't
+  period: 2025
+  input:
+    people: {<<: [*peopleJ, *peopleK]}
+    marital_units: {<<: [*singlesJ, *singlesK]}
+    tax_units: {<<: [*taxJ, *taxK]}
+    spm_units: {<<: [*careJ, *careK]}
+    households: {<<: [*homeJ, *homeK]}
+  output: {ri_ccap: [5970.0000, 0.0000]}
+
+- name: Partner who isn't the father beside a partner who may be
+  period: 2025
+  input:
+    people: {<<: [*peopleK, *peopleJ]}
+    marital_units: {<<: [*singlesK, *singlesJ]}
+    tax_units: {<<: [*taxK, *taxJ]}
+    spm_units: {<<: [*careK, *careJ]}
+    households: {<<: [*homeK, *homeJ]}
+  output: {ri_ccap: [0.0000, 5970.0000]}
+
+- name: Grandmother outside the family beside a partner who isn't the father
+  period: 2025
+  input:
+    people: {<<: [*peopleJ, *peopleB]}
+    marital_units: {<<: [*singlesJ, *singlesB]}
+    tax_units: {<<: [*taxJ, *taxB]}
+    spm_units: {<<: [*careJ, *careB]}
+    households: {<<: [*homeJ, *homeB]}
+  output: {ri_ccap: [8140.0000, 0.0000]}
+
+- name: Partner who isn't the father beside a grandmother outside the family
+  period: 2025
+  input:
+    people: {<<: [*peopleB, *peopleJ]}
+    marital_units: {<<: [*singlesB, *singlesJ]}
+    tax_units: {<<: [*taxB, *taxJ]}
+    spm_units: {<<: [*careB, *careJ]}
+    households: {<<: [*homeB, *homeJ]}
+  output: {ri_ccap: [0.0000, 8140.0000]}

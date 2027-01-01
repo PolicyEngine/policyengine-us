@@ -171,6 +171,9 @@ def family_roles(spm_unit, year, p):
     for index, here in links:
         relative |= outside & here & grandparent[index]
     relative = outside & person.tax_unit.any(relative)
+    # Once every child names two parents, no other filer can be one.
+    all_named = spm_unit.any(child) & ~spm_unit.any(child & ~both_known)
+    relative |= outside & spm_unit.project(all_named)
     # A child without a parent here or an open adult keeps everybody.
     keep_all = spm_unit.any((child & ~parent_here) | unknown)
     filer = filer & ~(relative & ~spm_unit.project(keep_all))
@@ -269,7 +272,11 @@ class ri_ccap_countable_income(Variable):
         "unit, no child names the grandparent as a parent and the "
         "grandparent isn't married to a parent whom a child names. The "
         "grandparent's other children who file their own returns and name "
-        "the grandparent are then excluded too."
+        "the grandparent are then excluded too, except a parent whom a "
+        "child names and that parent's spouse. If every child names two "
+        "different parents and has one of them in the unit, every other "
+        "filer is excluded, such as a parent's unmarried partner, unless "
+        "married to a parent whom a child names."
     )
     definition_period = MONTH
     unit = USD
