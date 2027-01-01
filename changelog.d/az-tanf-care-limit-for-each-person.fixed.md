@@ -1,0 +1,1 @@
+From January 2026, Arizona cash assistance deducts each dependent's own care bill up to $175 a month, or $200 for a child under two, when bills are entered by person. A parent with $7,200 in annual wages who pays $350 a month for a three-year-old and nothing for an eight-year-old receives $1,981.20 instead of $4,081.20 a year.
