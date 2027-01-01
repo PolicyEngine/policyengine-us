@@ -126,3 +126,39 @@
   period: 2025
   input: *mixed
   output: *shares
+
+- name: Refund-only couples without a federal credit choose Bronze then Silver in 2026
+  period: 2026
+  input: &bronze_first
+    <<: *couples
+    tax_units:
+      first: &bronze
+        <<: *annual
+        members: [a, b]
+        aca_joint_return_refund_only: true
+        selected_marketplace_plan_category: BRONZE
+      second: &silver {<<: *annual, aca_joint_return_refund_only: true}
+  output: &silver_second
+    # Section 19a-754c(b)(1) excludes Bronze. Silver has no credit to subtract.
+    assigned_ct_covered_connecticut: [0.0000, 12_000.0000]
+
+- name: Refund-only couples without a federal credit choose Silver then Bronze in 2026
+  period: 2026
+  input: &bronze_second
+    <<: *couples
+    tax_units:
+      first: {<<: *silver, members: [a, b]}
+      second: {<<: *bronze, members: [c, d]}
+  output: &silver_first
+    # Silver costs 12,000 less zero credit. Bronze is excluded.
+    assigned_ct_covered_connecticut: [12_000.0000, 0.0000]
+
+- name: Refund-only couples without a federal credit choose Bronze then Silver in 2027
+  period: 2027
+  input: *bronze_first
+  output: *silver_second
+
+- name: Refund-only couples without a federal credit choose Silver then Bronze in 2027
+  period: 2027
+  input: *bronze_second
+  output: *silver_first
