@@ -8,10 +8,11 @@ class wa_liheap(Variable):
     unit = USD
     label = "Washington Low Income Home Energy Assistance Program benefit"
     documentation = (
-        "FY2026 regular heating award using reported annual heating expense. "
-        "The printed worksheet supplies constants and household adjusters; "
-        "two-decimal intermediate rounding, half-up ties and final dollar "
-        "rounding are documented conventions consistent with its example. "
+        "FY2026-FY2027 regular heating award using reported annual heating "
+        "expense. The benefit worksheet supplies the constants, the household "
+        "adjusters, the two-decimal intermediate rounding and the final "
+        "rounding up to a whole dollar. The FY2027 workbook shows the rounding "
+        "formulas; the FY2026 PDF prints the same worksheet without them. "
         "The award after the minimum and maximum is capped at reported "
         "heating cost, with no extra mixed-status proration. A household "
         "whose heat is included in rent, with a known fuel and no reported "
@@ -22,13 +23,13 @@ class wa_liheap(Variable):
         "for a household larger than the published adjuster table means an "
         "unsupported amount, not necessarily legal ineligibility. The SPM unit "
         "and its reported cost approximate the shared-heat household and cost. "
-        "The accepted FY2027 plan keeps the $250 minimum and $1,250 maximum; "
-        "no FY2027 worksheet is posted, so FY2026 constants carry forward. "
+        "The accepted FY2027 plan keeps the $250 minimum and $1,250 maximum. "
         "Other years are unverified estimates."
     )
     reference = (
         # PDF pages 1-2 (printed worksheet pages 10-11).
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/WA.xlsx",
         # Sections 2.6 and 9.1, PDF pages 10,24.
         "https://liheapch.acf.gov/docs/2026/state-plans/WA_Plan_2026.pdf#page=10",
         # Sections 2.6 and 9.1, PDF pages 10,24.
@@ -60,7 +61,10 @@ class wa_liheap(Variable):
         quotient = np.floor(quotient / increment + 0.5) * increment
         multiplier = max_(p.multiplier_constant - quotient, 0)
         expense = max_(spm_unit("heating_expense", period), 0)
-        rounded_award = np.floor(expense * multiplier + 0.5)
+        # The worksheet rounds the award up to a whole dollar. A cost in cents
+        # times a multiplier in hundredths has at most four decimals, so rounding
+        # there first keeps float error from raising an exact amount.
+        rounded_award = np.ceil(np.round(expense * multiplier, 4))
         # Apply the minimum and maximum first, then cap at actual heating cost.
         cost_award = min_(clip(rounded_award, p.minimum, p.maximum), expense)
         # Plan section 2.6 sets a $250 minimum benefit, and section 9.1 pays
