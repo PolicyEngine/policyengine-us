@@ -17,7 +17,13 @@ class in_hip_power_account_contribution(Variable):
         "paid by the tax unit. Monthly per-adult tier keyed on the tax unit's "
         "income as a fraction of the federal poverty line, multiplied by the "
         "count of enrolled expansion adults and the number of months with "
-        "active collection. Collection was suspended in March 2020."
+        "active collection. Collection was suspended in March 2020, for the "
+        "COVID-19 public health emergency and after the 2024 court ruling. "
+        "From February 2015 through December 2017 the "
+        "contribution is instead 2 percent of household income, at least $1 a "
+        "month for each paying member. Pregnant women, American Indians and "
+        "Alaska Natives, and SSI recipients pay nothing. Members in HIP Basic "
+        "paid nothing either, but no entry identifies them."
     )
     definition_period = YEAR
     defined_for = StateCode.IN
