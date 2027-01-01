@@ -42,7 +42,7 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         qualifying_child_share[mask] = qualifying_children[mask] / children[mask]
         estimated = tax_unit_childcare_expenses * qualifying_child_share
         allocation = childcare_charge_allocation(tax_unit, period)
-        usable, exact, _ = allocation
+        usable, exact, unassigned = allocation
         if not np.any(usable):
             return estimated
         charge = person("pre_subsidy_childcare_expenses", period)
@@ -53,14 +53,17 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         younger = tax_unit.any(billed & qualifying_child)
         older = tax_unit.any(billed & ~qualifying_child)
         known_share = net_known & ~(younger & older)
-        mixed = net_known & younger & older
+        net = annual_charge_cents(line_3a)
+        paid = annual_charge_cents(tax_unit_childcare_expenses)
+        # A ceiling can also reduce line 3a without identifying who
+        # received the aid, even when no child under four has a bill.
+        reduced = usable & ~exact & ~net_known & (unassigned == 0) & (net < paid)
+        mixed = (net_known & younger & older) | reduced
         if np.any(mixed):
             # Preserve the child-count credit through the line 5 cap
             # and Worksheet 2's division by the uncapped line 3a.
             ny = parameters(period).gov.states.ny.tax.income.credits.cdcc
             cap = ny.max.calc(tax_unit("count_cdcc_eligible", period)) * 100
-            net = annual_charge_cents(line_3a)
-            paid = annual_charge_cents(tax_unit_childcare_expenses)
             capped = min_(net, cap)
             target = np.zeros_like(net)
             mask = mixed & (capped > 0)
@@ -74,6 +77,12 @@ class nyc_cdcc_age_restricted_expenses(Variable):
             bills = annual_charge_cents(charge)
             young = tax_unit.sum(bills * billed * qualifying_child)
             aid = tax_unit.sum(bills * billed) - net
+            if np.any(reduced):
+                spm_unit = tax_unit.spm_unit
+                household_paid = annual_charge_cents(
+                    spm_unit("childcare_expenses", period)
+                )
+                aid = where(reduced, spm_unit.sum(bills) - household_paid, aid)
             lower = max_(young - aid, 0)
             upper = min_(young, net)
             estimated = where(mixed, np.clip(target, lower, upper) / 100, estimated)
