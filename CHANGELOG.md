@@ -1,3 +1,10 @@
+## [2.305.16] - 2027-01-01
+
+### Fixed
+
+- The federal child and dependent care credit now leaves out child care that a subsidy paid for, and no longer counts unassigned charges for a child who doesn't share the bill. If the subsidy paid for a teen's care, the credit can come out too low.
+
+
 ## [2.305.15] - 2027-01-01
 
 ### Fixed
