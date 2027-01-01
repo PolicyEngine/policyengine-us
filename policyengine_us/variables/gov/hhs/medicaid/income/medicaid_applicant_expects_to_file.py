@@ -24,7 +24,11 @@ class medicaid_applicant_expects_to_file(Variable):
         "is true or the unit loses the earned income credit solely because a "
         "state entry shows part-time attendance, and a unit that would file "
         "only for the premium tax credit "
-        "gets the non-filer rules."
+        "gets the non-filer rules. Below the filing threshold without "
+        "refundable credits, report a voluntary return here or it may be "
+        "treated as unfiled. A dependent past child age whose spouse is "
+        "claimed elsewhere can then lose the parent and the parent's "
+        "income from their household while retaining the spouse."
     )
     reference = (
         "https://www.ecfr.gov/current/title-45/section-155.310#p-155.310(d)(2)(ii)(A)",

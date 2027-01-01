@@ -393,3 +393,18 @@
     people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
   output:
     nh_fanf: 0  # The head can be the other parent. 0.8 * 2,000 > 1,082.
+
+# RSA 167:79 II. The grandmother isn't in the grant for three, so her 2,000 a month
+# doesn't raise the care limit of a parent who earns 360: 1,366 - (180 - 175).
+- name: A grandmother's farm profit doesn't set the parent's care limit
+  period: 2026
+  input:
+    people:
+      gran: {age: 62, person_id: 1, farm_operations_income: 24_000}
+      adult: {age: 32, person_id: 2, parent_1_id: 1, employment_income: 4_320}
+      a: {age: 9, person_id: 3, parent_1_id: 2}
+      b: {age: 8, person_id: 4, parent_1_id: 2}
+    tax_units: {gran: {members: [gran]}, unit: {members: [adult, a, b]}}
+    spm_units: {unit: {members: &everybody [gran, adult, a, b], childcare_expenses: 2_400}}
+    households: {home: {members: *everybody, state_code: NH}}
+  output: {nh_fanf: 16_332}
