@@ -54,8 +54,8 @@ CO:
   2015-01-01: 20
 CT:
   # UPM 5030.15 A applies the individual disregard to each spouse.
-  # Keep this approximation for a supplied marital total without a split
-  # and for the separate calculation of income deemed from a spouse.
+  # Keep this approximation for a supplied marital total without a split, for
+  # the separate calculation of income deemed from a spouse and before 2023.
   2015-01-01: 339
   2023-01-01: 818
   2024-01-01: 1_022

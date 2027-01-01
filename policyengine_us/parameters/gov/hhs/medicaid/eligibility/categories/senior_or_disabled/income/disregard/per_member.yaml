@@ -1,7 +1,10 @@
 description: These states apply the Medicaid unearned income disregard separately to each aged, blind or disabled spouse before combining income.
 values:
   0000-01-01: []
-  2007-01-01:
+  # Connecticut's manual has this rule for earlier years too. Until 2022 the model
+  # has one disregard for every year, and its limit for 2021 and 2022 (98%) already
+  # includes the disregard, so those years keep the couple disregard.
+  2023-01-01:
     - CT
 metadata:
   unit: list

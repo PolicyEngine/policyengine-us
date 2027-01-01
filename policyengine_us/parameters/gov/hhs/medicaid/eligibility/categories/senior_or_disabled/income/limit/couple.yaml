@@ -10,8 +10,8 @@ metadata:
       href: https://www.kff.org/report-section/medicaid-eligibility-and-enrollment-policies-for-seniors-and-people-with-disabilities-non-magi-during-the-unwinding-appendix/
     - title: Medicaid Financial Eligibility for Seniors and People with Disabilities Findings from a 50-State Survey 2018
       href: https://www.kff.org/report-section/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey-appendix-tables/
-    - title: Connecticut Benefits Quick Guide (Revised February 15, 2023)
-      href: https://portal.ct.gov/-/media/aginganddisability/agingservices/choices/quick-guide---accessible-version-21523.pdf#page=2
+    - title: Connecticut DSS, HUSKY Health Eligibility Basics (November 9, 2023), slide 10, $11,352 a year for a married couple after disregards
+      href: https://www.cga.ct.gov/ph/med/related/20190106_Council%20Meetings%20%26%20Presentations/20231109/HUSKY%20Health%20Eligibility%20Basics.pdf#page=10
     - title: Connecticut Benefits Quick Guide (Revised May 6, 2024)
       href: https://portal.ct.gov/-/media/aginganddisability/agingservices/choices/benefitsquickguide.pdf#page=2
     - title: Connecticut CHOICES Benefits Quick Guide (Rev 04.04.2025)
@@ -32,8 +32,10 @@ CA:
 CT:
   2018-01-01: 0.63
   2021-01-01: 0.98
-  2023-01-01: 0.149
-  2024-01-01: 0.575
+  # $11,352 a year (143% of the cash aid for two) / $19,720.
+  2023-01-01: 0.57566
+  # $2,002 less the couple disregard of $1,022, x 12 = $11,760 / $20,440.
+  2024-01-01: 0.57535
   2025-01-01: 0.64
 DE:
   2018-01-01: 0.75

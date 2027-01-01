@@ -1,4 +1,6 @@
-from policyengine_us.model_api import np
+from policyengine_core.periods import period as to_period
+
+from policyengine_us.model_api import MONTH, np
 
 
 def has_entry(person, name, period, plural="people"):
@@ -16,13 +18,18 @@ def has_entry(person, name, period, plural="people"):
         or getattr(simulation, "_ltss_builder_input", None)
         or {}
     )
-    dates = (str(period), str(period.this_year))
+    # Core reads "year:2025", "2025-7" and "month:2025-07" as these periods too.
+    dates = [period, period.this_year]
+    if period.unit == MONTH:
+        # It stores an entry for the first day of a month as that month's.
+        dates.append(period.first_day)
     entries = []
     for row in situation.get(plural, {}).values():
         value = row.get(name)
         if isinstance(value, dict):
             entered = any(
-                str(key) in dates and item is not None for key, item in value.items()
+                item is not None and to_period(key) in dates
+                for key, item in value.items()
             )
         else:
             entered = value is not None

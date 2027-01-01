@@ -109,3 +109,143 @@
     # $20,593 - $6,744 = $13,849 and $20,594 - $6,744 = $13,850.
     medicaid_optional_senior_or_disabled_countable_income: [6924.50, 6924.50, 6925, 6925]
     is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
+
+- name: Connecticut couples on both sides of the 2023 limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 10_944}
+      b: {age: 70, social_security_retirement: 0}
+      c: {age: 70, social_security_retirement: 17_136}
+      d: {age: 70, social_security_retirement: 0}
+      e: {age: 70, social_security_retirement: 17_137}
+      f: {age: 70, social_security_retirement: 0}
+      g: {age: 70, social_security_retirement: 11_460}
+      h: {age: 70, social_security_retirement: 11_460}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+      third: {members: [e, f], state_code: CT}
+      fourth: {members: [g, h], state_code: CT}
+  output:
+    # One disregard is 12 x $482 = $5,784. The limit is $11,352 after disregards.
+    # $5,160, $11,352, $11,353, and 2 x ($11,460 - $5,784) = $11,352.
+    medicaid_optional_senior_or_disabled_countable_income: [2_580, 2_580, 5_676, 5_676, 5_676.50, 5_676.50, 5_676, 5_676]
+    is_optional_senior_or_disabled_income_eligible: [true, true, true, true, false, false, true, true]
+
+- name: One pension at Connecticut's couple limit of 2024 and a dollar over it.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 17_892}
+      b: {age: 70, social_security_retirement: 0}
+      c: {age: 70, social_security_retirement: 17_893}
+      d: {age: 70, social_security_retirement: 0}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    # The limit is 12 x $980 = $11,760. $17,892 - 12 x $511 = $11,760.
+    medicaid_optional_senior_or_disabled_countable_income: [5_880, 5_880, 5_880.50, 5_880.50]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
+
+- name: Two pensions in 2022 keep the couple disregard.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 12_600}
+      b: {age: 70, social_security_retirement: 12_600}
+    marital_units:
+      first: {members: [a, b]}
+    tax_units:
+      first: {members: [a, b]}
+    households:
+      first: {members: [a, b], state_code: CT}
+  output:
+    # $25,200 - 12 x $339 = $21,132, over the model's limit of 98% x $18,310.
+    # By the state's standard of $879 a month the couple is over the limit, too.
+    medicaid_optional_senior_or_disabled_countable_income: [10_566, 10_566]
+    is_optional_senior_or_disabled_income_eligible: [false, false]
+
+- name: Every way to date a couple's total, and then a couple that enters zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ssi_marital_unearned_income: &year {'year:2025': 30_000}}
+      b: {age: 70, ssi_marital_unearned_income: *year}
+      c:
+        age: 70
+        ssi_marital_unearned_income: &months
+          '2025-1': 2_500
+          '2025-2': 2_500
+          '2025-3': 2_500
+          '2025-4': 2_500
+          '2025-5': 2_500
+          '2025-6': 2_500
+          '2025-7': 2_500
+          'month:2025-08': 2_500
+          'month:2025-09': 2_500
+          '2025-10-01': 2_500
+          '2025-11-01': 2_500
+          '2025-12-01': 2_500
+      d: {age: 70, ssi_marital_unearned_income: *months}
+      e: {age: 70, ssi_marital_unearned_income: &zero {2025: 0}}
+      f: {age: 70, ssi_marital_unearned_income: *zero}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+      third: {members: [e, f], state_code: CT}
+  output:
+    # The split of a total isn't known: ($30,000 - 2 x 12 x $535) / 2 = $8,580.
+    medicaid_optional_senior_or_disabled_countable_income: [8_580, 8_580, 8_580, 8_580, 0, 0]
+    is_optional_senior_or_disabled_income_eligible: [false, false, false, false, true, true]
+
+- name: A couple that enters zero first and then one with a total for the year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, ssi_marital_unearned_income: {2025: 0}}
+      b: {age: 70, ssi_marital_unearned_income: {2025: 0}}
+      c: {age: 70, ssi_marital_unearned_income: {'year:2025': 30_000}}
+      d: {age: 70, ssi_marital_unearned_income: {'year:2025': 30_000}}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: CT}
+      second: {members: [c, d], state_code: CT}
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: [0, 0, 8_580, 8_580]
+    is_optional_senior_or_disabled_income_eligible: [true, true, false, false]
