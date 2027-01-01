@@ -102,3 +102,61 @@ def test_axes_answer_for_their_home():
     axis = {"name": COUNT, "period": "2026", "min": 0, "max": 1, "count": 2, "index": 1}
     simulation = Simulation(situation=homes([OLDER_0, OLDER_1], axes=[[axis]]))
     assert counted(simulation) == [PARENT_ONLY, BOTH_ADULTS, BOTH_ADULTS, BOTH_ADULTS]
+
+
+def working_homes(entries, **more):
+    situation = homes(entries, **more)
+    for i in range(len(entries)):
+        situation["people"][f"parent{i}"].update(
+            employment_income_before_lsr={2026: 48_000},
+            weekly_hours_worked_before_lsr={2026: 40},
+        )
+        situation["people"][f"child{i}"].update(
+            childcare_attending_days_per_month={2026: 20},
+            childcare_hours_per_day={2026: 8},
+            ma_ccfa_uncapped_daily_payment={2026: 660},
+        )
+        situation["spm_units"][f"unit{i}"][
+            "spm_unit_pre_subsidy_childcare_expenses"
+        ] = {2026: 13_200}
+    return Simulation(situation=situation)
+
+
+# $55 x 20 days less 8.05% of $4,000 above $1,763 ($1,803 from October).
+# Nine months at $919.9215 and three at $923.1415 give $11,048.718.
+def test_axis_zero_replaces_only_the_compared_adults_older_one():
+    axis = {"name": COUNT, "period": "2026", "min": 0, "max": 1, "count": 2, "index": 1}
+    simulation = working_homes([OLDER_1, OLDER_1], axes=[[axis]])
+    assert counted(simulation) == [PARENT_ONLY, BOTH_ADULTS, BOTH_ADULTS, BOTH_ADULTS]
+    assert simulation.calculate("ma_child_care_subsidies", 2026) == pytest.approx(
+        [11_048.718, 0, 0, 0], abs=0.01
+    )
+
+
+def test_zero_replaces_a_stored_default_after_calculation():
+    simulation = working_homes([OLDER_1])
+    assert simulation.calculate("ma_child_care_subsidies", 2026)[0] == 0
+    sibling = simulation.get_branch("unchanged")
+    for period in ("2026", "2026-01"):
+        branch = simulation.get_branch(period)
+        branch.set_input(COUNT, period, np.array([1, 0, 0]))
+        assert counted(branch) == [PARENT_ONLY]
+        assert branch.calculate("ma_ccfa", "2026-01")[0] == pytest.approx(919.9215)
+        assert branch.calculate("ma_child_care_subsidies", 2026)[0] == pytest.approx(
+            11_048.718, abs=0.01
+        )
+    for unchanged in (simulation, sibling):
+        assert counted(unchanged) == [BOTH_ADULTS]
+        assert unchanged.calculate("ma_child_care_subsidies", 2026)[0] == 0
+
+
+def test_december_holder_update_restores_only_december():
+    simulation = working_homes([({2026: 1, "2026-12": 1}, {2025: 1})])
+    assert simulation.calculate("ma_child_care_subsidies", 2026)[0] == 0
+    simulation.get_holder(COUNT).set_input(to_period("2026-12"), np.array([1, 0, 0]))
+    assert counted(simulation) == [BOTH_ADULTS]
+    assert simulation.calculate("ma_ccfa", "2026-11")[0] == 0
+    assert simulation.calculate("ma_ccfa", "2026-12")[0] == pytest.approx(923.1415)
+    assert simulation.calculate("ma_child_care_subsidies", 2026)[0] == pytest.approx(
+        923.1415
+    )

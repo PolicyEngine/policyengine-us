@@ -35,7 +35,8 @@ class ma_chip_premium(Variable):
         n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.ma.hhs.chip.premium
-        per_child = p.per_child.calc(income_level)
-        family_cap = p.family_cap.calc(income_level)
+        # 130 CMR 506.011(B)(3) sets exclusive lower bounds.
+        per_child = p.per_child.calc(income_level, right=True)
+        family_cap = p.family_cap.calc(income_level, right=True)
         monthly = min_(n_chip_children * per_child, family_cap)
         return monthly * MONTHS_IN_YEAR

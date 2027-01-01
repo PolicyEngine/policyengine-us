@@ -156,10 +156,12 @@ def fee_ratio(person, period, parameters):
         monthly = unit("dc_ccsp_countable_income", period).astype(np.float64)
         cents = where(monthly != 0, np.rint(monthly * 100) * 12, cents)
 
-    # Each scale row begins at its whole percentage label.
+    # The scale prints the top income of each row, 150% of the guideline for
+    # the last row without a fee. A cent more belongs to the next row, so
+    # round the percentage up.
     guideline_cents = np.rint(guideline.astype(np.float64) * 100)
-    percent = np.floor_divide(
-        100 * cents,
+    percent = -np.floor_divide(
+        -100 * cents,
         guideline_cents,
         out=np.zeros_like(guideline_cents),
         where=guideline_cents > 0,
