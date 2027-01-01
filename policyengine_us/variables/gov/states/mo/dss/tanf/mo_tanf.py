@@ -72,13 +72,13 @@ def separate_cases(spm_unit, period, parameters):
     excluded = new_spouse | person("mo_tanf_receives_excluding_benefit", period)
     accounts = ["bank_account_assets", "stock_assets", "bond_assets"]
 
-    # Case assignment already checked that net child care is itemized
-    # whenever it could reduce earnings.
+    # With earnings, entered child charges must account for the net bill.
     bill = person.spm_unit("childcare_expenses", period)
     charges = person("pre_subsidy_childcare_expenses", period)
     child = person("mo_tanf_dependent_child", period)
     care = where((bill > 0) & child, charges, 0) + person("care_expenses", period)
     adult = person("is_adult", year) & person("is_incapable_of_self_care", year)
+    unassigned_care = (case == 0) & adult & ~child & (care > 0)
     schedule = p.child_care_deduction.amount
     cap = schedule.calc(where(adult, schedule.thresholds[1], person("age", year)))
     cap *= adult | child
@@ -97,7 +97,10 @@ def separate_cases(spm_unit, period, parameters):
         rate = p.earned_income_disregard.two_thirds_disregard.percentage
         disregard = spm_unit.sum(own * earned * qualifies) * rate
         for_need = max_(wages - disregard, 0) + other
-        care_cost = min_(spm_unit.sum(own * care), spm_unit.sum(own * cap))
+        # 13 CSR 40-2.310(9)(A)5. With unassigned adult care, case
+        # assignment permits at most one earning case to take this cost.
+        covered = own | (unassigned_care & person.spm_unit.any(own & (earned > 0)))
+        care_cost = min_(spm_unit.sum(covered * care), spm_unit.sum(covered * cap))
         counted = max_(wages - spm_unit.sum(own * deductions) - care_cost, 0) + other
         resources = cash_assets_without(spm_unit, year, excluded | ~own, accounts)
         passes = (

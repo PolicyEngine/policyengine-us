@@ -439,7 +439,7 @@
     # One independent $234 grant followed by $234 + $234.
     mo_tanf: [234, 468]
 
-- name: Double stepparents with only one known parent per child
+- name: Omitted parent_2_id leaves parentage unresolved for both children
   period: 2025-01
   input:
     <<: *two_cases
@@ -448,8 +448,11 @@
       c: {<<: *older_child, parent_2_id: 0}
       d: {age: 7, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
   output:
-    # Each child identifies a different spouse. $234 + $234 = $468.
-    mo_tanf: 468
+    # These entries fit two families. DSS 0210.005.05 and Appendix B give
+    # $342 for four with a shared child. Keep that combined grant.
+    # If each child has a parent outside the home, entering those absent
+    # parents' IDs gives $234 + $234 = $468 under DSS 0210.005.45.
+    mo_tanf: 342
 
 - name: Double stepparents cannot be inferred when one child has no parent IDs
   period: 2025-01
@@ -461,3 +464,132 @@
   output:
     # Preserve the four-person $342 grant when parentage is unresolved.
     mo_tanf: 342
+
+- name: Missouri case allocation with partial IDs and a shared child
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people: &partial_family
+      a: &partial_a {<<: *first_parent, age: 41, own_children_in_household: 1}
+      b: &partial_b {<<: *second_parent, age: 37, own_children_in_household: 2}
+      c: {<<: *older_child, age: 12, parent_2_id: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
+  output:
+    # The second spouse is parent to both children. DSS 0210.005.05
+    # combines all four, so Appendix B gives $342 with no income.
+    mo_tanf: 342
+
+- name: Missouri case allocation combines savings for a shared child
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *partial_family
+      a: {<<: *partial_a, bank_account_assets: 600}
+      b: {<<: *partial_b, bank_account_assets: 600}
+  output:
+    # 13 CSR 40-2.310(3). $600 + $600 exceeds $1,000 for one case.
+    mo_tanf: 0
+
+- name: Missouri case allocation with a spouse identified as a stepparent
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 2, mo_tanf_parent_2_is_biological_or_adoptive: false}
+  output:
+    # DSS 0210.005.45 and Appendix B. No shared child, $234 + $234.
+    mo_tanf: 468
+
+- name: Missouri case allocation keeps pooled childcare in one budget
+  period: 2025-01
+  input: &pooled_care
+    <<: *two_cases
+    people: &childcare_family
+      <<: *step_family
+      a: &working_parent
+        <<: *first_parent
+        employment_income_before_lsr: 3_600
+        mo_tanf_employment_started_off_assistance: true
+        mo_tanf_months_since_thirty_plus_one_third_began: 12
+      b: {<<: *second_parent, employment_income_before_lsr: 1_080}
+    spm_units: &pooled_units
+      family:
+        members: *step_members
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+        childcare_expenses: 2_400
+  output:
+    # 13 CSR 40-2.310(9), (13). Without an allocation, keep the combined
+    # $342 - ($300 + $90 - 2 x $90 - $2,400 / 12) = $332.
+    mo_tanf: 332
+
+- name: Missouri case allocation ignores another family's itemized childcare
+  period: 2025-01
+  input:
+    people:
+      <<: *childcare_family
+      e: *unlinked_parent
+      f: {<<: *unlinked_child, pre_subsidy_childcare_expenses: 1_200}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      <<: *step_returns
+      single: {members: *other_members}
+    spm_units:
+      <<: *pooled_units
+      other: {members: *other_members}
+    households:
+      <<: *step_homes
+      other: {members: *other_members, state_code: MO}
+  output:
+    # Same $342 - $10 combined grant. Appendix B gives the unrelated
+    # two-person family $234 because it has no earnings to deduct from.
+    mo_tanf: [332, 234]
+
+- name: Missouri case allocation assigns itemized care to the seven-year-old
+  period: 2025-01
+  input:
+    <<: *pooled_care
+    people:
+      <<: *childcare_family
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400}
+  output:
+    # DSS 0210.005.45. $234 - ($300 - $90) = $24. The second
+    # parent's $90 exemption leaves no earnings before care, so add $234.
+    mo_tanf: 258
+
+- name: Missouri case allocation gives adult care to the sole earning case
+  period: 2025-01
+  input: &adult_care
+    people: &adult_family
+      <<: *step_family
+      a: {<<: *working_parent, employment_income_before_lsr: 3_768.12}
+      e: {age: 25, is_tax_unit_dependent: true, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2_100}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+    tax_units:
+      joint: {members: &adult_members [a, b, c, d, e], filing_status: JOINT}
+    spm_units:
+      family: {members: *adult_members}
+    households:
+      home: {members: *adult_members, state_code: MO}
+  output:
+    # 13 CSR 40-2.310(9)(A)5 and (14). $3,768.12 / 12 - $90 -
+    # $2,100 / 12 = $49.01. Floor $234 - $49.01 to $184, plus $234.
+    mo_tanf: 418
+
+- name: Missouri case allocation keeps adult care pooled when both cases earn
+  period: 2025-01
+  input:
+    <<: *adult_care
+    people:
+      <<: *adult_family
+      b: {<<: *second_parent, employment_income_before_lsr: 1_080}
+  output:
+    # Unknown payer. Keep $342 - ($314.01 + $90 - 2 x $90 - $175)
+    # = $292.99, lowered to $292 under 13 CSR 40-2.310(14).
+    mo_tanf: 292

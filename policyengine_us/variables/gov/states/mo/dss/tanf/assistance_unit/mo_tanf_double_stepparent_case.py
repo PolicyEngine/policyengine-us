@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     established_parent_indices,
     parents_of,
@@ -60,14 +61,45 @@ class mo_tanf_double_stepparent_case(Variable):
         a = where((left >= 0) & (group[left] == group), case[left], 0)
         b = where((right >= 0) & (group[right] == group), case[right], 0)
         split &= ~unit.any(child & ((a > 0) == (b > 0)))
+        # An unknown second parent could be the other spouse.
+        year = period.this_year
+        parent_1 = person("parent_1_id", year)
+        parent_2 = person("parent_2_id", year)
+        both_ids = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+        split &= ~unit.any(child & ~both_ids)
+
         # A pooled net care bill can affect the earned income deduction.
-        # Keep the original budget if its allocation is unknown.
+        # The default equal shares do not establish who received care.
         bill = unit("childcare_expenses", period)
         charges = person("pre_subsidy_childcare_expenses", period)
-        itemized = unit.sum(charges * child)
+        entered_charges = has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", year
+        )
+        itemized = unit.sum(charges * child) if entered_charges else 0
+        earnings = person("mo_tanf_gross_earned_income_person", period) > 0
         split &= (
             (bill == 0)
             | (round_to_cents(itemized) == round_to_cents(bill))
-            | ~unit.any(person("mo_tanf_gross_earned_income_person", period) > 0)
+            | ~unit.any(earnings)
         )
-        return where(split, where(child, a + b, case), 0)
+        case = where(child, a + b, case)
+        # With two earning cases we cannot identify the adult care payer.
+        unassigned_care = (
+            (case == 0)
+            & ~child
+            & (person("care_expenses", period) > 0)
+            & person("is_adult", year)
+            & person("is_incapable_of_self_care", year)
+        )
+        if np.any(unassigned_care):
+            earner = (
+                earnings
+                & person("mo_tanf_is_income_budget_member", period)
+                & ~person("is_mo_tanf_earned_income_exempt", period)
+            )
+            split &= ~(
+                unit.any(unassigned_care)
+                & unit.any((case == 1) & earner)
+                & unit.any((case == 2) & earner)
+            )
+        return where(split, case, 0)
