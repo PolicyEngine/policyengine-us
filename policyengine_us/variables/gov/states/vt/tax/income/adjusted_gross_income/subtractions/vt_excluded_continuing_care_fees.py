@@ -14,7 +14,10 @@ class vt_excluded_continuing_care_fees(Variable):
     documentation = (
         "Under 32 V.S.A. § 5811(21)(C)(iv)(II), enter only the portion of "
         "the federal Schedule A line 4 deduction attributable to continuing-care "
-        "entrance fees or recurring payments above the applicable federal "
-        "long-term care insurance premium limit. Enter zero for payments "
-        "within the limit."
+        "entrance fees or recurring monthly payments above the applicable federal "
+        "long-term care insurance premium limit. Only fees to a "
+        "continuing-care community that Vermont regulates under 8 V.S.A. "
+        "chapter 151 count. Enter zero for payments within the limit. An amount "
+        "entered for one year carries into later years of the calculation, so enter "
+        "each later year's own amount, or zero."
     )
