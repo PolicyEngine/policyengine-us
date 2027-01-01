@@ -156,3 +156,65 @@
     # 50,000 - 12,000 - 4,150 = 33,850. Tax = 1,220.90 + 6.75% x 12,800.
     me_deductions: 12_000
     me_income_tax_before_credits: 2_084.90
+
+- name: Dated repair - Maine donor above the 2015 federal limit beside one at the limit
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      donor: &maine_donor
+        age: 40
+        short_term_capital_gains: 300_000
+        charitable_cash_donations: 28_150
+      neighbor: &maine_neighbor
+        <<: *maine_donor
+        short_term_capital_gains: 258_250
+    tax_units:
+      above: &maine_above {members: [donor], filing_status: SINGLE, salt: 0}
+      at: &maine_at {members: [neighbor], filing_status: SINGLE, salt: 0}
+    households:
+      first: &donor_home {members: [donor], state_code: ME}
+      second: &neighbor_home {members: [neighbor], state_code: ME}
+  output:
+    # IRC 68: 28,150 - min(80% x 28,150, 3% x 41,750) = 26,897.50.
+    # At $258,250 there is no reduction. Both gifts are below Maine's $28,350 cap.
+    me_deductions: [26_897.5000, 28_150.0000]
+    # Exemption above the limit: 4,000 x (1 - 17 x 2%) = 2,640.
+    # 1,020.50 + 7.95% x (300,000 - 26,897.50 - 2,640 - 20,900).
+    # At the limit: 1,020.50 + 7.95% x (258,250 - 28,150 - 4,000 - 20,900).
+    me_income_tax_before_credits: [20_860.7188, 17_333.9000]
+
+- name: Dated repair - Maine donor at the limit first and high-income donor second
+  period: 2015
+  input:
+    people:
+      neighbor: *maine_neighbor
+      donor: *maine_donor
+    tax_units:
+      at: *maine_at
+      above: *maine_above
+    households:
+      second: *neighbor_home
+      first: *donor_home
+  output:
+    me_deductions: [28_150.0000, 26_897.5000]
+
+- name: Dated repair - Maine donor with protected medical expenses in the last Pease year
+  period: 2017
+  input: &maine_medical
+    state_code: ME
+    filing_status: SINGLE
+    adjusted_gross_income: 300_000
+    charitable_cash_donations: 1_000
+    medical_expense_deduction: 4_000
+    salt: 0
+  output:
+    # IRC 68(c): 4,000 + 1,000 - min(800, 3% x (300,000 - 261,500)).
+    me_itemized_deductions_pre_phaseout: 4_200.0000
+
+- name: Dated repair - Maine donor keeps medical expenses and the entire gift in 2018
+  period: 2018
+  input: *maine_medical
+  output:
+    # Section 68 is suspended. 4,000 + 1,000.
+    me_itemized_deductions_pre_phaseout: 5_000.0000

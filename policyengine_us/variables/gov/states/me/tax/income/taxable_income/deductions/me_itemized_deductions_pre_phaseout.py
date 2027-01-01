@@ -61,6 +61,20 @@ class me_itemized_deductions_pre_phaseout(Variable):
             property_taxes = (
                 property_taxes - (1 - allowed_share) * deducted_property_taxes
             )
+        elif p_limitation.applies:
+            # Before 2018, IRC 68(c) protects medical expenses, investment
+            # interest and specified losses. Allocate the federal reduction
+            # only across the remaining deductions. Maine retains property
+            # taxes but removes state income and sales taxes (36 M.R.S. 5125).
+            excluded = add(tax_unit, period, p_limitation.excluded_deductions)
+            total = tax_unit("total_itemized_taxable_income_deductions", period)
+            reduction = tax_unit("itemized_taxable_income_deductions_reduction", period)
+            limited = total - excluded
+            retained = max_(0, deduction + property_taxes - excluded)
+            share = np.divide(
+                retained, limited, out=np.zeros_like(total), where=limited > 0
+            )
+            deduction = deduction - reduction * min_(share, 1)
 
         # Calculate uncapped (potential) itemized deductions.
         deduction_no_med = deduction - medical_expenses + property_taxes
