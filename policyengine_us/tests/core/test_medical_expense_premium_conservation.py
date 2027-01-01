@@ -506,6 +506,10 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         senior_paid = premiums[0] + other[0] + other[-1] / (2 if joint else 1)
         senior_paid += max(0, filer_base - filer_gross)
         if joint:
+            # Paid from community funds, the care counts half for the head (IRS
+            # Publication 555, PDF page 7).
+            care = max(0, filer_base - filer_premiums)
+            senior_paid = max(senior_paid, premiums[0] + care / 2)
             senior_paid = min(senior_paid, filer_base - premiums[1])
         senior_exemption_eligible = (
             case["age"] >= 65 and senior_paid > 28_000 and filer_base > 28_000

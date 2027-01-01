@@ -29,9 +29,12 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
    filer (not a dependent) aged 65 or older whose own premiums, eligible
    long-term care premiums and other expenses, plus an equal share of the
    dependents' care, are more than $28,000 (NMSA 7-2-5.9(A)), if the return's
-   expenses allow that many payments of $28,000.01. So it never exceeds
-   2 x $3,000. The reference works in half-cents from the household's
-   inputs. Under 7-2-5.9(B)(4)(d) the full qualified premium counts.
+   expenses allow that many payments of $28,000.01. It is at least $3,000 if
+   the own premiums of a filer aged 65 or older and an equal share of all the
+   care are more than $28,000, as paid from community funds (IRS Publication
+   555, PDF page 7). So it never exceeds 2 x $3,000. The reference works in
+   half-cents from the household's inputs. Under 7-2-5.9(B)(4)(d) the full
+   qualified premium counts.
 7. Moved payments: when some of one spouse's other expenses move to the other,
    who stays at or under $28,000, the exemption never rises.
 8. Single filers: the exemption equals $3,000 when the filer is 65 or older
@@ -42,7 +45,8 @@ For households drawn by Hypothesis and a seeded population, in 2023-2026:
    federal subtotal plus its exclusion, to that sum's float32 precision.
 10. Payer facts: with a total supplied for the return, reports of what some
    spouses paid, or both, the exemption equals a reference that tries the
-   total's unexplained balance on each filer in turn.
+   total's unexplained balance on each filer in turn, and without a report
+   also equal shares of the care.
 """
 
 import numpy as np
@@ -246,6 +250,9 @@ def _crafted_units():
         unit([adult(70, paid=15_000), adult(68, paid=15_000)], []),
         # Only the younger spouse paid over $28,000.
         unit([adult(66), adult(64, paid=40_000)], []),
+        # Half of the younger spouse's care is over $28,000, or just $28,000.
+        unit([adult(66), adult(60, paid=60_000)], []),
+        unit([adult(60, paid=56_000), adult(66)], []),
     ]
 
 
@@ -397,6 +404,24 @@ def _reference_payments(drawn_units, year):
     return np.array(out, dtype=np.float32)
 
 
+def _from_community_funds(unit, total):
+    """1 if a filer aged 65 or older has over $28,000 of their own premiums and
+    an equal share of the rest of the total, else 0. `total` is in half-cents."""
+    limit = 2 * 100 * MIN_EXPENSES
+    n = len(unit["adults"])
+    premiums = [2 * adult["payments"]["premiums"] for adult in unit["adults"]]
+    care = max(0, total - sum(premiums))
+    return int(
+        any(
+            adult["age"] >= 65
+            and n * own + care > n * limit
+            # The other spouse's premiums cannot be paid by this filer as well.
+            and total - (sum(premiums) - own) > limit
+            for adult, own in zip(unit["adults"], premiums)
+        )
+    )
+
+
 def _reference_exemption(unit, year):
     if unit["state"] != "NM":
         return 0
@@ -407,6 +432,7 @@ def _reference_exemption(unit, year):
     count = sum(
         adult["age"] >= 65 and paid > limit for adult, paid in zip(unit["adults"], own)
     )
+    count = max(count, _from_community_funds(unit, sum(own)))
     # Shares in half a cent can put both spouses over $28,000 when no two
     # whole-cent payments could: each exemption needs $28,000.01.
     return EXEMPTION * min(count, sum(own) // (limit + 2))
@@ -454,6 +480,7 @@ def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
         )
         for j in range(len(own))
     )
+    best = max(best, _from_community_funds(unit, total))
     # Each exemption needs its own expenses of at least $28,000.01.
     return EXEMPTION * min(best, total // (limit + 2))
 

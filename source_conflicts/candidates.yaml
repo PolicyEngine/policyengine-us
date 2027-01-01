@@ -21490,7 +21490,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11935
     - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. When a caller supplies a return subtotal above what the filers' own inputs explain, nobody knows who paid the balance, so it counts for only one filer.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. New Mexico is a community property state, so one exemption also stands if the own health insurance premiums of a filer aged 65 or older and an equal share of the couple's other expenses exceed $28,000. When a caller supplies a return subtotal above what the filers' own inputs explain, nobody knows who paid the balance, so it counts for only one filer.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:

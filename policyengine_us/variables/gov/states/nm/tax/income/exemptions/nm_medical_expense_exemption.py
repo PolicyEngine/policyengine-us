@@ -17,6 +17,8 @@ class nm_medical_expense_exemption(Variable):
         # NMSA 7-2-2(I) and 7-2-5.9(A) (PDF pages 18, 41).
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/856ebf4b-3814-49dd-8631-ebe579d6a42b/Personal%20Income%20Tax.pdf#page=18",
         "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf#page=50",
+        # Medical expenses paid from community funds.
+        "https://www.irs.gov/pub/irs-prior/p555--2024.pdf#page=7",
     )
     defined_for = StateCode.NM
 
@@ -27,7 +29,11 @@ class nm_medical_expense_exemption(Variable):
         "through the federal self-employed health insurance ALD. "
         "nm_estimated_medical_expenses_paid derives them from the person-level "
         "inputs up to federal limits. The exemption includes the full "
-        "qualified long-term care premiums. A filer's "
+        "qualified long-term care premiums that are entered for a person; a "
+        "supplied total counts as given. One exemption also stands if a "
+        "filer's own health insurance premiums and an equal share of the "
+        "couple's other expenses exceed the threshold, as when a couple pays "
+        "from community funds. A filer's "
         "nm_qualifying_medical_expenses_paid for the tax "
         "year replaces them; if only one spouse reports it, the other paid the "
         "rest of the return's expenses, and at least their own health insurance "
@@ -107,8 +113,20 @@ class nm_medical_expense_exemption(Variable):
         qualifies_with_balance = can_qualify & (
             paid + tax_unit.project(balance) > threshold
         )
+        # Nobody entered who paid for the care. New Mexico is a community
+        # property state, and a couple's medical expenses "paid from community
+        # funds" count equally for both spouses (IRS Publication 555, PDF page
+        # 7). So one exemption also stands if a filer's own premiums and an
+        # equal share of all the care exceed the threshold.
+        care = max_(total - tax_unit.sum(premiums), 0)
+        shared = premiums + tax_unit.project(care / max_(tax_unit.sum(filer), 1))
+        qualifies_shared = can_qualify & (shared > threshold)
         from_inputs = min_(
-            tax_unit.sum(qualifies) + tax_unit.any(qualifies_with_balance & ~qualifies),
+            max_(
+                tax_unit.sum(qualifies)
+                + tax_unit.any(qualifies_with_balance & ~qualifies),
+                tax_unit.any(qualifies_shared),
+            ),
             # Each exemption needs its own expenses, a cent or more above the
             # threshold. A negative total gives none.
             np.floor(max_(total, 0) / (threshold + 1)),
