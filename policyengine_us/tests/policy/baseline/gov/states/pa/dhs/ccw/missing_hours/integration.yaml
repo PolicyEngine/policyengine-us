@@ -92,14 +92,17 @@
     pa_ccw_income_eligible: true
     is_ccdf_asset_eligible: true
     pa_ccw_eligible: true
-    pa_ccw_copay: 138.67
+    # May 6, 2024 chart, size 2 at $24,000: $23/week, $9 below the $32 cap.
+    # 23 * 52 / 12 = 99.67
+    pa_ccw_copay: 99.67
     pa_ccw_market_rate:
     - 0
     - 42.35
     pa_ccw_maximum_monthly_payment:
     - 0
     - 847
-    pa_ccw: 708.33
+    # min(12,000 / 12, 42.35 * 20) - 23 * 52 / 12 = 747.33
+    pa_ccw: 747.33
 - name: Zero hours, care days, and expenses do not create a subsidy.
   period: 2025-01
   absolute_error_margin: 0.01

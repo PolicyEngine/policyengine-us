@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
+    bill_income,
+)
 
 
 def property_tax_exemption_tier(income, county, thresholds, in_wa):
@@ -33,7 +36,7 @@ class wa_pte_tier(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        income = tax_unit("wa_pte_combined_disposable_income", period)
+        income = bill_income(tax_unit, period)
         county = tax_unit.household("county_str", period)
         p = parameters(
             period

@@ -43,7 +43,8 @@ class refundable_credits_denied_by_immigration_status(Variable):
         income_tax = max_(
             0,
             tax_unit("income_tax_before_refundable_credits", period)
-            - tax_unit("unreported_payroll_tax", period),
+            - tax_unit("unreported_payroll_tax", period)
+            - tax_unit("household_employment_tax", period),
         )
         tax = income_tax + tax_unit(
             "self_employment_tax_against_restricted_credits", period

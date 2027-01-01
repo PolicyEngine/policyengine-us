@@ -1,0 +1,279 @@
+# 20 CFR 416.1202(b)(1), 416.1205 and 416.1165, POMS SI 01330.200 B.
+# With no other resources, at most $2,000 deemed means $994 per month.
+# https://www.ssa.gov/oact/cola/SSIamts.html
+- name: One parent ID and both counts through the December birthday
+  period: 2026
+  input: &home
+    people: &people
+      a: &a {age: 43, person_id: 1, own_children_in_household: 1, ssi_countable_resources: 4947}
+      b: &b {age: 41, person_id: 2, own_children_in_household: 1, ssi_countable_resources: 0}
+      c: &linked
+        <<: &december
+          <<: &child
+            age: 18
+            person_id: 3
+            meets_ssi_disability_criteria: true
+            ssi_countable_resources: 0
+          monthly_age:
+            <<: &early {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17}
+            2026-06: 17
+            2026-07: 17
+            2026-08: 17
+            2026-09: 17
+            2026-10: 17
+            2026-11: 17
+            2026-12: 18
+        parent_1_id: 1
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}}
+    marital_units: &single {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    households: {home: {members: [a, b, c], state_code: NM}}
+  # $4,947 - $3,000 = $1,947 through December. 12 x $994 = $11,928.
+  output: &eligible
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-12: [0.0000, 0.0000, 1947.0000]
+    ssi: &full [0.0000, 0.0000, 11928.0000]
+
+- name: Both counts without IDs through the December birthday
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: *december}
+  # The same $4,947 - $3,000 = $1,947 allows all 12 payments.
+  output: *eligible
+
+- name: Savings on the other return without IDs
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, ssi_countable_resources: 0}
+      b: {<<: *b, ssi_countable_resources: 6000}
+      c: *december
+  # $6,000 - $3,000 = $3,000 exceeds $2,000 all year.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-12: [0.0000, 0.0000, 3000.0000]
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: One parent ID and both counts through the June birthday
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      c:
+        <<: *linked
+        monthly_age:
+          <<: *early
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+  # $4,947 - $3,000 = $1,947 through June, then $0. All 12 months qualify.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1947.0000]
+      2026-07: [0.0000, 0.0000, 0.0000]
+    ssi: *full
+
+- name: Only the named parent reports a child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, own_children_in_household: 0}}
+  # $4,947 - $2,000 = $2,947 exceeds $2,000 all year.
+  output: &one
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-12: [0.0000, 0.0000, 2947.0000]
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: Explicit zero counts for everyone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, own_children_in_household: 0}
+      b: {<<: *b, own_children_in_household: 0}
+      c: {<<: *linked, own_children_in_household: 0}
+  # Only A is identified. $4,947 - $2,000 = $2,947.
+  output: *one
+
+- name: A ten year old without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, age: 10, parent_1_id: 1}}
+  # $4,947 - $3,000 = $1,947 for all 12 months.
+  output: *eligible
+
+- name: Annual age eighteen without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, parent_1_id: 1}}
+  # No months of deeming. 12 x $994 = $11,928.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-01: [0.0000, 0.0000, 0.0000]
+    ssi: *full
+
+- name: A twenty year old could be the other adult's child
+  period: 2026
+  input:
+    people: {<<: *people, d: {age: 20, person_id: 4}}
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}, d: {members: [d]}}
+    marital_units: {<<: *single, d: {members: [d]}}
+    households: {home: {members: [a, b, c, d], state_code: NM}}
+  # Only A is certain. $4,947 - $2,000 = $2,947 exceeds $2,000.
+  output:
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Two counts beside one count
+  period: 2026
+  input: &both
+    people:
+      <<: *people
+      x: &x {<<: *a, person_id: 4}
+      y: &y {<<: *b, person_id: 5, own_children_in_household: 0}
+      z: &z {<<: *linked, person_id: 6, parent_1_id: 4}
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}, xz: {members: [x, z]}, y: {members: [y]}}
+    marital_units: {<<: *single, x: {members: [x]}, y: {members: [y]}, z: {members: [z]}}
+    households:
+      first: &two {members: [a, b, c], state_code: NM}
+      second: &solo {members: [x, y, z], state_code: NM}
+  # $1,947 allows 12 payments for c. $2,947 rules out all payments for z.
+  output:
+    ssi: [0.0000, 0.0000, 11928.0000, 0.0000, 0.0000, 0.0000]
+
+- name: One count beside two counts
+  period: 2026
+  input:
+    <<: *both
+    people: {x: *x, y: *y, z: *z, a: *a, b: *b, c: *linked}
+    households: {first: *solo, second: *two}
+  # $2,947 for z and $1,947 for c in reverse order.
+  output:
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 11928.0000]
+
+- name: December birthdays for the parents with savings on the child's return
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: &young_a
+        <<: *a
+        age: 18
+        monthly_age: &birthday
+          <<: *early
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 18
+        ssi_countable_resources: 4600
+      b: &young_b {<<: *b, age: 18, monthly_age: *birthday}
+      c: &infant {<<: *child, age: 1, parent_1_id: 1}
+  # Both parents live here. $4,600 - $3,000 = $1,600 <= $2,000, so 12 x $994.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1600.0000]
+    ssi: *full
+
+- name: December birthdays for the parents with savings on the other return
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *young_a, ssi_countable_resources: 0}
+      b: {<<: *young_b, ssi_countable_resources: 5800}
+      c: *infant
+  # Both returns count. $5,800 - $3,000 = $2,800 > $2,000 all year.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 2800.0000]
+    ssi: [0.0000, 0.0000, 0.0000]
+
+- name: December birthday for the other resident with savings on the child's return
+  period: 2026
+  input: &four
+    people: &residents
+      a: {<<: *a, age: 25, ssi_countable_resources: 4600}
+      b: {<<: *b, age: 26}
+      c: {<<: *child, age: 5, parent_1_id: 1}
+      d: {age: 18, person_id: 4, monthly_age: *birthday}
+    tax_units: {ac: {members: [a, c]}, b: {members: [b]}, d: {members: [d]}}
+    marital_units: {<<: *single, d: {members: [d]}}
+    households: {home: {members: [a, b, c, d], state_code: NM}}
+  # The other resident doesn't change $4,600 - $3,000 = $1,600 or 12 x $994.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1600.0000, 0.0000]
+    ssi: [0.0000, 0.0000, 11928.0000, 0.0000]
+
+- name: December birthday for the other resident with savings on the other return
+  period: 2026
+  input:
+    <<: *four
+    people:
+      <<: *residents
+      a: {<<: *a, age: 25, ssi_countable_resources: 0}
+      b: {<<: *b, age: 26, ssi_countable_resources: 5800}
+  # Both parents still count. $5,800 - $3,000 = $2,800 > $2,000 all year.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 2800.0000, 0.0000]
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: December birthdays for the child first and the parents second
+  period: 2026
+  input:
+    <<: *both
+    people:
+      <<: *people
+      x: &young_x {<<: *young_a, person_id: 4}
+      y: &young_y {<<: *young_b, person_id: 5}
+      z: &baby_z {<<: *infant, person_id: 6, parent_1_id: 4}
+  # Subtract $3,000 in each home. Both $1,947 and $1,600 allow 12 x $994.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1947.0000, 0.0000, 0.0000, 1600.0000]
+    ssi: &two_full [0.0000, 0.0000, 11928.0000, 0.0000, 0.0000, 11928.0000]
+
+- name: December birthdays for the parents first and the child second
+  period: 2026
+  input:
+    <<: *both
+    people: {x: *young_x, y: *young_y, z: *baby_z, a: *a, b: *b, c: *linked}
+    households: {first: *solo, second: *two}
+  # Reversing the homes preserves each child's share and 12 x $994.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1600.0000, 0.0000, 0.0000, 1947.0000]
+    ssi: *two_full
+
+- name: Annual age 17 for the other resident leaves two possible children
+  period: 2026
+  input:
+    <<: *four
+    people: {<<: *residents, d: {age: 17, person_id: 4}}
+  # Only A is identified. $4,600 - $2,000 = $2,600 exceeds $2,000.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 2600.0000, 0.0000]
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Annual age 19 for the other resident leaves one possible child
+  period: 2026
+  input:
+    <<: *four
+    people: {<<: *residents, d: {age: 19, person_id: 4}}
+  # Both parents count. $4,600 - $3,000 = $1,600 allows 12 x $994.
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-06: [0.0000, 0.0000, 1600.0000, 0.0000]
+    ssi: [0.0000, 0.0000, 11928.0000, 0.0000]
