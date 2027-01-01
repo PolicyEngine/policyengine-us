@@ -29,13 +29,16 @@ class de_poc_activity_eligible(Variable):
         )
         # Education / training (DSSM 11003)
         is_student = person("is_full_time_student", period.this_year)
-        individually_eligible = has_employment | is_student
+        # DSSM 11003.8 E and 11003.7.8 recognize a parent's special need.
+        year = period.this_year
+        special_need = person("is_disabled", year) | person(
+            "is_incapable_of_self_care", year
+        )
+        individually_eligible = has_employment | is_student | special_need
         # Fallback for non-derivable activities (E&T, job search,
         # DFS protective referrals, transitional work, homelessness, etc.)
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
-        # Both parents must need care (DSSM 11003.8). A parent's special
-        # need can qualify under 11003.8 E and 11003.7.8.
-        year = period.this_year
+        # Both parents must need care (DSSM 11003.8).
         first, second = co_resident_parent_indices(person, year)
         parents = is_head_or_spouse
         both_named = (first >= 0) & (second >= 0)
@@ -50,12 +53,7 @@ class de_poc_activity_eligible(Variable):
             )
             rows = np.concatenate((first[shared_child], second[shared_child]))
             linked = np.bincount(rows, minlength=person.count) > 0
-            parents = parents | (
-                linked
-                & person("is_tax_unit_dependent", year)
-                & ~person("is_disabled", year)
-                & ~person("is_incapable_of_self_care", year)
-            )
+            parents = parents | (linked & person("is_tax_unit_dependent", year))
         n_parents = spm_unit.sum(parents)
         n_qualifying = spm_unit.sum(parents & individually_eligible)
         all_parents_qualify = n_qualifying >= n_parents

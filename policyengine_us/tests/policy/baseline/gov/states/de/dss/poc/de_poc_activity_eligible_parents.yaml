@@ -1,0 +1,41 @@
+- name: A working parent and a spouse incapable of self-care need full-day care for a nine-year-old.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: &worker {age: 36, person_id: 1, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 24000}
+      p: &spouse {age: 34, person_id: 2, is_tax_unit_spouse: true, is_tax_unit_dependent: false, is_incapable_of_self_care: true}
+      c: &school {age: 9, person_id: 3, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      a: {members: &three [h, p, c]}
+    spm_units:
+      a: &unit {members: *three, spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      a: &home {members: *three, state_code: DE}
+  output:
+    # DSSM 11003.8 E. Both qualify, so the center receives 190 x 52.
+    de_poc: 9880.0000
+
+- name: A disabled head qualifies with a working spouse while an idle spouse without a special need does not.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h: {<<: *worker, employment_income: 0, is_disabled: true}
+      p: {<<: &idle {<<: *spouse, is_incapable_of_self_care: false}, employment_income: 24000}
+      c: *school
+      hh: *worker
+      pp: *idle
+      cc: *school
+    tax_units:
+      a: {members: *three}
+      b: {members: &others [hh, pp, cc]}
+    spm_units:
+      a: *unit
+      b: {<<: *unit, members: *others}
+    households:
+      a: *home
+      b: {<<: *home, members: *others}
+  output:
+    # Only the first couple meets both activity tests, paying 190 x 52.
+    de_poc: [9880.0000, 0.0000]
