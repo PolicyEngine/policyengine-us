@@ -1,3 +1,12 @@
+## [2.304.9] - 2027-01-01
+
+### Fixed
+
+- Limited the District of Columbia Keep Child Care Affordable credit to the payment entered for the return in `tax_unit_childcare_expenses`. For a $1,000 child care charge in 2025–2027, the credit was $1,000 too high when a dependent paid all of it and $500 too high when the dependent paid half. A return that leaves the payment blank keeps its previous credit even when another return enters a payment.
+
+  The return’s total does not say which child the filer paid for. If the filer paid $800 for an eight-year-old and a dependent paid $1,000 for a two-year-old, the credit falls from $1,000 to $800, but the law allows $0.
+
+
 ## [2.304.8] - 2027-01-01
 
 ### Fixed
