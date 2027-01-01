@@ -1,1 +1,0 @@
-Kansas filers who turned 55 during 2015 through 2021 no longer qualify by age alone for that year's food sales tax credit ($125 for a single filer or $250 for a couple) because the filer or spouse had to be 55 or older all year. A single filer who turned 55 in 2021 and earned $25,000 in wages now owes $688.13 instead of $563.13.

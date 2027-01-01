@@ -20,6 +20,20 @@ values:
     # (POWER), which D.C. Code § 4-202.01 lists with TANF and General
     # Assistance for Children as a category of public assistance.
     - dc_power
+  2025-01-01:
+    - tanf
+    - general_assistance
+    - co_oap
+    - ma_eaedc
+    - ny_safety_net_assistance_for_benefits
+    - wa_sfa
+    - wa_rca
+    - dc_gac
+    - dc_power
+    - ca_sf_caap
+    - ca_scc_general_assistance
+    # Leaves out grants that San Mateo County pays to care facilities.
+    - ca_smc_general_assistance_countable_for_snap
 metadata:
   unit: list
   period: year
