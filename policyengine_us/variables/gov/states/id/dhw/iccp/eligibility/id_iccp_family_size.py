@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -98,10 +101,13 @@ def iccp_family_member(person, period, parameters):
     )
     # Section 104.02. An adult who reports as many own children as live here,
     # beside whom nobody else is young enough to be meant, fills the blank slots.
+    # A monthly age can identify another possible child of the reporter.
+    # Use the same month's ages on both sides of the age gap.
+    month_age = each_age_in_month(person, period)
     younger = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
-        younger += (member >= 0) & (age >= age[member] + PARENT_AGE_GAP)
-    oldest = person.spm_unit.max(where(child, age, 0))
+        younger += (member >= 0) & (month_age >= month_age[member] + PARENT_AGE_GAP)
+    oldest = person.spm_unit.max(where(child, month_age, 0))
     reporter = included & adult & reports_child & ~couple(named)
     second_parent = (
         reporter
@@ -111,7 +117,7 @@ def iccp_family_member(person, period, parameters):
         & (linked == 0)
         & (person("own_children_in_household", year) >= children)
         & (younger == children)
-        & (age >= oldest + PARENT_AGE_GAP)
+        & (month_age >= oldest + PARENT_AGE_GAP)
     )
     both_known = person.spm_unit.any(second_parent)
     identified = identified | couple(second_parent)

@@ -1,0 +1,1 @@
+Idaho's Child Care Program now uses ages in the benefit month to decide whether an adult's reported child count identifies a second parent. This keeps a parent's income and activity in the calculation when a grandparent's count could refer to another household member.
