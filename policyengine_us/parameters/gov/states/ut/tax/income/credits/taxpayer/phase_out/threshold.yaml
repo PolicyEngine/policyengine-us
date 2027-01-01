@@ -33,12 +33,17 @@ JOINT:
   metadata:
     uprating:
       # Utah Code 59-10-1018(5)(c): after rounding, the (4)(c) amount equals
-      # twice the (4)(a) amount, so each projected year doubles the single
-      # threshold. Rounding to $1 clears float error from the ratio.
-      parameter: gov.states.ut.tax.income.credits.taxpayer.phase_out.threshold.SINGLE
+      # twice the (4)(a) amount. Twice the $15,095 base, rounded to the nearest
+      # $2, is twice the single threshold in every projected year. Growing from
+      # the index rather than from the single threshold keeps this one in place
+      # when a policy changes the single one.
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      base:
+        period: 2021
+        value: 30_190
       rounding:
         type: nearest
-        interval: 1
+        interval: 2
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 22_643
@@ -89,11 +94,15 @@ SURVIVING_SPOUSE:
   metadata:
     uprating:
       # A surviving spouse has joint filing status (59-10-1018(1)(b)(ii)), so
-      # this is twice the single threshold, as under (5)(c).
-      parameter: gov.states.ut.tax.income.credits.taxpayer.phase_out.threshold.SINGLE
+      # this is twice the single threshold, as under (5)(c), and grows like the
+      # joint one.
+      parameter: gov.states.ut.tax.income.credits.taxpayer.cpi
+      base:
+        period: 2021
+        value: 30_190
       rounding:
         type: nearest
-        interval: 1
+        interval: 2
 metadata:
   label: Utah taxpayer credit phase-out threshold
   breakdown:

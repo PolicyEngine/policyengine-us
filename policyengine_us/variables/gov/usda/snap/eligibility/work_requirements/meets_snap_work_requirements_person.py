@@ -5,6 +5,12 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements._exempt_from_tanf_work_rule import (
+    exempt_from_tanf_work_rule_by_age,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_abawd_work_requirements import (
+    calculated_abawd_work_requirements,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -78,11 +84,21 @@ class meets_snap_work_requirements_person(Variable):
         # rule passes people through whom SNAP's work rules cover. A parent who
         # complies with the TANF rule passes through too.
         follows_tanf_rule = follows_tanf_work_rule(person, period, parameters)
+        # A state that exempts an older recipient from its TANF work rule
+        # leaves nobody of that age "subject to" it.
+        follows_tanf_rule = follows_tanf_rule & ~exempt_from_tanf_work_rule_by_age(
+            person, period, parameters
+        )
         # An entered result of the time limit stands for the person who has it.
         time_limit = "meets_snap_abawd_work_requirements"
         if has_input_for_period(person.simulation, time_limit, period):
-            follows_tanf_rule = follows_tanf_rule & ~entered_by_person(
-                person, time_limit, period
+            entered = entered_by_person(person, time_limit, period)
+            follows_tanf_rule = follows_tanf_rule & ~entered
+            # Core stores false for everybody whose answer is blank.
+            abawd_work_requirements = where(
+                entered,
+                abawd_work_requirements,
+                calculated_abawd_work_requirements(person, period, parameters),
             )
         return where(
             has_household_child,

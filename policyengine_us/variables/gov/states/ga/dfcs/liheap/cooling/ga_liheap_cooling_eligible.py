@@ -50,13 +50,15 @@ class ga_liheap_cooling_eligible(Variable):
         # the medically homebound (plan items 3.3 and 3.4), funding on a
         # "first-come, first-served basis until all funds are exhausted" (DHS
         # 2026 release) and targeting when funding is too limited (PAMMS
-        # page 4). The household's account is assumed to meet the $1,000
-        # account-credit rule (plan item 3.5).
+        # page 4).
+        p = parameters(period).gov.states.ga.dfcs.liheap.cooling
+        credit = spm_unit("ga_liheap_cooling_account_credit", period)
         cooling_cost = spm_unit("has_cooling_expense", period)
         pays_electric_bill = spm_unit("pre_subsidy_electricity_expense", period) > 0
         all_utilities_in_rent = ga_liheap_has_direct_payment_route(spm_unit, period)
         return (
             (spm_unit("ga_liheap_household_size", period) > 0)
             & spm_unit("ga_liheap_income_eligible", period)
+            & (credit < p.account_credit_limit)
             & (cooling_cost | pays_electric_bill | all_utilities_in_rent)
         )

@@ -54,7 +54,9 @@ def projected_income(spm_unit, period, sources, income):
         if source in ("employment_income", "self_employment_income"):
             cents = where(minor, 0, cents)
         annual_cents += cents * MONTHS_IN_YEAR if source == "ssi" else cents
-    calculated = spm_unit.sum(annual_cents) / (100 * MONTHS_IN_YEAR)
+    # Leave out relatives outside the family, as in_ccdf_gross_income does.
+    outside = person("in_ccdf_is_outside_family", period)
+    calculated = spm_unit.sum(where(outside, 0, annual_cents)) / (100 * MONTHS_IN_YEAR)
     return where(entered, monthly, calculated)
 
 
@@ -64,7 +66,7 @@ def table_copay(spm_unit, period, parameters):
     ccdf = parameters(effective).gov.states["in"].fssa.ccdf
     p = ccdf.copay
     countable_income = max_(spm_unit("in_ccdf_countable_income", period), 0)
-    family_size = spm_unit("spm_unit_size", period.this_year)
+    family_size = spm_unit("in_ccdf_family_size", period)
     band_starts = np.asarray(p.monthly_band_starts, dtype=float)
     row = min_(max_(family_size, 1), len(band_starts)) - 1
     band = (countable_income[:, None] >= band_starts[row]).sum(axis=1) - 1

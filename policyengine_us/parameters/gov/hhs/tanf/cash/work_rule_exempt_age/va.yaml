@@ -1,0 +1,12 @@
+description: Virginia exempts TANF recipients from mandatory VIEW participation starting at this age.
+# July 4, 2025 extended SNAP's time limit to ages 55-64.
+# Before July these recipients were exempt from the time limit by age.
+values:
+  2025-07-01: 60
+metadata:
+  unit: year
+  period: year
+  label: Virginia TANF work exemption age
+  reference:
+    - title: Va. Code 63.2-609(6)
+      href: https://law.lis.virginia.gov/vacode/title63.2/chapter6/section63.2-609/

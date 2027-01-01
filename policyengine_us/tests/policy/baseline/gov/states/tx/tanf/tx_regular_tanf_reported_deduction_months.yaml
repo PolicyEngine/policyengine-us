@@ -1,0 +1,309 @@
+# 1 TAC § 372.409(a)(2) and Texas Works Handbook A-1425.3 count paid
+# uses by worker. Form H1101 step 5 drops cents after combining income.
+- name: Four paid months for a couple in 2016 without a receipt flag.
+  period: 2016
+  input: &couple
+    people:
+      worker:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 5_135
+        tx_tanf_disregard_months_used:
+          2016-01: 0
+          2016-02: 1
+          2016-03: 2
+          2016-04: 3
+          2016-05: 4
+          2016-06: 4
+          2016-07: 4
+          2016-08: 4
+          2016-09: 4
+          2016-10: 4
+          2016-11: 4
+          2016-12: 4
+      spouse: &spouse {age: 33, immigration_status: CITIZEN}
+      child: &child {age: 5, immigration_status: CITIZEN}
+    marital_units:
+      parents: {members: [worker, spouse]}
+      dependent: {members: [child]}
+    tax_units:
+      unit: {members: &three [worker, spouse, child]}
+    spm_units:
+      unit: {members: *three}
+    households:
+      home: {members: *three, state_code: TX}
+  output:
+    # (5,135 / 12 - 120) x 10% = 30.79. Four grants of 317 - 30.
+    # From May, 307.92 exceeds 206.
+    tx_regular_tanf: 1_148
+
+- name: Four paid months for a couple in 2026 without a receipt flag.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker:
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 5_135
+        tx_tanf_disregard_months_used: {2026-01: 0, 2026-02: 1, 2026-03: 2, 2026-04: 3, 2026-05: 4, 2026-06: 4, 2026-07: 4, 2026-08: 4, 2026-09: 4, 2026-10: 4, 2026-11: 4, 2026-12: 4}
+      spouse: *spouse
+      child: *child
+  output:
+    # Four grants of 418 - floor(307.92 x 10%). No grant after exhaustion.
+    tx_regular_tanf: 1_552
+
+- name: Two paid months followed by a count that stays at two.
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &single
+    people:
+      parent: &two_uses
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 4_320
+        tx_tanf_disregard_months_used: {2026-01: 0, 2026-02: 1, 2026-03: 2, 2026-04: 2, 2026-05: 2, 2026-06: 2, 2026-07: 2, 2026-08: 2, 2026-09: 2, 2026-10: 2, 2026-11: 2, 2026-12: 2}
+      child: *child
+    tax_units:
+      unit: {members: &two [parent, child]}
+    spm_units:
+      unit: {members: *two}
+    households:
+      home: {members: *two, state_code: TX}
+  output:
+    # 360 - 120 = 240. 2 x (331 - 24) + 7 x (331 - 160.80)
+    # + 3 x (336 - 160.80) = 2,331.
+    tx_regular_tanf:
+      2026-01: 307
+      2026-02: 307
+      2026-03: 170.20
+      2026-10: 175.20
+      2026: 2_331
+
+- name: A missing following January leaves December unchanged.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *two_uses
+        tx_tanf_disregard_months_used: &zeros {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      child: *child
+  output:
+    # 331 or 336 less 67% of 240.
+    tx_regular_tanf:
+      2026-01: 170.20
+      2026-12: 175.20
+
+- name: Next January identifies a paid December.
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *two_uses
+        tx_tanf_disregard_months_used: {<<: *zeros, 2027-01: 1}
+      child: *child
+  output:
+    # 336 - 10% of 240 = 312.
+    tx_regular_tanf:
+      2026-12: 312
+
+- name: Only the first worker reports using a deduction.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: &first
+        age: 35
+        immigration_status: CITIZEN
+        employment_income: 3_600
+        tx_tanf_disregard_months_used: &once {2026-01: 0, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 1}
+      spouse: &second {<<: *spouse, employment_income: 2_400}
+      child: *child
+  output:
+    # 418 - floor(180 x 10% + 80 x 67%) = 418 - 71.
+    tx_regular_tanf:
+      2026-01: 347
+
+- name: Both workers report using a deduction.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: *first
+      spouse: {<<: *second, tx_tanf_disregard_months_used: *once}
+      child: *child
+  output:
+    # 418 - (180 + 80) x 10% = 392.
+    tx_regular_tanf:
+      2026-01: 392
+
+- name: The fourth use is paid and subsequent earnings exceed the limit.
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *two_uses
+        tx_tanf_disregard_months_used: {2026-01: 3, 2026-02: 4, 2026-03: 4, 2026-04: 4, 2026-05: 4, 2026-06: 4, 2026-07: 4, 2026-08: 4, 2026-09: 4, 2026-10: 4, 2026-11: 4, 2026-12: 4}
+      child: *child
+  output:
+    # January pays 331 - 24. From February, 240 exceeds 163.
+    tx_regular_tanf:
+      2026-01: 307
+      2026-02: 0
+      2026: 307
+
+- name: No fifth use after the four-month limit.
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent: {<<: *two_uses, tx_tanf_disregard_months_used: {2026-01: 4, 2026-02: 5}}
+      child: *child
+  output:
+    # 240 exceeds 163 after four uses.
+    tx_regular_tanf:
+      2026-01: 0
+
+- name: No reported count.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent: &blank {age: 30, employment_income: 4_320, immigration_status: CITIZEN}
+      child: *child
+  output: &unchanged
+    # 331 - 240 x 67% = 170.20.
+    tx_regular_tanf:
+      2026-01: 170.20
+
+- name: Constant count of two.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *blank
+        tx_tanf_disregard_months_used: {2026-01: 2, 2026-02: 2, 2026-03: 2, 2026-04: 2, 2026-05: 2, 2026-06: 2, 2026-07: 2, 2026-08: 2, 2026-09: 2, 2026-10: 2, 2026-11: 2, 2026-12: 2}
+      child: *child
+  # 331 - 240 x 67% = 170.20.
+  output: *unchanged
+
+- name: Constant count of three.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *blank
+        tx_tanf_disregard_months_used: {2026-01: 3, 2026-02: 3, 2026-03: 3, 2026-04: 3, 2026-05: 3, 2026-06: 3, 2026-07: 3, 2026-08: 3, 2026-09: 3, 2026-10: 3, 2026-11: 3, 2026-12: 3}
+      child: *child
+  # 331 - 240 x 67% = 170.20.
+  output: *unchanged
+
+- name: A jump of two does not identify a paid month.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent: {<<: *blank, tx_tanf_disregard_months_used: {2026-01: 0, 2026-02: 2}}
+      child: *child
+  # 331 - 240 x 67% = 170.20.
+  output: *unchanged
+
+- name: A reset to zero does not identify a paid month.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *single
+    people:
+      parent: {<<: *blank, tx_tanf_disregard_months_used: {2026-01: 3, 2026-02: 0}}
+      child: *child
+  # 331 - 240 x 67% = 170.20.
+  output: *unchanged
+
+- name: An unavailable deduction overrides a reported increase.
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent:
+        <<: *blank
+        tx_tanf_disregard_months_used: &increase {2026-01: 0, 2026-02: 1}
+        tx_tanf_disregard_unavailable: {2026-01: true}
+      child: *child
+  output:
+    # 240 exceeds 163 without the deduction.
+    tx_regular_tanf:
+      2026-01: 0
+
+- name: An enrolled parent already receives the deduction.
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent: {<<: *blank, tx_tanf_disregard_months_used: *increase}
+      child: *child
+    spm_units:
+      unit: {members: *two, is_tanf_enrolled: {2026-01: true}}
+  output:
+    # 331 - 240 x 10% = 307.
+    tx_regular_tanf:
+      2026-01: 307
+
+- name: Only the first family reports both months.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: *two_uses
+      ac: *child
+      b: *blank
+      bc: *child
+      c: &february {<<: *blank, tx_tanf_disregard_months_used: {2026-02: 1}}
+      cc: *child
+    tax_units: &forward
+      first: {members: &a [a, ac]}
+      second: {members: &b [b, bc]}
+      third: {members: &c [c, cc]}
+    spm_units: *forward
+    households:
+      first: {members: *a, state_code: TX}
+      second: {members: *b, state_code: TX}
+      third: {members: *c, state_code: TX}
+  output:
+    # Only a gets 331 - 24. Both blank January entries give 331 - 160.80.
+    tx_regular_tanf:
+      2026-01: [307, 170.20, 170.20]
+
+- name: Only the last family reports both months.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      c: *february
+      cc: *child
+      b: *blank
+      bc: *child
+      a: *two_uses
+      ac: *child
+    tax_units: &reverse
+      first: {members: *c}
+      second: {members: *b}
+      third: {members: *a}
+    spm_units: *reverse
+    households:
+      first: {members: *c, state_code: TX}
+      second: {members: *b, state_code: TX}
+      third: {members: *a, state_code: TX}
+  output:
+    # 331 - 160.80 for c and b, then 331 - 24 for a.
+    tx_regular_tanf:
+      2026-01: [170.20, 170.20, 307]
