@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.tx.tanf.eligibility.tx_tanf_recognizable_needs_test import (
     annual_deduction,
     cents,
@@ -20,7 +21,13 @@ def printed_limit(spm_unit, month, parameters):
     return printed + extra * p.recognizable_needs.additional_person
 
 
-def part_b(spm_unit, month, parameters, used):
+def own_bar(person, month, before):
+    name = "tx_tanf_disregard_unavailable"
+    entered = reported(person, name, month)
+    return where(entered, person(name, month), before) if entered.any() else before
+
+
+def part_b(spm_unit, month, parameters, used, bar):
     """Part B of the recognizable needs test (Form H1101, step 4).
 
     `used` counts each worker's earlier paid months with the 90% deduction.
@@ -35,7 +42,7 @@ def part_b(spm_unit, month, parameters, used):
     )
     net = max_(gross - p.deductions.work_expense * scale, 0)
     d = p.disregards
-    barred = person("tx_tanf_disregard_unavailable", month)
+    barred = person("tx_tanf_disregard_unavailable", month) | bar
     deducts = (net > 0) & ~barred & (used < d.continuing_recipient_months)
     deduction = min_(
         net * d.continuing_recipient_rate, d.continuing_recipient_cap * scale
@@ -73,8 +80,12 @@ class tx_tanf_four_month_grant(Variable):
         used = np.zeros(spm_unit.members.count)
         last_paid = np.full(spm_unit.count, -np.inf)
         months = period.this_year.get_subperiods(MONTH)
+        bar = np.zeros(spm_unit.members.count, dtype=bool)
+        for back in range((months[0].start.year - 2015) * MONTHS_IN_YEAR - 9, 0, -1):
+            bar = own_bar(spm_unit.members, months[0].offset(-back), bar)
         for number, month in enumerate(months[: period.start.month]):
-            deducts, income = part_b(spm_unit, month, parameters, used)
+            bar = own_bar(spm_unit.members, month, bar)
+            deducts, income = part_b(spm_unit, month, parameters, used, bar)
             limit = printed_limit(spm_unit, month, parameters)
             # § 372.408(a)(1): the applicant's tests are for families without
             # TANF "during the four months before". The loop knows the months

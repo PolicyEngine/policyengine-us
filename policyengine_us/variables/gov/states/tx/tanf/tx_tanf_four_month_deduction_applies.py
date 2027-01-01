@@ -10,7 +10,7 @@ class tx_tanf_four_month_deduction_applies(Variable):
     defined_for = StateCode.TX
     documentation = (
         "True in a month with wages above the work expense if nobody in the "
-        "unit has a positive last count in the two preceding years or reports "
+        "unit has a positive last own count since October 2015 or reports "
         "used months this year or next January, TANF receipt is the same in all twelve months, "
         "everybody with such wages is in the certified group or an adult outside "
         "it (tx_tanf_outside_adult), and no other filer is unlikely to be a parent "
@@ -35,7 +35,8 @@ class tx_tanf_four_month_deduction_applies(Variable):
         # after denial. Only the worker's own zero starts a new period.
         name = "tx_tanf_disregard_months_used"
         counted = np.zeros(person.count, dtype=bool)
-        for back in range(2 * MONTHS_IN_YEAR, 0, -1):
+        # Another family's entry stops a worker's old count from carrying forward.
+        for back in range((months[0].start.year - 2015) * MONTHS_IN_YEAR - 9, 0, -1):
             prior = months[0].offset(-back)
             entered = reported(person, name, prior)
             if entered.any():

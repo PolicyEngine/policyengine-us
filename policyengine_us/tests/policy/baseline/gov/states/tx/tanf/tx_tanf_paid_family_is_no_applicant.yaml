@@ -448,16 +448,20 @@
   output:
     tx_regular_tanf: [2663, 3987]
 
-- name: Own count 25 months before January falls outside the history.
+- name: Own count 25 months before January still counts.
   period: 2026
   input:
     <<: *prior_first
+    spm_units:
+      one: {<<: *one, is_tanf_enrolled: {2024: true, 2025: true}}
+      two: *two
     people:
       <<: *prior_people
       p1: {<<: *nov24, tx_tanf_disregard_months_used: {2023-12: 4}}
   output:
-    # With four deductions, 3987 - 4×floor(244×10%) = 3891.
-    tx_regular_tanf: [3891, 3987]
+    # A-1425.3 bars the deduction until aid has been denied for a full
+    # month and 12 months have passed. 5×331 + 3×336 = 2,663.
+    tx_regular_tanf: [2663, 3987]
 
 - name: Own count reset to zero by the same worker starts a new period.
   period: 2026
@@ -468,4 +472,129 @@
       p1: {<<: *nov24, tx_tanf_disregard_months_used: {2024-12: 4, 2025-11: 0}}
   output:
     # 3987 - 4×24 = 3891.
+    tx_regular_tanf: [3987, 3891]
+
+# A-1425.3. With four uses or a declined deduction, 364 - 120 = 244
+# exceeds 163 in February through May. Pay 5×331 + 3×336 = 2663.
+# The other family has no wages and receives 9×331 + 3×336 = 3987.
+- name: January 2023 count alone with continuing aid.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &jan23 {<<: *nov24, tx_tanf_disregard_months_used: {2023-01: 4}}
+      child: *young
+    spm_units:
+      one: {members: *pair, is_tanf_enrolled: &continuous {2023: true, 2024: true, 2025: true}}
+  output:
+    tx_regular_tanf: 2663
+
+- name: January 2023 count before another family's zero.
+  period: 2026
+  input:
+    <<: *prior_first
+    people: {<<: *prior_people, p1: *jan23}
+    spm_units: {one: &ongoing {<<: *one, is_tanf_enrolled: *continuous}, two: *two}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: January 2023 count after another family's zero.
+  period: 2026
+  input:
+    <<: *prior_last
+    people: {<<: *reverse_people, p1: *jan23}
+    spm_units: {two: *two, one: *ongoing}
+  output:
+    tx_regular_tanf: [3987, 2663]
+
+- name: Declined deduction alone with spring wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &declined
+        age: *adult_age
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_gross_earned_income: *spring
+        tx_tanf_disregard_unavailable: {2025-12: true}
+      child: *young
+  output:
+    tx_regular_tanf: 2663
+
+- name: Declined deduction before another worker's false entry.
+  period: 2026
+  input: &bar_first
+    <<: *prior_first
+    people: &bar_people
+      p1: *declined
+      c1: *young
+      p2: &available {age: 35, is_tax_unit_head_or_spouse: true, tx_tanf_disregard_unavailable: {2026-01: false}}
+      c2: *child
+    spm_units: {one: *one, two: *two}
+  output:
+    tx_regular_tanf: [2663, 3987]
+
+- name: Declined deduction after another worker's false entry.
+  period: 2026
+  input: &bar_last
+    <<: *prior_last
+    people: &bar_reverse {p2: *available, c2: *child, p1: *declined, c1: *young}
+    spm_units: {two: *two, one: *one}
+  output:
+    tx_regular_tanf: [3987, 2663]
+
+# With no deduction beyond $120, count 250 - 120 = 130.
+# 9×201 + 3×206 = 2427.
+- name: Declined deduction alone with steady wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &steady_declined {<<: *declined, tx_tanf_gross_earned_income: {2026: 3000}}
+      child: *young
+  output:
+    tx_regular_tanf: 2427
+
+- name: Steady wages and declined deduction before another worker's false entry.
+  period: 2026
+  input:
+    <<: *bar_first
+    people: {<<: *bar_people, p1: *steady_declined}
+  output:
+    tx_regular_tanf: [2427, 3987]
+
+- name: Steady wages and declined deduction after another worker's false entry.
+  period: 2026
+  input:
+    <<: *bar_last
+    people: {<<: *bar_reverse, p1: *steady_declined}
+  output:
+    tx_regular_tanf: [3987, 2427]
+
+# Own false restores four deductions. Floor 244×10% to 24.
+# 331 + 4×307 + 4×331 + 3×336 = 3891.
+- name: Own false restores the deduction alone.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &restored {<<: *declined, tx_tanf_disregard_unavailable: {2025-12: true, 2026-01: false}}
+      child: *young
+  output:
+    tx_regular_tanf: 3891
+
+- name: Own false restores the deduction before another worker's false entry.
+  period: 2026
+  input:
+    <<: *bar_first
+    people: {<<: *bar_people, p1: *restored}
+  output:
+    tx_regular_tanf: [3891, 3987]
+
+- name: Own false restores the deduction after another worker's false entry.
+  period: 2026
+  input:
+    <<: *bar_last
+    people: {<<: *bar_reverse, p1: *restored}
+  output:
     tx_regular_tanf: [3987, 3891]
