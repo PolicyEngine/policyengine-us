@@ -1,0 +1,1 @@
+For 2015 through 2020, Alabama itemized deductions now exclude dependents’ employee Social Security, Medicare and self-employment taxes and use the filers’ earlier-year self-employment tax payment when entered.
