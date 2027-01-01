@@ -272,3 +272,17 @@
   output:
     # 40,000 * 7.65% each + [565.182, 0, 4,000 * 92.35% * 15.3%, 4,238.87].
     al_payroll_tax_deduction: [3_625.1820, 3_060.0000, 3_625.1820, 7_298.8700]
+
+- name: Schedule A line 6 excludes an April payment before a July move to Alabama
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 40_000
+    # Form 40 instructions, page 19. The $6,000 paid before residency
+    # leaves no earlier-year payment to enter for July through December.
+    al_self_employment_tax_paid_for_earlier_years: 0
+  output:
+    # All wages were earned after the move. 40,000 * 7.65% + 0 = 3,060.
+    al_payroll_tax_deduction: 3_060.0000

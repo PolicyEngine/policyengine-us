@@ -8,7 +8,8 @@ class al_self_employment_tax_paid_for_earlier_years(Variable):
     documentation = (
         "Alabama's Schedule A, line 6, deducts the federal self-employment tax "
         "that the filers paid during the year for the year before or earlier "
-        "ones. Enter the total for both spouses, also if it is zero. -1 means "
+        "ones. Enter the total for both spouses, even if it is zero. Exclude "
+        "payments made before moving to Alabama. -1 means "
         "not entered. Then the tax on this year's business income stands in."
     )
     unit = USD
