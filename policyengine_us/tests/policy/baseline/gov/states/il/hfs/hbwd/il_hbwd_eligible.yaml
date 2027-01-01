@@ -78,3 +78,37 @@
       elder: *elder
   output:
     il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Spouses identified by return roles beside a single adult with a marital unit
+  period: 2025-01
+  input: &savings
+    people:
+      head: &head {age: 25, is_disabled: true, tax_unit_role_input: HEAD, employment_income: 30000, bank_account_assets: 1000}
+      spouse: &spouse {age: 27, tax_unit_role_input: SPOUSE, employment_income: 40000, bank_account_assets: 40000}
+      single: &single {age: 42, bank_account_assets: 2000}
+    tax_units: &savers
+      a: {members: [head, spouse]}
+      b: {members: [single]}
+    marital_units:
+      b: {members: [single]}
+    families: *savers
+    spm_units: *savers
+    households:
+      a: {members: [head, spouse], state_code: IL}
+      b: {members: [single], state_code: IL}
+  output:
+    # 120.510(a)(9): $1000 + $40000 = $41000 > $25000. $2000 passes.
+    il_hbwd_countable_assets: [41000.0000, 41000.0000, 2000.0000]
+    il_hbwd_asset_eligible: [false, false, true]
+
+- name: A single adult with a marital unit precedes spouses identified by return roles
+  period: 2025-01
+  input:
+    <<: *savings
+    people:
+      single: *single
+      head: *head
+      spouse: *spouse
+  output:
+    il_hbwd_countable_assets: [2000.0000, 41000.0000, 41000.0000]
+    il_hbwd_asset_eligible: [true, false, false]

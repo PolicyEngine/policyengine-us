@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -18,6 +19,18 @@ def savings_with_spouse(person, year):
     own = np.zeros(person.count, dtype=np.float64)
     for name in CASH_ACCOUNTS:
         own += person(name, year)
+
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        # Another household may have supplied marital units. Recover the
+        # same spouse as in a single-household run, also on repeated axes.
+        rows, _ = couples
+        spouse = np.tile(rows, person.count // len(rows))
+        start = np.arange(person.count) // len(rows) * len(rows)
+        partner = where(spouse >= 0, spouse + start, -1)
+        unit = person.spm_unit.reference_entity.members_entity_id
+        together = (partner >= 0) & (unit[partner] == unit)
+        return own + where(together, own[partner], 0)
 
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     total = np.zeros(person.count, dtype=np.float64)
