@@ -120,7 +120,7 @@
       worker:
         <<: *worker
         farm_rent_income: 2_400
-        me_tanf_step_earnings_disregard: {2026-01: 750}
+        me_tanf_step_earnings_disregard: {2026-01: 750, 2026-02: 0}
       a: *eight
       b: *five
     household: *wages_me
