@@ -12,4 +12,11 @@ class hi_tanf_countable_income(Variable):
     )
     defined_for = StateCode.HI
 
-    adds = ["hi_tanf_countable_earned_income", "tanf_gross_unearned_income"]
+    def formula(spm_unit, period, parameters):
+        member = spm_unit.members("hi_tanf_unit_member", period)
+        unearned = spm_unit.members("hi_tanf_gross_unearned_income_person", period)
+        return (
+            spm_unit("hi_tanf_countable_earned_income", period)
+            + spm_unit.sum(unearned * member)
+            + spm_unit("hi_tanf_deemed_spouse_income", period)
+        )

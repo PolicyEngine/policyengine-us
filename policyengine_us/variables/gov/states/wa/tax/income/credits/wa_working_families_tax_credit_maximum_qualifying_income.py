@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_max_agi_limit,
 )
@@ -41,7 +42,8 @@ class wa_working_families_tax_credit_maximum_qualifying_income(Variable):
         # Count ITIN children too, using the same qualifying-child test as the
         # WFTC amount formula.
         washington_child_count = tax_unit.sum(
-            person("is_eitc_qualifying_child", period) & person("has_tin", period)
+            person("is_eitc_qualifying_child", period)
+            & has_taxpayer_number(person, period)
         )
         child_count = max_(federal_child_count, washington_child_count)
         federal_max_agi = calculate_eitc_max_agi_limit(

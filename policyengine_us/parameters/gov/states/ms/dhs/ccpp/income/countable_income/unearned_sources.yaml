@@ -2,12 +2,14 @@ description: Mississippi counts these gross unearned income sources for eligibil
 values:
   2021-11-01:
     - social_security  # SSA benefits for parent and child (umbrella; do not also add social_security_disability)
+    - railroad_benefits_excluding_lump_sums
     - ssi  # SSI for parent and child (separate from the social_security umbrella)
     - total_unemployment_compensation  # counted at redetermination only; simplified to always countable
     - workers_compensation
     - alimony_income
     - veterans_benefits
     - pension_income  # retirement and pension
+    - ms_ccpp_countable_military_retirement_income
     - rental_income
     - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
     - capital_gains
@@ -17,12 +19,14 @@ values:
   # The revised rule's stated effective month is modeled at month start.
   2025-12-01:
     - social_security  # SSA benefits for parent and child (umbrella; do not also add social_security_disability)
+    - railroad_benefits_excluding_lump_sums
     - ssi  # SSI for parent and child (separate from the social_security umbrella)
     - total_unemployment_compensation  # counted at redetermination only; simplified to always countable
     - workers_compensation
     - alimony_income
     - veterans_benefits
     - pension_income  # retirement and pension
+    - ms_ccpp_countable_military_retirement_income
     - rental_income
     - dividend_income  # dividends (regular and ongoing); interest is not on the manual's list
     - capital_gains

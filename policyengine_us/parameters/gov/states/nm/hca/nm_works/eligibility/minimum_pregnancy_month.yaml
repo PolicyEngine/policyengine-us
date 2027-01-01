@@ -1,0 +1,14 @@
+description: New Mexico Works recognizes pregnancy as a basis for eligibility beginning in this month of pregnancy.
+
+values:
+  2024-07-01: 7
+
+metadata:
+  unit: month
+  period: month
+  label: New Mexico Works minimum pregnancy month for eligibility
+  reference:
+    - title: 8.102.400.12(B)(1) NMAC - Defining the Assistance Group
+      href: https://www.srca.nm.gov/parts/title08/08.102.0400.html
+    - title: Government of Manitoba - Making Connections, Stages of Pregnancy
+      href: https://www.gov.mb.ca/fs/healthybaby/pubs/hb_makingconnectionsa.pdf#page=16

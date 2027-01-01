@@ -1,9 +1,18 @@
 from policyengine_us.model_api import *
 import numpy as np
+from policyengine_us.tools.general import earliest_input_year
+from policyengine_us.tools.social_security.always_on import (
+    counted_birth_years,
+    worker_eligibility_years,
+)
 from policyengine_us.tools.social_security.earnings import (
     highest_earnings,
     index_covered_earnings,
 )
+from policyengine_us.tools.social_security.history import LAST_YEAR
+
+# 42 U.S.C. 415(b)(2)(B) counts no year before 1951.
+FIRST_BASE_YEAR = 1951
 
 
 class ss_aime(Variable):
@@ -15,12 +24,17 @@ class ss_aime(Variable):
     documentation = (
         "Average Indexed Monthly Earnings for Social Security "
         "benefit calculation. Uses ss_aime_input when provided, "
-        "otherwise computes from earnings history."
+        "otherwise computes whole dollars from the earnings entered for "
+        "earlier years. Earnings of a year count from the "
+        "next January on. The year of eligibility is the one that ss_pia "
+        "uses. Somebody eligible before 62 counts as a disabled worker."
     )
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/Benefits.html#aime",
+        "https://uscode.house.gov/us/usc/t42/s411/#b",
         "https://uscode.house.gov/us/usc/t42/s415/#b",
+        "https://www.ecfr.gov/current/title-20/section-404.211",
     )
 
     def formula(person, period, parameters):
@@ -35,71 +49,58 @@ class ss_aime(Variable):
 
 
 def _compute_aime(person, period, parameters, additional_earnings_variable=None):
-    age = person("age", period)
-    current_year = period.start.year
-
+    year = period.start.year
     p = parameters(period).gov.ssa.social_security.aime
+    birth_year = counted_birth_years(person, period)
+    tree = person.simulation.tax_benefit_system.parameters
+    eligible = worker_eligibility_years(person, period, tree)
 
-    birth_year = person("birth_year", period)
-    indexing_year = birth_year + p.indexing_age
-    all_indexed_earnings = []
+    # 42 U.S.C. 415(b)(2): the years after the one of turning 21 and before the
+    # one of eligibility, less five. A disabled worker leaves out one fifth of
+    # them, at most five. The parameters describe a worker eligible at 62.
+    first_year = max_(birth_year + p.minimum_age_for_earnings, FIRST_BASE_YEAR)
+    elapsed = max_(eligible - first_year, 0)
+    left_out = p.max_earnings_age - p.minimum_age_for_earnings - p.years_of_earnings
+    disabled = eligible < birth_year + p.max_earnings_age
+    left_out = where(disabled, min_(elapsed // 5, left_out), left_out)
+    computation_years = max_(elapsed - left_out, 2)
 
-    lookback = parameters(period).gov.simulation.aime_lookback_years
+    # 415(b)(3): earlier wages are indexed to the second year before eligibility.
+    indexing_year = eligible - (p.max_earnings_age - p.indexing_age)
+    indexing_year = max_(indexing_year, FIRST_BASE_YEAR)
+    indexing_nawi = np.ones(len(eligible))
+    for each in np.unique(indexing_year):
+        each_period = period.this_year.offset(int(each) - year)
+        indexing_nawi[indexing_year == each] = parameters(each_period).gov.ssa.nawi
 
-    for years_ago in range(0, lookback + 1):
-        year = current_year - years_ago
-        person_age_in_year = age - years_ago
-        mask = (person_age_in_year >= p.minimum_age_for_earnings) & (
-            person_age_in_year <= p.max_earnings_age
+    # 415(f)(2): a year's earnings count from the next January on, so those of
+    # the year asked for stay out. Before the first entry there are none, and
+    # none count from the calculator's last year on.
+    first_entry = earliest_input_year(person.simulation) or year
+    indexed_cents = [np.zeros(len(eligible), dtype=np.int64)]
+    for earnings_year in range(max(first_entry, FIRST_BASE_YEAR), min(year, LAST_YEAR)):
+        year_period = period.this_year.offset(earnings_year - year)
+        employment_income = person("employment_income", year_period).astype(float)
+        # 42 U.S.C. 411(b)(2): a loss is no self-employment income, so it takes
+        # nothing off the wages.
+        self_employment_income = max_(
+            person("total_self_employment_income", year_period), 0
         )
+        total_earnings = employment_income + self_employment_income
+        if additional_earnings_variable is not None:
+            total_earnings = total_earnings + person(
+                additional_earnings_variable, year_period
+            )
+        gov = parameters(year_period).gov.ssa
+        covered = min_(total_earnings, gov.social_security.wage_base)
+        # Whole cents, because entries may be stored in single precision.
+        cents = np.round(covered * 100)
+        indexed = index_covered_earnings(cents, gov.nawi, indexing_nawi)
+        counted = where(earnings_year < indexing_year, indexed, cents)
+        indexed_cents.append(np.floor(counted + 0.5).astype(np.int64))
 
-        if np.any(mask):
-            year_period = period.this_year.offset(-int(years_ago))
-
-            employment_income = person("employment_income", year_period)
-            self_employment_income = person("total_self_employment_income", year_period)
-            total_earnings = employment_income + self_employment_income
-            if additional_earnings_variable is not None:
-                total_earnings = total_earnings + person(
-                    additional_earnings_variable, year_period
-                )
-
-            wage_base = parameters(year_period).gov.ssa.social_security.wage_base
-            covered_earnings = min_(total_earnings, wage_base)
-
-            indexed_amount = np.zeros_like(covered_earnings)
-
-            needs_indexing = mask & (year <= indexing_year)
-            no_indexing = mask & (year > indexing_year)
-
-            if np.any(needs_indexing):
-                year_nawi = parameters(year_period).gov.ssa.nawi
-
-                for unique_idx_year in np.unique(indexing_year[mask].astype(int)):
-                    idx_mask = (
-                        mask
-                        & needs_indexing
-                        & (indexing_year.astype(int) == unique_idx_year)
-                    )
-
-                    if np.any(idx_mask) and unique_idx_year <= current_year:
-                        idx_years_ago = current_year - unique_idx_year
-                        if idx_years_ago >= 0:
-                            idx_period = period.this_year.offset(-int(idx_years_ago))
-                            idx_nawi = parameters(idx_period).gov.ssa.nawi
-                            indexed_amount[idx_mask] = index_covered_earnings(
-                                covered_earnings[idx_mask], year_nawi, idx_nawi
-                            )
-
-            indexed_amount[no_indexing] = covered_earnings[no_indexing]
-            indexed_amount[~mask] = 0
-            all_indexed_earnings.append(indexed_amount)
-
-    if all_indexed_earnings:
-        earnings_matrix = np.column_stack(all_indexed_earnings)
-    else:
-        earnings_matrix = np.zeros((person.count, 1))
-
-    top_earnings = highest_earnings(earnings_matrix, p.years_of_earnings)
-    total_indexed = np.sum(top_earnings, axis=1)
-    return total_indexed / (p.years_of_earnings * p.months_per_year)
+    ranked = highest_earnings(np.column_stack(indexed_cents), len(indexed_cents))
+    counts = np.arange(len(indexed_cents)) < computation_years[:, None]
+    # 415(b)(1) and (e): the months of those years, cut to the dollar.
+    months = computation_years * p.months_per_year
+    return np.sum(ranked * counts, axis=1) // (months * 100)

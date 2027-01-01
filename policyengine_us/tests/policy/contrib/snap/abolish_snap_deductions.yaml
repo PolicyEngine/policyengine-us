@@ -17,3 +17,31 @@
     snap_child_support_deduction: 1_000
   output:
     snap_deductions: 0
+
+- name: A Tennessee family at the net income limit keeps its benefit without deductions
+  # The wages round up from 2,221 to 2,222, but actual income is at the limit.
+  period: 2026-01
+  reforms: policyengine_us.reforms.snap.abolish_snap_deductions.abolish_snap_deductions
+  absolute_error_margin: 0.001
+  input:
+    gov.contrib.snap.abolish_deductions.in_effect: true
+    people:
+      first: {age: 40, employment_income: {2026: 13_326}, weekly_hours_worked_before_lsr: 40} # 1,110.50 a month
+      second: {age: 40, employment_income: {2026: 13_326}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [first, second, child]
+        tanf: 0
+    tax_units:
+      tax_unit:
+        members: [first, second, child]
+    households:
+      household:
+        members: [first, second, child]
+        state_code: TN
+  output:
+    snap_net_income: 2_222
+    snap_net_test_income: 2_221
+    # 30% of 2,222 is 666.60. 785 - 667.
+    snap: 118

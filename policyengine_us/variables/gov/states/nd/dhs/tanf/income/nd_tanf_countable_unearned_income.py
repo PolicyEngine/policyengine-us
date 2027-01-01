@@ -1,4 +1,34 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.income.nd_tanf_unsettled_child_support import (
+    support_counts,
+)
+
+
+def counted_support(person, period):
+    if not support_counts(period):
+        # All child support is treated as assigned to the Child Support Division.
+        # Enter what the family got directly as financial_assistance.
+        return 0
+    support = max_(person("nd_tanf_child_support_received", period), 0)
+    excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
+    return max_(support - excluded, 0)
+
+
+def unearned_by_person(person, period):
+    gross = person("nd_tanf_gross_unearned_income", period)
+    support = person("nd_tanf_child_support_received", period)
+    # The income of an SSI recipient, a left-out child or an adult outside the
+    # household stays out. A stepparent's counts only in part.
+    outside = (
+        person("nd_tanf_receives_ssi", period)
+        | person("nd_tanf_is_left_out_child", period)
+        | person("nd_tanf_is_stepparent", period)
+        | person("nd_tanf_is_outside_household", period)
+    )
+    own_income = where(outside, 0, gross - support + counted_support(person, period))
+    failed = person("nd_tanf_family_resources_ineligible", period)
+    income = own_income + person("nd_tanf_stepparent_income", period)
+    return where(failed, 0, income)
 
 
 class nd_tanf_countable_unearned_income(Variable):
@@ -7,11 +37,14 @@ class nd_tanf_countable_unearned_income(Variable):
     label = "North Dakota TANF countable unearned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm"
+    reference = (
+        "https://ndlegis.gov/admcode/arc202604399.pdf#page=242",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_20_15.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_20_15_02.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_55_25.htm",
+        "https://www.nd.gov/dhs/policymanuals/40019/400_19_105_40_55.htm",
+    )
     defined_for = StateCode.ND
 
-    # Child support received assigned to Child Support Division is excluded.
-    # Result cannot be negative since child_support_received is a component
-    # of nd_tanf_gross_unearned_income.
-    adds = ["nd_tanf_gross_unearned_income"]
-    subtracts = ["child_support_received"]
+    def formula(spm_unit, period, parameters):
+        return spm_unit.sum(unearned_by_person(spm_unit.members, period))

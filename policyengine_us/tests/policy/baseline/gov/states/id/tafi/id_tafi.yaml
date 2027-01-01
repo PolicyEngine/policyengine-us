@@ -101,3 +101,211 @@
   output:
     id_tafi: 309
     # Work Incentive: 1,027 - 300 = 727, capped at 309
+
+- name: Grant from earned income is rounded down to a whole dollar
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 2_412
+      child:
+        age: 10
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+  output:
+    # $2,412 / 12 x 60% = $120.60. Round $309 - $120.60 = $188.40 down to $188.
+    id_tafi_countable_earned_income: 120.60
+    id_tafi_grant_standard: 188.40
+    id_tafi: 188
+
+- name: Grants below ten dollars are withheld and ten dollars is payable
+  period: 2026-01
+  input:
+    people:
+      parent_below:
+        age: 30
+        social_security: 3_600
+      child_below:
+        age: 10
+      parent_at_minimum:
+        age: 30
+        social_security: 3_588
+      child_at_minimum:
+        age: 10
+    spm_units:
+      below_minimum:
+        members: [parent_below, child_below]
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+    households:
+      household_below:
+        members: [parent_below, child_below]
+        state_code: ID
+      household_at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+        state_code: ID
+  output:
+    # $309 - $3,600 / 12 = $9. $309 - $3,588 / 12 = $10.
+    id_tafi_grant_standard: [9, 10]
+    id_tafi_eligible: [true, true]
+    id_tafi: [0, 10]
+
+- name: Exact whole-dollar earned-income grant pays at the minimum
+  period: 2026-01
+  input:
+    people:
+      parent_at_minimum:
+        age: 30
+        employment_income_before_lsr: 5_964
+        social_security: 9.60
+      child_at_minimum:
+        age: 10
+      parent_below:
+        age: 30
+        employment_income_before_lsr: 5_964.24
+        social_security: 9.48
+      child_below:
+        age: 10
+    spm_units:
+      at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+      below_minimum:
+        members: [parent_below, child_below]
+    households:
+      household_at_minimum:
+        members: [parent_at_minimum, child_at_minimum]
+        state_code: ID
+      household_below:
+        members: [parent_below, child_below]
+        state_code: ID
+  output:
+    # $309 - $497 x 60% - $0.80 = $10.
+    # $309 - $497.02 x 60% - $0.79 = $9.998, which rounds down to $9.
+    id_tafi: [10, 0]
+
+- name: Exact ten-dollar grants survive float32 precision in both earned and unearned branches
+  period: 2026-01
+  input:
+    people:
+      parent_earned:
+        age: 30
+        employment_income_before_lsr: 399
+        alimony_income: 163.32
+        social_security: 3_138.60
+      child_earned:
+        age: 10
+        social_security: 46.68
+      parent_unearned:
+        age: 30
+        social_security: 3_081.60
+      child_unearned:
+        age: 10
+        social_security: 506.40
+    spm_units:
+      unit_earned:
+        members: [parent_earned, child_earned]
+      unit_unearned:
+        members: [parent_unearned, child_unearned]
+    households:
+      hh_earned:
+        members: [parent_earned, child_earned]
+        state_code: ID
+      hh_unearned:
+        members: [parent_unearned, child_unearned]
+        state_code: ID
+  output:
+    # Unit 1: $309 - $19.95 - $279.05 = $10.00 -> pays $10.
+    # Unit 2: $309 - $299.00 = $10.00 -> pays $10.
+    id_tafi_grant_standard: [10, 10]
+    id_tafi: [10, 10]
+
+- name: Grant rounding and ten-dollar minimum apply before March 2022
+  period: 2022-03
+  input:
+    people:
+      parent_min:
+        age: {2022: 30}
+        social_security: {2022: 3_600}
+      child_min:
+        age: {2022: 10}
+      parent_round:
+        age: {2022: 30}
+        employment_income_before_lsr: {2022: 2_412}
+      child_round:
+        age: {2022: 10}
+    spm_units:
+      unit_min:
+        members: [parent_min, child_min]
+      unit_round:
+        members: [parent_round, child_round]
+    households:
+      hh_min:
+        members: [parent_min, child_min]
+        state_code: {2022: ID}
+      hh_round:
+        members: [parent_round, child_round]
+        state_code: {2022: ID}
+  output:
+    # Effective July 1998 per IDAPA 16.03.08 §§ 252, 254 (no March 2022 cliff).
+    id_tafi: [0, 188]
+
+- name: Zero net earned income from offsetting sources does not trigger earned-income work incentive
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 6_000}
+        self_employment_income_before_lsr: {2026: -8_000}
+        sstb_self_employment_income_before_lsr: {2026: 2_000}
+        social_security: {2026: 2_400}
+      child1: {age: {2026: 10}}
+      child2: {age: {2026: 8}}
+    spm_units:
+      unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: {2026: ID}}
+  output:
+    id_tafi_countable_earned_income: 0
+    id_tafi: 109
+
+- name: Uprated annual wages preserve fractional cents at the ten-dollar minimum boundary
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+        employment_income_before_lsr: {2025: 5_780.55}
+      child: {age: {2025: 10, 2026: 11}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2025: ID, 2026: ID}}
+  output:
+    id_tafi: 0
+
+- name: Split taxable and tax-exempt interest preserves exact $10 minimum grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 5_401
+        tax_exempt_interest_income: 173.71
+        taxable_interest_income: 173.69
+      child:
+        age: 10
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      hh: {members: [parent, child], state_code: ID}
+  output:
+    # Earned countable = 5401/12 * 0.6 = 270.05; interest = (173.71+173.69)/12 = 28.95.
+    # Grant standard = 309 - 270.05 - 28.95 = $10.00 -> pays $10.
+    id_tafi: 10

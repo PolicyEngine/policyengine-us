@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
 import numpy as np
+from policyengine_us.reforms.credit_order import set_personal_credit_order
 
 
 def create_afa_other_dependent_credit() -> Reform:
@@ -39,7 +41,11 @@ def create_afa_other_dependent_credit() -> Reform:
                 "is_dependent_elsewhere_without_filing_exception", period
             )
             has_eligible_filer = person.tax_unit.any(filer & ~specified_child_elsewhere)
-            return under_age_limit & person("has_tin", period) & has_eligible_filer
+            return (
+                under_age_limit
+                & has_taxpayer_number(person, period)
+                & has_eligible_filer
+            )
 
     class ctc_individual_maximum(Variable):
         value_type = float
@@ -119,7 +125,7 @@ def create_afa_other_dependent_credit() -> Reform:
             age = person("age", period)
             is_child = p.ctc.amount.multiplier.calc(age) > 0
             is_adult_dependent = ~is_child & is_dependent
-            has_tin = person("has_tin", period)
+            has_tin = has_taxpayer_number(person, period)
             # Section 24B(c) takes section 152's dependents, and under IRC
             # 152(b)(1) a filer whom someone else can claim has none.
             filer_is_dependent = person.tax_unit(
@@ -331,23 +337,13 @@ def create_afa_other_dependent_credit() -> Reform:
             "new_clean_vehicle_credit",
             "other_dependent_credit",
         ]
-        credits.non_refundable.update(
+        set_personal_credit_order(
+            credits,
+            credits_before_residential_clean_energy,
             start=instant("2025-01-01"),
             stop=instant("2039-12-31"),
-            value=credits_before_residential_clean_energy
-            + ["residential_clean_energy_credit"],
+            include_ctc=False,
         )
-        # 26 U.S.C. 25D(c) orders the residential clean energy credit after
-        # every other credit, including the separate other dependent credit.
-        for preceding_credits in (
-            credits.ctc_tax_liability_limit.preceding_credits,
-            credits.residential_clean_energy.preceding_credits,
-        ):
-            preceding_credits.update(
-                start=instant("2025-01-01"),
-                stop=instant("2039-12-31"),
-                value=credits_before_residential_clean_energy,
-            )
         parameters.gov.irs.credits.ctc.refundable.fully_refundable.update(
             start=instant("2025-01-01"),
             stop=instant("2039-12-31"),

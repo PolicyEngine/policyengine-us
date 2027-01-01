@@ -609,3 +609,114 @@
     mo_tanf_is_assistance_unit_member: [true, true, false]
     mo_tanf_assistance_unit_size: 2
     mo_tanf: 234
+
+- name: A parent on a separate return joins the unit of the child who names them
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 30}
+      other: {person_id: 22, age: 35}
+      child: {person_id: 33, age: 5, parent_1_id: 11, parent_2_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [mother, child]}
+      t1: {members: [other]}
+    spm_units:
+      s0: {members: [mother, other, child]}
+    households:
+      home: {members: [mother, other, child], state_code: MO}
+  output:
+    # Both parents and the child make three members: $292.
+    mo_tanf_is_parent_of_dependent_child: [true, true, false]
+    mo_tanf_is_assistance_unit_member: [true, true, true]
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf: 292
+
+- name: A marked stepparent or unestablished father on a separate return stays out
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 30}
+      other: {person_id: 22, age: 35}
+      child:
+        person_id: 33
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        mo_tanf_parent_2_is_biological_or_adoptive: false
+        is_tax_unit_dependent: true
+    tax_units:
+      t0: {members: [mother, child]}
+      t1: {members: [other]}
+    spm_units:
+      s0: {members: [mother, other, child]}
+    households:
+      home: {members: [mother, other, child], state_code: MO}
+  output:
+    # The mother and child make two members: $234.
+    mo_tanf_is_parent_of_dependent_child: [true, false, false]
+    mo_tanf_is_assistance_unit_member: [true, false, true]
+    mo_tanf: 234
+
+- name: A marked stepparent on the same return stays out and their income is deemed
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 35}
+      stepfather: {person_id: 22, age: 37, unemployment_compensation: 7_200}
+      child:
+        age: 5
+        parent_1_id: 11
+        parent_2_id: 22
+        mo_tanf_parent_2_is_biological_or_adoptive: false
+        is_tax_unit_dependent: true
+    tax_units:
+      t: {members: [mother, stepfather, child]}
+    marital_units:
+      m: {members: [mother, stepfather]}
+      c: {members: [child]}
+    spm_units:
+      s: {members: [mother, stepfather, child]}
+    households:
+      h: {members: [mother, stepfather, child], state_code: MO}
+  output:
+    # $600 - $393 = $207 deemed. $234 - $207 = $27.
+    mo_tanf_is_assistance_unit_member: [true, false, true]
+    mo_tanf_countable_income: 207
+    mo_tanf: 27
+
+- name: The income of an excluded parent on a separate return counts
+  period: 2026-01
+  input:
+    people:
+      mother: {person_id: 11, age: 30}
+      other: {person_id: 22, age: 32, immigration_status: UNDOCUMENTED, workers_compensation: 600}
+      child: {person_id: 33, age: 5, parent_1_id: 11, parent_2_id: 22, is_tax_unit_dependent: true}
+    tax_units:
+      t0: {members: [mother, child]}
+      t1: {members: [other]}
+    spm_units:
+      s0: {members: [mother, other, child]}
+    households:
+      home: {members: [mother, other, child], state_code: MO}
+  output:
+    # The father's needs are left out and his $50 a month counts:
+    # $234 - $50 = $184.
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_gross_unearned_income: 50
+    mo_tanf: 184
+
+- name: A grandmother is not paid when her own minor child fails the immigration rules
+  period: 2026-01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 45}
+      mother: {person_id: 2, age: 16, parent_1_id: 1, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      infant: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_dependent: true}
+    households:
+      home: {members: [grandmother, mother, infant], state_code: MO}
+  output:
+    # The infant is the only eligible child. The mother is the infant's parent
+    # and is excluded, and the grandmother's own child is not eligible: $136.
+    mo_tanf_is_assistance_unit_member: [false, true, true]
+    mo_tanf_assistance_unit_size: 1
+    mo_tanf: 136

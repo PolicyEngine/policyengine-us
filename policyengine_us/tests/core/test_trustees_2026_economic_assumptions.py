@@ -99,16 +99,15 @@ UPRATING_READERS = (
     "gov.states.ak.dpa.ssp.income_eligibility_standard.individual",
     "gov.states.ia.hhs.ssa.rcf_personal_needs",
     "gov.states.md.tax.income.agi.subtractions.pension.max_amount",
+    "gov.states.mo.dss.ssp.sab.consolidated_standard",
     "gov.states.nc.ncdhhs.sa.rate.basic",
     "gov.states.nc.ncdhhs.sa.rate.enhanced",
     "gov.states.ok.dhs.ssp.child_allocation",
     "gov.states.ok.dhs.ssp.ineligible_spouse_standard",
     "gov.states.sd.dss.ssp.assisted_living_daily_rate",
 )
-NAWI_READERS = (
-    "gov.irs.income.exemption.overtime.hce_salary_threshold",
-    "gov.irs.income.exemption.overtime.salary_basis_threshold",
-)
+# No parameter outside the wage-indexed tables is uprated by the index itself.
+NAWI_READERS = ()
 TOUCHED = (
     NAWI,
     UPRATING,

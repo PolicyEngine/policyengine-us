@@ -8,13 +8,13 @@
 #   75% SMI = 149,249 * 0.75 = 111,936.75 annual
 #   85% SMI = 149,249 * 0.85 = 126,861.65 annual
 
-- name: Enrolled families qualify at the exact CCS continuation income limit.
+- name: The calculated renewal amounts for six and eight exceed the printed limits.
   period: 2026-01
   input:
     people:
       six_exact_parent:
         age: 28
-        employment_income: 172_919.274
+        employment_income: 167_457.378
       six_exact_child: {age: 3}
       six_exact_teen1: {age: 15}
       six_exact_teen2: {age: 15}
@@ -22,7 +22,7 @@
       six_exact_teen4: {age: 15}
       eight_exact_parent:
         age: 28
-        employment_income: 180_779.241
+        employment_income: 175_069.077
       eight_exact_child: {age: 3}
       eight_exact_teen1: {age: 15}
       eight_exact_teen2: {age: 15}
@@ -32,7 +32,7 @@
       eight_exact_teen6: {age: 15}
       six_below_parent:
         age: 28
-        employment_income: 172_919
+        employment_income: 167_457
       six_below_child: {age: 3}
       six_below_teen1: {age: 15}
       six_below_teen2: {age: 15}
@@ -40,7 +40,7 @@
       six_below_teen4: {age: 15}
       six_above_parent:
         age: 28
-        employment_income: 172_920
+        employment_income: 167_458
       six_above_child: {age: 3}
       six_above_teen1: {age: 15}
       six_above_teen2: {age: 15}
@@ -77,11 +77,9 @@
         members: *six_above
         state_code: MD
   output:
-    # The model uses the federal FY 2026 four-person SMI of $154,117.
-    # Six people: $154,117 * 1.32 * 0.85 = $172,919.274 per year.
-    # Eight people: $154,117 * 1.38 * 0.85 = $180,779.241 per year.
-    # For six, $172,919 is below the annual limit and $172,920 is above it.
-    md_ccs_income_eligible: [true, true, true, false]
+    # $167,457.378 exceeds $167,457 and $175,069.077 exceeds $175,068.
+    # For six, $167,457 qualifies and $167,458 exceeds the maximum by $1.
+    md_ccs_income_eligible: [false, false, true, false]
 
 - name: Case 1, family of 4 with income below 75 percent SMI is eligible.
   period: 2025-01
@@ -216,6 +214,825 @@
     # 8,333.33 > 7,800.44 -> not eligible
     md_ccs_income_eligible: false
 
+# MSDE posts an Initial Income Scale effective December 15, 2024 ($94,026 a year for three)
+# and a Continuation Income Scale effective April 22, 2024 ($106,563), both at the federal
+# fiscal 2025 median, and still posts them in October 2026.
+- name: In November 2024 a new family of three still faced 75% of the median MSDE froze at its 2021 level.
+  period: 2024-11
+  input:
+    people:
+      p1_1:
+        age:
+          2024: 30
+      p1_2:
+        age:
+          2024: 8
+      p1_3:
+        age:
+          2024: 5
+      p2_1:
+        age:
+          2024: 30
+      p2_2:
+        age:
+          2024: 8
+      p2_3:
+        age:
+          2024: 5
+    spm_units:
+      u1:
+        members: [p1_1, p1_2, p1_3]
+        md_ccs_countable_income: 6_552
+        md_ccs_enrolled: false
+      u2:
+        members: [p2_1, p2_2, p2_3]
+        md_ccs_countable_income: 6_553
+        md_ccs_enrolled: false
+    households:
+      h1:
+        members: [p1_1, p1_2, p1_3]
+        state_code:
+          2024: MD
+      h2:
+        members: [p2_1, p2_2, p2_3]
+        state_code:
+          2024: MD
+  output:
+    # 75% * 124_807 * 0.84 / 12 = 6_552.37
+    md_ccs_income_eligible: [true, false]
+
+- name: In March 2026 a new family of three faces the posted Initial Income Scale of $94,026 a year.
+  period: 2026-03
+  input:
+    people:
+      p1_1:
+        age:
+          2026: 30
+      p1_2:
+        age:
+          2026: 8
+      p1_3:
+        age:
+          2026: 5
+      p2_1:
+        age:
+          2026: 30
+      p2_2:
+        age:
+          2026: 8
+      p2_3:
+        age:
+          2026: 5
+    spm_units:
+      u1:
+        members: [p1_1, p1_2, p1_3]
+        md_ccs_countable_income: 7_835
+        md_ccs_enrolled: false
+      u2:
+        members: [p2_1, p2_2, p2_3]
+        md_ccs_countable_income: 7_836
+        md_ccs_enrolled: false
+    households:
+      h1:
+        members: [p1_1, p1_2, p1_3]
+        state_code:
+          2026: MD
+      h2:
+        members: [p2_1, p2_2, p2_3]
+        state_code:
+          2026: MD
+  output:
+    # 75% of the federal fiscal 2025 median: 0.75 * 149_249 * 0.84 / 12 = 7_835.57.
+    # The federal fiscal 2026 median would give 0.75 * 154_117 * 0.84 / 12 = 8_091.14
+    md_ccs_income_eligible: [true, false]
+
+- name: In April 2024 an enrolled family of three faced 85% of the median MSDE froze at its 2021 level.
+  period: 2024-04
+  input:
+    people:
+      p1_1:
+        age:
+          2024: 30
+      p1_2:
+        age:
+          2024: 8
+      p1_3:
+        age:
+          2024: 5
+      p2_1:
+        age:
+          2024: 30
+      p2_2:
+        age:
+          2024: 8
+      p2_3:
+        age:
+          2024: 5
+    spm_units:
+      u1:
+        members: [p1_1, p1_2, p1_3]
+        md_ccs_countable_income: 7_426
+        md_ccs_enrolled: true
+      u2:
+        members: [p2_1, p2_2, p2_3]
+        md_ccs_countable_income: 7_427
+        md_ccs_enrolled: true
+    households:
+      h1:
+        members: [p1_1, p1_2, p1_3]
+        state_code:
+          2024: MD
+      h2:
+        members: [p2_1, p2_2, p2_3]
+        state_code:
+          2024: MD
+  output:
+    # 0.85 * 124_807 * 0.84 / 12 = 7_426.02; the posted scale of April 22, 2024 shows from May
+    md_ccs_income_eligible: [true, false]
+
+- name: In May 2024 an enrolled family of three faces the posted Continuation Income Scale of $106,563 a year.
+  period: 2024-05
+  input:
+    people:
+      p1_1:
+        age:
+          2024: 30
+      p1_2:
+        age:
+          2024: 8
+      p1_3:
+        age:
+          2024: 5
+      p2_1:
+        age:
+          2024: 30
+      p2_2:
+        age:
+          2024: 8
+      p2_3:
+        age:
+          2024: 5
+    spm_units:
+      u1:
+        members: [p1_1, p1_2, p1_3]
+        md_ccs_countable_income: 8_880
+        md_ccs_enrolled: true
+      u2:
+        members: [p2_1, p2_2, p2_3]
+        md_ccs_countable_income: 8_881
+        md_ccs_enrolled: true
+    households:
+      h1:
+        members: [p1_1, p1_2, p1_3]
+        state_code:
+          2024: MD
+      h2:
+        members: [p2_1, p2_2, p2_3]
+        state_code:
+          2024: MD
+  output:
+    # 85% of the federal fiscal 2025 median: 0.85 * 149_249 * 0.84 / 12 = 8_880.32
+    md_ccs_income_eligible: [true, false]
+
+- name: In March 2026 an enrolled family of three still faces the posted Continuation Income Scale.
+  period: 2026-03
+  input:
+    people:
+      p1_1:
+        age:
+          2026: 30
+      p1_2:
+        age:
+          2026: 8
+      p1_3:
+        age:
+          2026: 5
+      p2_1:
+        age:
+          2026: 30
+      p2_2:
+        age:
+          2026: 8
+      p2_3:
+        age:
+          2026: 5
+    spm_units:
+      u1:
+        members: [p1_1, p1_2, p1_3]
+        md_ccs_countable_income: 8_880
+        md_ccs_enrolled: true
+      u2:
+        members: [p2_1, p2_2, p2_3]
+        md_ccs_countable_income: 8_881
+        md_ccs_enrolled: true
+    households:
+      h1:
+        members: [p1_1, p1_2, p1_3]
+        state_code:
+          2026: MD
+      h2:
+        members: [p2_1, p2_2, p2_3]
+        state_code:
+          2026: MD
+  output:
+    # 0.85 * 149_249 * 0.84 / 12 = 8_880.32; the fiscal 2026 median would give 9_170.31
+    md_ccs_income_eligible: [true, false]
+
+# Each pair brackets the posted annual maximum by about $2 on either side,
+# with monthly assessments stated in cents. Results are in size order.
+
+- name: MSDE's Initial Income Scale effective December 15, 2024 holds within $2 a year at sizes 2 to 12 in March 2026.
+  period: 2026-03
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+      p15:
+        age:
+          2026: 30
+      p16:
+        age:
+          2026: 30
+      p17:
+        age:
+          2026: 30
+      p18:
+        age:
+          2026: 30
+      p19:
+        age:
+          2026: 30
+      p20:
+        age:
+          2026: 30
+      p21:
+        age:
+          2026: 30
+      p22:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 2
+        md_ccs_countable_income: 6_342.91
+        md_ccs_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 2
+        md_ccs_countable_income: 6_343.25
+        md_ccs_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 3
+        md_ccs_countable_income: 7_835.33
+        md_ccs_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 3
+        md_ccs_countable_income: 7_835.67
+        md_ccs_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 4
+        md_ccs_countable_income: 9_327.83
+        md_ccs_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 4
+        md_ccs_countable_income: 9_328.17
+        md_ccs_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 5
+        md_ccs_countable_income: 10_820.33
+        md_ccs_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 5
+        md_ccs_countable_income: 10_820.67
+        md_ccs_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 6
+        md_ccs_countable_income: 12_312.83
+        md_ccs_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 6
+        md_ccs_countable_income: 12_313.17
+        md_ccs_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 7
+        md_ccs_countable_income: 12_592.66
+        md_ccs_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 7
+        md_ccs_countable_income: 12_593.00
+        md_ccs_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 8
+        md_ccs_countable_income: 12_872.50
+        md_ccs_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 8
+        md_ccs_countable_income: 12_872.84
+        md_ccs_enrolled: false
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2026: 9
+        md_ccs_countable_income: 13_152.33
+        md_ccs_enrolled: false
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2026: 9
+        md_ccs_countable_income: 13_152.67
+        md_ccs_enrolled: false
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2026: 10
+        md_ccs_countable_income: 13_432.16
+        md_ccs_enrolled: false
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2026: 10
+        md_ccs_countable_income: 13_432.50
+        md_ccs_enrolled: false
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2026: 11
+        md_ccs_countable_income: 13_712.00
+        md_ccs_enrolled: false
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2026: 11
+        md_ccs_countable_income: 13_712.34
+        md_ccs_enrolled: false
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2026: 12
+        md_ccs_countable_income: 13_991.83
+        md_ccs_enrolled: false
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2026: 12
+        md_ccs_countable_income: 13_992.17
+        md_ccs_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: MD
+      h2:
+        members: [p2]
+        state_code:
+          2026: MD
+      h3:
+        members: [p3]
+        state_code:
+          2026: MD
+      h4:
+        members: [p4]
+        state_code:
+          2026: MD
+      h5:
+        members: [p5]
+        state_code:
+          2026: MD
+      h6:
+        members: [p6]
+        state_code:
+          2026: MD
+      h7:
+        members: [p7]
+        state_code:
+          2026: MD
+      h8:
+        members: [p8]
+        state_code:
+          2026: MD
+      h9:
+        members: [p9]
+        state_code:
+          2026: MD
+      h10:
+        members: [p10]
+        state_code:
+          2026: MD
+      h11:
+        members: [p11]
+        state_code:
+          2026: MD
+      h12:
+        members: [p12]
+        state_code:
+          2026: MD
+      h13:
+        members: [p13]
+        state_code:
+          2026: MD
+      h14:
+        members: [p14]
+        state_code:
+          2026: MD
+      h15:
+        members: [p15]
+        state_code:
+          2026: MD
+      h16:
+        members: [p16]
+        state_code:
+          2026: MD
+      h17:
+        members: [p17]
+        state_code:
+          2026: MD
+      h18:
+        members: [p18]
+        state_code:
+          2026: MD
+      h19:
+        members: [p19]
+        state_code:
+          2026: MD
+      h20:
+        members: [p20]
+        state_code:
+          2026: MD
+      h21:
+        members: [p21]
+        state_code:
+          2026: MD
+      h22:
+        members: [p22]
+        state_code:
+          2026: MD
+  output:
+    # Maximum annual income from $76,117 for two to $167,904 for twelve.
+    md_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: MSDE's Continuation Income Scale effective April 22, 2024 holds within $2 a year at sizes 2 to 12 in March 2026.
+  period: 2026-03
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+      p15:
+        age:
+          2026: 30
+      p16:
+        age:
+          2026: 30
+      p17:
+        age:
+          2026: 30
+      p18:
+        age:
+          2026: 30
+      p19:
+        age:
+          2026: 30
+      p20:
+        age:
+          2026: 30
+      p21:
+        age:
+          2026: 30
+      p22:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 2
+        md_ccs_countable_income: 7_188.66
+        md_ccs_enrolled: true
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 2
+        md_ccs_countable_income: 7_189.00
+        md_ccs_enrolled: true
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 3
+        md_ccs_countable_income: 8_880.08
+        md_ccs_enrolled: true
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 3
+        md_ccs_countable_income: 8_880.42
+        md_ccs_enrolled: true
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 4
+        md_ccs_countable_income: 10_571.58
+        md_ccs_enrolled: true
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 4
+        md_ccs_countable_income: 10_571.92
+        md_ccs_enrolled: true
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 5
+        md_ccs_countable_income: 12_263.08
+        md_ccs_enrolled: true
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 5
+        md_ccs_countable_income: 12_263.42
+        md_ccs_enrolled: true
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 6
+        md_ccs_countable_income: 13_954.58
+        md_ccs_enrolled: true
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 6
+        md_ccs_countable_income: 13_954.92
+        md_ccs_enrolled: true
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 7
+        md_ccs_countable_income: 14_271.66
+        md_ccs_enrolled: true
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 7
+        md_ccs_countable_income: 14_272.00
+        md_ccs_enrolled: true
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 8
+        md_ccs_countable_income: 14_588.83
+        md_ccs_enrolled: true
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 8
+        md_ccs_countable_income: 14_589.17
+        md_ccs_enrolled: true
+      u15:
+        members: [p15]
+        spm_unit_size:
+          2026: 9
+        md_ccs_countable_income: 14_906.00
+        md_ccs_enrolled: true
+      u16:
+        members: [p16]
+        spm_unit_size:
+          2026: 9
+        md_ccs_countable_income: 14_906.34
+        md_ccs_enrolled: true
+      u17:
+        members: [p17]
+        spm_unit_size:
+          2026: 10
+        md_ccs_countable_income: 15_223.16
+        md_ccs_enrolled: true
+      u18:
+        members: [p18]
+        spm_unit_size:
+          2026: 10
+        md_ccs_countable_income: 15_223.50
+        md_ccs_enrolled: true
+      u19:
+        members: [p19]
+        spm_unit_size:
+          2026: 11
+        md_ccs_countable_income: 15_540.33
+        md_ccs_enrolled: true
+      u20:
+        members: [p20]
+        spm_unit_size:
+          2026: 11
+        md_ccs_countable_income: 15_540.67
+        md_ccs_enrolled: true
+      u21:
+        members: [p21]
+        spm_unit_size:
+          2026: 12
+        md_ccs_countable_income: 15_857.50
+        md_ccs_enrolled: true
+      u22:
+        members: [p22]
+        spm_unit_size:
+          2026: 12
+        md_ccs_countable_income: 15_857.84
+        md_ccs_enrolled: true
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: MD
+      h2:
+        members: [p2]
+        state_code:
+          2026: MD
+      h3:
+        members: [p3]
+        state_code:
+          2026: MD
+      h4:
+        members: [p4]
+        state_code:
+          2026: MD
+      h5:
+        members: [p5]
+        state_code:
+          2026: MD
+      h6:
+        members: [p6]
+        state_code:
+          2026: MD
+      h7:
+        members: [p7]
+        state_code:
+          2026: MD
+      h8:
+        members: [p8]
+        state_code:
+          2026: MD
+      h9:
+        members: [p9]
+        state_code:
+          2026: MD
+      h10:
+        members: [p10]
+        state_code:
+          2026: MD
+      h11:
+        members: [p11]
+        state_code:
+          2026: MD
+      h12:
+        members: [p12]
+        state_code:
+          2026: MD
+      h13:
+        members: [p13]
+        state_code:
+          2026: MD
+      h14:
+        members: [p14]
+        state_code:
+          2026: MD
+      h15:
+        members: [p15]
+        state_code:
+          2026: MD
+      h16:
+        members: [p16]
+        state_code:
+          2026: MD
+      h17:
+        members: [p17]
+        state_code:
+          2026: MD
+      h18:
+        members: [p18]
+        state_code:
+          2026: MD
+      h19:
+        members: [p19]
+        state_code:
+          2026: MD
+      h20:
+        members: [p20]
+        state_code:
+          2026: MD
+      h21:
+        members: [p21]
+        state_code:
+          2026: MD
+      h22:
+        members: [p22]
+        state_code:
+          2026: MD
+  output:
+    # Maximum annual income from $86,266 for two to $190,292 for twelve.
+    md_ccs_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
 - name: Six enrolled people just over the continuation ceiling are ineligible.
   period: 2025-01
   input:
@@ -231,7 +1048,7 @@
     households:
       home: {members: *six_over_limit, state_code: MD}
   output:
-    # The annual continuation limit is $149,249 × 1.32 × 0.85 = $167,457.378.
+    # $167,457.40 exceeds the printed $167,457 maximum.
     md_ccs_income_eligible: false
 
 - name: Two new applicants just over the initial ceiling are ineligible.
@@ -245,7 +1062,7 @@
     households:
       home: {members: *two_over_limit, state_code: MD}
   output:
-    # The annual initial limit is $149,249 × 0.68 × 0.75 = $76,116.99.
+    # $76,117.01 exceeds the printed $76,117 maximum.
     md_ccs_income_eligible: false
 
 - name: Three new applicants at the frozen SMI limit are eligible.
@@ -264,10 +1081,10 @@
     md_ccs_income_eligible: true
 
 - name: A reported annual state median income applies after the freeze.
-  period: 2026-01
+  period: 2025-01
   input:
     people:
-      parent: {age: 35, employment_income: 113_000}
+      parent: {age: 35, employment_income: 106_000}
       spouse: {age: 33}
       child1: {age: 8}
       child2: {age: 5}
@@ -275,14 +1092,15 @@
       family:
         members: &four_applicants [parent, spouse, child1, child2]
         hhs_smi:
-          2026: 149_249
+          2025: 140_000
     households:
       home: {members: *four_applicants, state_code: MD}
   output:
-    # $113,000 exceeds the supplied $149,249 × 0.75 = $111,936.75.
+    # $106,000 exceeds the supplied $140,000 × 0.75 = $105,000, though not the
+    # printed $111,936 maximum.
     md_ccs_income_eligible: false
 
-- name: Six new applicants qualify at the initial limit but not one cent above.
+- name: Six new applicants exceed the printed maximum on adjacent cents.
   period: 2025-01
   input:
     people:
@@ -295,17 +1113,17 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $149,249 × 1.32 × 0.75 = $147,756.51.
-    md_ccs_income_eligible: [true, false]
+    # $147,756.51 and $147,756.52 both exceed $147,756.
+    md_ccs_income_eligible: [false, false]
 
-- name: Six enrolled people on adjacent cents straddle the continuation limit.
+- name: Six enrolled people on adjacent cents exceed the continuation limit.
   period: 2026-01
   input:
     people:
-      below: {age: 30, employment_income: 172_919.27}
-      above: {age: 30, employment_income: 172_919.28}
+      below: {age: 30, employment_income: 167_457.37}
+      above: {age: 30, employment_income: 167_457.38}
       parent1: {age: 35, employment_income: 100_000}
-      parent2: {age: 33, employment_income: 72_919.28}
+      parent2: {age: 33, employment_income: 67_457.38}
     spm_units:
       below: {members: [below], spm_unit_size: 6, md_ccs_enrolled: true}
       above: {members: [above], spm_unit_size: 6, md_ccs_enrolled: true}
@@ -315,10 +1133,10 @@
       second: {members: [above], state_code: MD}
       third: {members: [parent1, parent2], state_code: MD}
   output:
-    # $154,117 × 1.32 × 0.85 = $172,919.274. Both $172,919.28 families exceed it.
-    md_ccs_income_eligible: [true, false, false]
+    # $167,457.37 and $167,457.38 both exceed $167,457, including $100,000 + $67,457.38.
+    md_ccs_income_eligible: [false, false, false]
 
-- name: A ten-person family qualifies at the exact initial limit.
+- name: A ten-person family exceeds the printed initial limit.
   period: 2025-01
   input:
     people:
@@ -337,10 +1155,10 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $149,249 × (1.32 + 4 × 0.03) × 0.75 = $161,188.92.
-    md_ccs_income_eligible: [true, false]
+    # $161,188.92 and $161,188.93 both exceed $161,188.
+    md_ccs_income_eligible: [false, false]
 
-- name: A reported monthly assessment overrides wages at the income limit.
+- name: A reported monthly assessment overrides lower wages.
   period: 2025-01
   input:
     people:
@@ -353,17 +1171,17 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $149,249 × 1.32 × 0.75 / 12 = $12,313.0425 per month.
-    md_ccs_income_eligible: [true, false]
+    # $12,313.0425 × 12 = $147,756.51 and $12,313.043 × 12 = $147,756.516, both above $147,756.
+    md_ccs_income_eligible: [false, false]
 
-- name: Two earners qualify at the continuation limit but not one cent above.
+- name: Two earners exceed the printed continuation limit.
   period: 2026-01
   input:
     people:
       first: &earner {age: 35, employment_income: 40_000.01}
-      second: {age: 33, employment_income: 90_999.44}
+      second: {age: 33, employment_income: 86_861.64}
       third: *earner
-      fourth: {age: 33, employment_income: 90_999.45}
+      fourth: {age: 33, employment_income: 86_861.65}
     spm_units:
       at: {members: [first, second], spm_unit_size: 4, md_ccs_enrolled: true}
       above: {members: [third, fourth], spm_unit_size: 4, md_ccs_enrolled: true}
@@ -371,32 +1189,32 @@
       first: {members: [first, second], state_code: MD}
       second: {members: [third, fourth], state_code: MD}
   output:
-    # $40,000.01 + $90,999.44 = $154,117 × 0.85 = $130,999.45.
-    md_ccs_income_eligible: [true, false]
+    # $40,000.01 + $86,861.64 = $126,861.65 exceeds $126,861, as does $126,861.66.
+    md_ccs_income_eligible: [false, false]
 
-- name: Ten applicants qualify at the monthly initial limit but not one cent above.
+- name: Ten applicants exceed the initial limit after annualizing monthly income.
   period: 2026-01
   input:
     people:
       at: {age: 30}
       above: {age: 30}
     spm_units:
-      at: {members: [at], spm_unit_size: 10, md_ccs_countable_income: 13_870.53}
-      above: {members: [above], spm_unit_size: 10, md_ccs_countable_income: 13_870.54}
+      at: {members: [at], spm_unit_size: 10, md_ccs_countable_income: 13_432.41}
+      above: {members: [above], spm_unit_size: 10, md_ccs_countable_income: 13_432.42}
     households:
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $154,117 × 1.44 × 0.75 = $166,446.36 = $13,870.53 × 12.
-    md_ccs_income_eligible: [true, false]
+    # $13,432.41 × 12 = $161,188.92 exceeds $161,188, as does $13,432.42 × 12.
+    md_ccs_income_eligible: [false, false]
 
 - name: Taxable interest and total interest give the same initial eligibility.
   period: 2026-01
   input:
     people:
-      total: {age: 30, employment_income: 40_000, interest_income: 38_599.67}
-      part: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.67}
-      above: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.68}
+      total: {age: 30, employment_income: 40_000, interest_income: 36_116.99}
+      part: {age: 30, employment_income: 40_000, taxable_interest_income: 36_116.99}
+      above: {age: 30, employment_income: 40_000, taxable_interest_income: 36_118}
     spm_units:
       total: {members: [total], spm_unit_size: 2}
       part: {members: [part], spm_unit_size: 2}
@@ -406,29 +1224,29 @@
       second: {members: [part], state_code: MD}
       third: {members: [above], state_code: MD}
   output:
-    # $40,000 + $38,599.67 = $154,117 × 0.68 × 0.75 = $78,599.67.
+    # $40,000 + $36,118 exceeds the printed $76,117 limit by $1.
     md_ccs_income_eligible: [true, true, false]
 
 - name: A parent can report interest through the taxable component at the limit.
   period: 2026-01
   input:
     people:
-      parent: {age: 30, employment_income: 40_000, taxable_interest_income: 38_599.67}
+      parent: {age: 30, employment_income: 40_000, taxable_interest_income: 36_116.99}
       child: {age: 3}
     spm_units:
       family: {members: [parent, child]}
     households:
       home: {members: [parent, child], state_code: MD}
   output:
-    # $40,000 + $38,599.67 exactly meets the two-person limit.
+    # $40,000 + $36,116.99 falls one cent below $76,117.
     md_ccs_income_eligible: true
 
 - name: Pre-response wages retain cents at the initial limit.
   period: 2026-01
   input:
     people:
-      at: {age: 30, employment_income_before_lsr: 38_599.67, taxable_interest_income: 40_000}
-      above: {age: 30, employment_income_before_lsr: 38_599.68, taxable_interest_income: 40_000}
+      at: {age: 30, employment_income_before_lsr: 36_116.99, taxable_interest_income: 40_000}
+      above: {age: 30, employment_income_before_lsr: 36_118, taxable_interest_income: 40_000}
     spm_units:
       at: {members: [at], spm_unit_size: 2}
       above: {members: [above], spm_unit_size: 2}
@@ -436,14 +1254,14 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $38,599.67 + $40,000 equals the limit. $38,599.68 + $40,000 exceeds it.
+    # $36,116.99 + $40,000 falls below $76,117. $36,118 + $40,000 exceeds it.
     md_ccs_income_eligible: [true, false]
 
 - name: A supplied median only changes the limit for the reporting family.
-  period: 2026-01
+  period: 2025-01
   input:
     people:
-      parent: {age: 35, employment_income: 113_000}
+      parent: {age: 35, employment_income: 106_000}
       spouse: {age: 33}
       child1: {age: 8}
       child2: {age: 5}
@@ -452,16 +1270,32 @@
       zero: *income_parent
       child4: {age: 3}
     spm_units:
-      given: {members: *four_applicants, hhs_smi: {2026: 149_249}}
+      given: {members: *four_applicants, hhs_smi: {2025: 140_000}}
       omitted: {members: [other, child3]}
-      zero: {members: [zero, child4], hhs_smi: {2026: 0}}
+      zero: {members: [zero, child4], hhs_smi: {2025: 0}}
     households:
       first: {members: *four_applicants, state_code: MD}
       second: {members: [other, child3], state_code: MD}
       third: {members: [zero, child4], state_code: MD}
   output:
-    # The three annual limits are $111,936.75, $78,599.67 and $0.
+    # The three annual limits are $105,000, $76,117 and $0.
     md_ccs_income_eligible: [false, true, false]
+
+- name: A supplied median leaves the frozen 2026 scale in place.
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 111_936.75}
+      parent2: {age: 35, employment_income: 111_936.76}
+    spm_units:
+      at: {members: [parent1], spm_unit_size: 4, hhs_smi: {2026: 154_117}}
+      above: {members: [parent2], spm_unit_size: 4, hhs_smi: {2026: 154_117}}
+    households:
+      first: {members: [parent1], state_code: MD}
+      second: {members: [parent2], state_code: MD}
+  output:
+    # $111,936.75 and $111,936.76 both exceed the frozen $111,936 maximum.
+    md_ccs_income_eligible: [false, false]
 
 - name: A zero monthly assessment overrides only that family's wages.
   period: 2026-01
@@ -476,5 +1310,476 @@
       first: {members: [given], state_code: MD}
       second: {members: [omitted], state_code: MD}
   output:
-    # $0 qualifies but $100,000 exceeds the two-person limit of $78,599.67.
+    # $0 qualifies but $100,000 exceeds the two-person limit of $76,117.
     md_ccs_income_eligible: [true, false]
+
+- name: A family of two qualifies at each printed annual limit but not a cent above.
+  period: 2026-01
+  input:
+    people:
+      p0: {age: 30, employment_income: 76116.99}
+      p1: {age: 30, employment_income: 76117}
+      p2: {age: 30, employment_income: 76117.01}
+      p3: {age: 30, employment_income: 86265.99}
+      p4: {age: 30, employment_income: 86266}
+      p5: {age: 30, employment_income: 86266.01}
+    spm_units:
+      u0: {members: [p0], spm_unit_size: 2, md_ccs_enrolled: false}
+      u1: {members: [p1], spm_unit_size: 2, md_ccs_enrolled: false}
+      u2: {members: [p2], spm_unit_size: 2, md_ccs_enrolled: false}
+      u3: {members: [p3], spm_unit_size: 2, md_ccs_enrolled: true}
+      u4: {members: [p4], spm_unit_size: 2, md_ccs_enrolled: true}
+      u5: {members: [p5], spm_unit_size: 2, md_ccs_enrolled: true}
+    households:
+      h0: {members: [p0], state_code: MD}
+      h1: {members: [p1], state_code: MD}
+      h2: {members: [p2], state_code: MD}
+      h3: {members: [p3], state_code: MD}
+      h4: {members: [p4], state_code: MD}
+      h5: {members: [p5], state_code: MD}
+  output:
+    md_ccs_income_eligible: [true, true, false, true, true, false]
+
+- name: Two applicants still use the frozen median in November 2024.
+  period: 2024-11
+  input:
+    state_code: {2024: MD}
+    age: {2024: 30}
+    spm_unit_size: {2024: 2}
+    employment_income: {2024: 63_652}
+  output:
+    # $124,807 x 68% x 75% = $63,651.57 before the December scale.
+    md_ccs_income_eligible: false
+
+- name: Two renewing members still use the frozen median in March 2024.
+  period: 2024-03
+  input:
+    state_code: {2024: MD}
+    age: {2024: 30}
+    spm_unit_size: {2024: 2}
+    md_ccs_enrolled: true
+    employment_income: {2024: 75_000}
+  output:
+    # $124,807 x 68% x 85% = $72,138.446 before the April scale.
+    md_ccs_income_eligible: false
+
+- name: MSDE initial maxima for sizes two through twelve include the last dollar.
+  period: 2026-03
+  input:
+    people:
+      s2_below: {age: {2026: 35}, employment_income: {2026: 76_116.99}}
+      s2_at: {age: {2026: 35}, employment_income: {2026: 76_117.00}}
+      s2_cent: {age: {2026: 35}, employment_income: {2026: 76_117.01}}
+      s2_dollar: {age: {2026: 35}, employment_income: {2026: 76_118.00}}
+      s3_below: {age: {2026: 35}, employment_income: {2026: 94_025.99}}
+      s3_at: {age: {2026: 35}, employment_income: {2026: 94_026.00}}
+      s3_cent: {age: {2026: 35}, employment_income: {2026: 94_026.01}}
+      s3_dollar: {age: {2026: 35}, employment_income: {2026: 94_027.00}}
+      s4_below: {age: {2026: 35}, employment_income: {2026: 111_935.99}}
+      s4_at: {age: {2026: 35}, employment_income: {2026: 111_936.00}}
+      s4_cent: {age: {2026: 35}, employment_income: {2026: 111_936.01}}
+      s4_dollar: {age: {2026: 35}, employment_income: {2026: 111_937.00}}
+      s5_below: {age: {2026: 35}, employment_income: {2026: 129_845.99}}
+      s5_at: {age: {2026: 35}, employment_income: {2026: 129_846.00}}
+      s5_cent: {age: {2026: 35}, employment_income: {2026: 129_846.01}}
+      s5_dollar: {age: {2026: 35}, employment_income: {2026: 129_847.00}}
+      s6_below: {age: {2026: 35}, employment_income: {2026: 147_755.99}}
+      s6_at: {age: {2026: 35}, employment_income: {2026: 147_756.00}}
+      s6_cent: {age: {2026: 35}, employment_income: {2026: 147_756.01}}
+      s6_dollar: {age: {2026: 35}, employment_income: {2026: 147_757.00}}
+      s7_below: {age: {2026: 35}, employment_income: {2026: 151_113.99}}
+      s7_at: {age: {2026: 35}, employment_income: {2026: 151_114.00}}
+      s7_cent: {age: {2026: 35}, employment_income: {2026: 151_114.01}}
+      s7_dollar: {age: {2026: 35}, employment_income: {2026: 151_115.00}}
+      s8_below: {age: {2026: 35}, employment_income: {2026: 154_471.99}}
+      s8_at: {age: {2026: 35}, employment_income: {2026: 154_472.00}}
+      s8_cent: {age: {2026: 35}, employment_income: {2026: 154_472.01}}
+      s8_dollar: {age: {2026: 35}, employment_income: {2026: 154_473.00}}
+      s9_below: {age: {2026: 35}, employment_income: {2026: 157_829.99}}
+      s9_at: {age: {2026: 35}, employment_income: {2026: 157_830.00}}
+      s9_cent: {age: {2026: 35}, employment_income: {2026: 157_830.01}}
+      s9_dollar: {age: {2026: 35}, employment_income: {2026: 157_831.00}}
+      s10_below: {age: {2026: 35}, employment_income: {2026: 161_187.99}}
+      s10_at: {age: {2026: 35}, employment_income: {2026: 161_188.00}}
+      s10_cent: {age: {2026: 35}, employment_income: {2026: 161_188.01}}
+      s10_dollar: {age: {2026: 35}, employment_income: {2026: 161_189.00}}
+      s11_below: {age: {2026: 35}, employment_income: {2026: 164_545.99}}
+      s11_at: {age: {2026: 35}, employment_income: {2026: 164_546.00}}
+      s11_cent: {age: {2026: 35}, employment_income: {2026: 164_546.01}}
+      s11_dollar: {age: {2026: 35}, employment_income: {2026: 164_547.00}}
+      s12_below: {age: {2026: 35}, employment_income: {2026: 167_903.99}}
+      s12_at: {age: {2026: 35}, employment_income: {2026: 167_904.00}}
+      s12_cent: {age: {2026: 35}, employment_income: {2026: 167_904.01}}
+      s12_dollar: {age: {2026: 35}, employment_income: {2026: 167_905.00}}
+    spm_units:
+      s2_below: {members: [s2_below], spm_unit_size: {2026: 2}}
+      s2_at: {members: [s2_at], spm_unit_size: {2026: 2}}
+      s2_cent: {members: [s2_cent], spm_unit_size: {2026: 2}}
+      s2_dollar: {members: [s2_dollar], spm_unit_size: {2026: 2}}
+      s3_below: {members: [s3_below], spm_unit_size: {2026: 3}}
+      s3_at: {members: [s3_at], spm_unit_size: {2026: 3}}
+      s3_cent: {members: [s3_cent], spm_unit_size: {2026: 3}}
+      s3_dollar: {members: [s3_dollar], spm_unit_size: {2026: 3}}
+      s4_below: {members: [s4_below], spm_unit_size: {2026: 4}}
+      s4_at: {members: [s4_at], spm_unit_size: {2026: 4}}
+      s4_cent: {members: [s4_cent], spm_unit_size: {2026: 4}}
+      s4_dollar: {members: [s4_dollar], spm_unit_size: {2026: 4}}
+      s5_below: {members: [s5_below], spm_unit_size: {2026: 5}}
+      s5_at: {members: [s5_at], spm_unit_size: {2026: 5}}
+      s5_cent: {members: [s5_cent], spm_unit_size: {2026: 5}}
+      s5_dollar: {members: [s5_dollar], spm_unit_size: {2026: 5}}
+      s6_below: {members: [s6_below], spm_unit_size: {2026: 6}}
+      s6_at: {members: [s6_at], spm_unit_size: {2026: 6}}
+      s6_cent: {members: [s6_cent], spm_unit_size: {2026: 6}}
+      s6_dollar: {members: [s6_dollar], spm_unit_size: {2026: 6}}
+      s7_below: {members: [s7_below], spm_unit_size: {2026: 7}}
+      s7_at: {members: [s7_at], spm_unit_size: {2026: 7}}
+      s7_cent: {members: [s7_cent], spm_unit_size: {2026: 7}}
+      s7_dollar: {members: [s7_dollar], spm_unit_size: {2026: 7}}
+      s8_below: {members: [s8_below], spm_unit_size: {2026: 8}}
+      s8_at: {members: [s8_at], spm_unit_size: {2026: 8}}
+      s8_cent: {members: [s8_cent], spm_unit_size: {2026: 8}}
+      s8_dollar: {members: [s8_dollar], spm_unit_size: {2026: 8}}
+      s9_below: {members: [s9_below], spm_unit_size: {2026: 9}}
+      s9_at: {members: [s9_at], spm_unit_size: {2026: 9}}
+      s9_cent: {members: [s9_cent], spm_unit_size: {2026: 9}}
+      s9_dollar: {members: [s9_dollar], spm_unit_size: {2026: 9}}
+      s10_below: {members: [s10_below], spm_unit_size: {2026: 10}}
+      s10_at: {members: [s10_at], spm_unit_size: {2026: 10}}
+      s10_cent: {members: [s10_cent], spm_unit_size: {2026: 10}}
+      s10_dollar: {members: [s10_dollar], spm_unit_size: {2026: 10}}
+      s11_below: {members: [s11_below], spm_unit_size: {2026: 11}}
+      s11_at: {members: [s11_at], spm_unit_size: {2026: 11}}
+      s11_cent: {members: [s11_cent], spm_unit_size: {2026: 11}}
+      s11_dollar: {members: [s11_dollar], spm_unit_size: {2026: 11}}
+      s12_below: {members: [s12_below], spm_unit_size: {2026: 12}}
+      s12_at: {members: [s12_at], spm_unit_size: {2026: 12}}
+      s12_cent: {members: [s12_cent], spm_unit_size: {2026: 12}}
+      s12_dollar: {members: [s12_dollar], spm_unit_size: {2026: 12}}
+    households:
+      s2_below: {members: [s2_below], state_code: {2026: MD}}
+      s2_at: {members: [s2_at], state_code: {2026: MD}}
+      s2_cent: {members: [s2_cent], state_code: {2026: MD}}
+      s2_dollar: {members: [s2_dollar], state_code: {2026: MD}}
+      s3_below: {members: [s3_below], state_code: {2026: MD}}
+      s3_at: {members: [s3_at], state_code: {2026: MD}}
+      s3_cent: {members: [s3_cent], state_code: {2026: MD}}
+      s3_dollar: {members: [s3_dollar], state_code: {2026: MD}}
+      s4_below: {members: [s4_below], state_code: {2026: MD}}
+      s4_at: {members: [s4_at], state_code: {2026: MD}}
+      s4_cent: {members: [s4_cent], state_code: {2026: MD}}
+      s4_dollar: {members: [s4_dollar], state_code: {2026: MD}}
+      s5_below: {members: [s5_below], state_code: {2026: MD}}
+      s5_at: {members: [s5_at], state_code: {2026: MD}}
+      s5_cent: {members: [s5_cent], state_code: {2026: MD}}
+      s5_dollar: {members: [s5_dollar], state_code: {2026: MD}}
+      s6_below: {members: [s6_below], state_code: {2026: MD}}
+      s6_at: {members: [s6_at], state_code: {2026: MD}}
+      s6_cent: {members: [s6_cent], state_code: {2026: MD}}
+      s6_dollar: {members: [s6_dollar], state_code: {2026: MD}}
+      s7_below: {members: [s7_below], state_code: {2026: MD}}
+      s7_at: {members: [s7_at], state_code: {2026: MD}}
+      s7_cent: {members: [s7_cent], state_code: {2026: MD}}
+      s7_dollar: {members: [s7_dollar], state_code: {2026: MD}}
+      s8_below: {members: [s8_below], state_code: {2026: MD}}
+      s8_at: {members: [s8_at], state_code: {2026: MD}}
+      s8_cent: {members: [s8_cent], state_code: {2026: MD}}
+      s8_dollar: {members: [s8_dollar], state_code: {2026: MD}}
+      s9_below: {members: [s9_below], state_code: {2026: MD}}
+      s9_at: {members: [s9_at], state_code: {2026: MD}}
+      s9_cent: {members: [s9_cent], state_code: {2026: MD}}
+      s9_dollar: {members: [s9_dollar], state_code: {2026: MD}}
+      s10_below: {members: [s10_below], state_code: {2026: MD}}
+      s10_at: {members: [s10_at], state_code: {2026: MD}}
+      s10_cent: {members: [s10_cent], state_code: {2026: MD}}
+      s10_dollar: {members: [s10_dollar], state_code: {2026: MD}}
+      s11_below: {members: [s11_below], state_code: {2026: MD}}
+      s11_at: {members: [s11_at], state_code: {2026: MD}}
+      s11_cent: {members: [s11_cent], state_code: {2026: MD}}
+      s11_dollar: {members: [s11_dollar], state_code: {2026: MD}}
+      s12_below: {members: [s12_below], state_code: {2026: MD}}
+      s12_at: {members: [s12_at], state_code: {2026: MD}}
+      s12_cent: {members: [s12_cent], state_code: {2026: MD}}
+      s12_dollar: {members: [s12_dollar], state_code: {2026: MD}}
+  output:
+    # For each size, test maximum − $0.01, maximum, maximum + $0.01 and maximum + $1.
+    md_ccs_income_eligible: [
+      true, true, false, false,  # 2 people, $76,117
+      true, true, false, false,  # 3 people, $94,026
+      true, true, false, false,  # 4 people, $111,936
+      true, true, false, false,  # 5 people, $129,846
+      true, true, false, false,  # 6 people, $147,756
+      true, true, false, false,  # 7 people, $151,114
+      true, true, false, false,  # 8 people, $154,472
+      true, true, false, false,  # 9 people, $157,830
+      true, true, false, false,  # 10 people, $161,188
+      true, true, false, false,  # 11 people, $164,546
+      true, true, false, false,  # 12 people, $167,904
+    ]
+
+- name: MSDE continuation maxima for sizes two through twelve include the last dollar.
+  period: 2026-03
+  input:
+    people:
+      s2_below: {age: {2026: 35}, employment_income: {2026: 86_265.99}}
+      s2_at: {age: {2026: 35}, employment_income: {2026: 86_266.00}}
+      s2_cent: {age: {2026: 35}, employment_income: {2026: 86_266.01}}
+      s2_dollar: {age: {2026: 35}, employment_income: {2026: 86_267.00}}
+      s3_below: {age: {2026: 35}, employment_income: {2026: 106_562.99}}
+      s3_at: {age: {2026: 35}, employment_income: {2026: 106_563.00}}
+      s3_cent: {age: {2026: 35}, employment_income: {2026: 106_563.01}}
+      s3_dollar: {age: {2026: 35}, employment_income: {2026: 106_564.00}}
+      s4_below: {age: {2026: 35}, employment_income: {2026: 126_860.99}}
+      s4_at: {age: {2026: 35}, employment_income: {2026: 126_861.00}}
+      s4_cent: {age: {2026: 35}, employment_income: {2026: 126_861.01}}
+      s4_dollar: {age: {2026: 35}, employment_income: {2026: 126_862.00}}
+      s5_below: {age: {2026: 35}, employment_income: {2026: 147_158.99}}
+      s5_at: {age: {2026: 35}, employment_income: {2026: 147_159.00}}
+      s5_cent: {age: {2026: 35}, employment_income: {2026: 147_159.01}}
+      s5_dollar: {age: {2026: 35}, employment_income: {2026: 147_160.00}}
+      s6_below: {age: {2026: 35}, employment_income: {2026: 167_456.99}}
+      s6_at: {age: {2026: 35}, employment_income: {2026: 167_457.00}}
+      s6_cent: {age: {2026: 35}, employment_income: {2026: 167_457.01}}
+      s6_dollar: {age: {2026: 35}, employment_income: {2026: 167_458.00}}
+      s7_below: {age: {2026: 35}, employment_income: {2026: 171_261.99}}
+      s7_at: {age: {2026: 35}, employment_income: {2026: 171_262.00}}
+      s7_cent: {age: {2026: 35}, employment_income: {2026: 171_262.01}}
+      s7_dollar: {age: {2026: 35}, employment_income: {2026: 171_263.00}}
+      s8_below: {age: {2026: 35}, employment_income: {2026: 175_067.99}}
+      s8_at: {age: {2026: 35}, employment_income: {2026: 175_068.00}}
+      s8_cent: {age: {2026: 35}, employment_income: {2026: 175_068.01}}
+      s8_dollar: {age: {2026: 35}, employment_income: {2026: 175_069.00}}
+      s9_below: {age: {2026: 35}, employment_income: {2026: 178_873.99}}
+      s9_at: {age: {2026: 35}, employment_income: {2026: 178_874.00}}
+      s9_cent: {age: {2026: 35}, employment_income: {2026: 178_874.01}}
+      s9_dollar: {age: {2026: 35}, employment_income: {2026: 178_875.00}}
+      s10_below: {age: {2026: 35}, employment_income: {2026: 182_679.99}}
+      s10_at: {age: {2026: 35}, employment_income: {2026: 182_680.00}}
+      s10_cent: {age: {2026: 35}, employment_income: {2026: 182_680.01}}
+      s10_dollar: {age: {2026: 35}, employment_income: {2026: 182_681.00}}
+      s11_below: {age: {2026: 35}, employment_income: {2026: 186_485.99}}
+      s11_at: {age: {2026: 35}, employment_income: {2026: 186_486.00}}
+      s11_cent: {age: {2026: 35}, employment_income: {2026: 186_486.01}}
+      s11_dollar: {age: {2026: 35}, employment_income: {2026: 186_487.00}}
+      s12_below: {age: {2026: 35}, employment_income: {2026: 190_291.99}}
+      s12_at: {age: {2026: 35}, employment_income: {2026: 190_292.00}}
+      s12_cent: {age: {2026: 35}, employment_income: {2026: 190_292.01}}
+      s12_dollar: {age: {2026: 35}, employment_income: {2026: 190_293.00}}
+    spm_units:
+      s2_below: {members: [s2_below], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_at: {members: [s2_at], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_cent: {members: [s2_cent], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s2_dollar: {members: [s2_dollar], spm_unit_size: {2026: 2}, md_ccs_enrolled: true}
+      s3_below: {members: [s3_below], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_at: {members: [s3_at], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_cent: {members: [s3_cent], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s3_dollar: {members: [s3_dollar], spm_unit_size: {2026: 3}, md_ccs_enrolled: true}
+      s4_below: {members: [s4_below], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_at: {members: [s4_at], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_cent: {members: [s4_cent], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s4_dollar: {members: [s4_dollar], spm_unit_size: {2026: 4}, md_ccs_enrolled: true}
+      s5_below: {members: [s5_below], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_at: {members: [s5_at], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_cent: {members: [s5_cent], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s5_dollar: {members: [s5_dollar], spm_unit_size: {2026: 5}, md_ccs_enrolled: true}
+      s6_below: {members: [s6_below], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_at: {members: [s6_at], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_cent: {members: [s6_cent], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s6_dollar: {members: [s6_dollar], spm_unit_size: {2026: 6}, md_ccs_enrolled: true}
+      s7_below: {members: [s7_below], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_at: {members: [s7_at], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_cent: {members: [s7_cent], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s7_dollar: {members: [s7_dollar], spm_unit_size: {2026: 7}, md_ccs_enrolled: true}
+      s8_below: {members: [s8_below], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_at: {members: [s8_at], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_cent: {members: [s8_cent], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s8_dollar: {members: [s8_dollar], spm_unit_size: {2026: 8}, md_ccs_enrolled: true}
+      s9_below: {members: [s9_below], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_at: {members: [s9_at], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_cent: {members: [s9_cent], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s9_dollar: {members: [s9_dollar], spm_unit_size: {2026: 9}, md_ccs_enrolled: true}
+      s10_below: {members: [s10_below], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_at: {members: [s10_at], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_cent: {members: [s10_cent], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s10_dollar: {members: [s10_dollar], spm_unit_size: {2026: 10}, md_ccs_enrolled: true}
+      s11_below: {members: [s11_below], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_at: {members: [s11_at], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_cent: {members: [s11_cent], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s11_dollar: {members: [s11_dollar], spm_unit_size: {2026: 11}, md_ccs_enrolled: true}
+      s12_below: {members: [s12_below], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_at: {members: [s12_at], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_cent: {members: [s12_cent], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+      s12_dollar: {members: [s12_dollar], spm_unit_size: {2026: 12}, md_ccs_enrolled: true}
+    households:
+      s2_below: {members: [s2_below], state_code: {2026: MD}}
+      s2_at: {members: [s2_at], state_code: {2026: MD}}
+      s2_cent: {members: [s2_cent], state_code: {2026: MD}}
+      s2_dollar: {members: [s2_dollar], state_code: {2026: MD}}
+      s3_below: {members: [s3_below], state_code: {2026: MD}}
+      s3_at: {members: [s3_at], state_code: {2026: MD}}
+      s3_cent: {members: [s3_cent], state_code: {2026: MD}}
+      s3_dollar: {members: [s3_dollar], state_code: {2026: MD}}
+      s4_below: {members: [s4_below], state_code: {2026: MD}}
+      s4_at: {members: [s4_at], state_code: {2026: MD}}
+      s4_cent: {members: [s4_cent], state_code: {2026: MD}}
+      s4_dollar: {members: [s4_dollar], state_code: {2026: MD}}
+      s5_below: {members: [s5_below], state_code: {2026: MD}}
+      s5_at: {members: [s5_at], state_code: {2026: MD}}
+      s5_cent: {members: [s5_cent], state_code: {2026: MD}}
+      s5_dollar: {members: [s5_dollar], state_code: {2026: MD}}
+      s6_below: {members: [s6_below], state_code: {2026: MD}}
+      s6_at: {members: [s6_at], state_code: {2026: MD}}
+      s6_cent: {members: [s6_cent], state_code: {2026: MD}}
+      s6_dollar: {members: [s6_dollar], state_code: {2026: MD}}
+      s7_below: {members: [s7_below], state_code: {2026: MD}}
+      s7_at: {members: [s7_at], state_code: {2026: MD}}
+      s7_cent: {members: [s7_cent], state_code: {2026: MD}}
+      s7_dollar: {members: [s7_dollar], state_code: {2026: MD}}
+      s8_below: {members: [s8_below], state_code: {2026: MD}}
+      s8_at: {members: [s8_at], state_code: {2026: MD}}
+      s8_cent: {members: [s8_cent], state_code: {2026: MD}}
+      s8_dollar: {members: [s8_dollar], state_code: {2026: MD}}
+      s9_below: {members: [s9_below], state_code: {2026: MD}}
+      s9_at: {members: [s9_at], state_code: {2026: MD}}
+      s9_cent: {members: [s9_cent], state_code: {2026: MD}}
+      s9_dollar: {members: [s9_dollar], state_code: {2026: MD}}
+      s10_below: {members: [s10_below], state_code: {2026: MD}}
+      s10_at: {members: [s10_at], state_code: {2026: MD}}
+      s10_cent: {members: [s10_cent], state_code: {2026: MD}}
+      s10_dollar: {members: [s10_dollar], state_code: {2026: MD}}
+      s11_below: {members: [s11_below], state_code: {2026: MD}}
+      s11_at: {members: [s11_at], state_code: {2026: MD}}
+      s11_cent: {members: [s11_cent], state_code: {2026: MD}}
+      s11_dollar: {members: [s11_dollar], state_code: {2026: MD}}
+      s12_below: {members: [s12_below], state_code: {2026: MD}}
+      s12_at: {members: [s12_at], state_code: {2026: MD}}
+      s12_cent: {members: [s12_cent], state_code: {2026: MD}}
+      s12_dollar: {members: [s12_dollar], state_code: {2026: MD}}
+  output:
+    # For each size, test maximum − $0.01, maximum, maximum + $0.01 and maximum + $1.
+    md_ccs_income_eligible: [
+      true, true, false, false,  # 2 people, $86,266
+      true, true, false, false,  # 3 people, $106,563
+      true, true, false, false,  # 4 people, $126,861
+      true, true, false, false,  # 5 people, $147,159
+      true, true, false, false,  # 6 people, $167,457
+      true, true, false, false,  # 7 people, $171,262
+      true, true, false, false,  # 8 people, $175,068
+      true, true, false, false,  # 9 people, $178,874
+      true, true, false, false,  # 10 people, $182,680
+      true, true, false, false,  # 11 people, $186,486
+      true, true, false, false,  # 12 people, $190,292
+    ]
+
+- name: Three-person renewal at $100,000 in 2024-04.
+  period: 2024-04
+  input:
+    people:
+      parent: {age: {2024: 35}, employment_income: {2024: 100_000}}
+    spm_units:
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: true}
+    households:
+      home: {members: [parent], state_code: {2024: MD}}
+  output:
+    # The first day of the month sets the annual ceiling at $124,807 × 0.84 × 0.85 = $89,112.198.
+    md_ccs_income_eligible: false
+
+- name: Three-person renewal at $100,000 in 2024-05.
+  period: 2024-05
+  input:
+    people:
+      parent: {age: {2024: 35}, employment_income: {2024: 100_000}}
+    spm_units:
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: true}
+    households:
+      home: {members: [parent], state_code: {2024: MD}}
+  output:
+    # The first day of the month sets the annual ceiling at $106,563.
+    md_ccs_income_eligible: true
+
+- name: Three-person application at $90,000 in 2024-12.
+  period: 2024-12
+  input:
+    people:
+      parent: {age: {2024: 35}, employment_income: {2024: 90_000}}
+    spm_units:
+      family: {members: [parent], spm_unit_size: {2024: 3}, md_ccs_enrolled: false}
+    households:
+      home: {members: [parent], state_code: {2024: MD}}
+  output:
+    # The first day of the month sets the annual ceiling at $124,807 × 0.84 × 0.75 = $78,628.41.
+    md_ccs_income_eligible: false
+
+- name: Three-person application at $90,000 in 2025-01.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90_000}
+    spm_units:
+      family: {members: [parent], spm_unit_size: 3, md_ccs_enrolled: false}
+    households:
+      home: {members: [parent], state_code: MD}
+  output:
+    # The first day of the month sets the annual ceiling at $94,026.
+    md_ccs_income_eligible: true
+
+- name: Seven and eight people lose the May renewal benefit one dollar above the maximum.
+  period: 2024-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2024: 35}, employment_income: {2024: 171_262}}
+      b: {age: {2024: 35}, employment_income: {2024: 171_263}}
+      c: {age: {2024: 35}, employment_income: {2024: 175_068}}
+      d: {age: {2024: 35}, employment_income: {2024: 175_069}}
+      child_a: &preschooler
+        age: {2024: 4}
+        md_ccs_eligible_child: true
+        md_ccs_provider_type: LICENSED_CENTER
+        md_ccs_payment_rate: 300
+        md_ccs_local_market_rate: 300
+      child_b: *preschooler
+      child_c: *preschooler
+      child_d: *preschooler
+    spm_units:
+      seven_at: &renewal
+        members: [a, child_a]
+        spm_unit_size: {2024: 7}
+        md_ccs_enrolled: true
+        md_ccs_activity_eligible: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 12_000}
+        md_ccs_weekly_copay: 100
+      seven_over: {<<: *renewal, members: [b, child_b]}
+      eight_at: {<<: *renewal, members: [c, child_c], spm_unit_size: {2024: 8}}
+      eight_over: {<<: *renewal, members: [d, child_d], spm_unit_size: {2024: 8}}
+    households:
+      first: {members: [a, child_a], state_code: {2024: MD}}
+      second: {members: [b, child_b], state_code: {2024: MD}}
+      third: {members: [c, child_c], state_code: {2024: MD}}
+      fourth: {members: [d, child_d], state_code: {2024: MD}}
+  output:
+    # MSDE includes $171,262 and $175,068. One dollar more loses
+    # min($12,000 / 12, $300 × 21.69 / 5) − $100 × 21.69 / 5 = $566.20.
+    # May through December costs 8 × $566.20 = $4,529.60.
+    md_ccs_income_eligible: [true, false, true, false]
+    md_ccs: [566.20, 0, 566.20, 0]
+
+- name: A different unfrozen median within a dollar affects only the reporting family.
+  period: 2025-01
+  input:
+    people:
+      first: &earner_four {age: 35, employment_income: 111_936.30}
+      second: *earner_four
+      third: *earner_four
+    spm_units:
+      changed: {members: [first], spm_unit_size: 4, hhs_smi: {2025: 149_248.50}}
+      omitted: {members: [second], spm_unit_size: 4}
+      same: {members: [third], spm_unit_size: 4, hhs_smi: {2025: 149_249}}
+    households:
+      one: {members: [first], state_code: MD}
+      two: {members: [second], state_code: MD}
+      three: {members: [third], state_code: MD}
+  output:
+    # $149,248.50 × 0.75 = $111,936.375. The other two use $111,936.
+    md_ccs_income_eligible: [true, false, false]

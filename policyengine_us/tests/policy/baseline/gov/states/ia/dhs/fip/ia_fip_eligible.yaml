@@ -154,7 +154,7 @@
     # Recipients have $5,000 limit, $6,000 > $5,000
     ia_fip_eligible: false
 
-- name: Case 7, eligible pregnant woman.
+- name: Case 7, pregnancy alone before and after recodification.
   period: 2025
   input:
     people:
@@ -175,8 +175,10 @@
         members: [person1]
         state_code: IA
   output:
-    # Pregnant woman is demographically eligible
-    ia_fip_eligible: true
+    # The family has 0 qualifying children in each month.
+    ia_fip_eligible:
+      2025-06: false
+      2025-07: false
 
 - name: Case 8, eligible family with moderate income.
   period: 2025
@@ -212,3 +214,237 @@
     # 58% work incentive: $4,800 * 0.58 = $2,784
     # Countable income: $4,800 - $2,784 = $2,016 < $5,112 - PASS Test 3
     ia_fip_eligible: true
+
+- name: Two recent permanent residents are barred from FIP
+  # Both entered 2 years ago. 2 < 5, so no one qualifies and the grant is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0
+
+- name: Pregnancy alone does not qualify for FIP
+  # There are 0 dependent children, so the grant is $0.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_pregnant: true
+    spm_units:
+      family:
+        members: [parent]
+    households:
+      home:
+        members: [parent]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0
+
+- name: A citizen parent with only a barred child cannot receive FIP
+  # The child entered 2 years ago. 2 < 5, so there are 0 eligible children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+      child:
+        age: 5
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IA
+  output:
+    ia_fip_eligible: false
+    ia_fip: 0
+
+- name: An 18-year-old part-time student is ineligible
+  # The group has 0 dependent children and receives $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 18
+        is_in_secondary_school: true
+        ia_fip_is_full_time_secondary_student: {2026-01: false}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_eligible: {2026-01: false}
+    ia_fip: {2026-01: 0}
+
+- name: An 18-year-old must expect to finish before 19
+  # The student turns 19 on May 2 and expects to finish May 23.
+  # Iowa Code section 239B.1(3) leaves 0 qualifying children and a $0 grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 18
+        ia_fip_birth_date: '2007-05-02'
+        is_in_secondary_school: true
+        ia_fip_expects_to_complete_school_before_19: {2026-05: false}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_eligible: {2026-05: false}
+    ia_fip: {2026-05: 0}
+
+- name: An 18-year-old secondary student qualifies unless reported otherwise
+  # The parent and child make 2. $361 - $0 = $361.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 18
+        is_in_secondary_school: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip_eligible: {2026-01: true}
+    ia_fip: {2026-01: 361}
+
+- name: A married minor is not an eligible child
+  # There are 0 unmarried children, so the grant is $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        is_tax_unit_spouse: true
+      spouse:
+        age: 19
+        is_tax_unit_head: true
+    spm_units:
+      family: {members: [minor, spouse]}
+    households:
+      home: {members: [minor, spouse], state_code: IA}
+  output:
+    ia_fip_eligible: {2026-01: false}
+    ia_fip: {2026-01: 0}
+
+- name: An unrelated adult cannot be the specified relative
+  # The child has 0 specified relatives in the home, so the grant is $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 30
+        ia_fip_reported_caretaker_role:
+          2026-01: NONE
+      child: {age: 5}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: IA}
+  output:
+    ia_fip_eligible: {2026-01: false}
+    ia_fip: {2026-01: 0}
+
+- name: A child qualifies through the month of a mid-month 18th birthday
+  # The child turns 18 on January 15. Grant is $361 in January and $0 in February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      child:
+        age: 18
+        ia_fip_birth_date: '2008-01-15'
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip:
+      2026-01: 361
+      2026-02: 0
+
+- name: An unborn child does not qualify the family
+  # The only child is born on May 2, so the group is empty in April.
+  # In June the parent and child make two: $361 - $0 = $361.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_pregnant: {2026-04: true}}
+      child: {age: 0, person_id: 2, parent_1_id: 1, ia_fip_birth_date: '2026-05-02'}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    ia_fip: {2026-04: 0, 2026-06: 361}
+
+- name: A student who finishes before a May 2 birthday qualifies through May
+  # The student is 18 on May 1 and 19 on June 1. $361 - $0 = $361, then $0.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      student:
+        age: 18
+        ia_fip_birth_date: '2007-05-02'
+        is_in_secondary_school: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: IA}
+  output:
+    ia_fip: {2026-05: 361, 2026-06: 0}
+
+- name: Interest and dividend income is exempt
+  # Rule 441-41.27(7)"ae". The parent gets $400 a month in interest and $300 in
+  # dividends, and the child gets $100 a month in Social Security. Only the
+  # Social Security counts: $361 - $100 = $261, before and after recodification.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 30, 2026: 31}
+        interest_income: {2025: 4_800, 2026: 4_800}
+        qualified_dividend_income: {2025: 3_600, 2026: 3_600}
+      child: {age: {2025: 5, 2026: 6}, social_security: {2025: 1_200, 2026: 1_200}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: IA, 2026: IA}}
+  output:
+    ia_fip_gross_income: {2025-06: 100, 2025-12: 100, 2026-01: 100}
+    ia_fip: {2025-06: 261, 2025-12: 261, 2026-01: 261}

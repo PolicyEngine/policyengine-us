@@ -55,3 +55,155 @@
     md_local_income_tax_before_refundable_credits: 4_350
     local_income_tax_before_refundable_credits: 4_350
     local_tax: 4_350
+
+# When one household supplies county_str, Core gives the others a blank name. A
+# household with no county then gets the treatment it gets alone: Allegany
+# County, the first in the state. One with a FIPS code keeps its own county.
+- name: Maryland households with and without a county run together (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    gov.states.md.tax.income.deductions.standard.max.SINGLE: 2_800
+    people:
+      montgomery:
+        age: 40
+        adjusted_gross_income_person: 32_800
+      no_county:
+        age: 40
+        adjusted_gross_income_person: 32_800
+      frederick_fips:
+        age: 40
+        adjusted_gross_income_person: 32_800
+      virginia:
+        age: 40
+        adjusted_gross_income_person: 32_800
+    tax_units:
+      tax_unit_1:
+        members: [montgomery]
+        filing_status: SINGLE
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_2:
+        members: [no_county]
+        filing_status: SINGLE
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_3:
+        members: [frederick_fips]
+        filing_status: SINGLE
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_4:
+        members: [virginia]
+        filing_status: SINGLE
+        md_taxable_income: 30_000
+    households:
+      household_1:
+        members: [montgomery]
+        state_code: MD
+        county_str: MONTGOMERY_COUNTY_MD
+      household_2:
+        members: [no_county]
+        state_code: MD
+      household_3:
+        members: [frederick_fips]
+        state_code: MD
+        county_fips: "24021"
+      household_4:
+        members: [virginia]
+        state_code: VA
+  output:
+    # Montgomery 2.70%, Allegany 3.20%, Frederick's 2.75% for $30,000
+    md_applicable_local_tax_rate: [0.027, 0.032, 0.0275, 0]
+    # 30,000 * 0.027 = 810
+    md_montgomery_county_tax: [810, 0, 0, 0]
+    # 30,000 * 0.032 = 960
+    md_flat_rate_county_tax: [0, 960, 0, 0]
+    # 30,000 * 0.0275 = 825
+    md_frederick_county_tax: [0, 0, 825, 0]
+    md_local_income_tax_before_credits: [810, 960, 825, 0]
+    # State withholding on 32,800 - 2,800 = 30,000 is
+    # 20 + 30 + 40 + 27,000 * 0.0475 = 1,372.50, plus the county tax.
+    md_withheld_income_tax: [2_182.50, 2_332.50, 2_197.50, 0]
+
+# UNKNOWN is a missing name too. An in-state FIPS code still says which county
+# it is. Allegany is only for a household with neither.
+- name: Maryland households with an UNKNOWN county name (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      montgomery:
+        age: 40
+      unknown_frederick_code:
+        age: 40
+      unknown_virginia_code:
+        age: 40
+      unknown_only:
+        age: 40
+    tax_units:
+      tax_unit_1:
+        members: [montgomery]
+        filing_status: SINGLE
+        eitc: 200
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_2:
+        members: [unknown_frederick_code]
+        filing_status: SINGLE
+        eitc: 200
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_3:
+        members: [unknown_virginia_code]
+        filing_status: SINGLE
+        eitc: 200
+        md_taxable_income: 30_000
+        md_must_file: true
+      tax_unit_4:
+        members: [unknown_only]
+        filing_status: SINGLE
+        eitc: 200
+        md_taxable_income: 30_000
+        md_must_file: true
+    households:
+      household_1:
+        members: [montgomery]
+        state_code: MD
+        county_str: MONTGOMERY_COUNTY_MD
+      household_2:
+        members: [unknown_frederick_code]
+        state_code: MD
+        county_str: UNKNOWN
+        county_fips: "24021"
+      household_3:
+        members: [unknown_virginia_code]
+        state_code: MD
+        county_str: UNKNOWN
+        county_fips: "51013"
+      household_4:
+        members: [unknown_only]
+        state_code: MD
+        county_str: UNKNOWN
+  output:
+    # Montgomery 2.70%, Frederick's 2.75% for $30,000, Allegany 3.20%. FIPS
+    # 51013 is in Virginia, so it names no Maryland county.
+    md_applicable_local_tax_rate: [0.027, 0.0275, 0.032, 0.032]
+    # 30,000 * each rate
+    md_local_income_tax_before_credits: [810, 825, 960, 960]
+    # 200 * 10 * each rate
+    md_local_eitc: [54, 55, 64, 64]
+
+- name: A Maryland household alone with an UNKNOWN county name and a Frederick County code (2027)
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    county_str: UNKNOWN
+    county_fips: "24021"
+    filing_status: SINGLE
+    md_taxable_income: 30_000
+    md_must_file: true
+  output:
+    # 30,000 * 0.0275 = 825
+    md_local_income_tax_before_credits: 825

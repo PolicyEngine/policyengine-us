@@ -246,3 +246,47 @@
     or_deductions: 3_500
     or_taxable_income: 125_410
     or_multnomah_pfa_tax: 6.15
+
+- name: Multnomah PFA for separate at $500,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SEPARATE
+    or_taxable_income: 500_000
+  output:
+    # 125,000 × 1.5% + 250,000 × 3% = 9,375
+    or_multnomah_pfa_tax: 9_375
+
+- name: Multnomah PFA for head of household at $500,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: HEAD_OF_HOUSEHOLD
+    or_taxable_income: 500_000
+  output:
+    # 200,000 × 1.5% + 100,000 × 3% = 6,000
+    or_multnomah_pfa_tax: 6_000
+
+- name: Multnomah PFA for surviving spouse at $500,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SURVIVING_SPOUSE
+    or_taxable_income: 500_000
+  output:
+    # 200,000 × 1.5% + 100,000 × 3% = 6,000
+    or_multnomah_pfa_tax: 6_000
+
+- name: Multnomah PFA for single at $300,000 in 2027
+  period: 2027
+  input:
+    state_code: OR
+    county_str: MULTNOMAH_COUNTY_OR
+    filing_status: SINGLE
+    or_taxable_income: 300_000
+  output:
+    # 125,000 × 1.5% + 50,000 × 3% = 3,375
+    or_multnomah_pfa_tax: 3_375

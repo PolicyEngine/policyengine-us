@@ -18,3 +18,34 @@
   output:
     # Gross $200 GA + $300 child support; existing child support rules apply.
     mn_mfip_countable_unearned_income: 400
+
+- name: Social Security counts above the individual SSI maximum from September 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 67, social_security_retirement: 12_600}
+      child: {age: 8, social_security_survivors: 6_000}
+    spm_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: MN}
+  output:
+    # $1,050 + $500 = $1,550 through August.
+    # ($1,050 - $943) + max($500 - $943, $0) = $107 from September.
+    mn_mfip_countable_unearned_income: {2024-08: 1_550, 2024-09: 107}
+
+- name: Social Security at the SSI maximum and a dollar over it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_maximum: {age: 45, social_security_disability: 11_928}
+      dollar_over: {age: 8, social_security_survivors: 11_940}
+    spm_units:
+      unit: {members: [at_maximum, dollar_over]}
+    households:
+      home: {members: [at_maximum, dollar_over], state_code: MN}
+  output:
+    # $994 - $994 = $0 and $995 - $994 = $1.
+    mn_mfip_countable_unearned_income: 1

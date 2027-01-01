@@ -1,0 +1,110 @@
+# OAC 5101:1-23-40(E) bars a monthly payment of $1 to $9.99. ACT 297 sets the
+# standard for three people at $640. With $18,132 of wages the grant is
+# $640 - ($1,511 - $250) / 2 = $9.50, with $18,120 it is $10.
+- name: A January payment of zero leaves the withheld grants of the other months
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 18_132}
+      older1: {age: 8, is_tax_unit_dependent: true}
+      younger1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family1:
+        members: [parent1, older1, younger1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+        oh_owf: {2026-01: 0}
+    tax_units:
+      return1: {members: [parent1, older1, younger1]}
+    households:
+      home1: {members: [parent1, older1, younger1], state_code: OH}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: Another family's January payment leaves this family's status alone
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 18_132}
+      older1: {age: 8, is_tax_unit_dependent: true}
+      younger1: {age: 5, is_tax_unit_dependent: true}
+      parent2: {age: 35, employment_income_before_lsr: 18_120}
+      older2: {age: 8, is_tax_unit_dependent: true}
+      younger2: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family1:
+        members: [parent1, older1, younger1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+      family2:
+        members: [parent2, older2, younger2]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+        oh_owf: {2026-01: 10}
+    tax_units:
+      return1: {members: [parent1, older1, younger1]}
+      return2: {members: [parent2, older2, younger2]}
+    households:
+      home1: {members: [parent1, older1, younger1], state_code: OH}
+      home2: {members: [parent2, older2, younger2], state_code: OH}
+  output:
+    tanf: [0, 120]
+    is_tanf_recipient_paid_or_withheld: [true, true]
+
+- name: Payments of zero entered for the whole year show no receipt
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 18_132}
+      older1: {age: 8, is_tax_unit_dependent: true}
+      younger1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family1:
+        members: [parent1, older1, younger1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+        oh_owf: {2026: 0}
+    tax_units:
+      return1: {members: [parent1, older1, younger1]}
+    households:
+      home1: {members: [parent1, older1, younger1], state_code: OH}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: Another family's entry for the year doesn't extend an entry for March
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income_before_lsr: 18_132}
+      older1: {age: 8, is_tax_unit_dependent: true}
+      younger1: {age: 5, is_tax_unit_dependent: true}
+      parent2: {age: 35, employment_income_before_lsr: 18_120}
+      older2: {age: 8, is_tax_unit_dependent: true}
+      younger2: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family1:
+        members: [parent1, older1, younger1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026-03: true}
+      family2:
+        members: [parent2, older2, younger2]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true}
+    tax_units:
+      return1: {members: [parent1, older1, younger1]}
+      return2: {members: [parent2, older2, younger2]}
+    households:
+      home1: {members: [parent1, older1, younger1], state_code: OH}
+      home2: {members: [parent2, older2, younger2], state_code: OH}
+  output:
+    # Eleven months of $9.50 are paid without the entry, and March is withheld.
+    tanf: [104.5, 120]
+    is_tanf_recipient_paid_or_withheld: [true, true]

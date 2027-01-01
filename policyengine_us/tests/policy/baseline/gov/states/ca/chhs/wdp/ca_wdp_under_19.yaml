@@ -1,0 +1,549 @@
+- name: A student aged 16 keeps coverage after January
+  period: 2026
+  input:
+    people:
+      student:
+        age: 16
+        employment_income: 86000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,335.83 < $3,325. 42 CFR 435.926 keeps coverage.
+        ca_wdp_eligible: true
+
+- name: A student aged 18 keeps coverage after January
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. 42 CFR 435.926 keeps coverage.
+        ca_wdp_eligible: true
+
+- name: A student aged 19 loses the student exclusion during the year
+  period: 2026
+  input:
+    people:
+      student:
+        age: 19
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. Only four months pass.
+        ca_wdp_eligible: false
+
+- name: A student aged 20 loses the student exclusion during the year
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        employment_income: 85000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      parent_unit:
+        members: [parent]
+    tax_units:
+      family:
+        members: [parent, student]
+    households:
+      home:
+        members: [parent, student]
+        state_code: CA
+  output:
+    people:
+      student:
+        # January leaves $2,294.17 < $3,325. Only four months pass.
+        ca_wdp_eligible: false
+
+- name: Cover for people under 19 ends with the month of the 19th birthday
+  period: 2026
+  input:
+    people:
+      february:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 19
+          2026-03: 19
+          2026-04: 19
+          2026-05: 19
+          2026-06: 19
+          2026-07: 19
+          2026-08: 19
+          2026-09: 19
+          2026-10: 19
+          2026-11: 19
+          2026-12: 19
+      february_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      june:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 19
+          2026-07: 19
+          2026-08: 19
+          2026-09: 19
+          2026-10: 19
+          2026-11: 19
+          2026-12: 19
+      june_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      july:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 19
+          2026-08: 19
+          2026-09: 19
+          2026-10: 19
+          2026-11: 19
+          2026-12: 19
+      july_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      december:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 19
+      december_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      next_year:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+      next_year_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      no_entry:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      no_entry_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+      february_lower_pay:
+        age: 18
+        employment_income: 79000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 19
+          2026-03: 19
+          2026-04: 19
+          2026-05: 19
+          2026-06: 19
+          2026-07: 19
+          2026-08: 19
+          2026-09: 19
+          2026-10: 19
+          2026-11: 19
+          2026-12: 19
+      february_lower_pay_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      february_unit:
+        members: [february]
+      february_parent_unit:
+        members: [february_parent]
+      june_unit:
+        members: [june]
+      june_parent_unit:
+        members: [june_parent]
+      july_unit:
+        members: [july]
+      july_parent_unit:
+        members: [july_parent]
+      december_unit:
+        members: [december]
+      december_parent_unit:
+        members: [december_parent]
+      next_year_unit:
+        members: [next_year]
+      next_year_parent_unit:
+        members: [next_year_parent]
+      no_entry_unit:
+        members: [no_entry]
+      no_entry_parent_unit:
+        members: [no_entry_parent]
+      february_lower_pay_unit:
+        members: [february_lower_pay]
+      february_lower_pay_parent_unit:
+        members: [february_lower_pay_parent]
+    tax_units:
+      family_1:
+        members: [february, february_parent]
+      family_2:
+        members: [june, june_parent]
+      family_3:
+        members: [july, july_parent]
+      family_4:
+        members: [december, december_parent]
+      family_5:
+        members: [next_year, next_year_parent]
+      family_6:
+        members: [no_entry, no_entry_parent]
+      family_7:
+        members: [february_lower_pay, february_lower_pay_parent]
+    households:
+      home_1:
+        members: [february, february_parent]
+        state_code: CA
+      home_2:
+        members: [june, june_parent]
+        state_code: CA
+      home_3:
+        members: [july, july_parent]
+        state_code: CA
+      home_4:
+        members: [december, december_parent]
+        state_code: CA
+      home_5:
+        members: [next_year, next_year_parent]
+        state_code: CA
+      home_6:
+        members: [no_entry, no_entry_parent]
+        state_code: CA
+      home_7:
+        members: [february_lower_pay, february_lower_pay_parent]
+        state_code: CA
+  output:
+    people:
+      february:
+        # January to April leave $2,710.83 < $3,325. From May on the exclusion is used up: $3,870.83 in May.
+        # Cover ends with February, so four months pass.
+        ca_wdp_eligible: false
+      june:
+        # Cover ends with June: six months.
+        ca_wdp_eligible: false
+      july:
+        # Cover ends with July: seven months.
+        ca_wdp_eligible: true
+      december:
+        # Under 19 until the last month.
+        ca_wdp_eligible: true
+      next_year:
+        # Under 19 all year: 42 CFR 435.926 keeps coverage.
+        ca_wdp_eligible: true
+      no_entry:
+        # Without monthly ages the yearly age of 18 counts for each month.
+        ca_wdp_eligible: true
+      february_lower_pay:
+        # (79,000 / 12 - 85) / 2 = $3,249.17 < $3,325 in every month, with or without the exclusion.
+        ca_wdp_eligible: true
+
+- name: A student aged 18 with $95,000 and no monthly ages keeps coverage
+  period: 2026
+  input:
+    people:
+      student:
+        age: 18
+        employment_income: 95000
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_dependent: true
+      student_parent:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 21600
+    marital_units:
+      student_unit:
+        members: [student]
+      student_parent_unit:
+        members: [student_parent]
+    tax_units:
+      family_1:
+        members: [student, student_parent]
+    households:
+      home_1:
+        members: [student, student_parent]
+        state_code: CA
+  output:
+    people:
+      student:
+        # The yearly age of 18 counts for each month.
+        ca_wdp_eligible: true
+
+- name: A monthly age entered once for the year is the age in every month
+  period: 2026
+  input:
+    people:
+      forty:
+        age: 40
+        monthly_age: 40
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+      nineteen:
+        age: 19
+        monthly_age: 19
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+      seventeen:
+        age: 17
+        monthly_age: 17
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [forty]
+      marital_unit_2:
+        members: [nineteen]
+      marital_unit_3:
+        members: [seventeen]
+    tax_units:
+      family_1:
+        members: [forty]
+      family_2:
+        members: [nineteen]
+      family_3:
+        members: [seventeen]
+    households:
+      home_1:
+        members: [forty]
+        state_code: CA
+      home_2:
+        members: [nineteen]
+        state_code: CA
+      home_3:
+        members: [seventeen]
+        state_code: CA
+  output:
+    people:
+      forty:
+        # Three months at (2,000 - 85) / 2 = 957.50 < 3,325, then 4,457.50. No cover under 19 at 40.
+        ca_wdp_eligible: false
+      nineteen:
+        # The same three months. Cover ends at 19.
+        ca_wdp_eligible: false
+      seventeen:
+        # January passes, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true
+
+- name: Monthly ages count without an age for the year
+  period: 2026
+  input:
+    people:
+      seventeen:
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        employment_income: 87000
+        ssi_earned_income:
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 9000
+          2026-05: 9000
+          2026-06: 9000
+          2026-07: 9000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+    marital_units:
+      marital_unit_1:
+        members: [seventeen]
+    tax_units:
+      family_1:
+        members: [seventeen]
+    households:
+      home_1:
+        members: [seventeen]
+        state_code: CA
+  output:
+    people:
+      seventeen:
+        # January passes, and cover under 19 keeps the rest of the year.
+        ca_wdp_eligible: true

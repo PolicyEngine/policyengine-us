@@ -1,0 +1,1971 @@
+# Each example runs alone and in both orders with another household.
+# R986-200-230 to -232: at most $2,000 including first-day cash.
+# R986-200-239: $700 wages less $100 and half the rest leaves $300.
+# $531 - $300 = $231 per paid month. The second test requires less
+# than $456, so support must exceed $144 against $600. At $144.01,
+# DWS 610-3 drops cents each month. $531 - $300 + $144.01 = $375.01,
+# so 12 x $375 = $4,500. With pension, $531 - $600 + $144.01 = $75.01,
+# so 12 x $75 = $900.
+# For three people use $662 less pension plus deductible support,
+# capped at $662. Before October 2022 two people get at most $399.
+# R986-200-204: school verification includes full-time attendance.
+
+- name: Bank 5000 and cash None alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: Bank 5000 and cash None first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: Bank 5000 and cash None last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 5000}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: Bank 5000 and cash 2000 in January alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: {2026-01: 2000}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 531
+
+- name: Bank 5000 and cash 2000 in January first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: {2026-01: 2000}}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [531, 6372]
+
+- name: Bank 5000 and cash 2000 in January last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 5000}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: {2026-01: 2000}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 531]
+
+- name: Bank 5000 and cash -1 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: -1}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: Bank 5000 and cash -1 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: -1}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: Bank 5000 and cash -1 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 5000}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: -1}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: Bank 5000 and cash 0 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372
+
+- name: Bank 5000 and cash 0 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 5000}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 0}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 5000 and cash 0 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 5000}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 0}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 1999.99 and cash None alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 1999.99}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372
+
+- name: Bank 1999.99 and cash None first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 1999.99}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 1999.99 and cash None last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 1999.99}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 2000 and cash None alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 2000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372
+
+- name: Bank 2000 and cash None first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 2000}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 2000 and cash None last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 2000}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: Bank 2000.01 and cash None alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 2000.01}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: Bank 2000.01 and cash None first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, bank_account_assets: 2000.01}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], ut_fep_cash_assets: 1000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: Bank 2000.01 and cash None last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, bank_account_assets: 2000.01}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], ut_fep_cash_assets: 1000}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: Reported all year alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: true}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2772
+
+- name: Reported all year first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: true}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [2772, 6372]
+
+- name: Reported all year last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child], receives_tanf: true}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 2772]
+
+- name: Reported January alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: {2026-01: true}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2772
+
+- name: Reported January first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: {2026-01: true}}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [2772, 6372]
+
+- name: Reported January last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child], receives_tanf: {2026-01: true}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 2772]
+
+- name: Reported from March alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true,
+    2026-12: true}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2310
+
+- name: Reported from March first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true,
+    2026-12: true}}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [2310, 6372]
+
+- name: Reported from March last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child], receives_tanf: {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true,
+    2026-11: true, 2026-12: true}}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 2310]
+
+- name: Paid all year alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: RECEIVED}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2772
+
+- name: Paid all year first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: RECEIVED}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [2772, 6372]
+
+- name: Paid all year last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: RECEIVED}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 2772]
+
+- name: Paid December alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: {2025-12: RECEIVED}}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 2772
+
+- name: Paid December first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: {2025-12: RECEIVED}}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [2772, 6372]
+
+- name: Paid December last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400, ut_fep_received_cash_assistance: {2025-12: RECEIVED}}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 2772]
+
+- name: First application alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: First application first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: First application last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: Nonparent partner alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+      adult: {age: 32, person_id: 2, child_support_expense: 6720}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    ut_fep: 1224
+
+- name: Nonparent partner first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+      adult: {age: 32, person_id: 2, child_support_expense: 6720}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [1224, 7944]
+
+- name: Nonparent partner last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      second_child: {age: 5, person_id: 3, parent_1_id: 1}
+      second_adult: {age: 32, person_id: 2, child_support_expense: 6720}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 1224]
+
+- name: Both parents alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      adult: {age: 32, person_id: 2, child_support_expense: 6720}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    ut_fep: 7944
+
+- name: Both parents first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      adult: {age: 32, person_id: 2, child_support_expense: 6720}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 7944]
+
+- name: Both parents last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, person_id: 1, pension_income: 6720, own_children_in_household: 1}
+      second_child: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      second_adult: {age: 32, person_id: 2, child_support_expense: 6720}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 7944]
+
+- name: Adult age 65 with counts False alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600}
+      child: {age: 5}
+      adult: {age: 65, child_support_expense: 2400}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
+
+- name: Adult age 65 with counts False first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600}
+      child: {age: 5}
+      adult: {age: 65, child_support_expense: 2400}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
+
+- name: Adult age 65 with counts False last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600}
+      second_child: {age: 5}
+      second_adult: {age: 65, child_support_expense: 2400}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
+
+- name: Adult age 65 with counts True alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 65, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: 0
+
+- name: Adult age 65 with counts True first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 65, child_support_expense: 2400, own_children_in_household: 1}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the first family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [0, 7944]
+
+- name: Adult age 65 with counts True last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      second_child: {age: 5}
+      second_adult: {age: 65, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    # R986-200-205(2)(a): the model pays SSI to the adult of 65, who leaves
+    # the last family. Two people count, and $6,600 / 12 = $550 of pension isn't below
+    # their $456 limit.
+    ut_fep: [7944, 0]
+
+- name: Adult age 41 with counts True alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 41, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    ut_fep: 3744
+
+- name: Adult age 41 with counts True first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 41, child_support_expense: 2400, own_children_in_household: 1}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [3744, 7944]
+
+- name: Adult age 41 with counts True last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      second_child: {age: 5}
+      second_adult: {age: 41, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 3744]
+
+- name: Adult age 42 with counts True alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 42, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    ut_fep: 1344
+
+- name: Adult age 42 with counts True first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 42, child_support_expense: 2400, own_children_in_household: 1}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [1344, 7944]
+
+- name: Adult age 42 with counts True last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      second_child: {age: 5}
+      second_adult: {age: 42, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 1344]
+
+- name: Adult age 43 with counts True alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 43, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+  output:
+    ut_fep: 1344
+
+- name: Adult age 43 with counts True first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      child: {age: 5}
+      adult: {age: 43, child_support_expense: 2400, own_children_in_household: 1}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [1344, 7944]
+
+- name: Adult age 43 with counts True last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600, own_children_in_household: 1}
+      second_child: {age: 5}
+      second_adult: {age: 43, child_support_expense: 2400, own_children_in_household: 1}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [7944, 1344]
+
+- name: Married couple alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600}
+      child: {age: 5}
+      adult: {age: 32, child_support_expense: 2400}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child, adult]}
+    marital_units:
+      couple: {members: [parent, adult]}
+      minor: {members: [child]}
+  output:
+    ut_fep: 3744
+
+- name: Married couple first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 6600}
+      child: {age: 5}
+      adult: {age: 32, child_support_expense: 2400}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+      second_adult: {age: 32, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child, adult]}
+      second_return: {members: [second_parent, second_child]}
+      second_other: {members: [second_adult]}
+    marital_units:
+      couple: {members: [parent, adult]}
+      minor: {members: [child]}
+      second_couple: {members: [second_parent]}
+      second_minor: {members: [second_child]}
+      second_other: {members: [second_adult]}
+  output:
+    ut_fep: [3744, 7944]
+
+- name: Married couple last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      adult: {age: 32, ssi: 0}
+      second_parent: {age: 30, pension_income: 6600}
+      second_child: {age: 5}
+      second_adult: {age: 32, child_support_expense: 2400}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+      second_unit: {members: [second_parent, second_child, second_adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: UT}
+      second_home: {members: [second_parent, second_child, second_adult], state_code: UT}
+    tax_units:
+      return: {members: [parent, child]}
+      other: {members: [adult]}
+      second_return: {members: [second_parent, second_child, second_adult]}
+    marital_units:
+      couple: {members: [parent]}
+      minor: {members: [child]}
+      other: {members: [adult]}
+      second_couple: {members: [second_parent, second_adult]}
+      second_minor: {members: [second_child]}
+  output:
+    ut_fep: [7944, 3744]
+
+- name: Reported SSI alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 1200, child_support_expense: 1200, receives_ssi: true}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
+
+- name: Reported SSI first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pension_income: 1200, child_support_expense: 1200, receives_ssi: true}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
+
+- name: Reported SSI last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, pension_income: 1200, child_support_expense: 1200, receives_ssi: true}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
+
+- name: Calculated SSI alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, pension_income: 1200, child_support_expense: 1200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
+
+- name: Calculated SSI first
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, pension_income: 1200, child_support_expense: 1200}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
+
+- name: Calculated SSI last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 66, pension_income: 1200, child_support_expense: 1200}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
+
+- name: employment_income and monthly support 143.99 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1727.88, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: employment_income and monthly support 143.99 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1727.88, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: employment_income and monthly support 143.99 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1727.88, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: employment_income and monthly support 144 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: employment_income and monthly support 144 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: employment_income and monthly support 144 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1728, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: employment_income and monthly support 144.01 alone
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728.12, employment_income: 8400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4500
+
+- name: employment_income and monthly support 144.01 first
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728.12, employment_income: 8400}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4500, 6372]
+
+- name: employment_income and monthly support 144.01 last
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1728.12, employment_income: 8400}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 4500]
+
+- name: pension_income and monthly support 143.99 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1727.88, pension_income: 7200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: pension_income and monthly support 143.99 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1727.88, pension_income: 7200}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: pension_income and monthly support 143.99 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1727.88, pension_income: 7200}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: pension_income and monthly support 144 alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728, pension_income: 7200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: pension_income and monthly support 144 first
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728, pension_income: 7200}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: pension_income and monthly support 144 last
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1728, pension_income: 7200}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: pension_income and monthly support 144.01 alone
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728.12, pension_income: 7200}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 900
+
+- name: pension_income and monthly support 144.01 first
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, child_support_expense: 1728.12, pension_income: 7200}
+      child: {age: 5}
+      second_parent: {age: 30, ssi: 0}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [900, 6372]
+
+- name: pension_income and monthly support 144.01 last
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      parent: {age: 30, ssi: 0}
+      child: {age: 5}
+      second_parent: {age: 30, child_support_expense: 1728.12, pension_income: 7200}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 900]
+
+- name: School answer VERIFIED alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: VERIFIED}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372
+
+- name: School answer VERIFIED first
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: VERIFIED}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: School answer VERIFIED last
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: VERIFIED}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: School answer NOT_VERIFIED alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: NOT_VERIFIED}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 0
+
+- name: School answer NOT_VERIFIED first
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: NOT_VERIFIED}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [0, 6372]
+
+- name: School answer NOT_VERIFIED last
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true, ut_fep_school_completion_verified: NOT_VERIFIED}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 0]
+
+- name: School answer None alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 6372
+
+- name: School answer None first
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: School answer None last
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      second_parent: {age: 40}
+      second_child: {age: 18, is_in_secondary_school: true}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [6372, 6372]
+
+- name: No income in 2008 alone
+  period: 2008
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4788
+
+- name: No income in 2008 first
+  period: 2008
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, receives_ssi: false}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]
+
+- name: No income in 2008 last
+  period: 2008
+  input:
+    people:
+      parent: {age: 30, receives_ssi: false}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]
+
+- name: No income in 2010 alone
+  period: 2010
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4788
+
+- name: No income in 2010 first
+  period: 2010
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, receives_ssi: false}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]
+
+- name: No income in 2010 last
+  period: 2010
+  input:
+    people:
+      parent: {age: 30, receives_ssi: false}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]
+
+- name: No income in 2011 alone
+  period: 2011
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output:
+    ut_fep: 4788
+
+- name: No income in 2011 first
+  period: 2011
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, receives_ssi: false}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]
+
+- name: No income in 2011 last
+  period: 2011
+  input:
+    people:
+      parent: {age: 30, receives_ssi: false}
+      child: {age: 5}
+      second_parent: {age: 30}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep: [4788, 4788]

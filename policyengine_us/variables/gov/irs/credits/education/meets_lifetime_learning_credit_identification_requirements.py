@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class meets_lifetime_learning_credit_identification_requirements(Variable):
@@ -15,7 +16,7 @@ class meets_lifetime_learning_credit_identification_requirements(Variable):
     def formula(person, period, parameters):
         llc = parameters(period).gov.irs.credits.education.lifetime_learning_credit
         if not llc.eligibility.requires_qualifying_ssn:
-            return person("has_tin", period)
+            return has_taxpayer_number(person, period)
 
         # Section 25A(g)(1)(C) gives "social security number" the meaning it has
         # in section 24(h)(7).

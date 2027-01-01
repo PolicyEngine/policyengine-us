@@ -464,3 +464,53 @@
   output:
     # Line 1: 0. Line 3: 0. Line 5: 0 + 1,140.
     or_federal_tax_liability_subtraction: 1_140
+
+- name: 2024 OR-40 Table 4 third bracket for single filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 132_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for separate filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 132_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 2_475
+
+- name: 2024 OR-40 Table 4 third bracket for joint filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: JOINT
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for head of household filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: HEAD_OF_HOUSEHOLD
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950
+
+- name: 2024 OR-40 Table 4 third bracket for surviving spouse filers
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SURVIVING_SPOUSE
+    adjusted_gross_income: 264_000
+    income_tax_before_refundable_credits: 20_000
+  output:
+    or_federal_tax_liability_subtraction: 4_950

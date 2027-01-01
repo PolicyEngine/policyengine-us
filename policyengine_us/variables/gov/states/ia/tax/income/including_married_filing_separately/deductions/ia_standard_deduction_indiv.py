@@ -49,7 +49,12 @@ class ia_standard_deduction_indiv(Variable):
                 aged_blind_per_person
                 * fed_p.standard.aged_or_blind.amount[filing_status]
             )
-            deduction = basic_half + additional_per_person
+            # 26 U.S.C. 63(c)(6)(A) makes federal line 12e zero, extra amounts
+            # included, for a separate filer whose spouse itemizes.
+            federal_deduction = person.tax_unit("standard_deduction", period)
+            deduction = where(
+                federal_deduction > 0, basic_half + additional_per_person, 0
+            )
         else:
             deduction = p.amount[filing_status]
 

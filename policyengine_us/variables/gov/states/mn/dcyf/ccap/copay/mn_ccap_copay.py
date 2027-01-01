@@ -41,7 +41,8 @@ def _scheduled_biweekly_copay(spm_unit, period, parameters):
 
 def _prior_months_in_eligibility_period(spm_unit, period):
     # Only consecutive months of reported enrollment establish a history.
-    # Count from the first such month and restart at each annual renewal.
+    # Count back to each family's most recent reported renewal or enrollment
+    # start. Without a more recent boundary, retain the annual fallback.
     enrolled = np.ones(spm_unit.count, dtype=bool)
     months = np.zeros(spm_unit.count, dtype=int)
     while period.start.year >= FIRST_MODELED_YEAR and has_input_for_period(
@@ -51,6 +52,10 @@ def _prior_months_in_eligibility_period(spm_unit, period):
         if not enrolled.any():
             break
         months += enrolled
+        if has_input_for_period(
+            spm_unit.simulation, "mn_ccap_at_redetermination", period
+        ):
+            enrolled &= ~spm_unit("mn_ccap_at_redetermination", period)
         period = period.offset(-1)
     return max_(months - 1, 0) % MONTHS_IN_YEAR
 
@@ -63,6 +68,7 @@ class mn_ccap_copay(Variable):
     definition_period = MONTH
     defined_for = StateCode.MN
     reference = (
+        "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413O-ENG#page=6",
         "https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6413N-ENG#page=6",
         "https://www.revisor.mn.gov/statutes/2024/cite/142E.15#stat.142E.15.2",
         "https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=CCAP_0621",

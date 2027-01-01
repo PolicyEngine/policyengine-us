@@ -55,3 +55,16 @@
     state_code: CA
   output:
     ca_oc_general_relief_receives_other_cash_assistance: true
+
+- name: A CalWORKs recipient with a withheld payment still counts as receiving aid.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 30
+    # $12,000 - $11,940 = $60 a year, or $5 a month withheld.
+    ca_tanf_eligible: true
+    ca_tanf_maximum_payment: 12_000
+    ca_tanf_countable_income_recipient: 11_940
+    in_oc: true
+  output:
+    ca_oc_general_relief_receives_other_cash_assistance: true

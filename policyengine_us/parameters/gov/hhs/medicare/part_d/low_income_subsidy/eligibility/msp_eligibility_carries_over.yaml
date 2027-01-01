@@ -1,0 +1,12 @@
+description: Medicare carries the Part D low-income subsidy into the next calendar year for people eligible for a Medicare Savings Program in July through December, if this is true.
+values:
+  2006-01-01: false
+  2010-06-07: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Medicare Part D low-income subsidy carryover from Medicare Savings Program eligibility
+  reference:
+    - title: 42 CFR § 423.773(c)(2)(ii) - Deemed eligibility, as amended at 75 FR 19825, effective June 7, 2010
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol3/pdf/CFR-2025-title42-vol3-part423-subpartP.pdf#page=3

@@ -32,4 +32,8 @@ class id_iccp_eligible_child(Variable):
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
-        return age_eligible & immigration_eligible
+        return (
+            age_eligible
+            & immigration_eligible
+            & ~person("id_iccp_outside_family", period)
+        )

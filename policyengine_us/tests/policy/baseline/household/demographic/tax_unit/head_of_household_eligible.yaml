@@ -1367,3 +1367,583 @@
     filing_status: [SINGLE, SINGLE]
     standard_deduction: [16_100, 16_100]
     ny_exemptions: [0, 0]
+
+- name: A mother whose taxable care benefits make more of her Social Security taxable fails the gross income test in 2025.
+  period: 2025
+  input:
+    people:
+      filer: {age: 47, is_tax_unit_head: true, employment_income: 65_000}
+      mother:
+        age: 66
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        # Box 1 wages of $3,600 plus $1,000 in box 10.
+        employment_income: 4_600
+        dependent_care_employer_benefits: 1_000
+        tax_exempt_interest_income: 10_000
+        social_security_retirement: 28_000
+    tax_units:
+      unit: {members: [filer, mother]}
+    households:
+      home:
+        members: [filer, mother]
+        state_code: TX
+  output:
+    # IRC 86(b): 3,600 + 1,000 + 10,000 + 28,000 / 2 = 28,600, which is 3,600
+    # above the base amount. Half of that is taxable.
+    dependent_taxable_social_security: [0, 1_800]
+    # IRC 152(d)(1)(B): her gross income is 3,600 + 1,000 + 1,800 = 6,400, not
+    # less than 5,200 (Rev. Proc. 2024-40 section 2.24). Even without the 1,000
+    # it is 5,400.
+    filing_status: SINGLE
+    standard_deduction: 15_750
+    # 65,000 - 15,750 = 49,250. Table 3: 5,578.50 + 22% x (49,250 - 48,475).
+    # As a head of household the filer had 4,625.
+    income_tax_before_credits: 5_749
+
+- name: A separated filer cannot qualify under IRC 7703(b) through a younger sibling
+  period: 2026
+  input: &separated_sibling
+    people: &siblings
+      a: &adult {person_id: 1, parent_1_id: 99, age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {person_id: 2, age: 38, is_separated: true}
+      child: &young {person_id: 3, parent_1_id: 99, age: 8, is_related_to_head_or_spouse: true}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [child]}
+    tax_units:
+      a: {members: [a, child], eitc_spouses_lived_apart_last_six_months: true}
+      b: {members: [b], wi_unemployment_lived_with_spouse: true}
+    households:
+      a: {members: [a, child], state_code: WI}
+      b: {members: [b], state_code: WI}
+  output:
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: A child naming the separated filer takes priority over a shared parent ID
+  period: 2026
+  input:
+    <<: *separated_sibling
+    people:
+      <<: *siblings
+      child: {<<: *young, parent_2_id: 1}
+  output:
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: An unmarried filer can qualify through a younger sibling under IRC 2(b)
+  period: 2026
+  input:
+    people:
+      a: {<<: *adult, is_separated: false}
+      child: *young
+    tax_units:
+      a: {members: [a, child]}
+    households:
+      a: {members: [a, child], state_code: WI}
+  output:
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- name: A dependent adult daughter meets IRC 7703(b) while her child qualifies the grandmother under IRC 2(b)
+  period: 2026
+  input: &three_generations
+    people: &generations
+      grandmother: {person_id: 1, age: 50, is_separated: true, employment_income: 30_000}
+      parent: &daughter {person_id: 2, parent_1_id: 1, age: 22}
+      grandchild: {person_id: 3, parent_1_id: 2, age: 2}
+    marital_units: &individuals
+      grandmother: {members: [grandmother]}
+      parent: {members: [parent]}
+      grandchild: {members: [grandchild]}
+    tax_units:
+      grandmother: {members: [grandmother, parent, grandchild]}
+    households:
+      home: {members: [grandmother, parent, grandchild], state_code: WI}
+  output: &head_result
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    # (30,000 - 24,150) x 10%
+    income_tax_before_credits: 585
+
+- name: A grandchild alone on the grandmother's return cannot meet IRC 7703(b)
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      parent: {<<: *daughter, employment_income: 30_000}
+    tax_units:
+      grandmother: {members: [grandmother, grandchild]}
+      parent: {members: [parent]}
+  output:
+    filing_status: [SEPARATE, SINGLE]
+    tax_units:
+      grandmother:
+        head_of_household_eligible: false
+        # 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12%
+        income_tax_before_credits: 1_420
+
+- name: A decree lets a sibling qualify the filer under IRC 7703(a)(2) and 2(b)
+  period: 2026
+  input: &decree_home
+    people: &decree_people
+      filer: &decree_filer {person_id: 4, parent_1_id: 98, age: 35, is_separated: true, is_separated_under_decree: true, employment_income: 30_000}
+      sibling: {person_id: 5, parent_1_id: 98, age: 8}
+    marital_units: &decree_units
+      filer: {members: [filer]}
+      sibling: {members: [sibling]}
+    tax_units:
+      filer: {members: [filer, sibling]}
+    households:
+      home: {members: [filer, sibling], state_code: WI}
+  output: *head_result
+
+- name: A shared parent alone does not meet IRC 7703(b) without a decree
+  period: 2026
+  input:
+    <<: *decree_home
+    people:
+      <<: *decree_people
+      filer: {<<: *decree_filer, is_separated_under_decree: false}
+  output:
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    income_tax_before_credits: 1_420
+
+- name: A dependent daughter and a decree each affect only their own household
+  period: 2026
+  input:
+    people:
+      <<: [*generations, *decree_people]
+      other: {person_id: 6, parent_1_id: 97, age: 35, is_separated: true, employment_income: 30_000}
+      brother: {person_id: 7, parent_1_id: 97, age: 8}
+    marital_units:
+      <<: [*individuals, *decree_units]
+      other: {members: [other]}
+      brother: {members: [brother]}
+    tax_units:
+      grandmother: {members: [grandmother, parent, grandchild]}
+      filer: {members: [filer, sibling]}
+      other: {members: [other, brother]}
+    households:
+      grandmother: {members: [grandmother, parent, grandchild], state_code: WI}
+      filer: {members: [filer, sibling], state_code: WI}
+      other: {members: [other, brother], state_code: WI}
+  output:
+    head_of_household_eligible: [true, true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 585, 1_420]
+
+- name: A permanently and totally disabled adult son meets IRC 7703(b) with his child on the return
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      parent: {person_id: 2, parent_1_id: 1, age: 30, is_permanently_and_totally_disabled: true}
+  output: *head_result
+
+- name: A dependent adult without parent IDs may be the separated filer's reported child
+  period: 2026
+  input: &adult_home
+    people: &adult_people
+      older: &older {person_id: 11, parent_1_id: 91, parent_2_id: 92, age: 55, is_separated: true, employment_income: 30_000, own_children_in_household: 1}
+      young: {person_id: 12, parent_1_id: 91, parent_2_id: 92, age: 8}
+      grown: &grown {person_id: 13, age: 30}
+    marital_units: &adult_units
+      older: {members: [older]}
+      young: {members: [young]}
+      grown: {members: [grown]}
+    tax_units:
+      older: &adult_return {members: [older, young, grown]}
+    households:
+      older: {<<: *adult_return, state_code: WI}
+  output: *head_result
+
+- name: Missing parent IDs preserve eligibility even without a child count
+  period: 2026
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      older: {person_id: 11, parent_1_id: 91, parent_2_id: 92, age: 55, is_separated: true, employment_income: 30_000}
+  output: *head_result
+
+- name: The dependent adult may be a permanently disabled child
+  period: 2026
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      grown: {<<: *grown, is_permanently_and_totally_disabled: true}
+  output: *head_result
+
+- name: Two dependent siblings cannot satisfy the separated filer's child requirement
+  period: 2026
+  input:
+    people: &two_siblings
+      second: {person_id: 21, parent_1_id: 93, parent_2_id: 94, age: 55, is_separated: true, employment_income: 30_000}
+      little: {person_id: 22, parent_1_id: 93, parent_2_id: 94, age: 8}
+      big: {person_id: 23, parent_1_id: 93, parent_2_id: 94, age: 30}
+    marital_units: &second_units
+      second: {members: [second]}
+      little: {members: [little]}
+      big: {members: [big]}
+    tax_units:
+      second: &second_return {members: [second, little, big]}
+    households:
+      second: {<<: *second_return, state_code: WI}
+  output: &separate_result
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    # 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12%
+    income_tax_before_credits: 1_420
+
+- name: An unlinked adult child preserves the 2018 head of household deduction of 18,000
+  period: 2018
+  input: &earlier_adult
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      older: {<<: *older, employment_income: 18_000}
+  output:
+    income_tax_before_credits: 0
+
+- name: An unlinked adult child preserves the 2016 head of household deduction
+  period: 2016
+  input: *earlier_adult
+  output:
+    standard_deduction: 9_300
+
+- name: A half sibling who is the separated spouse's child is a stepchild
+  period: 2026
+  input: &step_home
+    people: &step_people
+      step: &step {person_id: 31, parent_1_id: 95, age: 35, is_separated: true, employment_income: 30_000}
+      partner: {person_id: 32, age: 42, is_separated: true}
+      half: &half {person_id: 33, parent_1_id: 95, parent_2_id: 32, age: 8}
+    marital_units: &step_units
+      couple: {members: [step, partner]}
+      half: {members: [half]}
+    tax_units: &step_returns
+      step: &step_return {members: [step, half]}
+      partner: &partner_return {members: [partner]}
+    households: &step_homes
+      step: {<<: *step_return, state_code: WI}
+      partner: {<<: *partner_return, state_code: WI}
+  output:
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 0]
+
+- name: A stepchild linked through the spouse qualifies the filer in 2018
+  period: 2018
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      step: {<<: *step, employment_income: 18_000}
+  output:
+    income_tax_before_credits: [0, 0]
+
+- name: A half sibling naming an absent parent instead of the spouse
+  period: 2026
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      half: {<<: *half, parent_2_id: 96}
+  output:
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+    income_tax_before_credits: [1_420, 0]
+
+- name: A sibling placed in foster care all year qualifies under IRC 152(f)(1)(C)
+  period: 2026
+  input: &foster_home
+    people: &foster_people
+      caregiver: {person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: &placed {person_id: 42, parent_1_id: 81, parent_2_id: 82, age: 8, is_in_foster_care: true}
+    marital_units: &foster_units
+      caregiver: {members: [caregiver]}
+      placed: {members: [placed]}
+    tax_units:
+      caregiver: &foster_return {members: [caregiver, placed]}
+    households:
+      caregiver: {<<: *foster_return, state_code: WI}
+  output: *head_result
+
+- name: A resident sibling in foster care only in March also qualifies
+  period: 2026
+  input:
+    <<: *foster_home
+    people:
+      <<: *foster_people
+      placed:
+        <<: *placed
+        # End the placement explicitly so March does not carry into December.
+        is_in_foster_care:
+          2026-01: false
+          2026-02: false
+          2026-03: true
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output: *head_result
+
+- name: A sibling without a placement leaves the filer married filing separately
+  period: 2026
+  input:
+    people: &ordinary_people
+      eldest: {person_id: 51, parent_1_id: 83, parent_2_id: 84, age: 35, is_separated: true, employment_income: 30_000}
+      youngest: {person_id: 52, parent_1_id: 83, parent_2_id: 84, age: 8}
+    marital_units: &ordinary_units
+      eldest: {members: [eldest]}
+      youngest: {members: [youngest]}
+    tax_units:
+      eldest: &ordinary_return {members: [eldest, youngest]}
+    households:
+      eldest: {<<: *ordinary_return, state_code: WI}
+  output: *separate_result
+
+- name: The adult child, stepchild and foster child affect only their own returns
+  period: 2026
+  input: &mixed_homes
+    people:
+      <<: [*adult_people, *two_siblings, *step_people, *foster_people, *ordinary_people]
+    marital_units:
+      <<: [*adult_units, *second_units, *step_units, *foster_units, *ordinary_units]
+    tax_units:
+      older: *adult_return
+      second: *second_return
+      step: *step_return
+      partner: *partner_return
+      caregiver: *foster_return
+      eldest: *ordinary_return
+    households:
+      older: {<<: *adult_return, state_code: WI}
+      second: {<<: *second_return, state_code: WI}
+      step: {<<: *step_return, state_code: WI}
+      partner: {<<: *partner_return, state_code: WI}
+      caregiver: {<<: *foster_return, state_code: WI}
+      eldest: {<<: *ordinary_return, state_code: WI}
+  output: &mixed_results
+    head_of_household_eligible: [true, false, true, false, true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 1_420, 585, 0, 585, 1_420]
+
+- name: Explicit defaults leave the five families' results unchanged
+  period: 2026
+  input:
+    <<: *mixed_homes
+    people:
+      older: {<<: *older, is_in_foster_care: false}
+      young: {<<: &defaults {own_children_in_household: 0, is_in_foster_care: false}, person_id: 12, parent_1_id: 91, parent_2_id: 92, age: 8}
+      grown: {<<: [*grown, *defaults], parent_1_id: 0, parent_2_id: 0}
+      second: {<<: *defaults, person_id: 21, parent_1_id: 93, parent_2_id: 94, age: 55, is_separated: true, employment_income: 30_000}
+      little: {<<: *defaults, person_id: 22, parent_1_id: 93, parent_2_id: 94, age: 8}
+      big: {<<: *defaults, person_id: 23, parent_1_id: 93, parent_2_id: 94, age: 30}
+      step: {<<: [*step, *defaults], parent_2_id: 0}
+      partner: {<<: *defaults, person_id: 32, parent_1_id: 0, parent_2_id: 0, age: 42, is_separated: true}
+      half: {<<: [*half, *defaults]}
+      caregiver: {<<: *defaults, person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: {<<: *placed, own_children_in_household: 0}
+      eldest: {<<: *defaults, person_id: 51, parent_1_id: 83, parent_2_id: 84, age: 35, is_separated: true, employment_income: 30_000}
+      youngest: {<<: *defaults, person_id: 52, parent_1_id: 83, parent_2_id: 84, age: 8}
+  output: *mixed_results
+
+# IRC 7703(b)(1): a child for whom the filer "would be so entitled but for
+# section 152(e)" counts. The brother then qualifies the filer under 2(b).
+- name: A resident son whom the father claims under a release keeps the mother's status
+  period: 2026
+  input: &released_home
+    people: &released_people
+      mother: {person_id: 61, parent_1_id: 85, age: 35, is_separated: true, employment_income: 30_000}
+      brother: {person_id: 62, parent_1_id: 85, age: 8}
+      father: {person_id: 63, age: 40, is_separated: true}
+      # He doesn't live with the father, whose return this entry is about.
+      son: {person_id: 64, parent_1_id: 61, parent_2_id: 63, age: 10, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+    marital_units: &released_units
+      parents: {members: [mother, father]}
+      brother: {members: [brother]}
+      son: {members: [son]}
+    tax_units: &released_returns
+      mother: {members: [mother, brother]}
+      father: {members: [father, son]}
+    families: &released_homes
+      mother: {members: [mother, brother, son]}
+      father: {members: [father]}
+    spm_units: *released_homes
+    households:
+      mother: {members: [mother, brother, son], state_code: WI}
+      father: {members: [father], state_code: WI}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    # (30,000 - 24,150) x 10%
+    income_tax_before_credits: [585, 0]
+
+- name: A son who lives with the father doesn't keep the mother's status
+  period: 2026
+  input:
+    <<: *released_home
+    people:
+      <<: *released_people
+      son: {person_id: 64, parent_1_id: 61, parent_2_id: 63, age: 10}
+    families: &fathers_homes
+      mother: {members: [mother, brother]}
+      father: {members: [father, son]}
+    spm_units: *fathers_homes
+    households:
+      mother: {members: [mother, brother], state_code: WI}
+      father: {members: [father, son], state_code: WI}
+  output:
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD]
+    # 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12%
+    income_tax_before_credits: [1_420, 0]
+
+- name: A released son affects only his own mother's return
+  period: 2026
+  input:
+    people:
+      <<: [*ordinary_people, *released_people]
+    marital_units:
+      <<: [*ordinary_units, *released_units]
+    tax_units: &released_mixed
+      <<: *released_returns
+      eldest: *ordinary_return
+    families: *released_mixed
+    spm_units: *released_mixed
+    households:
+      mother: {members: [mother, brother, son], state_code: WI}
+      father: {members: [father], state_code: WI}
+      eldest: {<<: *ordinary_return, state_code: WI}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE, SEPARATE]
+    income_tax_before_credits: [585, 0, 1_420]
+
+# Core carries an entry forward, so a placement entered for December 2025
+# lasts until the no for October 2026.
+- name: A placement entered for the December before lasts into the year
+  period: 2026
+  input: &carried_home
+    <<: *foster_home
+    people: &carried_people
+      <<: *foster_people
+      placed: {person_id: 42, parent_1_id: 81, parent_2_id: 82, age: 8, is_in_foster_care: {2025-12: true, 2026-10: false}}
+  output: *head_result
+
+- name: Another family's January entry leaves that placement alone
+  period: 2026
+  input: &two_placements
+    people:
+      <<: *carried_people
+      other: &other_caregiver {person_id: 71, parent_1_id: 86, age: 35, is_separated: true, employment_income: 30_000}
+      ward: &other_ward {person_id: 72, parent_1_id: 86, age: 8, is_in_foster_care: {2026-01: true}}
+    marital_units: &placement_units
+      <<: *foster_units
+      other: {members: [other]}
+      ward: {members: [ward]}
+    tax_units: &placement_returns
+      caregiver: *foster_return
+      other: &other_return {members: [other, ward]}
+    households: &placement_homes
+      caregiver: {<<: *foster_return, state_code: WI}
+      other: {<<: *other_return, state_code: WI}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    income_tax_before_credits: [585, 585]
+
+- name: The same two placements with the January entry first
+  period: 2026
+  input:
+    people:
+      other: *other_caregiver
+      ward: *other_ward
+      <<: *carried_people
+    marital_units: *placement_units
+    tax_units:
+      other: *other_return
+      caregiver: *foster_return
+    households: *placement_homes
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    income_tax_before_credits: [585, 585]
+
+- name: A placement that ended in December doesn't count beside another family's
+  period: 2026
+  input:
+    <<: *two_placements
+    people:
+      <<: *carried_people
+      placed: {person_id: 42, parent_1_id: 81, parent_2_id: 82, age: 8, is_in_foster_care: {2025-12: true, 2026-01: false}}
+      other: *other_caregiver
+      ward: *other_ward
+  output:
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD]
+    income_tax_before_credits: [1_420, 585]
+
+# IRC 7703(b)(1) and 152(f)(1)(C): a sibling qualifies through a foster
+# placement still in effect in January. Each child's latest answer controls.
+# Head of household: (30,000 - 24,150) x 10% = 585.
+# Separate: 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12% = 1,420.
+- name: Another family's December answer leaves a November placement alone
+  period: 2026
+  input:
+    <<: *two_placements
+    people:
+      <<: *carried_people
+      placed: &november_placement {<<: *placed, is_in_foster_care: {2025-11: true}}
+      other: *other_caregiver
+      ward: &december_no {<<: *other_ward, is_in_foster_care: {2025-12: false}}
+  output: &head_then_separate
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585.0000, 1420.0000]
+
+- name: The December answer comes first beside a November placement
+  period: 2026
+  input: &reversed_placements
+    marital_units: *placement_units
+    tax_units:
+      other: *other_return
+      caregiver: *foster_return
+    households:
+      other: {<<: *other_return, state_code: WI}
+      caregiver: {<<: *foster_return, state_code: WI}
+    people:
+      other: *other_caregiver
+      ward: *december_no
+      caregiver: &placed_caregiver {person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: *november_placement
+  output: &separate_then_head
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD]
+    income_tax_before_credits: [1420.0000, 585.0000]
+
+- name: A December answer ending a November placement overrides the earlier yes
+  period: 2026
+  input:
+    <<: *two_placements
+    people:
+      <<: *carried_people
+      placed: &ended_placement {<<: *placed, is_in_foster_care: {2025-11: true, 2025-12: false}}
+      other: *other_caregiver
+      ward: &december_yes {<<: *other_ward, is_in_foster_care: {2025-12: true}}
+  output: *separate_then_head
+
+- name: A December answer starting a placement comes first beside an ended one
+  period: 2026
+  input:
+    <<: *reversed_placements
+    people:
+      other: *other_caregiver
+      ward: *december_yes
+      caregiver: *placed_caregiver
+      placed: *ended_placement
+  output: *head_then_separate

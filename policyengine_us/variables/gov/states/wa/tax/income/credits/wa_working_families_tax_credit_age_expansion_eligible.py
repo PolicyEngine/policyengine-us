@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_requirement_met,
     eitc_filing_status_eligible,
@@ -39,7 +40,7 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         age_spouse = tax_unit("age_spouse", period)
         filer_meets_min_age = (age_head >= p.min_age) | (age_spouse >= p.min_age)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         filers_have_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         # ESSB 6346 Sec. 901(2)(a)(ii)(D) relaxes the age test. Without a
         # qualifying child with a TIN, neither filer can be another taxpayer's
@@ -69,18 +70,18 @@ class wa_working_families_tax_credit_age_expansion_eligible(Variable):
         )
         # RCW 82.08.0206(2)(b) earned income, as in wa_working_families_tax_credit.
         earnings = tax_unit("eitc_earned_income", period)
-        agi = tax_unit("adjusted_gross_income", period)
-        # ESSB 6346 Sec. 901(2)(a)(ii)(C) makes the age-expansion path eligible
-        # when income is "equal to or less than" the maximum qualifying income,
-        # so this ceiling test is inclusive (`<=`) -- unlike the main
-        # wa_working_families_tax_credit variable, whose pre-2028 baseline path
-        # uses the strict `<` of WAC 458-20-285(4) / Answer 4C.
-        income_eligible = (earnings > 0) & (
-            max_(earnings, agi)
-            <= tax_unit(
-                "wa_working_families_tax_credit_maximum_qualifying_income", period
-            )
+        maximum_qualifying_income = tax_unit(
+            "wa_working_families_tax_credit_maximum_qualifying_income", period
         )
+        # WAC 458-20-285 Answer 4C applies through tax year 2027. From 2028,
+        # RCW 82.08.0206(2)(a)(ii)(C) and (2)(b) cap earned income alone.
+        if wftc.maximum_qualifying_income.in_effect:
+            income_eligible = (earnings > 0) & (earnings <= maximum_qualifying_income)
+        else:
+            agi = tax_unit("adjusted_gross_income", period)
+            income_eligible = (earnings > 0) & (
+                max_(earnings, agi) <= maximum_qualifying_income
+            )
         # WAC 458-20-285(1)(c)(ii) waives the federal separated-spouse rule for
         # separate returns only. A separated head of household still has to
         # meet it.

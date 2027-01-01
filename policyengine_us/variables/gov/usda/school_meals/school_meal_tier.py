@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    current_guideline_and_ratio,
+    last_year_guideline_and_ratio,
+)
 
 
 def whole_dollar_ratio_limit(limit, fpg, dtype):
@@ -45,6 +49,8 @@ def compute_school_meal_tier(
     parameters,
     include_federal_waiver=True,
     include_household_category=True,
+    last_year_limits=False,
+    include_state_universal=True,
 ):
     """Return the common SPM-unit school meal tier.
 
@@ -52,10 +58,14 @@ def compute_school_meal_tier(
     universal free meal waivers are left out, which gives the tier a
     household was approved for. With include_household_category=False,
     the household's categorical eligibility is left out, which gives the
-    tier before that eligibility starts.
+    tier before that eligibility starts. With last_year_limits=True, the
+    income limits use last year's poverty guideline, as schools do from
+    January through June.
     """
-    fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
-    fpg = spm_unit("school_meal_fpg", period)
+    if last_year_limits:
+        fpg, fpg_ratio = last_year_guideline_and_ratio(spm_unit, period, parameters)
+    else:
+        fpg, fpg_ratio = current_guideline_and_ratio(spm_unit, period, parameters)
     p = parameters(period).gov.usda.school_meals
     p_income_limit = p.income.limit
     state = spm_unit.household("state_code_str", period)
@@ -85,7 +95,11 @@ def compute_school_meal_tier(
         categorical_eligibility = False
     # States with universal free meal policies provide the free tier
     # to all students regardless of household income.
-    state_universal = spm_unit("state_has_universal_free_school_meals", period)
+    state_universal = (
+        spm_unit("state_has_universal_free_school_meals", period)
+        if include_state_universal
+        else False
+    )
     # Federal pandemic waivers let schools serve free meals to all
     # students through June 30, 2022. They approved no family for free or
     # reduced-price meals, so is_approved_for_free_or_reduced_price_school_meals
@@ -121,7 +135,8 @@ class school_meal_tier(Variable):
     entity = SPMUnit
     definition_period = YEAR
     documentation = (
-        "Common SPM-unit tier for both breakfast and lunch: federal "
+        "Common SPM-unit tier for both breakfast and lunch, at the income "
+        "limits that start on July 1 of the year: federal "
         "eligibility plus federal and state coverage of both meals (the "
         "federal pandemic universal free meal waivers, state universal free "
         "meals, reduced-price copay coverage and free-meal income limits "

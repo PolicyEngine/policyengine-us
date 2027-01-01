@@ -271,8 +271,8 @@ AR_INCOME_TAX_INDEX = "gov.states.ar.tax.income.uprating"
 # us-ar:first-indexed-year-after-act-1-2026. Neither (a)(5) nor (d) names it.
 # DFA indexed newly enacted tables in its 2022-2024 cards, but lists unindexed
 # bounds in its withholding formula effective January 2026, before the
-# adjustment's August 2026 CPI window ends. We follow the cards' timing
-# pending DFA's 2026 card.
+# adjustment's August 2026 CPI window ends. DFA's 2026 card indexes Act 1's
+# tables for 2026 too.
 AR_FIRST_INDEXED_YEAR = 2026
 
 
@@ -1135,6 +1135,39 @@ def get_september_cpi_u_values(cpi: ParameterNode, year: int) -> Tuple[float, fl
     )
 
 
+def extend_nm_cpi_u_indexed_amounts(parameters: ParameterNode, end_year: int) -> None:
+    """Project the New Mexico rebate and child credit under NMSA 7-2-14(F)
+    and 7-2-18.34(D). FYI-109 (October 2026), pp. 2-3, identifies the
+    respective September CPI-U bases as 2021 and 2022.
+    """
+    tax = parameters.gov.states.nm.tax.income
+    cpi = parameters.gov.bls.cpi
+    # Use the original table each year. Only the minimum depends on the
+    # preceding amount. Keep exact ratios through the whole-dollar floor.
+    septembers = {}
+    schedules = (
+        (tax.rebates.low_income.amount.children.values(), 2021, 2021, end_year),
+        ((tax.credits.ctc.amount,), 2023, 2022, min(end_year, 2031)),
+    )
+    for scales, table_year, base_year, last_year in schedules:
+        base = Fraction(str(cpi.cpi_u_nsa_september(f"{base_year}-09-01")))
+        for scale in scales:
+            for bracket in scale.brackets:
+                amount = bracket.amount
+                original = amount(f"{table_year}-01-01")
+                if not original:
+                    continue
+                published = max(int(v.instant_str[:4]) for v in amount.values_list)
+                previous = amount(f"{published}-01-01")
+                for year in range(published + 1, last_year + 1):
+                    if year not in septembers:
+                        _, current = get_september_cpi_u_values(cpi, year)
+                        septembers[year] = Fraction(str(current))
+                    projected = original * septembers[year] // base
+                    previous = max(previous, projected)
+                    amount.update(start=instant(f"{year}-01-01"), value=previous)
+
+
 def get_cms_cpi_u_percentage_increase(cpi: ParameterNode, year: int) -> float:
     """The CPI-U percentage increase CMS applies to ``year``'s home equity limits.
 
@@ -1348,7 +1381,14 @@ def adjust_part_d_lis_resource_limit_for_inflation(
 
 
 def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) -> None:
-    """Project the CPI-indexed Part D low-income subsidy resource limits.
+    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
+    extend_medicare_resource_limits(limits, parameters.gov.bls.cpi, end_year)
+
+
+def extend_medicare_resource_limits(
+    limits: ParameterNode, cpi: ParameterNode, end_year: int
+) -> None:
+    """Project the CPI-indexed resource limits for Extra Help or Medicare Savings Programs.
 
     Each year after the last value in the YAML, the individual and couple
     limits each become the previous year's limit raised by the change from
@@ -1362,8 +1402,6 @@ def extend_part_d_lis_resource_limits(parameters: ParameterNode, end_year: int) 
     parameter tree is built: a reform that changes one year's limit does not
     carry through to later years.
     """
-    limits = parameters.gov.hhs.medicare.part_d.low_income_subsidy.eligibility.resources.limit
-    cpi = parameters.gov.bls.cpi
     for limit in (limits.individual, limits.couple):
         first_projected_year = 1 + max(
             int(value.instant_str[:4]) for value in limit.values_list
@@ -3103,6 +3141,16 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
         long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
     )
 
+    # Separate CHIP spending and cost-sharing offsets grow at fixed enrollment.
+    extend_parameter_values(
+        parameters.calibration.gov.hhs.cms.chip_spending_per_enrollee,
+        last_projected_year=2034,
+        end_year=END_YEAR,
+        period_month=1,
+        period_day=1,
+        long_range_growth=HEALTH_SPENDING_PER_CAPITA_LONG_RANGE_GROWTH,
+    )
+
     # State Medicaid spending and enrollment totals (authored through FY2024).
     # Extend post-2024 enrollment with CBO population growth and spending with
     # unwinding-bridged CMS NHE per-enrollee growth times population growth so
@@ -3256,6 +3304,7 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     extend_nsa_cpi_u_projections(parameters)
     extend_vt_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
     extend_wi_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
+    extend_nm_cpi_u_indexed_amounts(parameters, end_year=END_YEAR)
     extend_ri_property_tax_relief(parameters, end_year=END_YEAR)
 
     # Louisiana's standard deduction and age-65 retirement income exemption
@@ -3272,6 +3321,14 @@ def set_all_uprating_parameters(parameters: ParameterNode) -> ParameterNode:
     # 1395w-114(a)(3)(E)(i). Must run after the CPI-U extension above so
     # projected Septembers are available.
     extend_part_d_lis_resource_limits(parameters, end_year=END_YEAR)
+
+    # MSP uses the same September CPI-U adjustment on its own limits
+    # under 42 U.S.C. 1396d(p)(1)(C) and 1395w-114(a)(3)(D).
+    extend_medicare_resource_limits(
+        parameters.gov.hhs.medicare.savings_programs.eligibility.asset,
+        parameters.gov.bls.cpi,
+        end_year=END_YEAR,
+    )
 
     # Federal Medicaid CSRA bounds and MMMNA maximum use cumulative CPI-U
     # since September 1988, rather than chaining annual rounded changes.

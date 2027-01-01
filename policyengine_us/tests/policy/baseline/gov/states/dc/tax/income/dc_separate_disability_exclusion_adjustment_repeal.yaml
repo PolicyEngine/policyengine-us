@@ -1,0 +1,57 @@
+# Apart from dc_separate_disability_exclusion_adjustment.yaml because the
+# reform needs its own copy of the tax-benefit system.
+- name: The Form D-2440 exclusion comes back in full when a reform repeals the $10,000 exclusion
+  # Line 10 of Form D-2440: 5,200 - (19,000 - 15,000) = 1,200, for couple a.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.states.dc.tax.income.subtractions.sources:
+      - taxable_social_security
+      - dc_disability_exclusion
+    people:
+      a_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: true
+        is_permanently_and_totally_disabled: true
+        ssi: 0
+        dc_other_additions: 25_000
+      a_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 25_000
+      b_head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 10_000
+        total_disability_payments: 5_200
+        retired_on_total_disability: false
+        is_permanently_and_totally_disabled: true
+        ssi: 0
+        dc_other_additions: 25_000
+      b_spouse:
+        is_tax_unit_spouse: true
+        age: 50
+        employment_income: 9_000
+        ssi: 0
+        dc_other_additions: 25_000
+    tax_units:
+      a:
+        members: [a_head, a_spouse]
+      b:
+        members: [b_head, b_spouse]
+    households:
+      a:
+        members: [a_head, a_spouse]
+        state_code: DC
+      b:
+        members: [b_head, b_spouse]
+        state_code: DC
+  output:
+    dc_separate_disability_exclusion_adjustment: [1_200, 0, 0, 0]
+    # 19,000 + 50,000 - 30,000 = 39,000 over two people. 800 + 6% of 19,000.
+    dc_income_tax_before_credits_indiv: [1_940, 1_940]

@@ -7,17 +7,20 @@ description: Kansas provides at least this annual benefit to eligible households
 # do not by themselves establish a schedule error. The plan's estimated
 # $4,301 maximum remains unexplained by either the adjusted matrix or its
 # $2,102 unadjusted maximum. No adjustment is inferred from that difference.
-# Each plan's maximum exceeds or equals every selected matrix cell, so a cap
-# at that amount cannot bind.
+# The FY2027 plan reports $55 and $1,226. Kansas has not published its FY2027
+# matrix, so FY2027 carries the FY2026 cells within that range. See max_benefit.
 values:
   2024-10-01: 100
   2025-10-01: 130
+  2026-10-01: 55
 
 metadata:
   unit: currency-USD
   period: year
   label: Kansas LIEAP minimum benefit
   reference:
+    - title: Kansas LIHEAP FY2027 State Plan, Section 2.6 (minimum benefit $55, maximum benefit $1,226)
+      href: https://liheapch.acf.gov/docs/2027/state-plans/KS_Plan_2027.pdf#page=9
     - title: Kansas LIHEAP FY2026 State Plan, Section 2.6 (minimum benefit $130, maximum benefit $4,301)
       href: https://liheapch.acf.gov/docs/2026/state-plans/KS_Plan_2026.pdf#page=9
     - title: Kansas LIHEAP FY2025 State Plan, Section 2.6 (minimum benefit $100, maximum benefit $2,232)

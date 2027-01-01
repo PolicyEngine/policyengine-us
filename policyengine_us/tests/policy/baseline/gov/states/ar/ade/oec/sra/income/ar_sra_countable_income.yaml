@@ -91,3 +91,28 @@
         state_code: AR
   output:
     ar_sra_countable_income: 0
+
+- name: Case 5, Arkansas excludes nonrecurring railroad payments.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        railroad_benefits: 20_400
+        railroad_benefits_retroactive_lump_sum: 4_800
+        railroad_benefits_nonretroactive_lump_sum: 1_200
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AR
+  output:
+    # Excluded lump sums: 4,800 retroactive + 1,200 one-time = 6,000.
+    # Recurring annuity: 20,400 - 6,000 = 14,400 a year; 14,400 / 12 = 1,200 a month.
+    ar_sra_countable_income: 1_200

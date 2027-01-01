@@ -1,0 +1,151 @@
+# Unit tests for nv_tanf_demographic_eligible
+# A-322: cash based on pregnancy alone begins in the sixth month.
+
+- name: Pregnancy-only cash begins in month six
+  period: 2026-01
+  input:
+    people:
+      month_five:
+        age: 25
+        is_pregnant: true
+        current_pregnancy_month: 5
+      month_six:
+        age: 25
+        is_pregnant: true
+        current_pregnancy_month: 6
+    spm_units:
+      before_threshold:
+        members: [month_five]
+      at_threshold:
+        members: [month_six]
+        spm_unit_cash_assets: 10_000
+    households:
+      before_threshold:
+        members: [month_five]
+        state_code: NV
+      at_threshold:
+        members: [month_six]
+        state_code: NV
+  output:
+    # A-322 starts cash in month six. Under A-520, $10,000 is
+    # within the resource limit. C-140.1 gives $254 - $0 = $254.
+    nv_tanf_demographic_eligible: [false, true]
+    nv_tanf_eligible: [false, true]
+    nv_tanf: [0, 254]
+
+- name: Pregnancy alone without a reported month does not qualify
+  period: 2026-01
+  input:
+    people:
+      no_month:
+        age: 25
+        is_pregnant: true
+      default_month_filled_in:
+        age: 25
+        is_pregnant: true
+        current_pregnancy_month: {"2026": 0}
+    spm_units:
+      no_month_unit:
+        members: [no_month]
+      default_month_unit:
+        members: [default_month_filled_in]
+    households:
+      no_month_home:
+        members: [no_month]
+        state_code: NV
+      default_month_home:
+        members: [default_month_filled_in]
+        state_code: NV
+  output:
+    # A-322 requires month six. Both a blank and an explicit zero
+    # are below six, so neither unit receives the $254 grant.
+    nv_tanf_demographic_eligible: [false, false]
+    nv_tanf: [0, 0]
+
+- name: An early pregnancy does not end aid that rests on a child
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 25
+        is_pregnant: true
+        current_pregnancy_month: 3
+      child:
+        age: 5
+      pregnant_minor:
+        age: 17
+        is_pregnant: true
+        current_pregnancy_month: 3
+      pregnant_adult:
+        age: 18
+        is_pregnant: true
+        current_pregnancy_month: 3
+    spm_units:
+      family:
+        members: [parent, child]
+      minor_unit:
+        members: [pregnant_minor]
+      adult_unit:
+        members: [pregnant_adult]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NV
+      minor_home:
+        members: [pregnant_minor]
+        state_code: NV
+      adult_home:
+        members: [pregnant_adult]
+        state_code: NV
+  output:
+    # The five-year-old and the 17-year-old are children themselves.
+    nv_tanf_demographic_eligible: [true, true, false]
+
+- name: Reported months before, at and after the sixth month
+  period: 2026-01
+  input:
+    people:
+      person:
+        age: {"2026": 25}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month:
+          2026-01: 4
+          2026-02: 5
+          2026-03: 6
+          2026-04: 7
+          2026-05: 8
+          2026-06: 9
+          2026-07: 0
+    spm_units:
+      unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: {"2026": NV}
+  output:
+    # A zero after a reported month isn't a missing month.
+    nv_tanf_demographic_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: true
+      2026-06: true
+      2026-07: false
+
+- name: The rule starts with the state plan effective December 31 2020
+  period: 2021-01
+  input:
+    people:
+      person:
+        age: {"2020": 25, "2021": 25}
+        is_pregnant: {"2020": true, "2021": true}
+        current_pregnancy_month: {2020-12: 3, 2021-01: 4}
+    spm_units:
+      unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: {"2020": NV, "2021": NV}
+  output:
+    nv_tanf_demographic_eligible: {2020-12: true, 2021-01: false}

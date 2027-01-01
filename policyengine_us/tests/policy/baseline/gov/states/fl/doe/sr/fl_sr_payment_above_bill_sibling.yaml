@@ -1,0 +1,201 @@
+# Miami-Dade, 2026. The scheduled payment is $28 × 20 × 12 = $6,720.
+
+- name: Sibling charge beside a 12000 bill without child charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 10800}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12000, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 12,000 - 10,800 = 1,200 covered.
+    fl_sr: 6720
+    household_child_care_subsidies: 1200
+    spm_unit_capped_work_childcare_expenses: 10800
+
+- name: Sibling charge beside a 12000 bill with child charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 1200}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 10800}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12000, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # min(1,200, 6,720) = 1,200 covered.
+    fl_sr: 6720
+    household_child_care_subsidies: 1200
+    spm_unit_capped_work_childcare_expenses: 10800
+
+- name: Sibling charge beside a 6000 bill without child charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 10800}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 6000, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 10,800 > 6,000 so pool min(6,000, 6,720).
+    fl_sr: 6720
+    household_child_care_subsidies: 6000
+    spm_unit_capped_work_childcare_expenses: 0
+
+- name: Single working parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 4800, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Credit is min(4,800, scheduled payment less copay).
+    household_child_care_subsidies: 4800
+
+- name: Married parents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      adult: {age: 32, is_tax_unit_spouse: true, weekly_hours_worked_before_lsr: 0}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    spm_units:
+      family: {members: [parent, adult, child], spm_unit_pre_subsidy_childcare_expenses: 4800, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Credit is min(4,800, scheduled payment less copay).
+    household_child_care_subsidies: 4800
+
+- name: A sibling charge leaves another family's pooled bill intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 10800}
+      worker: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      preschooler: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      other: {members: [worker, preschooler]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12000, spm_unit_work_expenses: 0}
+      other: {members: [worker, preschooler], spm_unit_pre_subsidy_childcare_expenses: 12000, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      other: {members: [worker, preschooler], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 12,000 - 10,800 = 1,200 here, min(12,000, 6,720) elsewhere.
+    fl_sr: [6720, 6720]
+    fl_sr_payment_above_bill: [5520, 0]
+    spm_unit_capped_work_childcare_expenses: [10800, 5280]
+
+- name: Two siblings report $10800 against a $10799.99 regular bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 6500}
+      older: {age: 15, pre_subsidy_childcare_expenses: 4300}
+    tax_units:
+      family: {members: [parent, child, sibling, older]}
+    spm_units:
+      family: {members: [parent, child, sibling, older], spm_unit_pre_subsidy_childcare_expenses: 10799.99, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling, older], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # Sibling charges exceed the bill, so the full payment fits.
+    fl_sr: 6720
+    household_child_care_subsidies: 6720
+
+- name: Two siblings report $10800 against a $10800 regular bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 6500}
+      older: {age: 15, pre_subsidy_childcare_expenses: 4300}
+    tax_units:
+      family: {members: [parent, child, sibling, older]}
+    spm_units:
+      family: {members: [parent, child, sibling, older], spm_unit_pre_subsidy_childcare_expenses: 10800, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling, older], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $10800 less $10800 leaves $0 for covered care.
+    fl_sr: 6720
+    household_child_care_subsidies: 0
+
+- name: Two siblings report $10800 against a $10800.01 regular bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 6500}
+      older: {age: 15, pre_subsidy_childcare_expenses: 4300}
+    tax_units:
+      family: {members: [parent, child, sibling, older]}
+    spm_units:
+      family: {members: [parent, child, sibling, older], spm_unit_pre_subsidy_childcare_expenses: 10800.01, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling, older], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $10800.01 less $10800 leaves $0.01 for covered care.
+    fl_sr: 6720
+    household_child_care_subsidies: 0.01
+
+- name: One sibling reports $5400 against a $7200 regular bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 34, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sibling: {age: 14, pre_subsidy_childcare_expenses: 5400}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 7200, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # $7200 less $5400 leaves $1800 for covered care.
+    fl_sr: 6720
+    household_child_care_subsidies: 1800
+    childcare_expenses: 5400

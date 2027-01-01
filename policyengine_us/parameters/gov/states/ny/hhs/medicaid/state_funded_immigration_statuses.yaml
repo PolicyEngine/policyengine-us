@@ -11,9 +11,8 @@ values:
   # the PRUCOL statuses.
   # The Essential Plan was due to take recipients aged 19 to 64 with income
   # up to 250% of the poverty level from August 1, 2024.
-  # daca_in_essential_plan holds those ages, and
-  # is_ny_medicaid_immigration_status_eligible takes every recipient at
-  # those ages out of this route.
+  # The annual test reads daca_in_essential_plan on January 1, so it
+  # excludes recipients aged 19 to 64 only in model years 2025 and 2026.
   2015-01-01:
     - DACA
 

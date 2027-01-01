@@ -1,0 +1,12 @@
+description: New Jersey excludes this share of the earned income of part-time workers after the first month under the Work First New Jersey program.
+
+values:
+  2015-01-01: 0.5
+
+metadata:
+  unit: /1
+  period: month
+  label: New Jersey WFNJ part-time earned income disregard rate
+  reference:
+    - title: N.J.A.C. 10:90-3.8(b) - Earned income disregards
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=95

@@ -8,9 +8,14 @@ class pa_eitc(Variable):
     defined_for = StateCode.PA
     unit = USD
     definition_period = YEAR
-    reference = "https://www.palegis.us/legislation/bills/text/PDF/2025/0/HB0416/PN2576#page=50"  # Article XVI-W.2
+    reference = (
+        # Article XVI-W.2: the credit, and its first taxable years.
+        "https://www.palegis.us/legislation/bills/text/PDF/2025/0/HB0416/PN2576#page=50",
+        "https://www.palegis.us/legislation/bills/text/PDF/2025/0/HB0416/PN2576#page=52",
+    )
 
-    def formula(tax_unit, period, parameters):
+    # Section 1606-W.2: "taxable years beginning after December 31, 2024".
+    def formula_2025(tax_unit, period, parameters):
         federal_eitc = tax_unit("eitc", period)
         p = parameters(period).gov.states.pa.tax.income.credits.eitc
         return federal_eitc * p.match

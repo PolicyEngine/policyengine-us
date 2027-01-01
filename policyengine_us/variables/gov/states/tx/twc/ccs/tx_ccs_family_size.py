@@ -3,14 +3,11 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
 def ccs_monthly_smi(spm_unit, period, parameters):
+    # TWC moves to the new state median income each October 1, so read the
+    # figure at this month, not the year's hhs_smi (WD Letter 15-26, p. 2).
     size = max_(spm_unit("tx_ccs_family_size", period), 1)
-    year = period.this_year
-    state = spm_unit.household("state_code_str", year)
-    return where(
-        size == spm_unit("spm_unit_size", year),
-        spm_unit("hhs_smi", period),
-        smi(size, state, year, parameters) / MONTHS_IN_YEAR,
-    )
+    state = spm_unit.household("state_code_str", period.this_year)
+    return smi(size, state, period, parameters) / MONTHS_IN_YEAR
 
 
 class tx_ccs_family_size(Variable):

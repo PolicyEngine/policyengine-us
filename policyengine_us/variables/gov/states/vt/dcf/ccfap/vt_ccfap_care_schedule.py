@@ -19,5 +19,11 @@ class vt_ccfap_care_schedule(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.vt.dcf.ccfap.care_schedule
-        hours = person("childcare_hours_per_week", period.this_year)
+        year = period.this_year
+        hours = person("childcare_hours_per_week", year)
+        days = person("childcare_days_per_week", year)
+        daily_hours = person("childcare_hours_per_day", year)
+        # A sibling's weekly input can leave this child's weekly hours at zero.
+        use_daily = (hours <= 0) & (days > 0) & (daily_hours > 0)
+        hours = where(use_daily, days * daily_hours, hours)
         return p.hours.calc(hours)

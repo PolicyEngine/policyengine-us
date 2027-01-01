@@ -1,0 +1,1275 @@
+# Care hours under OAR 414-175-0023(1) and (5), for February 2026. Care for a
+# child of 4 at a certified center costs $1,400 a month. The full-time rate
+# covers it, and 108 hours at $11 an hour pay $1,188.
+
+- name: A caretaker with a disability who works keeps her hours, even when they are the shorter ones.
+  # OAR 414-175-0023(1)(b)(A) excuses only a second caretaker who has no work,
+  # school or medical leave. First home: the mother works 10 hours, so at most 10
+  # of the 40 hours of the father overlap: 108 hours x $11 = $1,188. Second home:
+  # she neither works nor studies, so his 40 hours pay the full $16,800 / 12 =
+  # $1,400. Third and fourth homes: the same with an uncle who files alone and
+  # works 10 hours. His hours do not count. $2,000 or less for three has no copay.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 35}, is_disabled: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 36}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 35}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 36}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 35}, is_disabled: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 36}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      j: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+      k: {age: {2026: 35}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}}
+      l: {age: {2026: 36}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      m: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      n: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+      four: {members: [j]}
+      five: {members: [k, l, m]}
+      six: {members: [n]}
+    marital_units:
+      couple1: {members: [a, b]}
+      c: {members: [c]}
+      couple2: {members: [d, e]}
+      f: {members: [f]}
+      couple3: {members: [g, h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      couple4: {members: [k, l]}
+      m: {members: [m]}
+      n: {members: [n]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i, j]}
+      fourth: {members: [k, l, m, n]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i, j], state_code: {2026: OR}}
+      fourth: {members: [k, l, m, n], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [10, 40, 10, 40]
+    or_erdc: [1_188, 1_400, 1_188, 1_400]
+
+- name: A college student who files and works gets her fewest school hours on top.
+  # Worker guide, page 438: fewer than 12 class hours bring 5 hours of study time.
+  # Full time is at least 9 class hours (a graduate student), so 14 hours count.
+  # Part time is at least 5, so 10 count. Mothers alone with a child. Full time:
+  # 7 + 14 = 21 and 6 + 14 = 20 hours. Part time: 11 + 10 = 21 and 10 + 10 = 20.
+  # Last home: no student, 20 hours. Up to 20 hours pay 108 x $11 = $1,188.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 7}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 6}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      d: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      e: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 11}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      i: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 20}, own_children_in_household: {2026: 1}}
+      j: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+    households:
+      first: {members: [a, b], state_code: {2026: OR}}
+      second: {members: [c, d], state_code: {2026: OR}}
+      third: {members: [e, f], state_code: {2026: OR}}
+      fourth: {members: [g, h], state_code: {2026: OR}}
+      fifth: {members: [i, j], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [21, 20, 21, 20, 20]
+    or_erdc: [1_400, 1_188, 1_400, 1_188, 1_188]
+
+- name: Another tax filer's longer hours count while a student with a disability may need as many.
+  # A mother works 6 hours and lives with her sister, who files alone and works 40.
+  # First home: the mother has a disability and studies full time. She needs at
+  # least 6 + 9 + 5 = 20 hours, and more with more classes, so her sister's hours
+  # count. Second home: a student without a disability, 20 hours. Third home: a
+  # disability and no classes, so only her 6 hours count.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 6}, own_children_in_household: {2026: 1}, is_disabled: {2026: true}, is_full_time_college_student: {2026: true}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 30}, employment_income: {2026: 7_500}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 6}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      e: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      f: {age: {2026: 30}, employment_income: {2026: 7_500}, weekly_hours_worked_before_lsr: {2026: 40}}
+      g: {age: {2026: 27}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 6}, own_children_in_household: {2026: 1}, is_disabled: {2026: true}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      i: {age: {2026: 30}, employment_income: {2026: 7_500}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d, e]}
+      four: {members: [f]}
+      five: {members: [g, h]}
+      six: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [40, 20, 6]
+    or_erdc: [1_400, 1_188, 1_188]
+
+- name: A student parent's school hours count beside the other parent's work.
+  # Unmarried parents on two returns, and an uncle and a roommate who stay out.
+  # First home: the mother works 10 hours and studies full time, at least 10 + 14 =
+  # 24 hours, beside the 30 hours of the father. Second home: she does not study, so
+  # 10 hours count, and 108 x $11 = $1,188. $2,300 for three pays $5.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 22}, is_full_time_college_student: {2026: true}, employment_income: {2026: 10_200}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 24}, is_disabled: {2026: true}, employment_income: {2026: 17_400}, weekly_hours_worked_before_lsr: {2026: 30}, own_children_in_household: {2026: 1}}
+      d: {age: {2026: 43}, is_disabled: {2026: true}}
+      e: {age: {2026: 31}, employment_income: {2026: 3_300}, weekly_hours_worked_before_lsr: {2026: 40}}
+      f: {age: {2026: 22}, employment_income: {2026: 10_200}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 1}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      h: {age: {2026: 24}, is_disabled: {2026: true}, employment_income: {2026: 17_400}, weekly_hours_worked_before_lsr: {2026: 30}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 43}, is_disabled: {2026: true}}
+      j: {age: {2026: 31}, employment_income: {2026: 3_300}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d]}
+      four: {members: [e]}
+      five: {members: [f, g]}
+      six: {members: [h]}
+      seven: {members: [i]}
+      eight: {members: [j]}
+    spm_units:
+      first: {members: [a, b, c, d, e]}
+      second: {members: [f, g, h, i, j]}
+    households:
+      first: {members: [a, b, c, d, e], state_code: {2026: OR}}
+      second: {members: [f, g, h, i, j], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_id: [1, 1, 1, 0, 0, 1, 1, 1, 0, 0]
+    or_erdc_caretaker_weekly_need_hours: [24, 10]
+    or_erdc: [1_395, 1_183]
+
+- name: A part-time student's hours lie between her fewest and her most school hours.
+  # She has 5 to 11 class hours and 5 hours of study time. First home: a daughter
+  # on her mother's return doesn't work, so she needs at most 11 + 5 = 16 hours,
+  # although her mother works 40. 108 x $11 = $1,188. Second home: an uncle files
+  # alone and works 10 hours, so 10 hours count.
+  # Third home: she also works 11 hours, and 11 + 10 = 21 is more than 20. Fourth
+  # home: a married mother with a disability studies part time and does not work, the
+  # father works 40 hours, and an uncle works 10. $2,000 or less has no copay.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      e: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+      h: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      i: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 11}}
+      j: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      k: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+      l: {age: {2026: 35}, is_disabled: {2026: true}, is_part_time_college_student: {2026: true}, own_children_in_household: {2026: 1}}
+      m: {age: {2026: 36}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      n: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      o: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g]}
+      four: {members: [h, i, j]}
+      five: {members: [k]}
+      six: {members: [l, m, n]}
+      seven: {members: [o]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      couple1: {members: [l, m]}
+      n: {members: [n]}
+      o: {members: [o]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f, g]}
+      third: {members: [h, i, j, k]}
+      fourth: {members: [l, m, n, o]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f, g], state_code: {2026: OR}}
+      third: {members: [h, i, j, k], state_code: {2026: OR}}
+      fourth: {members: [l, m, n, o], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [16, 10, 21, 10]
+    or_erdc: [1_188, 1_188, 1_400, 1_188]
+
+- name: The hours that stand in for a student daughter's hours are at least her fewest.
+  # OAR 414-175-0023(1)(b)(A) excuses the grandmother. An uncle files alone and
+  # works 8 hours. First home: the daughter works 12 hours and studies full time, at
+  # least 12 + 14 = 26 hours. Second home: she only studies, at least 14 hours, and
+  # 108 x $11 = $1,188. $1,800 or less for three has no copay.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 50}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}, employment_income: {2026: 7_200}, weekly_hours_worked_before_lsr: {2026: 12}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 8}}
+      e: {age: {2026: 50}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      h: {age: {2026: 30}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 8}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d]}
+      three: {members: [e, f, g]}
+      four: {members: [h]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2026: OR}}
+      second: {members: [e, f, g, h], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [26, 14]
+    or_erdc: [1_400, 1_188]
+
+- name: When all tax filers have a disability and a child count is unclear, care needs work by the child's own filer.
+  # A mother of 25 lists her child. The child count of a woman of 46, who files
+  # alone, can mean the mother or the child. First home: only the older woman
+  # works. She can be the grandmother, and then nobody in the group works, so no
+  # care is paid. Second home: the mother works, and care is paid either way. $900
+  # + $1,200 = $2,100 for three has no copay. Third home: $2,000 + $1,800 = $3,800
+  # is above the $3,525 limit for two, so the income may be too high. Fourth home:
+  # the first with cash assistance, which brings 20 hours a week without work.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}}
+      d: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      f: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}}
+      g: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      i: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 21_600}, weekly_hours_worked_before_lsr: {2026: 40}}
+      j: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}}
+      k: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      l: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d, e]}
+      four: {members: [f]}
+      five: {members: [g, h]}
+      six: {members: [i]}
+      seven: {members: [j, k]}
+      eight: {members: [l]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+      fourth: {members: [j, k, l], is_tanf_enrolled: {2026-02: true}}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+      fourth: {members: [j, k, l], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, true, true, true]
+    or_erdc_caretaker_weekly_need_hours: [0, 40, 0, 0]
+    or_erdc: [0, 1_400, 0, 1_188]
+
+- name: Entered care hours count where a child count is unclear.
+  # The third home of the case above. When a user enters 40 care hours, everyone is
+  # one group. $3,800 for three is below $4,442 and pays $10.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 21_600}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+    spm_units:
+      first: {members: [a, b, c], or_erdc_caretaker_weekly_need_hours: {2026-02: 40}}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: true
+    or_erdc_filing_group_size: 3
+    or_erdc: 1_390
+
+- name: Parent ids settle a home where all tax filers have a disability.
+  # First home: the older woman is the grandmother and stays out, and the mother
+  # does not work. Second home: the man of 46 is the father, and his 40 hours count.
+  # $1,200 + $900 = $2,100 for three has no copay. Third home: the mother earns
+  # $2,000, and the grandmother, who earns $1,800, stays out. $2,000 for two pays
+  # $5. With child counts alone, each home is unclear.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, person_id: {2026: 1}, parent_1_id: {2026: 3}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, person_id: {2026: 2}, parent_1_id: {2026: 1}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 3}}
+      d: {age: {2026: 25}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, person_id: {2026: 4}}
+      e: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, person_id: {2026: 5}, parent_1_id: {2026: 4}, parent_2_id: {2026: 6}, or_erdc_provider_area: {2026: AREA_A}}
+      f: {age: {2026: 46}, is_disabled: {2026: true}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 6}}
+      g: {age: {2026: 25}, is_disabled: {2026: true}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 7}, parent_1_id: {2026: 9}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, person_id: {2026: 8}, parent_1_id: {2026: 7}, or_erdc_provider_area: {2026: AREA_A}}
+      i: {age: {2026: 46}, is_disabled: {2026: true}, employment_income: {2026: 21_600}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 9}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d, e]}
+      four: {members: [f]}
+      five: {members: [g, h]}
+      six: {members: [i]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [false, false, false]
+    or_erdc_filing_group_id: [1, 1, 0, 1, 1, 1, 1, 1, 0]
+    or_erdc: [0, 1_400, 1_395]
+
+- name: A parent who doesn't file counts with her wages and hours when a child count is unclear.
+  # A grandmother of 48 with a disability lists her daughter of 22 and the
+  # daughter's child. A man of 50 with a disability files alone, and his child count
+  # can mean the daughter or the child. First home: $2,000 + $2,500 = $4,500 is above
+  # the $3,525 limit for two and the $4,442 limit for three, so no care is paid. Second
+  # home: $1,000 + $500 + a pension of $1,200 = $2,700. The daughter works 10 of the
+  # grandmother's 40 hours, so 108 hours x $11 = $1,188. Third home: the daughter also
+  # studies full time, at least 10 + 14 = 24 hours, so $1,400. Fourth home: a daughter
+  # without work or school is free to provide care.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 48}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      b: {age: {2026: 22}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 30_000}, weekly_hours_worked_before_lsr: {2026: 30}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 50}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, ssi: {2026-02: 0}}
+      e: {age: {2026: 48}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      f: {age: {2026: 22}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      h: {age: {2026: 50}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0}}
+      i: {age: {2026: 48}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      j: {age: {2026: 22}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, is_full_time_college_student: {2026: true}}
+      k: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      l: {age: {2026: 50}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0}}
+      m: {age: {2026: 48}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      n: {age: {2026: 22}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}}
+      o: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      p: {age: {2026: 50}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d]}
+      three: {members: [e, f, g]}
+      four: {members: [h]}
+      five: {members: [i, j, k]}
+      six: {members: [l]}
+      seven: {members: [m, n, o]}
+      eight: {members: [p]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+      third: {members: [i, j, k, l]}
+      fourth: {members: [m, n, o, p]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2026: OR}}
+      second: {members: [e, f, g, h], state_code: {2026: OR}}
+      third: {members: [i, j, k, l], state_code: {2026: OR}}
+      fourth: {members: [m, n, o, p], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, true, true, true]
+    or_erdc_caretaker_weekly_need_hours: [0, 10, 24, 0]
+    or_erdc: [0, 1_188, 1_400, 0]
+
+- name: Certified family care for a baby follows the hours of a parent who doesn't file.
+  # The second home of the case above with a baby whose care costs $1,900 at a
+  # certified family provider. The daughter's 10 hours pay 108 hours: 108 x $7.33 =
+  # $791.64 in October 2025 and 108 x $9.33 = $1,007.64 in February 2026.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2025: 48, 2026: 48}, is_disabled: {2025: true, 2026: true}, own_children_in_household: {2025: 1, 2026: 1}, employment_income: {2025: 12_000, 2026: 12_000}, weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}, ssi: {2025-10: 0, 2026-02: 0}}
+      b: {age: {2025: 22, 2026: 22}, is_tax_unit_dependent: {2025: true, 2026: true}, own_children_in_household: {2025: 1, 2026: 1}, employment_income: {2025: 6_000, 2026: 6_000}, weekly_hours_worked_before_lsr: {2025: 10, 2026: 10}}
+      c: {age: {2025: 0, 2026: 0}, pre_subsidy_childcare_expenses: {2025: 22_800, 2026: 22_800}, or_erdc_provider_type: {2025: CERTIFIED_FAMILY, 2026: CERTIFIED_FAMILY}, or_erdc_provider_area: {2025: AREA_A, 2026: AREA_A}}
+      d: {age: {2025: 50, 2026: 50}, is_disabled: {2025: true, 2026: true}, own_children_in_household: {2025: 1, 2026: 1}, pension_income: {2025: 14_400, 2026: 14_400}, ssi: {2025-10: 0, 2026-02: 0}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2025: OR, 2026: OR}}
+  output:
+    or_erdc: {2025-10: 791.64, 2026-02: 1_007.64}
+
+- name: The income test of an unclear home is strict at the limit for two and follows its March update.
+  # A mother of 25 with a disability works 40 hours and lists her child. A woman of 46
+  # with a disability files alone and has a pension of $1,200 and a child count. Together
+  # they have $3,524.99, $3,525.00, $3,606.99 and $3,607.00. The limit for two is $3,525
+  # in February 2026 and $3,607 in March. $3,415 to $3,984 for three pays $10 in March.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 27_899.88}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0, 2026-03: 0}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0, 2026-03: 0}}
+      d: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 27_900}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0, 2026-03: 0}}
+      e: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      f: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0, 2026-03: 0}}
+      g: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 28_883.88}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0, 2026-03: 0}}
+      h: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      i: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0, 2026-03: 0}}
+      j: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 28_884}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0, 2026-03: 0}}
+      k: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      l: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, pension_income: {2026: 14_400}, ssi: {2026-02: 0, 2026-03: 0}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d, e]}
+      four: {members: [f]}
+      five: {members: [g, h]}
+      six: {members: [i]}
+      seven: {members: [j, k]}
+      eight: {members: [l]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+      fourth: {members: [j, k, l]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+      third: {members: [g, h, i], state_code: {2026: OR}}
+      fourth: {members: [j, k, l], state_code: {2026: OR}}
+  output:
+    or_erdc: {2026-02: [1_390, 0, 0, 0], 2026-03: [1_390, 1_390, 1_390, 0]}
+
+- name: A loss doesn't bring an unclear home below the income limit.
+  # The mother of 25 earns $3,700, above the $3,525 limit for two. The woman of 46 has
+  # a rental loss of $300. She can be the grandmother, and then her loss does not count.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 44_400}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, rental_income: {2026: -3_600}, ssi: {2026-02: 0}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+    spm_units:
+      first: {members: [a, b, c]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+  output:
+    or_erdc_countable_income: 3_400
+    or_erdc_caretaker_weekly_need_hours: 0
+    or_erdc: 0
+
+- name: Cash assistance pays 20 hours a week in an unclear home where all tax filers have a disability.
+  # The mother of 25 works 40 hours for $900, and the woman of 46 has no work. OAR
+  # 414-175-0023(5)(b)(A) allows 20 hours a week, and more on request: 108 x $11 =
+  # $1,188 without a copay.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 25}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 46}, is_disabled: {2026: true}, own_children_in_household: {2026: 1}, ssi: {2026-02: 0}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+    spm_units:
+      first: {members: [a, b, c], is_tanf_enrolled: {2026-02: true}}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: 0
+    or_erdc: 1_188
+
+- name: A student of 18 who files a return counts with her hours when a child count is unclear.
+  # A mother of 38 with a disability works 10 hours and lists her child of 4. A
+  # grandmother works 40 hours and files alone, and so does a student of 18 in secondary
+  # school. First home: the student works 10 hours, so 108 x $11 = $1,188. That is also
+  # right by the hours of the mother. Second home: the student has no work hours, which
+  # leaves $0. Third home: parent ids show that the mother is the only caretaker, so
+  # her 10 hours pay $1,188. Fourth home: a grandmother with a disability has no work and
+  # lists her daughter and the daughter's child. The hours of the student count.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 38}, is_disabled: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 2}, ssi: {2026-02: 0}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 58}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      d: {age: {2026: 18}, is_in_secondary_school: {2026: true}, employment_income: {2026: 3_600}, weekly_hours_worked_before_lsr: {2026: 10}}
+      e: {age: {2026: 38}, is_disabled: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, own_children_in_household: {2026: 2}, ssi: {2026-02: 0}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      g: {age: {2026: 58}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      h: {age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      i: {age: {2026: 38}, is_disabled: {2026: true}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 10}, person_id: {2026: 1}, parent_1_id: {2026: 3}, ssi: {2026-02: 0}}
+      j: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, person_id: {2026: 2}, parent_1_id: {2026: 1}, or_erdc_provider_area: {2026: AREA_A}}
+      k: {age: {2026: 58}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 40}, person_id: {2026: 3}}
+      l: {age: {2026: 18}, is_in_secondary_school: {2026: true}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      m: {age: {2026: 51}, is_disabled: {2026: true}, own_children_in_household: {2026: 2}, ssi: {2026-02: 0}}
+      n: {age: {2026: 22}, is_disabled: {2026: true}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 20}, ssi: {2026-02: 0}}
+      o: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      p: {age: {2026: 18}, is_in_secondary_school: {2026: true}, employment_income: {2026: 4_800}, weekly_hours_worked_before_lsr: {2026: 10}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c]}
+      three: {members: [d]}
+      four: {members: [e, f]}
+      five: {members: [g]}
+      six: {members: [h]}
+      seven: {members: [i, j]}
+      eight: {members: [k]}
+      nine: {members: [l]}
+      ten: {members: [m, n, o]}
+      eleven: {members: [p]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+      third: {members: [i, j, k, l]}
+      fourth: {members: [m, n, o, p]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2026: OR}}
+      second: {members: [e, f, g, h], state_code: {2026: OR}}
+      third: {members: [i, j, k, l], state_code: {2026: OR}}
+      fourth: {members: [m, n, o, p], state_code: {2026: OR}}
+  output:
+    or_erdc_filing_group_unclear: [true, true, false, true]
+    or_erdc_caretaker_weekly_need_hours: [10, 0, 10, 10]
+    or_erdc: [1_188, 0, 1_188, 1_188]
+
+- name: A part-time student who works up to 4 hours gets part-time care.
+  # A grandmother and an uncle work 40 hours each. The daughter has at most 11 class
+  # hours and 5 hours of study time. First home: 0 + 16 = 16 hours. Second home: 4 + 16
+  # = 20 hours. Both pay 108 x $11 = $1,188. Third home: 5 + 16 = 21 hours, so more than
+  # 20 is possible and the grandmother's hours count up to there. No copay up to $2,221.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 30}, employment_income: {2026: 14_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      e: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      f: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}, employment_income: {2026: 1_200}, weekly_hours_worked_before_lsr: {2026: 4}}
+      g: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      h: {age: {2026: 30}, employment_income: {2026: 14_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      i: {age: {2026: 50}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      j: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}, employment_income: {2026: 1_200}, weekly_hours_worked_before_lsr: {2026: 5}}
+      k: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      l: {age: {2026: 30}, employment_income: {2026: 14_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d]}
+      three: {members: [e, f, g]}
+      four: {members: [h]}
+      five: {members: [i, j, k]}
+      six: {members: [l]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+      third: {members: [i, j, k, l]}
+    households:
+      first: {members: [a, b, c, d], state_code: {2026: OR}}
+      second: {members: [e, f, g, h], state_code: {2026: OR}}
+      third: {members: [i, j, k, l], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [16, 20, 21]
+    or_erdc: [1_188, 1_188, 1_400]
+
+- name: Another tax filer's hours don't lift a student's need above the hours of the other parent.
+  # Married parents. The mother studies full time and works 30 hours. The father has a
+  # disability and works 15 hours, so at most 15 hours overlap: 108 x $11 = $1,188.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 30}, is_full_time_college_student: {2026: true}, employment_income: {2026: 10_800}, weekly_hours_worked_before_lsr: {2026: 30}, own_children_in_household: {2026: 1}}
+      b: {age: {2026: 32}, is_disabled: {2026: true}, employment_income: {2026: 4_800}, weekly_hours_worked_before_lsr: {2026: 15}, own_children_in_household: {2026: 1}, ssi: {2026-02: 0}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      one: {members: [a, b, c]}
+    marital_units:
+      couple1: {members: [a, b]}
+      c: {members: [c]}
+    spm_units:
+      first: {members: [a, b, c]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: 15
+    or_erdc: 1_188
+
+- name: A part-time student's classes don't count when nobody at home works.
+  # The grandmother has a disability and a pension of $1,200. First home: her daughter
+  # studies part time, and nobody works, so there are no hours, as before. Second home:
+  # the daughter also works 1 hour. 1 + 10 = 11 hours pay 108 x $11 = $1,188.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 50}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, own_children_in_household: {2026: 1}, ssi: {2026-02: 0}}
+      b: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      c: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      d: {age: {2026: 50}, is_disabled: {2026: true}, pension_income: {2026: 14_400}, own_children_in_household: {2026: 1}, ssi: {2026-02: 0}}
+      e: {age: {2026: 21}, is_tax_unit_dependent: {2026: true}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}, employment_income: {2026: 1_200}, weekly_hours_worked_before_lsr: {2026: 1}}
+      f: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: {2026: OR}}
+      second: {members: [d, e, f], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [0, 11]
+    or_erdc: [0, 1_188]
+
+- name: Filers count school and work together without family entries.
+  # 10 hours of work + 14 at college = 24, above 20, so full-time care covers
+  # $1,400. Both filers in the second home have a disability and leave zero hours.
+  period: 2026-02
+  input:
+    people:
+      a: {age: {2026: 27}, employment_income: {2026: 5_700}, weekly_hours_worked_before_lsr: {2026: 10}, is_full_time_college_student: {2026: true}}
+      b: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      c: {age: {2026: 35}, is_disabled: {2026: true}, employment_income: {2026: 18_000}, weekly_hours_worked_before_lsr: {2026: 40}, ssi: {2026-02: 0}}
+      d: {age: {2026: 36}, is_disabled: {2026: true}, ssi: {2026-02: 0}}
+      e: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d, e]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      couple1: {members: [c, d]}
+      e: {members: [e]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d, e]}
+    households:
+      first: {members: [a, b], state_code: {2026: OR}}
+      second: {members: [c, d, e], state_code: {2026: OR}}
+  output:
+    or_erdc_family_entered: [false, false]
+    or_erdc_caretaker_weekly_need_hours: [24, 0]
+    or_erdc: [1_400, 0]
+
+- name: A working caretaker can overlap work with a student filer's classes.
+  # Full time, part time, separate returns and a shared marital unit.
+  # The shorter schedule gives 14 or 10 hours. Either allows 20 hours
+  # a week, enough for $800 a month with no copay. An idle parent gives
+  # zero, one hour of work adds to 14, and a disabled student is excused.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker1: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student1: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_part_time_college_student: {2026: true}}
+      child1: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker2: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student2: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child2: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker3: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student3: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child3: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker4: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student4: {age: {2026: 29}, own_children_in_household: {2026: 1}}
+      child4: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker5: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student5: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}, weekly_hours_worked_before_lsr: {2026: 1}, employment_income: {2026: 600}}
+      child5: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker6: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student6: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}, is_disabled: {2026: true}}
+      child6: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0]}
+      worker1: {members: [worker1, student1, child1]}
+      worker2: {members: [worker2, child2]}
+      student2: {members: [student2]}
+      worker3: {members: [worker3, student3, child3]}
+      worker4: {members: [worker4, student4, child4]}
+      worker5: {members: [worker5, student5, child5]}
+      worker6: {members: [worker6, student6, child6]}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      worker2: {members: [worker2]}
+      student2: {members: [student2]}
+      child2: {members: [child2]}
+      worker3: {members: [worker3, student3]}
+      child3: {members: [child3]}
+      worker4: {members: [worker4]}
+      student4: {members: [student4]}
+      child4: {members: [child4]}
+      worker5: {members: [worker5]}
+      student5: {members: [student5]}
+      child5: {members: [child5]}
+      worker6: {members: [worker6]}
+      student6: {members: [student6]}
+      child6: {members: [child6]}
+    spm_units:
+      full0: {members: [worker0, student0, child0]}
+      part1: {members: [worker1, student1, child1]}
+      separate2: {members: [worker2, student2, child2]}
+      shared3: {members: [worker3, student3, child3]}
+      idle4: {members: [worker4, student4, child4]}
+      hour5: {members: [worker5, student5, child5]}
+      disabled6: {members: [worker6, student6, child6]}
+    households:
+      full0: {members: [worker0, student0, child0], state_code: {2026: OR}}
+      part1: {members: [worker1, student1, child1], state_code: {2026: OR}}
+      separate2: {members: [worker2, student2, child2], state_code: {2026: OR}}
+      shared3: {members: [worker3, student3, child3], state_code: {2026: OR}}
+      idle4: {members: [worker4, student4, child4], state_code: {2026: OR}}
+      hour5: {members: [worker5, student5, child5], state_code: {2026: OR}}
+      disabled6: {members: [worker6, student6, child6], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [14, 10, 14, 14, 0, 15, 35]}
+    or_child_care_subsidies: [9_600, 9_600, 9_600, 9_600, 0, 9_600, 9_600]
+
+- name: A student daughter who files counts alongside her working mother.
+  # The daughter of 25 has 14 hours. For the dependent of 21 only
+  # her mother's 40 hours count. Both cover $1,000 a month.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 50}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 25}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+      worker1: {age: {2026: 50}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      student1: {age: {2026: 21}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}, is_tax_unit_dependent: {2026: true}}
+      child1: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 12_000}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0]}
+      worker1: {members: [worker1, student1, child1]}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+    spm_units:
+      grand0: {members: [worker0, student0, child0]}
+      dependent1: {members: [worker1, student1, child1]}
+    households:
+      grand0: {members: [worker0, student0, child0], state_code: {2026: OR}}
+      dependent1: {members: [worker1, student1, child1], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [14, 40]}
+    or_child_care_subsidies: [12_000, 12_000]
+
+- name: College hours limit care with or without family entries.
+  # 14 hours alone or overlapping give 20 x 1.25 x 4.3, rounded to 108.
+  # 108 x $11 caps $1,400 at $1,188 and covers $800 for two students or
+  # a worker and student without family entries. Secondary school adds zero.
+  period: 2026-02
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 16_800}, or_erdc_provider_area: {2026: AREA_A}}
+      worker1: {age: {2026: 35}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      student1: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child1: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker2: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student2: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}}
+      child2: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      worker3: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}}
+      student3: {age: {2026: 29}, is_full_time_college_student: {2026: true}}
+      child3: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0]}
+      worker1: {members: [worker1, student1, child1]}
+      worker2: {members: [worker2, student2, child2]}
+      worker3: {members: [worker3, student3, child3]}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      worker1: {members: [worker1]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      worker2: {members: [worker2]}
+      student2: {members: [student2]}
+      child2: {members: [child2]}
+      worker3: {members: [worker3]}
+      student3: {members: [student3]}
+      child3: {members: [child3]}
+    spm_units:
+      cap0: {members: [worker0, student0, child0]}
+      both1: {members: [worker1, student1, child1]}
+      secondary2: {members: [worker2, student2, child2]}
+      unclear3: {members: [worker3, student3, child3]}
+    households:
+      cap0: {members: [worker0, student0, child0], state_code: {2026: OR}}
+      both1: {members: [worker1, student1, child1], state_code: {2026: OR}}
+      secondary2: {members: [worker2, student2, child2], state_code: {2026: OR}}
+      unclear3: {members: [worker3, student3, child3], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: [14, 14, 0, 14]
+    or_erdc: [1_188, 800, 0, 800]
+
+- name: Work in another home cannot supply hours for an available second parent.
+  # min(35, 14) and 14 alone each cover $800 x 12 = $9,600. The last
+  # home has min(0, 14) = 0 hours even with a worker in the first home.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}, own_children_in_household: {2026: 1}}
+      student0: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      student1: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child1: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+      idle2: {age: {2026: 35}, own_children_in_household: {2026: 1}}
+      student2: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child2: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      worker0: {members: [worker0, student0, child0]}
+      student1: {members: [student1, child1]}
+      idle2: {members: [idle2, student2, child2]}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      idle2: {members: [idle2]}
+      student2: {members: [student2]}
+      child2: {members: [child2]}
+    spm_units:
+      full0: {members: [worker0, student0, child0]}
+      alone1: {members: [student1, child1]}
+      idle2: {members: [idle2, student2, child2]}
+    households:
+      full0: {members: [worker0, student0, child0], state_code: {2026: OR}}
+      alone1: {members: [student1, child1], state_code: {2026: OR}}
+      idle2: {members: [idle2, student2, child2], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [14, 14, 0]}
+    or_child_care_subsidies: [9_600, 9_600, 0]
+
+- name: A lone student counts school hours independently of a working roommate.
+  # Only the 14 school hours count. The roommate adds none of her 35 hours.
+  # 108 x $11 exceeds $800, so the year pays $800 x 12 = $9,600.
+  period: 2026
+  input:
+    people:
+      worker0: {age: {2026: 35}, employment_income: {2026: 25_200}, weekly_hours_worked_before_lsr: {2026: 35}}
+      student0: {age: {2026: 29}, own_children_in_household: {2026: 1}, is_full_time_college_student: {2026: true}}
+      child0: {age: {2026: 4}, pre_subsidy_childcare_expenses: {2026: 9_600}, or_erdc_provider_area: {2026: AREA_A}}
+    tax_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0, child0]}
+    marital_units:
+      worker0: {members: [worker0]}
+      student0: {members: [student0]}
+      child0: {members: [child0]}
+    spm_units:
+      roommate0: {members: [worker0, student0, child0]}
+    households:
+      roommate0: {members: [worker0, student0, child0], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: 14}
+    or_child_care_subsidies: 9_600
+
+- name: A nonworking student filer's school hours start with OAR 414-175-0023 in July 2023.
+  period: 2023
+  input:
+    people:
+      worker: {age: 35, employment_income: 25_200, weekly_hours_worked_before_lsr: 35, own_children_in_household: 1}
+      student: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      child: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      parents: {members: [worker, student, child]}
+    marital_units:
+      worker: {members: [worker]}
+      student: {members: [student]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [worker, student, child]}
+    households:
+      home: {members: [worker, student, child], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2023-06: 0
+      2023-07: 14
+
+- name: A working parent with a disability limits care beside a student without family entries.
+  # OAR 414-175-0023(1)(b)(A), (5) and OPEN pp. 435-438. Both earn $7,200 a year.
+  # No copay. The certified center in area A bills part-time care hourly.
+  # min(10, 10 + 14) = 10, so 20 x 1.25 x 4.3 = 107.5 rounds up to 108.
+  # One child at $1,400 a month gets 12 x 108 x $11 = $14,256.
+  # Two at $1,700 each get 12 x (108 x $11 + 108 x $14.67)
+  # = 12 x ($1,188 + $1,584.36) = $33,268.32.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      worker_one: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 10}
+      student_one: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_one: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+      worker_two: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 10}
+      student_two: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_two: {age: 4, pre_subsidy_childcare_expenses: 20_400, or_erdc_provider_area: AREA_A}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 20_400, or_erdc_provider_area: AREA_A}
+    tax_units:
+      one: {members: [worker_one, student_one, child_one]}
+      two: {members: [worker_two, student_two, child_two, toddler]}
+    marital_units:
+      couple_one: {members: [worker_one, student_one]}
+      child_one: {members: [child_one]}
+      couple_two: {members: [worker_two, student_two]}
+      child_two: {members: [child_two]}
+      toddler: {members: [toddler]}
+    spm_units:
+      one: {members: [worker_one, student_one, child_one]}
+      two: {members: [worker_two, student_two, child_two, toddler]}
+    households:
+      one: {members: [worker_one, student_one, child_one], state_code: OR}
+      two: {members: [worker_two, student_two, child_two, toddler], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [10, 10]}
+    or_child_care_subsidies: [14_256, 33_268.32]
+
+- name: Both working students count their own college hours across the 20-hour boundary.
+  # 5.99, 6 and 6.01 plus 14 are each below the other parent's 24 hours.
+  # Through 20 hours, 12 x 108 x $11 = $14,256. Above 20 hours,
+  # 40 x 1.25 x 4.3 = 215 and 12 x min($1,400, $1,563) = $16,800.
+  absolute_error_margin: 0.0001
+  period: 2026
+  input:
+    people:
+      worker_below: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 5.99, is_full_time_college_student: true}
+      student_below: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_below: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+      worker_at: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 6, is_full_time_college_student: true}
+      student_at: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_at: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+      worker_above: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 6.01, is_full_time_college_student: true}
+      student_above: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_above: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+    tax_units:
+      below: {members: [worker_below, student_below, child_below]}
+      at: {members: [worker_at, student_at, child_at]}
+      above: {members: [worker_above, student_above, child_above]}
+    marital_units:
+      couple_below: {members: [worker_below, student_below]}
+      child_below: {members: [child_below]}
+      couple_at: {members: [worker_at, student_at]}
+      child_at: {members: [child_at]}
+      couple_above: {members: [worker_above, student_above]}
+      child_above: {members: [child_above]}
+    spm_units:
+      below: {members: [worker_below, student_below, child_below]}
+      at: {members: [worker_at, student_at, child_at]}
+      above: {members: [worker_above, student_above, child_above]}
+    households:
+      below: {members: [worker_below, student_below, child_below], state_code: OR}
+      at: {members: [worker_at, student_at, child_at], state_code: OR}
+      above: {members: [worker_above, student_above, child_above], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [19.99, 20, 20.01]}
+    or_erdc_monthly_care_hours: {2026-02: [0, 0, 108, 0, 0, 108, 0, 0, 215]}
+    or_child_care_subsidies: [14_256, 14_256, 16_800]
+
+- name: Default family entries and two reported child counts give the same overlap in separate homes.
+  # Each home has min(10, 24) = 10 hours. Each gets 12 x 108 x $11 = $14,256.
+  period: 2026
+  input:
+    people:
+      worker_defaults: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, or_erdc_filing_group_override: {2026-02: -1}}
+      student_defaults: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, or_erdc_filing_group_override: {2026-02: -1}}
+      child_defaults: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+      worker_counts: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, own_children_in_household: 1}
+      student_counts: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true, own_children_in_household: 1}
+      child_counts: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+    tax_units:
+      defaults: {members: [worker_defaults, student_defaults, child_defaults]}
+      counts: {members: [worker_counts, student_counts, child_counts]}
+    marital_units:
+      couple_defaults: {members: [worker_defaults, student_defaults]}
+      child_defaults: {members: [child_defaults]}
+      couple_counts: {members: [worker_counts, student_counts]}
+      child_counts: {members: [child_counts]}
+    spm_units:
+      defaults: {members: [worker_defaults, student_defaults, child_defaults]}
+      counts: {members: [worker_counts, student_counts, child_counts]}
+    households:
+      defaults: {members: [worker_defaults, student_defaults, child_defaults], state_code: OR}
+      counts: {members: [worker_counts, student_counts, child_counts], state_code: OR}
+  output:
+    or_erdc_family_entered: {2026-02: [false, true]}
+    or_erdc_caretaker_weekly_need_hours: {2026-02: [10, 10]}
+    or_child_care_subsidies: [14_256, 14_256]
+
+- name: Entered zero overlap overrides the working parents' schedules.
+  # Disjoint schedules give 12 x $0 = $0.
+  period: 2026
+  input:
+    people:
+      worker_zero: {age: 35, is_disabled: true, ssi: 0, employment_income: 7_200, weekly_hours_worked_before_lsr: 10}
+      student_zero: {age: 36, employment_income: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_college_student: true}
+      child_zero: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+    tax_units:
+      zero: {members: [worker_zero, student_zero, child_zero]}
+    marital_units:
+      couple_zero: {members: [worker_zero, student_zero]}
+      child_zero: {members: [child_zero]}
+    spm_units:
+      zero: {members: [worker_zero, student_zero, child_zero], or_erdc_caretaker_weekly_need_hours: 0}
+    households:
+      zero: {members: [worker_zero, student_zero, child_zero], state_code: OR}
+  output:
+    or_child_care_subsidies: 0
+
+# Student alone: 10 + 14 = 24 weekly, 215 monthly. 12 x min($1,400, $1,563) = $16,800.
+# Both or unknown: min(24, 10) = 10 weekly, 108 monthly. 12 x 108 x $11 = $14,256.
+- name: Student and worker 14 years apart with one, two or no parent links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      relative_worker: &example_relative_worker_1
+        age: {2026: 35}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_full_time_college_student: {2026: true}
+        person_id: {2026: 1}
+        ssi: {2026: 0}
+      relative_second: &example_relative_second_2
+        age: {2026: 49}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+        person_id: {2026: 2}
+      relative_child: &example_relative_child_3
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        pre_subsidy_childcare_expenses: {2026: 16800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+      parents_worker: *example_relative_worker_1
+      parents_second: *example_relative_second_2
+      parents_child: &example_parents_child_4
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+        pre_subsidy_childcare_expenses: {2026: 16800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+      unspecified_worker: &example_unspecified_worker_5
+        age: {2026: 35}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_full_time_college_student: {2026: true}
+        ssi: {2026: 0}
+      unspecified_second: &example_unspecified_second_6
+        age: {2026: 49}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+      unspecified_child: &example_unspecified_child_7
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 16800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+    tax_units:
+      relative: {members: [relative_worker, relative_child]}
+      relative_second: {members: [relative_second]}
+      parents: {members: [parents_worker, parents_child]}
+      parents_second: {members: [parents_second]}
+      unspecified: {members: [unspecified_worker, unspecified_child]}
+      unspecified_second: {members: [unspecified_second]}
+    marital_units:
+      relative_worker: {members: [relative_worker]}
+      relative_second: {members: [relative_second]}
+      relative_child: {members: [relative_child]}
+      parents_worker: {members: [parents_worker]}
+      parents_second: {members: [parents_second]}
+      parents_child: {members: [parents_child]}
+      unspecified_worker: {members: [unspecified_worker]}
+      unspecified_second: {members: [unspecified_second]}
+      unspecified_child: {members: [unspecified_child]}
+    spm_units:
+      relative: {members: [relative_worker, relative_second, relative_child]}
+      parents: {members: [parents_worker, parents_second, parents_child]}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child]}
+    households:
+      relative: {members: [relative_worker, relative_second, relative_child], state_code: {2026: OR}}
+      parents: {members: [parents_worker, parents_second, parents_child], state_code: {2026: OR}}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-11: [24, 10, 10]}
+    or_erdc_monthly_care_hours: {2026-11: [0, 0, 215, 0, 0, 108, 0, 0, 108]}
+    or_erdc: [16800, 14256, 14256]
+
+# Student alone: 10 + 14 = 24 weekly, 215 monthly. 12 x min($1,400, $1,563) = $16,800.
+# Both or unknown: min(24, 10) = 10 weekly, 108 monthly. 12 x 108 x $11 = $14,256.
+- name: Student and worker 15 years apart with one, two or no parent links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      relative_worker: *example_relative_worker_1
+      relative_second: &example_relative_second_8
+        age: {2026: 50}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+        person_id: {2026: 2}
+      relative_child: *example_relative_child_3
+      parents_worker: *example_relative_worker_1
+      parents_second: *example_relative_second_8
+      parents_child: *example_parents_child_4
+      unspecified_worker: *example_unspecified_worker_5
+      unspecified_second: &example_unspecified_second_9
+        age: {2026: 50}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+      unspecified_child: *example_unspecified_child_7
+    tax_units:
+      relative: {members: [relative_worker, relative_child]}
+      relative_second: {members: [relative_second]}
+      parents: {members: [parents_worker, parents_child]}
+      parents_second: {members: [parents_second]}
+      unspecified: {members: [unspecified_worker, unspecified_child]}
+      unspecified_second: {members: [unspecified_second]}
+    marital_units:
+      relative_worker: {members: [relative_worker]}
+      relative_second: {members: [relative_second]}
+      relative_child: {members: [relative_child]}
+      parents_worker: {members: [parents_worker]}
+      parents_second: {members: [parents_second]}
+      parents_child: {members: [parents_child]}
+      unspecified_worker: {members: [unspecified_worker]}
+      unspecified_second: {members: [unspecified_second]}
+      unspecified_child: {members: [unspecified_child]}
+    spm_units:
+      relative: {members: [relative_worker, relative_second, relative_child]}
+      parents: {members: [parents_worker, parents_second, parents_child]}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child]}
+    households:
+      relative: {members: [relative_worker, relative_second, relative_child], state_code: {2026: OR}}
+      parents: {members: [parents_worker, parents_second, parents_child], state_code: {2026: OR}}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-11: [24, 10, 10]}
+    or_erdc_monthly_care_hours: {2026-11: [0, 0, 215, 0, 0, 108, 0, 0, 108]}
+    or_erdc: [16800, 14256, 14256]
+
+# Student alone: 10 + 14 = 24 weekly, 215 monthly. 12 x min($1,400, $1,563) = $16,800.
+# Both or unknown: min(24, 10) = 10 weekly, 108 monthly. 12 x 108 x $11 = $14,256.
+- name: Student and worker 16 years apart with one, two or no parent links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      relative_worker: *example_relative_worker_1
+      relative_second: &example_relative_second_10
+        age: {2026: 51}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+        person_id: {2026: 2}
+      relative_child: *example_relative_child_3
+      parents_worker: *example_relative_worker_1
+      parents_second: *example_relative_second_10
+      parents_child: *example_parents_child_4
+      unspecified_worker: *example_unspecified_worker_5
+      unspecified_second: &example_unspecified_second_11
+        age: {2026: 51}
+        employment_income: {2026: 7200}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+      unspecified_child: *example_unspecified_child_7
+    tax_units:
+      relative: {members: [relative_worker, relative_child]}
+      relative_second: {members: [relative_second]}
+      parents: {members: [parents_worker, parents_child]}
+      parents_second: {members: [parents_second]}
+      unspecified: {members: [unspecified_worker, unspecified_child]}
+      unspecified_second: {members: [unspecified_second]}
+    marital_units:
+      relative_worker: {members: [relative_worker]}
+      relative_second: {members: [relative_second]}
+      relative_child: {members: [relative_child]}
+      parents_worker: {members: [parents_worker]}
+      parents_second: {members: [parents_second]}
+      parents_child: {members: [parents_child]}
+      unspecified_worker: {members: [unspecified_worker]}
+      unspecified_second: {members: [unspecified_second]}
+      unspecified_child: {members: [unspecified_child]}
+    spm_units:
+      relative: {members: [relative_worker, relative_second, relative_child]}
+      parents: {members: [parents_worker, parents_second, parents_child]}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child]}
+    households:
+      relative: {members: [relative_worker, relative_second, relative_child], state_code: {2026: OR}}
+      parents: {members: [parents_worker, parents_second, parents_child], state_code: {2026: OR}}
+      unspecified: {members: [unspecified_worker, unspecified_second, unspecified_child], state_code: {2026: OR}}
+  output:
+    or_erdc_caretaker_weekly_need_hours: {2026-11: [24, 10, 10]}
+    or_erdc_monthly_care_hours: {2026-11: [0, 0, 215, 0, 0, 108, 0, 0, 108]}
+    or_erdc: [16800, 14256, 14256]

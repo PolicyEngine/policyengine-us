@@ -46,5 +46,6 @@ class wi_itemized_deduction_credit_charitable_deduction(Variable):
             period,
             parameters,
             tax_unit("wi_itemized_deduction_credit_contribution_base", period),
+            cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
             charity_rules=p,
         )

@@ -3,12 +3,14 @@ description: Arizona treats a household as categorically eligible when a member 
 # Assistance or Nutrition Assistance is verified, the Household will be
 # considered categorically eligible." A positive modeled benefit stands for
 # current enrollment; snap and tanf are take-up gated, and tanf includes
-# Arizona Cash Assistance (az_tanf). The FY2026 plan (Section 1.4) answers No
+# Arizona Cash Assistance (az_tanf). A family whose grant is under $10 isn't paid
+# but stays eligible (R6-12-705(C)). The FY2026 plan (Section 1.4) answers No
 # for SSI and for means-tested veterans programs.
 values:
   2025-08-25:
     - snap
     - tanf
+    - az_tanf_withheld_aid
 
 metadata:
   unit: list

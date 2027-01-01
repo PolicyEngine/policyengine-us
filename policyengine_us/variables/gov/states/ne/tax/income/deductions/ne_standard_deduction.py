@@ -27,6 +27,11 @@ class ne_standard_deduction(Variable):
         # for every box, so either every box has one or none does. The size of
         # the Nebraska increase doesn't depend on the size of the federal one.
         federal_additional_sd = tax_unit("additional_standard_deduction", period)
-        allowed_count = where(federal_additional_sd > 0, aged_blind_count, 0)
+        # 26 U.S.C. 63(c)(6)(A) sets a separate filer's whole federal standard
+        # deduction to zero when the spouse itemizes. The federal return then
+        # allows no additional amount, although the variable above has one.
+        federal_sd = tax_unit("standard_deduction", period)
+        allowed = (federal_additional_sd > 0) & (federal_sd > 0)
+        allowed_count = where(allowed, aged_blind_count, 0)
         additional_sd = additional_per_box * allowed_count
         return smaller_base_sd + additional_sd

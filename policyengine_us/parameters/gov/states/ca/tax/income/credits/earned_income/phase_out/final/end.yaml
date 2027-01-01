@@ -1,13 +1,17 @@
 description: California limits CalEITC to filers with both earnings and federal adjusted gross income below this amount.
 values:
-  2019-01-01: 30_000
+  # The first whole dollar past the last band of the CalEITC table.
+  2019-01-01: 30_001
   2023-01-01: 30_951
   2024-01-01: 31_951
   2025-01-01: 32_901
+  2026-01-01: 34_051
 metadata:
   reference:
-    - title: California Revenue and Taxation Code Section 17052(o)(3)-(4)
-      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052.
+    - title: California Form 3514 instructions (2019)
+      href: https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html
+    - title: California Form 3514 instructions (2020)
+      href: https://www.ftb.ca.gov/forms/2020/2020-3514-instructions.html
     - title: California Form 3514 instructions (2021)
       href: https://www.ftb.ca.gov/forms/2021/2021-3514-instructions.html
     - title: California Form 3514 instructions (2022)
@@ -18,6 +22,14 @@ metadata:
       href: https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html
     - title: 2025 California Earned Income Tax Credit Booklet
       href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+    - title: 2026 California Earned Income Tax Credit Booklet
+      href: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
   unit: currency-USD
   period: year
   label: CalEITC exclusive income limit
+  # The statute sets no limit of its own. The credit's final phase-out reaches
+  # zero at a multiple of the indexed earned income amount, so the limit follows
+  # the same index after the last published booklet.
+  uprating:
+    parameter: gov.states.ca.cpi
+    rounding: 1.

@@ -1,0 +1,66 @@
+description: Connecticut publishes these statewide Temporary Family Assistance payment amounts for the October 2023 benchmark year.
+metadata:
+  label: Connecticut TFA published statewide benchmark
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: month
+  reference:
+    - title: Connecticut TANF State Plan 2024–2026, Addendum A
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-state-plan-2024---2026---41524-amendment.pdf#page=53
+brackets:
+  # Use the formula before the schedule takes effect.
+  - threshold:
+      2023-10-01: 1
+    amount:
+      2022-07-01: 0
+      2023-10-01: 489
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 2
+    amount:
+      2022-07-01: 0
+      2023-10-01: 661
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 3
+    amount:
+      2022-07-01: 0
+      2023-10-01: 833
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 4
+    amount:
+      2022-07-01: 0
+      2023-10-01: 1_044
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 5
+    amount:
+      2022-07-01: 0
+      2023-10-01: 1_177
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 6
+    amount:
+      2022-07-01: 0
+      2023-10-01: 1_349
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 7
+    amount:
+      2022-07-01: 0
+      2023-10-01: 1_520
+      2024-10-01: null
+  - threshold:
+      2023-10-01: 8
+    amount:
+      2022-07-01: 0
+      2023-10-01: 1_693
+      2024-10-01: null
+  # Addendum A lists sizes one through eight.
+  - threshold:
+      2023-10-01: 9
+    amount:
+      2023-10-01: 0
+      2024-10-01: null

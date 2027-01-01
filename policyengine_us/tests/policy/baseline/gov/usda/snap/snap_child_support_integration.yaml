@@ -25,8 +25,9 @@
         state_code: MI
   output:
     snap_child_support_gross_income_deduction: 0
-    snap_gross_income: 3_022.97
-    snap_child_support_deduction: 433.33
+    # Michigan drops the cents of $3,022.97 and $433.33.
+    snap_gross_income: 3_022
+    snap_child_support_deduction: 433
     meets_snap_categorical_eligibility: false
     is_snap_eligible: false
     snap: 0

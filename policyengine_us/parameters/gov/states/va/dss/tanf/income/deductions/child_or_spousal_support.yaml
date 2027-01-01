@@ -1,0 +1,12 @@
+description: Virginia excludes up to this amount of monthly child and spousal support together when determining Temporary Assistance for Needy Families eligibility and payment amounts.
+
+values:
+  2004-09-01: 50
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Virginia TANF child or spousal support exclusion
+  reference:
+    - title: 22VAC40-295-50(B)(23) and historical note
+      href: https://law.lis.virginia.gov/admincode/title22/agency40/chapter295/section50/

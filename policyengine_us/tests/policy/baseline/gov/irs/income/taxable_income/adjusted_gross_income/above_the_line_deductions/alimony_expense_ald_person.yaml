@@ -1,0 +1,106 @@
+- name: Only the payer whose 2017 agreement adopted repeal in 2021 loses the deduction.
+  period: 2024
+  input:
+    people:
+      modified:
+        divorce_year: 2017
+        alimony_expense: 6_000
+        alimony_agreement_adopts_repeal: true
+      unchanged:
+        divorce_year: 2017
+        alimony_expense: 6_000
+        alimony_agreement_adopts_repeal: false
+    tax_units:
+      first: {members: [modified]}
+      second: {members: [unchanged]}
+    households:
+      home_one: {members: [modified]}
+      home_two: {members: [unchanged]}
+  output:
+    # IRS Topic 452: $6,000 x 0 with express adoption, $6,000 x 1 without.
+    alimony_expense_ald_person: [0, 6_000]
+
+- name: 2018 agreement in 2018 with the repeal flag true.
+  period: 2018
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): before repeal, $6,000 x 1.
+    alimony_expense_ald_person: 6_000
+
+- name: 2018 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): express adoption, $6,000 x 0.
+    alimony_expense_ald_person: 0
+
+- name: 2018 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: false
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): old rules retained, $6,000 x 1.
+    alimony_expense_ald_person: 6_000
+
+- name: 2019 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: false
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    alimony_expense_ald_person: 0
+
+- name: 2019 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    alimony_expense_ald_person: 0
+
+- name: New York subtracts payments only for the filer with both elections.
+  period: 2024
+  input:
+    people:
+      both:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_expense: 30_000
+        alimony_agreement_adopts_repeal: true
+        ny_alimony_agreement_adopts_section_612_w: true
+      federal_only:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_expense: 30_000
+        alimony_agreement_adopts_repeal: true
+    tax_units:
+      first: {members: [both]}
+      second: {members: [federal_only]}
+    households:
+      first: {members: [both], state_code: NY}
+      second: {members: [federal_only], state_code: NY}
+  output:
+    alimony_expense_ald_person: [0, 0]
+    adjusted_gross_income: [52_000, 52_000]
+    ny_recomputed_federal_agi: [52_000, 52_000]
+    # IT-225 S-136 applies only to the first return ($52,000 - $30,000).
+    ny_agi: [22_000, 52_000]
+    # IT-201 single schedule after $8,000 standard deduction:
+    # $599.50 + 5.5% x ($14,000 or $44,000 less $13,900).
+    ny_income_tax_before_credits: [605, 2_255]

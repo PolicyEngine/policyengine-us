@@ -11,6 +11,8 @@ values:
     - pension_income
     - retirement_distributions
     - social_security
+    # The PFA manual counts only parents' or guardians' income.
+    - railroad_benefits_excluding_minors
     - ssi
     - veterans_benefits
     - disability_benefits

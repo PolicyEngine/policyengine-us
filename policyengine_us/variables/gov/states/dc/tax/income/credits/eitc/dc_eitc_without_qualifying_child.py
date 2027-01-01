@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     eitc_filing_requirement_met,
     eitc_filing_status_eligible,
@@ -27,7 +28,7 @@ class dc_eitc_without_qualifying_child(Variable):
         # ITIN filers, overriding the IRC 32(m) Social Security number rule.
         person = tax_unit.members
         age = person("age", period)
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         filer_has_tin = tax_unit.sum(is_head_or_spouse & ~has_tin) == 0
         p = parameters(period).gov.states.dc.tax.income.credits.eitc
@@ -54,6 +55,7 @@ class dc_eitc_without_qualifying_child(Variable):
             & tax_unit.any(age_eligible)
             & tax_unit("eitc_investment_income_eligible", period)
             & eitc_filing_status_eligible(tax_unit, period, parameters)
+            & ~tax_unit("eitc_childless_filer_with_spouse_on_another_return", period)
             & eitc_section_911_eligible(tax_unit, period)
             & eitc_filing_requirement_met(tax_unit, period)
             & tax_unit("takes_up_eitc", period)

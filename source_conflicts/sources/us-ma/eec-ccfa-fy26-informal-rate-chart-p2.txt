@@ -1,0 +1,9 @@
+Source: https://www.mass.gov/doc/eecfy26-rate-increase-rate-chart/download#page=2
+Retrieved: 2026-12-01
+SHA-256 (source PDF): 2db0272b23eb87cf54d70736cc1e5d7429caa56c5a2a04bb4def2847a8bcf070
+Page 2 excerpts extracted with pdftotext -layout.
+
+Relative / Relative's Home                Relative or Non-Relative / Child's Home
+Part Time Rate                     $ 14.74                                 $ 10.40
+
+Effective Date 7-1-2025

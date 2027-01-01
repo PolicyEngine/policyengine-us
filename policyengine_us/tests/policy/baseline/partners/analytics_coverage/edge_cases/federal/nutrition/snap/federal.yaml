@@ -6,7 +6,7 @@
 # contribution 30% of floored net income, minimum allotment 8% of the 1-person
 # maximum. Oct-Dec 2026 use USDA's published FY2027 values: max $306/$562/$808/
 # $1,023, standard deduction $217 (sizes 1-3) / $229 (size 4), shelter cap $769,
-# minimum allotment $25 (projected: TX SUA $461, TX LUA $414.13).
+# minimum allotment $25, and Texas's: SUA $464, LUA $417 (Bulletin 26-16, page 5).
 # SNAP compares income to the poverty guideline in effect at the preceding
 # Oct 1 (snap_fpg): Jan-Sep 2026 use the 2025 FPG (1p $15,650 / 2p $21,150 /
 # 3p $26,650), Oct-Dec 2026 use the 2026 FPG (1p $15,960 / 2p $21,640 /
@@ -82,11 +82,11 @@
         # shelter expense = 1,500 housing + 445 SUA (heating/cooling expense present)
         # = 1,945 - 0.5 x 2,715.80 = 587.10 (< 744 cap); net = 2,128.70 rounds to
         # 2,129 -> contribution = ceil(2,129 x 0.3) = 639 -> 785 - 639 = 146.00/month.
-        # Oct-Dec (FY2027): std ded 217 and projected SUA 461 (445 x 333.952 /
-        # 322.561) -> net 2,100.70 rounds to 2,101 -> EC ceil(630.30) = 631 ->
-        # 808 - 631 = 177.00/month.
-        # Annual = 9 x 146.00 + 3 x 177.00 = 1,845.00.
-        snap: 1845.0
+        # Oct-Dec (FY2027): std ded 217 and published SUA 464 -> shelter 610.10
+        # -> net 2,097.70 rounds to 2,098 -> EC ceil(629.40) = 630 ->
+        # 808 - 630 = 178.00/month.
+        # Annual = 9 x 146.00 + 3 x 178.00 = 1,848.00.
+        snap: 1848.0
         is_snap_eligible: true
 - name: snap_income_at_fy2026_bbce_gross_limit_43972 (federal)
   period: 2026
@@ -155,10 +155,10 @@
         # Jan-Sep: pre-shelter net = 3,664.33 x 0.8 - 209 = 2,722.47; shelter =
         # 1,945 - 1,361.23 = 583.77 -> net = 2,138.70 rounds to 2,139 -> EC
         # ceil(641.70) = 642 -> 785 - 642 = 143.00/month. Oct-Dec (FY2027), with
-        # the projected 461 SUA: net 2,110.70 rounds to 2,111 -> EC
-        # ceil(633.30) = 634 -> 808 - 634 = 174.00/month.
-        # Annual = 9 x 143.00 + 3 x 174.00 = 1,809.00.
-        snap: 1809.0
+        # the published 464 SUA: net 2,107.70 rounds to 2,108 -> EC
+        # ceil(632.40) = 633 -> 808 - 633 = 175.00/month.
+        # Annual = 9 x 143.00 + 3 x 175.00 = 1,812.00.
+        snap: 1812.0
         is_snap_eligible: true
 - name: snap_income_above_bbce_gross_limit_all_year_45178 (federal)
   period: 2026
@@ -688,11 +688,11 @@
         # Same unit as the previous case but the head is 60+, so the shelter
         # deduction is NOT capped: full 949.50 deducted -> net = 1,391.00 -
         # 949.50 = 441.50 rounds to 442 -> EC ceil(132.60) = 133 -> 546 - 133 =
-        # 413.00/month Jan-Sep; Oct-Dec (FY2027), with the projected 461 SUA:
-        # net = 1,383 - 969.50 = 413.50 rounds to 414 -> EC ceil(124.20) = 125
-        # -> 562 - 125 = 437.00.
-        # Annual = 9 x 413.00 + 3 x 437.00 = 5,028.00 (vs 4,290.00 capped).
-        snap: 5028.0
+        # 413.00/month Jan-Sep; Oct-Dec (FY2027), with the published 464 SUA:
+        # net = 1,383 - 972.50 = 410.50 rounds to 411 -> EC ceil(123.30) = 124
+        # -> 562 - 124 = 438.00.
+        # Annual = 9 x 413.00 + 3 x 438.00 = 5,031.00 (vs 4,290.00 capped).
+        snap: 5031.0
         is_snap_eligible: true
 - name: snap_head_immigration_lpr (federal)
   period: 2026
@@ -1447,9 +1447,9 @@
         # instead of the SUA: shelter expense = 600 housing + 400 LUA = 1,000 -
         # 0.5 x 1,124.33 = 437.83 (uncapped) -> net = 686.50 exactly, which
         # rounds half-up to 687 -> EC ceil(206.10) = 207 -> 785 - 207 =
-        # 578.00/month Jan-Sep; Oct-Dec (FY2027 standard deduction 217; LUA
-        # uprated to 414.13): net 660.37 rounds to 660 -> EC 198 -> 808 - 198 =
-        # 610.00. Annual = 9 x 578.00 + 3 x 610.00 = 7,032.00.
+        # 578.00/month Jan-Sep; Oct-Dec (FY2027 standard deduction 217; published
+        # LUA 417): net 657.50 rounds half-up to 658 -> EC ceil(197.40) = 198 ->
+        # 808 - 198 = 610.00. Annual = 9 x 578.00 + 3 x 610.00 = 7,032.00.
         snap: 7032.0
         is_snap_eligible: true
 

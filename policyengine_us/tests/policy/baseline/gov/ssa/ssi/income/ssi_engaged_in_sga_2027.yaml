@@ -1,0 +1,44 @@
+- name: Non-blind earning $1,700 per month in 2026 exceeds 2026 SGA limit
+  period: 2026
+  input:
+    ssi_earned_income: 20_400
+    is_blind: false
+  output:
+    # $1,700/month exceeds the 2026 non-blind SGA limit of $1,690/month.
+    ssi_engaged_in_sga: true
+
+- name: Non-blind earning $1,700 per month in 2027 is below 2027 SGA limit
+  period: 2027
+  input:
+    ssi_earned_income: 20_400
+    is_blind: false
+  output:
+    # $1,700/month is below the 2027 non-blind SGA limit of $1,770/month.
+    ssi_engaged_in_sga: false
+
+- name: Non-blind earning exactly the 2027 SGA limit each month is not engaged in SGA
+  period: 2027
+  input:
+    ssi_earned_income: 21_240
+    is_blind: false
+  output:
+    # $1,770/month equals the 2027 non-blind SGA limit of $1,770/month.
+    ssi_engaged_in_sga: false
+
+- name: Non-blind earning one dollar per month above the 2027 SGA limit is engaged in SGA
+  period: 2027
+  input:
+    ssi_earned_income: 21_252
+    is_blind: false
+  output:
+    # $1,771/month exceeds the 2027 non-blind SGA limit of $1,770/month.
+    ssi_engaged_in_sga: true
+
+- name: Blind individual earning $36,000 in 2027 is not subject to SSI SGA limit
+  period: 2027
+  input:
+    ssi_earned_income: 36_000
+    is_blind: true
+  output:
+    # $3,000/month exceeds the $2,950/month blind SGA limit, which SSI does not apply.
+    ssi_engaged_in_sga: false
