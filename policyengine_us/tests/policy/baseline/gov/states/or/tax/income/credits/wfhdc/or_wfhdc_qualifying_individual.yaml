@@ -1,0 +1,44 @@
+# ORS 315.264(2), Schedule OR-WFHDC (2025), pp. 1-2 and 6, line 14.
+- name: Adult care with a thirteen-year-old dependent living elsewhere
+  period: 2025
+  input: &adult_home
+    people: &adult_people
+      worker: &worker
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      adult: &adult
+        age: 30
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 12_000
+      child: &away
+        age: 13
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      first: &first {members: [worker, adult, child]}
+    households:
+      one: &one {members: [worker, adult, child], state_code: OR}
+  # Only the adult sets the column. 20,000 / 21,150 -> row 10, 55% x 12,000.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+
+- name: Adult care with a resident thirteen-year-old dependent
+  period: 2025
+  input: &resident_home
+    <<: *adult_home
+    people: &resident_people
+      <<: *adult_people
+      child: &resident {<<: *away, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+  # 20,000 / 26,650 -> row 8, 60% x 12,000.
+  output:
+    or_working_family_household_and_dependent_care_credit: 7_200.0000

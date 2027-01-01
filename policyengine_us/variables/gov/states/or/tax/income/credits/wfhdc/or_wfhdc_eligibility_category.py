@@ -62,7 +62,8 @@ class or_wfhdc_eligibility_category(Variable):
             # January 1, and a custodial parent's child qualifies even when the
             # other parent claims the exemption (IRC 21(e)(5)).
             column_person = person("or_wfhdc_qualifying_individual", period) | (
-                age < p_wfhdc.child_age_limit + 2
+                (age < p_wfhdc.child_age_limit + 2)
+                & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
             )
             # The table goes by the age on January 1, if ages are entered by month.
             january_age = person("age_in_month", period.first_month)
