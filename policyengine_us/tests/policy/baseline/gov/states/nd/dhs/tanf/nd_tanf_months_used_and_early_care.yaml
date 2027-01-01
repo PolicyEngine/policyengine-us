@@ -215,3 +215,53 @@
     nd_tanf_countable_earned_income_person:
       2015: [4_730.40, 7_884, 4_730.40]
       2015-01: [328.50, 657, 328.50]
+
+# Another family's entry of nd_ccap stores 0 for every family without one. That matters
+# only in a month with a cost of care and no answer in nd_tanf_ccap_pays_for_care.
+- name: Another family's CCAP entry in a month without care changes nothing for a stepfamily
+  period: 2026
+  input: &beside_ccap_entry
+    people:
+      parent1: &earns_700 {age: 30, person_id: 1, employment_income_before_lsr: 8_400}
+      spouse1: *earns_800
+      child1: *both_ids
+      parent2: {age: 30, person_id: 1, employment_income_before_lsr: 10_800}
+      child2: {age: 8, person_id: 2}
+      parent3: *earns_700
+      spouse3: *earns_800
+      child3: *both_ids
+    spm_units: &around_the_entry
+      no_answer: &confirmed_july_bill
+        members: *trio_1
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+        nd_tanf_parent_paid_for_care: {2026-07: "YES"}
+      entry: {members: &entry_pair [parent2, child2], nd_ccap: {2026-04: 0}}
+      answer:
+        <<: *confirmed_july_bill
+        members: *trio_3
+        nd_tanf_ccap_pays_for_care: {2026-07: PAYS_NOTHING}
+    tax_units:
+      return_1: {members: *trio_1}
+      return_2: {members: *entry_pair}
+      return_3: {members: *trio_3}
+    households:
+      home_1: {members: *trio_1, state_code: ND}
+      home_2: {members: *entry_pair, state_code: ND}
+      home_3: {members: *trio_3, state_code: ND}
+  output:
+    # 1 and 3, as alone: $739 - $61 less 50%, 65% and 75% of $511 is $422, $345 and
+    # $294. July adds $120: 6 * $422 + $465 + 2 * $345 + 3 * $294 = $4,569.
+    # 2: $739 less 50%, 65% and 75% of $657: 6 * $410 + 3 * $311 + 3 * $246 = $4,131.
+    nd_tanf: {2026: [4_569, 4_131, 4_569]}
+
+- name: Another family's CCAP entry in the month of the bill matters only without an answer
+  period: 2026
+  input:
+    <<: *beside_ccap_entry
+    spm_units:
+      <<: *around_the_entry
+      entry: {members: *entry_pair, nd_ccap: {2026-07: 0}}
+  output:
+    # 1 keeps both spouses in the grant, as before the claim: $962 less 50%, 65% and 75%
+    # of $1,095 is $414, $250 and $140: 6 * $414 + $370 + 2 * $250 + 3 * $140 = $3,774.
+    nd_tanf: {2026: [3_774, 4_131, 4_569]}
