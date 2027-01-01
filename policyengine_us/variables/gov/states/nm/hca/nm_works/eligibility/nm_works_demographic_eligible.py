@@ -16,8 +16,19 @@ class nm_works_demographic_eligible(Variable):
     )
     defined_for = StateCode.NM
 
-    def formula(spm_unit, period):
-        return spm_unit("is_demographic_tanf_eligible", period)
+    def formula(spm_unit, period, parameters):
+        # Before the state child and pregnancy formulas start in July 2024,
+        # TANF supplies the age, school and pregnancy tests. Apply 8.102.400.9(C)
+        # and 8.102.410.10(A) to the person who qualifies the group.
+        person = spm_unit.members
+        status = has_eligible_status(person, period.this_year, parameters)
+        demographic = spm_unit("is_demographic_tanf_eligible", period)
+        qualifying = person("is_person_demographic_tanf_eligible", period)
+        tanf = demographic & (spm_unit.all(status) | spm_unit.any(qualifying & status))
+        child = person("nm_works_dependent_child_eligible", period) & status
+        return tanf | spm_unit.any(
+            child | person("nm_works_qualifying_pregnancy", period)
+        )
 
     def formula_2024_07_01(spm_unit, period, parameters):
         person = spm_unit.members
