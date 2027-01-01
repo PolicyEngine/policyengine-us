@@ -7,10 +7,68 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     own_gross_income,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
+    taxable_social_security_amount,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+# An entry to the cent lies at most half a cent from its sum, and storage adds
+# less than a quarter. An entry that is a whole cent away still counts.
+ROUNDED_ENTRY = 0.0075
 
 
 def _cents(amount):
     return np.round(amount.astype(np.float64), 2)
+
+
+def _own_entries(population, name, period):
+    """Mark the rows that entered this total. Core stores zero for the others."""
+    simulation = population.simulation
+    if not has_input_for_period(simulation, name, period):
+        return population.filled_array(False)
+    entered = reported(population, name, period)
+    # An array without any row's entry, or one set later, answers for everyone.
+    writes = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+    if not entered.any() or any(written == period for _, written in writes):
+        return population.filled_array(True)
+    # A chart's axis sets amounts for a row that has no entry.
+    return entered | (population(name, period) != 0)
+
+
+def _taxable_benefits(tax_unit, period, parameters):
+    """The return's taxable Social Security, also if only another home enters it."""
+    name = "tax_unit_taxable_social_security"
+    stored = tax_unit(name, period)
+    entered = _own_entries(tax_unit, name, period)
+    if not entered.any() or entered.all():
+        return stored
+    p = parameters(period).gov.irs.social_security.taxability
+    status = tax_unit("filing_status", period)
+    together = (status == status.possible_values.SEPARATE) & tax_unit(
+        "cohabitating_spouses", period
+    )
+    base = p.threshold.base
+    adjusted = p.threshold.adjusted_base
+    calculated = taxable_social_security_amount(
+        p,
+        tax_unit("tax_unit_social_security_for_taxability", period),
+        tax_unit("taxable_ss_magi", period),
+        where(together, base.separate_cohabitating, base.main[status]),
+        where(together, adjusted.separate_cohabitating, adjusted.main[status]),
+    )
+    return where(entered, stored, calculated)
+
+
+def _without(removed, total, sources):
+    """Take an amount out of an entered total, to the cent.
+
+    Taxable Social Security can end in a fraction of a cent, which an entry
+    rounds away. If the entry is the rounded sum of its sources, use them.
+    """
+    rounded = np.abs(sources + removed - total) < ROUNDED_ENTRY
+    return where(rounded, sources, _cents(total - removed))
 
 
 def _total(person, period, sources):
@@ -26,31 +84,44 @@ def _gross_income_without_social_security(tax_unit, period, parameters):
     # gross income in float64 recovers the cent and respects reforms.
     # Taxable Social Security can end in half a cent, so subtract first.
     person = tax_unit.members
-    inputs = tax_unit.simulation.input_variables
-    if "adjusted_gross_income" in inputs:
-        return _cents(
-            tax_unit("adjusted_gross_income", period).astype(np.float64)
-            + tax_unit("above_the_line_deductions", period)
-            - tax_unit("tax_unit_taxable_social_security", period)
-        )
-    # Taking taxable Social Security out of the stored total can lose the cent,
-    # so use the sum of its sources. An entered or reformed total, or that of
-    # someone who isn't on the return, differs from the sum by more and stays.
     stored = person("irs_gross_income", period).astype(np.float64)
     summed = own_gross_income(person, period, parameters)
+    shares = person("taxable_social_security", period)
+    # Taking taxable Social Security out of the stored total can lose the cent,
+    # so use the sum of its sources. A reformed total, or that of someone who
+    # isn't on the return, differs from the sum by more and stays.
     own = where(np.abs(summed - stored) < 0.005, summed, stored)
-    gross = tax_unit.sum(_cents(own - person("taxable_social_security", period)))
-    if has_input_for_period(tax_unit.simulation, "irs_gross_income", period):
-        # An entered gross income holds all taxable benefits of the return, but
-        # another home's entry can leave a zero as a person's own share.
-        shares = tax_unit.sum(person("taxable_social_security", period))
-        benefits = tax_unit("tax_unit_taxable_social_security", period)
-        gross -= max_(0, _cents(benefits - shares))
-        # Gross income includes its taxable benefits, so the rest can't be
-        # negative. A zero left by another home's entry must not make it so.
-        gross = max_(0, gross)
+    gross = tax_unit.sum(_cents(own - shares))
+    # The taxable benefits can be entered for the return or for its members.
+    benefits = max_(
+        tax_unit.sum(shares), _taxable_benefits(tax_unit, period, parameters)
+    )
+    entered = _own_entries(person, "irs_gross_income", period)
+    if entered.any():
+        # Another home's entry leaves a zero on a return that has none, so that
+        # return adds up its sources. An entry holds for its whole return.
+        on_return = on_federal_return(person, period)
+        rest = _cents(summed - shares)
+        sources = tax_unit.sum(on_return * rest)
+        total = _cents(stored)
+        # Each spouse's entry rounds a fraction of its own away.
+        total = where(
+            np.abs(rest + shares - total) < ROUNDED_ENTRY, rest + shares, total
+        )
+        gross = where(
+            tax_unit.any(on_return & entered),
+            # Gross income includes its taxable benefits, so the rest can't be
+            # negative.
+            max_(0, _without(benefits, tax_unit.sum(on_return * total), sources)),
+            sources,
+        )
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
         gross += _cents(tax_unit("filer_basic_income", period))
+    entered = _own_entries(tax_unit, "adjusted_gross_income", period)
+    if entered.any():
+        removed = benefits - tax_unit("above_the_line_deductions", period)
+        total = _cents(tax_unit("adjusted_gross_income", period))
+        gross = where(entered, _without(removed, total, gross), gross)
     return gross
 
 

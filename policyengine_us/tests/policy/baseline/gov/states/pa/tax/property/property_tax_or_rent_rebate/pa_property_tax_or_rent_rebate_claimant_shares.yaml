@@ -411,6 +411,7 @@
     # Wages and half the benefits count: 26,000 + 20,500 = 46,500 for the first
     # and the last, 51,500 - 8,500 + 5,000 = 48,000 for the one between them.
     # The limit of 2025 is 48,110, and min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [46_500, 48_000, 46_500]
     pa_property_tax_or_rent_rebate: [380, 380, 380]
 
 - name: A couple's gross income entered for one spouse loses both spouses' taxable benefits.
