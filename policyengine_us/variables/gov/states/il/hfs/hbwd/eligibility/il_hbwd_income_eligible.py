@@ -45,7 +45,14 @@ def adult_budget(person, year, minor, child, earned, other):
     for row in group_member_indices(person.spm_unit):
         linked = (first[row] == applicant) | (second[row] == applicant)
         linked |= (spouse >= 0) & ((first[row] == spouse) | (second[row] == spouse))
-        dependent = child[row] & filer & (tax[row] == tax)
+        # Use the return as a proxy only without a known parent at home.
+        dependent = (
+            child[row]
+            & filer
+            & (tax[row] == tax)
+            & (first[row] < 0)
+            & (second[row] < 0)
+        )
         include = (
             (row >= 0)
             & (row != applicant)

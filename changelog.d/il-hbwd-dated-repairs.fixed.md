@@ -1,1 +1,1 @@
-Illinois HBWD now excludes independent minor filers from a parent's income test.
+Illinois HBWD now excludes independent minor filers from a parent's income test and uses known parent links before tax dependency to identify children.

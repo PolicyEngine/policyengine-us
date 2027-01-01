@@ -37,3 +37,44 @@
       relative: *relative
   output:
     il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: A grandparent claims a child living with their parent beside a filer with an unlinked dependent
+  period: 2025
+  input: &grandparent
+    people:
+      grandparent: &older {<<: *worker, age: 57}
+      grandchild: &grandchild {age: 5, parent_2_id: 2, is_tax_unit_dependent: true}
+      mother: &mother {age: 30, person_id: 2, employment_income: 36000}
+      elder: &elder {age: 81, employment_income: 72000}
+      filer: *worker
+      dependent: &dependent {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [grandparent, grandchild]}
+      b: {members: [mother]}
+      c: {members: [elder]}
+      d: {members: [filer, dependent]}
+    families: &claim_groups
+      a: {members: [grandparent, grandchild, mother, elder]}
+      b: {members: [filer, dependent]}
+    spm_units: *claim_groups
+    households:
+      a: {members: [grandparent, grandchild, mother, elder], state_code: IL}
+      b: {members: [filer, dependent], state_code: IL}
+  output:
+    # 120.510(f): $4841 exceeds the one-person $4564.58 limit. With no
+    # link, retain two people ($6168.75 limit) and $119 x 12 = $1428.
+    il_hbwd_premium: [0.0000, 0.0000, 0.0000, 0.0000, 1428.0000, 0.0000]
+
+- name: An unlinked dependent precedes a grandchild with a known parent at home
+  period: 2025
+  input:
+    <<: *grandparent
+    people:
+      filer: *worker
+      dependent: *dependent
+      grandparent: *older
+      grandchild: *grandchild
+      mother: *mother
+      elder: *elder
+  output:
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
