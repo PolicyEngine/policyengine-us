@@ -91,7 +91,7 @@
   input:
     people:
       claimant:
-        # 30,000 / 26 - 5 = 1,148, above every maximum.
+        # floor(30,000 / 26) - 5 = 1,148, above every maximum.
         ut_ui_high_quarter_wages: {2015: 30_000, 2016: 30_000, 2017: 30_000, 2018: 30_000, 2019: 30_000, 2020: 30_000, 2021: 30_000, 2022: 30_000, 2023: 30_000, 2024: 30_000, 2025: 30_000, 2026: 30_000}
     households:
       household:

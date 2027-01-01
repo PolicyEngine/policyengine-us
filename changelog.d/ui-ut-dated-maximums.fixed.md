@@ -1,1 +1,1 @@
-Utah unemployment insurance pays each claim by the weekly maximum and the minimum wages of the year in which it began, from 2015 on.
+Utah unemployment insurance pays by the weekly maximum and the minimum wages of the year in which the claim began, from 2014 on. Enter the benefit year's start day for a claim that began the year before.
