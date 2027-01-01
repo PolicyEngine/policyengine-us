@@ -337,3 +337,32 @@
   output:
     nm_ccap_countable_income: {2024-01: [14500.0000, 14500.0000, 2000.0000]}
     nm_child_care_subsidies: [0.0000, 0.0000, 8400.0000]
+
+- name: Case 17, a second parent shares a stepparent ID and reports an unlinked child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &first {<<: *unlinked, age: 35, employment_income: 21_600, parent_1_id: 8, own_children_in_household: 1}
+      c: *child
+      g: &second {<<: *adult, age: 33, employment_income: 161_000, parent_1_id: 8, own_children_in_household: 1}
+      p0: *first
+      c0: *child
+      g0: &sibling {<<: *adult, age: 33, employment_income: 161_000, parent_1_id: 8}
+  # 8.9.3.11.C: (21,600 + 161,000) / 12 exceeds 103,280 / 12.
+  # A sibling with no reported child adds no income. Pay 12 x 700.
+  output:
+    nm_ccap_countable_income: {2024-01: [15216.6667, 1800.0000]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 18, a sibling with no reported child precedes the second parent.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *first, c: *child, g: *sibling, p0: *first, c0: *child, g0: *second}
+  # 21,600 / 12 qualifies for 12 x 700. 182,600 / 12 exceeds the cap.
+  output:
+    nm_ccap_countable_income: {2024-01: [1800.0000, 15216.6667]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]

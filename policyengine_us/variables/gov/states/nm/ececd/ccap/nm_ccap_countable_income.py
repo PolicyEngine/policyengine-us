@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
@@ -29,6 +30,11 @@ def people_who_count(person, period):
 
     both_ids = (ids[0] != 0) & (ids[1] != 0) & (ids[0] != ids[1])
     own = np.arange(person.count)
+    # A shared parent ID can represent a stepparent. Keep a possible
+    # second parent when their reported children aren't all linked.
+    unlinked = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
     may_be_parent = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(unit):
         in_care = (member >= 0) & child[member]
@@ -38,7 +44,8 @@ def people_who_count(person, period):
         kin = (first[home] == own) | (second[home] == own)
         kin |= (first == home) | (second == home)
         for mine in ids:
-            kin |= (mine != 0) & ((mine == ids[0][home]) | (mine == ids[1][home]))
+            shared = (mine != 0) & ((mine == ids[0][home]) | (mine == ids[1][home]))
+            kin |= shared & ~unlinked
         kin &= in_care & (home >= 0)
         ruled_out = (home >= 0) & (couple.any(kin) | both_ids[member])
         may_be_parent |= in_care & ~ruled_out
