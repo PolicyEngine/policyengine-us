@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     entered_units,
     gets_ssi,
     ids_show_sibling,
+    is_outside_group,
     with_linked_families,
     young_family_is_split,
 )
@@ -33,7 +34,9 @@ class fl_tca_monthly_unearned_income(Variable):
     for a child in the unit and for one outside it, fl_tca_is_in_filing_unit
     leaves nobody out by default. In a family joined by parent IDs, a minor
     on SSI who cannot be a parent still keeps their own income outside the
-    calculation (DCF 1820.0903 and 2220.0409). Enter support on each
+    calculation (DCF 1820.0903 and 2220.0409). The same holds in one SPM
+    unit with one adult if no minor can be a parent, everyone is a citizen
+    or legal immigrant and the child is outside the group. Enter support on each
     child it is for. Support entered on a minor child is that child's own, so it
     doesn't count if the child is outside the unit. But a minor who is at least
     13 years older than another minor child can be that child's parent, and then
@@ -120,8 +123,19 @@ class fl_tca_monthly_unearned_income(Variable):
         # benefit. Check the original units of this family's members only.
         original = entered_units(person)
         joined = person.spm_unit.min(original) != person.spm_unit.max(original)
+        # With one adult and no minor who can be a parent, an uncertain payment
+        # on the adult doesn't change whose income a child on SSI has.
+        family = person.spm_unit
+        legal = person("is_citizen_or_legal_immigrant", period.this_year)
+        one_adult = (
+            (family.sum(~minor_child) == 1)
+            & ~family.any(minor_child & can_be_parent(person, period, minor_child))
+            & ~family.any(~legal)
+            & ~young_family_is_split(person, period, parameters)
+            & is_outside_group(person, period, parameters)
+        )
         excluded = (
-            joined
+            (joined | one_adult)
             & receives_ssi
             & own_support
             & minor_child

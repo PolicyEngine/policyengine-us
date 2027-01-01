@@ -3,7 +3,10 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
     ui_wage_record_fits,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    read_wages_left,
+    ui_wages_left_fit,
+)
 
 
 class de_ui_monetarily_eligible(Variable):
@@ -74,9 +77,13 @@ class de_ui_monetarily_eligible(Variable):
         high = person("de_ui_high_quarter_wages", period)
         second = person("de_ui_second_high_quarter_wages", period)
         total = person("de_ui_base_period_wages", period)
-        high_left = person("de_ui_high_quarter_wages_after_removal", period)
-        second_left = person("de_ui_second_high_quarter_wages_after_removal", period)
-        total_left = person("de_ui_base_period_wages_after_removal", period)
+        total_left, high_left, second_left = read_wages_left(
+            person,
+            period,
+            "de_ui_base_period_wages",
+            "de_ui_high_quarter_wages",
+            "de_ui_second_high_quarter_wages",
+        )
         full_record_fits = ui_wage_record_fits(
             total, high, second_high_quarter_wages=second
         )

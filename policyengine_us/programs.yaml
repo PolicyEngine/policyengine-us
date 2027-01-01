@@ -1095,11 +1095,12 @@ programs:
         variable: id_iccp
         parameter_prefix: gov.states.id.dhw.iccp
       - state: IN
-        status: complete
+        status: partial
         name: Indiana CCDF
         full_name: Indiana Child Care and Development Fund Voucher Program
         variable: in_ccdf
         parameter_prefix: gov.states.in.fssa.ccdf
+        notes: Models payments up to Indiana's weekly ceilings by provider type, Paths to QUALITY level and child age, from the county's Fiscal Year 2023 sheet through October 4, 2025 and the schedule by county group after that, with October 2025 weighted by days. The county is the provider's if childcare_provider_county is entered, and the family's otherwise. in_ccdf_rate_region can enter the provider's group instead. A child with in_ccdf_has_part_time_voucher entered gets half of the full-time subsidy from November 2025. Days of care don't change the voucher, although the October 2026 policy manual authorizes none for fewer than two days a week. Without a provider's county, county, county FIPS or county string input, the model uses Marion County's sheet through October 4, 2025 and the mixed county group after that, as it does for an UNKNOWN county. Children aged six take the kindergarten rate through September 2026. After that they take the school-age rate, unless in_ccdf_school_status or is_in_k12_school says that they haven't started school, and in any case from August of the year they turn six. Children aged three to five take the rate for those ages unless in_ccdf_school_status puts them in school all day, or is_in_k12_school puts them in school and the month is August through December. June and July stand for the summer break, when school-age children take the School Age Other rate. in_ccdf_has_nontraditional_care gives that rate for evening or weekend care. Shorter breaks and half-day kindergarten need in_ccdf_age_group, which outranks the school entries. A month with a change of rule takes one rule for the whole month, except that October 2025 weighs both rate schedules. Each child's own pre_subsidy_childcare_expenses meets that child's ceiling, and the rest of the family's bill meets the combined ceilings of the children without an entry. Months before July 30, 2023 take the sheets effective that day. From May 2026, or in April for an assessment dated April 5 or later, the copay follows in_ccdf_program_year and in_ccdf_copay_assessment_date when they are entered. Before that, every family pays the rate for Years 1 to 3 on each month's income. Not modeled - the $1,250 monthly earned-income deduction in active and reauthorizing cases for working parents who pursue a first degree, pre-apprenticeship, apprenticeship or workforce certificate, the rule that a single parent with a permanent incapacity isn't eligible, the documentation that the special-needs rate requires, daily and hourly rates for part-time care through October 13, 2024 (a child with in_ccdf_has_part_time_voucher entered then gets the weekly ceiling, without the School Age Other rate), the public and private school rates, nanny care paid at the minimum wage, the $1 a week that keeps every voucher active when the copay exceeds the ceiling, if no child's own charge is entered, because the model then keeps one such minimum per family, or 50 cents if it has part-time vouchers only, the waiver of service need and income limits for children referred by Child Protective Services, the income waiver for foster and kinship placements, TANF cash assistance as income, lump-sum income rules, the earnings of minor parents, the exclusion of the home and main vehicle from assets, job search as an activity at a first application under the manuals before October 2026, a new job before its first wages, care through the end of the period for a child who turns 13, the age test at application for older children with special needs or court supervision, the end of a voucher after 40 absences, and a separate limit on the charges of each child without an entry, because the model compares what is left of the family's bill with those children's combined ceilings.
       - state: KS
         status: complete
         name: Kansas CCAP
@@ -1443,16 +1444,16 @@ programs:
         full_name: Georgia Low Income Home Energy Assistance Program
         variable: ga_liheap
         parameter_prefix: gov.states.ga.dfcs.liheap
-        verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular heating, with the published fuel matrix and the bundled-utility rental payment. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2025-2027"
+        notes: FY2025-FY2027 regular heating, with the published fuel matrix and the bundled-utility rental payment. Regular cooling is the separate Georgia LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: GA
         status: partial
         name: Georgia LIHEAP cooling
         full_name: Georgia Low Income Home Energy Assistance Program regular cooling assistance
         variable: ga_liheap_cooling
         parameter_prefix: gov.states.ga.dfcs.liheap
-        verified_years: "2025-2026"
-        notes: FY2025-FY2026 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
+        verified_years: "2025-2027"
+        notes: FY2025-FY2027 regular cooling benefit of $500 (Level I) or $400 (Level II), with the heating income test. A positive electric bill counts even with a housing allowance, as do reported cooling costs or unsubsidized rent including all utilities. Crisis cooling and air-conditioner purchase are out of scope.
       - state: HI
         status: partial
         name: Hawaii LIHEAP
@@ -1513,8 +1514,8 @@ programs:
         full_name: Delaware Low Income Home Energy Assistance Program
         variable: de_liheap
         parameter_prefix: gov.states.de.dhss.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating matrix and the subsidized-housing flat award. Summer cooling eligibility is the separate Delaware LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating matrix and the subsidized-housing flat award. Summer cooling eligibility is the separate Delaware LIHEAP cooling entry; crisis, weatherization and equipment assistance are out of scope.
       - state: DE
         status: partial
         name: Delaware LIHEAP cooling
@@ -1536,7 +1537,7 @@ programs:
         full_name: Florida Low Income Home Energy Assistance Program
         variable: fl_liheap
         parameter_prefix: gov.states.fl.commerce.liheap
-        notes: Regular Home Energy benefit for FY2025-FY2026, covering heating and also households that pay their own electricity bill for cooling; FY2026 limits use 60% of state median income for every size, departing from contract wording for large households and from the printed size-13 row. Crisis, weatherization and equipment assistance are out of scope.
+        notes: Regular Home Energy benefit for FY2025-FY2027, covering heating and also households that pay their own electricity bill for cooling; limits from FY2026 use 60% of state median income for every size, departing from contract wording for large households and from the FY2026 matrix's size-13 row. Crisis, weatherization and equipment assistance are out of scope.
       - state: IL
         status: partial
         name: Illinois LIHEAP
@@ -1819,8 +1820,8 @@ programs:
         full_name: Washington Low Income Home Energy Assistance Program
         variable: wa_liheap
         parameter_prefix: gov.states.wa.commerce.liheap
-        verified_years: "2026"
-        notes: FY2026 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
+        verified_years: "2026-2027"
+        notes: FY2026-FY2027 regular heating from reported annual heating costs, with the $250 minimum when heat is included in rent. Washington has no regular cooling payment, and cooling help comes only through crisis, in-kind equipment and weatherization, which are out of scope.
       - state: WI
         status: partial
         name: Wisconsin WHEAP
@@ -1851,7 +1852,7 @@ programs:
         full_name: Idaho Low Income Home Energy Assistance Program
         variable: id_liheap
         parameter_prefix: gov.states.id.dhw.liheap
-        notes: FY2026 regular heating; burden bands use the PY2007 heating-cost table, whose FY2026 currency is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
+        notes: FY2026-FY2027 regular heating; burden bands use the PY2007 heating-cost table, whose current use is unconfirmed, so no year is verified. Idaho has no regular cooling payment, and cooling help comes only through crisis and weatherization; crisis, weatherization and equipment assistance are out of scope.
 
   # --- SSA programs ---
   - id: ssi
@@ -2310,7 +2311,7 @@ programs:
     variable: pell_grant
     parameter_prefix: gov.ed.pell_grant
     verified_start_year: 2023
-    notes: EFC params (head/dependent assessment rates, amount limits) from 2023; SAI formula from 2024
+    notes: Maximum award and EFC eligibility limit from 2015. Minimum awards follow the same schedule. Broader EFC parameters from 2023. SAI formula from 2024.
 
   - id: repayment_assistance_plan
     name: Repayment Assistance Plan
@@ -3010,6 +3011,9 @@ programs:
     variable: de_ui
     parameter_prefix: gov.states.de.dol.unemployment_insurance
     verified_years: "2026"
+    notes: >-
+      Wage inputs describe the base period that applies to the claim, regular or
+      alternate; the user works out which.
 
   - id: dc_ui
     name: District of Columbia Unemployment Insurance
