@@ -87,3 +87,14 @@
     state_code: MD
   output:
     md_standard_deduction: 6_700
+
+# https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2026/resident-booklet.pdf#page=21
+- name: MD Standard deduction 2026 - every filing status (flat amount)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    adjusted_gross_income: [50_000, 50_000, 50_000, 50_000, 50_000]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+    state_code: [MD, MD, MD, MD, MD]
+  output:
+    md_standard_deduction: [3_400, 3_400, 6_850, 6_850, 6_850]

@@ -316,7 +316,7 @@
     # 12 x ($327 - $200).
     nm_works: 1_524
 
-- name: A sole undocumented child keeps the existing case
+- name: A sole undocumented child opens no case
   period: 2026
   input:
     people:
@@ -328,8 +328,8 @@
     households:
       home: {members: [parent, child], state_code: NM}
   output:
-    # As before this change. 12 x $439.
-    nm_works: 5_268
+    # The state plan, sections 9.3 and 9.4, leaves the only child out, so there is no group.
+    nm_works: 0
 
 - name: An undocumented parent with savings keeps the other one's income in the case
   period: 2025
