@@ -528,3 +528,121 @@
       extended: *extended_home
   output:
     tx_regular_tanf: [5037.0000, 5037.0000]  # Each gets 9 * 418 + 3 * 425
+
+- name: Parent evidence from both counts and a child naming only the head
+  period: 2026
+  input:
+    <<: *home
+    people: &counted_pair
+      a: &counted_head {<<: *head, age: 45, employment_income: 3480, own_children_in_household: 1}
+      b: &counted_adult {<<: *claimed, age: 44, own_children_in_household: 1}
+      c: &names_head {<<: *child, age: 9, parent_2_id: 0}
+  output:
+    # A-221, A-1425.3 and C-111. Net 3480/12 - 120 = 170 < 206.
+    # 9×418 + 3×425 - 4×17 - 8×170 = 3609.
+    tx_regular_tanf: 3609.0000
+    tx_tanf_claimed_second_parent: {2026-01: [false, true, false]}
+
+- name: Parent evidence with the head in the second slot and wages of 287
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      a: {<<: *counted_head, employment_income: 3444}
+      c: {<<: *names_head, parent_1_id: 0, parent_2_id: 1}
+  output:
+    # A-1425.3, C-111. 3444/12 - 120 = 167. Floor 16.70 to 16.
+    # 9×418 + 3×425 - 4×16 - 8×167 = 3637.
+    tx_regular_tanf: 3637.0000
+
+- name: Parent evidence cannot replace the ID of an absent parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      c: {<<: *names_head, parent_2_id: 99}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false]}
+
+- name: Parent evidence cannot identify a grandparent as a second parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      b: {<<: *counted_adult, age: 65}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false]}
+
+- name: Parent evidence with adults 11 years apart
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      b: {<<: *counted_adult, age: 34}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, true, false]}
+
+- name: Parent evidence with adults 12 years apart could describe a grown child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      b: {<<: *counted_adult, age: 33}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false]}
+
+- name: Parent evidence with adults 13 years apart could describe a grown child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      b: {<<: *counted_adult, age: 32}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false]}
+
+- name: Parent evidence does not resolve a third adult
+  period: 2026
+  input:
+    <<: *grand_home
+    people:
+      <<: *counted_pair
+      g: *grandmother
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false, false]}
+
+- name: Parent evidence needs a positive count from the claimed adult
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *counted_pair
+      b: {<<: *counted_adult, own_children_in_household: 0}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, false, false]}
+
+- name: Parent evidence can include two children
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *counted_head, own_children_in_household: 2}
+      b: {<<: *counted_adult, own_children_in_household: 2}
+      c: *names_head
+      d: {<<: *names_head, person_id: 4, age: 6}
+    marital_units:
+      <<: *single
+      fourth: {members: [d]}
+    tax_units:
+      joint: {members: &siblings_pair [a, b, c, d]}
+    spm_units:
+      family: {members: *siblings_pair}
+    households:
+      home: {members: *siblings_pair, state_code: TX}
+  output:
+    tx_tanf_claimed_second_parent: {2026-01: [false, true, false, false]}
