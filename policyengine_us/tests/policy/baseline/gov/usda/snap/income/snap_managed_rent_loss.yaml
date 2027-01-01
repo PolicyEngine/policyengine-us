@@ -1,0 +1,122 @@
+- name: Managed losses leave only unearned rent, including at the $2 cutoff.
+  period: 2027-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: [NE, NE, NE, NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45, 45, 45, 45]
+    rental_income:
+      2027: [12_000, 12_000, 12_000, 12_000, 12_000, 12_000, 12_000, 12_000]
+    rental_management_hours_per_week:
+      2027: [20, 20, 20, 20, 20, 19.99, 20, 20]
+    managed_rental_income:
+      2027: [-600, -25_000, -1, 0, 5_000, -600, -2, -1.99]
+  output:
+    # 7 CFR 273.9(b)(1)(ii): only qualifying net rent at 20+ hours is earned.
+    # Blank defaults to all rent. 12,000 / 12 = 1,000. A partial year's
+    # split is 5,000 / 12 earned and 7,000 / 12 unearned.
+    snap_earned_rental_income: [0.0000, 0.0000, 1000.0000, 0.0000, 416.6667, 0.0000, 0.0000, 1000.0000]
+    snap_rental_income: [1000.0000, 1000.0000, 0.0000, 1000.0000, 583.3333, 1000.0000, 1000.0000, 0.0000]
+
+- name: A loss removes the earned income deduction from the SNAP calculation.
+  period: 2027-01
+  input:
+    state_code: NE
+    age: 45
+    meets_snap_work_requirements_person: true
+    tanf: 0
+    rental_income:
+      2027: 12_000
+    rental_management_hours_per_week:
+      2027: 20
+    managed_rental_income:
+      2027: -600
+  output:
+    # FY 2027, one person. 306 - ceil(0.30 * (12,000 / 12 - 217)) = 71.
+    snap: 71
+
+- name: A blank answer alone applies the hours to all rent.
+  period: 2027-01
+  input:
+    state_code: NE
+    age: 45
+    rental_income:
+      2027: 12_000
+    rental_management_hours_per_week:
+      2027: 20
+  output:
+    snap_earned_rental_income: 1000.0000
+    snap_rental_income: 0.0000
+
+- name: A loss in the first household leaves the second household's blank intact.
+  period: 2027-01
+  input:
+    people:
+      first:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+        managed_rental_income: -600
+      second:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+    households:
+      one:
+        members: [first]
+        state_code: NE
+      two:
+        members: [second]
+        state_code: NE
+  output:
+    snap_earned_rental_income: [0.0000, 1000.0000]
+    snap_rental_income: [1000.0000, 0.0000]
+
+- name: A loss in the second household leaves the first household's blank intact.
+  period: 2027-01
+  input:
+    people:
+      first:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+      second:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+        managed_rental_income: -600
+    households:
+      one:
+        members: [first]
+        state_code: NE
+      two:
+        members: [second]
+        state_code: NE
+  output:
+    snap_earned_rental_income: [1000.0000, 0.0000]
+    snap_rental_income: [0.0000, 1000.0000]
+
+- name: An earlier-year entry uprates the blank but leaves all rent earned.
+  period: 2027-01
+  input:
+    people:
+      first:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+      second:
+        age: 45
+        rental_income: 12_000
+        rental_management_hours_per_week: 20
+        managed_rental_income:
+          2026: 12_000
+    households:
+      one:
+        members: [first]
+        state_code: NE
+      two:
+        members: [second]
+        state_code: NE
+  output:
+    # The second household's uprated amount is capped at 12,000 / 12.
+    snap_earned_rental_income: [1000.0000, 1000.0000]
+    snap_rental_income: [0.0000, 0.0000]

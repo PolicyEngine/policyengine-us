@@ -9,7 +9,9 @@ class managed_rental_income(Variable):
     documentation = (
         "Part of rental_income covered by rental_management_hours_per_week. "
         "Omit when the hours apply to all rent. Enter zero if none qualifies "
-        "or if the managed properties make a loss."
+        "or if the managed properties make a loss. A loss entered as a negative "
+        "amount counts as zero, except that annual losses under $2 are treated "
+        "as blank."
     )
     default_value = -1
     unit = USD

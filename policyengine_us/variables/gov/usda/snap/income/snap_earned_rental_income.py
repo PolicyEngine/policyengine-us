@@ -17,7 +17,8 @@ class snap_earned_rental_income(Variable):
         hours = person("rental_management_hours_per_week", period)
         rent = max_(person("rental_income", period), 0)
         managed = person("managed_rental_income", period)
-        # -1 stands for no answer. When somebody else enters an amount for an
-        # earlier year, uprating moves that -1 as well, so test for its sign.
-        amount = where(managed < 0, rent, min_(managed, rent))
+        # Another household's earlier-year entry can uprate a blank from
+        # -1 to about -1.03. Keep that range blank but count larger losses as zero.
+        blank = (managed < 0) & (managed > -2)
+        amount = where(blank, rent, clip(managed, 0, rent))
         return where(hours >= threshold, amount, 0)
