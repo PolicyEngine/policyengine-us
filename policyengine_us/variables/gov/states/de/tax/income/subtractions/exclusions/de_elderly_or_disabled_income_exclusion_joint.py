@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.tax.income.subtractions.exclusions.de_elderly_or_disabled_income_exclusion_eligible_person import (
+    disability_for_exclusion,
+)
 
 
 class de_elderly_or_disabled_income_exclusion_joint(Variable):
@@ -27,7 +30,9 @@ class de_elderly_or_disabled_income_exclusion_joint(Variable):
         # permanently disabled, their combined earned income is under
         # $5,000, and the joint return's line 10 is $20,000 or less.
         age_eligible = person("age", period) >= p.eligibility.age_threshold
-        age_or_disability_eligible = age_eligible | person("is_disabled", period)
+        age_or_disability_eligible = age_eligible | disability_for_exclusion(
+            person, period
+        )
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
         both_spouses_eligible = tax_unit.any(
