@@ -262,3 +262,359 @@
     spm_units: {first: *unpaid, second: *paid}
   output:
     il_tanf: [657, 697] # $797 - $200 plus $720 / 12 or $1200 / 12
+
+# 112.143(b): one $350 charge uses one $175 allowance. WAG 25-03-02
+# and 25-03-05 give wage ceilings before care of $777 + $334 in
+# January, $777 + $362 in March and $797 + $342 in October 2026.
+- name: Recipient limit excludes the applicant earning $1400
+  period: 2026
+  input: &high
+    <<: *home
+    people: &high_people
+      parent: {<<: *parent, employment_income: 16800}
+      younger: &thirteen {<<: *young, age: 13, pre_subsidy_childcare_expenses: 4200}
+      older: &fifteen {<<: *young, age: 15}
+    spm_units:
+      unit: &applying {<<: *unit, is_tanf_enrolled: false}
+  output:
+    il_tanf: 0 # $1400 - $175 exceeds $1139
+    il_tanf_childcare_deduction: 2100.0000 # 12 x $175
+
+- name: Recipient limit applies to the grant at $1200
+  period: 2026
+  input: &low
+    <<: *high
+    people:
+      <<: *high_people
+      parent: &low_parent {<<: *parent, employment_income: 14400}
+  output:
+    il_tanf: 7884 # 9 x $777 + 3 x $797 - 12 x ($300 - $175)
+
+- name: Recipient limit with the higher earner first
+  period: 2026
+  input: &both_incomes
+    people:
+      <<: *high_people
+      other_parent: *low_parent
+      other_younger: *thirteen
+      other_older: *fifteen
+    households: &houses {first: *house, second: *second_house}
+    tax_units: &returns {first: {members: *three}, second: {members: *others}}
+    spm_units: &applications
+      first: *applying
+      second: &other_application {<<: *applying, members: *others}
+  output:
+    il_tanf: [0, 7884]
+
+- name: Recipient limit with the lower earner first
+  period: 2026
+  input:
+    <<: *both_incomes
+    households: &reverse_houses {first: *second_house, second: *house}
+    tax_units: &reverse_returns {first: {members: *others}, second: {members: *three}}
+    spm_units: &reverse_applications {first: *other_application, second: *applying}
+  output:
+    il_tanf: [7884, 0]
+
+- name: Recipient limit allows aid from March at $1300
+  period: 2026
+  input: &middle
+    <<: *high
+    people: &middle_people
+      <<: *high_people
+      parent: {<<: *parent, employment_income: 15600}
+  output:
+    il_tanf: 6330 # $1125 exceeds $1111 only. 7 x ($777 - $150) + 3 x ($797 - $150)
+
+- name: Recipient limit beside a second applicant at $1300
+  period: 2026
+  input: &middle_pair
+    <<: *both_incomes
+    people:
+      <<: *middle_people
+      other_parent: *low_parent
+      other_younger: *thirteen
+      other_older: *fifteen
+  output:
+    il_tanf: [6330, 7884]
+
+- name: Recipient limit with the $1300 applicant second
+  period: 2026
+  input:
+    <<: *middle_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: *reverse_applications
+  output:
+    il_tanf: [7884, 6330]
+
+- name: Recipient limit excludes the $1300 applicant in 2024
+  period: 2024
+  input: &earlier
+    people: &earlier_people
+      parent: &earlier_parent {age: 30, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 15600}
+      younger: &earlier_child {age: 13, immigration_status: CITIZEN, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 4200}
+      older: &earlier_sibling {age: 15, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households: {home: &earlier_house {members: *three, state_code: IL}}
+    tax_units: {return: {members: *three}}
+    spm_units: {unit: &earlier_unit {members: *three, is_tanf_enrolled: false, child_care_subsidies: 0}}
+  output:
+    il_tanf: 0 # $1125 exceeds half the monthly poverty guideline ($25820 / 24)
+
+- name: Recipient limit beside a smaller charge in 2024
+  period: 2024
+  input: &earlier_pair
+    people:
+      <<: *earlier_people
+      other_parent: *earlier_parent
+      other_younger: {<<: *earlier_child, pre_subsidy_childcare_expenses: 1200}
+      other_older: *earlier_sibling
+    households: {first: *earlier_house, second: &earlier_other {<<: *earlier_house, members: *others}}
+    tax_units: *returns
+    spm_units: {first: *earlier_unit, second: &earlier_second {<<: *earlier_unit, members: *others}}
+  output:
+    il_tanf: [0, 0]
+    il_tanf_childcare_deduction: [2100.0000, 1200.0000]
+
+- name: Recipient limit after a smaller charge in 2024
+  period: 2024
+  input:
+    <<: *earlier_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *earlier_second, second: *earlier_unit}
+  output:
+    il_tanf: [0, 0]
+    il_tanf_childcare_deduction: [1200.0000, 2100.0000]
+
+- name: Recipient limit with qualifying care and the same family bill
+  period: 2026
+  input:
+    <<: *middle
+    people:
+      <<: *middle_people
+      younger: {<<: *young, age: 13, il_tanf_qualifying_childcare_expenses: 4200}
+    spm_units:
+      unit: {<<: *applying, childcare_expenses: 4200}
+  output:
+    il_tanf: 6330 # Same ten eligible months as the individual charge
+
+# A family on aid has $200 countable pay before care.
+- name: Recipient limit for the only child sharing the bill
+  period: 2026
+  input: &sharing
+    <<: *home
+    people: &sharing_people
+      parent: *parent
+      younger: *young
+      older: {<<: *teen_without_charge, shares_childcare_bill: true}
+    spm_units:
+      unit: &shared {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2100}
+  output:
+    il_tanf: 9084 # $9384 - 12 x ($200 - $175)
+
+- name: Recipient limit leaves an unassigned bill alone
+  period: 2026
+  input: &no_share
+    <<: *sharing
+    people: {parent: *parent, younger: *young, older: *teen_without_charge}
+    spm_units:
+      unit: &unassigned {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 1920}
+  output:
+    il_tanf: 6984 # $9384 - 12 x $200
+
+- name: Recipient limit leaves a younger child sharing the bill on direct payment
+  period: 2026
+  input:
+    <<: *sharing
+    people:
+      <<: *sharing_people
+      younger: {<<: *young, shares_childcare_bill: true}
+  output:
+    il_tanf: 6984
+
+- name: Recipient limit with a sharing entry only in the first family
+  period: 2026
+  input: &share_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: *young
+      other_older: *teen_without_charge
+    households: *houses
+    tax_units: *returns
+    spm_units:
+      first: *shared
+      second: &no_share_unit {<<: *unassigned, members: *others}
+  output:
+    il_tanf: [9084, 6984]
+
+- name: Recipient limit with a sharing entry only in the second family
+  period: 2026
+  input:
+    <<: *share_pair
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *no_share_unit, second: *shared}
+  output:
+    il_tanf: [6984, 9084]
+
+- name: Recipient limit excludes direct payment from the grant
+  period: 2026
+  input: &direct
+    <<: *applicant
+    people: &direct_people
+      parent: *parent
+      child: &direct_child
+        <<: *teen_without_charge
+        pre_subsidy_childcare_expenses: 1200
+        il_tanf_care_is_paid_directly: true
+    spm_units:
+      unit: &one_child {<<: *intake, child_care_subsidies: 0}
+  output:
+    il_tanf: 5046 # 9 x $617 + 3 x $631 - 12 x $200
+    il_tanf_countable_earned_income_for_initial_eligibility: 5062.0000 # 12 x $700 - 2 x $265 - 7 x $285 - 3 x $271
+
+- name: Recipient limit one cent below $175
+  period: 2026-10
+  input: &below
+    <<: *home
+    people: &boundary
+      parent: *parent
+      younger: &billed {<<: *young, age: {2026: 13}, pre_subsidy_childcare_expenses: {2026: 2099.88}}
+      older: *teen_without_charge
+    spm_units: {unit: *applying}
+  output:
+    il_tanf_childcare_deduction: 174.9900 # $2099.88 / 12
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0100 # $800 - $174.99 - $342
+
+- name: Recipient limit exactly $175
+  period: 2026-10
+  input:
+    <<: *below
+    people:
+      <<: *boundary
+      younger: {<<: *billed, pre_subsidy_childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf_childcare_deduction: 175.0000
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0000
+
+- name: Recipient limit one cent above $175
+  period: 2026-10
+  input:
+    <<: *below
+    people:
+      <<: *boundary
+      younger: {<<: *billed, pre_subsidy_childcare_expenses: {2026: 2100.12}}
+  output:
+    il_tanf_childcare_deduction: 175.0000 # $2100.12 / 12 capped at $175
+    il_tanf_countable_earned_income_for_initial_eligibility: 283.0000
+
+- name: Recipient limit with no direct payment entry
+  period: 2026
+  input:
+    <<: *direct
+    people:
+      parent: *parent
+      child: &self_paid {<<: *teen_without_charge, pre_subsidy_childcare_expenses: 1200}
+  output:
+    il_tanf: 6246 # $5046 + 12 x $100
+
+- name: Recipient limit with direct payment in the first family
+  period: 2026
+  input: &direct_pair
+    people:
+      <<: *direct_people
+      other_parent: *parent
+      other_child: {<<: *self_paid, il_tanf_care_is_paid_directly: false}
+    households: {first: *home_of_two, second: *other_home}
+    tax_units: {first: {members: *two}, second: {members: *other_two}}
+    spm_units: {first: *one_child, second: &other_one {<<: *one_child, members: *other_two}}
+  output:
+    il_tanf: [5046, 6246]
+
+- name: Recipient limit with direct payment in the second family
+  period: 2026
+  input:
+    <<: *direct_pair
+    households: {first: *other_home, second: *home_of_two}
+    tax_units: {first: {members: *other_two}, second: {members: *two}}
+    spm_units: {first: *other_one, second: *one_child}
+  output:
+    il_tanf: [6246, 5046]
+
+- name: Recipient limit with shares beside an individual charge
+  period: 2026
+  input: &different_entries
+    <<: *share_pair
+    people:
+      <<: *sharing_people
+      other_parent: *parent
+      other_younger: *young
+      other_older: {<<: *teen_without_charge, pre_subsidy_childcare_expenses: 1200}
+    spm_units: {first: *shared, second: &individual {<<: *unit, members: *others}}
+  output:
+    il_tanf: [9084, 8184] # $6984 + 12 times $175 or $100
+
+- name: Recipient limit with shares after an individual charge
+  period: 2026
+  input:
+    <<: *different_entries
+    households: *reverse_houses
+    tax_units: *reverse_returns
+    spm_units: {first: *individual, second: *shared}
+  output:
+    il_tanf: [8184, 9084]
+
+- name: Recipient limit with qualifying care for one teen in 2024
+  period: 2024
+  input:
+    <<: *earlier
+    people:
+      <<: *earlier_people
+      younger: &qualifies {<<: *earlier_sibling, age: 13, il_tanf_qualifying_childcare_expenses: 4200}
+    spm_units: {unit: &total {<<: *earlier_unit, childcare_expenses: 4200}}
+  output:
+    il_tanf: 0 # $1300 - $175 exceeds $25820 / 24
+
+- name: Recipient limit beside two qualifying teens in 2024
+  period: 2024
+  input: &qualifying_pair
+    people:
+      parent: *earlier_parent
+      younger: *qualifies
+      older: *earlier_sibling
+      other_parent: *earlier_parent
+      other_younger: {<<: *qualifies, il_tanf_qualifying_childcare_expenses: 2100}
+      other_older: {<<: *earlier_sibling, il_tanf_qualifying_childcare_expenses: 2100}
+    households: {first: *earlier_house, second: *earlier_other}
+    tax_units: *returns
+    spm_units: {first: *total, second: &other_total {<<: *total, members: *others}}
+  output:
+    il_tanf: [0, 8784] # Both limits cover $325 of countable pay. 9 x $725 + 3 x $753
+
+- name: Recipient limit after two qualifying teens in 2024
+  period: 2024
+  input:
+    <<: *qualifying_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *other_total, second: *total}
+  output:
+    il_tanf: [8784, 0]
+
+- name: Recipient limit beside two qualifying teens in 2026
+  period: 2026
+  input: *qualifying_pair
+  output:
+    il_tanf: [6330, 9384] # Ten months for one allowance, the full grant for two
+
+- name: Recipient limit after two qualifying teens in 2026
+  period: 2026
+  input:
+    <<: *qualifying_pair
+    households: {first: *earlier_other, second: *earlier_house}
+    tax_units: *reverse_returns
+    spm_units: {first: *other_total, second: *total}
+  output:
+    il_tanf: [9384, 6330]

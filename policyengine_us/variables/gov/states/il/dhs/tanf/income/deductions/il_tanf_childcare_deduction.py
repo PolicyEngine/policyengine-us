@@ -1,6 +1,7 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_childcare_bill,
 )
@@ -38,24 +39,29 @@ class il_tanf_childcare_deduction(Variable):
 
         # PM 08-01-02-d. At intake and on the regular roll, the state
         # usually pays providers directly for children under 13.
-        older_dependent = dependent & (age >= 13)
+        direct = person("il_tanf_care_is_paid_directly", period)
+        older_dependent = dependent & (age >= 13) & ~direct
         own_care = max_(person("care_expenses", period, options=[DIVIDE]), 0) * (
             incapacitated_adult | older_dependent
         )
         qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
-        person_deduction = min_(own_care + qualifying, limit)
+        person_deduction = where(direct, 0, min_(own_care + qualifying, limit))
         remaining = limit - person_deduction
         room = spm_unit.sum(older_dependent * remaining)
         no_entry = spm_unit.sum(qualifying) == 0
         # An unassigned bill usually covers the younger child's direct
         # payment, so it should not use an older dependent's allowance.
+        charge = il_tanf_recipient_charges(spm_unit, period)
         family_bill = where(
-            il_tanf_family_bill_paid_directly(spm_unit, period),
+            il_tanf_family_bill_paid_directly(spm_unit, period)
+            | spm_unit.any(charge > 0),
             min_(
                 il_tanf_monthly_charge(annual_bill),
-                il_tanf_older_dependents_bill(spm_unit, period, remaining),
+                il_tanf_older_dependents_bill(
+                    spm_unit, older_dependent, remaining, charge
+                ),
             ),
-            annual_bill / MONTHS_IN_YEAR,
+            il_tanf_monthly_charge(annual_bill),
         )
         family_care = no_entry * min_(max_(family_bill, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
@@ -92,13 +98,33 @@ def il_tanf_annual_care_bill(spm_unit, period, parameters):
     """Before the subsidy list begins, use the gross bill unless net care was entered."""
     year = period.this_year
     ccdf = parameters(year).gov.hhs.ccdf
-    if getattr(
-        ccdf, "child_care_subsidy_programs", None
-    ) is None and not has_input_for_period(
+    subsidies_available = getattr(ccdf, "child_care_subsidy_programs", None) is not None
+    if not subsidies_available and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
-        return get_childcare_bill(spm_unit, year, minors_only=True)
-    return spm_unit("childcare_expenses", year)
+        bill = get_childcare_bill(spm_unit, year, minors_only=True)
+    else:
+        bill = spm_unit("childcare_expenses", year)
+    # An itemized charge in another family suppresses the automatic split
+    # of this family's gross bill. Respect an explicitly entered net zero.
+    person = spm_unit.members
+    if not has_input_for_period(
+        spm_unit.simulation, "pre_subsidy_childcare_expenses", year
+    ):
+        return bill
+    restore = (
+        ~spm_unit.any(reports_childcare_charge(person, year))
+        & spm_unit.any(
+            reported(person, "shares_childcare_bill", year)
+            & person("shares_childcare_bill", year)
+        )
+        & ~reported(spm_unit, "childcare_expenses", year)
+    )
+    if not restore.any():
+        return bill
+    gross = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    subsidy = spm_unit("child_care_subsidies", year) if subsidies_available else 0
+    return where(restore, max_(gross - subsidy, 0), bill)
 
 
 def il_tanf_monthly_charge(annual):
@@ -106,23 +132,34 @@ def il_tanf_monthly_charge(annual):
     return np.round(annual.astype(np.float64), 2) / MONTHS_IN_YEAR
 
 
-def il_tanf_older_dependents_bill(spm_unit, period, remaining):
-    """Direct payments cover younger children first. Each older dependent's
-    charge uses only their own remaining allowance. Parents report family bills.
-    """
+def il_tanf_recipient_charges(spm_unit, period):
+    """Parents report family bills. A calculated split names no recipient."""
     person = spm_unit.members
     year = period.this_year
     charge = max_(
         person("pre_subsidy_childcare_expenses", year), 0
     ) * reports_childcare_charge(person, year)
-    older_dependent = (
-        person("is_tax_unit_dependent", period)
-        & (person("age_in_month", period) >= 13)
-        & ~person("is_parent", year)
+    recipient = person("is_tax_unit_dependent", period) & ~person("is_parent", year)
+    charge = il_tanf_monthly_charge(charge) * recipient
+    entered = reported(person, "shares_childcare_bill", year)
+    if not entered.any():
+        return charge
+    older = recipient & (person("age_in_month", period) >= 13)
+    marked = entered & person("shares_childcare_bill", year)
+    only_older = spm_unit.any(marked) & ~spm_unit.any(marked & ~older)
+    use_shares = only_older & ~spm_unit.any(charge > 0)
+    bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    share = il_tanf_monthly_charge(bill) / max_(spm_unit.sum(marked), 1)
+    return where(
+        spm_unit.project(use_shares) & marked,
+        spm_unit.project(share),
+        charge,
     )
-    return spm_unit.sum(
-        older_dependent * min_(il_tanf_monthly_charge(charge), remaining)
-    )
+
+
+def il_tanf_older_dependents_bill(spm_unit, older_dependent, remaining, charge):
+    """Apply each older dependent's remaining allowance before pooling."""
+    return spm_unit.sum(older_dependent * min_(charge, remaining))
 
 
 def il_tanf_intake_care(spm_unit, period, parameters):
@@ -135,21 +172,49 @@ def il_tanf_intake_care(spm_unit, period, parameters):
     p = parameters(period).gov.states.il.dhs.tanf.income.child_care_deduction
     limit = p.calc(person("age_in_month", period))
     total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
-    bill = il_tanf_annual_care_bill(spm_unit, period, parameters)
-    expenses = bill / MONTHS_IN_YEAR + add(spm_unit, period, ["care_expenses"])
-    return min_(expenses, total_limit)
+    bill = il_tanf_monthly_charge(
+        il_tanf_annual_care_bill(spm_unit, period, parameters)
+    )
+    own = max_(person("care_expenses", period, options=[DIVIDE]), 0)
+    family = min_(bill + spm_unit.sum(own), total_limit)
+    charge = il_tanf_recipient_charges(spm_unit, period)
+    qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
+    # At intake direct payments count too. Apply the net bill once, after
+    # limiting each charge to the allowance left by that person's other care.
+    other = min_(own, limit)
+    itemized = spm_unit.sum(other) + min_(
+        bill, spm_unit.sum(min_(charge, limit - other))
+    )
+    intake = where(spm_unit.any(charge > 0), itemized, family)
+    # A dependent parent can report a separate, unassigned family bill.
+    # Keep that intake budget when only the grant expenses are itemized.
+    family_reporter = (
+        spm_unit.any(dependent & person("is_parent", period.this_year))
+        & reported(spm_unit, "childcare_expenses", period.this_year)
+        & ~spm_unit.any(charge > 0)
+    )
+    named = spm_unit.sum(min_(own + qualifying, limit))
+    return where(
+        spm_unit.any(qualifying > 0),
+        where(family_reporter, max_(intake, named), named),
+        intake,
+    )
 
 
 def il_tanf_use_family_care_budget(spm_unit, period):
     """Keep care before the exemption for earlier or ambiguous applicant bills."""
     applicant = ~spm_unit("is_tanf_enrolled", period)
-    if period.start.date < date(2010, 7, 1):
-        return applicant
     person = spm_unit.members
+    if period.start.date < date(2010, 7, 1):
+        return applicant & ~spm_unit.any(
+            person("il_tanf_care_is_paid_directly", period)
+        )
     dependent = person("is_tax_unit_dependent", period)
     age = person("age_in_month", period)
     identified = spm_unit.any(
-        person("il_tanf_qualifying_childcare_expenses", period) > 0
+        (person("il_tanf_qualifying_childcare_expenses", period) > 0)
+        | (il_tanf_recipient_charges(spm_unit, period) > 0)
+        | person("il_tanf_care_is_paid_directly", period)
     )
     return (
         applicant
