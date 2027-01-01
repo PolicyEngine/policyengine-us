@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -16,12 +17,14 @@ def standard_unit_size(spm_unit, period):
     if period.start < (2018, 10, 1):
         return size
     exclude = spm_unit("va_tanf_has_nonparticipating_relative", period.this_year)
-    # A child left out for SSI or immigration status doesn't take the
-    # relative's place. An adult who is left out does (§302.3, one caretaker).
+    # §§302.7 D.1 and 302.4: an explicit nonparticipant remains outside
+    # even when another adult receives SSI. Without an entry the relative
+    # can be the caretaker in that adult's place.
+    entered = reported(spm_unit, "va_tanf_has_nonparticipating_relative", period.this_year)
     person = spm_unit.members
     left_out = ~person("va_tanf_unit_member", period)
     child = person("va_tanf_is_dependent_child", period)
-    return where(exclude & ~spm_unit.any(left_out & ~child), size - 1, size)
+    return where(exclude & (entered | ~spm_unit.any(left_out & ~child)), size - 1, size)
 
 
 class va_tanf_has_nonparticipating_relative(Variable):
