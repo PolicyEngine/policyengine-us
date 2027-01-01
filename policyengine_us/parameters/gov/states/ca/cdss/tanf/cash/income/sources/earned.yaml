@@ -11,5 +11,6 @@ metadata:
 values:
   2017-12-20:
     - employment_income
+    - ca_tanf_rental_income
     - self_employment_income
     - sstb_self_employment_income

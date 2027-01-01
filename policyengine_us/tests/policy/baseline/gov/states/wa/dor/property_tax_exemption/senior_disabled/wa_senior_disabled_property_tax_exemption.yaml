@@ -1343,7 +1343,7 @@
     wa_pte_combined_disposable_income: [50000, 50000, 50000, 80000, 50000, 90000, 50000, 30000]
     wa_senior_disabled_property_tax_exemption: [0, 5760, 0, 0, 0, 0, 0, 5760]
 
-- name: A partner's Social Security already counts in the tax unit of an owner who heads the return
+- name: An unmarried partner's Social Security counts once it is entered with their other income
   period: 2026
   absolute_error_margin: 0.004
   input:
@@ -1353,13 +1353,14 @@
       o2: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
       q2: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 20_000}
     tax_units:
-      claim1: {members: [o1, q1], wa_pte_levies_exempt_for_all_tiers: 2_400}
-      claim2: {members: [o2, q2], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_cotenant_disposable_income: 0.01}
+      claim1: {members: [o1, q1], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_cotenant_disposable_income: 20_000}
+      claim2: {members: [o2, q2], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_cotenant_disposable_income: 20_000.01}
     households:
       home1: {members: [o1, q1], state_code: WA, county: KING_COUNTY_WA}
       home2: {members: [o2, q2], state_code: WA, county: KING_COUNTY_WA}
   output:
-    # 40,000 + the partner's 20,000 is at the 60,000 limit. Only the partner's other income is entered, here one cent.
+    # The partner isn't on the owner's federal return, so all of their income is entered.
+    # 40,000 + 20,000 of Social Security is at the 60,000 limit. One cent of other income is above it.
     wa_pte_combined_disposable_income: [60000, 60000.01]
     wa_senior_disabled_property_tax_exemption: [5760, 2960]
 
@@ -1377,7 +1378,7 @@
     tax_units:
       claim1: {members: [o1], wa_pte_levies_exempt_for_all_tiers: 2_400}
       claim2: {members: [o2], wa_pte_levies_exempt_for_all_tiers: 2_400}
-      claim3: {members: [o3, q3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [o3, q3], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_cotenant_disposable_income: 29_999}
       claim4: {members: [f4, d4], wa_pte_levies_exempt_for_all_tiers: 2_400}
     households:
       home1: {members: [o1], state_code: WA, county: KING_COUNTY_WA}
@@ -1387,7 +1388,7 @@
   output:
     # Taxable benefits are 4,500 + 85% x (30,001 + 14,999.50 - 34,000) = 13,850.425. AGI is 43,851.425 and 16,148.575 stays untaxed.
     # Together they are 30,001 + 29,999 = 60,000, the first limit. One more cent of wages is above it.
-    # The third home's benefits are a resident partner's. The fourth owner is a dependent.
+    # The third home's benefits are a resident partner's and are entered. The fourth owner is a dependent.
     # At 60,000 relief is 2,400 + 60% of 5,600. Above it, relief is 2,400 + 5,600 x 70,000 / 700,000.
     wa_pte_combined_disposable_income: [60000, 60000.01, 60000, 60000]
     wa_senior_disabled_property_tax_exemption: [5760, 2960, 5760, 5760]

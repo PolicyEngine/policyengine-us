@@ -396,8 +396,9 @@
     households: *ks
   output:
     ssi_counts_pay_by_month: false
-    # (2301 + 1020 - 2)/12 = 276.5833, 12 x (943 - (276.5833 - 85)/2)
-    ssi: 10166.5000
+    # 7.65% of the business profit comes off under 42 U.S.C. 411(a)(11).
+    # (2301 + 1020 x 0.9235 - 2)/12 = 270.0808, 12 x (943 - (270.0808 - 85)/2)
+    ssi: 10205.5150
 
 - name: One dollar of pretax premiums beside business income
   period: 2024
@@ -408,7 +409,7 @@
     households: *ks
   output:
     ssi_counts_pay_by_month: true
-    ssi: 10373 # 11 x 943, June's (2301 + 84.9167 - 85)/2 exceeds 943
+    ssi: 10373 # 11 x 943, June's (2301 + 78.4142 - 85)/2 exceeds 943
 
 - name: Wages, business income and pretax premiums keep the average
   period: 2024
@@ -419,7 +420,8 @@
     households: *ks
   output:
     ssi_counts_pay_by_month: false
-    ssi: 10675.5000 # 12 x (943 - (2301/12 - 85)/2)
+    # (2301 + 1020 x 0.9235 - 1020)/12 = 185.2475
+    ssi: 10714.5150 # 12 x (943 - (185.2475 - 85)/2)
 
 - name: Work-study student with wages keeps the average in SSI and SNAP
   period: 2024
@@ -514,6 +516,47 @@
     ssi_counts_pay_by_month: [true, false]
     ssi: [11316, 1125]
     snap: [681, 798] # as above
+
+# 20 CFR 416.1124(c)(12) takes no $20 off a VA pension based on need.
+- name: VA pension based on need counts in full in the months without unemployment pay
+  period: 2024
+  input:
+    people:
+      adult: {<<: *claimant, veterans_benefits: 3600, receives_veterans_pension: true}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 5787 # 9 x (943 - 300)
+
+- name: VA pension based on need leaves the exclusions to summer wages
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 70
+        veterans_benefits: 3600
+        receives_veterans_pension: true
+        employment_income: 2400
+        monthly_employment_income: {<<: *june, 2024-06: 800, 2024-07: 800, 2024-08: 800}
+    households: *ks
+  output:
+    ssi_counts_pay_by_month: true
+    ssi: 6643.5000 # 9 x 643 + 3 x (643 - (800 - 85)/2)
+
+- name: VA pension in one home and unemployment pay by the month in the other
+  period: 2024
+  input:
+    people:
+      first: {age: 70, veterans_benefits: 3600, receives_veterans_pension: true}
+      second: *claimant
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi_counts_pay_by_month: [false, true]
+    ssi: [7716, 8487] # 12 x (943 - 300) and 9 x 943
 
 - name: Counted outside shelter support
   period: 2024
