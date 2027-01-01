@@ -216,3 +216,56 @@
     #   capped. This equals PE's (provider_rate + PNA) - countable_income
     #   = ($991.40 + $160) - $1,050 = $101.40.
     fl_oss: [101.40]
+
+- name: Case 9, both tracks pay their maximum to full SSI recipients from 2017 through 2026.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      protected:
+        age: &age {2017: 70, 2020: 73, 2023: 76, 2024: 77, 2026: 79}
+        fl_oss_community_care_type: &type {2017-01: MHRTF, 2020-01: MHRTF, 2023-01: MHRTF, 2024-06: MHRTF, 2024-07: MHRTF, 2026-12: MHRTF}
+        fl_oss_program_track: {2017-01: PROTECTED, 2020-01: PROTECTED, 2023-01: PROTECTED, 2024-06: PROTECTED, 2024-07: PROTECTED, 2026-12: PROTECTED}
+      redesign:
+        age: *age
+        fl_oss_community_care_type: *type
+        fl_oss_program_track: {2017-01: REDESIGN, 2020-01: REDESIGN, 2023-01: REDESIGN, 2024-06: REDESIGN, 2024-07: REDESIGN, 2026-12: REDESIGN}
+    marital_units:
+      first: {members: [protected]}
+      second: {members: [redesign]}
+    households:
+      home:
+        members: [protected, redesign]
+        state_code: {2017: FL, 2020: FL, 2023: FL, 2024: FL, 2026: FL}
+  output:
+    # Appendix A-12. The provider rate is the SSI rate plus $185 or $24.40.
+    fl_oss_provider_rate:
+      2017-01: [920, 759.4]
+      2020-01: [968, 807.4]
+      2023-01: [1_099, 938.4]
+      2024-06: [1_128, 967.4]
+      2024-07: [1_128, 967.4]
+      2026-12: [1_179, 1_018.4]
+    # The maximums rose with the personal needs allowance in July 2024.
+    fl_oss:
+      2017-01: [239, 78.4]
+      2020-01: [239, 78.4]
+      2023-01: [239, 78.4]
+      2024-06: [239, 78.4]
+      2024-07: [345, 184.4]
+      2026-12: [345, 184.4]
+
+- name: Case 10, the Redesign provider rate stays at the Appendix A-12 amount after the October 2021 rule.
+  period: 2021-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: FL}
+    age: {2021: 70}
+    fl_oss_community_care_type: ALF
+    fl_oss_program_track: REDESIGN
+    social_security_retirement: {2021: 10_440}
+  output:
+    # $870 less the $20 exclusion is $850. The payment is $818.40 + $54 - $850.
+    fl_oss_provider_rate: 818.4
+    fl_oss_income_standard: 872.4
+    fl_oss: 22.4

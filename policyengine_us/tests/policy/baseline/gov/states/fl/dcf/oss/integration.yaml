@@ -369,3 +369,40 @@
     # person1 OSS = min(max($991.40 + $160 - $1,000, 0), $184.40) = $151.40.
     # person2 OSS = min(max($1,152 + $160 - $1,000, 0), $345) = $312.
     fl_oss: [151.40, 312]
+
+- name: Case 13, January 2017 Appendix A-12 couple budgets for both program tracks.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      redesign_a: &redesign
+        age: 70
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+      redesign_b:
+        <<: *redesign
+        age: 69
+      protected_a: &protected
+        age: 70
+        fl_oss_community_care_type: MHRTF
+        fl_oss_program_track: PROTECTED
+      protected_b:
+        <<: *protected
+        age: 69
+    marital_units:
+      a: {members: [redesign_a, redesign_b]}
+      b: {members: [protected_a, protected_b]}
+    tax_units:
+      a: {members: [redesign_a, redesign_b]}
+      b: {members: [protected_a, protected_b]}
+    households:
+      a: {members: [redesign_a, redesign_b], state_code: FL}
+      b: {members: [protected_a, protected_b], state_code: FL}
+  output:
+    # Appendix A-12 shows the full couple rates. Each spouse gets half.
+    ssi: [551.50, 551.50, 551.50, 551.50]
+    fl_oss_couple_rate_applies: [true, true, true, true]
+    fl_oss_provider_rate: [759.40, 759.40, 920, 920]
+    fl_oss_income_standard: [813.40, 813.40, 920, 920]
+    fl_oss_max_oss: [78.40, 78.40, 239, 239]
+    fl_oss: [78.40, 78.40, 239, 239]

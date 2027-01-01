@@ -171,3 +171,32 @@
   output:
     fl_oss_couple_rate_applies: [true, true, false]
     fl_oss_provider_rate: [942.9, 942.9, 991.4]
+
+- name: Florida uses twice the individual provider rates for both tracks in December 2022.
+  period: 2022-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {fl_oss_program_track: PROTECTED, fl_oss_couple_rate_applies: true}
+      person2: {fl_oss_program_track: REDESIGN, fl_oss_couple_rate_applies: true}
+    households:
+      household: {members: [person1, person2], state_code: {2022: FL}}
+  output:
+    # DCF Appendix A-12 (eff. 01/01/2023), 2022 couple rates divided by two.
+    fl_oss_provider_rate: [1_026, 865.40]
+    fl_oss_income_standard: [1_026, 919.40]
+
+- name: Florida reduces each track's couple provider rate by $73 from January 2023.
+  period: 2023-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1: {fl_oss_program_track: PROTECTED, fl_oss_couple_rate_applies: true}
+      person2: {fl_oss_program_track: REDESIGN, fl_oss_couple_rate_applies: true}
+    households:
+      household: {members: [person1, person2], state_code: FL}
+  output:
+    # Appendix A-12, January 2023. Each case represents one member of a
+    # different couple. Provider rates are $2,125 and $1,803.80 per couple.
+    fl_oss_provider_rate: [1_062.50, 901.90]
+    fl_oss_income_standard: [1_062.50, 955.90]

@@ -319,12 +319,11 @@
     fl_oss: [184.40]
 
 # ──────────────────────────────────────────────────────────────
-# Protected track: params are 0 before 2024-07-01
-# Provider rate offset = $0, max OSS individual = $0, couple = $0.
-# This means Protected track effectively didn't exist before Jul 2024.
+# January 2022 Appendix A-12 lists both Protected rates.
+# https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
 # ──────────────────────────────────────────────────────────────
 
-- name: Case 12, Protected track before Jan 2023, ineligible (track not in effect).
+- name: Case 12, Protected individual receives the January 2022 maximum.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
@@ -342,12 +341,12 @@
         members: [person1]
         state_code: FL
   output:
-    # Protected track not in effect before Jan 2023 (see 2024-06 Appendix A-12
-    # earliest shown column is Jan 2023).
-    fl_oss_eligible: [false]
-    fl_oss: [0]
+    # $1,026 + $54 - $700 exceeds the $239 maximum.
+    fl_oss_eligible: [true]
+    fl_oss_provider_rate: [1_026]
+    fl_oss: [239]
 
-- name: Case 13, Protected couple before Jan 2023, ineligible (track not in effect).
+- name: Case 13, Protected couple receives the January 2022 maximum.
   period: 2022-01
   absolute_error_margin: 0.01
   input:
@@ -379,9 +378,11 @@
         members: [person1, person2]
         state_code: FL
   output:
-    # Protected track not in effect before Jan 2023.
-    fl_oss_eligible: [false, false]
-    fl_oss: [0, 0]
+    # The provider rate is $2,052 and the couple cap is $478.
+    fl_oss_eligible: [true, true]
+    fl_oss_couple_rate_applies: [true, true]
+    fl_oss_provider_rate: [1_026, 1_026]
+    fl_oss: [239, 239]
 
 # ──────────────────────────────────────────────────────────────
 # Protected track post Jul 2024 → nonzero max OSS
@@ -652,10 +653,10 @@
     fl_oss: [106, 106]
 
 # ──────────────────────────────────────────────────────────────
-# 2011 historical Protected track (offset=0, max=0 before Jul 2024)
+# 2011 predates the modeled Protected rate series
 # ──────────────────────────────────────────────────────────────
 
-- name: Case 22, 2011 Protected track, ineligible (track not in effect).
+- name: Case 22, 2011 precedes the modeled Protected rates.
   period: 2011-01
   absolute_error_margin: 0.01
   input:
@@ -673,7 +674,7 @@
         members: [person1]
         state_code: FL
   output:
-    # Protected track not in effect before Jul 2024.
+    # The 2011 SSA table does not give a separate Protected rate.
     fl_oss_eligible: [false]
     fl_oss: [0]
 
@@ -815,8 +816,8 @@
     fl_oss: [0]
 
 # ──────────────────────────────────────────────────────────────
-# Protected track in effect Jan 2023 through Jun 2024 (pre-Jul-2024 rates)
-# 2024-06 Appendix A-12: provider rate $1,128(I), max OSS $239(I), PNA $54.
+# Protected track before the July 2024 allowance increase.
+# 65A-2.036(7) applies the $29 federal increase to the January 2023 rate.
 # ──────────────────────────────────────────────────────────────
 
 - name: Case 28, Protected individual Jan 2024, pre-Jul-2024 rates apply.
@@ -837,7 +838,7 @@
         members: [person1]
         state_code: FL
   output:
-    # Protected in effect from Jan 2023 (per 2024-06 Appendix A-12).
+    # The pre-July allowance is confirmed in ch. 2024-231, items 364 and 365.
     fl_oss_eligible: [true]
     # Provider rate = FBR 2024 $943 + $185 offset = $1,128.
     fl_oss_provider_rate: [1_128]

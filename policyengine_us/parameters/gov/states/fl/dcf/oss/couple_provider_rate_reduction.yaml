@@ -1,6 +1,8 @@
 description: Florida deducts this amount from the couple provider rate under the Optional State Supplementation program.
 values:
   2011-01-01: 0
+  # January 2023 and July 2024 agree on both tracks. No separate
+  # January 2024 couple schedule was recovered.
   2023-01-01: 73
   2025-01-01: 97
 
@@ -9,9 +11,17 @@ metadata:
   period: month
   label: Florida OSS couple provider rate reduction
   reference:
+    - title: FL DCF Appendix A-12, December 2013 and January 2014 Protected and Redesign standards
+      href: https://web.archive.org/web/20141021061828id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, December 2018 and January 2019 standards
+      href: https://web.archive.org/web/20190726012357id_/https://www.myflfamilies.com/programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, January 2019 and January 2020 standards
+      href: https://web.archive.org/web/20201031160431id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
+    - title: FL DCF Appendix A-12, April 2021 and January 2022 standards
+      href: https://web.archive.org/web/20220206230542id_/https://www.myflfamilies.com/service-programs/access/docs/esspolicymanual/a_12.pdf
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Florida, Table 1 (shows "b" for couple amounts = treated as two individuals, i.e., reduction = $0)
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/fl.html
-    - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2024-07-01 — back-calculation 2×$938.40-$1,803.80 = $73 for Jan 2023 Redesign; 2×$1,099-$2,125 = $73 for Jan 2023 Protected)
-      href: https://www.myflfamilies.com/sites/default/files/2024-06/Appendix%20A-12.pdf
-    - title: FL DCF Appendix A-12, Optional State Supplementation Payment Standards (effective 2025-01-01 — back-calculation 2×$991.40-$1,885.80 = $97 for Jan 2025 Redesign; 2×$1,152-$2,207 = $97 for Jan 2025 Protected)
-      href: https://web.archive.org/web/20251030232040/https://www.myflfamilies.com/sites/default/files/2025-05/Appendix%20A-12%20-%20State%20Funded%20Programs%20Eligibility%20Standards.pdf
+    - title: FL DCF Appendix A-12, January 2022 and January 2023 couple rates ($2,125 Protected and $1,803.80 Redesign in 2023)
+      href: https://web.archive.org/web/20230328085608id_/https://www.myflfamilies.com/sites/default/files/2023-03/Appendix%20A-12%20State%20Funded%20Programs%20Eligibility%20Standards.pdf#page=1
+    - title: FL DCF Appendix A-12, July 2024 and January 2025 Protected and Redesign standards
+      href: https://web.archive.org/web/20250420052627id_/https://www.myflfamilies.com/sites/default/files/2024-12/Appendix%20A-12.pdf#page=1
