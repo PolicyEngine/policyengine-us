@@ -13,9 +13,10 @@ class ks_ui_high_quarter_wages_after_removal(Variable):
     entries settle what the claim pays, as ks_ui explains, and otherwise refuses the
     claim.
 
-    For a claim that continues past January 1, enter the same amount again for
-    the new year. Left out, it grows with incomes, and so can the weekly
-    benefit amount.
+    For a claim that continues past January 1, leave the new year out, and
+    enter the day the benefit year began as a negative number. The amount then
+    stays as it is. Without that day it grows with incomes, and so can the
+    weekly benefit amount.
 
     Direct input; annual data cannot derive Kansas base-period quarters.
     """

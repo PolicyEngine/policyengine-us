@@ -171,9 +171,10 @@ class nj_ui(Variable):
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own
       benefit year as an earlier one.
-    - Enter nj_ui_base_period_wages again for the new year. Left out, it grows
-      with incomes, which can change the weekly benefit rate and the base-year
-      test. nj_ui_base_weeks and nj_ui_dependent_count keep the last number
+    - Leave nj_ui_base_period_wages out for the new year, for everyone, or enter
+      the same amount for all. With the claim's start day entered, the model
+      keeps last year's. Without it the amount grows with incomes, as for a new
+      claim. nj_ui_base_weeks and nj_ui_dependent_count keep the last number
       entered; for a continuing claim, leave them as they are.
     - Only weeks_unemployed entered for this year count toward this year's
       payment. Also enter nj_ui_gross_weekly_earnings, which grows with

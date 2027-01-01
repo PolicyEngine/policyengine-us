@@ -223,11 +223,10 @@ class mt_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
       was made, and do not mark the claim's own benefit year as an earlier one.
-    - Enter mt_ui_high_quarter_wages, mt_ui_second_high_quarter_wages and
-      mt_ui_base_period_wages again for the new year, all three. Unlike the
-      claim history, they grow with incomes when carried over, which can raise
-      the weekly benefit amount and both amounts in the test for a later
-      benefit year, and change the base-period tests.
+    - Leave mt_ui_high_quarter_wages, mt_ui_second_high_quarter_wages and
+      mt_ui_base_period_wages out for the new year, for everyone, or enter the
+      same amounts for all. With the claim's start day entered, the model keeps
+      last year's. Without it they grow with incomes, as for a new claim.
     - Enter unemployment_insurance_benefit_year_start_day again too. It does not
       carry over. Left blank, it makes a continuing claim one that begins in the
       new year, with that year's minimum and maximum and a new waiting week.

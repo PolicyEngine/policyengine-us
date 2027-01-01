@@ -489,3 +489,37 @@
   output:
     ak_ui_meets_requalifying_test: [false, false, true]
     ak_ui: [0, 0, 952]
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# 56 + 2 x (10,000 - 2,500) / 250 = 116. The base period is over, so the
+# weekly amount stays the same in 2026.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        ak_ui_base_period_wages: {2025: 10_000}
+        ak_ui_high_quarter_wages: {2025: 2_500}
+        ak_ui_quarters_with_wages: {2025: 4}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: AK, 2026: AK}
+  output:
+    ak_ui_weekly_benefit_amount: {2025: 116, 2026: 116}

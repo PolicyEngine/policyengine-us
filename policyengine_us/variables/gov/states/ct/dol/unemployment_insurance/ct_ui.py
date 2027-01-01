@@ -200,11 +200,11 @@ class ct_ui(Variable):
       continues past January 1, keep describing the same earlier benefit year,
       and do not mark the claim's own benefit year as an earlier one. If more
       wages have been paid, enter one new total: all the wages to count since
-      the earlier year began. Enter the claim's original
+      the earlier year began. Enter the claim's
+      start day as a negative number. The model then keeps last year's
       ct_ui_high_quarter_wages, ct_ui_second_high_quarter_wages and
-      ct_ui_base_period_wages again, all three: unlike the claim history, they
-      grow with incomes when carried over, which can raise the weekly benefit
-      amount and so this test. Also enter the new year's own weeks_unemployed,
+      ct_ui_base_period_wages, if the new year has no entry for them. Without
+      that day they grow with incomes, as for a new claim. Also enter the new year's own weeks_unemployed,
       which otherwise keeps the last number entered, and
       ct_ui_gross_weekly_earnings, which grows with incomes when carried over,
       so enter it even if it has not changed.

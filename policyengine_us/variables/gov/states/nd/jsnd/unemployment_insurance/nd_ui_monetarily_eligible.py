@@ -107,7 +107,7 @@ class nd_ui_monetarily_eligible(Variable):
             & ui_wages_left_fit(
                 claim_wages(person)("nd_ui_base_period_wages", period),
                 total,
-                [person(name, period) for name in names[:3]],
+                [claim_wages(person)(name, period) for name in names[:3]],
                 [high, second, third],
                 person("nd_ui_quarters_with_wages", period),
                 quarters,

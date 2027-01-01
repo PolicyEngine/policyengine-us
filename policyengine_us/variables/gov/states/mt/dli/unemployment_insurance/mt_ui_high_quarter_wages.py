@@ -15,11 +15,12 @@ class mt_ui_high_quarter_wages(Variable):
     period wages, and at least one-fourth of them, or the claimant is treated
     as monetarily ineligible.
 
-    For a claim that continues past January 1, enter the same amount again for
-    the new year. Left out, it grows with incomes. PolicyEngine cannot derive
-    quarterly wages from annual data, so this is a direct input rather than a
-    computed value; populate via test fixtures or reform. Defaults to zero, so
-    it is inert in microsimulation until supplied.
+    For a claim that continues past January 1, leave the new year out, and
+    enter the day the benefit year began as a negative number. The amount then
+    stays as it is. Without that day it grows with incomes. PolicyEngine cannot
+    derive quarterly wages from annual data, so this is a direct input rather
+    than a computed value; populate via test fixtures or reform. Defaults to
+    zero, so it is inert in microsimulation until supplied.
     """
 
     value_type = float

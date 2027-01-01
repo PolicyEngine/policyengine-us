@@ -320,17 +320,17 @@ class ks_ui(Variable):
       the insured wages since it, are entered only for the new year, the model
       reads the new year's history and wages left for the old year too, because
       it is one claim.
-    - Enter all six wage inputs again for the new year:
-      ks_ui_high_quarter_wages, ks_ui_base_period_wages,
-      ks_ui_quarters_with_wages, ks_ui_high_quarter_wages_after_removal,
-      ks_ui_base_period_wages_after_removal and
-      ks_ui_quarters_with_wages_after_removal. Unlike the claim history, the
-      four in dollars grow with incomes when carried over. Growth can raise the
-      weekly benefit amount and with it the eight-times test. A claimant who
-      met the test can then fall short, and is paid only on the wages left, or
-      nothing if those are blank. If only some are entered again, the wages
-      left can grow past the full ones, and the model then refuses the claim.
-      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
+    - Leave the wage inputs out for the new year, or enter the same amounts for
+      everyone. Enter the day the benefit year began as a negative number. The
+      model then keeps last year's amount of each input that has no entry for
+      the new year:
+      ks_ui_high_quarter_wages, ks_ui_base_period_wages and the two of the same
+      names that add "_after_removal". Without that day they grow with incomes,
+      as for a new claim. Growth can raise the weekly benefit amount and with it
+      the eight-times test. A claimant who met the test can then fall short, and
+      is paid only on the wages left, or nothing if those are blank. The two
+      counts of quarters keep the last number entered.
+      ks_ui_second_high_quarter_wages always grows, but no formula reads it.
     - Enter unemployment_insurance_benefit_year_start_day again too, as a
       negative number. It does not carry over. Left blank, it makes a continuing
       claim one that begins in the new year, with a new waiting week and a new

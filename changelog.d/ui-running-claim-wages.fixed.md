@@ -1,0 +1,1 @@
+Unemployment claims that run past January 1 keep their base-period wages in Alaska, Connecticut, Delaware, Kansas, Maine, Montana, New Jersey, North Dakota and Utah, if the new year has no entry for them and the claim's start day is entered.

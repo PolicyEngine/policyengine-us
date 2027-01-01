@@ -233,17 +233,16 @@ class nd_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
       claim's own benefit year as an earlier one.
-    - Enter all ten wage inputs again for the new year:
+    - Leave the wage inputs out for the new year, or enter the same amounts for
+      everyone. Enter the day the benefit year began as a negative number, as
+      explained under the maximum weekly benefit amount. The model then keeps
+      last year's amount of each input that has no entry for the new year:
       nd_ui_high_quarter_wages, nd_ui_second_high_quarter_wages,
-      nd_ui_third_high_quarter_wages, nd_ui_base_period_wages and
-      nd_ui_quarters_with_wages, and the five of the same names that end in
-      "after_removal". Unlike the claim history, the eight in dollars grow with
-      incomes when carried over. Growth can raise the weekly benefit amount and
-      with it the ten-times test, so a claimant who met the test can then fall
-      short. If only some are entered again, the wages left can grow past the
-      full ones, and the model then pays a claimant who falls short nothing.
-    - Enter the day the benefit year began as a negative number, as explained
-      under the maximum weekly benefit amount.
+      nd_ui_third_high_quarter_wages, nd_ui_base_period_wages and the four of
+      the same names that end in "after_removal". Without that day they grow
+      with incomes, as for a new claim. Growth can raise the weekly benefit
+      amount and with it the ten-times test, so a claimant who met the test can
+      then fall short. The two counts of quarters keep the last number entered.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and nd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
