@@ -30,7 +30,7 @@ class ga_liheap_cooling(Variable):
         # Step 1 sets the income level as for heating. Step 2 prints one cooling
         # amount per level for every main heating fuel, with no cap at the bill.
         lower_income = level_one(spm_unit, period, parameters)
-        return max_(
-            where(lower_income, p.lower_income, p.higher_income),
-            senior_amount(spm_unit, period, parameters),
-        )
+        amount = where(lower_income, p.lower_income, p.higher_income)
+        # The senior maximum only applies when a cooling benefit exists.
+        senior = senior_amount(spm_unit, period, parameters)
+        return where(amount > 0, max_(amount, senior), 0)

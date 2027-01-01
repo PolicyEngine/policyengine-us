@@ -3,7 +3,9 @@ description: Georgia provides this additional heating payment to households in i
 # amount plus $100. The amounts printed on the FY2025 and FY2026 matrices
 # follow the same rule.
 values:
-  2020-10-01: 50
+  # Federal LIHEAP heating benefit tables, FY2015-19: $350 - $310.
+  2014-10-01: 40
+  2019-10-01: 50
   2021-10-01: 100
 metadata:
   unit: currency-USD
