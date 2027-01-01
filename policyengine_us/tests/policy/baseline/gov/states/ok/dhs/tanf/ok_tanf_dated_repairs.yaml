@@ -285,3 +285,33 @@
     households: *reverse_homes
   output:
     ok_tanf: [2700.0000, 0.0000]
+
+# The student exclusion precedes the work expense. At 15 hours the
+# $500 monthly wage is still excluded for six months: 6 x $225 = $1,350.
+- name: June pupil working fifteen hours a week
+  period: 2026
+  input:
+    <<: *june
+    people: {a: *adult, b: &working {<<: *pupil, weekly_hours_worked_before_lsr: 15}}
+  output:
+    ok_tanf: 1350.0000
+
+- name: Fifteen-hour pupil beside an earner without a birthday
+  period: 2026
+  input:
+    people: {a: *adult, b: *working, c: *adult, d: *unknown}
+    spm_units: *pairs
+    tax_units: *pairs
+    households: *homes
+  output:
+    ok_tanf: [1350.0000, 0.0000]
+
+- name: Earner without a birthday beside a fifteen-hour pupil
+  period: 2026
+  input:
+    people: {c: *adult, d: *unknown, a: *adult, b: *working}
+    spm_units: *reversed
+    tax_units: *reversed
+    households: *reverse_homes
+  output:
+    ok_tanf: [0.0000, 1350.0000]
