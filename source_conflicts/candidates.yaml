@@ -46682,7 +46682,8 @@ candidates:
     statute: Reduce the full 36% standard by 37%, leaving 36% × 0.63 = 22.68%.
     other: Paragraph (B) sets the reduced standard at 23%.
   example: In 2026 a parent and child with a $163.70 monthly pension and no shelter costs fall below the $10 monthly
-    payment minimum at 22.68% and receive $0. At 23% they receive $12 a month, or $144 a year.
+    payment minimum at 22.68% and receive $0. At 23%, ($9,190 × 0.23 ÷ 12 − $163.70) × 12 gives $149.30 a year
+    before monthly rounding, or $149.28 if each monthly payment is rounded to $12.44.
   pe_us:
     follows: statute
     code:
