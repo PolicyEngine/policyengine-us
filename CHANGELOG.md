@@ -1,3 +1,17 @@
+## [2.306.7] - 2027-01-01
+
+### Fixed
+
+- From 2023, a Colorado household that enters Denver County by name or code counts as living in Denver for property tax relief without a separate `in_denver` entry. In 2026, a 70-year-old renter with a $20,000 pension and $12,000 in rent gets $584.79 instead of $0.
+- In Georgia, a family's child care bill for children under 18 now counts toward SNAP's dependent care deduction and every other rule that uses `childcare_expenses` when another family in the calculation lists charges by child or the family reports a free place for one child and pays for another. For a parent earning $24,000 with a 14-year-old in 2026, yearly expenses rise from $0 to $6,000 and annual SNAP rises from $1,593 to $3,393. In Georgia, Texas, Vermont and, from 2026, Wyoming, the care credits stay at $0 if every child under 13 has a free place, unless another child turned 13 that year or somebody else on the return has a disability.
+- Iowa's Family Investment Program now counts workers' compensation and disability benefits from an insurer as unearned income. Keep the full disability payment in `disability_benefits` and enter the yearly share paid from the employer's own funds in `disability_benefits_from_employer_funds` so Iowa counts that share as earned income. For a parent and child with only $300 a month from the employer's own funds, leaving the new entry blank gives $732 a year in aid instead of $3,120.
+- Illinois preschool and Prevention Initiative now count a teenage first birth when a parent claimed as a dependent reports only a count of own children and the oldest of them at home is under 18. Without linked children less than 12 years younger, the count must cover everyone at home at least 12 years younger, apart from brothers, sisters and other people's children shown by parent IDs. A child under 12 gets the points only if the child can be that parent's own or the answer for the whole family is entered. A 3-year-old beside a 22-year-old sister and her 4-year-old no longer shares the sister's points when parent IDs show who is who, so a place worth $8,500 a year becomes $0. Another household's entry of `is_child` or `il_isbe_was_teen_parent_at_first_birth` in the same calculation no longer takes these points from a household without that entry. In 2026, a family earning $24,404 with an 18-year-old dependent parent and a 3-year-old child now qualifies for a preschool place worth $8,500 a year for a full day or $3,900 for a half day, up from $0. A qualifying center-based Prevention Initiative place is worth $13,379 in 2026.
+- Kentucky cash aid now leaves out the earnings of a child of 5 to 17 unless the family reports that the child isn't in school.
+  A minor who is a parent, the oldest at home, or entered as a head or spouse still has to report school.
+  A parent of two whose 16-year-old earns $4,800 gets $4,092 for 2026 instead of $3,050.85.
+  If a 16- or 17-year-old has left school, the model assumes attendance until the family reports the departure, giving the family $1,041.15 too much a year at those wages.
+
+
 ## [2.306.6] - 2027-01-01
 
 ### Fixed
