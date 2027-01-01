@@ -75,10 +75,13 @@ def pa_grant_rests_on_entered_pay(spm_unit, year, wages):
 
 
 def pay_is_outside_tanf_case(spm_unit, year, entered):
-    """Whether a state's TANF case has members and none of them entered pay by month.
+    """Whether somebody outside a state's TANF case entered pay by month and no member did.
 
     The grant in these states goes to a list of members, so the pay of somebody who
-    is on it in no month can count in its month beside the yearly grant.
+    is on it in no month can count in its month beside the yearly grant. But the
+    pay of a member's spouse lowers the grant too: Missouri and Mississippi deem a
+    stepparent's pay to the case (DSS Manual 0210.005.45, MDHS TANF Policy Manual page
+    6104). Where only such a spouse entered pay by month, the year's average stays.
     """
     person = spm_unit.members
     state = spm_unit.household("state_code_str", year)
@@ -88,8 +91,12 @@ def pay_is_outside_tanf_case(spm_unit, year, entered):
         if here.any():
             months = year.get_subperiods(MONTH)
             member = np.any([person(case_member, month) for month in months], axis=0)
+            member_or_spouse = person.marital_unit.any(member)
             paid_member = spm_unit.any(member & entered)
-            outside = outside | (here & spm_unit.any(member) & ~paid_member)
+            paid_other = spm_unit.any(~member_or_spouse & entered)
+            outside = outside | (
+                here & spm_unit.any(member) & ~paid_member & paid_other
+            )
     return outside
 
 
