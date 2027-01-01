@@ -20,14 +20,21 @@ class hi_ccap_is_family_unit_member(Variable):
         "and from September 2021 only their income counts. Name both parents "
         "in parent_1_id and parent_2_id, also one who lives elsewhere. Adults "
         "can report all their own children in the home, including grown ones, "
-        "in own_children_in_household. An unnamed dependent counts only if "
+        "in own_children_in_household. A grown child who names both parents "
+        "counts only for those two and a stepparent married to one of them. "
+        "An unnamed dependent counts only if "
         "the remaining count covers every minor in the unit with an empty "
         "parent entry and all children in care are theirs. Naming both "
         "parents settles which children belong to each adult. "
         "If no parent information is entered for a single filer's child, "
         "another adult filing alone stays in the family as a possible second "
         "parent. From September 2021 this presumption excludes adults who "
-        "name a caretaker in the unit as their parent. Everyone counts in "
+        "name a caretaker in the unit as their parent and adults whom a "
+        "caretaker names as a parent, with the husband or wife in that "
+        "parent's marital unit. An adult whom a caretaker names "
+        "stays if another adult is a dependent on the caretaker's return, "
+        "or if the named adult is entered as a grandparent raising a "
+        "grandchild. Everyone counts in "
         "homes without minors. To override the "
         "result, enter a value for each person in the home. A lone false "
         "or all false leaves the calculated family in place. To exclude an "
@@ -76,6 +83,8 @@ def calculated_family(person, period, parameters):
     possible_parent = filer & ~settled
     if period.start.year >= 2021:
         possible_parent &= ~names_parent_in_unit(person, period, caretaker)
+        # A caretaker's own parent is most often the child's grandparent.
+        possible_parent &= ~named_as_parent_in_unit(person, period, caretaker, child)
     # A home without a child has no family unit to narrow.
     return child | caretaker | possible_parent | ~spm_unit.any(child)
 
@@ -87,6 +96,36 @@ def names_parent_in_unit(person, year, candidates):
     return ((first >= 0) & (unit[first] == unit) & candidates[first]) | (
         (second >= 0) & (unit[second] == unit) & candidates[second]
     )
+
+
+def named_as_parent_in_unit(person, year, candidates, child):
+    """Adults whom a candidate in this SPM unit names as a parent, and their spouses.
+
+    A candidate whose tax unit has an adult besides the head and spouse
+    doesn't count, because that adult may be the child's other parent. The
+    result leaves out a grandparent who raises the grandchild and so is a
+    caretaker.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    dependent = ~child & ~person("is_tax_unit_head_or_spouse", year)
+    candidates = candidates & ~child & ~person.tax_unit.any(dependent)
+    first, second = co_resident_parent_indices(person, year)
+    named = np.zeros(person.count, dtype=bool)
+    for parent in (first, second):
+        local = candidates & (parent >= 0) & (unit[parent] == unit)
+        named[parent[local]] = True
+    raising = person("is_grandparent_raising_grandchild", year)
+    named &= ~raising
+    # The husband or wife of a caretaker's parent is a grandparent or a
+    # step-grandparent too. Ages alone don't show a marriage.
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year)
+    married = person.marital_unit.any(named) & ~guessed
+    # Marital units entered for another home leave this one without any, so a
+    # joint return with entered roles shows the marriage too.
+    filer = person("is_tax_unit_head_or_spouse", year)
+    joint = filer & person.tax_unit("tax_unit_roles_supplied", year)
+    married |= joint & person.tax_unit.any(named & filer)
+    return named | (married & ~raising)
 
 
 def family_entered(person, year):

@@ -1,0 +1,303 @@
+# CDD.1110 A.1.a.ii and A.5 require a need for each resident caretaker.
+# At $24,000 or $24,001 the family share is zero.
+- name: Only the named parent works on a shared return without roles
+  period: 2026
+  input: &home
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income: 24_000}
+      infant: &infant {age: 1, is_tax_unit_dependent: true, parent_1_id: 1, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      spouse: &spouse {age: 33, person_id: 2}
+    tax_units: &returns
+      family: &family {members: [worker, infant, spouse]}
+    marital_units: &married
+      couple: &couple {members: [worker, spouse]}
+      baby: &baby {members: [infant]}
+    spm_units: &units
+      unit: &unit {<<: *family, spm_unit_assets: 0}
+    households: &houses
+      house: &house {<<: *family, state_code: VT}
+  output:
+    # The resident spouse lacks a need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: The only adults are spouses on the dependent's return without parent IDs
+  period: 2026
+  input: &no_ids
+    <<: *home
+    people: &unnamed
+      <<: *people
+      infant: &dependent {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+  output:
+    # Only one caretaker works, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: Explicit website defaults with a named parent
+  period: 2026
+  input: &defaults
+    <<: *home
+    people: &padded
+      worker:
+        <<: [*worker, &zeros {parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0, vt_ccfap_primary_caretaker_status: UNSPECIFIED}]
+      infant: {<<: [*infant, *zeros]}
+      spouse: {<<: [*spouse, *zeros]}
+    marital_units:
+      couple: {<<: *couple, is_couple_inferred_from_ages: false}
+      baby: {<<: *baby, is_couple_inferred_from_ages: false}
+  output:
+    # Default entries supply no service need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: Explicit website defaults without a named parent
+  period: 2026
+  input:
+    <<: *defaults
+    people:
+      <<: *padded
+      infant: {<<: [*dependent, *zeros]}
+  output:
+    # Two caretakers and only one need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: Named worker and spouse earning one dollar
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, spouse: &earner {<<: *spouse, employment_income: 1}}
+  output:
+    # Both wages are positive, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Spouse earning one dollar without parent IDs
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *unnamed, spouse: *earner}
+  output:
+    # Both work, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Named worker and full-time student spouse
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, spouse: &student {<<: *spouse, is_full_time_college_student: true}}
+  output:
+    # Work and study qualify, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Full-time student spouse without parent IDs
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *unnamed, spouse: *student}
+  output:
+    # Work and study qualify, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Named worker and spouse with a disability
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, spouse: &disabled {<<: *spouse, is_disabled: true}}
+  output:
+    # Work and disability qualify, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Spouse with a disability without parent IDs
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *unnamed, spouse: *disabled}
+  output:
+    # Both have a need, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Family reports an approved activity with a named worker
+  period: 2026
+  input:
+    <<: *home
+    spm_units: &approved
+      unit: {<<: *unit, meets_ccdf_activity_test: true}
+  output:
+    # The family meets the test, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Family reports an approved activity without parent IDs
+  period: 2026
+  input:
+    <<: *no_ids
+    spm_units: *approved
+  output:
+    # The family meets the test, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: The named worker is the only primary caretaker all year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse:
+        <<: *spouse
+        vt_ccfap_primary_caretaker_status:
+          2026-01: NOT_PRIMARY_CARETAKER
+          2026-02: NOT_PRIMARY_CARETAKER
+          2026-03: NOT_PRIMARY_CARETAKER
+          2026-04: NOT_PRIMARY_CARETAKER
+          2026-05: NOT_PRIMARY_CARETAKER
+          2026-06: NOT_PRIMARY_CARETAKER
+          2026-07: NOT_PRIMARY_CARETAKER
+          2026-08: NOT_PRIMARY_CARETAKER
+          2026-09: NOT_PRIMARY_CARETAKER
+          2026-10: NOT_PRIMARY_CARETAKER
+          2026-11: NOT_PRIMARY_CARETAKER
+          2026-12: NOT_PRIMARY_CARETAKER
+  output:
+    # One required need and one worker, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Ages alone do not establish a spouse on the return
+  period: 2026
+  input: &ages
+    people: *people
+    tax_units: *returns
+    spm_units: *units
+    households: *houses
+  output:
+    # Only the named worker is known, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Joint filing confirms the spouse without marital unit entries
+  period: 2026
+  input:
+    <<: *ages
+    tax_units:
+      family: {<<: *family, filing_status: JOINT}
+  output:
+    # The confirmed spouse lacks a need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: Worker and sister share a return but are not spouses
+  period: 2026
+  input:
+    <<: *home
+    marital_units:
+      parent: {members: [worker]}
+      sister: {members: [spouse]}
+      baby: *baby
+  output:
+    # The sister has no obligation, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Without parent IDs the worker's mother could be raising the child
+  period: 2026
+  input:
+    people: {<<: *unnamed, mother: {age: 60}}
+    tax_units: {<<: *returns, separate: &mother {members: [mother]}}
+    marital_units: {<<: *married, grandmother: *mother}
+    spm_units:
+      unit: {members: [worker, infant, spouse, mother], spm_unit_assets: 0}
+    households:
+      house: {members: [worker, infant, spouse, mother], state_code: VT}
+  output:
+    # No second caretaker established, $495 x 52.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: A court-supervised adult dependent is not a spouse
+  period: 2026
+  input:
+    people:
+      worker: {<<: *worker, age: 42}
+      youth: {<<: *dependent, age: 18, is_under_court_supervision: true}
+    tax_units:
+      family: &court {members: [worker, youth]}
+    spm_units:
+      unit: {<<: *court, spm_unit_assets: 0}
+    households:
+      house: {<<: *court, state_code: VT}
+  output:
+    # Regulation I.B.6 covers supervised youth under 19, $371 x 52.
+    vt_child_care_subsidies: 19_292.0000
+
+- name: February 9 regulations first apply to the March monthly test
+  period: 2009
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        <<: *infant
+        vt_ccfap_provider_type: {2009-02: LICENSED_CENTER, 2009-03: LICENSED_CENTER}
+  output:
+    vt_ccfap_meets_activity_test:
+      2009-02: true  # One worker suffices on February 1.
+      2009-03: false  # Only one of two caretakers qualifies on March 1.
+
+- name: Couple then single parent then sisters
+  period: 2026
+  input:
+    people:
+      <<: *people
+      single: &single {<<: *worker, person_id: 3}
+      child: &child {<<: *infant, parent_1_id: 3}
+      sibling: &sibling {<<: *worker, person_id: 4}
+      youngest: &youngest {<<: *infant, parent_1_id: 4}
+      sister: &sister {<<: *spouse, person_id: 5}
+    tax_units:
+      family: *family
+      alone: &alone {members: [single, child]}
+      relatives: &relatives {members: [sibling, youngest, sister]}
+    marital_units:
+      <<: *married
+      single: &one {members: [single]}
+      child: &two {members: [child]}
+      sibling: &three {members: [sibling]}
+      youngest: &four {members: [youngest]}
+      sister: &five {members: [sister]}
+    spm_units:
+      married: *unit
+      alone: &second {<<: *alone, spm_unit_assets: 0}
+      relatives: &third {<<: *relatives, spm_unit_assets: 0}
+    households:
+      married: *house
+      alone: &second_home {<<: *alone, state_code: VT}
+      relatives: &third_home {<<: *relatives, state_code: VT}
+  output:
+    # Only the couple has an unmet need, $495 x [0, 52, 52].
+    vt_child_care_subsidies: [0.0000, 25_740.0000, 25_740.0000]
+
+- name: Sisters then single parent then couple
+  period: 2026
+  input:
+    people:
+      sibling: *sibling
+      youngest: *youngest
+      sister: *sister
+      single: *single
+      child: *child
+      worker: *worker
+      infant: *infant
+      spouse: *spouse
+    tax_units:
+      relatives: *relatives
+      alone: *alone
+      family: *family
+    marital_units:
+      sibling: *three
+      youngest: *four
+      sister: *five
+      single: *one
+      child: *two
+      couple: *couple
+      baby: *baby
+    spm_units:
+      relatives: *third
+      alone: *second
+      married: *unit
+    households:
+      relatives: *third_home
+      alone: *second_home
+      married: *house
+  output:
+    # Reordering preserves $495 x [52, 52, 0].
+    vt_child_care_subsidies: [25_740.0000, 25_740.0000, 0.0000]

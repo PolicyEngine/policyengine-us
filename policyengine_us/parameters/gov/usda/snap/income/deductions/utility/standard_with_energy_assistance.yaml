@@ -1,32 +1,45 @@
 description: The following states give the Standard Utility Allowance to a household that gets more than $20 a year of energy assistance under the Supplemental Nutrition Assistance Program.
 # 7 U.S.C. 2014(e)(6)(C)(iv)(I) asks this of every state with a heating and cooling
-# allowance. Only Georgia and Kentucky have been checked. False means that the model
-# doesn't read energy assistance for the state's allowance, not that the state has no
-# such rule. The monthly entry has_snap_qualifying_energy_assistance says whether the
-# assistance counts.
-# heat_and_eat_requires_elderly_disabled.yaml holds the date from which the household
-# also needs an elderly or disabled member. heat_and_eat_until_recertification.yaml holds
-# the months in which one that was certified before that date can do without.
+# allowance. The $20 rule dates to 2014. Outside Georgia the model starts in
+# October 2021 because earlier utility amounts are incomplete and individual
+# allowances can add up to more than the heating allowance.
+# has_snap_qualifying_energy_assistance records each qualifying month.
+# The law requires an elderly or disabled member from July 4, 2025. The model
+# reads heat_and_eat_requires_elderly_disabled at the start of each month,
+# so August 2025 is the first month with this condition. For households
+# certified before July 4, only Georgia and Kentucky have verified periods
+# in heat_and_eat_until_recertification. Elsewhere the condition applies
+# from August even before the next recertification.
 AK:
   2010-01-01: false
+  2021-10-01: true
 AL:
   2010-01-01: false
+  2021-10-01: true
 AR:
   2010-01-01: false
+  2021-10-01: true
 AZ:
   2010-01-01: false
+  2021-10-01: true
 CA:
   2010-01-01: false
+  2021-10-01: true
 CO:
   2010-01-01: false
+  2021-10-01: true
 CT:
   2010-01-01: false
+  2021-10-01: true
 DC:
   2010-01-01: false
+  2021-10-01: true
 DE:
   2010-01-01: false
+  2021-10-01: true
 FL:
   2010-01-01: false
+  2021-10-01: true
 GA:
   2010-01-01: false
   # 2015-10-01 is the first fiscal year researched for Georgia's utility allowances, not a
@@ -42,14 +55,19 @@ HI:
   2010-01-01: false
 IA:
   2010-01-01: false
+  2021-10-01: true
 ID:
   2010-01-01: false
+  2021-10-01: true
 IL:
   2010-01-01: false
+  2021-10-01: true
 IN:
   2010-01-01: false
+  2021-10-01: true
 KS:
   2010-01-01: false
+  2021-10-01: true
 KY:
   2010-01-01: false
   # Starts with the model's other Kentucky utility rules (actual_expenses.yaml). The
@@ -60,72 +78,105 @@ KY:
   2021-10-01: true
 LA:
   2010-01-01: false
+  2021-10-01: true
 MA:
   2010-01-01: false
+  2021-10-01: true
 MD:
   2010-01-01: false
+  2021-10-01: true
 ME:
   2010-01-01: false
+  2021-10-01: true
 MI:
   2010-01-01: false
+  2021-10-01: true
 MN:
   2010-01-01: false
+  2021-10-01: true
 MO:
   2010-01-01: false
+  2021-10-01: true
 MS:
   2010-01-01: false
+  2021-10-01: true
 MT:
   2010-01-01: false
+  2021-10-01: true
 NC:
   2010-01-01: false
+  2021-10-01: true
 ND:
   2010-01-01: false
+  2021-10-01: true
 NE:
   2010-01-01: false
+  2021-10-01: true
 NH:
   2010-01-01: false
+  2021-10-01: true
 NJ:
   2010-01-01: false
+  2021-10-01: true
 NM:
   2010-01-01: false
+  2021-10-01: true
 NV:
   2010-01-01: false
+  2021-10-01: true
 NY:
   2010-01-01: false
+  2021-10-01: true
 OH:
   2010-01-01: false
+  2021-10-01: true
 OK:
   2010-01-01: false
+  2021-10-01: true
 OR:
   2010-01-01: false
+  2021-10-01: true
 PA:
   2010-01-01: false
+  2021-10-01: true
 RI:
   2010-01-01: false
+  2021-10-01: true
 SC:
   2010-01-01: false
+  2021-10-01: true
 SD:
   2010-01-01: false
+  2021-10-01: true
 TN:
   2010-01-01: false
+  2021-10-01: true
 TX:
   2010-01-01: false
+  2021-10-01: true
 UT:
   2010-01-01: false
+  2021-10-01: true
 VA:
   2010-01-01: false
+  2021-10-01: true
 VI:
   2010-01-01: false
 VT:
   2010-01-01: false
+  2021-10-01: true
 WA:
   2010-01-01: false
+  2021-10-01: true
 WI:
   2010-01-01: false
+  2021-10-01: true
 WV:
   2010-01-01: false
+  2021-10-01: true
 WY:
   2010-01-01: false
+  2021-10-01: true
 metadata:
   propagate_metadata_to_children: true
   unit: bool
@@ -136,6 +187,14 @@ metadata:
   reference:
     - title: 7 U.S.C. 2014(e)(6)(C)(iv)(I) - Availability of allowance to recipients of energy assistance
       href: https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I
+    - title: Public Law 113-79, section 4006(a) and (c)
+      href: https://www.congress.gov/113/plaws/publ79/PLAW-113publ79.pdf#page=139
+    - title: Public Law 119-21, section 10103(a)
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+    - title: 7 CFR 273.9(d)(6)(iii)(D)(3)
+      href: https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(D)(3)
+    - title: Texas Works Handbook, A-1429.3.1, Standard Utility Allowance (revision 26-4, October 1, 2026)
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
     - title: Georgia SNAP Policy Manual, section 3617, Heating/Cooling Standard Utility Allowance (MT-87, June 2026)
       href: https://pamms.dhs.ga.gov/dfcs/snap/3617/
     - title: Georgia SNAP Policy Manual, section 3617 (MT-84, October 2025)
