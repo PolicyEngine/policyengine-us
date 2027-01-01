@@ -38,6 +38,8 @@
       head:
         age: 64
         is_disabled: true
+        # Section 44-33-3(2) requires receipt of a disability benefit.
+        social_security_disability: 1_200
     tax_units:
       tax_unit:
         members: [head]
@@ -97,6 +99,8 @@
       spouse:
         age: 64
         is_disabled: true
+        # Section 44-33-3(2) requires receipt of a disability benefit.
+        social_security_disability: 1_200
         is_tax_unit_spouse: true
     tax_units:
       tax_unit:

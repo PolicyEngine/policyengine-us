@@ -38,7 +38,7 @@ class ri_property_tax_credit_eligible(Variable):
         other_benefit = person("social_security", period) > person(
             "social_security_retirement", period
         )
-        on_ssi = add(person, period, ["ssi", "receives_ssi"]) > 0
+        on_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         disabled = disability_benefit | (
             person("is_disabled", period) & (other_benefit | on_ssi)
         )
