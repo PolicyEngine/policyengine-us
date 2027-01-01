@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
@@ -33,8 +34,12 @@ class ct_c4k_member(Variable):
         couple = person.tax_unit.any(person("is_tax_unit_spouse", year)) & (
             person.tax_unit.nb_persons() == 2
         )
-        linked_couple = couple & person.tax_unit.any(linked)
-        separate_child = (linked & (person.tax_unit.nb_persons() == 1)) | linked_couple
+        # Without a named parent a minor could belong to the head or couple.
+        all_named = ~person.spm_unit.any(minor & ~has_parent_ids(person, year))
+        linked_couple = couple & person.tax_unit.any(linked) & all_named
+        single = linked & (person.tax_unit.nb_persons() == 1)
+        household_head = person("is_household_head", year)
+        separate_child = (single & (~household_head | all_named)) | linked_couple
         # An inferred tax role alone cannot identify a family in an
         # adult-only unit, including a prior year with missing child ages.
         grown = ~minor & (dependent | separate_child) & person.spm_unit.any(minor)
@@ -95,7 +100,7 @@ class ct_c4k_member(Variable):
             | (linked_couple & person.tax_unit.any(parent))
             | (spouse & ~linked_couple)
             | cash_member
-            | (person("is_household_head", year) & ~separate_child)
+            | (household_head & ~separate_child)
             | (person("is_tax_unit_head", year) & ~separate_child)
             | person("ct_c4k_child_in_care", period)
         )
