@@ -16,10 +16,11 @@ def monthly_second_unit_size(spm_unit, period, parameters):
     limit = parameters(period).gov.states.va.dss.tanf.eligibility.age_limit.non_student
     age = person("age_in_month", period)
     birth = person("social_security_birth_month", year)
-    # Annual age is age at year end. Prefer an actual monthly age.
+    # §302.8 A: split the month after the birthday unless it falls on
+    # day 1. A missing day means day 2. Prefer an entered monthly age.
     before_birthday = (
         (person("age", year) == limit)
-        & (birth > period.start.month)
+        & (birth >= period.start.month)
         & (birth <= 12)
         & ~person("medicaid_ltss_monthly_age_explicit_marker", period)
     )
