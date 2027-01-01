@@ -6141,9 +6141,10 @@ def test_batch4_round74_regressions():
 
 def test_batch4_round79_regressions():
     """Guard all Batch 4 Round-78 P2 fixes (nested ancestor branch CSRA retry,
-    zero starting CPI uprating index AZ/CO fallback, warm-branch cross-period
+    zero starting uprating index AZ/CO fallback, warm-branch cross-period
     dependency recording on mixed-state interest/dividend fallback, sparse
     AZ pre-1989 flag isolation, and AZ pre-1989 skipping raising snapshot)."""
+    from policyengine_core.parameters import Parameter
     from policyengine_core.reforms import Reform
     from policyengine_us.model_api import MONTH, Person, Variable
 
@@ -6237,11 +6238,25 @@ def test_batch4_round79_regressions():
             self.update_variable(medicaid_ltss_interest_income)
             self.update_variable(medicaid_ltss_dividend_income)
 
-            def _zero_cpi_jun(params):
-                params.gov.bls.cpi.cpi_u.update(period="month:2026-06", value=0.0)
+            def _add_index(params):
+                # A zero CPI-U would also force unrelated policy amounts to
+                # grow from a zero index before the LTSS fallback runs.
+                params.gov.add_child(
+                    "r79_idx",
+                    Parameter(
+                        "gov.r79_idx",
+                        data={
+                            "values": {
+                                "2026-06-01": 0.0,
+                                "2026-07-01": 1.0,
+                                "2026-08-01": 2.0,
+                            }
+                        },
+                    ),
+                )
                 return params
 
-            self.modify_parameters(_zero_cpi_jun)
+            self.modify_parameters(_add_index)
 
     s2 = _batch4_sim(
         reform=_ZeroIdxAndWarmR79,
@@ -6266,10 +6281,10 @@ def test_batch4_round79_regressions():
     )
     s2.tax_benefit_system.variables[
         "medicaid_ltss_interest_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.r79_idx"
     s2.tax_benefit_system.variables[
         "medicaid_ltss_dividend_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.r79_idx"
     assert s2.calculate("medicaid_ltss_interest_income", "2026-07").tolist() == [
         0.0,
         200.0,
@@ -6300,7 +6315,7 @@ def test_batch4_round79_regressions():
     )
     s3.tax_benefit_system.variables[
         "medicaid_ltss_interest_income"
-    ]._uprating = "gov.bls.cpi.cpi_u"
+    ]._uprating = "gov.r79_idx"
     warm = s3.get_branch("warm")
     cold = s3.get_branch("cold")
     _ = warm.calculate("medicaid_ltss_interest_income", "2026-08")
