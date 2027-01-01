@@ -1,22 +1,22 @@
-description: Puerto Rico phases the earned income credit out at this rate of state gross income based on the filer's number of dependents.
+description: Puerto Rico phases the earned income credit out at this rate of earned gross income based on the filer's number of dependents.
 # determine phase-out rate based on number of children
 brackets:
   - threshold: 
-      2023-01-01: 0
+      2021-01-01: 0
     amount:
-      2023-01-01: 0.15
+      2021-01-01: 0.15
   - threshold: 
-      2023-01-01: 1
+      2021-01-01: 1
     amount:
-      2023-01-01: 0.2692
+      2021-01-01: 0.2692
   - threshold: 
-      2023-01-01: 2
+      2021-01-01: 2
     amount:
-      2023-01-01: 0.3438
+      2021-01-01: 0.3438
   - threshold: 
-      2023-01-01: 3
+      2021-01-01: 3
     amount:
-      2023-01-01: 0.3421
+      2021-01-01: 0.3421
 metadata:
   amount_unit: /1
   threshold_unit: child

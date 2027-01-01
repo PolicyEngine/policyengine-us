@@ -2,6 +2,10 @@
 
 import numpy as np
 
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_claimed_by_absent_parent,
+    medicaid_in_current_tax_household,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
 )
@@ -10,8 +14,30 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     household_has_parent_ids,
     household_member_indices,
+    linked_child_count,
     unlinked_parent,
 )
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    married_dependent,
+)
+
+
+def dependent_spouse_residence(person, period):
+    """Restore the ordinary marriage test only for omitted person-years."""
+    # Import locally because income eligibility itself uses household income.
+    from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+        _entered,
+    )
+
+    name = "dependent_lives_with_spouse"
+    answer = person(name, period)
+    entered = _entered(person, name, period)
+    if entered is None or np.all(entered):
+        return answer
+    inferred = person("is_tax_unit_dependent", period) & married_dependent(
+        person, period
+    )
+    return np.where(entered, answer, inferred)
 
 
 def claimed_spouse_index(person, period):
@@ -24,7 +50,7 @@ def claimed_spouse_index(person, period):
     applies = (
         person("is_tax_unit_dependent", period)
         & ~person("medicaid_has_known_claiming_tax_unit", period)
-        & person("dependent_lives_with_spouse", period)
+        & dependent_spouse_residence(person, period)
     )
     if not np.any(applies):
         return spouse
@@ -276,7 +302,15 @@ def medicaid_non_filer_member_sum(person, period, values):
 
     child = person("medicaid_non_filer_child_age_eligible", period)
     unlinked_child = child & ~has_parent_ids(person, period)
-    unlinked_parents = unlinked_parent(person, period)
+    # The parent at home of a child whom the absent parent claims may list a
+    # younger child without ids. A count of zero is then a blank, not a count.
+    claimed = medicaid_claimed_by_absent_parent(person, period)
+    unlinked_parents = unlinked_parent(person, period) | (
+        person("is_tax_unit_head_or_spouse", period)
+        & (person("own_children_in_household", period) == 0)
+        & (linked_child_count(person, period, claimed) > 0)
+        & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
+    )
     first, second = medicaid_parent_indices(person, period)
     family = person.family.reference_entity.members_entity_id
 
@@ -356,23 +390,15 @@ def medicaid_tax_dependent_spouse_sum(person, period, values):
     a dependent. The tax-household branch counts the members of the claiming
     tax unit, the people that unit claims from other units and a separately
     filing spouse of its head or spouse (the cohabiting-spouses flag, or
-    medicaid_filer_spouse_sum), but never the dependent's own spouse. So for a
-    tax dependent who uses that branch, this sums over the co-resident spouse
-    _spouse_rule finds, unless the spouse already belongs to the tax
-    household. In households without parent links it adds only a spouse whom
-    another return claims (claimed_spouse_index). It is zero for everyone else.
+    medicaid_filer_spouse_sum). A listed spouse claimed elsewhere may
+    still be missing. The spouse can also file a separate return without
+    being a dependent, so the narrower in-law test does not apply here.
 
     Values accumulate in float64.
     """
     values = np.asarray(values, dtype=np.float64)
-    linked = household_has_parent_ids(person, period)
     tax_rules = ~person("medicaid_uses_non_filer_rules", period)
-    claimed_spouse = claimed_spouse_index(person, period)
-    total = np.where(
-        ~linked & tax_rules & (claimed_spouse >= 0), values[claimed_spouse], 0.0
-    )
-    if not np.any(linked):
-        return total
+    total = np.zeros(person.count, dtype=np.float64)
 
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     tax_unit_id = person.tax_unit("tax_unit_id", period)
@@ -386,22 +412,35 @@ def medicaid_tax_dependent_spouse_sum(person, period, values):
     dependent = person("medicaid_is_tax_dependent", period) & (
         claimed_elsewhere | ~person("is_tax_unit_head_or_spouse", period)
     )
-    applies = linked & dependent & tax_rules
+    # A default marital unit pairing a dependent with their own filer
+    # does not establish a marriage. A claimed head can be a joint filer.
+    listed = person("is_tax_unit_dependent", period)
+    lives_together = dependent_spouse_residence(person, period)
+    married = ~person("is_separated", period) & (~listed | lives_together)
+    applies = dependent & tax_rules & married & (person.marital_unit.nb_persons() == 2)
     if not np.any(applies):
         return total
 
     first, second = medicaid_parent_indices(person, period)
     is_spouse = _spouse_rule(person, period, first, second)
+    counted = medicaid_in_current_tax_household(person, period)
     for member in household_member_indices(person):
-        in_tax_household = np.where(
+        on_return = np.where(
             known_claim,
             tax_unit_id[member] == claiming_tax_unit_id,
             tax_unit[member] == tax_unit,
-        ) | (
+        )
+        in_tax_household = (on_return & counted[member]) | (
             claimed_elsewhere[member]
             & (claiming_tax_unit_id[member] == household_tax_unit_id)
         )
-        included = (member >= 0) & applies & is_spouse(member) & ~in_tax_household
+        included = (
+            (member >= 0)
+            & applies
+            & married[member]
+            & is_spouse(member)
+            & ~in_tax_household
+        )
         total += np.where(included, values[member], 0.0)
     return total
 

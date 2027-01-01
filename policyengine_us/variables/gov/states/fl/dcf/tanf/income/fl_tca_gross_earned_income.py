@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     with_linked_families,
     young_family_is_split,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class fl_tca_gross_earned_income(Variable):
@@ -32,7 +35,8 @@ class fl_tca_gross_earned_income(Variable):
         # If nobody is left out because the entries fit two families, the earnings of
         # two kinds of students still don't count, as before: those on SSI, unless a
         # mark, the tax unit or age makes them the payee, and those under the age limit
-        # beside an only adult who can be their brother or sister.
+        # beside an only adult who can be their brother or sister, unless a
+        # child's ID identifies the student as a parent payee (rule 65A-4.209).
         # Parent ids can link a family between SPM units (see family_units).
         person = with_linked_families(
             person.spm_unit.reference_entity, period, parameters
@@ -47,9 +51,13 @@ class fl_tca_gross_earned_income(Variable):
         in_unit = person("fl_tca_is_in_filing_unit", period)
         receives_ssi = gets_ssi(person, period)
         on_ssi = receives_ssi & ~is_payee_by_mark_or_return(person, period, parameters)
+        named = (
+            linked_child_count(person, period, person("fl_tca_minor_child", period)) > 0
+        )
         beside_sibling = (
             ~reached_age_limit(person, period, parameters)
             & person.spm_unit.any(in_unit & receives_ssi)
+            & (receives_ssi | ~named)
             & can_be_sibling_of_student_parent(person, period, parameters)
         )
         counts = person("fl_tca_is_payee", period) | own_grant

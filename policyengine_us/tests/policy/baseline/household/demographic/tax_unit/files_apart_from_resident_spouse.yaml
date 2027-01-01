@@ -208,7 +208,7 @@
         eitc: 3_450.62
         income_tax: -5_065.62  # 585 - 2,200 - 3,450.62
 
-- name: Without dependents both keep the existing single status and childless credit.
+- name: Without dependents both keep the existing single status but get no childless credit.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -221,9 +221,10 @@
   output:
     <<: *separate
     filing_status: [SINGLE, SINGLE]
-    # 7.65% of 9,000 capped at 664 each, with no taxable income.
-    eitc: [664, 664]
-    income_tax: [-664, -664]
+    # IRC 32(d) asks married people for a joint return, so neither gets the 664.
+    # 9,000 is below the 16,100 standard deduction.
+    eitc: [0, 0]
+    income_tax: [0, 0]
 
 - name: Explicit false answers agree with omitted answers.
   period: 2026
