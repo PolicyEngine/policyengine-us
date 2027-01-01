@@ -1,1 +1,0 @@
-Alaska child care assistance now uses the new schedule when steady income exceeds the earlier limit and no certification date is entered. For an Anchorage parent and child earning $5,012.01 a month with a $900 center bill, annual aid falls from $4,938.11 to $0 in 2023 and rises from $499.04 to $599 in 2026 and from $6,188.39 to $7,188 in 2027.
