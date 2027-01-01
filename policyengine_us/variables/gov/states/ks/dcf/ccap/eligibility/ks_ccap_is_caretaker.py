@@ -13,13 +13,14 @@ class ks_ccap_is_caretaker(Variable):
     defined_for = StateCode.KS
     reference = (
         "https://content.dcf.ks.gov/ees/keesm/Current/keesm4400.htm#4410",
+        "https://content.dcf.ks.gov/ees/keesm/Current/keesm2810.htm#2820",
         "https://content.dcf.ks.gov/ees/keesm/Current/keesm2835.htm",
     )
     documentation = (
-        "Test heads and spouses at any age and other parents aged 18 or older "
-        "of an eligible child in the unit, requiring parents inferred from a "
-        "child count alone to be younger than the tax unit head. Leave out a "
-        "parent under 20 at high school who isn't a head or spouse. "
+        "Test tax heads and spouses at any age. Also test the household head's "
+        "unmarried partner and other parents of eligible children from age 18, "
+        "except high school students under 20. Parents inferred from a child "
+        "count alone must be younger than the tax unit head. "
         "Report known roles by month using ks_ccap_caretaker_status, "
         "so other people's roles continue to be inferred."
     )
@@ -40,7 +41,9 @@ class ks_ccap_is_caretaker(Variable):
             person, year, child & has_parent_ids(person, year)
         )
         younger = person("age", year) < person.tax_unit("age_head", year)
-        inferred = filer | (tested_age & parent & (linked | younger))
+        # KEESM 4410 and 2820 include the head's partner even as a tax dependent.
+        partner = person("is_unmarried_partner_of_household_head", year)
+        inferred = filer | (tested_age & (partner | (parent & (linked | younger))))
         status = person("ks_ccap_caretaker_status", period)
         outside = person("ks_ccap_is_outside_case", period)
         return ~outside & where(
