@@ -286,3 +286,154 @@
     wi_homestead_income: [6041.0000, 4582.0000, 2123.0000, 8000.0000]
     # Two half-rent credits, full 1152, then 1152 * 3/12.
     wi_homestead_credit: [576.0000, 576.0000, 1152.0000, 288.0000]
+
+- name: A placement on another return outside the Works group protects the renter
+  period: 2022
+  input: &separate
+    <<: *split
+    people: &separate_people
+      parent: &renter
+        <<: *parent
+        age: 35
+        employment_income: 1197
+        rent: 8760
+        own_children_in_household: 1
+      child: {age: 10, parent_1_id: 10}
+      other: &placed_parent
+        age: 32
+        person_id: 11
+        employment_income: 600
+        own_children_in_household: 1
+        wi_works_in_employment_position:
+          2022-01: true
+          2022-04: true
+          2022-05: true
+          2022-07: true
+          2022-08: true
+          2022-09: true
+          2022-10: true
+          2022-12: true
+    spm_units:
+      family: &eight
+        <<: *all
+        wi_works: {<<: *nine, 2022-02: 0, 2022-03: 0, 2022-06: 0, 2022-10: 653, 2022-12: 653}
+  output:
+    wi_homestead_works_months: [0, 8]
+    # Only the second filer participated and paid no rent. First gets 1460 * .80.
+    wi_homestead_credit: [1168.0000, 0.0000]
+
+- name: A dependent parent's placement does not reduce the filer's credit
+  period: 2022
+  input: &dependent_home
+    <<: *separate
+    people: &dependent_people
+      parent: &filer {<<: *renter, employment_income: 5800, rent: 7500}
+      child: {age: 5, parent_1_id: 10, parent_2_id: 11}
+      other:
+        age: 32
+        person_id: 11
+        own_children_in_household: 1
+        is_tax_unit_dependent: true
+        wi_works_in_employment_position: &two {2022-01: true, 2022-02: true}
+    tax_units: {first: {members: [parent, other, child]}}
+    spm_units:
+      family: {<<: *all, wi_works: {<<: *one, 2022-02: 653}}
+  output:
+    wi_homestead_works_months: 0
+    wi_homestead_credit: 1168.0000  # 7500 * .20 capped at 1460, times .80
+
+- name: The same placement on the filer removes two months
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *dependent_home
+    people:
+      <<: *dependent_people
+      parent: {<<: *filer, wi_works_in_employment_position: *two}
+      other:
+        age: 32
+        person_id: 11
+        own_children_in_household: 1
+        is_tax_unit_dependent: true
+  output:
+    wi_homestead_works_months: 2
+    wi_homestead_credit: 973.3333  # 1460 * 10/12 * .80
+
+- name: Annual TANF covers exactly one monthly payment
+  period: 2022
+  absolute_error_margin: 0.001
+  input: &annual_home
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 35, employment_income: 600, rent: 7500}
+      child: {age: 7, parent_1_id: 10}
+    spm_units: {family: {<<: *pair, tanf: 653}}
+  output: &one_month
+    wi_homestead_works_months: 1
+    wi_homestead_credit: 1070.6667  # 1460 * 11/12 * .80
+
+- name: Annual TANF one cent short of a full payment still covers one month
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *annual_home
+    spm_units: {family: {<<: *pair, tanf: 652.99}}
+  output: *one_month  # 1460 * 11/12 * .80
+
+- name: Annual TANF with one cent left for a second month
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    <<: *annual_home
+    spm_units: {family: {<<: *pair, tanf: 653.01}}
+  output:
+    wi_homestead_works_months: 2
+    wi_homestead_credit: 973.3333  # 1460 * 10/12 * .80
+
+- name: Annual TANF covers twelve monthly payments
+  period: 2022
+  input:
+    <<: *annual_home
+    spm_units: {family: {<<: *pair, tanf: 7836}}
+  output:
+    wi_homestead_works_months: 12
+    wi_homestead_credit: 0.0000  # 12 * 653 leaves 1460 * 0/12 * .80
+
+- name: Separate returns followed by the nine-month family
+  period: 2022
+  input: &combined
+    people:
+      <<: *separate_people
+      paid: *paid
+      kid: *kid
+    marital_units:
+      <<: *single
+      paid: {members: [paid]}
+      kid: {members: [kid]}
+    tax_units: {first: *pair, second: *other, paid: *a}
+    families: {split: *all, paid: *a}
+    spm_units: {split: *eight, paid: *pay}
+    households: {split: *shared_home, paid: *ha}
+  output:
+    wi_homestead_works_months: [0, 8, 9]
+    # 1460 * .80, no rent, and 7200 * .20 * 3/12 * .80.
+    wi_homestead_credit: [1168.0000, 0.0000, 288.0000]
+
+- name: Nine-month family followed by the separate returns
+  period: 2022
+  input:
+    <<: *combined
+    people:
+      paid: *paid
+      kid: *kid
+      parent: *renter
+      child: {age: 10, parent_1_id: 10}
+      other: *placed_parent
+    tax_units: {paid: *a, first: *pair, second: *other}
+    families: {paid: *a, split: *all}
+    spm_units: {paid: *pay, split: *eight}
+    households: {paid: *ha, split: *shared_home}
+  output:
+    wi_homestead_works_months: [9, 0, 8]
+    # 7200 * .20 * 3/12 * .80, 1460 * .80, and no rent.
+    wi_homestead_credit: [288.0000, 1168.0000, 0.0000]

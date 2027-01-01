@@ -22,17 +22,25 @@ class wi_homestead_works_months(Variable):
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
         unit = person.spm_unit
+        annual_cents = np.rint(unit("tanf", period).astype(np.float64) * 100)
+        filer = person("is_tax_unit_head_or_spouse", period) & (annual_cents > 0)
         claimant = (
-            person("is_tax_unit_head_or_spouse", period)
+            filer
             & person("wi_works_group_member", period)
             & ~person("wi_works_dependent_child", period)
-            & (unit("tanf", period) > 0)
         )
         # Infer participation only if all possible claimants file together.
         one_return = unit.sum(claimant) == person.tax_unit.sum(claimant)
         months = np.zeros(tax_unit.count, dtype=int)
+        paid_cents = np.zeros(person.count)
         for month in period.get_subperiods(MONTH):
-            placed = claimant & person("wi_works_in_employment_position", month)
-            participant = where(unit.any(placed), placed, claimant & one_return)
-            months += tax_unit.any(participant & (unit("wi_works", month) > 0))
+            # A placement identifies the participant even on another return
+            # or when the participant is a dependent.
+            placed = person("wi_works_in_employment_position", month)
+            participant = where(unit.any(placed), filer & placed, claimant & one_return)
+            # An entered annual total can run out before modeled payments end.
+            payment_cents = np.rint(unit("wi_works", month).astype(np.float64) * 100)
+            paid_month = (payment_cents > 0) & (paid_cents < annual_cents)
+            months += tax_unit.any(participant & paid_month)
+            paid_cents += payment_cents
         return months
