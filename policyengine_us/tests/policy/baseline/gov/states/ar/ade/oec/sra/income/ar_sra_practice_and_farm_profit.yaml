@@ -553,3 +553,68 @@
     households: {farm: *farm_house, home: *four_home}
   # Farm exceeds the limit. Toddler gets 22 x $35.
   output: {ar_sra: [0.0000, 770.0000]}
+
+- <<: *case
+  name: SRA attendance, linked toddler with a farming mother and a wage-earning grandfather
+  input: &wage_home
+    <<: *three
+    people: &wage_people
+      parent: &young_farmer {<<: *adult, person_id: 1, parent_1_id: 3, farm_operations_income: 24_000}
+      child: *grandchild
+      relative: &earner
+        age: 62
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+        person_id: 3
+        own_children_in_household: 1
+        employment_income: 45_000
+  # FSU §§4.1, 4.3.1. Only $24,000 / 12 counts, below 40% x $75,835.20 / 12.
+  # The full benefit is 22 x $35 = $770.
+  output: {ar_sra_countable_income: 2000.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA attendance, linked toddler with a self-employed grandfather
+  input:
+    <<: *wage_home
+    people:
+      <<: *wage_people
+      relative: {<<: *earner, employment_income: 0, self_employment_income: 45_000}
+  # Same parental $24,000 / 12 and 22 x $35 as with wages.
+  output: {ar_sra_countable_income: 2000.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA attendance, toddler without parent IDs and a second adult earning wages
+  input:
+    people: &unknown_people
+      mother: &unlinked_farmer {<<: *adult, farm_operations_income: 24_000}
+      toddler: *child
+      adult: &other_worker {<<: *adult, age: 62, employment_income: 45_000}
+    tax_units: &unknown_returns
+      second: &mother_return {members: [mother, toddler]}
+      fourth: &adult_return {members: [adult]}
+    spm_units:
+      second: &unknown_budget {<<: *budget, members: [mother, toddler, adult]}
+    households:
+      second: &unknown_home {<<: *house, members: [mother, toddler, adult]}
+  # Without IDs retain ($24,000 + $45,000) / 12, above $64,459.92 / 12.
+  output: {ar_sra_countable_income: 5750.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA attendance, linked toddler before toddler without IDs
+  input:
+    people: {<<: *wage_people, mother: *unlinked_farmer, toddler: *child, adult: *other_worker}
+    tax_units: {family: *family_return, other: &other_return {members: [relative]}, second: *mother_return, fourth: *adult_return}
+    spm_units: {family: *three_budget, second: *unknown_budget}
+    households: {home: *first_home, second: *unknown_home}
+  # $24,000 gives 22 x $35. $69,000 exceeds the limit.
+  output: {ar_sra: [770.0000, 0.0000]}
+
+- <<: *case
+  name: SRA attendance, toddler without IDs before linked toddler
+  input:
+    people: {<<: *unknown_people, parent: *young_farmer, child: *grandchild, relative: *earner}
+    tax_units: {<<: *unknown_returns, family: *family_return, other: *other_return}
+    spm_units: {second: *unknown_budget, family: *three_budget}
+    households: {second: *unknown_home, home: *first_home}
+  # $69,000 exceeds the limit. $24,000 gives 22 x $35.
+  output: {ar_sra: [0.0000, 770.0000]}

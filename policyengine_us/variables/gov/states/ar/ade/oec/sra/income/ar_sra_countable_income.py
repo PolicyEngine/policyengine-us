@@ -13,7 +13,7 @@ OTHER_BUSINESSES = (
 
 
 def _raises_child(person, period):
-    """Include parents and spouses, using filers as proxies for custodians."""
+    """Return parents and spouses, and whether care identifies a resident parent."""
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
@@ -27,12 +27,13 @@ def _raises_child(person, period):
     )
     # Parent IDs explain some of a person's own children, such as a grown daughter.
     own_children = person("own_children_in_household", year)
+    linked_parent = linked_child_count(person, year, child) > 0
     parent = ~minor & (
-        (linked_child_count(person, year, child) > 0)
-        | (own_children > linked_child_count(person, year))
-        | custodian
+        linked_parent | (own_children > linked_child_count(person, year)) | custodian
     )
-    return ~minor & person.marital_unit.any(parent)
+    return ~minor & person.marital_unit.any(parent), person.spm_unit.any(
+        linked_parent & ~minor
+    )
 
 
 class ar_sra_countable_income(Variable):
@@ -53,10 +54,20 @@ class ar_sra_countable_income(Variable):
         # FSU §4.3.2 excludes children's SSI and Social Security; mask by adult status.
         person = spm_unit.members
         is_adult = person("age", period.this_year) >= p.eligibility.adult_age_threshold
-        per_person_components = [person(source, period) for source in p.income.sources]
-        per_person_income = sum(per_person_components)
         if p.in_effect:
-            raises_child = _raises_child(person, period)
+            raises_child, linked = _raises_child(person, period)
+        per_person_income = 0
+        for source in p.income.sources:
+            income = person(source, period)
+            # FSU §§4.1, 4.3.1. Keep the adult earnings fallback in units
+            # without a resident parent identified by a child attending care.
+            if p.in_effect and source in (
+                "employment_income",
+                "self_employment_income",
+            ):
+                income = where(linked & ~raises_child, 0, income)
+            per_person_income = per_person_income + income
+        if p.in_effect:
             for source in OTHER_BUSINESSES:
                 # A loss in one source cannot offset another source's income.
                 profit = max_(person(source, period), 0)
