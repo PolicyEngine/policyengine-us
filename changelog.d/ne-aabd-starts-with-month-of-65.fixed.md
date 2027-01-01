@@ -1,1 +1,0 @@
-When a birth month is entered, Nebraska no longer pays age-based aid for months before a person reaches 65. Someone who turns 65 on December 2, 2026, with no income or rent receives $564 for the year instead of $6,768.
