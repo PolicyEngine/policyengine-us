@@ -6,6 +6,13 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 
+SELF_EMPLOYMENT_SOURCES = [
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+]
+
 
 def filers_disability_pay(tax_unit, period, parameters):
     """The filers' employer disability pay, without a dependent adult's.
@@ -85,7 +92,35 @@ def filers_disability_pay(tax_unit, period, parameters):
             person("is_tax_unit_head_or_spouse", period),
             person("is_child", period) | entered_dependent,
         )
-        filer = filer & ~tax_unit.project(blank & ~tax_unit.all(clear))
+        # Somebody else's is_full_time_student entry sets a student's to false if
+        # only their school or college is entered. The model can then take the
+        # head's grown child for the spouse.
+        student = (
+            person("is_full_time_college_student", period)
+            | person("is_in_k12_school", period)
+            | person("is_in_secondary_school", period)
+        )
+        hidden = (
+            student
+            & ~person("is_full_time_student", period)
+            & ~reported(person, "is_full_time_student", period)
+        )
+        age_limit = parameters(period).gov.irs.dependent.ineligible_age.student
+        young = ~head & (person("age", period) < age_limit)
+        guessed = person.marital_unit("is_couple_inferred_from_ages", period)
+        grown_child = hidden & young & (guessed | ~couple)
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        dependent = dependent | grown_child | ~head_or_spouse
+        # Line 13 has the wages and the pay of the filer and the spouse alone. If
+        # the model counts anybody else's too, all pay stays out through 2025.
+        earns = (person("ca_taxable_wages", period) != 0) | (
+            add(person, period, SELF_EMPLOYMENT_SOURCES) != 0
+        )
+        counted = filer & (earns | ((pay > 0) & (named | ~dependent)))
+        sure = named | (couple & ~dependent)
+        mixed = tax_unit.any(counted & ~sure) & (tax_unit.sum(counted) > 1)
+        unclear = mixed | (blank & ~tax_unit.all(clear))
+        filer = filer & ~tax_unit.project(unclear)
     return tax_unit.sum(pay * (filer & (named | ~dependent)))
 
 
@@ -133,15 +168,9 @@ def _net_income(tax_unit, period):
     # whole return. Worksheet 3 includes farm income and partnership
     # self-employment earnings, less the deductible part of SE tax. A loss
     # of one spouse offsets the other spouse's wages before the final floor.
-    self_employment_sources = [
-        "self_employment_income",
-        "sstb_self_employment_income",
-        "farm_operations_income",
-        "partnership_self_employment_net_earnings",
-    ]
     self_employment_income = sum(
         tax_unit_non_dep_sum(source, tax_unit, period)
-        for source in self_employment_sources
+        for source in SELF_EMPLOYMENT_SOURCES
     )
     self_employment_tax_ald = tax_unit_non_dep_sum(
         "self_employment_tax_ald_person", tax_unit, period
