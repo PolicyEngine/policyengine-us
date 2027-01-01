@@ -34,7 +34,9 @@ def get_wa_on_ssi(person, period):
         )
         # An annual array supplied after building the household has no
         # individual entries in the original situation. It covers everyone.
-        entered = entered | take_up | ~np.any(take_up)
+        if not np.any(take_up):
+            take_up = person.filled_array(True)
+        entered = entered | take_up
     amount = person("ssi", period) > 0
     return person("receives_ssi", period) | (amount & entered)
 
