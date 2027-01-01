@@ -18,8 +18,11 @@ class ga_retirement_exclusion_countable_earned_income(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ga.tax.income.agi.exclusions.retirement.cap
-        # Business income is included in the earned income concept for the Georgia retirement income exclusion
+        # Schedule 1 line 2 excludes the S corporation amount on line 13.
         earned_income = add(
             person, period, ["earned_income", "partnership_s_corp_income"]
+        )
+        earned_income = earned_income - person(
+            "ga_retirement_exclusion_line_13_s_corp_income", period
         )
         return min_(p.earned_income, earned_income)

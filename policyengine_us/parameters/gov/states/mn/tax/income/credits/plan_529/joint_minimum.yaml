@@ -1,0 +1,10 @@
+description: Minnesota stops the first reduction of the joint 529 credit maximum at this amount.
+values:
+  2017-01-01: 250
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota joint 529 credit floor before second reduction
+  reference:
+    - title: Minnesota Statutes 290.0684, subd. 2(d)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2
