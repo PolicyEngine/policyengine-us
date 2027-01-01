@@ -1,7 +1,6 @@
 from functools import reduce
 
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import _record_years, _visible_inputs
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicare.eligibility.medicare_irmaa_tax_year_magi import (
     PERSON_ADDITIONS,
@@ -37,7 +36,6 @@ def index_at(index, instant):
 
 class medicare_irmaa_magi_two_years_prior(Variable):
     value_type = float
-    dtype = np.float64
     entity = TaxUnit
     label = "Medicare IRMAA MAGI from two years prior"
     unit = USD
@@ -61,9 +59,12 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita, "
         "the index that extends single-year datasets to later years. A "
         "single-year dataset thus supplies its own year's income to the two "
-        "benefit years whose income year precedes it. Any input supplied for "
-        "the year two years prior, or earlier, turns this off: the year's "
-        "inputs are then taken as given. "
+        "benefit years whose income year precedes it. Any input the household "
+        "holds for the year two years prior, or earlier, turns this off: the "
+        "year's inputs are then taken as given. Another household's input in "
+        "the same simulation doesn't. An array set after the simulation was "
+        "built is an input of every household, and a dataset counts as one "
+        "household. "
         "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
@@ -86,28 +87,32 @@ class medicare_irmaa_magi_two_years_prior(Variable):
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
         simulation = tax_unit.simulation
-        homes = simulation.populations["household"]
-        first = tax_unit.min(
-            homes.project(earliest_input_year_by_household(simulation))
+        # Each return follows its own household's inputs, not a neighbor's.
+        # Without any, the benefit year stands in.
+        first_input_year = tax_unit.min(earliest_input_year_by_household(simulation))
+        first_input_year = where(
+            np.isfinite(first_input_year), first_input_year, period.start.year
         )
-        first = where(np.isfinite(first), first, period.start.year)
-        lag = prior_period.start.year
-        years = where(first <= lag, lag, np.maximum(first, FIRST_MODELED_YEAR))
+        # Where inputs start after the year two years prior, use the earliest
+        # year that has them, which may be the benefit year itself.
+        source_year = where(
+            first_input_year <= prior_period.start.year,
+            prior_period.start.year,
+            max_(first_input_year, FIRST_MODELED_YEAR),
+        )
         result = tax_unit.empty_array()
-        for year in np.unique(years):
-            if year < FIRST_MODELED_YEAR:
-                continue
-            source = period.offset(int(year) - period.start.year, "year")
-            magi = tax_unit("medicare_irmaa_tax_year_magi", source)
-            if source != prior_period:
+        for year in np.unique(source_year[source_year >= FIRST_MODELED_YEAR]):
+            source_period = period.offset(int(year) - period.start.year, "year")
+            magi = tax_unit("medicare_irmaa_tax_year_magi", source_period)
+            if source_period != prior_period:
                 index = reduce(getattr, LOOKBACK_DEFLATOR.split("."), parameters)
                 magi = (
-                    magi.astype(np.float64)
+                    magi
                     * index_at(index, prior_period.start)
-                    / index_at(index, source.start)
+                    / index_at(index, source_period.start)
                 )
-            result = where(years == year, magi, result)
-        if not np.any(years < FIRST_MODELED_YEAR):
+            result = where(source_year == year, magi, result)
+        if np.all(source_year >= FIRST_MODELED_YEAR):
             return result
         # Inputs reach back to 2013 or 2014, before the parameters begin, so
         # income for those years cannot be computed. Use income provided for
@@ -143,26 +148,4 @@ class medicare_irmaa_magi_two_years_prior(Variable):
             if variable not in filer_amounts:
                 amount = where(dependent, 0, amount)
             magi = magi + tax_unit.sum(amount)
-        total = "medicare_irmaa_tax_year_magi"
-        if has_input_for_period(simulation, total, prior_period):
-            supplied = provided(total, tax_unit)
-            # A supplied total, even zero, overrides the parts only on its
-            # own return. A later array or dataset supplies every return.
-            situation = getattr(simulation, "situation_input", None) or getattr(
-                simulation, "_ltss_builder_input", None
-            )
-            records = (situation or {}).get("tax_units") or {}
-            writes = getattr(simulation.get_holder(total), "_ltss_set_inputs", ())
-            if not records or any(
-                name == total and when == prior_period and (branch, when) in writes
-                for name, branch, when in _visible_inputs(simulation)
-            ):
-                magi = supplied
-            else:
-                owns = [
-                    lag
-                    in _record_years(record.get(total), simulation.default_input_period)
-                    for record in records.values()
-                ]
-                magi = where(np.resize(owns, tax_unit.count), supplied, magi)
-        return where(years < FIRST_MODELED_YEAR, magi, result)
+        return where(source_year < FIRST_MODELED_YEAR, magi, result)

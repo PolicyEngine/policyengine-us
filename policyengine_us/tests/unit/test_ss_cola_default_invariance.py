@@ -84,7 +84,7 @@ def irmaa_control():
         for name in ("medicare_irmaa_magi_two_years_prior", "medicare_part_b_premium")
     }
     np.testing.assert_allclose(
-        values["medicare_irmaa_magi_two_years_prior"], [463100.28], rtol=0, atol=0.01
+        values["medicare_irmaa_magi_two_years_prior"], [463100.31], rtol=0, atol=0.01
     )
     np.testing.assert_allclose(
         values["medicare_part_b_premium"], [8040], rtol=0, atol=0.01

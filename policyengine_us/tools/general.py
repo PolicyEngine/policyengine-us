@@ -356,81 +356,93 @@ def _visible_inputs(simulation):
             yield variable, branch_name, period
 
 
-def _record_years(values, default_period):
-    if not isinstance(values, dict):
-        values = {default_period: values}
-    for key, value in values.items():
-        if value is not None:
-            yield to_period(key).start.year
-
-
 def earliest_input_year_by_household(simulation):
-    """First supplied year in each household, or infinity for no entries."""
+    """For each person, the earliest year their household holds an input for.
+
+    earliest_input_year asks this of everybody at once, so an unrelated
+    household's input moves its answer. The same inputs count here. Infinity
+    stands for a household without any.
+
+    The stored arrays can't tell whose input a value is: once one person
+    supplies a variable, Core fills the year with defaults for everybody else.
+    The situation's own records can. A group's input counts for the household
+    of each member. An array set after the simulation was built holds a value
+    for everybody, zeros included, so it counts for every household. Without
+    records, as in a dataset, or with a single household, this is
+    earliest_input_year.
+    """
+    from policyengine_us.tools.marital_units import _dated_values
     from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
         PRE_RESPONSE_INPUTS,
     )
-
-    situation = getattr(simulation, "situation_input", None) or getattr(
-        simulation, "_ltss_builder_input", None
+    from policyengine_us.variables.input.employer_payroll import (
+        _PAYROLL_OVERRIDE_NAMES,
     )
-    homes = (situation or {}).get("households") or {}
-    count = simulation.populations["household"].count
-    if len(homes) < 2:
+
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    people = len(situation.get("people") or {})
+    households = simulation.populations["household"]
+    # Axes repeat the people and groups of the records in the same order.
+    cells = simulation.persons.count // people if people else 1
+    if not people or households.count == cells:
         first = earliest_input_year(simulation)
-        return np.full(count, np.inf if first is None else first)
+        return np.full(simulation.persons.count, np.inf if first is None else first)
 
-    moves = {**PRE_RESPONSE_INPUTS, "state_code_str": "state_code"}
-    visible = set()
-    writes = set()
-    for name, branch, period in _visible_inputs(simulation):
-        key = (name, period.start.year)
-        visible.add(key)
-        holder = simulation.get_holder(name)
-        if (branch, period) in getattr(holder, "_ltss_set_inputs", ()):
-            writes.add(key)
-
-    # Only original records distinguish supplied zeros from Core's padding.
-    # A group input belongs to every household represented in the group.
-    home_of = {
-        str(member): i
-        for i, home in enumerate(homes.values())
-        for member in np.atleast_1d(home.get("members", []))
+    # The model stores inputs of these variables under another name.
+    renamed = {
+        **PRE_RESPONSE_INPUTS,
+        **_PAYROLL_OVERRIDE_NAMES,
+        "state_code_str": "state_code",
     }
-    first = np.full(len(homes), np.inf)
+    stored = set()
+    set_later = set()
+    for name, branch, period in _visible_inputs(simulation):
+        stored.add((name, period.start.year))
+        later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+        if (branch, period) in later:
+            set_later.add((name, period.start.year))
+
     default = (
         getattr(simulation, "_ltss_builder_default_period", None)
         or simulation.default_input_period
     )
-    for population in simulation.populations.values():
-        plural = population.entity.plural
-        for i, (record_id, record) in enumerate((situation.get(plural) or {}).items()):
-            if plural == "households":
-                rows = [i]
-            else:
+    inputs = [
+        (row, name, values)
+        for population in simulation.populations.values()
+        for row, record in enumerate(
+            (situation.get(population.entity.plural) or {}).values()
+        )
+        for name, values in record.items()
+    ]
+    inputs += [
+        (axis.get("index") or 0, axis["name"], {axis.get("period") or default: True})
+        for group in situation.get("axes") or ()
+        for axis in group
+    ]
+    household_of = households.members_entity_id[:people]
+    first = np.full(households.count // cells, np.inf)
+    for row, name, values in inputs:
+        for start, _ in _dated_values({name: values}, name, default):
+            own = {(name, start.year), (renamed.get(name, name), start.year)}
+            for stored_name, year in own & stored:
+                population = simulation.get_holder(stored_name).population
                 members = (
-                    [record_id]
-                    if plural == "people"
-                    else np.atleast_1d(record.get("members", []))
+                    row
+                    if population.entity.is_person
+                    else population.members_entity_id[:people] == row
                 )
-                rows = [
-                    home_of[str(member)] for member in members if str(member) in home_of
-                ]
-            for name, values in record.items():
-                if name == "members":
-                    continue
-                target = moves.get(name, name)
-                for year in _record_years(values, default):
-                    if (target, year) in visible or (name, year) in visible:
-                        first[rows] = np.minimum(first[rows], year)
-                        # Constructor moves also look like later array writes.
-                        if target in moves.values():
-                            writes.discard((target, year))
+                home = household_of[members]
+                first[home] = np.minimum(first[home], year)
+                if stored_name != name:
+                    # The model's own renaming looks like an array set later.
+                    set_later.discard((stored_name, year))
 
-    # A later array supplies every row, even if the entire array is zero.
-    if writes:
-        first = np.minimum(first, min(year for _, year in writes))
-    # Axes repeat the original households in order.
-    return np.tile(first, count // len(homes))
+    first = np.minimum(first, min((year for _, year in set_later), default=np.inf))
+    return np.tile(first, cells)[households.members_entity_id]
 
 
 def tax_unit_non_dep_sum(var, tax_unit, period):

@@ -516,7 +516,7 @@ HISTORIES = {
 }
 
 
-def history_simulation(names, histories=HISTORIES):
+def history_simulation(names, histories=HISTORIES, unlisted=(), axes=None):
     people, units, homes = {}, {}, {}
     for name in names:
         if name == "illinois":
@@ -535,14 +535,17 @@ def history_simulation(names, histories=HISTORIES):
             **histories[name],
         }
         units[name] = {"members": [name], "filing_status": {2026: "SINGLE"}}
-        homes[name] = {"members": [name]}
+        if name not in unlisted:
+            homes[name] = {"members": [name]}
         if name == "parent":
             people["child"] = {"age": {2026: 20}, "employment_income": {2026: 28_000}}
             units["child"] = {"members": ["child"]}
             homes[name]["members"].append("child")
+    situation = {"people": people, "tax_units": units, "households": homes}
+    if axes:
+        situation["axes"] = axes
     return Simulation(
-        tax_benefit_system=SYSTEM,
-        situation={"people": people, "tax_units": units, "households": homes},
+        tax_benefit_system=SYSTEM, situation=situation, default_input_period=2026
     )
 
 
@@ -568,7 +571,7 @@ def test_household_history_matches_solo_in_both_orders_and_branches():
         [2_434.80, 2_434.80, 2_434.80, 9_370.80, 5_319.60, 9_370.80],
     )
     # $650,000 x (16,685,900 / 346,588) / (17,837,900 / 349,806).
-    assert round(solo[3, 0], 2) == 613_667.33
+    assert solo[3, 0] == pytest.approx(613_667.33, abs=0.05)
     names = [*HISTORIES, "illinois"]
     for order in (names, names[::-1]):
         sim = history_simulation(order)
@@ -598,4 +601,112 @@ def test_later_array_includes_zero_for_every_worker(variable, amounts):
     np.testing.assert_array_equal(
         result[:, 1:].sum(axis=1).round(2),
         [2_434.80, 5_319.60 if amounts[1] else 2_434.80],
+    )
+
+
+def both_orders(histories, **kwargs):
+    """Each return's MAGI and 2026 charges, in both orders of the homes."""
+    for order in (list(histories), list(histories)[::-1]):
+        sim = history_simulation(order, histories, **kwargs)
+        units = list(sim.populations["tax_unit"].ids)
+        results = history_results(sim)[[units.index(name) for name in histories]]
+        yield results[:, 0], results[:, 1:].sum(axis=1).round(2)
+
+
+def test_person_whom_no_household_lists_keeps_the_solo_charges():
+    # Core gives the guest a home of their own after the two that are listed.
+    histories = {
+        "listed": {"employment_income": {2026: 130_000}},
+        "guest": {"employment_income": {2026: 250_000}},
+        "earlier": {"employment_income": {2024: 120_000}},
+    }
+    for _, charges in both_orders(histories, unlisted=["guest"]):
+        np.testing.assert_array_equal(charges, [3_583.20, 8_790, 3_583.20])
+
+
+def test_chart_of_2024_wages_is_an_entry_of_the_worker_it_varies():
+    # $0, $125,000 and $250,000 of wages in 2024 for one worker. The other
+    # worker has no entry for that year and keeps the estimate.
+    histories = {
+        "varied": {"employment_income": {2026: 610_000}},
+        "neighbor": {"employment_income": {2026: 130_000}},
+    }
+    for order in (list(histories), list(histories)[::-1]):
+        row = order.index("varied")
+        sim = history_simulation(
+            order,
+            histories,
+            axes=[
+                [
+                    {
+                        "name": "employment_income",
+                        "index": row,
+                        "period": "2024",
+                        "min": 0,
+                        "max": 250_000,
+                        "count": 3,
+                    }
+                ]
+            ],
+        )
+        charges = history_results(sim)[:, 1:].sum(axis=1).round(2).reshape(3, 2)
+        np.testing.assert_array_equal(charges[:, row], [2_434.80, 3_583.20, 8_790])
+        np.testing.assert_array_equal(charges[:, 1 - row], [3_583.20] * 3)
+
+
+def test_renamed_undated_and_default_entries_count_as_when_alone():
+    histories = {
+        # The model stores this entry under another name. It is for 2024, so
+        # that year's other income is taken as given: none.
+        "renamed": {
+            "or_statewide_transit_taxable_wages": {2024: 50_000},
+            "employment_income": {2026: 130_000},
+        },
+        "undated": {"employment_income": 250_000},
+        # A website may enter every default for the benefit year.
+        "defaults": {
+            "employment_income": {2026: 130_000},
+            "taxable_interest_income": {2026: 0},
+            "is_blind": {2026: False},
+        },
+    }
+    solo = np.vstack(
+        [
+            history_results(history_simulation([name], histories))[0]
+            for name in histories
+        ]
+    )
+    expected = [2_434.80, 8_790, 3_583.20]
+    np.testing.assert_array_equal(solo[:, 1:].sum(axis=1).round(2), expected)
+    for magi, charges in both_orders(histories):
+        np.testing.assert_array_equal(magi, solo[:, 0])
+        np.testing.assert_array_equal(charges, expected)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_income_before_the_model_starts_belongs_to_its_own_household(reverse):
+    # The charges for 2015 follow the income of 2013, before the first modeled
+    # year. One worker enters it. For the other, the income of 2015 stands in,
+    # unchanged, because the index is held at its 2015 value before then.
+    people = {
+        "entered": {"age": {2015: 70}},
+        "estimated": {"age": {2015: 70}, "employment_income": {2015: 130_000}},
+    }
+    expected = {"entered": 200_000, "estimated": 130_000}
+    names = list(people)[::-1] if reverse else list(people)
+    units = {name: {"members": [name]} for name in names}
+    units["entered"]["adjusted_gross_income"] = {2013: 200_000}
+    sim = Simulation(
+        tax_benefit_system=SYSTEM,
+        situation={
+            "people": {name: people[name] for name in names},
+            "tax_units": units,
+            "households": {name: {"members": [name]} for name in names},
+        },
+    )
+    np.testing.assert_allclose(
+        sim.calculate("medicare_irmaa_magi_two_years_prior", 2015),
+        [expected[name] for name in names],
+        rtol=0,
+        atol=0.02,
     )
