@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 import numpy as np
 from policyengine_us.tools.general import earliest_input_year
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.social_security.always_on import (
     counted_birth_years,
     worker_eligibility_years,
@@ -43,13 +44,31 @@ class ss_aime(Variable):
         has_input = aime_input > 0
 
         # Compute AIME from earnings history
-        computed_aime = _compute_aime(person, period, parameters)
+        computed_aime = _aime_from_records(person, period, parameters)
 
         return where(has_input, aime_input, computed_aime)
 
 
+def _aime_from_records(person, period, parameters, *, history=None):
+    simulation = person.simulation
+    holder = simulation.get_holder("ss_covered_earnings_this_year")
+    return _compute_aime(
+        person,
+        period,
+        parameters,
+        history=history,
+        covered_periods=holder.get_input_periods(simulation.branch_name),
+    )
+
+
 def _compute_aime(
-    person, period, parameters, additional_earnings_variable=None, *, history=None
+    person,
+    period,
+    parameters,
+    additional_earnings_variable=None,
+    *,
+    history=None,
+    covered_periods=(),
 ):
     year = period.start.year
     p = parameters(period).gov.ssa.social_security.aime
@@ -99,6 +118,15 @@ def _compute_aime(
                 additional_earnings_variable, year_period
             )
         gov = parameters(year_period).gov.ssa
+        if year_period in covered_periods:
+            # A zero can mean noncovered wages or a blank in another worker's
+            # record. Only that worker's own entry replaces the year's wages.
+            name = "ss_covered_earnings_this_year"
+            total_earnings = where(
+                reported(person, name, year_period),
+                person(name, year_period),
+                total_earnings,
+            )
         covered = min_(total_earnings, gov.social_security.wage_base)
         # Whole cents, because entries may be stored in single precision.
         cents = np.round(covered * 100)

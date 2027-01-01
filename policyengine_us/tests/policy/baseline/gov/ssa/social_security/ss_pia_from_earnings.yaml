@@ -72,3 +72,109 @@
       second: {members: [small]}
   output:
     ss_pia: [1278.1000, 1277.1000]
+
+- name: A 65-year-old reports no coverage for the 2024 wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      recent: &recent
+        <<: &ordinary
+          age: 65
+          employment_income: &ten_years
+            2013: 12000
+            2014: 12000
+            2015: 12000
+            2016: 12000
+            2017: 12000
+            2018: 12000
+            2019: 12000
+            2020: 12000
+            2021: 12000
+            2022: 12000
+            2023: 0
+            2024: 150000
+            2025: 0
+            2026: 0
+        ss_covered_earnings_this_year: {2024: 0}
+    households:
+      first: {members: [recent]}
+  output:
+    # 42 USC 415(b), (i). Index 2013-20 at 12,000 x 60,575.07 / NAWI,
+    # rounded yearly to cents, plus 24,000 for 2021-22. No covered 2024 pay.
+    # 140,776.73 / 420 gives 335. 90% gives 301.50. Cut to dimes after
+    # each increase: 3.2% 311.10, 2.5% 318.80, 2.8% 327.70.
+    ss_aime: [335]
+    ss_pia: [327.7000]
+
+- name: A 62-year-old reports no coverage for the 1985 wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      early: &early
+        <<: &ordinary_early
+          age: 62
+          employment_income: {<<: *ten_years, 1985: 18000, 1986: 0, 2024: 0}
+        ss_covered_earnings_this_year: {1985: 0}
+    households:
+      first: {members: [early]}
+  output:
+    # 2013-22 at 12,000 x 69,846.57 / NAWI, rounded yearly to cents.
+    # 161,625.34 / 420 gives 384. 90% x 384 = 345.60.
+    ss_aime: [384]
+    ss_pia: [345.6000]
+
+- name: Two workers leave coverage blank and count their wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older: *ordinary
+      younger: *ordinary_early
+    households:
+      first: {members: [older]}
+      second: {members: [younger]}
+  output:
+    # (140,776.73 + 150,000) / 420 gives 692. 90% gives 622.80,
+    # then 642.70, 658.70, 677.10 with the same three increases.
+    # 18,000 x 69,846.57 / 16,822.51 = 74,735.47. With 161,625.34,
+    # divide by 420 for 562. 90% gives 505.80.
+    ss_aime: [692, 562]
+    ss_pia: [677.1000, 505.8000]
+
+- name: Workers reporting zero coverage precede unrelated workers with blank coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      recent: *recent
+      early: *early
+      older: *ordinary
+      younger: *ordinary_early
+    households:
+      first: {members: [recent]}
+      second: {members: [early]}
+      third: {members: [older]}
+      fourth: {members: [younger]}
+  output:
+    ss_aime: [335, 384, 692, 562]
+    ss_pia: [327.7000, 345.6000, 677.1000, 505.8000]
+
+- name: Workers with blank coverage precede unrelated workers reporting zero coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      younger: *ordinary_early
+      older: *ordinary
+      early: *early
+      recent: *recent
+    households:
+      first: {members: [younger]}
+      second: {members: [older]}
+      third: {members: [early]}
+      fourth: {members: [recent]}
+  output:
+    ss_aime: [562, 692, 384, 335]
+    ss_pia: [505.8000, 677.1000, 345.6000, 327.7000]

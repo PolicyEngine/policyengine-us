@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
-from policyengine_us.variables.gov.ssa.social_security.ss_aime import _compute_aime
+from policyengine_us.variables.gov.ssa.social_security.ss_aime import _aime_from_records
 from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
     LAST_PROJECTED_YEAR,
@@ -99,7 +99,7 @@ def _recomputed_aime(
     tree = person.simulation.tax_benefit_system.parameters
     years = range(int(claim[applies].min()), year)
     history = dict.fromkeys(years, 0)
-    computed = _compute_aime(person, period, parameters, history=history)
+    computed = _aime_from_records(person, period, parameters, history=history)
     # A reform may use a different earnings history.
     applies &= computed == aime
     history[year] = computed
