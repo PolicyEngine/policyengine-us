@@ -82,6 +82,12 @@ class wa_wccc_max_monthly_reimbursement(Variable):
     value_type = float
     entity = Person
     label = "Washington WCCC maximum monthly reimbursement per child"
+    documentation = (
+        "For family home care, enter childcare_attending_days_per_month and "
+        "childcare_hours_per_day. Without daily hours, the model uses ten "
+        "hours per full day and five per half day to estimate whether the "
+        "schedule can reach the full-time threshold."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = "wa_wccc_eligible_child"
@@ -120,6 +126,29 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         )
         days = person("childcare_attending_days_per_month", period.this_year)
         has_days = days > 0
+
+        # WAC 110-15-0190(4)(b) and (7): a family home with less than 110 hours of
+        # care a month is paid for the days of care. Without entered hours a day
+        # counts as long as it can be, so a schedule that may reach 110 hours keeps
+        # the full monthly unit.
+        entered = person("childcare_hours_per_day", period.this_year)
+        longest = where(
+            is_full_day,
+            units.family_home_longest_day.FULL_DAY,
+            units.family_home_longest_day.HALF_DAY,
+        )
+        care_hours = days * where(entered > 0, entered, longest)
+        # Twenty-two full days of at least five hours always reach 110 hours.
+        full_unit_by_days = is_full_day & (days >= units.family_home_full_days)
+        few_days = (
+            (day_type != WAWCCCDayType.PARTIAL_DAY)
+            & (days > 0)
+            & ~full_unit_by_days
+            & (
+                np.rint(care_hours * 100)
+                < np.rint(units.family_home_full_time_care_hours * 100)
+            )
+        )
 
         center_region = person.household("wa_wccc_center_region", period)
         center_age = person("wa_wccc_center_age_group", period)
@@ -175,7 +204,7 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         family_home_monthly = select(
             [
                 scheduled,
-                family_part_time & has_days,
+                (family_part_time & has_days) | few_days,
                 is_full_time_partial_day & ~family_part_time,
             ],
             [

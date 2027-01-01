@@ -588,6 +588,7 @@
     acp: [120, 134, 134, 120, 300, 335]
 - name: A January bill replaces only January and loses one month of Lifeline
   period: 2024
+  absolute_error_margin: 0.005
   input:
     age: 35
     state_code: OH
@@ -597,11 +598,14 @@
     fcc_monthly_broadband_cost:
       2024-01: 35
   output:
-    # ($35 - $10) + 3 × ($240 / 12) + $14
-    acp: 99
+    # $325 / 11 - $10 = $19.545... per blank month after Lifeline.
+    # $25 + 3 × ($325 / 11 - $10) + $14 = $97.64.
+    # With $25 in February and $30 thereafter, ACP pays $94.
+    # With the $25 bill in December and $30 in February-November, it pays $99.
+    acp: 97.64
     acp_monthly:
       2024-01: 25
-      2024-02: 20
+      2024-02: 19.55
 
 - name: A reported annual ACP award leaves the January payment unknown
   period: 2023

@@ -1,0 +1,570 @@
+- name: A student on the owner's return beside a Texas family with roles.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: &owner {age: 45, employment_income: 60_000, real_estate_taxes: 3_000}
+      child: {age: 9}
+      student: &student {age: 20, is_full_time_student: true, employment_income: 14_000}
+      head: &head {age: 40, is_tax_unit_head: true}
+      spouse: &spouse {age: 40, is_tax_unit_spouse: true}
+      dependent: &dependent {age: 9, is_tax_unit_dependent: true}
+    marital_units:
+      owner: {members: [owner]}
+      child: {members: [child]}
+      student: {members: [student]}
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      first: {members: [owner, child, student]}
+      second: {members: [head, spouse, dependent]}
+    spm_units:
+      first: {members: [owner, child, student]}
+      second: {members: [head, spouse, dependent]}
+    households:
+      home: &family {members: [owner, child, student], state_code: CO, in_denver: true}
+      texas: &texas {members: [head, spouse, dependent], state_code: TX, in_denver: false}
+  output:
+    # Exclude student wages. 1,800 - 1,428 x 60,000 / 93,800. Texas is outside Denver.
+    co_denver_property_tax_relief: [886.5672, 0]
+
+- name: Both spouses' earnings count beside a dependent renter with a known head.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 40_000, real_estate_taxes: 3_000}
+      partner: {age: 44, employment_income: 40_000}
+      child: {age: 9}
+      head: {age: 50, is_tax_unit_head: true}
+      parent: {age: 80, is_tax_unit_dependent: true, bank_account_assets: 3_000, taxable_pension_income: 20_000, rent: 6_000}
+    marital_units:
+      couple: {members: [owner, partner]}
+      child: {members: [child]}
+      head: {members: [head]}
+      parent: {members: [parent]}
+    tax_units:
+      first: {members: [owner, partner, child]}
+      second: {members: [head, parent]}
+    spm_units:
+      first: {members: [owner, partner, child]}
+      second: {members: [head, parent]}
+    households:
+      home: {members: [owner, partner, child], state_code: CO, in_denver: true}
+      other: {members: [head, parent], state_code: CO, in_denver: true}
+  output:
+    # 1,800 - 1,428 x (40,000 + 40,000) / 93,800 and 1,000 - 628 x 20,000 / 33,650.
+    co_denver_property_tax_relief: [582.0896, 626.7459]
+
+- name: At the owner limit beside Texas, the minor still qualifies the owner.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 83_400, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000}
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+    marital_units: &pairs
+      owner: {members: [owner]}
+      child: {members: [child]}
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units: &returns
+      first: {members: [owner, child]}
+      second: {members: [head, spouse, dependent]}
+    spm_units: &units
+      first: {members: [owner, child]}
+      second: {members: [head, spouse, dependent]}
+    households: &homes
+      home: {members: [owner, child], state_code: CO, in_denver: true}
+      texas: *texas
+  output:
+    # Exclude 9,000. 1,800 - 1,428 x 83,400 / 83,400 = 372. Texas is outside Denver.
+    co_denver_property_tax_relief: [372.0000, 0]
+
+- name: One dollar over the owner limit beside Texas.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: {age: 45, employment_income: 83_401, real_estate_taxes: 3_000}
+      child: {age: 17, employment_income: 9_000}
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+    marital_units: *pairs
+    tax_units: *returns
+    spm_units: *units
+    households: *homes
+  output:
+    # 83,401 > 83,400 even excluding 9,000. Texas is outside Denver.
+    co_denver_property_tax_relief: [0, 0]
+
+- name: A claimed student files separately.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &claimed
+      senior: &senior {age: 68, bank_account_assets: 3_000, employment_income: 24_000, real_estate_taxes: 3_000}
+      filer: &filer {age: 19, is_full_time_student: true, employment_income: 8_200, claimed_as_dependent_on_another_return: true}
+    tax_units: &separate
+      senior: {members: [senior]}
+      filer: {members: [filer]}
+    spm_units: &shared
+      unit: {members: [senior, filer]}
+    households:
+      home: &flat {members: [senior, filer], state_code: CO, in_denver: true}
+  output:
+    # Exclude 8,200. 1,800 - 1,428 x 24,000 / 83,400.
+    co_denver_property_tax_relief: 1_389.0647
+
+- name: Separate return under the 2024 homeowner limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &county
+    people: *claimed
+    tax_units: *separate
+    spm_units: *shared
+    households:
+      home: {members: [senior, filer], state_code: CO, in_denver: true, county_fips: "08031"}
+  output:
+    # Round 1,800 - 1,428 x 24,000 / 62,592 to 1,252.
+    co_denver_property_tax_relief: 1_252
+
+- name: Separate return in the first modeled year.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *county
+  output:
+    # Limit = 125,500 x 0.8 x 0.6. Round 1,800 - 1,428 x 24,000 / 60,240.
+    co_denver_property_tax_relief: 1_231
+
+- name: Before 2023 the student's wages still count.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *county
+  output:
+    # Round 1,800 - 1,428 x (24,000 + 8,200) / 56,544 to 987.
+    co_denver_property_tax_relief: 987
+
+- name: Excluding the claimed student's income brings the owner under the limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: {age: 68, bank_account_assets: 3_000, employment_income: 75_000, real_estate_taxes: 3_000}
+      filer: &higher {age: 19, is_full_time_student: true, employment_income: 9_000, claimed_as_dependent_on_another_return: true}
+    tax_units: *separate
+    spm_units: *shared
+    households:
+      home: *flat
+  output:
+    # Exclude 9,000. 1,800 - 1,428 x 75,000 / 83,400.
+    co_denver_property_tax_relief: 515.8273
+
+- name: Without a claim the separate filer's earnings count.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: *senior
+      filer: {age: 19, is_full_time_student: true, employment_income: 8_200}
+    tax_units: *separate
+    spm_units: *shared
+    households:
+      home: *flat
+  output:
+    # 1,800 - 1,428 x (24,000 + 8,200) / 83,400.
+    co_denver_property_tax_relief: 1_248.6619
+
+- name: A claimed renter's own pension counts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 80, bank_account_assets: 3_000, taxable_pension_income: 20_000, rent: 6_000, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      single: {members: [mother]}
+    spm_units:
+      unit: {members: [mother]}
+    households:
+      home: {members: [mother], state_code: CO, in_denver: true}
+  output:
+    # 1,000 - 628 x 20,000 / 29,450.
+    co_denver_property_tax_relief: 573.5144
+
+- name: A claimed adult student does not qualify a younger owner.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: {age: 45, employment_income: 75_000, real_estate_taxes: 3_000}
+      filer: *higher
+    tax_units: *separate
+    spm_units: *shared
+    households:
+      home: *flat
+  output:
+    # 75,000 < 83,400 but age 19 is not minor, so qualifying tax = 0.
+    co_denver_property_tax_relief: 0
+
+- name: Same-return student, separate filer, then Texas.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: *owner
+      child: {age: 9}
+      student: *student
+      senior: *senior
+      filer: *filer
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+    marital_units:
+      owner: {members: [owner]}
+      child: {members: [child]}
+      student: {members: [student]}
+      senior: {members: [senior]}
+      filer: {members: [filer]}
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      family: {members: [owner, child, student]}
+      senior: {members: [senior]}
+      filer: {members: [filer]}
+      texas: {members: [head, spouse, dependent]}
+    spm_units:
+      first: {members: [owner, child, student]}
+      second: {members: [senior, filer]}
+      third: {members: [head, spouse, dependent]}
+    households:
+      family: *family
+      flat: *flat
+      texas: *texas
+  output:
+    # 1,800 - 1,428 x 60,000 / 93,800 and 1,800 - 1,428 x 24,000 / 83,400. Texas gets zero.
+    co_denver_property_tax_relief: [886.5672, 1_389.0647, 0]
+
+- name: Texas, separate filer, then same-return student.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+      senior: *senior
+      filer: *filer
+      owner: *owner
+      child: {age: 9}
+      student: *student
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      senior: {members: [senior]}
+      filer: {members: [filer]}
+      owner: {members: [owner]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      texas: {members: [head, spouse, dependent]}
+      senior: {members: [senior]}
+      filer: {members: [filer]}
+      family: {members: [owner, child, student]}
+    spm_units:
+      first: {members: [head, spouse, dependent]}
+      second: {members: [senior, filer]}
+      third: {members: [owner, child, student]}
+    households:
+      texas: *texas
+      flat: *flat
+      family: *family
+  output:
+    # Texas gets zero, then 1,800 - 1,428 x 24,000 / 83,400 and 1,800 - 1,428 x 60,000 / 93,800.
+    co_denver_property_tax_relief: [0, 1_389.0647, 886.5672]
+
+- name: Explicit defaults preserve the separate filer's exclusion.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: {age: 68, bank_account_assets: 3_000, employment_income: 24_000, real_estate_taxes: 3_000, rent: 0, claimed_as_dependent_on_another_return: false}
+      filer: {age: 19, is_full_time_student: true, employment_income: 8_200, claimed_as_dependent_on_another_return: true, rent: 0, real_estate_taxes: 0}
+    tax_units: *separate
+    spm_units: *shared
+    households:
+      home: *flat
+  output:
+    # Only the owner pays. 1,800 - 1,428 x 24,000 / 83,400.
+    co_denver_property_tax_relief: 1_389.0647
+
+- name: Denver couple, older owners beside Texas
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &pair
+    people: &pair_people
+      applicant: &older {age: 70, employment_income: 15_000, bank_account_assets: 3_000, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: &older_partner {age: 67, employment_income: 41_000, bank_account_assets: 3_000}
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+    marital_units: &pair_marriages
+      denver: &married {members: [applicant, partner]}
+      texas: &tx_pair {members: [head, spouse]}
+      dependent: &tx_single {members: [dependent]}
+    tax_units: &pair_units
+      denver: *married
+      texas: &tx_unit {members: [head, spouse, dependent]}
+    spm_units: *pair_units
+    households: &pair_homes
+      denver: &pair_home {members: [applicant, partner], state_code: CO, in_denver: true}
+      texas: *texas
+  output:
+    # 1,800 - 1,428 x 56,000 / 60,240 rounds to 473. Texas never qualifies.
+    co_denver_property_tax_relief: [473, 0]
+
+- name: Denver couple, older renters over the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      applicant: {age: 70, employment_income: 15_000, bank_account_assets: 3_000, rent: 9_600, is_tax_unit_head: true}
+  output:
+    # 15,000 + 41,000 exceeds 34,600.
+    co_denver_property_tax_relief: [0, 0]
+
+- name: Denver couple, a minor spouse is no qualifying child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      applicant: &young {age: 22, employment_income: 20_000, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: &minor {age: 17, employment_income: 8_000}
+  output:
+    # Neither spouse is 65 or disabled and there is no dependent child.
+    co_denver_property_tax_relief: [0, 0]
+
+- name: Denver couple, parents exceed the owner limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &parents
+    people: &three_people
+      <<: *pair_people
+      applicant: {age: 43, employment_income: 47_194, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: {age: 42, employment_income: 25_530}
+      child: {age: 16, employment_income: 3_846}
+    marital_units:
+      <<: *pair_marriages
+      child: &child_unit {members: [child]}
+    tax_units: &three_units
+      denver: &three {members: [applicant, partner, child]}
+      texas: *tx_unit
+    spm_units: *three_units
+    households:
+      denver: &three_home {members: [applicant, partner, child], state_code: CO, in_denver: true}
+      texas: *texas
+  output:
+    # 47,194 + 25,530 = 72,724 exceeds 70,416 even without child wages.
+    co_denver_property_tax_relief: [0, 0]
+
+- name: Denver couple, only parental wages count for owners
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      <<: *three_people
+      applicant: {age: 43, employment_income: 19_478, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: {age: 42, employment_income: 9_417}
+      child: {age: 16, employment_income: 2_573}
+  output:
+    # 1,800 - 1,428 x (19,478 + 9,417) / 96,150.
+    co_denver_property_tax_relief: [1_370.8574, 0]
+
+- name: Denver couple, only parental wages count for renters
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      <<: *three_people
+      applicant: {age: 68, employment_income: 17_880, rent: 9_600, bank_account_assets: 3_000, is_tax_unit_head: true}
+      partner: {age: 42, employment_income: 13_171}
+      child: {age: 16, employment_income: 7_105}
+  output:
+    # 1,000 - 628 x (17,880 + 13,171) / 37,850.
+    co_denver_property_tax_relief: [484.8077, 0]
+
+- name: Denver couple, explicit spouse
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      partner: {<<: *older_partner, is_tax_unit_spouse: true}
+  output:
+    # 1,800 - 1,428 x 56,000 / 60,240 rounds to 473.
+    co_denver_property_tax_relief: [473, 0]
+
+- name: Denver couple, neither role entered
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      applicant: {age: 70, employment_income: 15_000, bank_account_assets: 3_000, real_estate_taxes: 3_000}
+  output:
+    # 1,800 - 1,428 x 56,000 / 60,240 rounds to 473.
+    co_denver_property_tax_relief: [473, 0]
+
+- name: Denver couple, older owners alone
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &alone_pair
+    people: {applicant: *older, partner: *older_partner}
+    marital_units: {denver: *married}
+    tax_units: {denver: *married}
+    spm_units: {denver: *married}
+    households: {denver: *pair_home}
+  output:
+    # 1,800 - 1,428 x 56,000 / 60,240 rounds to 473.
+    co_denver_property_tax_relief: 473
+
+- name: Denver couple, no marital units
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people: *pair_people
+    tax_units: *pair_units
+    spm_units: *pair_units
+    households: *pair_homes
+  output:
+    # Both adults count. 1,800 - 1,428 x 56,000 / 60,240 rounds to 473.
+    co_denver_property_tax_relief: [473, 0]
+
+- name: Denver couple, Texas first
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      dependent: *dependent
+      applicant: *older
+      partner: *older_partner
+    marital_units: {texas: *tx_pair, dependent: *tx_single, denver: *married}
+    tax_units: {texas: *tx_unit, denver: *married}
+    spm_units: {texas: *tx_unit, denver: *married}
+    households: {texas: *texas, denver: *pair_home}
+  output:
+    # Texas gets zero. 1,800 - 1,428 x 56,000 / 60,240 rounds to 473.
+    co_denver_property_tax_relief: [0, 473]
+
+- name: Denver couple, minor spouse alone with owner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *alone_pair
+    people: {applicant: *young, partner: *minor}
+  output:
+    # The minor spouse cannot qualify the owner as a parent.
+    co_denver_property_tax_relief: 0
+
+- name: Denver couple, one cent below the three-person limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people: &near_limit
+      <<: *three_people
+      applicant: {age: 45, employment_income: 53_800, real_estate_taxes: 3_000, is_tax_unit_head: true}
+      partner: {age: 44, employment_income: 39_999.99}
+      child: {age: 9}
+  output:
+    # 1,800 - 1,428 x 93,799.99 / 93,800.
+    co_denver_property_tax_relief: [372.0002, 0]
+
+- name: Denver couple, exactly at the three-person limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      <<: *near_limit
+      partner: {age: 44, employment_income: 40_000}
+  output:
+    # 1,800 - 1,428 x 93,800 / 93,800.
+    co_denver_property_tax_relief: [372.0000, 0]
+
+- name: Denver couple, one cent above the three-person limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      <<: *near_limit
+      partner: {age: 44, employment_income: 40_000.01}
+  output:
+    # 93,800.01 exceeds 93,800.
+    co_denver_property_tax_relief: [0, 0]
+
+- name: Denver couple, separated parents sharing a home
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 45, employment_income: 40_000, real_estate_taxes: 3_000, is_separated: true}
+      partner: {age: 44, employment_income: 40_000, is_separated: true}
+      child: {age: 9}
+    marital_units: {parents: *married, child: *child_unit}
+    tax_units: {denver: *three}
+    spm_units: {denver: *three}
+    households: {denver: *three_home}
+  output:
+    # Both parents live here. 1,800 - 1,428 x 80,000 / 93,800.
+    co_denver_property_tax_relief: 582.0896
+
+- name: Denver couple regression, disabled adult child in a separate marital unit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 68, employment_income: 21_000, real_estate_taxes: 3_000, bank_account_assets: 3_000}
+      child: {age: 30, employment_income: 3_300, is_permanently_and_totally_disabled: true}
+    marital_units: {applicant: {members: [applicant]}, child: *child_unit}
+    tax_units: {denver: &parent_child {members: [applicant, child]}}
+    spm_units: {denver: *parent_child}
+    households:
+      denver: {members: [applicant, child], state_code: CO, in_denver: true}
+  output:
+    # Exclude disabled dependent wages. 1,800 - 1,428 x 21,000 / 83,400.
+    co_denver_property_tax_relief: 1_440.4317
+
+- name: Denver couple, partner and child explicitly reported as dependents
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      <<: *three_people
+      applicant: {age: 68, employment_income: 32_000, real_estate_taxes: 3_000, bank_account_assets: 3_000, is_tax_unit_head: true}
+      partner: {age: 46, employment_income: 1_800, is_tax_unit_dependent: true}
+      child: {age: 16, employment_income: 2_800, is_tax_unit_dependent: true}
+    marital_units:
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+      child: *child_unit
+      texas: *tx_pair
+      dependent: *tx_single
+  output:
+    # Both dependents excluded. 1,800 - 1,428 x 32,000 / 67,770 rounds to 1,126.
+    co_denver_property_tax_relief: [1_126, 0]

@@ -1,0 +1,365 @@
+# Wis. Stat. 49.145(3)(b) and W-2 Manual 3.2.7.4 (PDF page 135).
+# With no hours entered, each eligible CSJ month pays $653.
+- name: Farm profit exceeds the two-person limit
+  period: 2026
+  input: &pair
+    people:
+      parent: {age: 30, farm_operations_income: 48_000}
+      child: {age: 8}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WI}
+  output:
+    # $48,000 exceeds both $24,322.50 and $24,886.
+    wi_works: 0.0000
+
+- name: Partnership profit exceeds the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, partnership_income: 48_000}
+      child: {age: 8}
+  output:
+    # $48,000 > $24,886 even after the February increase.
+    wi_works: 0.0000
+
+- name: S corporation profit exceeds the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, s_corp_income: 48_000}
+      child: {age: 8}
+  output:
+    # $48,000 > $24,886 throughout the year.
+    wi_works: 0.0000
+
+- name: Farm profit just below the January limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, farm_operations_income: 24_322}
+      child: {age: 8}
+  output:
+    # $24,322 < $24,322.50, so 12 × $653.
+    wi_works: 7_836.0000
+
+- name: Farm profit exactly at the February limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, farm_operations_income: 24_886}
+      child: {age: 8}
+  output:
+    # $24,322.50 < $24,886 <= $24,886, so 11 × $653.
+    wi_works: 7_183.0000
+
+- name: Farm profit a dollar above the February limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, farm_operations_income: 24_887}
+      child: {age: 8}
+  output:
+    # $24,887 > $24,886, so no eligible months.
+    wi_works: 0.0000
+
+- name: Wages and farm profit together exceed the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, employment_income: 20_000, farm_operations_income: 12_000}
+      child: {age: 8}
+  output:
+    # $20,000 + $12,000 = $32,000 > $24,886.
+    wi_works: 0.0000
+
+- name: Farm loss with wages below the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, employment_income: 24_000, farm_operations_income: -12_000}
+      child: {age: 8}
+  output:
+    # $24,000 + $0 < $24,322.50, so 12 × $653.
+    wi_works: 7_836.0000
+
+- name: Farm loss cannot offset wages above the limit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, employment_income: 30_000, farm_operations_income: -12_000}
+      child: {age: 8}
+  output:
+    # $30,000 + $0 > $24,886.
+    wi_works: 0.0000
+
+- name: Partnership loss cannot offset farm profit
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, farm_operations_income: 48_000, partnership_income: -40_000}
+      child: {age: 8}
+  output:
+    # $48,000 + $0 > $24,886.
+    wi_works: 0.0000
+
+- name: The spouse's farm profit counts
+  period: 2026
+  input: &couple
+    people:
+      parent: {age: 30}
+      second: {age: 32, farm_operations_income: 48_000}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [parent, second]}
+      child: {members: [child]}
+    tax_units:
+      return: {members: [parent, second, child]}
+    spm_units:
+      unit: {members: [parent, second, child]}
+    households:
+      home: {members: [parent, second, child], state_code: WI}
+  output:
+    # $48,000 exceeds even the February three-person limit of $31,418.
+    wi_works: 0.0000
+
+- name: Parent links identify the farming coparent on a separate return
+  period: 2026
+  input: &separate
+    <<: *couple
+    people:
+      parent: {age: 30, person_id: 1}
+      second: {age: 32, person_id: 2, farm_operations_income: 48_000}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      second: {members: [second]}
+      child: {members: [child]}
+    tax_units:
+      first: {members: [parent, child]}
+      other: {members: [second]}
+  output:
+    # Both parents count, so $48,000 > $31,418.
+    wi_works_group_is_known: true
+    wi_works: 0.0000
+
+- name: Missing parent links leave the farming coparent unresolved
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      parent: {age: 30, person_id: 1}
+      second: {age: 32, person_id: 2, farm_operations_income: 48_000}
+      child: {age: 8, person_id: 3}
+  output:
+    # The fallback counts $0, so 12 × $653.
+    wi_works_group_is_known: false
+    wi_works: 7_836.0000
+
+- name: Grandfather on a separate return without parent links
+  period: 2026
+  input: &extended
+    people:
+      parent: {age: 30}
+      child: {age: 8}
+      grandfather: {age: 62, farm_operations_income: 48_000}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grandfather: {members: [grandfather]}
+    tax_units:
+      first: {members: [parent, child]}
+      other: {members: [grandfather]}
+    spm_units:
+      unit: {members: [parent, child, grandfather]}
+    households:
+      home: {members: [parent, child, grandfather], state_code: WI}
+  output:
+    # The fallback excludes the farm, so $0 income and 12 × $653.
+    wi_works_group_is_known: false
+    wi_works: 7_836.0000
+
+- name: Parent links place the farming grandfather outside the group
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      parent: {age: 30, person_id: 1, parent_1_id: 3, parent_2_id: 98}
+      child: {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      grandfather: {age: 62, person_id: 3, farm_operations_income: 48_000}
+  output:
+    # Neither group member has income, so 12 × $653.
+    wi_works_group_is_known: true
+    wi_works: 7_836.0000
+
+- name: A dependent teenager's farm earnings are disregarded
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {age: 30, employment_income: 24_000}
+      child: {age: 16, farm_operations_income: 5_000}
+  output:
+    # Only $24,000 counts, below $24,322.50, so 12 × $653.
+    wi_works: 7_836.0000
+
+- name: An entered monthly earnings total already covers the parent's income
+  period: 2026-02
+  input:
+    <<: *pair
+    people:
+      parent:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1_800
+        farm_operations_income: {2026: 48_000}
+      child: {age: {2026: 8}}
+    households:
+      home: {members: [parent, child], state_code: {2026: WI}}
+  output:
+    # $1,800 × 12 = $21,600 < $24,886, so one $653 payment.
+    wi_works_countable_income: 1_800.0000
+    wi_works: 653.0000
+
+- name: December 2010 retains the earlier income calculation
+  period: 2010-12
+  input:
+    <<: *pair
+    people:
+      parent: {age: {2010: 30}, farm_operations_income: {2010: 48_000}}
+      child: {age: {2010: 8}}
+    households:
+      home: {members: [parent, child], state_code: {2010: WI}}
+  output:
+    # The earlier formula counts $0 wages + $0 unearned income.
+    wi_works_countable_income: 0.0000
+
+- name: June 2011 includes monthly farm profit
+  period: 2011-06
+  input:
+    <<: *pair
+    people:
+      parent: {age: {2011: 30}, farm_operations_income: {2011: 48_000}}
+      child: {age: {2011: 8}}
+    households:
+      home: {members: [parent, child], state_code: {2011: WI}}
+  output:
+    # $48,000 / 12 = $4,000.
+    wi_works_countable_income: 4_000.0000
+
+- name: A farming parent, wage earner and extended family in separate homes
+  period: 2026
+  input:
+    people:
+      farmer: {age: 30, farm_operations_income: 48_000}
+      first: {age: 8}
+      worker: {age: 30, employment_income: 24_000}
+      second: {age: 8}
+      parent: {age: 30}
+      third: {age: 8}
+      grandfather: {age: 62, farm_operations_income: 48_000}
+    marital_units:
+      farmer: {members: [farmer]}
+      first: {members: [first]}
+      worker: {members: [worker]}
+      second: {members: [second]}
+      parent: {members: [parent]}
+      third: {members: [third]}
+      grandfather: {members: [grandfather]}
+    tax_units:
+      farm: &farm {members: [farmer, first]}
+      wages: &wages {members: [worker, second]}
+      parent: {members: [parent, third]}
+      grandfather: {members: [grandfather]}
+    families: &forward
+      farm: *farm
+      wages: *wages
+      extended: &three {members: [parent, third, grandfather]}
+    spm_units: *forward
+    households:
+      farm: {<<: *farm, state_code: WI}
+      wages: {<<: *wages, state_code: WI}
+      extended: {<<: *three, state_code: WI}
+  output:
+    # $48,000 > $24,886. Both $24,000 and $0 qualify for 12 × $653.
+    wi_works: [0.0000, 7_836.0000, 7_836.0000]
+
+- name: The same three homes in reverse order
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      third: {age: 8}
+      grandfather: {age: 62, farm_operations_income: 48_000}
+      worker: {age: 30, employment_income: 24_000}
+      second: {age: 8}
+      farmer: {age: 30, farm_operations_income: 48_000}
+      first: {age: 8}
+    marital_units:
+      parent: {members: [parent]}
+      third: {members: [third]}
+      grandfather: {members: [grandfather]}
+      worker: {members: [worker]}
+      second: {members: [second]}
+      farmer: {members: [farmer]}
+      first: {members: [first]}
+    tax_units:
+      parent: {members: [parent, third]}
+      grandfather: {members: [grandfather]}
+      wages: *wages
+      farm: *farm
+    families: &reverse
+      extended: *three
+      wages: *wages
+      farm: *farm
+    spm_units: *reverse
+    households:
+      extended: {<<: *three, state_code: WI}
+      wages: {<<: *wages, state_code: WI}
+      farm: {<<: *farm, state_code: WI}
+  output:
+    # $0 and $24,000 each yield 12 × $653. $48,000 > $24,886.
+    wi_works: [7_836.0000, 7_836.0000, 0.0000]
+
+- name: An entered total applies only to the parent who reported it
+  period: 2026-02
+  input:
+    people:
+      farmer: {age: {2026: 30}, farm_operations_income: {2026: 48_000}}
+      first: {age: {2026: 8}}
+      worker:
+        age: {2026: 30}
+        tanf_gross_earned_income: 1_800
+        farm_operations_income: {2026: 48_000}
+      second: {age: {2026: 8}}
+    marital_units:
+      farmer: {members: [farmer]}
+      first: {members: [first]}
+      worker: {members: [worker]}
+      second: {members: [second]}
+    tax_units: &two
+      farm: *farm
+      wages: *wages
+    families: *two
+    spm_units: *two
+    households:
+      farm: {<<: *farm, state_code: {2026: WI}}
+      wages: {<<: *wages, state_code: {2026: WI}}
+  output:
+    # $48,000 / 12 = $4,000 > $24,886 / 12, while $1,800 qualifies for $653.
+    wi_works_countable_income: [4_000.0000, 1_800.0000]
+    wi_works: [0.0000, 653.0000]

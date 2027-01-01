@@ -1,0 +1,17 @@
+description: Minnesota counts up to this amount of a federal rent subsidy each month as unearned income against the cash part of the grant under the Minnesota Family Investment Program.
+
+values:
+  0000-01-01: 0
+  2003-07-01: 50
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota MFIP countable rent subsidy
+  reference:
+    - title: Minn. Stat. 142G.31, subd. 6(a) - $50 of a HUD rental subsidy, or all of a smaller one, counts toward the cash portion
+      href: https://www.revisor.mn.gov/statutes/cite/142G.31#stat.142G.31.6
+    - title: Minn. Stat. 256J.37 (2003), subd. 3a - effective July 1, 2003
+      href: https://www.revisor.mn.gov/statutes/2003/cite/256J.37
+    - title: Minnesota Combined Manual 0017.15.99, issue date 07/2026
+      href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-086994.pdf#page=535
