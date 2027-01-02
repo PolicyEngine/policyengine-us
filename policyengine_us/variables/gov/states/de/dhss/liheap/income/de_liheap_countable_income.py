@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class de_liheap_countable_income(Variable):
@@ -44,10 +45,26 @@ class de_liheap_countable_income(Variable):
         excluded_state_tax = where(
             excluded_earner, max_(person("de_withheld_income_tax", period), 0), 0
         )
+        name = "spm_unit_paycheck_withholdings"
+        supplied = reported(spm_unit, name, period)
+        paycheck = spm_unit(name, period)
+        if np.any(supplied) and not np.all(supplied):
+            # Core fills blanks with zero in mixed inputs. Restore the usual
+            # annual estimate only for those units, keeping reported zeros.
+            estimate = add(
+                spm_unit,
+                period,
+                [
+                    "employee_payroll_tax",
+                    "state_withheld_income_tax",
+                    "income_tax_before_credits",
+                ],
+            ) - add(spm_unit, period, ["excess_advance_ptc_repayment"])
+            paycheck = where(supplied, paycheck, estimate)
         # Remove excluded members' identifiable taxes from the supplied
         # aggregate; keep any remaining deduction and never create a refund.
         withholding = max_(
-            spm_unit("spm_unit_paycheck_withholdings", period)
+            paycheck
             - spm_unit.sum(where(excluded_earner, payroll_tax, 0) + excluded_state_tax),
             0,
         )

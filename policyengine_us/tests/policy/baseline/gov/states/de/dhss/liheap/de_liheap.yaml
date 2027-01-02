@@ -2128,3 +2128,29 @@
     de_liheap_countable_income: [26_230.0000, 26_730.0000, 25_300.0000]
     # FY2026 gas bands 5, 5, 4; band 4 ends at floor(51,448 x .5024995).
     de_liheap: [318, 318, 476]
+
+- name: LIHEAP boundary - oil households with blank, positive and zero withholding
+  period: 2027
+  input:
+    people:
+      blank: {age: 40, employment_income: 10_500}
+      positive: {age: 40, employment_income: 10_000}
+      zero: {age: 40, employment_income: 10_500}
+    tax_units:
+      first: {members: [blank]}
+      second: {members: [positive]}
+      third: {members: [zero]}
+    spm_units:
+      first: {members: [blank], heating_type: FUEL_OIL, fuel_oil_expense: 1_000}
+      second: {members: [positive], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, spm_unit_paycheck_withholdings: 1_000}
+      third: {members: [zero], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, spm_unit_paycheck_withholdings: 0}
+    households:
+      first: {members: [blank], state_code: DE}
+      second: {members: [positive], state_code: DE}
+      third: {members: [zero], state_code: DE}
+  output:
+    # Blank: 10,500 - (10,500 x .0805 + 3,000 x .022 + 2,250 x .039).
+    # Reported amounts: 10,000 - 1,000 and 10,500 - 0.
+    de_liheap_countable_income: [9_501.0000, 9_000.0000, 10_500.0000]
+    # FY2027 oil band 2 ends at floor(40,380 x .2524995), then band 3.
+    de_liheap: [1_560, 1_560, 934]
