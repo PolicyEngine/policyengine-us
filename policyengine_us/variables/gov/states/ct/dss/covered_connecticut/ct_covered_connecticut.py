@@ -167,6 +167,28 @@ class ct_covered_connecticut(Variable):
             # Keep the quoted cents when the plan matches the benchmark.
             quoted = use_months & (price_ratio == 1) & (entered >= 0)
             price = where(quoted, entered, benchmark * price_ratio)
+            # Allocate a reported annual balance only to unquoted months.
+            # A negative premium is missing, including on other tax units.
+            annual_family = premium_input(
+                tax_unit, "aca_ptc_coverage_family_premium", period
+            )
+            annual_plan = premium_input(
+                tax_unit, "selected_marketplace_plan_premium_proxy", period
+            )
+            allocate = (
+                partial
+                & covered
+                & (family < 0)
+                & ((annual_family >= 0) | ((annual_plan >= 0) & (entered < 0)))
+            )
+            if allocate.any():
+                allocated = np.stack(
+                    [
+                        tax_unit("aca_ptc_coverage_family_premium_by_month", month)
+                        for month in months
+                    ]
+                )
+                price = where(allocate, allocated, price)
             price = where(family >= 0, family, price)
             monthly = where(covered, max_(0, price - credit), 0)
             # Undated Medicaid months can only reduce the months left.

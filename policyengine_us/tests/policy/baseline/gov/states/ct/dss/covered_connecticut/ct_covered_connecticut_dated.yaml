@@ -505,3 +505,79 @@
     <<: *reversed_pair
     tax_units: {buyer: *nine_month_plan, reporter: *reporter}
   output: *nine_month_result
+
+# IRC 36B(b)(2) gives 900 - 25,000 x 4.62% / 12 = 803.75 monthly.
+- name: CT dated repair - October enrollee with an annual family premium
+  period: 2026
+  input: &single_buyer
+    people: {a: *adult}
+    tax_units:
+      first: &fall_balance
+        members: [a]
+        slcsp: 10_800
+        aca_ptc_coverage_family_premium: 3_600
+        monthly_enrolled_coverage_family_premium: &through_september
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+    households: {one: *one}
+  # § 19a-754c(b)(1) pays 3 x (3,600 / 3 - 803.75).
+  output: {ct_covered_connecticut: 1_188.7500}
+
+- name: CT dated repair - December enrollee with an annual family premium
+  period: 2026
+  input:
+    <<: *single_buyer
+    tax_units:
+      first: &winter_balance
+        <<: *fall_balance
+        aca_ptc_coverage_family_premium: 1_500
+        monthly_enrolled_coverage_family_premium: &through_november
+          <<: *through_september
+          2026-10: 0
+          2026-11: 0
+  # December alone costs 1,500 - 803.75.
+  output: {ct_covered_connecticut: 696.2500}
+
+- name: CT dated repair - October and December buyers beside an October buyer without an annual price
+  period: 2026
+  input: &three_buyers
+    people: {a: *adult, b: *adult, c: *adult}
+    tax_units:
+      first: *fall_balance
+      second: &winter_buyer {<<: *winter_balance, members: [b]}
+      third: &no_balance
+        members: [c]
+        slcsp: 10_800
+        monthly_enrolled_coverage_family_premium: *through_september
+    households:
+      one: *one
+      two: *two
+      three: &three {members: [c], state_code: CT}
+  # Without a total, keep 3 x (900 - 803.75).
+  output: {ct_covered_connecticut: [1_188.7500, 696.2500, 288.7500]}
+
+- name: CT dated repair - buyer without an annual price before December and October buyers
+  period: 2026
+  input:
+    people: {c: *adult, b: *adult, a: *adult}
+    tax_units: {third: *no_balance, second: *winter_buyer, first: *fall_balance}
+    households: {three: *three, two: *two, one: *one}
+  output: {ct_covered_connecticut: [288.7500, 696.2500, 1_188.7500]}
+
+- name: CT dated repair - December enrollee with a whole plan balance
+  period: 2026
+  input:
+    <<: *adult
+    state_code: CT
+    slcsp: 10_800
+    selected_marketplace_plan_premium_proxy: 1_500
+    monthly_selected_marketplace_plan_premium_proxy: *through_november
+  # The sole enrollee owes 1,500 - 803.75.
+  output: {ct_covered_connecticut: 696.2500}
