@@ -39,8 +39,8 @@ def capi_received(person, period, parameters):
 
     ca_capi_person can be positive in a family that fails the resource test,
     and for a person whose status bars CAPI (WIC 18938). A family ca_capi
-    entry sets the total. Without it even personal entries require family
-    ca_capi_eligible. Keep payments that reconcile to the total or leave a
+    entry sets the total. Without it only calculated payments require family
+    eligibility. Keep payments that reconcile to the total or leave a
     balance for other recipients or missing eligible months. Otherwise
     scale the monthly amounts in proportion to the family total.
     """
@@ -53,6 +53,9 @@ def capi_received(person, period, parameters):
     amount, entered_now, can_receive = months[period]
     computed = unit.sum(np.sum([value for value, _, _ in months.values()], axis=0))
     family_entry = reported(unit, "ca_capi", year)
+    # GA 9-5-1.2 counts actual receipts even when a relative's savings
+    # prevent the model from awarding CAPI to the family.
+    reported_only = entered_now & ~unit.project(family_entry)
     total = where(
         family_entry,
         unit("ca_capi", year),
@@ -102,7 +105,8 @@ def capi_received(person, period, parameters):
         rank = person.get_rank(unit, unit.members_position, missing[index])
         payment = unit.project(cents) + (rank < unit.project(extra - before))
         by_entry += unit.project(partial) * missing[index] * payment / 100
-    return where(settled, where(unit.project(splits), by_entry, in_proportion), 0)
+    allocated = where(unit.project(splits), by_entry, in_proportion)
+    return where(reported_only, amount, where(settled, allocated, 0))
 
 
 class ca_ala_general_assistance_countable_income_person(Variable):
