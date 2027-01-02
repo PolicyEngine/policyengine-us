@@ -114,16 +114,16 @@
   output:
     ks_ccap_eligible_child: {2026-09: [true, false]}
 
-- name: Case 6, Johnson County children below provider rate boundaries.
+- name: Case 6, Johnson County children below or at provider rate boundaries.
   period: 2026
   input:
     state_code: [KS, KS, KS]
     county: [JOHNSON_COUNTY_KS, JOHNSON_COUNTY_KS, JOHNSON_COUNTY_KS]
-    age: [5, 2, 2]
+    age: [5, 1, 1] # 62, 20 and 21 months in December
     monthly_age: {2026-09: [4.9166666667, 1.4166666667, 1.5]} # 59, 17 and 18 months
     ks_ccap_provider_type: {2026-09: [CENTER, LICENSED_HOME, OUT_OF_HOME_RELATIVE]}
   output:
-    # C-18 Group 1, preschool, 0-17 months and through 18 months.
+    # C-18 Group 1, preschool, 0-17 months and through 18 months inclusive.
     ks_ccap_hourly_rate: {2026-09: [5.5100, 4.5200, 2.9400]}
 
 - name: Case 7, nonparent worker turns 18 later this year.
