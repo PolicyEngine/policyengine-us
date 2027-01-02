@@ -1,0 +1,19 @@
+description: Nebraska excludes these parental resources when determining a child's eligibility for Aid to the Aged, Blind, or Disabled.
+single:
+  2014-07-08: 2_000
+pair:
+  2014-07-08: 3_000
+additional_sibling:
+  2014-07-08: 25
+metadata:
+  label: Nebraska AABD parental resource allowance
+  unit: currency-USD
+  period: month
+  propagate_metadata_to_children: true
+  reference:
+    - title: Nebraska DHHS manual, 2-009.09, Deeming of resources of a parent
+      href: https://public-dhhs.ne.gov/nfocus/Manuals/NAC469/nac469/2_009_09__deeming_of_resources_of_a_parent.htm
+    - title: Prior Nebraska Title 469 manual, 2-009.09
+      href: https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=73
+    - title: 469 NAC Chapter 2, § 009.09(E), June 6, 2022
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=27

@@ -15,8 +15,8 @@ from policyengine_us.variables.gov.states.ne.dhhs.aabd.ne_aabd_living_arrangemen
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._budget import (
     liquid_cents,
-    resources,
     cents,
+    resources,
 )
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._essential import extra_resources
 from policyengine_us.variables.gov.states.ne.dhhs.aabd._spouse import separate_budget
