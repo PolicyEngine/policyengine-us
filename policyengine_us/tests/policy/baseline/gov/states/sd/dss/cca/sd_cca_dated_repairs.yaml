@@ -1,0 +1,457 @@
+# $67,300 * 96% / 12 = $5,384. At 5% over 170% of FPG the fee
+# floors to $48 through February and $41 from March.
+- name: Two working parents pay separately for a seven-year-old after school.
+  period: 2025
+  input: &school
+    people: &pupils
+      parent: &worker {age: 35, is_tax_unit_head: true, employment_income: 33_650, weekly_hours_worked: 30}
+      spouse: &spouse {age: 35, is_tax_unit_spouse: true, employment_income: 33_650, weekly_hours_worked: 30}
+      toddler: &toddler {age: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 34, receives_or_needs_protective_services: true}
+      child: &pupil {age: 7, is_tax_unit_dependent: true, after_school_expenses: 60}
+    tax_units:
+      first: &four {members: [parent, spouse, toddler, child]}
+    spm_units:
+      first: &bill {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      first: &county {<<: *four, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # $4,800 + $60 - 2 * $48 - 10 * $41.
+    sd_cca: 4_354.0000
+
+- name: Only the first seven-year-old has after-school care.
+  period: 2025
+  input: &school_pair
+    people:
+      <<: *pupils
+      parent2: *worker
+      spouse2: *spouse
+      toddler2: *toddler
+      child2: &home {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      first: *four
+      second: &four2 {members: [parent2, spouse2, toddler2, child2]}
+    spm_units:
+      first: *bill
+      second: {<<: *four2, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      first: *county
+      second: {<<: *four2, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # Only protected care in the second family, so 12 * $400.
+    sd_cca: [4_354.0000, 4_800.0000]
+
+- name: Only the second seven-year-old has after-school care.
+  period: 2025
+  input:
+    <<: *school_pair
+    people:
+      <<: *pupils
+      child: *home
+      parent2: *worker
+      spouse2: *spouse
+      toddler2: *toddler
+      child2: *pupil
+  output:
+    sd_cca: [4_800.0000, 4_354.0000]
+
+- name: An enrolled parent with a protected infant and an eight-year-old renews in July.
+  period: 2025
+  input: &renewal
+    people: &siblings
+      parent: &single {<<: *worker, employment_income: 52_000}
+      infant: &infant {<<: *toddler, age: 0.5, childcare_hours_per_week: 40}
+      child: &older {<<: *home, age: 8}
+    tax_units:
+      first: &three {members: [parent, infant, child]}
+    spm_units:
+      first: &renewing
+        <<: *three
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        sd_cca_at_redetermination: {2025-07: true}
+        sd_cca_certified_copay: {2025-01: 13, 2025-02: 13, 2025-03: 13, 2025-04: 13, 2025-05: 13, 2025-06: 13, 2025-07: 19, 2025-08: 19, 2025-09: 19, 2025-10: 19, 2025-11: 19, 2025-12: 19}
+    households:
+      first: &sd {<<: *three, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # July fee = floor(5% * ($52,000 * 96% - $26,650 * 170%) / 12) = $19.
+    # $3,600 - 6 * $13 - 6 * $19.
+    sd_cca: 3_408.0000
+
+- name: Only the first parent has an assigned fee at renewal.
+  period: 2025
+  input: &renewal_pair
+    people:
+      <<: *siblings
+      parent2: *single
+      infant2: *infant
+      child2: *older
+    tax_units:
+      first: *three
+      second: &three2 {members: [parent2, infant2, child2]}
+    spm_units:
+      first: *renewing
+      second: &unassigned {<<: *three2, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      first: *sd
+      second: &sd2 {<<: *three2, state_code: SD, county_str: MINNEHAHA_COUNTY_SD}
+  output:
+    # No ordinary care shown in the other family, 12 * $300.
+    sd_cca: [3_408.0000, 3_600.0000]
+
+- name: Only the second parent has an assigned fee at renewal.
+  period: 2025
+  input:
+    <<: *renewal_pair
+    spm_units:
+      first: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+      second: {<<: *renewing, members: [parent2, infant2, child2]}
+  output:
+    sd_cca: [3_600.0000, 3_408.0000]
+
+# Only the two-year-old qualifies. The fifteen-year-old's $6,000
+# accounts for the whole family bill, leaving $6,000 - $6,000 = $0.
+- name: A Minnehaha toddler has free family day care beside a paying teen in 2023.
+  period: 2023
+  input: &free
+    people: &allocation
+      parent: &low {<<: *worker, employment_income: 24_000}
+      infant: &free_child
+        age: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 30
+        sd_cca_provider_type: FAMILY_DAY_CARE
+        pre_subsidy_childcare_expenses: 0
+      child: &teen {age: 15, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 6_000}
+    tax_units:
+      first: *three
+    spm_units:
+      first: &regular {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: *sd
+  output:
+    sd_cca: 0.0000
+
+- name: A Minnehaha toddler still has free care after the July 2024 rate change.
+  period: 2024
+  input: *free
+  output:
+    sd_cca: 0.0000
+
+# A $5,999 entry leaves $1 unexplained, so keep the pooled bill.
+# 30 * 4.3 = 129 hours. Both $3.20 and $3.80 rates give less than
+# $500/month. In 2023 pay 12 * 129 * $3.20, in 2024 pay
+# 6 * 129 * ($3.20 + $3.80). No fee at $24,000 of wages.
+- name: The first teen accounts for the entire bill in 2023 and the second falls short.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &allocation_pair
+    people:
+      <<: *allocation
+      parent2: *low
+      infant2: *free_child
+      child2: &partial {<<: *teen, pre_subsidy_childcare_expenses: 5_999}
+    tax_units:
+      first: *three
+      second: *three2
+    spm_units:
+      first: *regular
+      second: {<<: *three2, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: *sd
+      second: *sd2
+  output:
+    sd_cca: [0.0000, 4_953.6000]
+
+- name: Only the second teen accounts for the entire bill in 2023.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &reversed
+    <<: *allocation_pair
+    people:
+      <<: *allocation
+      child: *partial
+      parent2: *low
+      infant2: *free_child
+      child2: *teen
+  output:
+    sd_cca: [4_953.6000, 0.0000]
+
+- name: Only the first teen accounts for the entire bill in 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *allocation_pair
+  output:
+    sd_cca: [0.0000, 5_418.0000]
+
+- name: Only the second teen accounts for the entire bill in 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *reversed
+  output:
+    sd_cca: [5_418.0000, 0.0000]
+
+# The regular bill bears all 2 * $48 + 10 * $41 = $506 of the fee.
+- name: Separate bills leave the regular copayment intact.
+  period: 2025
+  input: &center
+    <<: *school
+    people: &center_people
+      <<: *pupils
+      toddler: &center_child {age: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      child: &student {<<: *pupil, after_school_expenses: 2_400}
+    spm_units:
+      first: &center_bill {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  output:
+    sd_cca: 9_094.0000
+    childcare_expenses: 506.0000
+
+- name: Separate bills for protected care and sixty dollars after school.
+  period: 2025
+  input: *school
+  output:
+    sd_cca: 4_354.0000
+    childcare_expenses: 506.0000
+
+- name: Separate bills control with regular care alone.
+  period: 2025
+  input:
+    <<: *center
+    people: {<<: *center_people, child: *home}
+  output:
+    sd_cca: 6_694.0000
+    childcare_expenses: 506.0000
+
+- name: Separate bills in the first family only.
+  period: 2025
+  input: &centers
+    <<: *school_pair
+    people: &both_centers
+      <<: *center_people
+      parent2: *worker
+      spouse2: *spouse
+      toddler2: *center_child
+      child2: *home
+    spm_units:
+      first: *center_bill
+      second: {<<: *four2, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  output:
+    sd_cca: [9_094.0000, 6_694.0000]
+    childcare_expenses: [506.0000, 506.0000]
+
+- name: Separate bills in the second family only.
+  period: 2025
+  input:
+    <<: *centers
+    people: {<<: *both_centers, child: *home, child2: *student}
+  output:
+    sd_cca: [6_694.0000, 9_094.0000]
+    childcare_expenses: [506.0000, 506.0000]
+
+# BEES 10.2.4. No hours supplied, so ceil(15 * 4.3) = 65.
+# Minnehaha center pays $7,200 + 12 * 65 * $4.60, with no fee.
+- name: Separate bills cannot use a sibling's unused hours.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &limited
+    people: &limited_people
+      parent: *low
+      infant: {<<: *center_child, childcare_hours_per_week: 50}
+      child: &high {<<: *pupil, after_school_expenses: 8_400}
+    tax_units:
+      first: *three
+    spm_units:
+      first: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      first: *sd
+  output:
+    sd_cca: 10_788.0000
+
+- name: Separate bills one cent below the hourly ceiling.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 3_587.99}}
+  output:
+    sd_cca: 10_787.9900
+
+- name: Separate bills at the hourly ceiling.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 3_588}}
+  output:
+    sd_cca: 10_788.0000
+
+- name: Separate bills one cent above the hourly ceiling.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 3_588.01}}
+  output:
+    sd_cca: 10_788.0000
+
+- name: Separate bills under the weekly urban center schedule.
+  period: 2026
+  input: *limited
+  output:
+    # August pays $600 + $101.25 * 52 / 12.
+    sd_cca:
+      2026-08: 1_038.7500
+
+- name: Separate bills for a four-year-old in school.
+  period: 2025
+  input:
+    <<: *center
+    people: {<<: *center_people, child: {<<: *student, age: 4, is_in_k12_school: true}}
+  output:
+    sd_cca: 6_694.0000
+
+- name: Separate bills for a five-year-old in kindergarten.
+  period: 2025
+  input:
+    <<: *center
+    people: {<<: *center_people, child: {<<: *student, age: 5, is_in_k12_school: true}}
+  output:
+    sd_cca: 9_094.0000
+
+- name: Separate bills for a five-year-old outside school.
+  period: 2025
+  input:
+    <<: *center
+    people: {<<: *center_people, child: {<<: *student, age: 5, is_in_k12_school: false}}
+  output:
+    sd_cca: 6_694.0000
+
+- name: Separate bills at six use the ordinary age band.
+  period: 2025
+  input:
+    <<: *center
+    people: {<<: *center_people, child: {<<: *student, age: 6, is_in_k12_school: false}}
+  output:
+    sd_cca: 9_094.0000
+
+- name: Separate bills and fees at July renewal without July enrollment.
+  period: 2025
+  input:
+    <<: *renewal
+    spm_units:
+      first:
+        <<: *renewing
+        is_sd_cca_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: false, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+  output:
+    # $3,600 - 6 * $13 - 6 * $19.
+    sd_cca: 3_408.0000
+
+- name: Separate bills with fees just below, at and above zero at renewal.
+  period: 2025
+  input:
+    <<: *renewal
+    spm_units:
+      first:
+        <<: *renewing
+        is_sd_cca_enrolled: {2025-07: false, 2025-08: false, 2025-09: false}
+        sd_cca_at_redetermination: {2025-07: true, 2025-08: true, 2025-09: true}
+        sd_cca_certified_copay: {2025-07: -0.01, 2025-08: 0, 2025-09: 0.01}
+  output:
+    # Only a positive fee shows care. It does not cap the $19 renewal fee.
+    sd_cca_copay: {2025-07: 0.0000, 2025-08: 0.0000, 2025-09: 19.0000}
+
+# Entered hours replace the 15-hour assumption. Pay $600 plus
+# ceil(hours * 4.3) * $4.60 for 61, 65 and 69 hours respectively.
+- name: Separate bills with fourteen weekly hours.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, childcare_hours_per_week: 14}}
+  output:
+    sd_cca: {2025-07: 880.6000}
+
+- name: Separate bills with fifteen weekly hours.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, childcare_hours_per_week: 15}}
+  output:
+    sd_cca: {2025-07: 899.0000}
+
+- name: Separate bills with sixteen weekly hours.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, childcare_hours_per_week: 16}}
+  output:
+    sd_cca: {2025-07: 917.4000}
+
+# The urban weekly limit is 52 * $101.25 = $5,265 a year.
+# August pays $600 + min(annual charge, $5,265) / 12.
+- name: Separate bills one annual cent below the weekly limit.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 5_264.99}}
+  output:
+    sd_cca: {2026-08: 1_038.7492}
+
+- name: Separate bills at the weekly limit.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 5_265}}
+  output:
+    sd_cca: {2026-08: 1_038.7500}
+
+- name: Separate bills one annual cent above the weekly limit.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    <<: *limited
+    people: {<<: *limited_people, child: {<<: *high, after_school_expenses: 5_265.01}}
+  output:
+    sd_cca: {2026-08: 1_038.7500}
+
+- name: Separate bills leave unused Limited Time unavailable for regular care.
+  period: 2025
+  input:
+    <<: *limited
+    people:
+      <<: *limited_people
+      infant: {<<: *center_child, childcare_hours_per_week: 10}
+      child: *pupil
+  output:
+    # 12 * 43 * $6 plus only the $60 billed after school.
+    sd_cca: 3_156.0000
+    sd_cca_after_school_subsidy: 60.0000
+
+- name: After-school care has no reimbursement rate before October 2022.
+  period: 2022-09
+  input:
+    people:
+      parent: {age: {2022: 30}, employment_income: {2022: 24_000}}
+      child:
+        age: {2022: 7}
+        childcare_hours_per_week: {2022: 20}
+        after_school_expenses: {2022: 720}
+    spm_units:
+      unit:
+        members: [parent, child]
+        meets_ccdf_activity_test: {2022: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2022: 2_400}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2022: SD}
+        county_str: {2022: MINNEHAHA_COUNTY_SD}
+  output:
+    # The family is eligible, but the model has hourly rates only from
+    # October 2022, so nothing is payable for September.
+    sd_cca_eligible: true
+    sd_cca: 0.0000
+    sd_cca_after_school_subsidy: 0.0000

@@ -1,0 +1,480 @@
+# 7 CFR 273.5(b)(8): a caregiver of a child under six is exempt.
+# $1,493 + $4,182 = $5,675 exceeds even Arkansas's $5,500 limit.
+- name: Both parents named on one return with a dependent student
+  period: 2026
+  input: &family
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income_before_lsr: 10800, weekly_hours_worked_before_lsr: 18, bank_account_assets: 1493}
+      student: &student {age: 32, person_id: 2, is_tax_unit_dependent: true, is_full_time_college_student: true, bank_account_assets: 4182}
+      child: &child {age: 4, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      return: {members: &members [worker, student, child]}
+    marital_units: &single
+      m1: {members: [worker]}
+      m2: {members: [student]}
+      m3: {members: [child]}
+    spm_units:
+      family: {members: *members}
+    households:
+      home: {members: *members, state_code: AR}
+  output:
+    snap: 0
+
+- name: Only the worker is named so the student could be the other parent
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 0}
+  output:
+    snap: 0
+
+- name: Neither parent is named
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *child, parent_1_id: 0, parent_2_id: 0}
+  output:
+    snap: 0
+
+# 7 CFR 273.11(d): only $1,493 counts. Net income is $720 less
+# $209 or $217. Benefits are 9 x ($546 - $154) + 3 x ($562 - $151).
+- name: The other parent lives elsewhere
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 99}
+    spm_units:
+      family: {members: *members, tanf: {2026: 0}}
+  output:
+    snap: 4761
+
+# $3,709 exceeds $3,000 through April. The model still counts two
+# members, paying 5 x $369 + 3 x $380 instead of the three-person $4,862.
+- name: Both balances count before the May 2025 limit increase
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income_before_lsr: 11400, bank_account_assets: 1577}
+      student: {<<: *student, bank_account_assets: 2132}
+  output:
+    snap: 2985
+
+- name: Both parents' balances total one cent below the January limit
+  period: 2024-01
+  input: &january
+    <<: *family
+    people: &january_people
+      worker: {<<: *worker, employment_income_before_lsr: {2024: 10800}, bank_account_assets: {2024: 1000}}
+      student: {<<: *student, bank_account_assets: {2024: 1749.99}}
+      child: *child
+    spm_units:
+      family: {members: *members, tanf: {2024: 0}}
+  output:
+    snap_countable_resources: 2749.99
+    meets_snap_asset_test: true
+
+- name: Both parents' balances total exactly the January limit
+  period: 2024-01
+  input:
+    <<: *january
+    people:
+      <<: *january_people
+      student: {<<: *student, bank_account_assets: {2024: 1750}}
+  output:
+    snap_countable_resources: 2750
+    meets_snap_asset_test: true
+
+- name: Both parents' balances total one cent above the January limit
+  period: 2024-01
+  input:
+    <<: *january
+    people:
+      <<: *january_people
+      student: {<<: *student, bank_account_assets: {2024: 1750.01}}
+  output:
+    snap_countable_resources: 2750.01
+    meets_snap_asset_test: false
+
+# $1,500 + $2,000 exceeds both the $2,750 and $3,000 limits in 2024.
+- name: The baby names the student daughter and an absent parent
+  period: 2024
+  input: &grandmother
+    <<: *family
+    people: &generations
+      worker: {age: 45, person_id: 1, employment_income_before_lsr: 10800, bank_account_assets: 1500}
+      student: {<<: *student, age: 19, parent_1_id: 1, bank_account_assets: 2000}
+      child: {<<: *child, age: 1, parent_1_id: 2, parent_2_id: 99}
+    spm_units:
+      family: {members: *members, tanf: {2024: 0}}
+  output:
+    snap: 0
+
+- name: The baby on the grandmother's return has no parent IDs
+  period: 2024
+  input:
+    <<: *grandmother
+    people:
+      <<: *generations
+      child: {age: 1, person_id: 3, is_tax_unit_dependent: true}
+  output:
+    snap: 0
+
+# Only the unrelated worker's $2,500 counts in the second unit.
+# 9 x ($298 - $178) + 3 x ($306 - $175) = $1,473.
+- name: A student parent and an unrelated student in separate households
+  period: 2026
+  input:
+    people:
+      <<: *people
+      neighbor: {age: 44, person_id: 4, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 2500}
+      lodger: {age: 20, person_id: 5, is_full_time_college_student: true, bank_account_assets: 6000}
+    tax_units:
+      return: {members: *members}
+      t2: {members: [neighbor]}
+      t3: {members: [lodger]}
+    marital_units:
+      <<: *single
+      m4: {members: [neighbor]}
+      m5: {members: [lodger]}
+    spm_units:
+      family: {members: *members}
+      other: {members: [neighbor, lodger]}
+    households:
+      home: {members: *members, state_code: AR}
+      next_door: {members: [neighbor, lodger], state_code: AR}
+  output:
+    snap: [0, 1473]
+
+# 7 CFR 273.5(b)(9) requires a state determination that adequate care
+# is unavailable at ages 6 through 11. Without it only $1,000 counts.
+# 9 x ($546 - ceil(.30 x $591)) + 3 x ($562 - ceil(.30 x $583)) = $4,473.
+- name: Married student with a seven-year-old and no care determination
+  period: 2026
+  input: &married
+    <<: *family
+    people: &couple
+      worker: {<<: *worker, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000}
+      student: &spouse {age: 32, person_id: 2, is_full_time_college_student: true, bank_account_assets: 6000}
+      child: {<<: *child, age: 7}
+    marital_units:
+      couple: {members: [worker, student]}
+      dependent: {members: [child]}
+  output:
+    snap: 4473
+
+# With the determination, both balances count and $7,000 exceeds $5,500.
+- name: Married student with a seven-year-old and no adequate care all year
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *couple
+      student:
+        <<: *spouse
+        meets_snap_parent_exception:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    snap: 0
+
+# Hold student status fixed to isolate the 12-year missing-ID assumption
+# even for teenagers. At six and seven a blank ID no longer suffices
+# unless the student studies full time.
+- name: Missing parent IDs at age gaps of 11, 12 and 13 and child ages 5, 6 and 7
+  period: 2024-01
+  input:
+    people:
+      a1: &adult {age: 40}
+      s1: &teen {age: 16, is_tax_unit_dependent: true, is_snap_ineligible_student: true, bank_account_assets: {2024: 100}}
+      c1: &five {age: 5}
+      a2: *adult
+      s2: {<<: *teen, age: 17}
+      c2: *five
+      a3: *adult
+      s3: &eighteen {<<: *teen, age: 18}
+      c3: *five
+      a4: *adult
+      s4: *eighteen
+      c4: {age: 6}
+      a5: *adult
+      s5: {<<: *teen, age: 19}
+      c5: {age: 7}
+    tax_units:
+      t1: {members: &one [a1, s1, c1]}
+      t2: {members: &two [a2, s2, c2]}
+      t3: {members: &three [a3, s3, c3]}
+      t4: {members: &four [a4, s4, c4]}
+      t5: {members: &five_members [a5, s5, c5]}
+    marital_units:
+      ma1: {members: [a1]}
+      ms1: {members: [s1]}
+      mc1: {members: [c1]}
+      ma2: {members: [a2]}
+      ms2: {members: [s2]}
+      mc2: {members: [c2]}
+      ma3: {members: [a3]}
+      ms3: {members: [s3]}
+      mc3: {members: [c3]}
+      ma4: {members: [a4]}
+      ms4: {members: [s4]}
+      mc4: {members: [c4]}
+      ma5: {members: [a5]}
+      ms5: {members: [s5]}
+      mc5: {members: [c5]}
+    spm_units:
+      u1: {members: *one, tanf: {2024: 0}}
+      u2: {members: *two, tanf: {2024: 0}}
+      u3: {members: *three, tanf: {2024: 0}}
+      u4: {members: *four, tanf: {2024: 0}}
+      u5: {members: *five_members, tanf: {2024: 0}}
+    households:
+      h1: {members: *one, state_code: AR}
+      h2: {members: *two, state_code: AR}
+      h3: {members: *three, state_code: AR}
+      h4: {members: *four, state_code: AR}
+      h5: {members: *five_members, state_code: AR}
+  output:
+    snap_countable_resources: [0, 100, 100, 0, 0]
+
+# 7 CFR 273.5(b)(10): the sole parent at home studies full time.
+# $1,000 + $6,000 exceeds even the $5,500 limit.
+- name: The seven-year-old names the student and an absent parent
+  period: 2026
+  input: &grandparent_home
+    <<: *family
+    people: &grandparent_people
+      worker: {<<: *worker, age: 48, employment_income_before_lsr: 13800, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000}
+      student: &young_parent {<<: *student, age: 23, bank_account_assets: 6000}
+      child: &seven {<<: *child, age: 7, parent_1_id: 2, parent_2_id: 99}
+  output:
+    snap: 0
+
+- name: The student is the only parent at home at age six
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, age: 6}
+  output:
+    snap: 0
+
+- name: The student is the only parent at home at age eleven
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, age: 11}
+  output:
+    snap: 0
+
+- name: The seven-year-old names only the student
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, parent_2_id: 0}
+  output:
+    snap: 0
+
+- name: The seven-year-old has no parent IDs on the grandparent's return
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: &unlinked {<<: *seven, parent_1_id: 0, parent_2_id: 0}
+  output:
+    snap: 0
+
+- name: The seven-year-old has no parent IDs on the student's own return
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      student: {<<: *young_parent, is_tax_unit_dependent: false}
+      child: *unlinked
+    tax_units:
+      t1: {members: [worker]}
+      t2: {members: [student, child]}
+  output:
+    snap: 0
+
+# Only $1,000 counts. Net income is $920 less $209 or $217.
+# 9 x ($546 - $214) + 3 x ($562 - $211) = $4,041.
+- name: The single parent exception ends at twelve
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, age: 12}
+  output:
+    snap: 4041
+
+- name: The seven-year-old names the worker and an absent parent
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, parent_1_id: 1}
+  output:
+    snap: 4041
+
+- name: The seven-year-old names only the worker
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, parent_1_id: 1, parent_2_id: 0}
+  output:
+    snap: 4041
+
+- name: A half-time student is the only parent at home
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      student: {<<: *young_parent, is_full_time_college_student: false, is_part_time_college_student: true}
+  output:
+    snap: 4041
+
+# Both parents live elsewhere. The student may provide care under
+# 7 CFR 273.5(b)(8) or exercise parental control under (b)(10)(ii).
+- name: Both parents of the four-year-old live elsewhere
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, age: 4, parent_1_id: 98}
+  output:
+    snap: 0
+
+- name: Both parents of the seven-year-old live elsewhere
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people:
+      <<: *grandparent_people
+      child: {<<: *seven, parent_1_id: 98}
+  output:
+    snap: 0
+
+# Only $4,000 counts. Net income is $880 less $209 or $217.
+# 9 x ($546 - $202) + 3 x ($562 - $199) = $4,185.
+- name: A six-year-old names both unmarried parents at home
+  period: 2026
+  input:
+    <<: *family
+    people: &parents
+      worker: {<<: *worker, employment_income_before_lsr: 13200, weekly_hours_worked_before_lsr: 20, bank_account_assets: 4000}
+      student: {<<: *young_parent, bank_account_assets: 4700}
+      child: {<<: *child, age: 6}
+  output:
+    snap: 4185
+
+- name: Without IDs both unmarried parents' balances count
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      child: {<<: *unlinked, age: 6}
+  output:
+    snap: 0
+
+- name: The seven-year-old's parent links do not affect the neighboring student
+  period: 2026
+  input:
+    people:
+      <<: *grandparent_people
+      neighbor: {age: 44, person_id: 4, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 2500}
+      lodger: {age: 20, person_id: 5, is_full_time_college_student: true, bank_account_assets: 6000}
+    tax_units:
+      return: {members: *members}
+      t2: {members: [neighbor]}
+      t3: {members: [lodger]}
+    marital_units:
+      <<: *single
+      m4: {members: [neighbor]}
+      m5: {members: [lodger]}
+    spm_units:
+      family: {members: *members}
+      other: {members: [neighbor, lodger]}
+    households:
+      home: {members: *members, state_code: AR}
+      next_door: {members: [neighbor, lodger], state_code: AR}
+  output:
+    snap: [0, 1473]
+
+- name: Full-time students need a twelve-year gap without IDs and a child under twelve
+  period: 2024-01
+  input:
+    people:
+      a1: *adult
+      s1: &full_time {age: 18, is_tax_unit_dependent: true, is_full_time_college_student: {2024: true}, bank_account_assets: {2024: 100}}
+      c1: {age: 7}
+      a2: *adult
+      s2: {<<: *full_time, age: 19}
+      c2: {age: 7}
+      a3: *adult
+      s3: {<<: *full_time, age: 24}
+      c3: {age: 11}
+      a4: *adult
+      s4: {<<: *full_time, age: 24}
+      c4: {age: 12}
+    tax_units:
+      t1: {members: *one}
+      t2: {members: *two}
+      t3: {members: *three}
+      t4: {members: *four}
+    marital_units:
+      ma1: {members: [a1]}
+      ms1: {members: [s1]}
+      mc1: {members: [c1]}
+      ma2: {members: [a2]}
+      ms2: {members: [s2]}
+      mc2: {members: [c2]}
+      ma3: {members: [a3]}
+      ms3: {members: [s3]}
+      mc3: {members: [c3]}
+      ma4: {members: [a4]}
+      ms4: {members: [s4]}
+      mc4: {members: [c4]}
+    spm_units:
+      u1: {members: *one, tanf: {2024: 0}}
+      u2: {members: *two, tanf: {2024: 0}}
+      u3: {members: *three, tanf: {2024: 0}}
+      u4: {members: *four, tanf: {2024: 0}}
+    households:
+      h1: {members: *one, state_code: AR}
+      h2: {members: *two, state_code: AR}
+      h3: {members: *three, state_code: AR}
+      h4: {members: *four, state_code: AR}
+  output:
+    snap_countable_resources: [0, 100, 100, 0]

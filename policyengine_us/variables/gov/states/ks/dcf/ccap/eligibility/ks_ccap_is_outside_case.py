@@ -1,5 +1,8 @@
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -35,7 +38,7 @@ def case_membership(person, period, *, partners_only=False):
     unit = person.spm_unit
     status = person("ks_ccap_caretaker_status", period)
     outside = status == status.possible_values.OUTSIDE_CASE
-    age = person("age_in_month", period)
+    age = each_age_in_month(person, period)
     child = (age < 18) | person("ks_ccap_eligible_child", period)
     filer = person("is_tax_unit_head_or_spouse", year)
     tax = person.tax_unit.reference_entity.members_entity_id

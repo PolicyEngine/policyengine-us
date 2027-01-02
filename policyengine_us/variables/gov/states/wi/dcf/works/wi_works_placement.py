@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works.wi_works_unsubsidized_hours import (
+    payment_hours,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     arp_applicants,
     cmc_applicants,
@@ -47,7 +50,7 @@ class wi_works_placement(Variable):
         # 1999 Wisconsin Act 9. The manual reserves prorated CSJs for participants
         # who can't add hours or jobs. We don't model that limit, so the share
         # applies to any CSJ placement under 30 hours.
-        hours = spm_unit("wi_works_unsubsidized_hours", period)
+        hours = payment_hours(spm_unit, period, parameters)
         pregnancy_without_custody = spm_unit.any(
             person("is_pregnant", period)
         ) & ~spm_unit.any(custodial & qualified)

@@ -46648,6 +46648,235 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-wv:heptc-separate-return-income
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Does gross household income include the income of a relative living in the home who files separately?
+  sources:
+  - kind: statute
+    citation: West Virginia Code 11-21-23(d)(1)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 IT-140, Schedule HEPTC-1, line 4e, PDF page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Start with federal adjusted gross income on the owner's return and make the four listed additions.
+    form: Add the income of household members who file separately.
+  example: In 2026 a single owner earns $60,000, pays $3,000 in property tax and lives with a brother earning $20,000
+    on another return. At 4% of $60,000 the credit is $600 and state income tax is $1,266.10. At 4% of $80,000
+    the credit is zero and tax is $1,866.10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: unreviewed
+  note: The model sums income within the tax unit. The separate question of family size concerns the income limit.
+- id: us-mn:msa-facility-income-exclusions-without-ssi
+  program: msa
+  years:
+    from: 2026
+    type: calendar
+  question: Which SSI income exclusions apply to a Medicaid facility resident who receives no SSI?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435 subd. 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid, page 5
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=5
+  - kind: manual
+    citation: Minnesota DHS Health Care Programs Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance
+    url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+  readings:
+    statute: Apply SSI's $20 general exclusion and exclude the first $65 of remaining wages and half the balance.
+    other: The House summary omits these exclusions for facility residents. Reading its list as complete counts all income.
+  example: With $120 monthly Social Security in 2026, the $132 allowance leaves $32 a month after the $20 exclusion,
+    or $384 a year. Counting all $120 leaves $12 a month, or $144 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13696
+  state: unreviewed
+  note: The model removes the general exclusion for residents on the SSI payment track only.
+- id: us-mn:msa-excess-resources-without-excess-income
+  program: msa
+  years:
+    from: 2023
+    type: calendar
+  question: Can a couple receive Minnesota Supplemental Aid when savings alone put them over SSI's resource limit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 2(b)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256P.02 subd. 2
+    url: https://www.revisor.mn.gov/statutes/cite/256P.02
+  readings:
+    statute: Subdivision 2(b) includes excess resources and allows the state resource test when SSI is unavailable.
+    other: Reading subdivision 1 as exhaustive limits the exception to excess income.
+  example: In 2023 a couple receiving aid since before 1994 has no income and $5,000 in savings. They exceed SSI's
+    $3,000 limit but pass the $10,000 state test under subdivision 2(b). Subdivision 1 alone would exclude them.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_eligible_person.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: The model applies subdivision 2(b) to the spouses' combined resources even without excess income.
+- id: us-mn:msa-pre-1994-couple-waiver-standard
+  program: msa
+  years:
+    from: 2019
+    type: calendar
+  question: Does a couple receiving aid since before 1994 keep the higher living-alone standard when a spouse qualifies for a home and community-based services waiver?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subds. 2 and 3(b), (e)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0020.21, March 2019, pages 14–15
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+  readings:
+    statute: Subdivision 2 directs waiver cases to the ordinary living-alone standard.
+    other: Page 15 lists "$1,263 PRE-1994" for waiver couples in 2019, preserving the $15 monthly premium.
+  example: In 2023 a couple living alone with a waiver has $1,351 countable income after the $20 exclusion from
+    the $1,371 SSI rate. The ordinary $1,462 standard gives $1,332 a year and the protected $1,477 gives $1,512.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_payment_category.py
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: Either spouse's waiver selects the ordinary couple rate even when both spouses report continuous receipt since before 1994.
+- id: us-az:tanf-no-shelter-payment-rate
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: What percentage of the 1992 poverty level sets the cash assistance standard for a parent and child without shelter costs?
+  sources:
+  - kind: statute
+    citation: A.R.S. 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: statute
+    citation: A.R.S. 46-207.01
+    url: https://www.azleg.gov/ars/46/00207-01.htm
+  - kind: regulation
+    citation: Arizona Administrative Code R6-12-705(B) and (C)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705
+  readings:
+    statute: Reduce the full 36% standard by 37%, leaving 36% × 0.63 = 22.68%.
+    other: Paragraph (B) sets the reduced standard at 23%.
+  example: In 2026 a parent and child with a $163.70 monthly pension and no shelter costs fall below the $10 monthly
+    payment minimum at 22.68% and receive $0. At 23%, ($9,190 × 0.23 ÷ 12 − $163.70) × 12 gives $149.30 a year
+    before monthly rounding, or $149.28 if each monthly payment is rounded to $12.44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/reduction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13586
+  state: unreviewed
+  note: The model keeps the fractional standard until the final grant calculation. Child-only cases have a separate rule.
+- id: us-ok:tanf-work-expense-child-outside-case
+  program: tanf
+  years:
+    from: 2020
+    type: calendar
+  question: Must the child under six be in the TANF case for a recipient working 20 to 29 hours a week to deduct $240 a month?
+  sources:
+  - kind: plan
+    citation: Oklahoma TANF State Plan, work expense deduction
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15
+  - kind: instructions
+    citation: Oklahoma DHS, OAC 340:10-3-33, Instructions to Staff 3
+    url: https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html
+  readings:
+    plan: Only children in the case count toward the lower hours threshold.
+    instructions: A caretaker of any child under six can use the lower threshold.
+  example: A recipient works 20 hours a week and cares for an eight-year-old in the case and a three-year-old on SSI
+    outside it. The plan allows $120 a month and the instruction $240, increasing aid by up to $720 a year.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/income/ok_tanf_work_expense_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11650
+  state: unreviewed
+  note: From July 2020 the model follows the staff instruction for recipients by checking all children in the family.
+- id: us-sc:ccap-minor-parent-earnings
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Does South Carolina count the wages of a minor who is also a parent in the child care assistance family?
+  sources:
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, family table, pages 40–42
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=40
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, income exclusions, page 43
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=43
+  readings:
+    table: Count all income of a "teen adult parent".
+    other: Exclude the earnings of "any minor", including a parent.
+  example: In 2026 a 16-year-old mother earns $6,000 on her mother's return. Her mother earns $72,000. Counting both
+    incomes gives $0 in aid. Excluding the young mother's wages gives $4,960.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sc/dss/ccap/sc_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13450
+  state: unreviewed
+  note: The model follows the table when it identifies the teen as a parent. Without that information it excludes
+    her wages as a minor's earnings. Setting own_children_in_household to 1 identifies her as a parent.
+- id: us-in:tanf-permanent-residents-after-five-years
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does a permanent resident who entered after August 22, 1996 still need a military or veteran connection for Indiana TANF after five years?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613
+    url: https://www.law.cornell.edu/uscode/text/8/1613
+  - kind: manual
+    citation: Indiana FSSA SNAP/TANF Program Policy Manual, chapter 2400, page 12
+    url: https://www.in.gov/fssa/dfr/files/2400.pdf#page=12
+  readings:
+    statute: The federal bar expires after five years. Applying that time limit alone permits otherwise eligible permanent residents to participate.
+    other: The manual's military service or veteran requirement still restricts participation after five years.
+  example: In 2026 a mother and two children with no income are all permanent residents who entered after the cutoff,
+    have completed five years and have no military connection. The federal time limit alone gives $513 a month,
+    or $6,156 a year. The manual excludes all three and gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_is_participating_member.py
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    - policyengine_us/parameters/gov/states/in/fssa/tanf/amount_of_assistance/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13726
+  state: unreviewed
+  note: Regular participation checks qualified status and SSI receipt. The minimum grant checks the federal waiting period.
+    Neither imposes the manual's additional restriction after five years.
 - id: us-pr:eitc-phase-out-income
   program: income-tax
   years:
@@ -46766,3 +46995,66 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: ruled
   note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.
+- id: us-la:snap-bbce-resource-test
+  program: snap
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Louisiana household that receives a non-cash TANF/MOE funded service, and so may be broad-based
+    categorically eligible for SNAP, still have its resources compared with the SNAP resource limit from late 2026, as
+    the SNAP Policy Manual (B-1020 from October 1, 2026; E-280 from November 15, 2026) directs, or is it considered to
+    have met the resource factor, as LAC 67:III.1987.E.3 says? The two manual sections also give different start
+    dates.
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3 and E.5, as codified by the Office of the State Register (Title 67, December 2026)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual E-280, Categorically Eligible Households, E-281-1 (effective November 15,
+      2026)
+    url: https://public.powerdms.com/LADCFS/documents/398402
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered, B-1022 (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398825
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398860
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
+      are considered to have met the resource eligibility factor without additional verification, so a household that
+      qualifies for broad-based categorical eligibility through the service has no SNAP resource test.
+    other: The manual counts the resources of every member of a broad-based categorically eligible household and
+      compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
+      member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
+      November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
+  example: In December 2026 a three-person Louisiana household that receives the service and meets every other SNAP
+    eligibility factor, with no elderly or disabled member, gross income under 200% of the poverty guidelines and
+    $3,500 in countable resources, is SNAP-eligible under the regulation's reading and not under the manual's, which
+    compares the $3,500 with the $3,000 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/la/uses_snap_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_asset_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: ruled
+  note: PolicyEngine follows the manual, the text Louisiana's caseworkers apply, and USDA's chart agrees with it.
+    Ruled by the project lead, 2027-01-01. The limit starts on November 15, 2026, E-280's date; monthly formulas read
+    the parameter at the start of the month, so December 2026 is the first month affected. The readings may be
+    reconciled. Section 1987.E says such households may be considered broad-based categorically eligible, E.5 keeps
+    every other SNAP eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so
+    the resource comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On
+    that reading only the manual's verification step, which PolicyEngine does not model, differs from E.3. From
+    October 1 to November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026;
+    B-1030 marks a deletion, ***, where its October 1, 2024 version said the resource test is not applied to
+    broad-based categorically eligible households) count these resources, while E-280's October 1, 2025 version, in
+    force until November 15, excluded them. The captures in source_conflicts/sources/us-la/ hold the regulation
+    (lac-67-iii-1987-20261202.txt), the current manual sections (e-280-snap-20261115-p1-2.txt,
+    b-1020-snap-20261001-p1-2.txt and b-1030-snap-20261001-p1.txt) and the earlier versions they replaced
+    (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the
+    Axiom corpus fetched on July 17, 2026). The chart capture is
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.

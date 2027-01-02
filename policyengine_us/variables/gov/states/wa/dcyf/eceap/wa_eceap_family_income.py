@@ -1,15 +1,64 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    group_member_indices,
+    linked_child_count,
+)
+
+
+def dependent_nonparents(person, year, income_year):
+    # PAO-44(1). Keep earnings when ordinary or ECEAP links identify
+    # a parent, even if the applicant's family size remains unresolved.
+    is_child = person("is_child", year)
+    age = person("age", year)
+    oldest_adult = person.tax_unit.max(where(is_child, 0, age))
+    # A partial input for is_parent can mask the formula for other families.
+    exclude = (
+        is_child
+        & ~person("is_tax_unit_head", year)
+        & ~person("is_tax_unit_spouse", year)
+        & ~person("is_parent", year)
+        & (person("own_children_in_household", year) <= 0)
+        & (linked_child_count(person, year) == 0)
+        & (person.marital_unit.nb_persons() == 1)
+        & (oldest_adult - age >= PARENT_AGE_GAP)
+    )
+    # PAO-45(3) payments are reported only for an applicant's parents
+    # or guardians, including a minor paying support to another household.
+    exclude &= person("wa_eceap_child_support_paid", income_year) <= 0
+    if income_year != year:
+        exclude &= person("wa_eceap_child_support_paid", year) <= 0
+    if exclude.any():
+        ids = person("person_id", year)
+        first = person("wa_eceap_parent_or_guardian_1_id", year)
+        second = person("wa_eceap_parent_or_guardian_2_id", year)
+        for member in group_member_indices(person.household):
+            linked = (ids == first[member]) | (ids == second[member])
+            exclude &= ~((member >= 0) & (ids != 0) & linked)
+    return exclude
 
 
 def eceap_countable_family_income(
-    spm_unit, person, period, parameters, unrelated=False, child_at_application=False
+    spm_unit,
+    person,
+    period,
+    parameters,
+    unrelated=False,
+    application_year=None,
+    family_rules=True,
 ):
     sources = parameters(period).gov.states.wa.dcyf.eceap.income_sources
     income = 0
     for name in sources:
         variable = person.entity.get_variable(name, check_existence=True)
         if variable.entity.is_person:
-            amount = spm_unit.sum(where(unrelated, 0, add(person, period, [name])))
+            values = add(person, period, [name])
+            if name == "market_income" and family_rules:
+                exclude = dependent_nonparents(
+                    person, application_year or period, period
+                )
+                values = values - where(exclude, person("earned_income", period), 0)
+            amount = spm_unit.sum(where(unrelated, 0, values))
         else:
             amount = add(spm_unit, period, [name])
         income = income + amount
@@ -21,7 +70,9 @@ def eceap_countable_family_income(
     # omitted age defaults to 40, so that person's benefit counts
     # (PolicyEngine/policyengine-us#12304). Only a child's positive benefit is
     # excluded; a net repayment still counts, as before.
-    is_child = person("is_child", period) | child_at_application
+    is_child = person("is_child", period)
+    if application_year is not None:
+        is_child = is_child | person("is_child", application_year)
     benefit = person("social_security", period)
     child_benefit = where(is_child & ~unrelated, min_(benefit, 0), benefit)
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
@@ -45,7 +96,10 @@ class wa_eceap_family_income(Variable):
         "details supersede its prior total only for a named family that isn't "
         "the whole unit. "
         "Verified application cents take precedence over yearly totals. "
-        "Calendar-year ordinary countable income of the SPM family. Exclude "
+        "Calendar-year ordinary countable income of the SPM family. Omit "
+        "a minor's earnings only when an adult on the same return is at least "
+        "12 years older, the minor files as neither head nor spouse, lives in "
+        "a one-person marital unit and has no parent or guardian marker. Exclude "
         "Social Security issued in a child's name, using is_child (age under "
         "18) in the income year, and deduct positive qualifying support paid, "
         "with income floored at zero. SSI remains countable. A directly "
