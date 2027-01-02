@@ -1194,3 +1194,125 @@
   output:
     # min(6,000 / 12, 175) = 175.
     ri_works_dependent_care_deduction: 175.0000
+
+# 218-RICR-20-00-2.15.5(B)(2) caps each child's care separately.
+- name: Rhode Island partial charge with a parent answering no
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &ri_partial
+    people: &partial_people
+      parent: {age: 35, employment_income: 22_800, shares_childcare_bill: false}
+      child: {age: 4, pre_subsidy_childcare_expenses: 1_200}
+      sibling: {age: 8}
+    tax_units: &partial_units
+      family: &partial_members {members: [parent, child, sibling]}
+    spm_units: &partial_bill
+      family: {<<: *partial_members, childcare_expenses: 3_000}
+    households: &partial_home
+      family: {<<: *partial_members, state_code: RI}
+  output:
+    # min(1,200 / 12, 175) + min(1,800 / 12, 175) = 250.
+    ri_works_dependent_care_deduction: 250.0000
+    # 865 - ((22,800 / 12 - 525) / 2 - 250) = 427.50, or 5,130 a year.
+    ri_works: 427.5000
+
+- name: Rhode Island partial charge with a parent answering no beside a listed charge
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &partial_pair
+    people: {<<: *partial_people, other: *other, listed: *listed}
+    tax_units: {<<: *partial_units, neighbor: *neighbor}
+    spm_units: {<<: *partial_bill, neighbor: *ri_neighbor_total}
+    households: {<<: *partial_home, neighbor: *ri_neighbor}
+  output:
+    # 100 + 150 as above. The neighbor deducts min(6,000 / 12, 175).
+    ri_works_dependent_care_deduction: [250.0000, 175.0000]
+
+- name: Rhode Island partial charge for an infant
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_partial
+    people: &partial_infant
+      <<: *partial_people
+      child: {age: 1, pre_subsidy_childcare_expenses: 1_200}
+  output:
+    # min(1,200 / 12, 200) + min(1,800 / 12, 175) = 250.
+    ri_works_dependent_care_deduction: 250.0000
+    # Same three-person standard and wages: 865 - (687.50 - 250).
+    ri_works: 427.5000
+
+- name: Rhode Island partial charge for an infant beside a listed charge
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *partial_pair
+    people: {<<: *partial_infant, other: *other, listed: *listed}
+  output:
+    # 100 + 150 for the siblings and min(500, 175) for the neighbor.
+    ri_works_dependent_care_deduction: [250.0000, 175.0000]
+
+- name: Rhode Island partial charge with a teen answering no
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &partial_teen
+      parent: {age: 35, employment_income: 22_800}
+      child: {age: 4, pre_subsidy_childcare_expenses: 2_100}
+      sibling: {age: 8}
+      teen: {age: 14, shares_childcare_bill: false}
+    tax_units: *ri_unit
+    spm_units: &teen_bill
+      family: {members: [parent, child, sibling, teen], childcare_expenses: 4_200}
+    households: *ri_home
+  output:
+    # The two younger children each cost 2,100 / 12 = 175. Total 350.
+    ri_works_dependent_care_deduction: 350.0000
+
+- name: Rhode Island partial charge with a teen answering no beside a listed charge
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {<<: *partial_teen, other: *other, listed: *listed}
+    tax_units: *ri_pair
+    spm_units: {<<: *teen_bill, neighbor: *ri_neighbor_total}
+    households: {<<: *ri_home, neighbor: *ri_neighbor}
+  output:
+    # 175 + 175 for the siblings and min(500, 175) for the neighbor.
+    ri_works_dependent_care_deduction: [350.0000, 175.0000]
+
+- name: Rhode Island partial charge check one dollar below the listed cost
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &ri_edge
+    <<: *ri_partial
+    people:
+      <<: *partial_people
+      child: {age: 4, pre_subsidy_childcare_expenses: 2_100}
+    spm_units:
+      family: {<<: *partial_members, childcare_expenses: 2_099}
+  output:
+    # min(2,099 / 12, 175) = 174.9167.
+    ri_works_dependent_care_deduction: 174.9167
+
+- name: Rhode Island partial charge check at the listed cost
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_edge
+    spm_units:
+      family: {<<: *partial_members, childcare_expenses: 2_100}
+  output:
+    # min(2,100 / 12, 175) = 175.
+    ri_works_dependent_care_deduction: 175.0000
+
+- name: Rhode Island partial charge check one dollar above the listed cost
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *ri_edge
+    spm_units:
+      family: {<<: *partial_members, childcare_expenses: 2_101}
+  output:
+    # 175 for the named child plus 1 / 12 for the sibling = 175.0833.
+    ri_works_dependent_care_deduction: 175.0833

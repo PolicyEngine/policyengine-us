@@ -101,14 +101,18 @@ class ri_works_dependent_care_deduction(Variable):
         itemized_child_care = spm_unit.sum(
             where(child_recipient, min_(paid_care, child_cap), 0)
         )
-        # Once the family answers shares_childcare_bill and names a child in
-        # care, by a yes or by a charge, only the named children's caps count.
-        # Otherwise every child without an answer may be the one in care.
+        # Without a child's yes, a bill larger than the named charges can
+        # include care for a sibling whose share was left unanswered.
         sharing, year = "shares_childcare_bill", period.this_year
         answered = was_entered(person, sharing, year)
-        charged = person("pre_subsidy_childcare_expenses", year) > 0
-        named = child & ((answered & person(sharing, year)) | charged)
-        settled = spm_unit.any(answered) & spm_unit.any(named)
+        yes = answered & person(sharing, year)
+        charge = person("pre_subsidy_childcare_expenses", year)
+        named = child & (yes | (charge > 0))
+        unexplained = ~spm_unit.any(child & yes) & (
+            spm_unit("childcare_expenses", year)
+            > spm_unit.sum(where(named, max_(charge, 0), 0)) + 0.01
+        )
+        settled = spm_unit.any(answered) & spm_unit.any(named) & ~unexplained
         capped = child_recipient & where(spm_unit.project(settled), named, ~answered)
         # Annual unit totals lack recipient allocations. Use them only when
         # there is no itemized childcare for the month.
