@@ -9,6 +9,16 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def filers_may_stand_in(person, year, head_or_spouse, can_stand_in, ruled_out):
+    # A "no" bars the filers only if all give it, none is raising a
+    # grandchild and another adult at home could be the child's parent.
+    possible_adult = person("is_adult", year) & ~ruled_out
+    other_adult = person.spm_unit.sum(possible_adult) > person.tax_unit.sum(
+        possible_adult & head_or_spouse
+    )
+    return person.tax_unit.any(can_stand_in) | ~other_adult
+
+
 class ga_caps_is_parent(Variable):
     value_type = bool
     entity = Person
@@ -42,8 +52,9 @@ class ga_caps_is_parent(Variable):
         parent = (linked_child_count(person, year, family_child) > 0) | (
             unlinked & person.tax_unit.any(no_ids)
         )
-        # The Definitions make a parent "a parent by blood, marriage, or adoption",
-        # so the spouse on a parent's return is a parent too. The parent must be
+        # The Definitions make a parent "a parent by blood, marriage, or adoption;
+        # a legal guardian; or other person standing in loco parentis".
+        # The spouse on a parent's return is a parent too. The parent must be
         # the filer or spouse on that return, so a grandparent who claims a minor
         # parent doesn't count as that parent's spouse.
         head_or_spouse = person("is_tax_unit_head_or_spouse", year)
@@ -54,19 +65,30 @@ class ga_caps_is_parent(Variable):
         # spouse on a return that carries one of the family's children stands in.
         linked = linked_child_count(person, year) > 0
         reports_a_child = person.spm_unit.any(linked | unlinked)
-        # Only the prospective stand-in's own answer rules them out.
         # A blank on a joint return or in another home can also store 0 or False.
         own_children = person("own_children_in_household", year)
         no_children = reported(person, "own_children_in_household", year) & (
             own_children == 0
         )
         not_parent = reported(person, "is_parent", year) & ~person("is_parent", year)
-        can_stand_in = head_or_spouse & ~no_children & ~not_parent
-        stand_in = can_stand_in & person.tax_unit.any(family_child) & ~reports_a_child
-        # With no reported child counts, the filer can also stand in for
-        # the second parent when the only named parent files separately.
-        # A flag in another home must not decide the disability exception
-        # under 6.8.1.8. A parent on this return needs no such stand-in.
+        custody = person("is_grandparent_raising_grandchild", year)
+        raises_grandchild = person.tax_unit.any(head_or_spouse & custody)
+        can_stand_in = head_or_spouse & (
+            raises_grandchild | (~no_children & ~not_parent)
+        )
+        may_stand_in = filers_may_stand_in(
+            person, year, head_or_spouse, can_stand_in, no_children | not_parent
+        )
+        stand_in = (
+            head_or_spouse
+            & may_stand_in
+            & person.tax_unit.any(family_child)
+            & ~reports_a_child
+        )
+        # When the only named parent files separately, a claimant cannot
+        # stand in if is_parent identifies a parent at home, unless a filer
+        # raises the grandchild. An explicit flag in another home can mask
+        # is_parent, leaving the fallback below in place.
         first_id = person("parent_1_id", year)
         second_id = person("parent_2_id", year)
         one_id = (first_id != 0) ^ (second_id != 0)
@@ -75,7 +97,6 @@ class ga_caps_is_parent(Variable):
         # nor a joint filer can stand in unless the grandparent has custody.
         first, second = co_resident_parent_indices(person, year)
         named = np.maximum(first, second)
-        custody = person("is_grandparent_raising_grandchild", year)
         relative = np.zeros(person.count, dtype=bool)
         for filer in group_member_indices(person.tax_unit):
             candidate = (filer >= 0) & head_or_spouse[filer] & ~custody[filer]
@@ -97,6 +118,7 @@ class ga_caps_is_parent(Variable):
             & person.tax_unit.any(family_child & one_id & ~relative)
             & ~person.tax_unit.any(parent)
             & person.spm_unit.any(parent)
+            & (raises_grandchild | ~person.spm_unit.any(person("is_parent", year)))
             & ~person.spm_unit.any(reported_child)
         )
         return parent | parent_by_marriage | stand_in

@@ -794,11 +794,8 @@
     people:
       <<: *claimants
       adult: &unrelated {<<: *disabled, parent_1_id: 0}
-  output: &working
-    # With a presumed working parent, Appendix D gives a weekly fee
-    # of floor(15,600 * .05 / 52) = 15. 6,000 - 52 * 15 = 5,220.
-    ga_caps_is_parent: {2026-01: [true, true, false]}
-    ga_child_care_subsidies: 5220.0000
+  # §§5.4.3 B, 6.8.1.8. Only the mother is named. 0 months * 500 = 0.
+  output: *alone
 
 - name: Second parent - an unmarried father claims the child.
   period: 2026
@@ -809,8 +806,12 @@
       <<: *claimants
       parent: &father {<<: *claimant, age: 30}
       adult: *unrelated
-  # §6.8.1.8 permits the working father. 6,000 - 52 * 15 = 5,220.
-  output: *working
+      child: {<<: *claimed_child, parent_1_id: 2, parent_2_id: 1}
+  output: &working
+    # §6.8.1.8 permits the working father. Appendix D gives
+    # floor(15,600 * .05 / 52) = 15. 6,000 - 52 * 15 = 5,220.
+    ga_caps_is_parent: {2026-01: [true, true, false]}
+    ga_child_care_subsidies: 5220.0000
 
 - name: Second parent - a grandmother raising the child has custody.
   period: 2026
@@ -866,7 +867,7 @@
       <<: *claimants
       dad: *father
       mom: *unrelated
-      kid: *claimed_child
+      kid: {<<: *claimed_child, parent_2_id: 1}
     tax_units: &returns
       <<: *separate
       third: {members: [dad, kid]}
@@ -895,7 +896,7 @@
     people:
       dad: *father
       mom: *unrelated
-      kid: *claimed_child
+      kid: {<<: *claimed_child, parent_2_id: 1}
       parent: *claimant
       adult: *disabled
       child: *claimed_child
@@ -931,7 +932,7 @@
   # §6.8.1.8. The aunt's work cannot qualify the mother, 0 * 500 = 0.
   output: *alone
 
-- name: Claimant answers - both blank fit a working father.
+- name: Claimant answers - both blank keep the named mother alone.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -941,8 +942,8 @@
       adult: *unrelated
       child: *claimed_child
   output:
-    # Appendix D. 6,000 - 52 * floor(15,600 * .05 / 52) = 5,220.
-    <<: *working
+    # §6.8.1.8. Only the disabled mother is named. 0 months * 500 = 0.
+    <<: *alone
     ga_caps_countable_income: {2026-01: 1300.0000} # 15,600 / 12
 
 - name: Claimant answers - zero count before another home reporting both.
@@ -1019,7 +1020,8 @@
       mom: *unrelated
       kid: *claimed_child
   output:
-    # Presumed father 6,000 - 52 * 15 = 5,220. Aunt 0 * 500 = 0.
+    # The other home's explicit flag masks is_parent here.
+    # Blank answers give 6,000 - 52 * 15 = 5,220. Aunt 0 * 500 = 0.
     ga_child_care_subsidies: [5220.0000, 0.0000]
 
 - name: Claimant answers - blanks after another home reporting both.
@@ -1035,7 +1037,8 @@
       adult: *unrelated
       child: *claimed_child
   output:
-    # Aunt 0 * 500 = 0. Presumed father 6,000 - 52 * 15 = 5,220.
+    # The other home's explicit flag masks is_parent here.
+    # Aunt 0 * 500 = 0. Blank answers give 6,000 - 52 * 15 = 5,220.
     ga_child_care_subsidies: [0.0000, 5220.0000]
 
 - name: Claimant answers - without parent IDs only the joint filer leaves both blank.
@@ -1051,5 +1054,143 @@
       couple: {members: [parent, adult]}
       c: {members: [child]}
   output:
-    # §5.4. Only the spouse with no answer can stand in.
-    ga_caps_is_parent: {2026-01: [false, true, false]}
+    # The Definitions count a parent's spouse as a parent, so both stand in.
+    ga_caps_is_parent: {2026-01: [true, true, false]}
+
+- name: Caretaker entries - grandparents raising a child report no own children.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &grandparents
+    <<: *one
+    people:
+      parent: &retired
+        <<: *parent
+        age: 62
+        is_disabled: true
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 0
+      adult: &earner {<<: *parent, age: 63, own_children_in_household: 0}
+      child: *child
+    marital_units: &married
+      couple: {members: [parent, adult]}
+      c: {members: [child]}
+  output: &caretakers
+    # Definitions and §6.8.1.8. Both stand in. Appendix D gives
+    # floor(18,000 * .05 / 52) = 17 per week. 11,000 - 52 * 17 = 10,116.
+    ga_caps_is_parent: {2026-01: [true, true, false]}
+    ga_child_care_subsidies: 10116.0000
+
+- name: Caretaker entries - grandparents also report raising their grandchild.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandparents
+    people:
+      parent: {<<: *retired, is_grandparent_raising_grandchild: true}
+      adult: {<<: *earner, is_grandparent_raising_grandchild: true}
+      child: *child
+  # §5.4.3 C and Appendix D. 11,000 - 52 * 17 = 10,116.
+  output: *caretakers
+
+- name: Caretaker entries - a student aunt raises her niece without another adult at home.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      aunt:
+        <<: *parent
+        age: 22
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 30
+        is_full_time_student: true
+        own_children_in_household: 0
+      niece: {<<: *child, has_developmental_delay: false}
+    tax_units:
+      return: {members: [aunt, niece]}
+    spm_units:
+      unit: {<<: *unit, members: [aunt, niece]}
+    households:
+      home: {<<: *home, members: [aunt, niece]}
+  output:
+    # Student parent priority. Appendix D for two gives
+    # floor(24,000 * .07 / 52) = 32. 11,000 - 52 * 32 = 9,336.
+    ga_child_care_subsidies: 9336.0000
+
+- name: Caretaker entries - a working stepfather reports zero and the disabled mother leaves both blank.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandparents
+    people:
+      parent: {<<: *earner, age: 30}
+      adult: {<<: *parent, age: 30, is_disabled: true, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: *child
+  # Parent by marriage under the Definitions. 11,000 - 52 * 17 = 10,116.
+  output: *caretakers
+
+- name: Caretaker entries - an aunt reports zero beside a disabled mother without parent IDs.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      parent: {<<: *parent, age: 30, employment_income: 15_600, own_children_in_household: 0}
+      adult: {<<: *parent, age: 26, is_disabled: true, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: *child
+  output:
+    # §6.8.1.8. The aunt cannot qualify the mother. 0 months * 500 = 0.
+    ga_child_care_subsidies: 0.0000
+
+- name: Caretaker entries - a claimant with practice profit and only the disabled mother named.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      parent: {<<: *father, employment_income: 0, sstb_self_employment_income: 96_000}
+      adult: *unrelated
+      child: *claimed_child
+  # §6.8.1.8. No working second parent identified. 0 months * 500 = 0.
+  output: *alone
+
+- name: Caretaker entries - both named parents count even with a 14-year age gap.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *nine
+    people:
+      parent: {<<: *identified, age: 42, employment_income: 24_000}
+      adult: {<<: *parent, age: 18, person_id: 2, employment_income: 0}
+      child: {<<: *linked, parent_2_id: 2}
+  output:
+    # Appendix D for three. floor(24,000 * .05 / 52) = 23.
+    # 11,000 - 52 * 23 = 9,804.
+    ga_child_care_subsidies: 9804.0000
+
+- name: Caretaker entries - grandparents raise a child beside an uncle reporting zero own children.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandparents
+    people:
+      parent: *retired
+      adult: *earner
+      child: *child
+      uncle: {<<: *parent, age: 30, employment_income: 12_000, own_children_in_household: 0}
+    tax_units:
+      return: {members: [parent, adult, child]}
+      other: {members: [uncle]}
+    marital_units:
+      <<: *married
+      u: {members: [uncle]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, adult, child, uncle]}
+    households:
+      home: {<<: *home, members: [parent, adult, child, uncle]}
+  output:
+    # §5.4 excludes the uncle, giving 11,000 - 52 * 17 = 10,116.
+    # With his income still counted, Appendix D gives floor(30,000 * .05 / 52)
+    # = 28 per week, so 11,000 - 52 * 28 = 9,544.
+    ga_caps_is_parent: {2026-01: [true, true, false, false]}
+    ga_child_care_subsidies: 9544.0000

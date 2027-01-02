@@ -1,1 +1,0 @@
-Ohio and Georgia now count profit from specified service businesses when determining child care aid. Georgia also counts farm profit. A Georgia parent with $90,000 in practice profit and a four-year-old with an $11,000 annual child care bill no longer receives $11,000 a year in aid.
