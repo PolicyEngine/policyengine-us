@@ -22,6 +22,11 @@ class ca_capi_person(Variable):
     value_type = float
     entity = Person
     label = "California CAPI amount per person"
+    documentation = (
+        "Enter each month's payment, and $0 for months and people without one. "
+        "A yearly amount is spread evenly over twelve months. If one person in "
+        "the family has an entry, a blank for the spouse counts as $0."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = "ca_capi_eligible_person"

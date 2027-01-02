@@ -2,4 +2,4 @@ Alameda County General Assistance now keeps the CAPI amount entered for one pers
 
 Without a family total, reported payments still count when family savings exceed the CAPI limit. In 2026, an adult reporting full CAPI whose grown child has $2,000.01 in savings gets $0 in General Assistance.
 
-An undocumented relative no longer receives a calculated share of the family total. In 2026, a grown child who alone can receive the family's $4,032 in CAPI gets $0 in General Assistance.
+An undocumented relative gets no share of the family total. In 2026, a grown child who alone can receive the family's $4,032 in CAPI gets $0 in General Assistance.
