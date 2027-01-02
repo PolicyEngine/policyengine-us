@@ -63,11 +63,11 @@ def family_members(spm_unit, period, fee_applicant=None):
     if fee_applicant is None:
         child = child & (applicants | theirs | claimed | ~named)
     else:
-        # Assess one applicant at a time. A dependent adult on the return
-        # need not be the applicant's child. Follow resident links below
-        # to include the other parent and siblings on separate returns.
+        # Manual §2.5.5 counts "Adults in the household who are dependents
+        # of the applicant".
         unlinked = ~named & person("is_child", year) & ~children_in_care(person, period)
-        child = child & (theirs | matched | (unlinked & claimed))
+        joins = unlinked | (dependent & ~person("is_child", year))
+        child = child & (theirs | matched | (joins & claimed))
 
     parents = applicants.copy()
     for parent, linked in links:
