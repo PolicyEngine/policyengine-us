@@ -520,3 +520,156 @@
       c: *child
   # January 2024 follows May 2023 and 6 x $3,000 = $18,000.
   output: *on
+
+- name: Monthly grants and SNAP with the January-only recipient first
+  period: 2026
+  input:
+    people:
+      jan: &jan_parent
+        age: 30
+        taxable_interest_income: 5088
+        unemployment_compensation: 44000
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 4000, 2026-03: 4000, 2026-04: 4000, 2026-05: 4000, 2026-06: 4000, 2026-07: 4000, 2026-08: 4000, 2026-09: 4000, 2026-10: 4000, 2026-11: 4000, 2026-12: 4000}
+      a: *child
+      ohio: &oh_parent
+        age: 30
+        unemployment_compensation: 12000
+        monthly_unemployment_compensation: {2026-01: 4000, 2026-02: 4000, 2026-03: 4000, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b: *child
+      jersey: &nj_parent
+        age: 30
+        unemployment_compensation: 11424
+        monthly_unemployment_compensation: {2026-01: 2856, 2026-02: 2856, 2026-03: 2856, 2026-04: 2856, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      d: *child
+      mexico: &nm_parent
+        age: 30
+        unemployment_compensation: 11520
+        monthly_unemployment_compensation: {2026-01: 2880, 2026-02: 2880, 2026-03: 2880, 2026-04: 2880, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      e: *child
+    tax_units: &forward
+      first: &first {members: [jan, a]}
+      second: &second {members: [ohio, b]}
+      third: &third {members: [jersey, d]}
+      fourth: &fourth {members: [mexico, e]}
+    spm_units: *forward
+    households:
+      first: &first_home {<<: *first, state_code: NJ}
+      second: &second_home {<<: *second, state_code: OH}
+      third: &third_home {<<: *third, state_code: NJ}
+      fourth: &fourth_home {<<: *fourth, state_code: NM}
+  output:
+    # NJ $425 - $5,088/12 = $1 in January only. Other grants:
+    # OH 9 x $521, NJ 8 x $425, NM 8 x $439.
+    tanf: [1, 4689, 3400, 3512]
+    snap_countable_tanf:
+      2026-01: [1, 0, 0, 0]
+      2026-02: [0, 0, 0, 0]
+      2026-04: [0, 521, 0, 0]
+      2026-05: [0, 521, 425, 439]
+      2026: [1, 4689, 3400, 3512]
+    # 7 CFR 273.10(c)(2)(i), (e)(2)(ii). Subtract ceil(30% of income
+    # above $209) from $546, then use $217 and $562 from October.
+    # $4,424 and $4,000 fail gross income. The other two paid months'
+    # budgets reach the $24 minimum, raised to $95 in NJ.
+    # NJ January $546 - ceil(.30 x ($424 + $1 - $209)) = $481.
+    # OH 6 x 452 + 3 x 470. NJ 4 x 95 + 5 x 481 + 3 x 499.
+    # NM 4 x 24 + 5 x 477 + 3 x 495.
+    snap:
+      2026-01: [481, 0, 95, 24]
+      2026-02: [0, 0, 95, 24]
+      2026-04: [0, 452, 95, 24]
+      2026-05: [0, 452, 481, 477]
+      2026-10: [0, 470, 499, 495]
+      2026: [481, 4122, 4282, 3966]
+
+- name: Monthly grants and SNAP with the January-only recipient last
+  period: 2026
+  input:
+    people:
+      mexico: *nm_parent
+      e: *child
+      jersey: *nj_parent
+      d: *child
+      ohio: *oh_parent
+      b: *child
+      jan: *jan_parent
+      a: *child
+    tax_units: &reverse_grants
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *first
+    spm_units: *reverse_grants
+    households:
+      fourth: *fourth_home
+      third: *third_home
+      second: *second_home
+      first: *first_home
+  output:
+    # Same four budgets above, in reverse order.
+    tanf: [3512, 3400, 4689, 1]
+    snap_countable_tanf:
+      2026-01: [0, 0, 0, 1]
+      2026-05: [439, 425, 521, 0]
+    snap:
+      2026-01: [24, 95, 0, 481]
+      2026-02: [24, 95, 0, 0]
+      2026: [3966, 4282, 4122, 481]
+
+- name: Monthly grants and SNAP preserve an annual cash override
+  period: 2026
+  input:
+    <<: *nj
+    people: {p: *jan_parent, c: *child}
+    spm_units: {u: {members: [p, c], tanf: 1200}}
+  output:
+    # No dates for the entered grant. Count $1,200 / 12 throughout.
+    snap_counts_pay_by_month: false
+    snap_countable_tanf: {2026-01: 100, 2026-02: 100, 2026-12: 100}
+
+- name: Monthly grants and SNAP with a raise over six paid months
+  period: 2026
+  input:
+    <<: *nm
+    people:
+      p:
+        age: 30
+        employment_income: 9400
+        monthly_employment_income: {2026-01: 1566.67, 2026-02: 1566.67, 2026-03: 1566.67, 2026-04: 1566.67, 2026-05: 1566.66, 2026-06: 1566.66, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # ($9,400/6 - $125)/2 exceeds $439 even before the raise.
+    # Six unchanged grants. SNAP falls 6 x $40 (30% x 80% x $1,000/6).
+    # Modified gross income $12,034 to $13,034 cuts NM's rebate $219 to $201.
+    # Payroll $76.50 + SNAP $240 + rebate $18 less EITC $340, NM match
+    # $85 and refundable child credit $150 gives -$240.50 per $1,000.
+    nm_works: 2634
+    marginal_tax_rate: [-0.2405, 0.0000]
+
+- name: Monthly grants and SNAP at the New Jersey cash cutoff
+  period: 2026
+  input:
+    people:
+      low: {<<: *jan_parent, taxable_interest_income: 5099.88}
+      a: *child
+      at: {<<: *jan_parent, taxable_interest_income: 5100}
+      b: *child
+      high: {<<: *jan_parent, taxable_interest_income: 5100.12}
+      d: *child
+    tax_units: &cutoffs
+      below: &below_cash {members: [low, a]}
+      equal: &equal_cash {members: [at, b]}
+      above: &above_cash {members: [high, d]}
+    spm_units: *cutoffs
+    households:
+      below: {<<: *below_cash, state_code: NJ}
+      equal: {<<: *equal_cash, state_code: NJ}
+      above: {<<: *above_cash, state_code: NJ}
+  output:
+    # $425 less annual interest / 12 ($424.99, $425, $425.01), floored
+    # at zero. Even the penny grant belongs only to January.
+    snap_countable_tanf:
+      2026-01: [0.0100, 0.0000, 0.0000]
+      2026-02: [0.0000, 0.0000, 0.0000]
+    # All three have a $65 contribution in January and fail gross income after.
+    snap: [481, 481, 481]
