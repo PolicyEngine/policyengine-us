@@ -1,3 +1,14 @@
+## [2.307.11] - 2027-01-02
+
+### Fixed
+
+- Kentucky's state supplement counts wages in the months in which they're paid if somebody without business income enters `ssi_earned_income` for months after January and the entries add up to the year's wages.
+  New Hampshire pays disability aid through the whole month in which a recipient turns 65.
+- Count qualifying children who turn 13 toward the federal child and dependent care credit when a monthly age or birthday shows they were under 13. Apply the residence and relationship tests and allow the employer benefit exclusion for reported qualified care before the birthday when earnings support it. For a spouse who studies full time or can't care for themselves, the earnings limit of that exclusion still leaves the child who turns 13 out. A parent earning $60,000 who pays $6,000 for a younger child can receive $2,100 instead of $1,050 in 2026.
+
+  With two qualifying children and $6,000 of care in 2021, the credit can rise from $1,500 to $3,000 even when a spouse studied for only five months ($1,250 due) or $2,000 of employer benefits were excludable but qualified expenses were omitted ($2,000 due). Enter the five-month earnings limit or the qualified expenses, respectively.
+
+
 ## [2.307.10] - 2027-01-02
 
 ### Fixed
