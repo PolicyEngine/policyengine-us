@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values, reported
+from policyengine_us.tools.period_branch import get_override_branch
+from policyengine_core.periods import period as to_period
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     _entered_status,
     ssi_age_reached,
@@ -77,14 +80,52 @@ class nc_sa_eligible(Variable):
             month >= birth_month - first,
             ssi_age_reached(person, period, parameters),
         )
-        aged = ((age >= aged_threshold) & reached) | early
-        # Only below the annual threshold can a positive composite status
-        # establish blindness or disability without also meaning age alone.
-        entered_non_age = (
-            entered
-            & (annual_age < aged_threshold)
-            & person("is_ssi_aged_blind_disabled", year)
+        # An age reported on the first of the month can still be 64.
+        aged = (reached & ((age >= aged_threshold) | (birth_month == month))) | early
+        # SA-3100 II.A.1. A yearly status can cover disability or blindness
+        # throughout the year even when the applicant also turns 65.
+        name = "is_ssi_aged_blind_disabled"
+        status = person(name, year)
+        age_only = (
+            reported(person, "is_disabled", year)
+            & ~person("is_disabled", year)
+            & reported(person, "is_blind", year)
+            & ~person("is_blind", year)
         )
+        turning = annual_age == aged_threshold
+        entered_non_age = (
+            entered & status & ((annual_age < aged_threshold) | (turning & ~age_only))
+        )
+        # Core stores this yearly variable under the first month entered.
+        # Use the original monthly answers when they differ from that value.
+        answers = entered_values(person, name, period)
+        if answers is None:
+            situation = person.simulation.situation_input or {}
+            flat = situation.get(name)
+            if isinstance(flat, dict):
+                answers = [
+                    next((v for k, v in flat.items() if to_period(k) == period), None)
+                ] * person.count
+        if answers is not None:
+            yes = turning & np.array([v is not None and bool(v) for v in answers])
+            no = turning & np.array([v is not None and not v for v in answers])
+            entered_non_age = (entered_non_age | (yes & ~age_only)) & ~no
+            aged &= ~no
+            # SSI masks countable income when the stored status is false.
+            # Recompute that test for the applicants who reported true here.
+            if np.any(yes & ~status):
+                branch = get_override_branch(
+                    person.simulation,
+                    "nc_sa_monthly_status",
+                    year,
+                    {name: status | yes},
+                )
+                over_income_for_ssi = where(
+                    yes & ~status,
+                    branch.person("ssi_amount_if_eligible", period)
+                    <= branch.person("ssi_countable_income_monthly", period),
+                    over_income_for_ssi,
+                )
         aged_blind_disabled = (
             aged
             | entered_non_age

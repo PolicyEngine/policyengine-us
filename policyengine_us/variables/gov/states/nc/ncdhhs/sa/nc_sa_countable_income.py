@@ -86,14 +86,14 @@ class nc_sa_countable_income(Variable):
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         age = each_age_in_month(person, period)
         birth_month, first = sa_birthday(person, period, aged_threshold, age)
-        # 20 CFR 416.120(c)(4): a first-day birthday advances attainment
-        # one month, even if the reported age still reflects the birthday.
+        # A first-of-month age can still be 64 in the attainment month.
+        # 20 CFR 416.120(c)(4) advances first-day birthdays by one month.
         month = period.start.month
-        early = first & (birth_month == month + 1)
         under_age_limit = where(
-            (birth_month > 0) & ~has_monthly_age(person, period),
-            month < birth_month - first,
-            (age < aged_threshold) & ~early,
+            birth_month > 0,
+            (month < birth_month - first)
+            & (~has_monthly_age(person, period) | (age < aged_threshold)),
+            age < aged_threshold,
         )
         blind = person("is_blind", period.this_year)
         disabled = person("meets_ssi_disability_criteria", period.this_year) | blind

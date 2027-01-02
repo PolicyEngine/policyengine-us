@@ -323,7 +323,7 @@
     # July 1 attainment. (1,467 - 1,080) x 6 = 2,322.
     nc_sa: {2026-06: 0, 2026-07: 387, 2026: 2_322}
 
-- name: SA attainment, entered SSI status covers a younger adult but cannot advance a July birthday.
+- name: SA attainment, annual SSI status covers both a younger adult and a July retiree.
   period: 2026
   input:
     people:
@@ -342,13 +342,12 @@
       first: {members: [survivor], state_code: NC}
       second: {members: [retiree], state_code: NC}
   output:
-    # SA-3100 II.A.1: at 50 the status establishes blindness or disability.
-    # At annual age 65 it can mean age alone. 1,467 - (1,100 - 20) = 387
-    # for 12 months (4,644) and 6 months (2,322), respectively.
+    # SA-3100 II.A.1. Neither applicant rules out year-round disability.
+    # 1,397 + 70 - (13,200 / 12 - 20) = 387 for all 12 months each.
     nc_sa:
-      2026-06: [387, 0]
+      2026-06: [387, 387]
       2026-07: [387, 387]
-      2026: [4_644, 2_322]
+      2026: [4_644, 4_644]
 
 - name: SA attainment, joint SSI claim leaves July birth month in force without monthly ages.
   period: 2026
@@ -562,7 +561,168 @@
       b: {members: [composite], state_code: NC}
       c: {members: [disabled], state_code: NC}
   output:
-    # SA-3100 II.A.1: (1,517 - 1,180) x 6 for age alone, x 12 with
-    # independent disability. Composite status alone cannot distinguish them.
+    # SA-3100 II.A.1. Both annual statuses cover all twelve months.
+    # (1,447 + 70 - (14,400 / 12 - 20)) x 12 = 4,044 each.
     nc_sa:
-      2027: [2_022, 4_044]
+      2027: [4_044, 4_044]
+
+- name: SA closing, annual status and explicit age alone in separate households.
+  period: 2027
+  input:
+    people:
+      unknown:
+        <<: &december_status
+          <<: *enhanced
+          social_security_retirement: 14_496
+          social_security_birth_month: 12
+          social_security_birth_day: 1
+          is_ssi_aged_blind_disabled: true
+      aged:
+        <<: *december_status
+        is_disabled: false
+        is_blind: false
+      partial:
+        <<: *december_status
+        is_disabled: false
+    marital_units:
+      a: {members: [unknown]}
+      b: {members: [aged]}
+      c: {members: [partial]}
+    households:
+      a: {members: [unknown], state_code: NC}
+      b: {members: [aged], state_code: NC}
+      c: {members: [partial], state_code: NC}
+  output:
+    # SA-3100, SA-3110. 1,857 + 70 - (14,496 / 12 - 20) = 739.
+    # Annual status covers 12 x 739 unless both other grounds are ruled
+    # out. December 1 means November 30 attainment, giving 2 x 739.
+    nc_sa:
+      2027-10: [739, 0, 739]
+      2027-11: [739, 739, 739]
+      2027: [8_868, 1_478, 8_868]
+
+- name: SA closing, first-of-month ages and dates around January 31.
+  period: 2027
+  input:
+    people:
+      earlier:
+        <<: &first_of_month
+          <<: *basic
+          monthly_age: *february
+        ss_calculator_birth_date: "1962-01-30"
+      exact:
+        <<: *first_of_month
+        ss_calculator_birth_date: "1962-01-31"
+      parts:
+        <<: *basic
+        age_in_month: *february
+        social_security_birth_month: 1
+        social_security_birth_day: 31
+      following:
+        <<: *first_of_month
+        social_security_birth_month: 2
+        social_security_birth_day: 1
+      second:
+        <<: *first_of_month
+        social_security_birth_month: 2
+        social_security_birth_day: 2
+      undated:
+        <<: *first_of_month
+      day_only:
+        <<: *basic
+        social_security_birth_day: 1
+        monthly_age: {2027-01: 64}
+    marital_units:
+      a: {members: [earlier]}
+      b: {members: [exact]}
+      c: {members: [parts]}
+      d: {members: [following]}
+      e: {members: [second]}
+      f: {members: [undated]}
+      g: {members: [day_only]}
+    households:
+      a: {members: [earlier], state_code: NC}
+      b: {members: [exact], state_code: NC}
+      c: {members: [parts], state_code: NC}
+      d: {members: [following], state_code: NC}
+      e: {members: [second], state_code: NC}
+      f: {members: [undated], state_code: NC}
+      g: {members: [day_only], state_code: NC}
+  output:
+    # SA-3110 and 20 CFR 416.120(c)(4). January 30 through February 1
+    # mean January attainment. February 2 and March 1 mean February.
+    # The last two entries cannot rule out those later birthdays.
+    # 1,447 + 70 - (14,400 / 12 - 20) = 337. 12 x 337 or 11 x 337.
+    nc_sa:
+      2027-01: [337, 337, 337, 337, 0, 0, 0]
+      2027: [4_044, 4_044, 4_044, 4_044, 3_707, 3_707, 3_707]
+
+- name: SA closing, work expenses at attainment and with a missing birth day.
+  period: 2027
+  input:
+    people:
+      january:
+        <<: *employed
+        monthly_age: *february
+        ss_calculator_birth_date: "1962-01-31"
+        is_blind: true
+      first:
+        <<: &february_worker
+          <<: *employed
+          monthly_age: *february
+          social_security_birth_month: 2
+        social_security_birth_day: 1
+        is_blind: true
+      blind:
+        <<: *february_worker
+        is_blind: true
+      disabled:
+        <<: *february_worker
+        meets_ssi_disability_criteria: true
+    marital_units:
+      a: {members: [january]}
+      b: {members: [first]}
+      c: {members: [blind]}
+      d: {members: [disabled]}
+    households:
+      a: {members: [january], state_code: NC}
+      b: {members: [first], state_code: NC}
+      c: {members: [blind], state_code: NC}
+      d: {members: [disabled], state_code: NC}
+  output:
+    # SA-3220. 1,517 - (920 - 20 + (600 - 65) / 2) = 349.50, rounded
+    # to 350. January attainment gives 12 x 350. Without day one, allow
+    # January expenses under 42 USC 1382a(b)(4) as for February 2.
+    # Add 50 for blindness or 50 / 2 for other disability.
+    nc_sa:
+      2027-01: [350, 350, 400, 375]
+      2027: [4_200, 4_200, 4_250, 4_225]
+
+- name: SA closing, monthly status rules out the months before attainment.
+  period: 2027
+  input:
+    people:
+      applicant:
+        <<: *enhanced
+        social_security_retirement: 14_496
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        is_ssi_aged_blind_disabled:
+          2027-01: false
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: false
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: true
+          2027-12: true
+    households:
+      home: {members: [applicant], state_code: NC}
+  output:
+    # SA-3110. December 1 means November 30 attainment.
+    # (1,857 + 70 - (14,496 / 12 - 20)) x 2 = 1,478.
+    nc_sa: {2027-10: 0, 2027-11: 739, 2027: 1_478}
