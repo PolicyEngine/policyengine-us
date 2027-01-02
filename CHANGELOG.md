@@ -1,3 +1,12 @@
+## [2.306.92] - 2027-01-02
+
+### Fixed
+
+- North Carolina LIEAP counts a household as an applicant of December, with SSI of that December in the medical deduction, only if a member was 60 in that month or gets services for disabled adults. The entered age in December decides, and otherwise the yearly age less one.
+- New Hampshire's cash aid (FANF) now counts a month on aid that is entered after the simulation is built when it asks who received aid in the last six months.
+  From July 2017, a grandparent whose only reported child is the grown parent no longer counts as the grandchild's parent, also if they are less than 12 years apart. Every child at home needs a parent ID for that.
+
+
 ## [2.306.91] - 2027-01-02
 
 ### Fixed
