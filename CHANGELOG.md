@@ -1,3 +1,11 @@
+## [2.307.8] - 2027-01-02
+
+### Fixed
+
+- Married dependents can no longer deduct self-employed medical insurance premiums when a spouse who heads another return has an employer family plan that they can join.
+- Decide whether a child has Medicaid or CHIP, for a parent's Medicaid and for Texas Lifeline, from modeled enrollment, not from a survey answer. To tell the model that someone has Medicaid or CHIP, set `receives_medicaid` or `receives_chip`.
+
+
 ## [2.307.7] - 2027-01-02
 
 ### Fixed
