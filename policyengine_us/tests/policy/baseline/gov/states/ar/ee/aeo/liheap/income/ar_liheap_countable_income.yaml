@@ -1014,3 +1014,19 @@
         state_code: AR
   output:
     ar_liheap_countable_income: 9_600
+
+- name: Dependent college and nondependent secondary students keep their exemptions until birthdays.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR]
+    age: [23, 23.99, 24, 18, 18.99, 19]
+    is_tax_unit_dependent: [true, true, true, false, false, false]
+    is_full_time_college_student: [true, true, true, false, false, false]
+    is_in_secondary_school: [false, false, false, true, true, true]
+    employment_income: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    ssi: [0, 0, 0, 0, 0, 0]
+    tanf: [0, 0, 0, 0, 0, 0]
+  output:
+    # Sections 17 and 4.7 exclude wages through ages 23 and 18 respectively.
+    # On the next birthday the 20% disregard leaves $1,200 x 0.8 = $960.
+    ar_liheap_countable_income: [0, 0, 960, 0, 0, 960]

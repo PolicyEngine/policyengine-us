@@ -1583,3 +1583,101 @@
   output:
     # 25% of 1,200 and 10% of 2,000.
     nm_medical_care_expense_deduction: [300, 200]
+
+- name: A payer answer applies only to its own return at zero income or a loss.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, other_medical_expenses: 800, health_insurance_premiums: 1_200}
+      ac: {age: 8, other_medical_expenses: 1_600}
+      b: {age: 35, other_medical_expenses: 800}
+      bc: {age: 8, other_medical_expenses: 1_600}
+      c: {age: 35, other_medical_expenses: 800}
+      cc: {age: 8, other_medical_expenses: 1_600}
+      d: {age: 35, other_medical_expenses: 800}
+      dc: {age: 8, other_medical_expenses: 1_600}
+      e: {age: 35, other_medical_expenses: 800}
+      ec: {age: 8, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 200}
+      f: {age: 35, other_medical_expenses: 800}
+      fc: {age: 8, other_medical_expenses: 1_600}
+    tax_units:
+      a: {members: [a, ac], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 0}
+      b: {members: [b, bc], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 400}
+      c: {members: [c, cc], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 1_600}
+      d: {members: [d, dc], adjusted_gross_income: 0, tax_unit_itemizes: false}
+      e: {members: [e, ec], adjusted_gross_income: -1, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 0}
+      f: {members: [f, fc], adjusted_gross_income: 1, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 0}
+    households:
+      a: {members: [a, ac], state_code: NM}
+      b: {members: [b, bc], state_code: NM}
+      c: {members: [c, cc], state_code: NM}
+      d: {members: [d, dc], state_code: NM}
+      e: {members: [e, ec], state_code: NM}
+      f: {members: [f, fc], state_code: NM}
+  output:
+    # 25% of $2,400 less $0, $400 or $1,600. No premiums at zero AGI.
+    # Blank keeps $800. The loss excludes $200 and $1 AGI allows all care.
+    nm_medical_care_expense_deduction: [600, 500, 200, 200, 550, 600]
+
+- name: The supplied medical subtotal already excludes the dependent payment.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, other_medical_expenses: 800}
+      b: {age: 8, other_medical_expenses: 1_600}
+    tax_units:
+      family:
+        members: [a, b]
+        adjusted_gross_income: 0
+        tax_unit_dependent_paid_other_medical_expenses: 400
+        itemized_medical_expenses: 2_000
+        tax_unit_itemizes: true
+        medical_expense_deduction: 600
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # 25% of ($2,000 - $600 federal deduction), with $400 removed only once.
+    nm_medical_care_expense_deduction: 350
+
+- name: The medical deduction has expired even with an explicit payer.
+  period: 2025
+  input:
+    state_code: NM
+    adjusted_gross_income: 0
+    other_medical_expenses: 800
+    tax_unit_dependent_paid_other_medical_expenses: 0
+    tax_unit_itemizes: false
+  output:
+    # $800 x 0% after expiration.
+    nm_medical_care_expense_deduction: 0
+
+- name: A dependent who paid for care that doesn't count leaves the filers their own care.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35, other_medical_expenses: 800}
+      ac: {age: 8, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 200}
+      b: {age: 35, other_medical_expenses: 800}
+      bc: {age: 8, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 200}
+      c: {age: 35, other_medical_expenses: 800}
+      cc: {age: 8, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 200}
+      d: {age: 35, other_medical_expenses: 800}
+      dc: {age: 8, other_medical_expenses: 1_600, nm_medical_expenses_not_counted: 200}
+    tax_units:
+      a: {members: [a, ac], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 1_600}
+      b: {members: [b, bc], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 1_400}
+      c: {members: [c, cc], adjusted_gross_income: 0, tax_unit_itemizes: false, tax_unit_dependent_paid_other_medical_expenses: 1_399}
+      d: {members: [d, dc], adjusted_gross_income: 0, tax_unit_itemizes: false}
+    households:
+      a: {members: [a, ac], state_code: NM}
+      b: {members: [b, bc], state_code: NM}
+      c: {members: [c, cc], state_code: NM}
+      d: {members: [d, dc], state_code: NM}
+  output:
+    # $800 of own care and $1,600 - $200 = $1,400 of the child's care count.
+    # The child paid $1,600: 25% of $800 = $200, not 25% of $2,200 - $1,600.
+    # The child paid $1,400: 25% of $2,200 - $1,400 = $200.
+    # The child paid $1,399: 25% of $2,200 - $1,399 = $200.25.
+    # No entry: 25% of the filer's own $800 = $200.
+    nm_medical_care_expense_deduction: [200, 200, 200.25, 200]

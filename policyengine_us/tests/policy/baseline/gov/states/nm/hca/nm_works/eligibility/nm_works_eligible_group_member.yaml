@@ -1,0 +1,302 @@
+- name: An entry of status for one parent leaves the others their immigration status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 35}, is_citizen_or_legal_immigrant: {2026: true}}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      c: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      d: {age: {2026: 35}, is_citizen_or_legal_immigrant: {2026: true}}
+      e: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      f: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      g: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      h: {age: {2026: 35}}
+      i: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      j: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      entered: {members: [a, b, c]}
+      mixed: {members: [d, e, f, g]}
+      blank: {members: [h, i, j]}
+    spm_units:
+      entered: {members: [a, b, c]}
+      mixed: {members: [d, e, f, g]}
+      blank: {members: [h, i, j]}
+    households:
+      entered: {members: [a, b, c], state_code: NM}
+      mixed: {members: [d, e, f, g], state_code: NM}
+      blank: {members: [h, i, j], state_code: NM}
+  output:
+    # Three eligible people, then four less one without status, each $549.
+    # The home without an entry has two, $439.
+    nm_works_benefit_group_size: [3, 3, 2]
+    nm_works: [549, 549, 439]
+
+- name: An entry of status for one parent leaves the others their immigration status, in the other order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h: {age: {2026: 35}}
+      i: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      j: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      d: {age: {2026: 35}, is_citizen_or_legal_immigrant: {2026: true}}
+      e: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      f: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      g: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      a: {age: {2026: 35}, is_citizen_or_legal_immigrant: {2026: true}}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      c: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      blank: {members: [h, i, j]}
+      mixed: {members: [d, e, f, g]}
+      entered: {members: [a, b, c]}
+    spm_units:
+      blank: {members: [h, i, j]}
+      mixed: {members: [d, e, f, g]}
+      entered: {members: [a, b, c]}
+    households:
+      blank: {members: [h, i, j], state_code: NM}
+      mixed: {members: [d, e, f, g], state_code: NM}
+      entered: {members: [a, b, c], state_code: NM}
+  output:
+    # Three eligible people, then four less one without status, each $549.
+    # The home without an entry has two, $439.
+    nm_works_benefit_group_size: [2, 3, 3]
+    nm_works: [439, 549, 549]
+
+- name: In a home with an entry only required people join the group.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      c: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 900}
+      d: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      e: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, social_security_survivors: {2026: 5_256}}
+      f: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      g: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      h: {age: {2026: 30}}
+      l: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      m: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      n: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, meets_ssi_disability_criteria: {2026: true}}
+      i: {age: {2026: 35}, person_id: {2026: 1}, nm_works_benefit_group_member: true}
+      j: {age: {2026: 34}, person_id: {2026: 2}}
+      k: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, nm_works_benefit_group_member: true}
+    tax_units:
+      ssi_child: {members: [a, b, c]}
+      survivor: {members: [d, e]}
+      uncle: {members: [f, g, h]}
+      disabled: {members: [l, m, n]}
+      parents: {members: [i, j, k]}
+    spm_units:
+      ssi_child: {members: [a, b, c]}
+      survivor: {members: [d, e]}
+      uncle: {members: [f, g, h]}
+      disabled: {members: [l, m, n]}
+      parents: {members: [i, j, k]}
+    households:
+      ssi_child: {members: [a, b, c], state_code: NM}
+      survivor: {members: [d, e], state_code: NM}
+      uncle: {members: [f, g, h], state_code: NM}
+      disabled: {members: [l, m, n], state_code: NM}
+      parents: {members: [i, j, k], state_code: NM}
+  output:
+    # 8.102.410.12(C)(1) NMAC leaves out the child on SSI: two people, $439.
+    # The child of the second home is required, with $5,256 / 12 = $438: $439 - $438.
+    # The uncle has no entry and is not required: two people.
+    # The entry of SSI in the first home hides what the disabled child gets: two people.
+    # The child of the parents' home names the one without an entry: three people.
+    nm_works_benefit_group_size: [2, 2, 2, 2, 3]
+    nm_works: [439, 1, 439, 439, 549]
+
+- name: In a home with an entry only required people join the group, in the other order.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      i: {age: {2026: 35}, person_id: {2026: 1}, nm_works_benefit_group_member: true}
+      j: {age: {2026: 34}, person_id: {2026: 2}}
+      k: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, nm_works_benefit_group_member: true}
+      l: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      m: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      n: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, meets_ssi_disability_criteria: {2026: true}}
+      f: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      g: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      h: {age: {2026: 30}}
+      d: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      e: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, social_security_survivors: {2026: 5_256}}
+      a: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, nm_works_benefit_group_member: true}
+      c: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, ssi: 900}
+    tax_units:
+      parents: {members: [i, j, k]}
+      disabled: {members: [l, m, n]}
+      uncle: {members: [f, g, h]}
+      survivor: {members: [d, e]}
+      ssi_child: {members: [a, b, c]}
+    spm_units:
+      parents: {members: [i, j, k]}
+      disabled: {members: [l, m, n]}
+      uncle: {members: [f, g, h]}
+      survivor: {members: [d, e]}
+      ssi_child: {members: [a, b, c]}
+    households:
+      parents: {members: [i, j, k], state_code: NM}
+      disabled: {members: [l, m, n], state_code: NM}
+      uncle: {members: [f, g, h], state_code: NM}
+      survivor: {members: [d, e], state_code: NM}
+      ssi_child: {members: [a, b, c], state_code: NM}
+  output:
+    # 8.102.410.12(C)(1) NMAC leaves out the child on SSI: two people, $439.
+    # The child of the second home is required, with $5,256 / 12 = $438: $439 - $438.
+    # The uncle has no entry and is not required: two people.
+    # The entry of SSI in the first home hides what the disabled child gets: two people.
+    # The child of the parents' home names the one without an entry: three people.
+    nm_works_benefit_group_size: [3, 2, 2, 2, 2]
+    nm_works: [549, 439, 439, 1, 439]
+
+- name: A share of an ineligible parent's income counts without parent ids.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 35}, immigration_status: {2025: UNDOCUMENTED}, pension_income: {2025: 3_960}}
+      b: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      c: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      d: {age: {2025: 35}, immigration_status: {2025: UNDOCUMENTED}, employment_income_before_lsr: {2025: 4_920}}
+      e: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      f: {age: {2025: 35}, immigration_status: {2025: DACA}, pension_income: {2025: 3_960}}
+      g: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      h: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      i: {age: {2025: 35}, immigration_status: {2025: UNDOCUMENTED}, child_support_received: {2025: 3_600}}
+      j: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      k: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+      l: {age: {2025: 35}, employment_income_before_lsr: {2025: 14_364}}
+      m: {age: {2025: 34}, immigration_status: {2025: UNDOCUMENTED}}
+      n: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      o: {age: {2025: 8}, is_tax_unit_dependent: {2025: true}}
+    tax_units:
+      pension: {members: [a, b, c]}
+      wages: {members: [d, e]}
+      daca: {members: [f, g, h]}
+      support: {members: [i, j, k]}
+      citizen: {members: [l, m, n, o]}
+    spm_units:
+      pension: {members: [a, b, c]}
+      wages: {members: [d, e]}
+      daca: {members: [f, g, h]}
+      support: {members: [i, j, k]}
+      citizen: {members: [l, m, n, o]}
+    households:
+      pension: {members: [a, b, c], state_code: NM}
+      wages: {members: [d, e], state_code: NM}
+      daca: {members: [f, g, h], state_code: NM}
+      support: {members: [i, j, k], state_code: NM}
+      citizen: {members: [l, m, n, o], state_code: NM}
+  output:
+    # 8.102.520.13 NMAC. Pension: $330 x 2/3 = $220. $439 - $220.
+    # Wages: ($410 - $125) / 2 = $142.50. $327 - $142.
+    # Child support belongs to the children, 8.102.520.8(F)(3): $439 - ($300 - $250).
+    # One eligible parent: ($1,197 - $125) / 2 = $536. $549 - $536.
+    nm_works: [219, 185, 219, 389, 13]
+
+- name: A noncitizen on another return whom no entry shows as a parent.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2025: 35}}
+      b: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      c: {age: {2025: 34}, immigration_status: {2025: UNDOCUMENTED}, employment_income_before_lsr: {2025: 8_400}}
+      d: {age: {2025: 35}}
+      e: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}}
+      f: {age: {2025: 34}, immigration_status: {2025: UNDOCUMENTED}}
+      g: {age: {2025: 35}, person_id: {2025: 1}}
+      h: {age: {2025: 6}, is_tax_unit_dependent: {2025: true}, person_id: {2025: 3}, parent_1_id: {2025: 1}, parent_2_id: {2025: 2}}
+      i: {age: {2025: 34}, person_id: {2025: 2}, immigration_status: {2025: UNDOCUMENTED}, employment_income_before_lsr: {2025: 8_400}}
+    tax_units:
+      kept: {members: [a, b]}
+      kept_other: {members: [c]}
+      no_income: {members: [d, e]}
+      no_income_other: {members: [f]}
+      father: {members: [g, h]}
+      father_other: {members: [i]}
+    spm_units:
+      kept: {members: [a, b, c]}
+      no_income: {members: [d, e, f]}
+      father: {members: [g, h, i]}
+    households:
+      kept: {members: [a, b, c], state_code: NM}
+      no_income: {members: [d, e, f], state_code: NM}
+      father: {members: [g, h, i], state_code: NM}
+  output:
+    # With wages the roster's treatment stays. ($700 - $225) / 2 = $237.50. $549 - $237.
+    # By law it is $56 for a father and $439 for an uncle. Without income it is
+    # $439 for either one. The third child names the father:
+    # ($700 - $125) x 2/3 = $383.33. $439 - $383.
+    nm_works_benefit_group_size: [3, 2, 2]
+    nm_works: [312, 439, 56]
+
+- name: Savings of an undocumented parent without parent links remain in the case's liquid resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 35}, immigration_status: {2026: UNDOCUMENTED}, bank_account_assets: {2026: 1_500}}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+      c: {age: {2026: 35}, immigration_status: {2026: UNDOCUMENTED}, bank_account_assets: {2026: 1_500.01}}
+      d: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      at: {members: [a, b]}
+      over: {members: [c, d]}
+    spm_units:
+      at: {members: [a, b]}
+      over: {members: [c, d]}
+    households:
+      at: {members: [a, b], state_code: NM}
+      over: {members: [c, d], state_code: NM}
+  output:
+    # 8.102.410.10(L) NMAC. The limit is $1,500. One child, $327.
+    nm_works_benefit_group_size: [1, 1]
+    nm_works: [327, 0]
+
+- name: Savings of a child without an entry count with the child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      b: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 1_500}}
+      c: {age: {2026: 35}, nm_works_benefit_group_member: true}
+      d: {age: {2026: 6}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 1_500.01}}
+    tax_units:
+      at: {members: [a, b]}
+      over: {members: [c, d]}
+    spm_units:
+      at: {members: [a, b]}
+      over: {members: [c, d]}
+    households:
+      at: {members: [a, b], state_code: NM}
+      over: {members: [c, d], state_code: NM}
+  output:
+    # Two people, $439, and a limit of $1,500.
+    nm_works: [439, 0]
+
+- name: The share of income before July 2024.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: {2020: 35}, immigration_status: {2020: UNDOCUMENTED}, employment_income_before_lsr: {2020: 4_920}}
+      b: {age: {2020: 6}, is_tax_unit_dependent: {2020: true}}
+    tax_units:
+      wages: {members: [a, b]}
+    spm_units:
+      wages: {members: [a, b]}
+    households:
+      wages: {members: [a, b], state_code: NM}
+  output:
+    # 8.102.520.13 NMAC as amended November 15, 2007, and 8.102.620.9(B)(4) NMAC
+    # as amended July 1, 2013. ($410 - $125) / 2 = $142.50. $266 - $142.
+    nm_works: [124]

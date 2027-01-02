@@ -128,7 +128,7 @@
     nm_works_net_income_eligible: true
     nm_works: 439
 
-- name: June 2024 uses fractional countable income in the grant.
+- name: June 2024 rounds countable income down for the grant.
   period: 2024-06
   input:
     state_code: {2024: NM}
@@ -136,8 +136,8 @@
     nm_works_eligible: true
     nm_works_countable_income: 437.5
   output:
-    # $439 - $437.50 = $1.50.
-    nm_works: 1.5
+    # 8.102.620.9(B)(4) NMAC, since July 1, 2013. $439 - $437 = $2.
+    nm_works: 2
 
 - name: July 2024 rounds countable income down for the grant.
   period: 2024-07
@@ -149,3 +149,562 @@
   output:
     # $439 - $437 = $2.
     nm_works: 2
+
+- name: The first payment standards already go with whole dollars of net income.
+  period: 2015-08
+  input:
+    state_code: {2015: NM}
+    spm_unit_size: {2015: 2}
+    nm_works_eligible: true
+    nm_works_countable_income: 325.5
+  output:
+    # 8.102.620.9(B)(4) NMAC as amended July 1, 2013. $327 - $325 = $2.
+    nm_works_maximum_benefit: 327
+    nm_works: 2
+
+- name: Before July 2024 the grant steps at whole dollars of net income.
+  period: 2022-01
+  input:
+    people:
+      a: {age: {2022: 30}}
+      b: {age: {2022: 30}}
+      c: {age: {2022: 30}}
+      d: {age: {2022: 30}}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      a: {members: [a], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 355.99}
+      b: {members: [b], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 356}
+      c: {members: [c], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 356.99}
+      d: {members: [d], nm_works_eligible: true, nm_works_maximum_benefit: 357, nm_works_countable_income: 357}
+    households:
+      a: {members: [a], state_code: {2022: NM}}
+      b: {members: [b], state_code: {2022: NM}}
+      c: {members: [c], state_code: {2022: NM}}
+      d: {members: [d], state_code: {2022: NM}}
+  output:
+    # $357 - $355, $357 - $356, $357 - $356 and $357 - $357.
+    nm_works: [2, 1, 1, 0]
+
+- name: A working parent's net income drops its cents in 2019.
+  period: 2019-01
+  input:
+    people:
+      parent:
+        age: {2019: 30}
+        is_parent: {2019: true}
+        employment_income_before_lsr: {2019: 7_200}
+      child:
+        age: {2019: 5}
+        is_tax_unit_dependent: {2019: true}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2019: NM}
+  output:
+    # ($7,200 / 12 - $125) / 2 = $237.50. The grant is $357 - $237 = $120.
+    nm_works_countable_income: 237.5
+    nm_works: 120
+
+- name: Uneven cents that add up to a whole dollar of net income count it in full.
+  period: 2024
+  input:
+    people:
+      a1: {age: 30, employment_income_before_lsr: 6_605.52}
+      a2: {age: 2, is_tax_unit_dependent: true}
+      b1: {age: 30, employment_income_before_lsr: 6_605.76}
+      b2: {age: 2, is_tax_unit_dependent: true}
+      c1: {age: 30, employment_income_before_lsr: 6_606}
+      c2: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+    spm_units:
+      a: {members: [a1, a2], childcare_expenses: 1_808.88}
+      b: {members: [b1, b2], childcare_expenses: 1_808.88}
+      c: {members: [c1, c2], childcare_expenses: 1_808.88}
+    households:
+      a: {members: [a1, a2], state_code: NM}
+      b: {members: [b1, b2], state_code: NM}
+      c: {members: [c1, c2], state_code: NM}
+  output:
+    # 8.102.520.12(C) and (D) and 8.102.620.9(B)(4) NMAC. ($550.48 - $125) / 2 - $150.74
+    # is $62 exactly, and $439 - $62 = $377. Two cents less of pay a month leave $61.99,
+    # which counts as $61, and two cents more leave $62.01.
+    nm_works: {2024-01: [378, 377, 377], 2024-07: [378, 377, 377]}
+
+- name: The same home with $62 of net income in 2022.
+  period: 2022-01
+  input:
+    people:
+      parent: {age: {2022: 30}, employment_income_before_lsr: {2022: 6_605.76}}
+      child: {age: {2022: 2}, is_tax_unit_dependent: {2022: true}}
+    tax_units:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child], childcare_expenses: {2022: 1_808.88}}
+    households:
+      home: {members: [parent, child], state_code: {2022: NM}}
+  output:
+    # $357 - $62.
+    nm_works: 295
+
+- name: The pay of two parents adds up to a whole dollar of net income.
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 30}, employment_income_before_lsr: {2026: 7_228.32}}
+      second: {age: {2026: 31}, employment_income_before_lsr: {2026: 3_643.68}}
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      home: {members: [first, second, child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: {2026: NM}}
+  output:
+    # ($602.36 - $225) / 2 + ($303.64 - $225) / 2 = $228. $549 - $228.
+    nm_works: 321
+
+- name: Bernalillo County military retired pay and support in a separate family
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, military_retirement_pay: 3_600}
+      older: {age: 12}
+      younger: {age: 9}
+      recipient:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        military_retirement_pay: 3_600
+        child_support_received: 3_600
+      first: {age: 6}
+      second: {age: 8}
+    tax_units: &bernalillo_units
+      pension: {members: [parent, older, younger]}
+      support: {members: [recipient, first, second]}
+    spm_units: *bernalillo_units
+    households:
+      pension:
+        members: [parent, older, younger]
+        state_code: NM
+        county_str: BERNALILLO_COUNTY_NM
+      support:
+        members: [recipient, first, second]
+        state_code: NM
+  output:
+    # 8.102.520.8 and .9(J) NMAC. Direct income is $3,600 / 12 in the
+    # first home and $300 - $50 - $200 of support in the second.
+    nm_works_countable_unearned_income: {2026-01: [300.0000, 50.0000]}
+    # 8.102.500.8(D) NMAC. 9 x ($549 - $300) + 3 x ($550 - $300).
+    # 8.102.520.13(B)-(D) NMAC, November 15, 2007. The second home
+    # also counts a pension share, 12 x ($439 - $50 - $300 x 2/3).
+    nm_works: [2_991, 2_268]
+
+- name: Works status and military survivor pay of an undocumented parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, immigration_status: UNDOCUMENTED, military_retirement_pay_survivors: 3_600}
+      first: {age: 6}
+      second: {age: 8}
+    tax_units: &survivor_unit
+      home: {members: [parent, first, second]}
+    spm_units: *survivor_unit
+    households:
+      home: {members: [parent, first, second], state_code: NM}
+  output:
+    # 8.102.520.13(D) NMAC. 12 x ($439 - $3,600 / 12 x 2/3).
+    nm_works: 2_868
+
+- name: Works status when a separate filer reports a child or leaves the relationship open
+  period: 2025
+  input:
+    people:
+      first: {age: 32, person_id: 1, immigration_status: UNDOCUMENTED, own_children_in_household: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+      second: {age: 34, person_id: 3, immigration_status: UNDOCUMENTED, own_children_in_household: 1, pension_income: 4_800}
+      adult: {age: 32, person_id: 4, immigration_status: UNDOCUMENTED}
+      minor: {age: 5, person_id: 5}
+      relative: {age: 34, person_id: 6, immigration_status: UNDOCUMENTED, pension_income: 4_800}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second]}
+      adult: {members: [adult, minor]}
+      relative: {members: [relative]}
+    spm_units:
+      known: {members: [first, child, second]}
+      unknown: {members: [adult, minor, relative]}
+    households:
+      known: {members: [first, child, second], state_code: NM}
+      unknown: {members: [adult, minor, relative], state_code: NM}
+  output:
+    # 8.102.520.13(D) and 8.102.620.9(B)(4) NMAC. One child and two
+    # parents give 12 x ($327 - floor($400 / 3)) = $2,328.
+    # Without the relationship keep the prior roster, 12 x ($549 - $400).
+    nm_works: [2_328, 1_788]
+
+- name: Works status and a disabled child beside another household reporting SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, nm_works_benefit_group_member: true}
+      spouse: {age: 39, immigration_status: UNDOCUMENTED, nm_works_benefit_group_member: true}
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        ssi_section_1619a_continuing_recipient: true
+        employment_income_before_lsr: 26_400
+      other: {age: 60, ssi: 900}
+    tax_units: &ssi_units
+      family: {members: [parent, spouse, child]}
+      single: {members: [other]}
+    spm_units: *ssi_units
+    households:
+      family: {members: [parent, spouse, child], state_code: NM}
+      single: {members: [other], state_code: NM}
+  output:
+    # 8.102.400.10 and 8.102.520.9(I) NMAC. The child has no SSI and
+    # exempt wages, so two people get 12 x $439. The other adult has no child.
+    nm_works: [5_268, 0]
+
+- name: Works status with a roster entered only in another household
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      other: {age: 32, nm_works_benefit_group_member: true}
+      minor: {age: 6}
+    tax_units: &roster_units
+      ordinary: {members: [parent, child]}
+      entered: {members: [other, minor]}
+    spm_units: *roster_units
+    households:
+      ordinary: {members: [parent, child], state_code: NM}
+      entered: {members: [other, minor], state_code: NM}
+  output:
+    # 8.102.400.10 NMAC includes each parent and child, 12 x $439 each.
+    nm_works: [5_268, 5_268]
+
+- name: Works status of the only child receiving survivors benefits in 2022
+  period: 2022
+  input: &survivors_only_child
+    people:
+      adult: {age: 35}
+      child: {age: 7, immigration_status: UNDOCUMENTED, social_security_survivors: 4_920}
+    tax_units: &only_unit
+      home: {members: [adult, child]}
+    spm_units: *only_unit
+    households:
+      home: {members: [adult, child], state_code: NM}
+  output:
+    # 8.102.400.9(C) and 8.102.410.10(A) NMAC. No eligible child or pregnancy.
+    nm_works: 0
+
+- name: Works status of the only child receiving survivors benefits in 2023
+  period: 2023
+  input: *survivors_only_child
+  output:
+    # The August increase in the standard cannot qualify a child without status.
+    nm_works: 0
+
+- name: Works status of the only child beside an explicit citizenship entry
+  period: 2022
+  input:
+    people:
+      adult: {age: 35}
+      child: {age: 7, immigration_status: UNDOCUMENTED}
+      other: {age: 32, is_citizen_or_legal_immigrant: true}
+      minor: {age: 6}
+    tax_units: &status_units
+      excluded: {members: [adult, child]}
+      eligible: {members: [other, minor]}
+    spm_units: *status_units
+    households:
+      excluded: {members: [adult, child], state_code: NM}
+      eligible: {members: [other, minor], state_code: NM}
+  output:
+    # 8.102.400.9(C) NMAC. Only the second family has an eligible child.
+    # 8.102.500.8(D) NMAC gives two people 12 x $357.
+    nm_works: [0, 4_284]
+
+- name: Works status of an undocumented only child around July 2024
+  period: 2024
+  input: *survivors_only_child
+  output:
+    # 8.102.410.10(A) NMAC requires qualifying status throughout.
+    nm_works: {2024-06: 0, 2024-07: 0, 2024-08: 0}
+
+- name: One-child grant with a partial roster identifies both parents in either order
+  period: 2026
+  input:
+    people:
+      a: &entered_parent {age: 36, person_id: 1, own_children_in_household: 1, nm_works_benefit_group_member: true}
+      b: &working_parent {age: 34, own_children_in_household: 1, employment_income_before_lsr: 15_888}
+      c: &linked_child {age: 6, parent_1_id: 1}
+      d: *working_parent
+      e: {<<: *entered_parent, person_id: 5}
+      f: {<<: *linked_child, parent_1_id: 5}
+      g: {<<: *entered_parent, person_id: 7}
+      h: *working_parent
+      i: {<<: *linked_child, parent_1_id: 7}
+      j: {age: 4, parent_1_id: 7}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+      earner: {members: [d]}
+      parent: {members: [e]}
+      minor: {members: [f]}
+      adults: {members: [g, h]}
+      older: {members: [i]}
+      younger: {members: [j]}
+    tax_units:
+      joint: {members: [a, b, c]}
+      separate: {members: [d]}
+      family: {members: [e, f]}
+      larger: {members: [g, h, i, j]}
+    spm_units:
+      married: {members: [a, b, c]}
+      unmarried: {members: [d, e, f]}
+      larger: {members: [g, h, i, j]}
+    households:
+      married: {members: [a, b, c], state_code: NM}
+      unmarried: {members: [d, e, f], state_code: NM}
+      larger: {members: [g, h, i, j], state_code: NM}
+  output:
+    # 8.102.400.10 and 8.102.520.12(C) NMAC. ($1,324 - $225)/2
+    # gives $549 after dropping cents. Only October to December pay $1.
+    # With two children the count is ambiguous. Keep 9 x 549 + 3 x 550.
+    nm_works: [3, 3, 6_591]
+
+- name: One-child grant counts the undocumented parent's wages even with a no entry
+  period: 2026
+  input:
+    people:
+      a: *entered_parent
+      b: &excluded_parent {<<: *working_parent, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 10_800}
+      c: *linked_child
+      d: {<<: *excluded_parent, employment_income_before_lsr: 8_400, nm_works_benefit_group_member: false}
+      e: {<<: *entered_parent, person_id: 5}
+      f: {<<: *linked_child, parent_1_id: 5}
+      g: {<<: *entered_parent, person_id: 7}
+      h: {<<: *excluded_parent, employment_income_before_lsr: 7_200}
+      i: {<<: *linked_child, parent_1_id: 7}
+    marital_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      married: {members: [d, e]}
+      joint: {members: [g, h]}
+      child: {members: [c]}
+      minor: {members: [f]}
+      youngest: {members: [i]}
+    tax_units:
+      family: {members: [a, c]}
+      separate: {members: [b]}
+      married: {members: [d, e, f]}
+      joint: {members: [g, h, i]}
+    spm_units:
+      unmarried: {members: [a, b, c]}
+      married: {members: [d, e, f]}
+      joint: {members: [g, h, i]}
+    households:
+      unmarried: {members: [a, b, c], state_code: NM}
+      married: {members: [d, e, f], state_code: NM}
+      joint: {members: [g, h, i], state_code: NM}
+  output:
+    # 8.102.520.13 NMAC. After $125 and proration by 2/3, drop cents
+    # to get $516, $383 and $316. Pay 12 times the balance of $439.
+    nm_works: [0, 672, 1_476]
+
+- name: One-child grant with fractional wages on both sides of a whole dollar after proration
+  period: 2026
+  absolute_error_margin: 0.00005
+  input:
+    people:
+      a: &citizen_worker {age: 35, person_id: 1, employment_income_before_lsr: 2_699.97}
+      b: &noncitizen_worker {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 3_300.02}
+      c: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      d: {<<: *citizen_worker, person_id: 4, employment_income_before_lsr: 2_699.99}
+      e: {<<: *noncitizen_worker, person_id: 5, employment_income_before_lsr: 3_300}
+      f: {age: 5, parent_1_id: 4, parent_2_id: 5}
+      g: {<<: *citizen_worker, person_id: 7, employment_income_before_lsr: 2_700}
+      h: {<<: *noncitizen_worker, person_id: 8, employment_income_before_lsr: 3_300}
+      i: {age: 5, parent_1_id: 7, parent_2_id: 8}
+      j: {<<: *citizen_worker, person_id: 10, employment_income_before_lsr: 2_700.01}
+      k: {<<: *noncitizen_worker, person_id: 11, employment_income_before_lsr: 3_300}
+      l: {age: 5, parent_1_id: 10, parent_2_id: 11}
+    marital_units:
+      pair1: {members: [a, b]}
+      pair2: {members: [d, e]}
+      pair3: {members: [g, h]}
+      pair4: {members: [j, k]}
+      child1: {members: [c]}
+      child2: {members: [f]}
+      child3: {members: [i]}
+      child4: {members: [l]}
+    tax_units: &fractional_units
+      mixed: {members: [a, b, c]}
+      below: {members: [d, e, f]}
+      exact: {members: [g, h, i]}
+      above: {members: [j, k, l]}
+    spm_units: *fractional_units
+    households:
+      mixed: {members: [a, b, c], state_code: NM}
+      below: {members: [d, e, f], state_code: NM}
+      exact: {members: [g, h, i], state_code: NM}
+      above: {members: [j, k, l], state_code: NM}
+  output:
+    # 8.102.520.12 and .13 NMAC. ($2,699.97 - $1,500)/24 +
+    # ($3,300.02 - $1,500)/18 = $149.999861... . The other cases
+    # vary the citizen's yearly wages by one cent around $2,700.
+    nm_works_countable_income: {2026-01: [149.9999, 149.9996, 150.0000, 150.0004]}
+    # 8.102.620.9(B)(4) drops cents before subtracting from $439.
+    nm_works: [3_480, 3_480, 3_468, 3_468]
+
+- name: NM Works 2026 grant when both separate filers report both children
+  period: 2026
+  input:
+    people:
+      a: &both_children {age: 35, person_id: 1, own_children_in_household: 2, nm_works_benefit_group_member: true}
+      b: &earner_of_two {age: 34, own_children_in_household: 2, employment_income_before_lsr: 11_760}
+      c: {age: 5, parent_1_id: 1}
+      d: {age: 8, parent_1_id: 1}
+      e: {<<: *both_children, person_id: 5}
+      f: {<<: *earner_of_two, immigration_status: UNDOCUMENTED}
+      g: {age: 5, parent_1_id: 5}
+      h: {age: 8, parent_1_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      first: {members: [a, c, d]}
+      second: {members: [b]}
+      third: {members: [e, g, h]}
+      fourth: {members: [f]}
+    spm_units:
+      included: {members: [a, b, c, d]}
+      excluded: {members: [e, f, g, h]}
+    households:
+      included: {members: [a, b, c, d], state_code: NM}
+      excluded: {members: [e, f, g, h], state_code: NM}
+  output:
+    # 8.102.400.10 and .520.12-.13 NMAC. $11,760 / 12 = $980.
+    # ($980 - $225) / 2 = $377.50, ($980 - $125) x 3/4 = $641.25.
+    nm_works_countable_income: {2026-01: [377.5000, 641.2500]}
+    # 8.102.620.9(B)(4). 12 x ($663 - $377) = $3,432.
+    # $641 exceeds both $549 (9 months) and $550 (3 months).
+    nm_works: [3_432, 0]
+
+- name: NM Works 2026 grant one cent below, at and above 100 dollars from three sources
+  period: 2026
+  absolute_error_margin: 0.00005
+  input:
+    people:
+      a: &wages_pension {age: 35, person_id: 1, employment_income_before_lsr: 2_460.24, pension_income: 359.52}
+      b: &prorated_wages {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 2_040.36}
+      c: {age: 7, parent_1_id: 1, parent_2_id: 2}
+      d: {<<: *wages_pension, person_id: 4, pension_income: 359.64}
+      e: {<<: *prorated_wages, person_id: 5}
+      f: {age: 7, parent_1_id: 4, parent_2_id: 5}
+      g: {<<: *wages_pension, person_id: 7, pension_income: 359.76}
+      h: {<<: *prorated_wages, person_id: 8}
+      i: {age: 7, parent_1_id: 7, parent_2_id: 8}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [d, e]}
+      third: {members: [g, h]}
+      child1: {members: [c]}
+      child2: {members: [f]}
+      child3: {members: [i]}
+    tax_units: &three_sources
+      below: {members: [a, b, c]}
+      exact: {members: [d, e, f]}
+      above: {members: [g, h, i]}
+    spm_units: *three_sources
+    households:
+      below: {members: [a, b, c], state_code: NM}
+      exact: {members: [d, e, f], state_code: NM}
+      above: {members: [g, h, i], state_code: NM}
+  output:
+    # 8.102.520.12-.13 NMAC. ($205.02 - $125)/2 = $40.01 and
+    # ($170.03 - $125) x 2/3 = $30.02. Add $29.96, $29.97 or $29.98.
+    nm_works_countable_income: {2026-01: [99.9900, 100.0000, 100.0100]}
+    # 8.102.620.9(B)(4). 12 x ($439 - $99) or 12 x ($439 - $100).
+    nm_works: [4_080, 4_068, 4_068]
+
+- name: NM Works 2026 grant keeps an incomplete roster until the separate filer reports parenthood
+  period: 2026
+  input:
+    people:
+      a: &applicant_only {age: 36, nm_works_benefit_group_member: true}
+      b: &unknown_adult {age: 34, employment_income_before_lsr: 7_920}
+      c: {age: 6}
+      d: *applicant_only
+      e: &unknown_noncitizen {<<: *unknown_adult, immigration_status: UNDOCUMENTED}
+      f: {age: 6}
+      g: *applicant_only
+      h: {<<: *unknown_adult, own_children_in_household: 1}
+      i: {age: 6}
+      j: *applicant_only
+      k: {<<: *unknown_noncitizen, own_children_in_household: 1}
+      l: {age: 6}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    tax_units:
+      first: {members: [a, c]}
+      second: {members: [b]}
+      third: {members: [d, f]}
+      fourth: {members: [e]}
+      fifth: {members: [g, i]}
+      sixth: {members: [h]}
+      seventh: {members: [j, l]}
+      eighth: {members: [k]}
+    spm_units:
+      unknown1: {members: [a, b, c]}
+      unknown2: {members: [d, e, f]}
+      parent1: {members: [g, h, i]}
+      parent2: {members: [j, k, l]}
+    households:
+      unknown1: {members: [a, b, c], state_code: NM}
+      unknown2: {members: [d, e, f], state_code: NM}
+      parent1: {members: [g, h, i], state_code: NM}
+      parent2: {members: [j, k, l], state_code: NM}
+  output:
+    # 8.102.400.10 and .11(B) NMAC distinguish parents from uncles.
+    # Without that fact keep the entered roster (12 x $327). An uncle
+    # confirmed outside the case would leave 12 x $439 = $5,268.
+    # 8.102.520.12-.13 and .620.9(B)(4). $7,920 / 12 = $660.
+    # ($660 - $225)/2 = $217.50, so 9 x ($549 - $217) + 3 x ($550 - $217).
+    # ($660 - $125) x 2/3 = $356.6667, so 12 x ($439 - $356).
+    nm_works: [3_924, 3_924, 3_987, 996]

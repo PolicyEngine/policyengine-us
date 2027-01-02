@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.nm.tax.income._filers import (
     filers_marked_as_dependents,
     premiums_of_marked_filers,
 )
+from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
+    _supplied_returns,
+)
 
 
 class nm_medical_care_expense_deduction(Variable):
@@ -65,10 +68,9 @@ class nm_medical_care_expense_deduction(Variable):
         # No source says which expenses the federal deduction took first, so
         # it counts as taking the care that New Mexico leaves out first.
         counted = max_(0, medical_expenses - tax_unit.sum(not_counted))
-        # At an AGI of zero or less, count only the filers' own care. Insurance
+        # At an AGI of zero or less, start with the filers' own care. Insurance
         # counts "if the insurance or other amount is paid from income included
-        # in the taxpayer's adjusted gross income" (7-2-37(C)(4)(d)), and the
-        # input does not say who paid for a dependent's care. Filers whom the
+        # in the taxpayer's adjusted gross income" (7-2-37(C)(4)(d)). Filers whom the
         # model marks as dependents count too, unless the model's AGI leaves
         # out income of theirs.
         marked, _ = filers_marked_as_dependents(tax_unit, period, parameters)
@@ -78,7 +80,22 @@ class nm_medical_care_expense_deduction(Variable):
             marked = marked & (person("dependent_gross_income", period) == 0)
         filer = ~person("is_tax_unit_dependent", period) | marked
         own_care = tax_unit.sum(filer * (care - not_counted))
-        expenses = min_(expenses, where(agi > 0, counted, own_care))
+        payer = "tax_unit_dependent_paid_other_medical_expenses"
+        noninsurance = own_care
+        if has_input_for_period(tax_unit.simulation, payer, period):
+            # An entered zero is read as care that the filers paid. Keep the own-care
+            # ceiling on returns with no payer information. The federal
+            # subtotal is already net of dependent payments, so apply this
+            # as a separate ceiling, never a subtraction from that subtotal.
+            # A dependent can have paid for care that doesn't count here, so
+            # the ceiling never falls below the filers' own care.
+            supplied = _supplied_returns(tax_unit, period, payer)
+            paid = max_(tax_unit(payer, period), 0)
+            eligible_care = tax_unit.sum(max_(care - not_counted, 0))
+            noninsurance = where(
+                supplied, max_(eligible_care - paid, own_care), own_care
+            )
+        expenses = min_(expenses, where(agi > 0, counted, noninsurance))
         # The first rate is for an AGI "not over" its limit, so also for zero
         # and a loss. The brackets start over 0, so look those up at $1.
         rate_agi = max_(agi, 1)

@@ -437,3 +437,18 @@
     # $25 = $450, plus the $125 electric payment = $575. Household 2 adds 2 points
     # for a member aged 60 or over = $625.
     in_eap: [575, 625]
+
+- name: A child qualifies for vulnerability points until the sixth birthday.
+  period: 2026
+  input:
+    state_code: [IN, IN, IN]
+    age: [5, 5.99, 6]
+    in_eap_eligible: [true, true, true]
+    in_eap_income: [0, 0, 0]
+    ssi: [0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_000, 1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000]
+  output:
+    # Section 8.6 adds two points through age 5 to 13 x $25 + $125.
+    in_eap: [500, 500, 450]

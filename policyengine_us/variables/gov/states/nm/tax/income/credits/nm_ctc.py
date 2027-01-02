@@ -7,6 +7,10 @@ from policyengine_us.variables.gov.states.nm.tax.income.credits.nm_ctc_qualifyin
 )
 
 
+def _cents(amount):
+    return np.rint(amount.astype(np.float64) * 100)
+
+
 def _additional_joint_capital_deduction(tax_unit, period, irs, pool):
     # IRC 1211(b), Schedule D lines 16 and 21. Undo both separate
     # deductions, then net the spouses' gains and losses before the joint cap.
@@ -14,16 +18,45 @@ def _additional_joint_capital_deduction(tax_unit, period, irs, pool):
     if "capital_gains" not in sources:
         return 0
     person = tax_unit.members
-    gains = max_(0, person("capital_gains", period))
+    gains = max_(0, _cents(person("capital_gains", period)))
     if "non_sch_d_capital_gains" in sources:
-        gains += max_(0, person("non_sch_d_capital_gains", period))
+        gains += max_(0, _cents(person("non_sch_d_capital_gains", period)))
     filer_gains = tax_unit.sum(~person("is_tax_unit_dependent", period) * gains)
-    losses = tax_unit_non_dep_sum("capital_losses", tax_unit, period)
-    joint = min_(pool(losses), pool(filer_gains) + irs.ald.loss.capital.max.JOINT)
-    separate = tax_unit("capital_losses_allowed_against_gains", period) + tax_unit(
-        "limited_capital_loss", period
-    )
+    losses = _cents(tax_unit_non_dep_sum("capital_losses", tax_unit, period))
+    joint = min_(pool(losses), pool(filer_gains) + 100 * irs.ald.loss.capital.max.JOINT)
+    separate = _cents(
+        tax_unit("capital_losses_allowed_against_gains", period)
+    ) + _cents(tax_unit("limited_capital_loss", period))
     return joint - pool(separate)
+
+
+def _joint_interest(tax_unit, period, parameters, paired_head, pool, joint_agi):
+    # IRC 221(e)(2) bars the deduction on both separate returns. Under
+    # 221(c), a claim elsewhere disqualifies only that spouse's payment.
+    if not above_the_line(parameters, period, ["student_loan_interest_ald"]):
+        return 0
+    person = tax_unit.members
+    eligible = paired_head & ~person("claimed_as_dependent_on_another_return", period)
+    paid = tax_unit.sum(eligible * _cents(person("student_loan_interest", period)))
+    p = parameters(period).gov.irs.ald.student_loan_interest
+    capped = clip(pool(paid), 0, 100 * p.cap.JOINT)
+    # Publication 970 Worksheet 4-1 adds back foreign exclusions to AGI
+    # before interest, after applying the joint capital loss limit.
+    separate = pool(
+        tax_unit.sum(paired_head * _cents(person("student_loan_interest_ald", period)))
+    )
+    magi = (
+        joint_agi
+        + separate
+        + pool(_cents(tax_unit("section_911_excluded_income", period)))
+    )
+    for name in above_the_line(
+        parameters, period, ["specified_possession_income", "puerto_rico_income"]
+    ):
+        magi += pool(_cents(tax_unit(name, period)))
+    excess = magi - 100 * p.reduction.start.JOINT
+    reduction = clip(excess / (100 * p.reduction.divisor.JOINT), 0, 1)
+    return np.rint(capped * (1 - reduction)) - separate
 
 
 def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children):
@@ -49,10 +82,13 @@ def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children)
         total = marital_unit.sum(tax_unit.project(values))
         return tax_unit.sum(where(paired_head, total, 0))
 
-    joint_agi = pool(agi)
+    joint_agi = pool(_cents(agi))
     if paired.any():
         joint_agi -= _additional_joint_capital_deduction(
             tax_unit, period, parameters(period).gov.irs, pool
+        )
+        joint_agi -= _joint_interest(
+            tax_unit, period, parameters, paired_head, pool, joint_agi
         )
         if not has_input_for_period(
             tax_unit.simulation, "nm_ctc_qualifying_children", period
@@ -73,7 +109,7 @@ def _separate_filer_basis(tax_unit, period, parameters, separate, agi, children)
         agi = agi.astype(np.float64) + where(separate, spouse_agi, 0)
 
     return (
-        where(paired, joint_agi, agi),
+        where(paired, joint_agi / 100, agi),
         where(paired, joint_children, children),
     )
 

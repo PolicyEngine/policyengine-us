@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_eligible_group_member import (
+    has_eligible_status,
+)
 
 
 class nm_works_demographic_eligible(Variable):
@@ -14,13 +17,16 @@ class nm_works_demographic_eligible(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period):
+        # Before July 2024 this flag reports the TANF demographic test.
+        # nm_works_eligible checks the qualifying person's status separately.
         return spm_unit("is_demographic_tanf_eligible", period)
 
-    def formula_2024_07_01(spm_unit, period):
+    def formula_2024_07_01(spm_unit, period, parameters):
         person = spm_unit.members
-        # State plan 9.3 and 9.4: the group includes a dependent child, and a
-        # person without a qualifying status can't be included in it.
-        child = person("nm_works_dependent_child_eligible", period) & person(
-            "is_citizen_or_legal_immigrant", period.this_year
-        )
+        # State plan 9.3 and 9.4, 8.102.400.8 and 8.102.400.9(C) NMAC. The group
+        # includes a dependent child, and a person without a qualifying status
+        # can't be included in it.
+        child = person(
+            "nm_works_dependent_child_eligible", period
+        ) & has_eligible_status(person, period.this_year, parameters)
         return spm_unit.any(child | person("nm_works_qualifying_pregnancy", period))

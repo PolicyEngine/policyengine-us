@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.income.nm_works_gross_income import (
+    annual_earned_cents,
+)
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
     parents_in_unit,
 )
@@ -12,6 +15,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 class nm_works_earned_income_deduction_person(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "New Mexico Works earned income deduction (person)"
     unit = USD
@@ -26,11 +30,11 @@ class nm_works_earned_income_deduction_person(Variable):
             period
         ).gov.states.nm.hca.nm_works.income.deductions.work_incentive
 
-        gross_earned = person("nm_works_earned_income_person", period)
+        gross_earned = annual_earned_cents(person, period, parameters)
 
         spm_unit = person.spm_unit
         year = period.this_year
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         child = member & person("nm_works_dependent_child_eligible", period)
         counted = child & only_child_at_home(person, period)
         parent = member & (
@@ -58,7 +62,9 @@ class nm_works_earned_income_deduction_person(Variable):
 
         # Head/spouse get $225 in two-parent families, $125 in single-parent
         is_two_parent = adult_count > 1
-        flat_amount = where(is_two_parent, two_parent_flat, single_parent_flat)
+        flat_amount = where(is_two_parent, two_parent_flat, single_parent_flat) * (
+            100 * MONTHS_IN_YEAR
+        )
 
         # Step 1: Subtract flat amount (not to exceed earnings)
         flat_deduction = min_(flat_amount, gross_earned)
@@ -67,4 +73,4 @@ class nm_works_earned_income_deduction_person(Variable):
         # Step 2: 50% disregard on remainder
         percentage_deduction = after_flat * disregard_rate
 
-        return flat_deduction + percentage_deduction
+        return (flat_deduction + percentage_deduction) / (100 * MONTHS_IN_YEAR)

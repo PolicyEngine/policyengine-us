@@ -8,13 +8,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def participating_size(spm_unit, period):
-    """Respect a supplied SPM size unless the roster excludes someone."""
-    member = spm_unit.members("nm_works_benefit_group_member", period)
-    size = spm_unit("spm_unit_size", period.this_year)
-    return where(spm_unit.all(member), size, spm_unit.sum(member).astype(int))
-
-
 def parents_in_unit(person, year, children):
     first, second = co_resident_parent_indices(person, year)
     units = person.spm_unit.reference_entity.members_entity_id

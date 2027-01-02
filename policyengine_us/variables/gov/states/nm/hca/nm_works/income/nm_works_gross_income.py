@@ -15,23 +15,22 @@ def source_cents(amount):
     return where((nearest / 100).astype(amount.dtype) == amount, nearest, cents)
 
 
-def annual_gross_cents(spm_unit, period, parameters):
-    # 8.102.500.8(B) NMAC. Keep cents until after the published-limit test.
-    person = spm_unit.members
-    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+def annual_sources(person, period, names, monthly_name):
     year = period.this_year
+    if has_input_for_period(person.simulation, monthly_name, period):
+        return source_cents(person(monthly_name, period)) * MONTHS_IN_YEAR
+    if has_input_for_period(person.simulation, monthly_name, year):
+        return source_cents(person(monthly_name, year))
+    total = np.zeros(person.count, dtype=np.float64)
+    for name in names:
+        total += source_cents(person(name, year))
+    return total
 
-    def annual_sources(names, monthly_name):
-        if has_input_for_period(person.simulation, monthly_name, period):
-            return source_cents(person(monthly_name, period)) * MONTHS_IN_YEAR
-        if has_input_for_period(person.simulation, monthly_name, year):
-            return source_cents(person(monthly_name, year))
-        total = np.zeros(person.count, dtype=np.float64)
-        for name in names:
-            total += source_cents(person(name, year))
-        return total
 
-    earned = annual_sources(sources.earned, "tanf_gross_earned_income")
+def annual_earned_cents(person, period, parameters):
+    year = period.this_year
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    earned = annual_sources(person, period, sources.earned, "tanf_gross_earned_income")
     # Preserve direct NM amounts and the exclusion for non-payee children.
     nm_name = "nm_works_earned_income_person"
     nm_earned = person(nm_name, period)
@@ -45,12 +44,23 @@ def annual_gross_cents(spm_unit, period, parameters):
             earned,
             source_cents(nm_earned) * MONTHS_IN_YEAR,
         )
-    unearned = annual_sources(sources.unearned, "tanf_gross_unearned_income")
+    return earned
+
+
+def annual_gross_cents(spm_unit, period, parameters):
+    # 8.102.500.8(B) NMAC. Keep cents until after the published-limit test.
+    person = spm_unit.members
+    year = period.this_year
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources
+    earned = annual_earned_cents(person, period, parameters)
+    unearned = annual_sources(
+        person, period, sources.unearned, "tanf_gross_unearned_income"
+    )
     pension = counted_military_pension(person, period)
     if np.any(pension > 0):
         pension = where(is_clear_member(person, year), pension, 0)
     unearned = unearned + source_cents(pension)
-    member = person("nm_works_benefit_group_member", period)
+    member = person("nm_works_eligible_group_member", period)
     return spm_unit.sum(where(member, earned + unearned, 0))
 
 
@@ -86,7 +96,7 @@ class nm_works_gross_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
         person = spm_unit.members
-        member = person("nm_works_benefit_group_member", period)
+        member = person("nm_works_eligible_group_member", period)
         income = add(
             person,
             period,

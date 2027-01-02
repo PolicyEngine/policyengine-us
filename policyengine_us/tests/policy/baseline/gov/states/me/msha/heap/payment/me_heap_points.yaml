@@ -386,3 +386,16 @@
     # rounded up to 29. Cordwood: (12 + 3) x 1.8 = 27. The one raw point is worth
     # two adjusted points at the top multiplier.
     me_heap_points: [29, 27]
+
+- name: A child moves to the older priority group on the seventh birthday.
+  period: 2026
+  input:
+    state_code: [ME, ME, ME]
+    age: [6, 6.99, 7]
+    county: [CUMBERLAND_COUNTY_ME, CUMBERLAND_COUNTY_ME, CUMBERLAND_COUNTY_ME]
+    me_heap_dwelling_type: [STICK_BUILT_OR_MODULAR, STICK_BUILT_OR_MODULAR, STICK_BUILT_OR_MODULAR]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    me_heap_income_multiplier: [1, 1, 1]
+  output:
+    # 9 dwelling + 3 county + 5 gas + 5 through age 6 or 3 at age 7.
+    me_heap_points: [22, 22, 20]

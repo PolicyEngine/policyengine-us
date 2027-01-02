@@ -173,8 +173,9 @@
     # No income or savings. 12 x $439.
     nm_works: 5_268
 
-- name: Income proration begins in July 2024
+- name: The same share counts before July 2024
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       first: *first
@@ -184,8 +185,9 @@
     spm_units: *unit
     households: *home
   output:
-    # 6 x ($549 - $237.50) + 6 x ($439 - $383).
-    nm_works: 2_205.0000
+    # 8.102.520.13 NMAC as amended November 15, 2007. 8.102.620.9(B)(4) NMAC has
+    # dropped the cents since July 1, 2013. 12 x ($439 - $383).
+    nm_works: 672
 
 - name: Deemed income stays within each family
   period: 2026
@@ -331,7 +333,8 @@
     households:
       home: {members: [parent, child], state_code: NM}
   output:
-    # The state plan, sections 9.3 and 9.4, leaves the only child out, so there is no group.
+    # 8.102.400.9(C) NMAC and the state plan, sections 9.3 and 9.4. A group includes a
+    # dependent child. This one does not meet 8.102.410.10(A), so there is no group.
     nm_works: 0
 
 - name: A child counts one third of both parents' rent despite savings

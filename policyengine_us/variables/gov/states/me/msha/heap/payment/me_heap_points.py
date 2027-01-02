@@ -66,7 +66,7 @@ class me_heap_points(Variable):
         )
         # Priority points are awarded once per household, for any member.
         person = spm_unit.members
-        age = person("age", period)
+        age = np.floor(person("age", period))
         priority = p.priority
         at_risk = (
             (age >= priority.elderly_age)

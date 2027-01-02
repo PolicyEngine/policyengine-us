@@ -30,7 +30,9 @@ class mn_eap_countable_income(Variable):
         # Earnings and unemployment insurance of a person aged 19 or below in
         # K-12, a diploma-granting or an equivalency program are not counted.
         # is_in_k12_school does not identify equivalency programs.
-        student = (age <= p.student_age_limit) & person("is_in_k12_school", period)
+        student = (np.floor(age) <= p.student_age_limit) & person(
+            "is_in_k12_school", period
+        )
         earned_and_unemployment = where(student, 0, earned + unemployment)
         unearned = 0
         for source in p.sources.unearned:

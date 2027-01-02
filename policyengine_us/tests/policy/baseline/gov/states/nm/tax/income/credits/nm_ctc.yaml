@@ -598,3 +598,77 @@
     # Floor each 2023 amount ($600, $400, $200, $100, $75, $50, $25)
     # multiplied by September 2026 CPI-U / September 2022 CPI-U (336.940 / 296.808).
     nm_ctc: [681, 454, 227, 113, 85, 56, 28]
+
+- name: Joint student loan interest and cent rounding for separate filers.
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 74_200, student_loan_interest: 1_199.99}
+      b: {age: 39, employment_income: 2_000}
+      c: {age: 40, employment_income: 74_200, student_loan_interest: 700}
+      d: {age: 39, employment_income: 2_000, student_loan_interest: 500}
+      e: {age: 40, employment_income: 73_000.02}
+      f: {age: 39, employment_income: 1_999.98}
+      g: {age: 40, employment_income: 75_501, student_loan_interest: 2_000}
+      h: {age: 39, employment_income: 2_000, student_loan_interest: 1_000}
+      i: {age: 40, employment_income: 74_200, student_loan_interest: 1_500, claimed_as_dependent_on_another_return: true}
+      j: {age: 39, employment_income: 2_000}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+      ij: {members: [i, j]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, nm_ctc_qualifying_children: 2}
+      b: {members: [b], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      c: {members: [c], filing_status: SEPARATE, nm_ctc_qualifying_children: 2}
+      d: {members: [d], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      e: {members: [e], filing_status: SEPARATE, nm_ctc_qualifying_children: 2}
+      f: {members: [f], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      g: {members: [g], filing_status: SEPARATE, nm_ctc_qualifying_children: 2}
+      h: {members: [h], filing_status: SEPARATE, nm_ctc_qualifying_children: 1}
+      i: {members: [i], filing_status: SEPARATE, nm_ctc_qualifying_children: 0}
+      j: {members: [j], filing_status: SEPARATE, nm_ctc_qualifying_children: 3}
+    households:
+      ab: {members: [a, b], state_code: NM}
+      cd: {members: [c, d], state_code: NM}
+      ef: {members: [e, f], state_code: NM}
+      gh: {members: [g, h], state_code: NM}
+      ij: {members: [i, j], state_code: NM}
+  output:
+    # $76,200 less $1,199.99 or $1,200 gives $75,000.01 or $75,000.
+    # The cents pair also totals $75,000. $77,501 less the $2,500 cap
+    # is $75,001. The claimed filer gets no credit or interest deduction.
+    # Three times $106 or $212, divided by two per return.
+    nm_ctc: [159, 159, 318, 318, 318, 318, 159, 159, 0, 159]
+
+- name: Joint MAGI includes foreign exclusions in the student loan phaseout.
+  period: 2025
+  input:
+    people:
+      a: {age: 40, student_loan_interest: 2_500}
+      b: {age: 39}
+      c: {age: 40, student_loan_interest: 2_500}
+      d: {age: 39}
+      e: {age: 40, student_loan_interest: 2_500}
+      f: {age: 39}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, adjusted_gross_income: 77_500, section_911_excluded_income: 92_500, nm_ctc_qualifying_children: 1}
+      b: {members: [b], filing_status: SEPARATE, adjusted_gross_income: 0, nm_ctc_qualifying_children: 0}
+      c: {members: [c], filing_status: SEPARATE, adjusted_gross_income: 76_250, section_911_excluded_income: 108_750, nm_ctc_qualifying_children: 1}
+      d: {members: [d], filing_status: SEPARATE, adjusted_gross_income: 0, nm_ctc_qualifying_children: 0}
+      e: {members: [e], filing_status: SEPARATE, adjusted_gross_income: 76_250, section_911_excluded_income: 123_750, nm_ctc_qualifying_children: 1}
+      f: {members: [f], filing_status: SEPARATE, adjusted_gross_income: 0, nm_ctc_qualifying_children: 0}
+    households:
+      ab: {members: [a, b], state_code: NM}
+      cd: {members: [c, d], state_code: NM}
+      ef: {members: [e, f], state_code: NM}
+  output:
+    # MAGI $170k, $185k and $200k allows $2,500, $1,250 and $0.
+    # Joint AGIs $75,000, $75,000 and $76,250 give half $212 or $106.
+    nm_ctc: [106, 106, 106, 106, 53, 53]

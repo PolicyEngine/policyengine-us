@@ -140,7 +140,7 @@ class in_eap(Variable):
         )
         vulnerable_person = (
             (age >= p.benefit.vulnerability.elderly_age)
-            | (age <= p.benefit.vulnerability.young_child_age_limit)
+            | (np.floor(age) <= p.benefit.vulnerability.young_child_age_limit)
             | disability
             | person("is_veteran", period)
             | person("is_military", period)

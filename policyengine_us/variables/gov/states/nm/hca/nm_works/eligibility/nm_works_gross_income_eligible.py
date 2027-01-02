@@ -4,9 +4,6 @@ from policyengine_us.variables.gov.states.nm.hca.nm_works.income.nm_works_gross_
     annual_gross_cents,
     source_cents,
 )
-from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
-    participating_size,
-)
 
 
 class nm_works_gross_income_eligible(Variable):
@@ -19,21 +16,27 @@ class nm_works_gross_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nm.hca.nm_works.income.gross_limit
+        # No guideline is zero. Core stores a zero for a home that supplied
+        # none beside another home's entry.
         fpg = spm_unit("tanf_fpg", period)
+        entered = has_input_for_period(spm_unit.simulation, "tanf_fpg", period)
+        stated = entered & (fpg > 0)
         size = spm_unit("spm_unit_size", period.this_year)
-        pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
-        unit_size = where(pregnancy_only, size, participating_size(spm_unit, period))
-        # Match tanf_fpg's October guideline year for a smaller child case.
-        reduced = unit_size != size
-        if np.any(reduced):
+        unit_size = spm_unit("nm_works_benefit_group_size", period)
+        # Match tanf_fpg's October guideline year for a smaller group.
+        adjusted = (unit_size != size) | (fpg <= 0)
+        if np.any(adjusted):
             year = period.start.year - int(period.start.month < 10)
             guideline = parameters(f"{year}-10-01").gov.hhs.fpg
-            state = spm_unit.household("state_group_str", period.this_year)[reduced]
+            state = spm_unit.household("state_group_str", period.this_year)[adjusted]
             first = guideline.first_person[state] / MONTHS_IN_YEAR
             extra = guideline.additional_person[state] / MONTHS_IN_YEAR
+            own = first + extra * (unit_size[adjusted] - 1)
+            # A supplied guideline is for everybody at home.
+            less = fpg[adjusted] - extra * (size - unit_size)[adjusted]
             # Preserve tanf_fpg's precision at the limit in every other unit.
             fpg = fpg.copy()
-            fpg[reduced] = first + extra * (unit_size[reduced] - 1)
+            fpg[adjusted] = where(stated[adjusted], less, own)
         published_limit = p.amount.calc(max_(1, unit_size))
         published_limit += max_(unit_size - 8, 0) * p.additional_person
         name = "nm_works_gross_income"
