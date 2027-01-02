@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    waiver_pay_outside_dependent_agi,
+)
 
 
 class dependent_unearned_income(Variable):
@@ -33,9 +36,12 @@ class dependent_unearned_income(Variable):
             if "taxable_strike_benefits" in sources
             else 0
         )
+        # The worksheet still counts the waiver pay that adjusted gross income
+        # leaves out. Take it off before a business loss is held at zero.
         earned_income = max_(
             person("standard_deduction_worksheet_earned_income_person", period)
-            - strike,
+            - strike
+            - waiver_pay_outside_dependent_agi(person, period, parameters),
             0,
         )
         return max_(0, agi - earned_income)

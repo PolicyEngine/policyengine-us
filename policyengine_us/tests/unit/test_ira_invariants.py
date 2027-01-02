@@ -502,3 +502,80 @@ def test_marginal_tax_rate_ignores_internal_set_input_calls():
     np.testing.assert_allclose(
         after_revenue.calculate("federal_marginal_tax_rate", year), fresh, atol=1e-6
     )
+
+
+@pytest.mark.parametrize(
+    "parent, roth, deduction",
+    [
+        ({}, 2_500, 1_500),
+        ({}, 0, 3_000),
+        ({"roth_ira_contributions": 1_000}, 2_500, 1_500),
+        # IRC 219(b)(1) and 408A(c)(2): min(3,000, 4,000 - 0) = 3,000.
+        ({"roth_ira_contributions": 1_000}, 0, 3_000.0000),
+    ],
+)
+def test_dependent_roth_set_after_construction_counts_as_supplied(
+    parent, roth, deduction
+):
+    """A dependent's amount set later replaces the request, also when it is $0.
+
+    With $4,000 of wages and $3,000 asked for each account, 26 U.S.C.
+    408A(c)(2) leaves $4,000 less the Roth contribution to deduct. A parent's
+    amount entered at construction doesn't make the later one a blank.
+    """
+    year = 2026
+    situation = blank_situation()
+    student = {
+        "is_tax_unit_dependent": True,
+        "is_full_time_student": True,
+        "age": 20,
+        "employment_income": 4_000,
+        "traditional_ira_contributions_desired": 3_000,
+        "roth_ira_contributions_desired": 3_000,
+    }
+    add_household(situation, "home", year, [parent, student], {})
+    simulation = Simulation(situation=situation)
+    simulation.set_input("roth_ira_contributions", year, np.array([0.0, roth]))
+    np.testing.assert_allclose(
+        simulation.calculate("dependent_traditional_ira_deduction", year),
+        [0, deduction],
+        atol=0.001,
+    )
+
+
+@pytest.mark.parametrize(
+    "unrelated, wages, waiver, agi",
+    [
+        (False, 5_000, 2_000, 0.0000),
+        (True, 4_000, 0, 1_000.0000),
+    ],
+)
+def test_dependent_roth_reset_to_zero(unrelated, wages, waiver, agi):
+    """A later zero replaces the request even beside another home's entry."""
+    year = 2025
+    situation = blank_situation()
+    entry = {"roth_ira_contributions": 600}
+    student = {
+        "is_tax_unit_dependent": True,
+        "is_full_time_student": True,
+        "age": 20,
+        "employment_income": wages,
+        "qualified_medicaid_waiver_payments": waiver,
+        "traditional_ira_contributions_desired": 3_000,
+        "roth_ira_contributions_desired": 3_000,
+    }
+    add_household(situation, "home", year, [{} if unrelated else entry, student], {})
+    if unrelated:
+        add_household(situation, "other", year, [entry], {})
+    simulation = Simulation(situation=situation)
+    simulation.set_input(
+        "roth_ira_contributions", year, np.zeros(len(situation["people"]))
+    )
+
+    # IRC 131, 219(b)(1) and 408A(c)(2): taxable pay is 5,000 - 2,000
+    # or 4,000. With zero Roth, both cover 3,000, leaving AGI of 0 or 1,000.
+    assert (
+        simulation.calculate("dependent_traditional_ira_deduction", year)[1]
+        == 3_000.0000
+    )
+    assert simulation.calculate("dependent_adjusted_gross_income", year)[1] == agi

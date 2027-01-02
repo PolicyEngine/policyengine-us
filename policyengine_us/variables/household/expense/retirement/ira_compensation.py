@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     dependent_line_1e,
 )
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    _is_supplied,
+    supplied_amount,
 )
 
 
@@ -23,12 +23,19 @@ class ira_compensation(Variable):
         "variable with all of their compensation, and supply it for everyone "
         "else in the simulation who has compensation. Enter the stipend in "
         "miscellaneous_income as well, so that income counts it. A tax unit "
-        "dependent's own IRA deduction uses the supplied amount."
+        "dependent's own IRA deduction uses the amount supplied for that "
+        "year. Otherwise, once Form 2441 line 26 is settled, the deduction is "
+        "limited to includible compensation, which counts taxable care benefits "
+        "and leaves out qualified Medicaid waiver pay excluded from income "
+        "(while line 26 remains open, waiver pay and care benefits keep their "
+        "previous treatment)."
     )
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t26/s219/#f-1",
         "https://www.ecfr.gov/current/title-26/section-1.219-1",
+        "https://uscode.house.gov/us/usc/t26/s131/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         "https://uscode.house.gov/us/usc/t26/s401/#c-2",
         "https://www.irs.gov/publications/p590a",
         "https://www.irs.gov/pub/irs-pdf/p4491.pdf#page=144",
@@ -69,14 +76,18 @@ class ira_compensation(Variable):
         return max_(wages, 0) + max_(alimony, 0) + max_(self_employment_earnings, 0)
 
 
-def ira_compensation_without_line_1e(person, period):
+def ira_compensation_without_line_1e(person, period, excluded_wages=0):
     """IRC 219(f)(1) compensation without Form 1040 line 1e.
 
     The ira_compensation formula repeats this sum and adds line 1e.
+    ``excluded_wages`` are wages that aren't includible in income.
     """
     # Disability pay treated as wages before minimum retirement age is
     # compensation (Pub. 4491 (Rev. 10-2025), file page 144).
-    wages = add(person, period, ["irs_employment_income", "earned_disability_benefits"])
+    wages = (
+        add(person, period, ["irs_employment_income", "earned_disability_benefits"])
+        - excluded_wages
+    )
     alimony = person("taxable_alimony_income", period)
     self_employment_earnings = (
         add(
@@ -104,9 +115,14 @@ def dependent_ira_compensation(person, period, parameters, with_line_1e=True):
     income, and Treas. Reg. 1.219-1(c)(1) counts includible pay for services.
     With with_line_1e=False it leaves line 1e out.
     """
-    if _is_supplied(person.simulation, "ira_compensation", period):
-        return person("ira_compensation", period)
-    compensation = ira_compensation_without_line_1e(person, period)
+    supplied = supplied_amount(person, "ira_compensation", period)
+    if supplied is not None:
+        return supplied
+    # IRC 131 and Notice 2014-7 exclude qualified waiver pay from income,
+    # so it cannot support a deduction under IRC 219(b)(1)(B).
+    compensation = ira_compensation_without_line_1e(
+        person, period, person("excluded_medicaid_waiver_payments", period)
+    )
     if not with_line_1e:
         return compensation
     return compensation + dependent_line_1e(person, period, parameters)

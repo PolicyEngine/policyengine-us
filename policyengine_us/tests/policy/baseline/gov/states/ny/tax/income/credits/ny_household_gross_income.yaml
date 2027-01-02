@@ -279,3 +279,22 @@
     # Line 15: 6,700 of tax-exempt interest. The total equals her receipts,
     # 30,000 + 4,000 + 6,700, plus the filer's 50,000.
     ny_household_gross_income: 90_700
+
+- name: IT-214 line 15 includes a student's excluded waiver wages
+  period: 2024
+  input:
+    people:
+      head: {age: 46, is_tax_unit_head: true, employment_income: 62_000}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_300
+        qualified_medicaid_waiver_payments: 9_300
+    tax_units:
+      unit: {members: [head, student]}
+    households:
+      home: {members: [head, student], state_code: NY}
+  output:
+    dependent_adjusted_gross_income: [0, 0]
+    ny_household_gross_income: 71_300

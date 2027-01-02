@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    waiver_pay_outside_dependent_agi,
+)
 
 
 class ny_household_gross_income(Variable):
@@ -100,6 +103,7 @@ class ny_household_gross_income(Variable):
                 "tax_exempt_disability_benefits",
             ],
         ) + is_head * person.tax_unit("section_911_excluded_income", period)
+        line_15 = line_15 + waiver_pay_outside_dependent_agi(person, period, parameters)
         income = line_9 + line_11 + line_12 + line_13 + line_14 + line_15
         # Every tax unit in the household gets the household's total.
         return tax_unit.max(person.household.sum(income))

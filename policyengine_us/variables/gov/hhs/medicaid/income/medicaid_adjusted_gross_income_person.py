@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     dependent_income_and_deductions,
+    waiver_pay_outside_dependent_agi,
 )
 
 
@@ -46,11 +47,13 @@ class medicaid_adjusted_gross_income_person(Variable):
             return agi
 
         # Both income measures below omit Social Security and care benefits
-        # and use the same wages and unemployment compensation. The difference
+        # and use the same wages and unemployment compensation, once the waiver
+        # pay that only the second leaves out is added back. The difference
         # accounts for allowable losses and taxable basic income. Apply it to
         # Medicaid gross income so supplied amounts and the Medicaid treatment
         # of taxable benefits and waiver payments survive.
         positive = dependent_positive_income(person, period, parameters)
         income, _ = dependent_income_and_deductions(person, period, parameters)
-        dependent_agi = gross_income + (income - positive) - deductions
+        waiver_pay = waiver_pay_outside_dependent_agi(person, period, parameters)
+        dependent_agi = gross_income + (income - positive + waiver_pay) - deductions
         return where(dependent, dependent_agi, agi)

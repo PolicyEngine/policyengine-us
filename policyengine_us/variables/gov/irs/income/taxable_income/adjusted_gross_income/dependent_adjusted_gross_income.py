@@ -22,7 +22,8 @@ class dependent_adjusted_gross_income(Variable):
     care benefits (Form 1040 line 1e). As in that measure, the model
     attributes no above-the-line deduction it records only for the tax unit
     (health savings account contributions, which IRC 223(b)(6) denies to
-    dependents anyway).
+    dependents anyway). It excludes qualified Medicaid waiver wages under
+    IRC 131 and Notice 2014-7 unless Form 2441 line 26 remains open.
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -32,6 +33,8 @@ class dependent_adjusted_gross_income(Variable):
         "https://www.law.cornell.edu/uscode/text/26/86#a",
         "https://www.law.cornell.edu/uscode/text/26/85#c",
         "https://www.law.cornell.edu/uscode/text/26/129#a_2_B",
+        "https://uscode.house.gov/us/usc/t26/s131/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
     )
 
     def formula(person, period, parameters):

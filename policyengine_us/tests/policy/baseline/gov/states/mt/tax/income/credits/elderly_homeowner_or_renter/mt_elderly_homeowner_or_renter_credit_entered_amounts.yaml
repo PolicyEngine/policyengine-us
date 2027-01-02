@@ -395,11 +395,12 @@
       h3: {members: [owner3, both3], state_name: MT}
       h4: {members: [owner4, both4], state_name: MT}
   output:
-    # The entry sets the other students' Roth contribution to zero, so the
-    # traditional one takes all 2,300 of compensation without the benefits:
-    # 4,600 - 2,300 = 2,300, the same as with the model's even split of 4,600.
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_999.99, 1_500, 33_000, 2_300, 32_699.99, 2_300, 32_700, 2_300]
-    mt_elderly_homeowner_or_renter_credit: [460, 0, 460, 0, 1_150, 0, 460, 0]
+    # As when alone, the model splits 2,300 of compensation evenly between
+    # equal requests. Entered gross income less the deduction is 4,600 -
+    # 1,150 = 3,450. Even 32,699.99 + 3,450 = 36,149.99 gives 460.
+    # Counting taxable benefits would leave 2,300 and give that home 1,150.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_999.99, 1_500, 33_000, 3_450, 32_699.99, 3_450, 32_700, 3_450]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 460, 0, 460, 0, 460, 0]
 
 - name: A family that enters a Roth payment comes after students who want two IRA contributions
   period: 2025
@@ -425,8 +426,10 @@
       h3: {members: [owner3, both3], state_name: MT}
       h4: {members: [owner4, roth4], state_name: MT}
   output:
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 2_300, 32_699.99, 2_300, 32_700, 2_300, 33_999.99, 1_500]
-    mt_elderly_homeowner_or_renter_credit: [460, 0, 1_150, 0, 460, 0, 460, 0]
+    # With the Roth entry last, the same split leaves 4,600 - 2,300 / 2 =
+    # 3,450. The smallest total is 32,699.99 + 3,450 = 36,149.99, giving 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 3_450, 32_699.99, 3_450, 32_700, 3_450, 33_999.99, 1_500]
+    mt_elderly_homeowner_or_renter_credit: [460, 0, 460, 0, 460, 0, 460, 0]
 
 - name: A family that enters only a Roth payment comes before students who want two IRA contributions
   period: 2025
@@ -452,11 +455,12 @@
       h3: {members: [owner3, two3], state_name: MT}
       h4: {members: [owner4, two4], state_name: MT}
   output:
-    # 2,300 of wages less 2,300 for the traditional IRA. With the benefits and the
-    # model's even split, an assumption and not a rule of law, 4,600 - 2,300 =
-    # 2,300. The second and third households, at 35,300 and 37,299.99, get 460.
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_499.99, 1_500, 33_000, 0, 34_999.99, 0, 35_000, 0]
-    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+    # Without entered gross income the model leaves out care benefits and
+    # splits compensation evenly: 2,300 - 2,300 / 2 = 1,150. The third home
+    # has 34,999.99 + 1,150 = 36,149.99 and gets 460. Counting benefits
+    # leaves 4,600 - 2,300 = 2,300, so the second home would also get 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_499.99, 1_500, 33_000, 1_150, 34_999.99, 1_150, 35_000, 1_150]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 460, 0]
 
 - name: A family that enters only a Roth payment comes after students who want two IRA contributions
   period: 2025
@@ -482,8 +486,10 @@
       h3: {members: [owner3, two3], state_name: MT}
       h4: {members: [owner4, rothonly4], state_name: MT}
   output:
-    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 0, 34_999.99, 0, 35_000, 0, 33_499.99, 1_500]
-    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 1_150, 0]
+    # With the Roth entry last, the same split leaves 2,300 - 2,300 / 2 =
+    # 1,150. The second home has 34,999.99 + 1,150 = 36,149.99 and gets 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [33_000, 1_150, 34_999.99, 1_150, 35_000, 1_150, 33_499.99, 1_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0, 1_150, 0]
 
 - name: A student's wages, interest and gains leave a household one cent below the limit
   period: 2025
@@ -1085,3 +1091,60 @@
     # business: 30,352.23 + 4,800 = 35,152.23.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_352.227, 4_500, 30_499.987, 4_500, 30_500.007, 4_500, 30_352.23, 4_800]
     mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 460, 0]
+
+- name: Two IRA requests at the credit limit with entered gross income beside a Roth payment
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner1: *own_33999_99
+      roth1: *roth
+      owner2: {<<: *owner, taxable_pension_income: 31_549.99}
+      student2: *both
+      owner3: {<<: *owner, taxable_pension_income: 31_550}
+      student3: *both
+      owner4: {<<: *owner, taxable_pension_income: 31_550.01}
+      student4: *both
+    tax_units: &ira_limit_units
+      t1: {members: [owner1, roth1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, student4], income_tax_refundable_credits: 0}
+    households: &ira_limit_homes
+      h1: {members: [owner1, roth1], state_name: MT}
+      h2: {members: [owner2, student2], state_name: MT}
+      h3: {members: [owner3, student3], state_name: MT}
+      h4: {members: [owner4, student4], state_name: MT}
+  output:
+    # 4,600 - 2,300 / 2 = 3,450. Adding this to each pension gives
+    # 34,999.99, 35,000 and 35,000.01. At 35,000 the credit falls to
+    # 40% of 1,150 = 460. Counting care benefits would leave all three below.
+    people:
+      student2: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 3_450.0000}
+      student3: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 3_450.0000}
+      student4: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 3_450.0000}
+    mt_elderly_homeowner_or_renter_credit: [460.0000, 0.0000, 1_150.0000, 0.0000, 460.0000, 0.0000, 460.0000, 0.0000]
+
+- name: Two IRA requests at the credit limit without entered gross income beside a Roth payment
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner1: *own_33499_99
+      roth1: *rothonly
+      owner2: {<<: *owner, taxable_pension_income: 33_849.99}
+      student2: *two
+      owner3: {<<: *owner, taxable_pension_income: 33_850}
+      student3: *two
+      owner4: {<<: *owner, taxable_pension_income: 33_850.01}
+      student4: *two
+    tax_units: *ira_limit_units
+    households: *ira_limit_homes
+  output:
+    # 2,300 - 2,300 / 2 = 1,150. The same three totals straddle 35,000.
+    # Counting taxable benefits would put all three above the limit.
+    people:
+      student2: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 1_150.0000}
+      student3: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 1_150.0000}
+      student4: {mt_elderly_homeowner_or_renter_credit_gross_household_income: 1_150.0000}
+    mt_elderly_homeowner_or_renter_credit: [1_150.0000, 0.0000, 1_150.0000, 0.0000, 460.0000, 0.0000, 460.0000, 0.0000]

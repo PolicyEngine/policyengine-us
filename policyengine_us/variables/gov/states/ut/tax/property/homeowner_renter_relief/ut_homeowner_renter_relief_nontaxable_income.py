@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    waiver_pay_outside_dependent_agi,
+)
 
 
 class ut_homeowner_renter_relief_nontaxable_income(Variable):
@@ -13,7 +16,8 @@ class ut_homeowner_renter_relief_nontaxable_income(Variable):
         "(gov.states.ut.tax.property.homeowner_renter_relief.nontaxable_income"
         ".sources), plus the Social Security other than social security "
         "disability income, and the unemployment compensation, that federal "
-        "adjusted gross income leaves out."
+        "adjusted gross income leaves out, and waiver pay excluded from a "
+        "dependent's adjusted gross income."
     )
     reference = (
         # PDF pages 3-4
@@ -56,4 +60,5 @@ class ut_homeowner_renter_relief_nontaxable_income(Variable):
             listed_sources
             + nontaxable_social_security
             + nontaxable_unemployment_compensation
+            + waiver_pay_outside_dependent_agi(person, period, parameters)
         )

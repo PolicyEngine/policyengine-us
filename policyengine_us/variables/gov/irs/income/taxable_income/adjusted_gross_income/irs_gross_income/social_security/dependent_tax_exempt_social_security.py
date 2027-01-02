@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_social_security import (
     dependent_taxable_social_security_amount,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    waiver_pay_outside_dependent_agi,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     care_benefits_are_open,
     dependent_line_1e,
@@ -12,7 +15,7 @@ def dependent_magi_adjustment(person, period, parameters):
     """What Medicaid MAGI adds to a dependent's dependent_taxable_ss_magi."""
     # For Form 8962 we include line 1e and exclude Schedule 1 line 8s before
     # applying Pub. 915 Worksheet 1 to the dependent's own income.
-    # dependent_taxable_ss_magi holds line 1e already, except for a dependent
+    # dependent_taxable_ss_magi does both already, except for a dependent
     # whose care_benefits_are_open.
     sources = parameters(period).gov.irs.gross_income.sources
     adjustment = person.filled_array(0.0)
@@ -24,7 +27,9 @@ def dependent_magi_adjustment(person, period, parameters):
             np.round(benefits - dependent_line_1e(person, period, parameters), 2),
         )
     if "irs_employment_income" in sources:
-        adjustment -= person("excluded_medicaid_waiver_payments", period)
+        adjustment -= person(
+            "excluded_medicaid_waiver_payments", period
+        ) - waiver_pay_outside_dependent_agi(person, period, parameters)
     return adjustment
 
 
@@ -36,12 +41,16 @@ def dependent_magi_taxable_social_security(person, period, parameters):
 
     adjustment = dependent_magi_adjustment(person, period, parameters)
     taxable = person("dependent_taxable_social_security", period)
-    if adjustment.any():
+    # MAGI already excludes waiver pay. Recalculate even with no adjustment
+    # because another family's taxable benefits entry makes blanks read as zero.
+    waiver_pay = waiver_pay_outside_dependent_agi(person, period, parameters)
+    recalculate = (adjustment != 0) | (waiver_pay != 0)
+    if recalculate.any():
         modified_agi = person("dependent_taxable_ss_magi", period) + adjustment
         revised = dependent_taxable_social_security_amount(
             person, period, parameters, modified_agi
         )
-        taxable = where(adjustment != 0, revised, taxable)
+        taxable = where(recalculate, revised, taxable)
     return taxable
 
 

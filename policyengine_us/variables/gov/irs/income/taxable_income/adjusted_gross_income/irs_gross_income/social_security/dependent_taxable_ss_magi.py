@@ -131,7 +131,8 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
     Income nets business losses (within the IRC 461(l) limit) and capital
     losses (within the IRC 1211(b) limit) and leaves out Social Security, as
     IRC 86(b)(2) requires. It also leaves out taxable dependent care benefits
-    (Form 1040 line 1e), which callers add with dependent_line_1e.
+    (Form 1040 line 1e), which callers add with dependent_line_1e, and
+    waiver_pay_outside_dependent_agi.
 
     With whole_cents, each source comes from amount_in_whole_cents and is
     added in 64 bits, for callers that compare the income with a limit.
@@ -167,6 +168,9 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
                 business_loss += max_(0, -amount)
             else:
                 income += max_(0, amount)
+
+    excluded = waiver_pay_outside_dependent_agi(person, period, parameters)
+    income -= np.round(np.float64(excluded), 2) if whole_cents else excluded
 
     if deduct_losses:
         # IRC 461(l), as limited_business_loss applies it to the filers:
@@ -216,6 +220,21 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
         if deduction in PERSON_ABOVE_THE_LINE_DEDUCTIONS
     ]
     return income, deductions
+
+
+def waiver_pay_outside_dependent_agi(person, period, parameters):
+    """Schedule 1 line 8s for a dependent whose care benefits are settled.
+
+    IRC 131 and Notice 2014-7 leave this Medicaid waiver pay out of income.
+    """
+    if "irs_employment_income" not in parameters(period).gov.irs.gross_income.sources:
+        return person.filled_array(0)
+    dependent = person("is_tax_unit_dependent", period)
+    return where(
+        dependent & ~care_benefits_are_open(person, period, parameters),
+        person("excluded_medicaid_waiver_payments", period),
+        0,
+    )
 
 
 class dependent_taxable_ss_magi(Variable):

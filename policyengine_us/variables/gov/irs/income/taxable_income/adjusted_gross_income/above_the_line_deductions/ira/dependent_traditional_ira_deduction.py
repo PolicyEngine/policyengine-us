@@ -11,8 +11,11 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 from policyengine_us.variables.household.expense.retirement.ira_compensation import (
     dependent_ira_compensation,
+    ira_compensation_without_line_1e,
 )
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
+    _is_supplied,
+    supplied_amount,
     traditional_ira_contributions_without_spousal_rule,
 )
 
@@ -30,6 +33,19 @@ def dependent_traditional_ira_deduction_amount(
     catch_up = person("age", period) >= retirement.catch_up.age_threshold
     dollar_limit = retirement.limit.ira + catch_up * retirement.catch_up.limit.ira
     compensation = dependent_ira_compensation(person, period, parameters, with_line_1e)
+    is_open = care_benefits_are_open(person, period, parameters)
+    if is_open.any() and supplied_amount(person, "ira_compensation", period) is None:
+        # Until line 26 is known, preserve the same compensation on both
+        # paths, including the treatment of an input for another year.
+        previous = (
+            person("ira_compensation", period)
+            if _is_supplied(person.simulation, "ira_compensation", period)
+            else ira_compensation_without_line_1e(person, period)
+        )
+        compensation = where(is_open, previous, compensation)
+    # Both kinds of IRA share the taxable pay. IRC 408A(c)(2) ties the Roth
+    # limit to the IRC 219(b)(1) maximum, and IRC 408(o)(5) lets excluded
+    # waiver pay raise only the limit for nondeductible contributions.
     # The spousal rule never reaches a dependent, so their contributions
     # are figured on their own limit. This avoids the filer's filing
     # status, which itself depends on who is a dependent.
@@ -69,10 +85,8 @@ def dependent_traditional_ira_deduction_amount(
         return np.round(magi, 2) if with_line_1e else magi
 
     magi = modified_agi(with_line_1e)
-    if with_line_1e:
-        is_open = care_benefits_are_open(person, period, parameters)
-        if is_open.any():
-            magi = where(is_open, modified_agi(with_line_1e=False), magi)
+    if with_line_1e and is_open.any():
+        magi = where(is_open, modified_agi(with_line_1e=False), magi)
     fraction = clip((magi - start) / width, 0, 1)
     # Section 219(g)(2)(C) rounds the reduction down to a multiple of $10.
     reduction = (
@@ -109,13 +123,18 @@ class dependent_traditional_ira_deduction(Variable):
         "before this deduction. A dependent living with a covered spouse is "
         "phased out on the separate schedule even if not covered. The filer's "
         "traditional_ira_deduction excludes dependents, whose contributions "
-        "are not on the filer's return."
+        "are not on the filer's return. If Form 2441 line 26 is open, the "
+        "deduction and the dependent's adjusted gross income retain their "
+        "previous treatment of waiver pay and care benefits until "
+        "taxable_dependent_care_benefits_reported or the taxable amount is supplied."
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/219#b_1",
         "https://www.law.cornell.edu/uscode/text/26/219#g",
+        "https://www.law.cornell.edu/uscode/text/26/408#o_5",
+        "https://www.law.cornell.edu/uscode/text/26/408A#c_2",
         "https://www.irs.gov/publications/p590a",
     )
 
