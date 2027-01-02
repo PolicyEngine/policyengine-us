@@ -772,7 +772,7 @@
     # The shared pregnancy group includes current pregnancy without either flag.
     is_ca_medicaid_immigration_status_eligible: true
 
-# Set both current coverage inputs to false to isolate the pregnancy group during
+# Set the current coverage input to false to isolate the pregnancy group during
 # the freeze. These cases test only the immigration criterion.
 - name: Case 59, qualifying postpartum coverage passes the state test in 2026.
   period: 2026
@@ -783,7 +783,6 @@
     under_12_months_postpartum: true
     immigration_status: UNDOCUMENTED
     receives_medicaid: false
-    has_medicaid_health_coverage_at_interview: false
     state_code: CA
   output:
     is_ca_medicaid_immigration_status_eligible: true
@@ -798,7 +797,6 @@
     under_12_months_postpartum: false
     immigration_status: UNDOCUMENTED
     receives_medicaid: false
-    has_medicaid_health_coverage_at_interview: false
     state_code: CA
   output:
     is_ca_medicaid_immigration_status_eligible: false
@@ -906,8 +904,8 @@
     is_ca_medicaid_immigration_status_eligible: false
 
 # WIC 14007.8(b)(1) limits people who apply on or after January 1, 2026.
-# Neither current coverage input is entered here, so only
-# ca_medi_cal_already_enrolled can say that the person had Medi-Cal before.
+# receives_medicaid isn't entered here, so only ca_medi_cal_already_enrolled
+# can say that the person had Medi-Cal before. A survey answer can't.
 - name: Case 67, people already enrolled pass in 2026 and new applicants do not.
   period: 2026
   input:
@@ -919,6 +917,7 @@
       undocumented_applicant:
         age: 35
         immigration_status: UNDOCUMENTED
+        has_medicaid_health_coverage_at_interview: true
       visa_holder_enrolled:
         age: 35
         immigration_status: NONIMMIGRANT
@@ -932,7 +931,6 @@
         state_code: CA
   output:
     receives_medicaid: [false, false, false, false]
-    has_medicaid_health_coverage_at_interview: [false, false, false, false]
     is_ca_medicaid_immigration_status_eligible: [true, false, true, false]
 
 - name: Case 68, the input has no effect outside California.

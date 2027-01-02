@@ -82,13 +82,8 @@ def _meets_immigration_test(person, period, parameters, pregnancy_eligible):
     # ca_state_funded_immigration_statuses gets false until this formula
     # names it and gives it a schedule.
     statuses = immigration_status.possible_values
-    # The survey answer stays until a released dataset sets
-    # ca_medi_cal_already_enrolled. Without either, nothing in the data says
-    # who had Medi-Cal before the freeze.
-    current_medicaid_coverage = (
-        person("receives_medicaid", period)
-        | person("ca_medi_cal_already_enrolled", period)
-        | person("has_medicaid_health_coverage_at_interview", period)
+    current_medicaid_coverage = person("receives_medicaid", period) | person(
+        "ca_medi_cal_already_enrolled", period
     )
     continuing = current_medicaid_coverage & (
         (immigration_status == statuses.NONIMMIGRANT)

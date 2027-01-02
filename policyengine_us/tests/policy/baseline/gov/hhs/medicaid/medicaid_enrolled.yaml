@@ -108,7 +108,7 @@
     medicaid_enrolled: [true]
     takes_up_medicaid_if_eligible: [true]
 
-- name: Case 5, current Medicaid coverage preserves CA continuous coverage.
+- name: Case 5, a survey answer of Medicaid does not show that a person had Medi-Cal before the 2026 freeze.
   period: 2026
   input:
     people:
@@ -129,9 +129,9 @@
         state_code: CA
   output:
     receives_medicaid: [false]
-    is_ca_medicaid_immigration_status_eligible: [true]
-    is_medicaid_eligible: [true]
-    medicaid_enrolled: [true]
+    is_ca_medicaid_immigration_status_eligible: [false]
+    is_medicaid_eligible: [false]
+    medicaid_enrolled: [false]
 
 # RI-22-0025 CS27 preserves postpartum CHIP and permits voluntary disenrollment.
 # Independent take-up inputs must retain a Medicaid enrollee when CHIP is declined.
