@@ -590,12 +590,9 @@
     # In reverse order, zero under (b), then 3 x $141.04 under (a).
     fl_sr: [0.0000, 0.0000, 0.0000, 423.1200, 423.1200, 423.1200, 423.1200]
 
-# Section 1002.81(14)(b) requires participation by both parents. Main paid
-# both families even without the entries below because one parent worked 40
-# hours. With no second activity reported, the model now pays zero, as it
-# should for an inactive spouse, but misses approved training or unreported
-# hours. The yearly meets_ccdf_activity_test and weekly_hours_worked_before_lsr
-# entries respectively restore the legal payments for those two families.
+# Section 1002.81(14)(b) requires participation by both parents. Wages
+# indicate work with missing hours. Approved training needs the yearly
+# meets_ccdf_activity_test entry to distinguish it from inactivity.
 - name: Baker relatives comparison with missing activities first
   period: 2026
   absolute_error_margin: 0.001
@@ -629,8 +626,9 @@
       training: &ht {<<: [*training, *h1]}
       hours: &hh {<<: [*hours, *h1]}
   output:
-    # No evidence of participation, then 12 x 10 x $32.19 and 12 x 8 x $17.63.
-    fl_sr: [0.0000, 0.0000, 3862.8000, 1692.4800]
+    # Training without/with entry: $0 / 12 x 10 x $32.19.
+    # Both earners qualify under (b): 12 x 8 x $17.63 = $1,692.48 each.
+    fl_sr: [0.0000, 1692.4800, 3862.8000, 1692.4800]
 
 - name: Baker relatives comparison with missing activities last
   period: 2026
@@ -641,5 +639,266 @@
     spm_units: {hours: *uh, training: *ut, missing_hours: *umh, missing_training: *umt}
     households: {hours: *hh, training: *ht, missing_hours: *hmh, missing_training: *hmt}
   output:
-    # 12 x 8 x $17.63 and 12 x 10 x $32.19, then zero without the entries.
-    fl_sr: [1692.4800, 3862.8000, 0.0000, 0.0000]
+    # Both earners qualify under (b): 12 x 8 x $17.63 = $1,692.48 each.
+    # Training with/without entry: 12 x 10 x $32.19 / $0.
+    fl_sr: [1692.4800, 3862.8000, 1692.4800, 0.0000]
+
+- name: Baker participation with wages and blank or zero hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pay_cases
+    people:
+      a: *working
+      b: *earner
+      c: &ten_days {<<: *preschooler, childcare_attending_days_per_month: 10}
+      d: *working
+      e: {<<: *earner, weekly_hours_worked_before_lsr: 0}
+      f: *ten_days
+      g: *working
+      h: *trainee
+      i: *ten_days
+    tax_units: &returns3 {blank: *mt, zero: *mh, unpaid: *training}
+    spm_units: &units3
+      blank: *umt
+      zero: *umh
+      unpaid: {<<: *training, fl_sr_copay: 0}
+    households: &homes3 {blank: *hmt, zero: *hmh, unpaid: *ht}
+  output:
+    # Section 1002.81(14)(b): only the first has two workers and 40 hours.
+    # Baker registered home, part time, age 3: 12 x 10 x $17.63.
+    fl_sr: [2115.6000, 0.0000, 0.0000]
+
+- name: Baker participation with wages in the first three modeled months
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *pay_cases
+  output:
+    # Same (b) test, October through December: 3 x 10 x $17.63.
+    fl_sr: [528.9000, 0.0000, 0.0000]
+
+- name: Baker participation with siblings on one return and separate marital units
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *sibling_parent, is_parent: true}
+      b: {<<: *sibling_adult, age: 42, is_parent: false}
+      c: *ten_days
+      d: *sibling_parent
+      e: {<<: *sibling_adult, age: 42}
+      f: *ten_days
+      g: &aunt25 {<<: *sibling_parent, weekly_hours_worked_before_lsr: 25}
+      h: {<<: *sibling_adult, is_parent: true}
+      i: *ten_days
+      j: *aunt25
+      k: *sibling_adult
+      l: *ten_days
+    marital_units:
+      a1: {members: [a]}
+      b1: {members: [b]}
+      c1: {members: [c]}
+      d1: {members: [d]}
+      e1: {members: [e]}
+      f1: {members: [f]}
+      g1: {members: [g]}
+      h1: {members: [h]}
+      i1: {members: [i]}
+      j1: {members: [j]}
+      k1: {members: [k]}
+      l1: {members: [l]}
+    tax_units: {answers: *mt, unknown: *mh, aunt: *training, twin: *hours}
+    spm_units:
+      answers: *umt
+      unknown: *umh
+      aunt: {<<: *training, fl_sr_copay: 0}
+      twin: *uh
+    households: {answers: *hmt, unknown: *hmh, aunt: *ht, twin: *hh}
+  output:
+    # (a) pays 12 x 10 x $17.63 for a working parent. Combined hours
+    # reach 40 in the second home. The aunt cannot qualify the idle parent.
+    # The last worker is the parent but needs the child's parent_1_id
+    # to distinguish this family from the aunt and claim the same $2,115.60.
+    fl_sr: [2115.6000, 2115.6000, 0.0000, 0.0000]
+
+- name: Baker participation with two parent answers across generations
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &generations
+    people:
+      a: {<<: &counted_worker {<<: *worker_id, own_children_in_household: 1, is_parent: true}, parent_1_id: 3}
+      b: &grand59 {<<: *relative, age: 59, is_parent: true}
+      c: *ten_days
+      d: *counted_worker
+      e: *grand59
+      f: *ten_days
+      g: *counted_worker
+      h: {<<: *grand59, age: 32}
+      i: *ten_days
+    tax_units: &separate3
+      ac: {members: [a, c]}
+      b1: {members: [b]}
+      df: {members: [d, f]}
+      e1: {members: [e]}
+      gi: {members: [g, i]}
+      h1: {members: [h]}
+    spm_units: *units3
+    households: *homes3
+  output:
+    # (a) pays 12 x 10 x $17.63 with either grandparent. Under (b)
+    # the close-age pair needs participation from both parents.
+    fl_sr: [2115.6000, 2115.6000, 0.0000]
+
+- name: Baker participation at age gaps of 14, 15 and 16 years
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *generations
+    people:
+      a: *counted_worker
+      b: {<<: *grand59, age: 49}
+      c: *ten_days
+      d: *counted_worker
+      e: {<<: *grand59, age: 50}
+      f: *ten_days
+      g: *counted_worker
+      h: {<<: *grand59, age: 51}
+      i: *ten_days
+  output:
+    # Only the first pair is inferred under (b). At 15 years or more
+    # retain the 40-hour result, 12 x 10 x $17.63.
+    fl_sr: [0.0000, 2115.6000, 2115.6000]
+
+- name: Baker participation with a married worker and a sister on another return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: &mother25 {age: 33, own_children_in_household: 1, weekly_hours_worked_before_lsr: 25}
+      husband: &husband40 {<<: *working, own_children_in_household: 0}
+      sister: &sister28 {age: 28, weekly_hours_worked_before_lsr: 0}
+      child: *ten_days
+      m: *mother25
+      h: *husband40
+      s: {<<: *sister28, own_children_in_household: 0}
+      c: *ten_days
+    marital_units:
+      married: {members: [mother, husband]}
+      single: &single28 {members: [sister]}
+      minor: {members: [child]}
+      married2: {members: [m, h]}
+      single2: &single28b {members: [s]}
+      minor2: {members: [c]}
+    tax_units:
+      joint: {members: [mother, husband, child]}
+      separate: *single28
+      joint2: {members: [m, h, c]}
+      separate2: *single28b
+    spm_units:
+      missing: &with_sister {members: [mother, husband, sister, child], fl_sr_copay: 0}
+      reported: &with_zero {members: [m, h, s, c], fl_sr_copay: 0}
+    households:
+      missing: {members: [mother, husband, sister, child], state_code: FL, county_str: BAKER_COUNTY_FL}
+      reported: {members: [m, h, s, c], state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # (b) 25 + 40 qualifies, as does 25 alone under (a) if only
+    # the mother is a parent. Both pay 12 x 10 x $17.63.
+    fl_sr: [2115.6000, 2115.6000]
+
+- name: Baker participation with disability and no general disability answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: &worker24 {<<: *working, employment_income: 24000}
+      b: {<<: *trainee, weekly_hours_worked_before_lsr: 0, social_security_disability: 12000}
+      c: *ten_days
+      d: *worker24
+      e: {<<: *trainee, weekly_hours_worked_before_lsr: 0, is_permanently_and_totally_disabled: true}
+      f: *ten_days
+      g: *worker24
+      h: {<<: *trainee, weekly_hours_worked_before_lsr: 0, social_security_disability: 0}
+      i: *ten_days
+  output:
+    # (c) The other parent works 40 hours, above 20. With disability
+    # pay 12 x 10 x $17.63. Without it only one parent participates.
+    fl_sr: [2115.6000, 2115.6000, 0.0000]
+
+- name: Baker participation one cent around zero with blank hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: *working
+      b: {<<: *trainee, self_employment_income: -0.01}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, self_employment_income: 0}
+      f: *ten_days
+      g: *working
+      h: {<<: *trainee, self_employment_income: 0.01}
+      i: *ten_days
+  output:
+    # Only positive earnings indicate participation under (b): 12 x 10 x $17.63.
+    fl_sr: [0.0000, 0.0000, 2115.6000]
+
+- name: Baker participation with pay does not add hours to the combined total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: {<<: *working, weekly_hours_worked_before_lsr: 39}
+      b: {<<: *trainee, employment_income: 0.01}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, employment_income: 0.01}
+      f: *ten_days
+      g: {<<: *working, weekly_hours_worked_before_lsr: 41}
+      h: {<<: *trainee, employment_income: 0.01}
+      i: *ten_days
+  output:
+    # (b) starts at 40 recorded hours: 12 x 10 x $17.63.
+    fl_sr: [0.0000, 2115.6000, 2115.6000]
+
+- name: Baker participation with partners or direct links across a large age gap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *generations
+    people:
+      a: *counted_worker
+      b: {<<: *grand59, is_unmarried_partner_of_household_head: true}
+      c: *ten_days
+      d: *counted_worker
+      e: *grand59
+      f: {<<: *ten_days, parent_1_id: 1, parent_2_id: 3}
+      g: {<<: *counted_worker, parent_1_id: 3}
+      h: {<<: *grand59, is_unmarried_partner_of_household_head: true}
+      i: *ten_days
+  output:
+    # (b) excludes the first two inactive pairs. In the third home the
+    # older adult's answer describes the worker: 12 x 10 x $17.63.
+    fl_sr: [0.0000, 0.0000, 2115.6000]
+
+- name: Baker participation at zero wages and disability income
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: *working
+      # SSDI cannot be negative. Only wages go a cent below zero.
+      b: {<<: *trainee, employment_income: -0.01, social_security_disability: 0}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, employment_income: 0, social_security_disability: 0}
+      f: *ten_days
+      g: *working
+      h: {<<: *trainee, social_security_disability: 0.01}
+      i: *ten_days
+  output:
+    # Only the third has positive disability income and a worker under
+    # (c), for 12 x 10 x $17.63. Neither of the first two meets (b).
+    fl_sr: [0.0000, 0.0000, 2115.6000]

@@ -64,6 +64,9 @@ class is_fl_sr_activity_eligible(Variable):
         partial_pair = False
         answered = reported(person, "is_parent", year)
         declared = answered & person("is_parent", year)
+        age = person("age", year)
+        adult = person("is_adult", year)
+        partner = adult & person("is_unmarried_partner_of_household_head", year)
         couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
             "is_couple_inferred_from_ages", year
         )
@@ -96,15 +99,13 @@ class is_fl_sr_activity_eligible(Variable):
             second_id = person("parent_2_id", year)
             both_ids = (first_id != 0) & (second_id != 0) & (first_id != second_id)
             all_named = ~spm_unit.any(child & ~(names_filer & both_ids))
-            head = person("is_tax_unit_head", year)
             accounted_for = remaining <= 0
-            adult = person("is_adult", year)
             possible = adult & ~exhausted
             sole = possible & (person.tax_unit.sum(possible) == 1)
             # A reported zero can rule out the inferred head even when the
             # remaining adult has neither a count nor a parent link.
             identified = named_filer | (is_parent & ((remaining > 0) | sole))
-            primary = identified | (head & ~person.tax_unit.any(identified))
+            primary = identified
             marital = person.marital_unit.reference_entity.members_entity_id
             tax = person.tax_unit.reference_entity.members_entity_id
             first, second = parents
@@ -122,8 +123,10 @@ class is_fl_sr_activity_eligible(Variable):
                 )
             )
             non_parent = np.zeros(person.count, dtype=bool)
+            married_to_parent = np.zeros(person.count, dtype=bool)
             # A reported count can be exhausted even when no child in
-            # care names a parent. A missing count gives no such evidence.
+            # care names a parent. A missing count gives no such evidence
+            # except for an adult sibling of an identified parent.
             outside = named_filer & spm_unit.project(all_named)
             index = np.arange(person.count)
             for other in group_member_indices(person.spm_unit):
@@ -131,6 +134,14 @@ class is_fl_sr_activity_eligible(Variable):
                 grandparent = (first[other] == index) | (second[other] == index)
                 married = (couple & (marital == marital[other])) | (
                     (tax == tax[other]) & (spouse | spouse[other])
+                )
+                married_to_parent |= (
+                    (other >= 0)
+                    & (other != index)
+                    & adult
+                    & adult[other]
+                    & married
+                    & identified[other]
                 )
                 relative |= (
                     (other >= 0) & named_filer[other] & sibling & ~married & adult
@@ -164,6 +175,8 @@ class is_fl_sr_activity_eligible(Variable):
                     )
                 )
 
+            # A third adult cannot rule out an identified parent's spouse.
+            non_parent &= ~married_to_parent
             complete = ~spm_unit.any(child & ~names_filer)
             exclude = spm_unit.project(complete) & ~named & relative & accounted_for
             exclude |= non_parent & ~named
@@ -180,14 +193,26 @@ class is_fl_sr_activity_eligible(Variable):
                     & spm_unit.any(linked_parents & (hours >= p.activity_hours_single))
                 )
             is_parent = where(spm_unit.project(student), is_parent, linked_parents)
-            linked_pair = only_minor & (
-                spm_unit.sum(is_parent & (declared | named)) == 2
+            # An adult child's parent can truthfully answer yes without
+            # being the minor's parent. Two direct links below take priority.
+            grown_children = linked_child_count(person, year, adult)
+            candidates = is_parent & (named | (declared & (grown_children == 0)))
+            candidate_gap = 2 * spm_unit.max(age * candidates) - spm_unit.sum(
+                age * candidates
+            )
+            linked_pair = (
+                only_minor
+                & (spm_unit.sum(candidates) == 2)
+                & (
+                    spm_unit.any(candidates & partner)
+                    | (candidate_gap < PARENT_AGE_GAP)
+                )
             )
             # With two filers, a count covering every minor must include
             # the child who names only the other filer. Subtract any
             # grown children already identified by links.
             minors = spm_unit.sum(~adult)
-            covers_minors = own - linked_child_count(person, year, adult)
+            covers_minors = own - grown_children
             partial_pair = spm_unit.any(child & names_filer & ~both_ids) & spm_unit.any(
                 is_parent & ~named & (covers_minors >= spm_unit.project(minors))
             )
@@ -203,7 +228,6 @@ class is_fl_sr_activity_eligible(Variable):
             )
         # Parent IDs are clearer than counts. Only infer a shared child when
         # the two adults' remaining counts cannot fit on distinct minors.
-        adult = person("is_adult", year)
         dependent = adult & person("is_tax_unit_dependent", year)
         filer = adult & person("is_tax_unit_head_or_spouse", year)
         unlinked = ~adult & ~has_parent_ids(person, year)
@@ -213,10 +237,8 @@ class is_fl_sr_activity_eligible(Variable):
         )
         # Counts include grown children. Without a partner entry, retain the
         # existing treatment when one adult could be the other's parent.
-        age = person("age", year)
         # For two adults, twice the older age less both ages is their gap.
         gap = 2 * spm_unit.max(age * adult) - spm_unit.sum(age * adult)
-        partner = adult & person("is_unmarried_partner_of_household_head", year)
         shared = (
             one_home
             & (spm_unit.sum(adult) == 2)
@@ -258,7 +280,23 @@ class is_fl_sr_activity_eligible(Variable):
             & person.tax_unit.any(is_parent & person("is_tax_unit_head", year))
         )
         pair = (n_parents == 2) & (linked_pair | shared | married)
-        participating = (hours > 0) | full_time_student
+        # Earnings can indicate work when hours are blank, but add no
+        # hours to the total and never override a reported zero.
+        paid_without_hours = ~reported(
+            person, "weekly_hours_worked_before_lsr", year
+        ) & (
+            (person("employment_income_before_lsr", year) > 0)
+            | (person("self_employment_income_before_lsr", year) > 0)
+        )
+        # Additional disability evidence preserves the combined-hours
+        # result without changing the separate 20-hour exemption test.
+        participating = (
+            (hours > 0)
+            | full_time_student
+            | paid_without_hours
+            | (person("social_security_disability", year) > 0)
+            | person("is_permanently_and_totally_disabled", year)
+        )
         # Exempt parents can still work under (b). Retain the previous
         # combined-hours proxy when the family relationship is ambiguous.
         both_active = ~spm_unit.any(is_parent & ~participating)
