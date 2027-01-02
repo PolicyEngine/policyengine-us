@@ -108,7 +108,9 @@ class nv_tanf_standard_unit_size(Variable):
         if period.start >= (2024, 11, 1):
             # A-332, item 1: a relative on SSI is only the payee. Before April
             # 2025 the payment still uses this size with the caregiver included.
-            raises = nv_tanf_relative_raises_children(person, period, parameters)
+            raises = nv_tanf_relative_raises_children(
+                person, period, parameters, for_size=True
+            )
             excluded |= on_ssi & ~raises
             # A-322: before the birth only the needs of the pregnant woman count.
             pregnant = person("is_pregnant", year)
@@ -161,7 +163,7 @@ def nv_tanf_reports_no_children(person, period):
     )
 
 
-def nv_tanf_relative_raises_children(person, period, parameters):
+def nv_tanf_relative_raises_children(person, period, parameters, *, for_size=False):
     """Whether somebody is a relative who raises the children without a parent.
 
     Nobody has to enter how an adult is related to a child. So the age decides,
@@ -171,7 +173,7 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     child = nv_tanf_is_child(person, period, parameters)
     years_older = age - person.spm_unit.min(where(child, age, np.inf))
     status = person("nv_tanf_support_status", period)
-    relative = (status == NVTANFSupportStatus.OUTSIDE_NO_DUTY) | (
+    relative_by_status_or_age = (status == NVTANFSupportStatus.OUTSIDE_NO_DUTY) | (
         years_older >= RELATIVE_AGE_GAP
     )
     identified_parent = nv_tanf_identified_parent(person, period)
@@ -190,7 +192,7 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     # A-332(1): one or more SSI payees can qualify at any age gap.
     on_ssi = nv_tanf_on_ssi(person, period)
     caregivers = has_child & ~person.spm_unit.any(~child & ~(on_ssi & no_children))
-    relative |= (all_absent | caregivers) & on_ssi
+    relative = relative_by_status_or_age | ((all_absent | caregivers) & on_ssi)
     relative &= ~child & ~identified_parent
     # Only a child with an open parent slot can have an unnamed parent here.
     unresolved_child = child & ~complete
@@ -200,7 +202,17 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     may_be_parent = (
         ~relative & (years_older_unresolved >= PARENT_AGE_GAP) & ~no_children
     )
-    return relative & ~person.spm_unit.any(identified_parent | may_be_parent)
+    relative &= ~person.spm_unit.any(identified_parent)
+    if for_size:
+        # A possible minor parent blocks the C-140 allowance, but uncertainty
+        # alone does not remove an outside or age-inferred relative from size.
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        possible_adult = person.spm_unit.any(may_be_parent & (age >= adult_age))
+        keep_size = relative_by_status_or_age & ~possible_adult
+        return relative & (keep_size | ~person.spm_unit.any(may_be_parent))
+    return relative & ~person.spm_unit.any(may_be_parent)
 
 
 def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):

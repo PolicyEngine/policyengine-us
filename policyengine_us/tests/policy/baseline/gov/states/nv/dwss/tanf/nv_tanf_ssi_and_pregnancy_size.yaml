@@ -1532,8 +1532,9 @@
       unknown: {<<: *unknown_parents, state_code: NV}
   output:
     # A-332(1), C-140: two absent parents rule out the teen, 12 x $478.
-    # With neither ID the teen could be a parent, so retain 12 x $320.
-    nv_tanf: [5736.0000, 3840.0000]
+    # The entries leave open whether the teen is the parent. Keep size three
+    # without the non-parent allowance, 12 x $386 = $4,632.
+    nv_tanf: [5736.0000, 4632.0000]
 
 - name: Married relatives on SSI both report no own children
   keywords: [payee_repair]
@@ -1754,3 +1755,71 @@
   output:
     # Both received SSI in December, so $320 + 11 x $386 = $4,566.
     nv_tanf: [4566.0000, 4566.0000]
+
+- name: Outside aunt on SSI with a sixteen-year-old and toddler of unknown parentage
+  keywords: [ssi_minor_parent]
+  period: 2026
+  input:
+    people:
+      a: &outside43 {age: 43, receives_ssi: true, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      b: *sixteen
+      c: &toddler2 {age: 2}
+    spm_units: {a: &uncertain_unit {members: [a, b, c]}}
+    households: {a: &uncertain_home {<<: *uncertain_unit, state_code: NV}}
+  output:
+    # Parentage is unresolved. Ordinary C-140 size three, 12 x $386.
+    nv_tanf: 4632.0000
+
+- name: SSI aunts with possible parent, confirmed parent and sibling beside older SSI relative
+  keywords: [ssi_minor_parent]
+  period: 2026
+  input:
+    people:
+      a: *outside43
+      b: *sixteen
+      c: *toddler2
+      d: *outside43
+      e: &teen_parent {age: 16, own_children_in_household: 1}
+      f: *toddler2
+      g: *outside43
+      h: &teen_sibling {age: 16, own_children_in_household: 0}
+      i: *toddler2
+      j: &older_payee {age: 47, receives_ssi: true}
+      k: *sixteen
+      l: *toddler2
+    spm_units:
+      a: *uncertain_unit
+      d: &parent_unit16 {members: [d, e, f]}
+      g: &sibling_unit16 {members: [g, h, i]}
+      j: &gap_unit45 {members: [j, k, l]}
+    households:
+      a: *uncertain_home
+      d: &parent_home16 {<<: *parent_unit16, state_code: NV}
+      g: &sibling_home16 {<<: *sibling_unit16, state_code: NV}
+      j: &gap_home45 {<<: *gap_unit45, state_code: NV}
+  output:
+    # A-332(1), C-140: both uncertain homes keep 12 x $386 (47 - 2 = 45).
+    # A parent leaves two at 12 x $320. Siblings get 12 x $478.
+    nv_tanf: [4632.0000, 3840.0000, 5736.0000, 4632.0000]
+
+- name: Older SSI relative beside SSI aunts with sibling, confirmed parent and possible parent
+  keywords: [ssi_minor_parent]
+  period: 2026
+  input:
+    people:
+      j: *older_payee
+      k: *sixteen
+      l: *toddler2
+      g: *outside43
+      h: *teen_sibling
+      i: *toddler2
+      d: *outside43
+      e: *teen_parent
+      f: *toddler2
+      a: *outside43
+      b: *sixteen
+      c: *toddler2
+    spm_units: {j: *gap_unit45, g: *sibling_unit16, d: *parent_unit16, a: *uncertain_unit}
+    households: {j: *gap_home45, g: *sibling_home16, d: *parent_home16, a: *uncertain_home}
+  output:
+    nv_tanf: [4632.0000, 5736.0000, 3840.0000, 4632.0000]
