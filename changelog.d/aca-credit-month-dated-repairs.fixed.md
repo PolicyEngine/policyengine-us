@@ -1,0 +1,1 @@
+Cap the federal premium tax credit month by month for households that enter twelve Marketplace plan prices, and, when the benchmark varies, for those that enter twelve family premiums or bronze quotes or an annual premium with one missing month. A paying household no longer removes the credit of another household that has an annual premium and no positive monthly price.

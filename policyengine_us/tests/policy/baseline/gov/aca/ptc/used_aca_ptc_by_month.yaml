@@ -1,0 +1,281 @@
+# 26 USC 36B(b)(2), Rev. Proc. 2025-25. At 200% of poverty in 2026,
+# 31,300 x 6.6% / 12 = 172.15. A 0 or 100 benchmark gives no credit.
+- name: NJ adult with annual premium and zero monthly prices beside a paying adult
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &adults
+      a: &adult {age: 38, employment_income: 31300}
+      b: *adult
+      c: *adult
+    tax_units:
+      a: &annual
+        members: [a]
+        slcsp: &summer {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        selected_marketplace_plan_premium_proxy: 3600
+        monthly_selected_marketplace_plan_premium_proxy: &free {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b: &paying
+        members: [b]
+        slcsp: &varying {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        selected_marketplace_plan_premium_proxy: 5400
+        monthly_selected_marketplace_plan_premium_proxy: &prices {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      c: &zero
+        members: [c]
+        slcsp: *summer
+        monthly_selected_marketplace_plan_premium_proxy: *free
+    households: &homes
+      a: &home_a {members: [a], state_code: NJ}
+      b: &home_b {members: [b], state_code: NJ}
+      c: &home_c {members: [c], state_code: NJ}
+  output:
+    # min(3600, 6 x 427.85), 6 x min(300, 427.85), and no premium.
+    used_aca_ptc: [2567.1000, 1800.0000, 0.0000]
+
+- name: NJ paying adult before adult with an annual premium and zero monthly prices
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *zero, b: *paying, a: *annual}
+    households: *homes
+  output:
+    used_aca_ptc: [0.0000, 1800.0000, 2567.1000]
+
+- name: NJ adults with family premiums and zero, low or flat winter benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units:
+      a: &family_a
+        members: [a]
+        slcsp: *summer
+        monthly_enrolled_coverage_family_premium: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      b: &family_b
+        members: [b]
+        slcsp: *varying
+        monthly_enrolled_coverage_family_premium: *prices
+      c: &family_c
+        members: [c]
+        slcsp: &flat {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        monthly_enrolled_coverage_family_premium: *prices
+    households: *homes
+  output:
+    # Both varying benchmarks give 6 x min(427.85, 300).
+    # Flat benchmark retains 12 x 427.85 under the existing annual rule.
+    used_aca_ptc: [1800.0000, 1800.0000, 5134.2000]
+
+- name: NJ adult with flat benchmark before adults with varying family premiums
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *family_c, b: *family_b, a: *family_a}
+    households: *homes
+  output:
+    used_aca_ptc: [5134.2000, 1800.0000, 1800.0000]
+
+- name: NJ adults with annual premiums and blank, negative or two missing prices
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units:
+      a: &blank
+        <<: *paying
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300}
+      b: &negative
+        <<: *paying
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *prices, 2026-12: -1}
+      c: &two
+        <<: *paying
+        members: [c]
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *prices, 2026-11: -1, 2026-12: -1}
+    households: *homes
+  output:
+    # December = 5400 - 6 x 600 - 5 x 300 = 300. Credit = 6 x 300.
+    # Two blanks leave the annual cap, min(5400, 6 x 427.85).
+    used_aca_ptc: [1800.0000, 1800.0000, 2567.1000]
+
+- name: NJ adult missing two prices before adults missing December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *two, b: *negative, a: *blank}
+    households: *homes
+  output:
+    used_aca_ptc: [2567.1000, 1800.0000, 1800.0000]
+
+- name: NJ adult and PA couple with child confirm annual family premiums beside inconsistent total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &couple_neighbors
+      a: *adult
+      parent: {age: 38, employment_income: 53300}
+      spouse: {age: 38}
+      child: {age: 9}
+      c: *adult
+    tax_units:
+      a: &confirmed
+        members: [a]
+        slcsp: *varying
+        monthly_selected_marketplace_plan_premium_proxy: *prices
+        aca_ptc_coverage_family_premium: 5400
+      pa: &couple
+        members: [parent, spouse, child]
+        slcsp: {2026-01: 100, 2026-02: 100, 2026-03: 831, 2026-04: 831, 2026-05: 831, 2026-06: 831, 2026-07: 831, 2026-08: 831, 2026-09: 831, 2026-10: 831, 2026-11: 831, 2026-12: 831}
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 640, 2026-02: 640, 2026-03: 450, 2026-04: 450, 2026-05: 450, 2026-06: 450, 2026-07: 450, 2026-08: 450, 2026-09: 450, 2026-10: 450, 2026-11: 450, 2026-12: 450}
+        aca_ptc_coverage_family_premium: 5780
+      c: &inconsistent
+        <<: *confirmed
+        members: [c]
+        aca_ptc_coverage_family_premium: 5399
+    households: &couple_homes
+      a: *home_a
+      pa: {members: [parent, spouse, child], state_code: PA}
+      c: *home_c
+  output:
+    # NJ 6 x 300. PA 2 x 640 + 10 x 450 = 5780, contribution
+    # 53300 x .066 / 12 = 293.15, so 10 x min(537.85, 450).
+    # 5399 differs from 5400, leaving min(5399, 6 x 427.85).
+    used_aca_ptc: [1800.0000, 4500.0000, 2567.1000]
+
+- name: NJ inconsistent family total before PA couple and NJ adult with matching totals
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *couple_neighbors
+    tax_units: {c: *inconsistent, pa: *couple, a: *confirmed}
+    households: *couple_homes
+  output:
+    used_aca_ptc: [2567.1000, 4500.0000, 1800.0000]
+
+- name: NJ family total that matches no entered prices keeps the annual cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *adult}
+    tax_units: {c: *inconsistent}
+    households: {c: *home_c}
+  output:
+    # 5399 differs from 5400, leaving min(5399, 6 x 427.85).
+    used_aca_ptc: 2567.1000
+
+- name: NJ parents pay two, five or six months after six months of Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &parents
+      a: &parent {age: 38, employment_income: 42300, medicaid_transitional_coverage_months: 6}
+      x: &child {age: 9}
+      b: *parent
+      y: *child
+      c: *parent
+      z: *child
+    tax_units:
+      a: &november
+        members: [a, x]
+        slcsp: &july {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *free, 2026-11: 700, 2026-12: 700}
+      b: &august
+        members: [b, y]
+        slcsp: *july
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *july, 2026-07: 0}
+      c: &six
+        members: [c, z]
+        slcsp: *july
+        monthly_selected_marketplace_plan_premium_proxy: *july
+    households: &parent_homes
+      a: {members: [a, x], state_code: NJ}
+      b: {members: [b, y], state_code: NJ}
+      c: {members: [c, z], state_code: NJ}
+  output:
+    # 700 - 42300 x .066 / 12 = 467.35 for each of 2, 5 or 6 paid months.
+    used_aca_ptc: [934.7000, 2336.7500, 2804.1000]
+
+- name: NJ parents paying from July, August and November after Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *parents
+    tax_units: {c: *six, b: *august, a: *november}
+    households: *parent_homes
+  output:
+    used_aca_ptc: [2804.1000, 2336.7500, 934.7000]
+
+- name: NJ bronze buyers with varying and flat benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &pair {a: *adult, b: *adult}
+    tax_units:
+      a: &bronze
+        members: [a]
+        slcsp: *varying
+        selected_marketplace_plan_category: BRONZE
+        lcbp: {2026-01: 60, 2026-02: 60, 2026-03: 60, 2026-04: 60, 2026-05: 60, 2026-06: 60, 2026-07: 360, 2026-08: 360, 2026-09: 360, 2026-10: 360, 2026-11: 360, 2026-12: 360}
+      b: &flat_bronze
+        <<: *bronze
+        members: [b]
+        slcsp: *flat
+    households: &pair_homes {a: *home_a, b: *home_b}
+  output:
+    # 6 x min(360, 427.85). Flat benchmark also pays 6 x 60.
+    used_aca_ptc: [2160.0000, 2520.0000]
+
+- name: NJ bronze buyer with flat benchmark before buyer with varying benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *pair
+    tax_units: {b: *flat_bronze, a: *bronze}
+    households: *pair_homes
+  output:
+    used_aca_ptc: [2520.0000, 2160.0000]
+
+- name: NJ adults with flat benchmark paying from July or January
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *pair
+    tax_units:
+      a: &half_year
+        members: [a]
+        slcsp: *flat
+        monthly_selected_marketplace_plan_premium_proxy: *summer
+      b: &full_year
+        members: [b]
+        slcsp: *flat
+        monthly_selected_marketplace_plan_premium_proxy: *flat
+    households: *pair_homes
+  output:
+    # 6 or 12 x min(600, 600 - 172.15).
+    used_aca_ptc: [2567.1000, 5134.2000]
+
+- name: NJ adult paying all year before adult paying only from July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *pair
+    tax_units: {b: *full_year, a: *half_year}
+    households: *pair_homes
+  output:
+    used_aca_ptc: [5134.2000, 2567.1000]
+
+- name: NJ adult with flat benchmark and no December entry retains annual cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {a: *adult}
+    tax_units:
+      a:
+        members: [a]
+        slcsp: *flat
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600}
+    households: {a: *home_a}
+  output:
+    # Five payments and one estimate. min(6 x 600, 12 x 427.85).
+    used_aca_ptc: 3600.0000
