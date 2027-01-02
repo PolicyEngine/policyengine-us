@@ -104,11 +104,20 @@ def lives_without_caretaker(person, period, parameters):
         return youth
     first, second = co_resident_parent_indices(person, year)
     no_parent = (first < 0) & (second < 0)
+    # Use the same evidence as for assigned care. An adult who needs
+    # care cannot stand in for a caretaker when both parents are absent.
+    unknown_parent = ~has_parent_ids(person, year)
+    free_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    parent = possible_parent(person, year) & (
+        person("own_children_in_household", year) > 0
+    )
+    capable = ~person("is_incapable_of_self_care", year)
     # A minor entered alone may have a parent missing from the input.
     has_spouse = np.zeros(person.count, dtype=bool)
-    for _, other, spouse in other_adults(person, year, person.household):
+    for member, other, spouse in other_adults(person, year, person.household):
         has_spouse |= other & spouse
-        no_parent &= ~(other & ~spouse)
+        inferred = free_slot & parent[member] & (age[member] >= age + PARENT_AGE_GAP)
+        no_parent &= ~(other & ~spouse & (capable[member] | unknown_parent | inferred))
     return youth & no_parent & (has_spouse | (age == 18))
 
 
