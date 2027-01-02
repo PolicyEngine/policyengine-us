@@ -639,3 +639,122 @@
     tax_units: {second: *flat_plan, first: *low_plan}
     households: {two: *two, one: *one}
   output: {ct_covered_connecticut: [296.2500, 296.2500]}
+
+# IRC 36B(b)(2) contribution = 25,000 x 4.62% / 12 = 96.25.
+# C.G.S. 19a-754c(b)(1) covers the remaining Silver premium.
+- name: CT family dates - six months of an annual plan
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single_buyer
+    tax_units:
+      first: &july_policy
+        members: [a]
+        slcsp: 12_240
+        selected_marketplace_plan_benchmark_ratio: 1.5
+        selected_marketplace_plan_premium_proxy: 9_180
+        monthly_enrolled_coverage_family_premium: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+  # 6 x (9,180 / 6 - (1,020 - 96.25)) = 3,637.50.
+  output: {ct_covered_connecticut: 3_637.5000}
+
+- name: CT family dates - December alone on an annual plan
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single_buyer
+    tax_units:
+      first: &december_policy
+        members: [a]
+        slcsp: 9_600
+        selected_marketplace_plan_benchmark_ratio: 1.875
+        selected_marketplace_plan_premium_proxy: 1_500
+        monthly_enrolled_coverage_family_premium: *through_november
+  # 1,500 - (800 - 96.25) = 796.25.
+  output: {ct_covered_connecticut: 796.2500}
+
+- name: CT family dates - two months without a price ratio
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    state_code: CT
+    slcsp: 9_600
+    selected_marketplace_plan_premium_proxy: 2_000
+    monthly_enrolled_coverage_family_premium: {<<: *through_september, 2026-10: 0}
+  # 2 x (2,000 / 2 - (800 - 96.25)) = 592.50.
+  output: {ct_covered_connecticut: 592.5000}
+
+- name: CT family dates - December alone without the federal credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single_buyer
+    gov.abolitions.aca_ptc: true
+    tax_units:
+      first:
+        <<: *december_policy
+        selected_marketplace_plan_benchmark_ratio: 1.25
+        selected_marketplace_plan_premium_proxy: 1_000
+        slcsp: {2026-01: 15, 2026-02: 15, 2026-03: 15, 2026-04: 15, 2026-05: 15, 2026-06: 15, 2026-07: 15, 2026-08: 15, 2026-09: 15, 2026-10: 15, 2026-11: 15, 2026-12: 800}
+  # One month at 1,000 / 1 less zero credit = 1,000.
+  output: {ct_covered_connecticut: 1_000.0000}
+
+- name: CT family dates - July and December buyers
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {a: *adult, b: *adult}
+    tax_units:
+      first: *july_policy
+      second: &other_december {<<: *december_policy, members: [b]}
+    households: {one: *one, two: *two}
+  # 6 x (1,530 - 923.75) and 1,500 - 703.75.
+  output: {ct_covered_connecticut: [3_637.5000, 796.2500]}
+
+- name: CT family dates - December and July buyers
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {b: *adult, a: *adult}
+    tax_units: {second: *other_december, first: *july_policy}
+    households: {two: *two, one: *one}
+  # 1,500 - 703.75 and 6 x (1,530 - 923.75).
+  output: {ct_covered_connecticut: [796.2500, 3_637.5000]}
+
+- name: CT family dates - December premiums around the reform minimum
+  period: 2026
+  absolute_error_margin: 0.001
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people: {a: *adult, b: *adult, c: *adult, d: *adult, e: *adult}
+    tax_units:
+      below: &minimum_plan
+        members: [a]
+        slcsp: {2026-01: 20, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 800}
+        monthly_enrolled_coverage_family_premium: {<<: *through_november, 2026-12: 4.99}
+      at:
+        <<: *minimum_plan
+        members: [b]
+        monthly_enrolled_coverage_family_premium: {<<: *through_november, 2026-12: 5}
+      above:
+        <<: *minimum_plan
+        members: [c]
+        monthly_enrolled_coverage_family_premium: {<<: *through_november, 2026-12: 5.01}
+      cheap:
+        <<: *minimum_plan
+        members: [d]
+        monthly_enrolled_coverage_family_premium: {<<: *through_november, 2026-12: 10}
+      benchmark:
+        <<: *minimum_plan
+        members: [e]
+        monthly_enrolled_coverage_family_premium: {<<: *through_november, 2026-12: 800}
+    households:
+      one: *one
+      two: *two
+      three: {members: [c], state_code: CT}
+      four: {members: [d], state_code: CT}
+      five: {members: [e], state_code: CT}
+  # Draft CARE Act § 5 caps the 800 - 96.25 credit at max(0, premium - 5).
+  # CT pays 4.99 - 0, 5 - 0, 5.01 - 0.01, 10 - 5 and 800 - 703.75.
+  output: {ct_covered_connecticut: [4.9900, 5.0000, 5.0000, 5.0000, 96.2500]}
