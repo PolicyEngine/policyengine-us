@@ -488,8 +488,8 @@
   output:
     # 8.102.400.10 and 8.102.520.12(C) NMAC. ($1,324 - $225)/2
     # gives $549 after dropping cents. Only October to December pay $1.
-    # With two children the count is ambiguous. Keep 9 x 549 + 3 x 550.
-    nm_works: [3, 3, 6_591]
+    # The joint return shows the spouse of a parent. 12 x ($663 - $549).
+    nm_works: [3, 3, 1_368]
 
 - name: One-child grant counts the undocumented parent's wages even with a no entry
   period: 2026

@@ -59,12 +59,23 @@ def case_member(person, period):
             & person("takes_up_ssi_if_eligible", period.this_year)
             & (person("ssi_if_takes_up", period) > 0)
         )
-    required = child | parents_in_unit(person, period.this_year, child)
+    year = period.this_year
+    required = child | parents_in_unit(person, year, child)
     required |= unit.any(child) & parent_by_count(person, period)
+    # State Plan 9.3 includes a parent's spouse. Age alone can pair a
+    # parent with another relative on the same return.
+    couple = person.marital_unit
+    married = (couple.nb_persons() == 2) & ~couple("is_couple_inferred_from_ages", year)
+    spouse = person("is_tax_unit_spouse", year) & (
+        married | reported(person, "is_tax_unit_spouse", year)
+    )
+    joint = person.tax_unit.any(spouse) & person.tax_unit.any(child)
+    required |= (
+        unit.any(child) & joint & person("is_tax_unit_head_or_spouse", year) & ~child
+    )
     # A separate filer with no child on their return might be a parent
     # or another relative (8.102.400.10 and .11(B) NMAC). Keep the
     # supplied roster until a link, count or membership settles their role.
-    year = period.this_year
     unknown = (
         ~entered
         & ~required
