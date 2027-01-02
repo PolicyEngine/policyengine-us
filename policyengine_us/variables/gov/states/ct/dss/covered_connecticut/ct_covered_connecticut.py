@@ -12,6 +12,14 @@ def federal_credit_abolished(parameters, period):
     return ab is not None and "aca_ptc" in ab and bool(ab["aca_ptc"])
 
 
+def monthly_assistance(covered, price, credit, minimum):
+    # The reform leaves the minimum unpaid by the federal credit, even
+    # when the benchmark would otherwise cover the entire Silver premium.
+    if minimum.in_effect:
+        credit = min_(credit, max_(0, price - minimum.amount))
+    return where(covered, max_(0, price - credit), 0)
+
+
 class ct_covered_connecticut(Variable):
     value_type = float
     entity = TaxUnit
@@ -203,7 +211,12 @@ class ct_covered_connecticut(Variable):
                 )
                 price = where(allocate, allocated, price)
             price = where(family >= 0, family, price)
-            monthly = where(covered, max_(0, price - credit), 0)
+            monthly = monthly_assistance(
+                covered,
+                price,
+                credit,
+                parameters(period).gov.contrib.aca.minimum_premium,
+            )
             # Undated Medicaid months can only reduce the months left.
             count = covered.sum(axis=0)
             share_outside = min_(1, outside * MONTHS_IN_YEAR / max_(1, count))
