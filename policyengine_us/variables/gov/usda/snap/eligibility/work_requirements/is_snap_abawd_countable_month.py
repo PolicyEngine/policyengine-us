@@ -3,6 +3,11 @@ from policyengine_us.model_api import *
 
 def counts_toward_time_limit(person, period, parameters):
     """Whether the month counts, whatever was entered for the variable."""
+    # The eligibility formula also uses this count for prior months.
+    from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_work_requirements_person import (
+        follows_tanf_work_rule,
+    )
+
     p = parameters(period).gov.usda.snap.work_requirements.abawd
     if p.time_limit_suspended:
         return False
@@ -18,6 +23,8 @@ def counts_toward_time_limit(person, period, parameters):
         & ~person("is_fulfilling_snap_abawd_work_requirement", period)
         & ~person("is_snap_abawd_exempt", period)
         & ~person("has_snap_abawd_household_child", period)
+        # 7 CFR 273.24(b) counts only nonexempt months.
+        & ~follows_tanf_work_rule(person, period, parameters)
     )
 
 

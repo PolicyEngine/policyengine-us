@@ -70,7 +70,7 @@ def tea_unit_is_known(spm_unit, period):
     return arkansas & has_child & ~other_family
 
 
-def tanf_cash_this_month(spm_unit, period, parameters):
+def tanf_cash_this_month(spm_unit, period, parameters, *, for_work_rule=False):
     """Whether the unit receives TANF cash this month, by the yearly recipient status.
 
     The status is yearly, so a recipient generally counts in every month.
@@ -84,9 +84,14 @@ def tanf_cash_this_month(spm_unit, period, parameters):
     # A child-only Arizona grant covers no adult, even when paid.
     year = period.this_year
     arizona = spm_unit.household("state_code", period) == StateCode.AZ
-    withheld = spm_unit("az_tanf_withheld_aid", period.this_year)
     status = {"is_tanf_recipient_paid_or_withheld"}
-    if arizona.any() and not _payment_decides(spm_unit, year, status, parameters):
+    if arizona.any() and for_work_rule:
+        # No adult belongs to this grant. SNAP exclusion itself needs the work test.
+        receives = receives & ~(
+            arizona & spm_unit("az_tanf_child_only_application", period)
+        )
+    elif arizona.any() and not _payment_decides(spm_unit, year, status, parameters):
+        withheld = spm_unit("az_tanf_withheld_aid", year)
         child_only = arizona & spm_unit("az_tanf_child_only_application", period)
         if child_only.any():
             paid = spm_unit("tanf", year) > 0
