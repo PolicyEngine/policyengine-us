@@ -1,0 +1,301 @@
+# IDAPA 16.03.04.178-179: SNAP skips its savings and income tests if every member gets
+# TAFI, AABD or SSI, but not beside an ineligible legal noncitizen or student or somebody
+# who fails SNAP's work rules. A student's own money doesn't count in those tests (7 CFR
+# 273.11(d)). The mother and her children get 12 x $309 = $3,708 of TAFI.
+# The grandmother is outside that family, and $7,400 is over every savings limit.
+- name: The grandmother has a visa and can't get SNAP
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: {2025: 46}, person_id: {2025: 51}, parent_1_id: {2025: 55}}
+      first: {age: {2025: 2}, person_id: {2025: 52}, parent_1_id: {2025: 51}}
+      second: {age: {2025: 6}, person_id: {2025: 53}, parent_1_id: {2025: 51}}
+      third: {age: {2025: 9}, person_id: {2025: 54}, parent_1_id: {2025: 51}}
+      grandmother: {age: {2025: 69}, person_id: {2025: 55}, bank_account_assets: {2025: 7400}, immigration_status: {2025: NONIMMIGRANT}}
+    tax_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    spm_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    families:
+      home: {members: [mother, first, second, third, grandmother]}
+    households:
+      home: {members: [mother, first, second, third, grandmother], state_code: {2025: ID}}
+  output:
+    id_tafi: 3_708
+    snap: 0
+
+# The brother isn't in the TAFI family, so the grant doesn't make him an eligible student.
+- name: The mother's brother is a student who can't get SNAP and has savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}}
+    tax_units:
+      family1: {members: [mother1, first1, second1, third1, brother1]}
+      family2: {members: [mother2, first2, second2, third2, brother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2], state_code: {2026: ID}}
+  output:
+    id_tafi: [3_708, 3_708]
+    # Four eligible people with $309 of TAFI a month. January to September: $994 less 30%
+    # of $309 - $223, October to December: $1,023 less 30% of $309 - $229.
+    # 9 x $968 + 3 x $999 = $11,709.
+    snap: [11_709, 11_709]
+
+# On a return of his own the model takes him for a caregiver of the child of 2, so it
+# counts five people, as before this rule. By law he isn't responsible for the child and
+# can't get SNAP.
+- name: The student brother files his own return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}}
+    tax_units:
+      family1: {members: [mother1, first1, second1, third1]}
+      student1: {members: [brother1]}
+      family2: {members: [mother2, first2, second2, third2]}
+      student2: {members: [brother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2], state_code: {2026: ID}}
+  output:
+    id_tafi: [3_708, 3_708]
+    # January to September: $1,183 less 30% of $309 - $261, October to December:
+    # $1,217 less 30% of $309 - $268. 9 x $1,168 + 3 x $1,204 = $14,124.
+    snap: [14_124, 14_124]
+
+- name: A student who works 20 hours a week can get SNAP, so the savings count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}, employment_income: {2026: 10800}, weekly_hours_worked_before_lsr: {2026: 20}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}, employment_income: {2026: 10800}, weekly_hours_worked_before_lsr: {2026: 20}}
+    tax_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2], state_code: {2026: ID}}
+  output:
+    id_tafi: [3_708, 3_708]
+    # Five people with $309 of TAFI and $900 of wages. January to June $5,000 is the limit:
+    # $1,183 less 30% of $309 + 80% x $900 - $261 = $952. From July it is $3,000 (Idaho
+    # Code 56-205A). 6 x $952 = $5,712. $7,400 is over both limits.
+    snap: [5_712, 0]
+
+- name: The student who works 20 hours has a visa and can't get SNAP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}, employment_income: {2026: 10800}, weekly_hours_worked_before_lsr: {2026: 20}, immigration_status: {2026: NONIMMIGRANT}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}, employment_income: {2026: 10800}, weekly_hours_worked_before_lsr: {2026: 20}, immigration_status: {2026: NONIMMIGRANT}}
+    tax_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2], state_code: {2026: ID}}
+  output:
+    # He isn't left out as a student, so his savings count (7 CFR 273.11(c)). Four people
+    # with $309 of TAFI and $900 of wages: 6 x $752 = $4,512.
+    snap: [4_512, 0]
+
+- name: A student's savings don't count beside a grandmother with a visa either
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}}
+      grandmother1: {age: {2026: 69}, person_id: {2026: 109}, bank_account_assets: {2026: 100}, immigration_status: {2026: NONIMMIGRANT}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}}
+      grandmother2: {age: {2026: 69}, person_id: {2026: 209}, bank_account_assets: {2026: 100}, immigration_status: {2026: NONIMMIGRANT}}
+    tax_units:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2], state_code: {2026: ID}}
+  output:
+    # Her $100 counts. The brother can't get SNAP as a student (7 CFR 273.11(d)).
+    snap_countable_resources: [100, 100]
+    is_snap_eligible: [true, true]
+
+# Before July 2021 the grant counts for the whole home, but nothing may stop.
+- name: Two such homes in January 2020
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2020: 46}, person_id: {2020: 101}, parent_1_id: {2020: 109}}
+      first1: {age: {2020: 2}, person_id: {2020: 102}, parent_1_id: {2020: 101}}
+      second1: {age: {2020: 6}, person_id: {2020: 103}, parent_1_id: {2020: 101}}
+      third1: {age: {2020: 9}, person_id: {2020: 104}, parent_1_id: {2020: 101}}
+      brother1: {age: {2020: 20}, person_id: {2020: 105}, parent_1_id: {2020: 109}, is_full_time_college_student: {2020: true}, bank_account_assets: {2020: 3001}}
+      grandmother1: {age: {2020: 69}, person_id: {2020: 109}, bank_account_assets: {2020: 7400}, immigration_status: {2020: NONIMMIGRANT}}
+      mother2: {age: {2020: 46}, person_id: {2020: 201}, parent_1_id: {2020: 209}}
+      first2: {age: {2020: 2}, person_id: {2020: 202}, parent_1_id: {2020: 201}}
+      second2: {age: {2020: 6}, person_id: {2020: 203}, parent_1_id: {2020: 201}}
+      third2: {age: {2020: 9}, person_id: {2020: 204}, parent_1_id: {2020: 201}}
+      brother2: {age: {2020: 20}, person_id: {2020: 205}, parent_1_id: {2020: 209}, is_full_time_college_student: {2020: true}, bank_account_assets: {2020: 7400}}
+      grandmother2: {age: {2020: 69}, person_id: {2020: 209}, bank_account_assets: {2020: 7400}, immigration_status: {2020: NONIMMIGRANT}}
+    tax_units:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1, grandmother1], state_code: {2020: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2, grandmother2], state_code: {2020: ID}}
+  output:
+    snap: [0, 0]
+
+- name: The grandmother is undocumented
+  period: 2025-03
+  input:
+    people:
+      mother: {age: {2025: 46}, person_id: {2025: 51}, parent_1_id: {2025: 55}}
+      first: {age: {2025: 2}, person_id: {2025: 52}, parent_1_id: {2025: 51}}
+      second: {age: {2025: 6}, person_id: {2025: 53}, parent_1_id: {2025: 51}}
+      third: {age: {2025: 9}, person_id: {2025: 54}, parent_1_id: {2025: 51}}
+      grandmother: {age: {2025: 69}, person_id: {2025: 55}, bank_account_assets: {2025: 7400}, immigration_status: {2025: UNDOCUMENTED}}
+    tax_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    spm_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    families:
+      home: {members: [mother, first, second, third, grandmother]}
+    households:
+      home: {members: [mother, first, second, third, grandmother], state_code: {2025: ID}}
+  output:
+    # 7 CFR 273.2(j)(2)(ix) doesn't count her as a member. Idaho's exception names only
+    # legal noncitizens, so the family stays categorically eligible.
+    meets_snap_categorical_eligibility: true
+
+- name: The grandmother is entered as unable to get SNAP for her status
+  period: 2025-03
+  input:
+    people:
+      mother: {age: {2025: 46}, person_id: {2025: 51}, parent_1_id: {2025: 55}, is_snap_immigration_status_eligible: {2025-03: true}}
+      first: {age: {2025: 2}, person_id: {2025: 52}, parent_1_id: {2025: 51}, is_snap_immigration_status_eligible: {2025-03: true}}
+      second: {age: {2025: 6}, person_id: {2025: 53}, parent_1_id: {2025: 51}, is_snap_immigration_status_eligible: {2025-03: true}}
+      third: {age: {2025: 9}, person_id: {2025: 54}, parent_1_id: {2025: 51}, is_snap_immigration_status_eligible: {2025-03: true}}
+      grandmother: {age: {2025: 69}, person_id: {2025: 55}, bank_account_assets: {2025: 7400}, is_snap_immigration_status_eligible: {2025-03: false}}
+    tax_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    spm_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    families:
+      home: {members: [mother, first, second, third, grandmother]}
+    households:
+      home: {members: [mother, first, second, third, grandmother], state_code: {2025: ID}}
+  output:
+    meets_snap_categorical_eligibility: false
+
+- name: Entered cash aid in January 2010 counts for everybody and doesn't stop
+  period: 2010-01
+  input:
+    people:
+      # The SNAP immigration list begins in January 2018.
+      mother:
+        <<: &eligible_2010
+          meets_snap_general_work_requirements: {2010-01: true}
+          is_snap_immigration_status_eligible: {2010-01: true}
+        age: {2010: 46}
+        person_id: {2010: 51}
+        parent_1_id: {2010: 55}
+      first: {<<: *eligible_2010, age: {2010: 2}, person_id: {2010: 52}, parent_1_id: {2010: 51}}
+      second: {<<: *eligible_2010, age: {2010: 6}, person_id: {2010: 53}, parent_1_id: {2010: 51}}
+      third: {<<: *eligible_2010, age: {2010: 9}, person_id: {2010: 54}, parent_1_id: {2010: 51}}
+      grandmother: {<<: *eligible_2010, age: {2010: 69}, person_id: {2010: 55}, bank_account_assets: {2010: 7400}}
+    tax_units:
+      home: {members: [mother, first, second, third, grandmother]}
+    spm_units:
+      home: {members: [mother, first, second, third, grandmother], tanf: {2010: 3708}, is_tanf_non_cash_eligible: {2010-01: false}}
+    families:
+      home: {members: [mother, first, second, third, grandmother]}
+    households:
+      home: {members: [mother, first, second, third, grandmother], state_code: {2010: ID}}
+  output:
+    meets_snap_categorical_eligibility: true

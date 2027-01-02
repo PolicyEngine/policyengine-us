@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_tafi_family import (
+    outside_paid_tafi_family,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -215,6 +218,8 @@ class meets_snap_non_parent_student_exception(Variable):
                     paid = paid & (
                         entered | ~in_mo | (person.spm_unit("mo_tanf", period) > 0)
                     )
+            # A calculated Idaho grant pays the TAFI family only.
+            excluded = excluded | outside_paid_tafi_family(person, period, parameters)
             paid_member = entered | ~excluded
             # Use the dated Reach Up determination for paid aid only.
             if period.start.year >= 2024:

@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
-    passes_non_cash_tests,
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_asset_test import (
+    meets_tanf_non_cash_asset_test,
+)
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_gross_income_test import (
+    meets_tanf_non_cash_gross_income_test,
+)
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_net_income_test import (
+    meets_tanf_non_cash_net_income_test,
 )
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
@@ -9,6 +15,12 @@ from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_left_out_student import (
+    left_out_as_student,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_tafi_family import (
+    outside_paid_tafi_family,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -202,8 +214,8 @@ class meets_snap_categorical_eligibility(Variable):
         )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit except in Kansas, Arkansas and, from October 2015,
-        # Oklahoma. Arkansas TEA counts
+        # the whole SPM unit except in Kansas, Arkansas, from October 2015 Oklahoma
+        # and from July 2021 Idaho. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -243,6 +255,25 @@ class meets_snap_categorical_eligibility(Variable):
                     without_cash = without_cash & ~(
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
+        # IDAPA 16.03.04.178 asks for TAFI, AABD or SSI for everybody. Beside a paid TAFI
+        # grant, somebody outside the TAFI family may have AABD or SSI. If not, noncash
+        # aid or the ordinary tests decide. Section .179 names an ineligible legal
+        # noncitizen, not an undocumented relative. A student whom SNAP leaves out isn't
+        # tested, because 7 CFR 273.11(d) leaves out the student's money too. Neither is a
+        # resident of an institution (7 CFR 273.2(j)(2)(ix)(D)).
+        outside_tafi = (
+            outside_paid_tafi_family(person, period, parameters) & ~receives_ssi
+        )
+        if outside_tafi.any():
+            status = person("immigration_status", period.this_year)
+            undocumented = status == status.possible_values.UNDOCUMENTED
+            tested = (
+                outside_tafi
+                & ~undocumented
+                & ~left_out_as_student(person, period)
+                & ~person("is_snap_institution_resident", period)
+            )
+            without_cash = without_cash | spm_unit.any(tested)
         # KEESM 2510(1): a paid or reported Kansas grant covers only its
         # monthly assistance unit. 7 CFR 273.2(j)(2)(ix) leaves ineligible
         # noncitizens, ineligible students and people who fail the work
@@ -260,7 +291,6 @@ class meets_snap_categorical_eligibility(Variable):
             )
         # Oklahoma identifies adults outside the grant from October 2015.
         # Only SNAP members without SSI break the all-members cash test.
-        ok_partial_case = spm_unit.filled_array(False)
         if period.start >= (2015, 10, 1):
             oklahoma = spm_unit.household("state_code_str", period) == "OK"
             if oklahoma.any():
@@ -270,8 +300,7 @@ class meets_snap_categorical_eligibility(Variable):
                     & ~person("is_snap_excluded_member", period)
                     & ~receives_ssi
                 )
-                ok_partial_case = oklahoma & spm_unit.any(outside_ok)
-                without_cash = without_cash | ok_partial_case
+                without_cash = without_cash | (oklahoma & spm_unit.any(outside_ok))
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
@@ -294,12 +323,34 @@ class meets_snap_categorical_eligibility(Variable):
             receives = add(spm_unit, period, [program]) > 0
             if program == "is_tanf_non_cash_eligible":
                 # Once one home enters this month, Core stores false for the
-                # others. An Oklahoma home whose grant doesn't cover everybody
-                # keeps its calculated answer. Any other home keeps the stored one.
+                # others. A home whose grant doesn't cover everybody keeps its
+                # calculated answer. Any other home keeps the stored one.
                 entered = reported(spm_unit, program, period)
-                blank = ok_partial_case & receives_tanf_cash & ~entered
-                if entered.any() and blank.any():
-                    calculated = passes_non_cash_tests(spm_unit, period)
+                blank = without_cash & receives_tanf_cash & ~entered
+                tests = (
+                    meets_tanf_non_cash_gross_income_test,
+                    meets_tanf_non_cash_net_income_test,
+                    meets_tanf_non_cash_asset_test,
+                )
+                if blank.any() and (
+                    entered.any()
+                    or any(
+                        has_input_for_period(spm_unit.simulation, test.__name__, period)
+                        for test in tests
+                    )
+                ):
+                    calculated = np.ones(spm_unit.count, dtype=bool)
+                    for test in tests:
+                        name = test.__name__
+                        missing = blank & ~reported(spm_unit, name, period)
+                        answer = spm_unit(name, period)
+                        if missing.any():
+                            answer = where(
+                                missing,
+                                test.formula(spm_unit, period, parameters),
+                                answer,
+                            )
+                        calculated &= answer
                     receives = where(blank, calculated, receives)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash

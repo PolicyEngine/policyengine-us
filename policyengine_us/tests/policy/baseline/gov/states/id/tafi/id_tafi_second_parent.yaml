@@ -1,0 +1,1076 @@
+# IDAPA 16.03.08 §§ 125, 200, 248–252 (2025). The maximum is 12 × $309.
+# Three members and $500 monthly wages give 12 × ($389 - $300).
+# At $1,500 monthly wages, $900 exceeds even the four-person allowance.
+- name: Unmarried father with wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Unmarried father with savings
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, bank_account_assets: {2025: 6000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Mother earns $500 monthly and the presumed father has no income
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}, employment_income: {2025: 6000}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 1068
+
+- name: A nonresident parent fills the second slot
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}, parent_2_id: {2025: 90}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Father reports one child
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}, own_children_in_household: {2025: 1}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Grandmother with wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 55}, employment_income: {2025: 12000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: An uncle without links looks like a second parent
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 33}, employment_income: {2025: 24000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Shared parent IDs identify the uncle
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}, parent_1_id: {2025: 99}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 33}, employment_income: {2025: 24000}, parent_2_id: {2025: 99}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+# A brother or friend can have the same entries and keeps main's amount.
+# Shared parent IDs or the child's second parent ID settle the relationship.
+# Section 125.02 counts a resident father. 60% of $1,500 is $900, above $389.
+- name: An adult claimed as a dependent may be the father
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}, is_tax_unit_dependent: {2025: true}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: A father marked as a parent without a child count
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}, is_parent: {2025: true}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Adult aged 19 is 11 years older than the child and 11 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 19}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Adult aged 20 is 12 years older than the child and 10 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 20}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Adult aged 21 is 13 years older than the child and 9 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 21}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Adult aged 45 is 37 years older than the child and 15 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 45}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Adult aged 46 is 38 years older than the child and 16 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 46}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Adult aged 47 is 39 years older than the child and 17 years apart from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 47}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: A blank slot, an absent parent and a grandmother in separate homes
+  period: 2025
+  input:
+    people:
+      a_mother: {age: {2025: 30}, person_id: {2025: 1}}
+      a_child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      a_adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+      b_mother: {age: {2025: 30}, person_id: {2025: 11}}
+      b_child: {age: {2025: 8}, parent_1_id: {2025: 11}, parent_2_id: {2025: 90}}
+      b_adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+      c_mother: {age: {2025: 30}, person_id: {2025: 21}}
+      c_child: {age: {2025: 8}, parent_1_id: {2025: 21}}
+      c_adult: {age: {2025: 55}, employment_income: {2025: 12000}}
+    families:
+      a_home: {members: [a_mother, a_child, a_adult]}
+      b_home: {members: [b_mother, b_child, b_adult]}
+      c_home: {members: [c_mother, c_child, c_adult]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_adult: {members: [a_adult]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_adult: {members: [b_adult]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_adult: {members: [c_adult]}
+    spm_units:
+      a_home: {members: [a_mother, a_child, a_adult]}
+      b_home: {members: [b_mother, b_child, b_adult]}
+      c_home: {members: [c_mother, c_child, c_adult]}
+    households:
+      a_home: {members: [a_mother, a_child, a_adult], state_code: {2025: ID}}
+      b_home: {members: [b_mother, b_child, b_adult], state_code: {2025: ID}}
+      c_home: {members: [c_mother, c_child, c_adult], state_code: {2025: ID}}
+  output:
+    id_tafi: [0, 3708, 3708]
+
+# IDAPA 16.03.08 §§ 125, 200, 248–254. A third member gives $389.
+# $1,500 monthly wages or savings above $5,000 eliminate aid.
+# At $250 and $500 monthly, pay 12 × ($389 - $150 or $300).
+# Without him, pay 12 × $309 or suppress the $9 grant at $500.
+
+- name: Father marked as a parent aged 56 with $18000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, is_parent: {2025: true}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Father marked as a parent aged 56 with $6000 savings
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, is_parent: {2025: true}, bank_account_assets: {2025: 6000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Father marked as a parent aged 56 with $3000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, is_parent: {2025: true}, employment_income: {2025: 3000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 2868
+
+- name: Father marked as a parent aged 56 with only the mother earning $6000
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, employment_income: {2025: 6000}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, is_parent: {2025: true}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 1068
+
+- name: Father reporting one child aged 56 with $18000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, own_children_in_household: {2025: 1}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Father reporting one child aged 56 with $6000 savings
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, own_children_in_household: {2025: 1}, bank_account_assets: {2025: 6000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Father reporting one child aged 56 with $3000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, own_children_in_household: {2025: 1}, employment_income: {2025: 3000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 2868
+
+- name: Father reporting one child aged 56 with only the mother earning $6000
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, employment_income: {2025: 6000}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, own_children_in_household: {2025: 1}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 1068
+
+# A new partner and an unnamed father have identical entries. These
+# amounts fit the partner. For the father the amounts due in order
+# are $0, $0, $2,868 and $1,068. A second parent ID distinguishes them.
+
+- name: Adult without a parent entry aged 56 with $18000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Adult without a parent entry aged 56 with $6000 savings
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, bank_account_assets: {2025: 6000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Adult without a parent entry aged 56 with $3000 wages
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, employment_income: {2025: 3000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Adult without a parent entry aged 56 with only the mother earning $6000
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, employment_income: {2025: 6000}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+# The wage cases above cover the 16-year boundary and the marked
+# grandfather without a link from the mother. Test either side here.
+
+- name: Marked adult aged 55 beside a mother aged 40
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 55}, is_parent: {2025: true}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Marked adult aged 57 beside a mother aged 40
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 57}, is_parent: {2025: true}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Unmarked adult aged 55 beside a mother aged 40
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 55}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Unmarked adult aged 57 beside a mother aged 40
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 57}, employment_income: {2025: 18000}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: The mother names the marked grandfather as her father
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, parent_1_id: {2025: 2}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 56}, is_parent: {2025: true}, employment_income: {2025: 18000}, person_id: {2025: 2}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Marked grandmother aged 62 named by the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, parent_1_id: {2025: 2}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 62}, is_parent: {2025: true}, employment_income: {2025: 12000}, person_id: {2025: 2}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Marked grandmother aged 62 without a link from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 62}, is_parent: {2025: true}, employment_income: {2025: 12000}, person_id: {2025: 2}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: Unmarked grandmother aged 62 named by the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}, parent_1_id: {2025: 2}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 62}, employment_income: {2025: 12000}, person_id: {2025: 2}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: Unmarked grandmother aged 62 without a link from the mother
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 62}, employment_income: {2025: 12000}, person_id: {2025: 2}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: The grandmother’s child count leaves the presumed father in the family
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+      grandmother: {age: {2025: 55}, own_children_in_household: {2025: 1}}
+    families:
+      home: {members: [mother, child, adult, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      home: {members: [mother, child, adult, grandmother]}
+    households:
+      home: {members: [mother, child, adult, grandmother], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: The grandmother’s parent mark leaves the presumed father in the family
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+      grandmother: {age: {2025: 55}, is_parent: {2025: true}}
+    families:
+      home: {members: [mother, child, adult, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      home: {members: [mother, child, adult, grandmother]}
+    households:
+      home: {members: [mother, child, adult, grandmother], state_code: {2025: ID}}
+  output:
+    id_tafi: 0
+
+- name: An absent second parent fills the slot
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 30}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}, parent_2_id: {2025: 99}}
+      adult: {age: {2025: 32}, employment_income: {2025: 18000}}
+      grandmother: {age: {2025: 55}, own_children_in_household: {2025: 1}}
+    families:
+      home: {members: [mother, child, adult, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      home: {members: [mother, child, adult, grandmother]}
+    households:
+      home: {members: [mother, child, adult, grandmother], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: A plausible father’s child count rules out another presumed parent
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 42}, employment_income: {2025: 18000}}
+      father: {age: {2025: 41}, own_children_in_household: {2025: 1}}
+    families:
+      home: {members: [mother, child, adult, father]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+      father: {members: [father]}
+    spm_units:
+      home: {members: [mother, child, adult, father]}
+    households:
+      home: {members: [mother, child, adult, father], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: A plausible father’s parent mark rules out another presumed parent
+  period: 2025
+  input:
+    people:
+      mother: {age: {2025: 40}, person_id: {2025: 1}}
+      child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      adult: {age: {2025: 42}, employment_income: {2025: 18000}}
+      father: {age: {2025: 41}, is_parent: {2025: true}}
+    families:
+      home: {members: [mother, child, adult, father]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+      father: {members: [father]}
+    spm_units:
+      home: {members: [mother, child, adult, father]}
+    households:
+      home: {members: [mother, child, adult, father], state_code: {2025: ID}}
+  output:
+    id_tafi: 3708
+
+- name: A parent mark in one home leaves the other homes unchanged
+  period: 2025
+  input:
+    people:
+      a_mother: {age: {2025: 40}, person_id: {2025: 1}}
+      a_child: {age: {2025: 8}, parent_1_id: {2025: 1}}
+      a_adult: {age: {2025: 56}, is_parent: {2025: true}, employment_income: {2025: 18000}}
+      b_mother: {age: {2025: 40}, person_id: {2025: 11}}
+      b_child: {age: {2025: 8}, parent_1_id: {2025: 11}}
+      b_adult: {age: {2025: 56}, employment_income: {2025: 18000}}
+      c_mother: {age: {2025: 40}, person_id: {2025: 21}}
+      c_child: {age: {2025: 8}, parent_1_id: {2025: 21}}
+      c_adult: {age: {2025: 56}, own_children_in_household: {2025: 1}, employment_income: {2025: 18000}}
+    families:
+      a_home: {members: [a_mother, a_child, a_adult]}
+      b_home: {members: [b_mother, b_child, b_adult]}
+      c_home: {members: [c_mother, c_child, c_adult]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_adult: {members: [a_adult]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_adult: {members: [b_adult]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_adult: {members: [c_adult]}
+    spm_units:
+      a_home: {members: [a_mother, a_child, a_adult]}
+      b_home: {members: [b_mother, b_child, b_adult]}
+      c_home: {members: [c_mother, c_child, c_adult]}
+    households:
+      a_home: {members: [a_mother, a_child, a_adult], state_code: {2025: ID}}
+      b_home: {members: [b_mother, b_child, b_adult], state_code: {2025: ID}}
+      c_home: {members: [c_mother, c_child, c_adult], state_code: {2025: ID}}
+  output:
+    id_tafi: [0, 3708, 0]
+
+- name: A parent mark alone does not trigger the July AABD bar
+  period: 2026-06
+  input:
+    people:
+      mother: {age: {2026: 40}, person_id: {2026: 1}}
+      child: {age: {2026: 8}, parent_1_id: {2026: 1}}
+      adult: {age: {2026: 56}, is_parent: {2026: true}, id_aabd: {2026-06: 53, 2026-07: 53}}
+    families:
+      home: {members: [mother, child, adult]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: {2026: ID}}
+  output:
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: A claimed adult may be the father when the mother earns $500 a month
+  period: 2025
+  input: &claimed_home
+    people: &claimed_people
+      mother: &earning {age: 30, person_id: 1, employment_income: 6_000}
+      child: &one_parent {age: 8, parent_1_id: 1}
+      adult: &claimed {age: 32, is_tax_unit_dependent: true}
+    families: {home: &members {members: [mother, child, adult]}}
+    marital_units: &single_units
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units: {home: *members}
+    households: {home: &id_home {<<: *members, state_code: ID}}
+  output:
+    # Section 125.02 counts the parent. 12 x ($389 - 60% x $500).
+    id_tafi: 1_068
+
+- name: A claimed adult may be the father when the mother earns $250 a month
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: {<<: *earning, employment_income: 3_000}
+  output:
+    # 12 x ($389 - 60% x $250).
+    id_tafi: 2_868
+
+- name: A claimed adult who may be the father has savings over the limit
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: {age: 30, person_id: 1}
+      adult: {<<: *claimed, bank_account_assets: 6_000}
+  output:
+    # Section 200 counts his $6,000, above $5,000.
+    id_tafi: 0
+
+- name: A claimed adult on another return may be the father
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      adult: {age: 32, claimed_as_dependent_on_another_return: true}
+  output:
+    # The return makes no difference to 12 x ($389 - $300).
+    id_tafi: 1_068
+
+- name: A claimed adult shares a parent with the mother
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: &sister {<<: *earning, parent_1_id: 99}
+      adult: &uncle {<<: *claimed, parent_1_id: 99}
+  output:
+    # Without the uncle, $309 - $300 is below the $10 minimum.
+    id_tafi: 0
+
+- name: A claimed adult cannot fill an occupied second parent slot
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      child: {<<: *one_parent, parent_2_id: 90}
+  output:
+    # Two members again give $9, below $10.
+    id_tafi: 0
+
+- name: A claimed adult beside a separate family with an uncle
+  period: 2025
+  input:
+    people:
+      <<: *claimed_people
+      sister: &second_mother {<<: *sister, person_id: 11}
+      niece: &niece {age: 8, parent_1_id: 11}
+      uncle: *uncle
+    marital_units: &six_singles
+      <<: *single_units
+      sister: {members: [sister]}
+      niece: {members: [niece]}
+      uncle: {members: [uncle]}
+    families: &both {home: *members, other: &others {members: [sister, niece, uncle]}}
+    spm_units: *both
+    households: {home: *id_home, other: &other_home {<<: *others, state_code: ID}}
+  output:
+    # 12 x $89 with the presumed father, $9 below the minimum without him.
+    id_tafi: [1_068, 0]
+
+- name: A claimed adult after a separate family with an uncle
+  period: 2025
+  input:
+    people:
+      sister: *second_mother
+      niece: *niece
+      uncle: *uncle
+      mother: *earning
+      child: *one_parent
+      adult: *claimed
+    marital_units: *six_singles
+    families: &reverse {other: *others, home: *members}
+    spm_units: *reverse
+    households: {other: *other_home, home: *id_home}
+  output:
+    # The same $9 below the minimum and 12 x $89 in reverse order.
+    id_tafi: [0, 1_068]

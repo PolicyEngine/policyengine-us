@@ -133,8 +133,9 @@ class id_tafi_countable_earned_income(Variable):
         # override or reform changes the total by at least half a cent.
         same = np.abs(cents / 1_200 - monthly) < 0.005
         cents = where(same, cents, np.rint(monthly * 1_200))
+        counted = person("id_tafi_family_member", period) & ~exempt
         return (
-            spm_unit.sum(where(exempt, 0, cents))
+            spm_unit.sum(where(counted, cents, 0))
             * p.income.earned.countable_rate
             / 1_200
         )

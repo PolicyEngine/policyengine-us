@@ -11,4 +11,8 @@ class id_tafi_countable_unearned_income(Variable):
     defined_for = StateCode.ID
 
     # Per IDAPA 16.03.08.250: 100% of unearned income is counted
-    adds = ["tanf_gross_unearned_income"]
+    def formula(spm_unit, period, parameters):
+        person = spm_unit.members
+        members = person("id_tafi_family_member", period)
+        gross = person("tanf_gross_unearned_income", period)
+        return spm_unit.sum(members * gross)

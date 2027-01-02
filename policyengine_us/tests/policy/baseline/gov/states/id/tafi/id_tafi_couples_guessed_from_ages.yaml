@@ -1,0 +1,162 @@
+# IDAPA 16.03.08 §§ 125, 248-252 (2025). No home enters marital units, so the model pairs
+# the two oldest adults of a tax unit. Such a pair counts only if the two are less than
+# 16 years apart and no entry makes them parent and child or siblings.
+- name: A couple guessed from ages doesn't hide a father or make a spouse of a relative
+  period: 2025
+  input:
+    people:
+      a_mother: {age: 32, person_id: 1}
+      a_child: {age: 8, person_id: 2, parent_1_id: 1}
+      a_father: {age: 30, person_id: 3, employment_income: 18_000}
+      a_grandmother: {age: 55, person_id: 4}
+      b_mother: {age: 32, person_id: 11, employment_income: 6_000}
+      b_child: {age: 8, person_id: 12, parent_1_id: 11}
+      b_father: {age: 30, person_id: 13}
+      b_grandmother: {age: 55, person_id: 14}
+      c_mother: {age: 40, person_id: 21}
+      c_child: {age: 8, person_id: 22, parent_1_id: 21}
+      c_son: {age: 20, person_id: 23, parent_1_id: 21, employment_income: 18_000}
+      d_mother: {age: 30, person_id: 31, parent_1_id: 91}
+      d_child: {age: 8, person_id: 32, parent_1_id: 31}
+      d_brother: {age: 28, person_id: 33, parent_1_id: 91, employment_income: 18_000}
+      e_mother: {age: 30, person_id: 41}
+      e_child: {age: 8, person_id: 42, parent_1_id: 41}
+      e_grandmother: {age: 55, person_id: 43, employment_income: 12_000}
+      f_wife: {age: 38, person_id: 51}
+      f_child: {age: 8, person_id: 52, parent_1_id: 51}
+      f_husband: {age: 40, person_id: 53, employment_income: 18_000}
+    tax_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+      c: {members: [c_mother, c_child, c_son]}
+      d: {members: [d_mother, d_child, d_brother]}
+      e: {members: [e_mother, e_child, e_grandmother]}
+      f: {members: [f_wife, f_child, f_husband]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+      c: {members: [c_mother, c_child, c_son]}
+      d: {members: [d_mother, d_child, d_brother]}
+      e: {members: [e_mother, e_child, e_grandmother]}
+      f: {members: [f_wife, f_child, f_husband]}
+    households:
+      a:
+        members: [a_mother, a_child, a_father, a_grandmother]
+        state_code: ID
+      b:
+        members: [b_mother, b_child, b_father, b_grandmother]
+        state_code: ID
+      c:
+        members: [c_mother, c_child, c_son]
+        state_code: ID
+      d:
+        members: [d_mother, d_child, d_brother]
+        state_code: ID
+      e:
+        members: [e_mother, e_child, e_grandmother]
+        state_code: ID
+      f:
+        members: [f_wife, f_child, f_husband]
+        state_code: ID
+  output:
+    # a: the father's wages count. 60 percent of $1,500 is $900, above $389.
+    # b: 12 x ($389 - 60 percent of $500) = $1,068, without the grandmother.
+    # c: § 125.01 counts the grown son through June 2026. 60% of $1,500 is $900, above $389.
+    # d and e: the child's uncle and grandmother are outside. 12 x $309 = $3,708.
+    # f: two adults two years apart still make a couple, and the wages count.
+    id_tafi: [0, 1_068, 0, 3_708, 3_708, 0]
+
+- name: Another home's tax roles don't change these grants
+  period: 2025
+  input:
+    people:
+      a_mother: {age: 32, person_id: 1}
+      a_child: {age: 8, person_id: 2, parent_1_id: 1}
+      a_father: {age: 30, person_id: 3, employment_income: 18_000}
+      a_grandmother: {age: 55, person_id: 4}
+      b_mother: {age: 32, person_id: 11, employment_income: 6_000}
+      b_child: {age: 8, person_id: 12, parent_1_id: 11}
+      b_father: {age: 30, person_id: 13}
+      b_grandmother: {age: 55, person_id: 14}
+      c_mother: {age: 40, person_id: 21}
+      c_child: {age: 8, person_id: 22, parent_1_id: 21}
+      c_son: {age: 20, person_id: 23, parent_1_id: 21, employment_income: 18_000}
+      d_mother: {age: 30, person_id: 31, parent_1_id: 91}
+      d_child: {age: 8, person_id: 32, parent_1_id: 31}
+      d_brother: {age: 28, person_id: 33, parent_1_id: 91, employment_income: 18_000}
+      e_mother: {age: 30, person_id: 41}
+      e_child: {age: 8, person_id: 42, parent_1_id: 41}
+      e_grandmother: {age: 55, person_id: 43, employment_income: 12_000}
+      f_wife: {age: 38, person_id: 51}
+      f_child: {age: 8, person_id: 52, parent_1_id: 51}
+      f_husband: {age: 40, person_id: 53, employment_income: 18_000}
+      z_first: {age: 45, is_tax_unit_head: true}
+      z_second: {age: 43, is_tax_unit_spouse: true}
+    tax_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+      c: {members: [c_mother, c_child, c_son]}
+      d: {members: [d_mother, d_child, d_brother]}
+      e: {members: [e_mother, e_child, e_grandmother]}
+      f: {members: [f_wife, f_child, f_husband]}
+      z: {members: [z_first, z_second]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_father, a_grandmother]}
+      b: {members: [b_mother, b_child, b_father, b_grandmother]}
+      c: {members: [c_mother, c_child, c_son]}
+      d: {members: [d_mother, d_child, d_brother]}
+      e: {members: [e_mother, e_child, e_grandmother]}
+      f: {members: [f_wife, f_child, f_husband]}
+      z: {members: [z_first, z_second]}
+    households:
+      a:
+        members: [a_mother, a_child, a_father, a_grandmother]
+        state_code: ID
+      b:
+        members: [b_mother, b_child, b_father, b_grandmother]
+        state_code: ID
+      c:
+        members: [c_mother, c_child, c_son]
+        state_code: ID
+      d:
+        members: [d_mother, d_child, d_brother]
+        state_code: ID
+      e:
+        members: [e_mother, e_child, e_grandmother]
+        state_code: ID
+      f:
+        members: [f_wife, f_child, f_husband]
+        state_code: ID
+      z:
+        members: [z_first, z_second]
+        state_code: ID
+  output:
+    # The same amounts as above. z is a couple without children.
+    # c: § 125.01 counts the grown son through June 2026. 60% of $1,500 is $900, above $389.
+    id_tafi: [0, 1_068, 0, 3_708, 3_708, 0, 0]
+
+- name: An older husband entered as spouse counts despite the age gap
+  period: 2026
+  input: &older_home
+    people: &older_people
+      mother: {age: 34, person_id: 1}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 88}
+      husband: {age: 51, bank_account_assets: 6_200, is_tax_unit_spouse: true}
+    tax_units: {home: &older_members {members: [mother, child, husband]}}
+    families: {home: *older_members}
+    spm_units: {home: *older_members}
+    households: {home: {<<: *older_members, state_code: ID}}
+  output:
+    # The spouse belongs to the family. $6,200 exceeds $5,000.
+    id_tafi: 0
+
+- name: An older adult with no spouse entry stays outside the grant
+  period: 2026
+  input:
+    <<: *older_home
+    people:
+      <<: *older_people
+      husband: {age: 51, bank_account_assets: 6_200}
+  output:
+    # With both parent slots filled and only ages to go on, 12 x $309.
+    id_tafi: 3_708

@@ -1,0 +1,199 @@
+# Once one home enters is_tanf_non_cash_eligible, core stores false for every home
+# that leaves it blank. A home whose cash aid leaves somebody out keeps its own
+# calculated answer, and the entered answer stays.
+- name: An Idaho grandmother outside TAFI beside a home that enters no noncash eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: &mother1 {age: 35, person_id: 11, parent_1_id: 13}
+      child1: &child1 {age: 5, person_id: 12, parent_1_id: 11}
+      grandmother1: &grandmother1 {age: 58, person_id: 13, bank_account_assets: 4_000}
+      mother2: &mother2 {age: 35, person_id: 21, parent_1_id: 23}
+      child2: &child2 {age: 5, person_id: 22, parent_1_id: 21}
+      grandmother2: &grandmother2 {age: 58, person_id: 23, bank_account_assets: 4_000}
+      mother3: &mother3 {age: 35, person_id: 31, parent_1_id: 33}
+      child3: &child3 {age: 5, person_id: 32, parent_1_id: 31}
+      grandmother3: &grandmother3 {age: 58, person_id: 33, bank_account_assets: 5_001}
+    marital_units: &singles
+      m11: {members: [mother1]}
+      m12: {members: [child1]}
+      m13: {members: [grandmother1]}
+      m21: {members: [mother2]}
+      m22: {members: [child2]}
+      m23: {members: [grandmother2]}
+      m31: {members: [mother3]}
+      m32: {members: [child3]}
+      m33: {members: [grandmother3]}
+    tax_units: &returns
+      t1: {members: [mother1, child1]}
+      t2: {members: [grandmother1]}
+      t3: {members: [mother2, child2]}
+      t4: {members: [grandmother2]}
+      t5: {members: [mother3, child3]}
+      t6: {members: [grandmother3]}
+    families:
+      entered: &one {members: [mother1, child1, grandmother1]}
+      blank: &two {members: [mother2, child2, grandmother2]}
+      saver: &three {members: [mother3, child3, grandmother3]}
+    spm_units:
+      entered: &answered {<<: *one, is_tanf_non_cash_eligible: {2026-03: false}}
+      blank: *two
+      saver: *three
+    households:
+      entered: &home1 {<<: *one, state_code: ID}
+      blank: &home2 {<<: *two, state_code: ID}
+      saver: &home3 {<<: *three, state_code: ID}
+  output:
+    # TAFI covers the mother and the child. $4,000 is above SNAP's limit of $3,000
+    # and within the $5,000 of the noncash route, which Idaho had until June 2026.
+    id_tafi: {2026-03: [309, 309, 309]}
+    meets_snap_categorical_eligibility: {2026-03: [false, true, false]}
+    # $309 - $209 = $100, and $785 - 30% x $100 = $755.
+    snap: {2026-03: [0, 755, 0]}
+
+- name: The same three Idaho homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother3: *mother3
+      child3: *child3
+      grandmother3: *grandmother3
+      mother2: *mother2
+      child2: *child2
+      grandmother2: *grandmother2
+      mother1: *mother1
+      child1: *child1
+      grandmother1: *grandmother1
+    marital_units: *singles
+    tax_units: *returns
+    families: {saver: *three, blank: *two, entered: *one}
+    spm_units: {saver: *three, blank: *two, entered: *answered}
+    households: {saver: *home3, blank: *home2, entered: *home1}
+  output:
+    id_tafi: {2026-03: [309, 309, 309]}
+    meets_snap_categorical_eligibility: {2026-03: [false, true, false]}
+    snap: {2026-03: [0, 755, 0]}
+
+- name: An Arkansas brother outside TEA beside a home that enters no noncash eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &parent1 {age: 36, person_id: 11}
+      young1: &young1 {age: 7, person_id: 12, parent_1_id: 11}
+      brother1: &brother1 {age: 22, person_id: 13, parent_1_id: 11, bank_account_assets: 4_000}
+      parent2: &parent2 {age: 36, person_id: 21}
+      young2: &young2 {age: 7, person_id: 22, parent_1_id: 21}
+      brother2: &brother2 {age: 22, person_id: 23, parent_1_id: 21, bank_account_assets: 4_000}
+    marital_units: &apart
+      m11: {members: [parent1]}
+      m12: {members: [young1]}
+      m13: {members: [brother1]}
+      m21: {members: [parent2]}
+      m22: {members: [young2]}
+      m23: {members: [brother2]}
+    tax_units: &filers
+      t1: {members: [parent1, young1]}
+      t2: {members: [brother1]}
+      t3: {members: [parent2, young2]}
+      t4: {members: [brother2]}
+    families:
+      entered: &first {members: [parent1, young1, brother1]}
+      blank: &second {members: [parent2, young2, brother2]}
+    spm_units:
+      entered: &closed {<<: *first, is_tanf_non_cash_eligible: {2026-03: false}}
+      blank: *second
+    households:
+      entered: &place1 {<<: *first, state_code: AR}
+      blank: &place2 {<<: *second, state_code: AR}
+  output:
+    # TEA covers the parent and the child of 7. $4,000 is above $3,000 and within
+    # the $5,500 of Arkansas's noncash route.
+    ar_tea: {2026-03: [162, 162]}
+    meets_snap_categorical_eligibility: {2026-03: [false, true]}
+    # $162 is below the $209 deduction, so the home gets the most for three people.
+    snap: {2026-03: [0, 785]}
+
+- name: The same two Arkansas homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent2: *parent2
+      young2: *young2
+      brother2: *brother2
+      parent1: *parent1
+      young1: *young1
+      brother1: *brother1
+    marital_units: *apart
+    tax_units: *filers
+    families: {blank: *second, entered: *first}
+    spm_units: {blank: *second, entered: *closed}
+    households: {blank: *place2, entered: *place1}
+  output:
+    ar_tea: {2026-03: [162, 162]}
+    meets_snap_categorical_eligibility: {2026-03: [true, false]}
+    snap: {2026-03: [785, 0]}
+
+- name: An asset test entry before a grandmother outside TAFI
+  period: 2025
+  input: &asset_pair
+    people: &asset_people
+      single: &single {age: 35, bank_account_assets: 6_900}
+      mother: &parent {age: 34, person_id: 1, parent_1_id: 3}
+      child: &child {age: 4, person_id: 2, parent_1_id: 1}
+      grandmother: &grandmother {age: 57, person_id: 3, bank_account_assets: 3_900}
+    tax_units:
+      single: &alone {members: [single]}
+      parent: {members: [mother, child]}
+      grandmother: {members: [grandmother]}
+    families: {single: *alone, family: &family {members: [mother, child, grandmother]}}
+    spm_units:
+      single: &asset_entry
+        <<: *alone
+        meets_tanf_non_cash_asset_test:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+      family: *family
+    households:
+      single: &single_id {<<: *alone, state_code: ID}
+      family: &family_id {<<: *family, state_code: ID}
+  output:
+    # $6,900 exceeds $5,000. $3,900 qualifies through noncash aid.
+    # 9 x ($768 - ceil(30% x ($309 - $204))) + 3 x ($785 - $30).
+    snap: [0, 8_889]
+
+- name: An asset test entry after a grandmother outside TAFI
+  period: 2025
+  input:
+    <<: *asset_pair
+    people: {mother: *parent, child: *child, grandmother: *grandmother, single: *single}
+    families: {family: *family, single: *alone}
+    spm_units: {family: *family, single: *asset_entry}
+    households: {family: *family_id, single: *single_id}
+  output:
+    # 9 x $736 + 3 x $755. The single adult still exceeds $5,000.
+    snap: [8_889, 0]
+
+- name: An asset test entry beside a grandmother over the noncash limit
+  period: 2025
+  input:
+    <<: *asset_pair
+    people:
+      <<: *asset_people
+      grandmother: {<<: *grandmother, bank_account_assets: 5_001}
+  output:
+    # Both $6,900 and $5,001 exceed the ordinary and $5,000 noncash limits.
+    snap: [0, 0]

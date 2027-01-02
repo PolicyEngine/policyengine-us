@@ -1,0 +1,331 @@
+# With $3,800 in monthly wages, 60% ($2,280) exceeds the TAFI standard.
+# Preserve main's SNAP amounts without a grant. The separate return still
+# makes the student a presumed caregiver, although the law would give $0.
+- name: No TAFI and a student at the ordinary savings limit
+  period: 2026
+  input: &working
+    people: &workers
+      mother: &mother {age: 46, person_id: 101, parent_1_id: 109, employment_income: 45_600}
+      first: {age: 2, person_id: 102, parent_1_id: 101}
+      second: {age: 6, person_id: 103, parent_1_id: 101}
+      third: {age: 9, person_id: 104, parent_1_id: 101}
+      brother: &student {age: 20, person_id: 105, parent_1_id: 109, is_full_time_college_student: true, bank_account_assets: 3_000}
+    tax_units: &returns
+      parents: {members: [mother, first, second, third]}
+      student: {members: [brother]}
+    spm_units: &unit
+      working: &members {members: [mother, first, second, third, brother]}
+    families: *unit
+    households:
+      working: &home {<<: *members, state_code: ID}
+  output:
+    # $3,000 passes the ordinary test all year.
+    id_tafi: 0
+    snap: 4_296
+
+- name: No TAFI and one dollar over the ordinary savings limit
+  period: 2026
+  input: &over
+    <<: *working
+    people: &over_people
+      <<: *workers
+      brother: {<<: *student, bank_account_assets: 3_001}
+  output:
+    # $3,001 passes only the $5,000 test, retaining $2,094 of $4,296.
+    id_tafi: 0
+    snap: 2_094
+
+- name: No TAFI and savings exactly at the broad-based limit
+  period: 2026
+  input:
+    <<: *working
+    people:
+      <<: *workers
+      brother: {<<: *student, bank_account_assets: 5_000}
+  output:
+    # $5,000 still passes only the $5,000 test.
+    id_tafi: 0
+    snap: 2_094
+
+- name: No TAFI and savings over both limits
+  period: 2026
+  input: &high
+    <<: *working
+    people: &high_people
+      <<: *workers
+      brother: &saver {<<: *student, bank_account_assets: 7_400}
+  output:
+    # $7,400 > $5,000 and $3,000.
+    id_tafi: 0
+    snap: 0
+
+- name: An entered eligible student without TAFI in March
+  period: 2026
+  input:
+    <<: *working
+    people:
+      <<: *workers
+      brother: &eligible {<<: *saver, is_snap_ineligible_student: {2026-03: false}}
+  output:
+    # The eligible student's $7,400 exceeds $5,000.
+    snap: {2026-03: 0}
+
+- name: An entered eligible student outside a paid TAFI family in March
+  period: 2026
+  input:
+    <<: *working
+    people:
+      <<: *workers
+      mother: {<<: *mother, employment_income: 0}
+      brother: *eligible
+  output:
+    # No income gives the $309 maximum. The brother has no grant of
+    # his own, so the full $7,400 counts under 7 CFR 273.8(e)(17).
+    id_tafi: {2026-03: 309}
+    meets_snap_categorical_eligibility: {2026-03: false}
+    snap_countable_resources: {2026-03: 7_400}
+
+- name: A grandmother on AABD does not raise the two-person standard
+  period: 2025
+  input: &three
+    people:
+      daughter: &daughter {age: 35, person_id: 201, parent_1_id: 203, employment_income: 6_000}
+      child: &child {age: 8, person_id: 202, parent_1_id: 201}
+      grandmother: &aabd
+        age: 70
+        person_id: 203
+        id_aabd: {2025-01: 53, 2025-02: 53, 2025-03: 53, 2025-04: 53, 2025-05: 53, 2025-06: 53, 2025-07: 53, 2025-08: 53, 2025-09: 53, 2025-10: 53, 2025-11: 53, 2025-12: 53}
+    tax_units: &three_unit
+      linked: &three_members {members: [daughter, child, grandmother]}
+    spm_units: *three_unit
+    families: *three_unit
+    households:
+      linked: &linked_home {<<: *three_members, state_code: ID}
+  output:
+    # $309 - 60% x $500 = $9 < $10, down from 12 x ($389 - $300).
+    id_tafi: 0
+
+- name: A grandmother on AABD does not raise the three-person standard
+  period: 2025
+  input:
+    people:
+      daughter: {<<: *daughter, employment_income: 7_200}
+      child: *child
+      sibling: {age: 5, person_id: 204, parent_1_id: 201}
+      grandmother: *aabd
+    tax_units: &four
+      home: &four_members {members: [daughter, child, sibling, grandmother]}
+    spm_units: *four
+    families: *four
+    households:
+      home: {<<: *four_members, state_code: ID}
+  output:
+    # 12 x ($389 - 60% x $600) = $348, down from 12 x ($469 - $360).
+    id_tafi: 348
+
+- name: The grandmother's Social Security and savings are outside TAFI
+  period: 2025
+  input: &linked
+    <<: *three
+    people: &linked_people
+      daughter: &parent {<<: *daughter, employment_income: 0}
+      child: &young {<<: *child, age: 5}
+      grandmother: {age: 70, person_id: 203, social_security: 4_800, bank_account_assets: 6_000}
+  output:
+    # Ignore $400 per month and $6,000 in savings. 12 x $309 = $3,708.
+    id_tafi: 3_708
+
+- name: Without a parent link the grandmother could be the caretaker
+  period: 2025
+  input:
+    <<: *three
+    people:
+      <<: *linked_people
+      child: {age: 5, person_id: 202}
+  output:
+    # $400 a month exceeds $389 and $6,000 fails the savings test.
+    id_tafi: 0
+
+- name: The TAFI family narrows in July 2021
+  period: 2021
+  input: &half
+    <<: *three
+    people:
+      daughter: *parent
+      child: *young
+      grandmother: &rich {age: 70, person_id: 203, bank_account_assets: 7_400}
+  output:
+    # Six months at $0 then six at $309. Her $7,400 exceeds both
+    # SNAP limits even before July when annual TANF status applies.
+    id_tafi: {2021-01: 0, 2021-02: 0, 2021-03: 0, 2021-04: 0, 2021-05: 0, 2021-06: 0,
+              2021-07: 309, 2021-08: 309, 2021-09: 309, 2021-10: 309, 2021-11: 309, 2021-12: 309}
+    snap: {2021-01: 0, 2021-02: 0, 2021-03: 0, 2021-04: 0, 2021-05: 0, 2021-06: 0,
+           2021-07: 0, 2021-08: 0, 2021-09: 0, 2021-10: 0, 2021-11: 0, 2021-12: 0}
+
+- name: A parent's AABD ends TAFI in July 2026
+  period: 2026
+  input:
+    <<: *three
+    people:
+      daughter:
+        <<: *parent
+        id_aabd: {2026-07: 53, 2026-08: 53, 2026-09: 53, 2026-10: 53, 2026-11: 53, 2026-12: 53}
+      child: *young
+      grandmother: *rich
+  output:
+    # Six months at $309 then six at $0. $7,400 > $5,000 all year.
+    id_tafi: {2026-01: 309, 2026-02: 309, 2026-03: 309, 2026-04: 309, 2026-05: 309, 2026-06: 309,
+              2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    snap: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+
+- name: Only the last family enters student eligibility
+  period: 2026
+  input:
+    people:
+      <<: [*linked_people, *over_people]
+      adult: &adult {age: 35, person_id: 301, parent_1_id: 303}
+      minor: &minor {age: 5, person_id: 302}
+      senior: &senior {age: 70, person_id: 303, social_security: 4_800, bank_account_assets: 6_000}
+      mom: &mom {age: 46, person_id: 401, parent_1_id: 409}
+      toddler: &toddler {age: 2, person_id: 402, parent_1_id: 401}
+      middle: &middle {age: 6, person_id: 403, parent_1_id: 401}
+      oldest: &oldest {age: 9, person_id: 404, parent_1_id: 401}
+      uncle: &uncle
+        <<: *saver
+        person_id: 405
+        parent_1_id: 409
+        # This family enters eligibility every month for the annual comparison.
+        is_snap_ineligible_student: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false,
+                                     2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    tax_units:
+      <<: *returns
+      linked: *three_members
+      unlinked: &unlinked {members: [adult, minor, senior]}
+      kids: &kids {members: [mom, toddler, middle, oldest]}
+      own: &own {members: [uncle]}
+    spm_units: &forward
+      working: *members
+      linked: *three_members
+      unlinked: *unlinked
+      entered: &entered {members: [mom, toddler, middle, oldest, uncle]}
+    families: *forward
+    households:
+      working: *home
+      linked: *linked_home
+      unlinked: &unknown {<<: *unlinked, state_code: ID}
+      entered: &known {<<: *entered, state_code: ID}
+  output:
+    # Wages and the unlinked grandmother prevent TAFI. The other two
+    # receive 12 x $309. Only $3,001 passes the $5,000 SNAP test.
+    id_tafi: [0, 3_708, 0, 3_708]
+    snap: [2_094, 0, 0, 0]
+
+- name: Only the first family enters student eligibility
+  period: 2026
+  input:
+    people:
+      mom: *mom
+      toddler: *toddler
+      middle: *middle
+      oldest: *oldest
+      uncle: *uncle
+      adult: *adult
+      minor: *minor
+      senior: *senior
+      daughter: *parent
+      child: *young
+      grandmother: {age: 70, person_id: 203, social_security: 4_800, bank_account_assets: 6_000}
+      mother: *mother
+      first: {age: 2, person_id: 102, parent_1_id: 101}
+      second: {age: 6, person_id: 103, parent_1_id: 101}
+      third: {age: 9, person_id: 104, parent_1_id: 101}
+      brother: {<<: *student, bank_account_assets: 3_001}
+    tax_units:
+      kids: *kids
+      own: *own
+      unlinked: *unlinked
+      linked: *three_members
+      parents: {members: [mother, first, second, third]}
+      student: {members: [brother]}
+    spm_units: &reverse
+      entered: *entered
+      unlinked: *unlinked
+      linked: *three_members
+      working: *members
+    families: *reverse
+    households:
+      entered: *known
+      unlinked: *unknown
+      linked: *linked_home
+      working: *home
+  output:
+    # Reverse the same two $309 monthly grants and $2,094 annual SNAP.
+    id_tafi: [3_708, 0, 3_708, 0]
+    snap: [0, 0, 0, 2_094]
+
+# Idaho has no broad-based eligibility from July 2026. 7 CFR 273.2(j)(2)(ix)(D)
+# leaves a resident of an institution out of the household, so everybody in it
+# gets TAFI. 273.11(d) leaves out her $7,400. At home she counts with it.
+- name: A grandmother in a nursing home in July and at home in August
+  period: 2026
+  input:
+    <<: *three
+    people:
+      daughter: *parent
+      child: *young
+      grandmother:
+        <<: *rich
+        ssi_lives_in_medical_treatment_facility: {2026-07: true, 2026-08: false}
+  output:
+    id_tafi: {2026-07: 309, 2026-08: 309}
+    meets_snap_categorical_eligibility: {2026-07: true, 2026-08: false}
+    snap_countable_resources: {2026-07: 0, 2026-08: 7_400}
+
+- name: A student uncle entered as caregiver keeps his savings in SNAP
+  period: 2026
+  input: &student_home
+    people: &student_people
+      mother: {age: 41, person_id: 1, parent_1_id: 89}
+      first: {age: 3, parent_1_id: 1}
+      second: {age: 7, parent_1_id: 1}
+      third: {age: 10, parent_1_id: 1}
+      uncle:
+        <<: &student_uncle {age: 22, person_id: 5, parent_1_id: 89, is_full_time_college_student: true, bank_account_assets: 7_200}
+        meets_snap_parent_exception:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      family: {members: [mother, first, second, third]}
+      student: {members: [uncle]}
+    spm_units: {home: &student_members {members: [mother, first, second, third, uncle]}}
+    families: {home: *student_members}
+    households: {home: {<<: *student_members, state_code: ID}}
+  output:
+    # The uncle is outside TAFI (12 x $309), but his $7,200 exceeds
+    # both SNAP resource limits when he qualifies as caregiver.
+    id_tafi: 3_708
+    snap: 0
+
+- name: A student uncle without an entry keeps the calculated benefit
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      uncle: *student_uncle
+  output:
+    # TAFI pays 12 x $309. The model still counts five for the allotment
+    # but omits his savings. 9 x ($1,183 - $15) + 3 x ($1,217 - $13).
+    id_tafi: 3_708
+    snap: 14_124

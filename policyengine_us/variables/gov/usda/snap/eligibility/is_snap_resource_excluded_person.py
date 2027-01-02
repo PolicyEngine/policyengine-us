@@ -1,9 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    excluded_for_long_custody,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
     monthly_qualification,
 )
-from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
-    excluded_for_long_custody,
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_left_out_student import (
+    left_out_as_student,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_tafi_family import (
+    outside_paid_tafi_family,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_cash_this_month,
@@ -39,6 +45,13 @@ class is_snap_resource_excluded_person(Variable):
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
+        # A calculated Idaho grant covers the TAFI family alone. The savings of a student
+        # whom SNAP leaves out stay out, as on main (7 CFR 273.11(d)).
+        outside = outside_paid_tafi_family(person, period, parameters)
+        if outside.any():
+            unit_receives_tanf = unit_receives_tanf & (
+                ~outside | left_out_as_student(person, period)
+            )
         # 7 CFR 273.2(j) counts grants withheld below the minimum.
         unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
         # Under 468 NAC 3-006, a withheld ADC grant covers only the
