@@ -11,8 +11,10 @@ class dependent_unearned_income(Variable):
     unit = USD
     documentation = (
         "Unearned (investment) income on a tax unit dependent's own federal "
-        "income tax return for IRC 1(g) (Form 8615, line 1): adjusted gross "
-        "income less earned income, floored at zero. Includes Alaska "
+        "income tax return for IRC 1(g). The Form 8615 line 1 worksheet "
+        "starts from total income. The model adds the IRA deduction back "
+        "to adjusted gross income before subtracting net earned income "
+        "and flooring the result at zero. Includes Alaska "
         "Permanent Fund Dividends, interest, dividends, capital gains, and "
         "other taxable non-earned income."
     )
@@ -36,12 +38,16 @@ class dependent_unearned_income(Variable):
             if "taxable_strike_benefits" in sources
             else 0
         )
-        # The worksheet still counts the waiver pay that adjusted gross income
-        # leaves out. Take it off before a business loss is held at zero.
-        earned_income = max_(
+        # A business loss reduces both total and earned income. Keep its
+        # sign so that it cannot offset interest on Form 8615.
+        earned_income = (
             person("standard_deduction_worksheet_earned_income_person", period)
             - strike
-            - waiver_pay_outside_dependent_agi(person, period, parameters),
-            0,
+            - waiver_pay_outside_dependent_agi(person, period, parameters)
         )
-        return max_(0, agi - earned_income)
+        ira = (
+            person("dependent_traditional_ira_deduction", period)
+            if "traditional_ira_deduction" in parameters(period).gov.irs.ald.deductions
+            else 0
+        )
+        return max_(0, agi + ira - earned_income)
