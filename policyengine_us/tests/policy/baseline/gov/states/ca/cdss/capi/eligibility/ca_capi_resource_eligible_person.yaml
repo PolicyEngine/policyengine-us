@@ -835,7 +835,9 @@
 - name: CAPI review - no count and eleven years older
   period: 2026
   input: {<<: *unmarried, people: {<<: *counted, second: {<<: *last, age: 21, bank_account_assets: 3_000}}}
-  output: &child_grant {ca_capi: 13_095.2400}
+  # MPP 49-040.51. With both possible parents, $2,500 + $3,000
+  # - $3,000 = $2,500 > $2,000. Age alone cannot exclude the second.
+  output: *no_grant
 
 - name: CAPI review - no count and twelve years older
   period: 2026
@@ -885,7 +887,7 @@
 - name: CAPI review - absent second parent identified
   period: 2026
   input: {<<: *unmarried, people: {<<: *open_people, kid: {<<: *kid, parent_2_id: 999}}}
-  output: *child_grant
+  output: &child_grant {ca_capi: 13_095.2400}
 
 - name: CAPI review - explicit zero rules out the other adult
   period: 2026
@@ -950,3 +952,162 @@
   output:
     # $5,500 - $3,000 fails in the first home. $2,500 - $2,000 passes in the second.
     ca_capi: [0.0000, 13_095.2400]
+
+# MPP 49-040.51 allows $2,000 for one parent or $3,000 for two,
+# then $2,000 for the child. ACIN I-59-25 pays ($994 + $97.27) x 12.
+- name: CAPI household - only adult with no relationship entries
+  period: 2026
+  input: &sole
+    <<: *one_parent
+    people: &sole_people
+      parent: &sole_adult {<<: *parent, bank_account_assets: 5_179.72}
+      kid: &unnamed {<<: *kid, parent_1_id: 0}
+  # $5,179.72 - $2,000 = $3,179.72 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - only adult within the allowance and child limit
+  period: 2026
+  input: {<<: *sole, people: {kid: *unnamed, parent: {<<: *parent, bank_account_assets: 3_900}}}
+  # $3,900 - $2,000 = $1,900. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - guardian reports no own children
+  period: 2026
+  input: {<<: *sole, people: {kid: *unnamed, parent: {<<: *sole_adult, own_children_in_household: 0}}}
+  # No parental excess. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - guardian and two absent parents
+  period: 2026
+  input: {<<: *sole, people: {parent: *sole_adult, kid: {<<: *kid, parent_1_id: 998, parent_2_id: 999}}}
+  # Neither parent lives here. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - two adults without entries and one child
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &blank_pair
+      parent: &adult_a {<<: *first, age: 41, bank_account_assets: 2_600}
+      second: &adult_b {<<: *last, age: 41, bank_account_assets: 2_600}
+      kid: *unnamed
+  # $2,600 x 2 - $3,000 = $2,200 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - two adults without entries and two children
+  period: 2026
+  input: {<<: *generations, people: {<<: *blank_pair, sibling: {person_id: 104, age: 4}}}
+  # $5,200 - $3,000 = $2,200 > $2,000 for the applicant.
+  output: *no_grant
+
+- name: CAPI household - younger possible parent
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &young_pair
+      parent: {<<: *adult_a, age: 40}
+      second: {<<: *adult_b, age: 21, bank_account_assets: 3_000}
+      kid: *kid
+  # $2,600 + $3,000 - $3,000 = $2,600 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - two possible second parents
+  period: 2026
+  input: {<<: *generations, people: {<<: *young_pair, sibling: {person_id: 104, age: 38}}}
+  # $2,600 + $3,000 + $0 - $3,000 = $2,600 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - named parent alone over and second count missing
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &uncertain
+      parent: {<<: *first, bank_account_assets: 4_500}
+      second: {<<: *last, bank_account_assets: 0}
+      kid: {<<: *kid, age: 9}
+  # No confirmed second parent. $4,500 - $2,000 = $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - second count confirms the larger allowance
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *uncertain, second: {<<: *reporter, bank_account_assets: 0}}}
+  # $4,500 - $3,000 = $1,500. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - three children across separate returns
+  period: 2026
+  input:
+    people:
+      parent: {<<: *adult_a, age: 40, own_children_in_household: 3}
+      second: {<<: *adult_b, age: 39, bank_account_assets: 2_700, own_children_in_household: 3}
+      kid: {<<: *unnamed, age: 9}
+      sibling: {person_id: 104, age: 6}
+      grown: {person_id: 105, age: 4}
+    marital_units: {<<: *four_units, grown: {members: [grown]}}
+    tax_units: {first: {members: [parent, kid, sibling]}, other: {members: [second, grown]}}
+    families: *five_returns
+    spm_units: {family: {<<: *five, childcare_expenses: 0}}
+    households: {family: {<<: *la, members: [parent, second, kid, sibling, grown]}}
+  # $2,600 + $2,700 - $3,000 = $2,300 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - sole parent files separately from claimant
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      parent: {<<: *adult_a, own_children_in_household: 0, bank_account_assets: 100}
+      second: {<<: *reporter, age: 39, bank_account_assets: 4_700}
+      kid: {<<: *unnamed, age: 9}
+    tax_units: {first: *parent_kid, other: {members: [second]}}
+  # $4,700 - $2,000 = $2,700 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - resident stepparent and absent parent without fixed home
+  period: 2026
+  input: &stepfamily
+    <<: *two_parents
+    people: &step_people
+      parent: *adult_a
+      second: {<<: *last, age: 36, bank_account_assets: 2_900}
+      kid: {<<: *kid, age: 9, parent_2_id: 999}
+    households: {family: {<<: *three_home, is_homeless: true}}
+  # MPP 49-040.4 includes the spouse. $5,500 - $3,000 = $2,500 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - resident spouse named and counted once
+  period: 2026
+  input:
+    <<: *stepfamily
+    people: {<<: *step_people, second: {<<: *last, bank_account_assets: 2_300}, kid: *linked}
+  # $2,600 + $2,300 - $3,000 = $1,900. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - presumed parent one cent below the boundary
+  period: 2026
+  input: {<<: *sole, people: {kid: *unnamed, parent: {<<: *parent, bank_account_assets: 3_999.99}}}
+  # $3,999.99 - $2,000 = $1,999.99. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - presumed parent at the boundary
+  period: 2026
+  input: {<<: *sole, people: {kid: *unnamed, parent: {<<: *parent, bank_account_assets: 4_000}}}
+  # $4,000 - $2,000 = $2,000. $1,091.27 x 12.
+  output: *child_grant
+
+- name: CAPI household - presumed parent one cent above the boundary
+  period: 2026
+  input: {<<: *sole, people: {kid: *unnamed, parent: {<<: *parent, bank_account_assets: 4_000.01}}}
+  # $4,000.01 - $2,000 = $2,000.01 > $2,000.
+  output: *no_grant
+
+- name: CAPI household - age eighteen without monthly ages or birthday
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *parent, age: 42, bank_account_assets: 5_700}
+      kid: {<<: *kid, age: 18}
+  # Without a month the model pays $1,233.94 x 12. For December 15,
+  # $5,700 - $2,000 > $2,000 through December, so the law gives $0.
+  output: {ca_capi: 14_807.2800}

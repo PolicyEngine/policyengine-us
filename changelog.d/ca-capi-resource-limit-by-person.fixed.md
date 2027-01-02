@@ -1,5 +1,9 @@
 California CAPI counts each applicant's own resources and those of a spouse living with them, including couples without a fixed residence. It counts ineligible parents' resources above their allowance through the month a child reaches 18. A second parent's own-child count can complete a missing parent ID when it covers every possible minor child at home. Household vehicle values and resource totals entered for the whole unit retain the earlier unit test. An unmarried applicant cannot use another couple's $3,000 limit for their own savings.
 
+With no relationship entries, CAPI treats the only adult at home as the parent. In 2026 a disabled child with no savings receives $13,095.24 if that adult has $3,900 and $0 if they have $5,179.72. An unrelated guardian can report zero own children or identify both absent parents to restore $13,095.24.
+
+When several adults could be parents, their combined savings can disqualify the child. A named parent with $4,500 and a second adult with no savings still give $0 until a second parent is confirmed, when the child receives $13,095.24. Child counts can identify parents across separate returns for any number of minors. A resident spouse of a named parent counts even without a fixed home and with an absent parent identified.
+
 In 2026, a disabled child with no savings and two unmarried parents holding $5,000.01 receives $0 even when only one parent is named and the other adult's child count is missing. If the other adult is unrelated, entering a zero count or identifying an absent parent restores $13,095.24. In this example, losing CAPI raises annual SNAP by $3,048 and CalWORKs by $2,940.
 
 Without a birthday or monthly ages, a child turning 18 in December can still receive $14,807.28 instead of $0. An unmarried applicant with a $12,000 survivor pension can receive $14,807.28 instead of $3,047.28 unless the pension is entered as survivor benefits.

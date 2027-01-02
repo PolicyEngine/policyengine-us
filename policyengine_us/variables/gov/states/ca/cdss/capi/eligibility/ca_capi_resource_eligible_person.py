@@ -7,7 +7,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed.ssi_reso
     _ssi_parental_resource_pool,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
@@ -40,25 +39,16 @@ def capi_deeming_months(person, year):
     )
 
 
-def _capi_parent_pool(person, month, balances, minors):
+def _capi_parent_pool(person, month, balances, minors, limit):
     total, count, _ = _ssi_parental_resource_pool(person, month, balances)
     year = month.this_year
     id1 = person("parent_1_id", year)
     id2 = person("parent_2_id", year)
     open_slot = (id1 == 0) | (id2 == 0)
     unnamed = (id1 == 0) & (id2 == 0)
-    needs_parent = minors & open_slot & (count == 1) & ~unnamed
+    one_named = minors & (count == 1) & ~unnamed
     children = person("own_children_in_household", year)
-    # On separate returns the tax-unit proxy can see just one of two
-    # parents who each report both children.
-    both_children = (
-        minors
-        & unnamed
-        & (person.household.sum(minors) == 2)
-        & ~person.household.any(minors & ~unnamed)
-        & (person.household.sum(~minors) == 2)
-    )
-    if not np.any(needs_parent | both_children):
+    if not np.any(one_named | (minors & open_slot)):
         return total, count
 
     first, second = co_resident_parent_indices(person, year)
@@ -66,15 +56,17 @@ def _capi_parent_pool(person, month, balances, minors):
     # even when the SSI pool omitted that spouse.
     spouse = _co_resident_spouse_index(person, month)
     partner = spouse[np.maximum(first, second)]
-    married = needs_parent & (partner >= 0)
+    married = one_named & (partner >= 0)
     total = total + where(married, balances[partner], 0)
     count = count + married
-    needs_parent &= ~married
+    needs_parent = one_named & open_slot & ~married
+    # Without IDs the SSI tax-unit proxy may miss a parent filing
+    # separately. Rebuild that pool from the whole household.
+    unlinked = minors & unnamed
 
     # A linked child, even a grown one, already accounts for one entry.
     remaining = children - linked_child_count(person, year)
     entered = reported(person, "own_children_in_household", year)
-    age = person("age", year)
     matches = np.zeros(person.count, dtype=int)
     extra = np.zeros(person.count)
     possible_matches = np.zeros(person.count, dtype=int)
@@ -87,28 +79,37 @@ def _capi_parent_pool(person, month, balances, minors):
         covers_all = (remaining[row] > 0) & (
             remaining[row] == person.household.sum(available)
         )
-        match = (needs_parent | both_children) & adult & available & covers_all
+        match = (needs_parent | unlinked) & adult & available & covers_all
         matches += match
         extra += where(match, balances[row], 0)
 
-        # If the second relationship is open, retain the combined test
-        # for a lone plausible adult. An explicit zero rules them out.
+        # A missing count leaves an adult in consideration, even with
+        # a small age gap. A zero or an exhausted count rules them out.
         possible = (
-            needs_parent
+            (needs_parent | unlinked)
             & adult
-            & ~named
-            & (age[row] >= age + PARENT_AGE_GAP)
+            & available
             & ((remaining[row] > 0) | ~entered[row])
         )
         possible_matches += possible
         possible_extra += where(possible, balances[row], 0)
 
-    pair = both_children & (matches == 2)
+    # Two counts covering every available child settle both relationships,
+    # regardless of the number of children or how the returns are split.
+    pair = unlinked & (matches == 2)
+    total = where(unlinked, where(pair, extra, possible_extra), total)
+    count = where(unlinked, where(pair, 2, possible_matches), count)
+
     definite = needs_parent & (matches == 1)
-    unresolved = needs_parent & (matches == 0) & (possible_matches == 1)
-    total = where(pair, extra, total + where(definite, extra, 0))
-    total += where(unresolved, possible_extra, 0)
-    return total, where(pair, 2, count + definite + unresolved)
+    unresolved = needs_parent & (matches != 1) & (possible_matches > 0)
+    # An unconfirmed adult cannot rescue an over-limit named parent.
+    # Use the larger excess of the single and combined tests.
+    combined = unresolved & (
+        round_to_cents(total + possible_extra) - limit.couple
+        > round_to_cents(total) - limit.single
+    )
+    total += where(definite, extra, where(combined, possible_extra, 0))
+    return total, count + (definite | combined)
 
 
 class ca_capi_resource_eligible_person(Variable):
@@ -156,7 +157,7 @@ def capi_resource_passes(person, period, parameters, months, payment_month):
             capi = where(paid, person("ca_capi_person", month) > 0, capi)
         recipient = (person("ssi", month) > 0) | capi
         balances = where(recipient, 0, person("ssi_resources_for_deeming", month))
-        parents, count = _capi_parent_pool(person, month, balances, months > 0)
+        parents, count = _capi_parent_pool(person, month, balances, months > 0, limit)
         allowance = where(count > 1, limit.couple, limit.single)
         excess = max_(0, round_to_cents(parents) - allowance)
         assets = assets + where(child, excess, 0)
