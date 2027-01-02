@@ -1,5 +1,7 @@
 """Income remaining after child allocations and monthly spousal deeming."""
 
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     supplied_budget_value,
@@ -201,14 +203,23 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
     )
     budget = period.offset(-2)
     restart = np.zeros(person.count, dtype=bool)
-    for month in (period.offset(-1), budget):
+    # POMS SI 02005.005 A.4 applies from the April 2005 payment.
+    exclude_nonrecurring = period.start.date >= date(2005, 4, 1)
+    previous = period.offset(-1)
+    previous_zero = np.zeros(person.count, dtype=bool)
+    disregard = np.zeros(person.count, dtype=bool)
+    for month in (previous, budget, period.offset(-3)):
         if not continuing.any():
             return current
+        if month < budget and not (previous_zero & continuing & ~restart).any():
+            break
         eligible = np.ones(person.count, dtype=bool)
         if has_input_for_period(person.simulation, "is_ssi_eligible", month):
             eligible &= person("is_ssi_eligible", month)
         if month.this_year == period.this_year:
             deemed = ssi_spouse_deemed_income(person, month, parameters)
+            if month == previous and exclude_nonrecurring:
+                previous_zero = deemed == 0
             eligible &= _within_income_limits(
                 person, month, parameters, deemed, continuing, state_rates=state_rates
             )
@@ -218,14 +229,21 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
             present = continuing & (wages[month.start.month - 1, safe] >= 0)
             if present.any():
                 prior, _ = _wage_budget(person, period, parameters, spouse, month)
+                if month == previous and exclude_nonrecurring:
+                    previous_zero = present & (prior == 0)
                 eligible &= ~present | _within_income_limits(
                     person, period, parameters, prior, present, rate_month=month,
                     state_rates=state_rates,
                 )
-        if month == budget:
+        if month < budget:
+            # Third payment after a known gap, with no deeming in month two.
+            disregard |= ~eligible & ~restart & previous_zero
+        elif month == budget:
             # 416.420(b). The second payment uses the first eligible month.
             # For the third payment that month is already two months back.
             restart = continuing & ~eligible
+            if exclude_nonrecurring:
+                disregard = restart & (current == 0)
         else:
             continuing &= eligible
 
@@ -236,6 +254,8 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
         )
         payment = where(restart, first, payment)
         applies = where(restart, first_applies, applies)
+    payment = where(disregard, 0, payment)
+    applies = applies & ~disregard
     # uncapped_ssi uses the current month's rate. Express the budget-month
     # reduction against that rate when the spouse crosses the deeming threshold.
     rates = parameters(period).gov.ssa.ssi.amount

@@ -19,6 +19,7 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1163.htm",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
+        "https://secure.ssa.gov/poms.nsf/lnx/0502005005",
     )
     documentation = (
         "Monthly combined countable income less the claimant's own countable "
@@ -27,9 +28,11 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         "Supplied legacy annual deemed income takes precedence. With all twelve "
         "spouse wages entered, current income tests eligibility. Continuing "
         "payments use wages two months earlier. January and February use last "
-        "November and December respectively. An annual total can supply one "
-        "missing wage, otherwise January replaces an unknown budget. The first "
-        "three payments after a gap use the first eligible month's wages."
+        "November and December respectively. A prior annual total can supply "
+        "one missing prior wage, otherwise January replaces an unknown wage. "
+        "Federal eligibility restarts the payment cycle. From April 2005, "
+        "the second and third payments exclude deemed income that ended "
+        "in the first month."
     )
 
     def formula(person, period, parameters):
