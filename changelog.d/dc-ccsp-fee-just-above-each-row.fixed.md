@@ -4,6 +4,8 @@ When the only child names one parent and the other caregiver’s count can only 
 
 When each of two children names a different parent and one parent counts both children at home, the family pays one combined fee. At $74,000 for four people and ten full days a month, the annual fee is $906 in 2024 and 2025 and $867.60 in 2026.
 
+When sisters name a common parent and each reports one child on a separate return, Head Start covers only the enrolled child’s family even if the children have no parent IDs. In 2025 the other sister earning $58,000 pays $1,167.60 for ten full days a month.
+
 With one different parent named per child and no counts or other links, two returns still share a fee. In 2026, parents earning $18,600 and $54,000 pay $830.40 a year for ten full days a month, or $0 with Head Start. Sisters with those earnings and the lower earner’s child in Head Start owe $868.80. Enter both parent IDs for each child to distinguish the families. With no links or counts, a household earning $22,000 and $55,000 still pays $906 in 2026 instead of $903.60 for sisters or $0 for shared parents with Head Start.
 
 Incomplete entries can still hide a fee. With one count and no parent IDs, Head Start can waive both sisters’ fees in 2025 even though the sister earning $54,000 owes $903.60. A shared parent would make $0 correct.

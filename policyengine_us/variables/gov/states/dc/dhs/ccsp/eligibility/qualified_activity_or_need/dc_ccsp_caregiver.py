@@ -81,6 +81,28 @@ def _spouse_of(person, period, selected):
     )
 
 
+def sibling_caregivers(person, period, caregiver):
+    """Two caregivers can name the same parent in either slot, even off-site."""
+    year = period.this_year
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    index = np.arange(person.count)
+    siblings = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        other = (
+            (member >= 0)
+            & (member != index)
+            & caregiver[member]
+            & (unit[member] == unit)
+        )
+        siblings |= other & (
+            ((first != 0) & ((first == first[member]) | (first == second[member])))
+            | ((second != 0) & ((second == first[member]) | (second == second[member])))
+        )
+    return person.spm_unit.any(caregiver & siblings)
+
+
 def shared_only_child(person, period, caregiver):
     # A grandparent's count may refer to the adult parent. Only combine
     # adults already identified as caregivers, including dependent parents.

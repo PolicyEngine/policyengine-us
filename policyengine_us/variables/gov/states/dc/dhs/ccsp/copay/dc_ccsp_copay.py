@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_acti
     caregiver_matches,
     child_rule,
     shared_only_child,
+    sibling_caregivers,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
@@ -68,6 +69,12 @@ def family_fees(spm_unit, period, parameters, fees):
     second = person("parent_2_id", year) != 0
     own_children = person("own_children_in_household", year)
     counted = own_children > 0
+    # With one dependent on each return, siblings who each count one
+    # child cannot be the two parents of the same children (§2.5.5).
+    one_each = two_returns & (unit.sum(caregiver & (own_children == 1)) == 2)
+    siblings = one_each & ~unit.any(child & (first | second))
+    if siblings.any():
+        siblings &= sibling_caregivers(person, period, caregiver)
     if head_start.any():
         # Two returns with one child each can describe sisters or the
         # parents of both children. Keep the combined schedule until a
@@ -116,7 +123,7 @@ def family_fees(spm_unit, period, parameters, fees):
         & (unit.sum(child & (first ^ second)) == 2)
         & (unit.sum(caregiver & (linked_child_count(person, period, child) == 1)) == 2)
     )
-    remaining = caregiver & separate & settled & ~shared & ~incomplete
+    remaining = caregiver & separate & (settled | siblings) & ~shared & ~incomplete
     if not remaining.any():
         return result
 
@@ -128,6 +135,7 @@ def family_fees(spm_unit, period, parameters, fees):
     while remaining.any():
         applicant = person.get_rank(person.spm_unit, age, remaining) == 0
         family = family_members(spm_unit, period, applicant)
+        family = where(siblings, person.tax_unit.any(applicant), family)
         active = person.spm_unit.any(applicant)
         remaining &= ~family
         # Reuse the regular schedule when the applicant has the whole unit.

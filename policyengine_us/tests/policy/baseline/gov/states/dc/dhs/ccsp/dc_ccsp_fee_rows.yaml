@@ -1224,3 +1224,42 @@
     dc_ccsp_income_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
     # §5.1. $0 < 150% × $21,640 / 12.
     dc_ccsp_copay: {2026-04: 0.0000}
+
+- name: Sisters naming the same parent each have one child without child links
+  keywords: &sibling_cases [dc-sibling-fees]
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &known_sisters
+    <<: *one_count_no_links
+    people: &known_people
+      <<: *no_links
+      sister1: &first_sister {<<: *first_adult, employment_income: 18000, own_children_in_household: 1, parent_1_id: 8}
+      sister2: &second_sister {<<: *second_adult, employment_income: 58000, own_children_in_household: 1, parent_2_id: 8}
+  # §§2.5.5 and 5.2. Head Start covers the first family only.
+  # $58,000 / $21,150 = 274.2%, so the other pays 120 × $9.73.
+  output: {dc_ccsp_copay: 1167.6000}
+
+- name: The sisters' waiver and another household's entered month stay separate
+  keywords: *sibling_cases
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *known_people
+      mother: {<<: *student_mother, employment_income: 36000}
+      father: *grandparent
+      baby: {<<: *baby, age: 2}
+    tax_units:
+      first: {members: [sister1, pupil1]}
+      second: {members: [sister2, baby2]}
+      third: {members: [mother, baby]}
+      fourth: {members: [father]}
+    spm_units:
+      first: {<<: *family, members: *sisters}
+      second: {<<: *family, members: *trio, dc_ccsp_countable_income: {2025-01: 4000}}
+    households:
+      first: {members: *sisters, state_code: DC}
+      second: {members: *trio, state_code: DC}
+  # Sisters pay 10 × $9.73. The student's $48,000 / $21,150 = 227.0%,
+  # so the student pays 10 × $5.33 despite the lower annual wages.
+  output: {dc_ccsp_copay: {2025-01: [97.3000, 53.3000]}}
