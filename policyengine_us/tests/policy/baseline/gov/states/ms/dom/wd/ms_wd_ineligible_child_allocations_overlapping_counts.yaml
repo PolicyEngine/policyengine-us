@@ -187,8 +187,20 @@
     <<: *pair
     people: &missing_people
       <<: *pair_people
-      worker: {<<: *adopter, own_children_in_household: {2027: 0}}
-      spouse: {<<: *partner, own_children_in_household: {2027: 0}, disability_benefits: {2027: 15_600}}
+      # Both adult anchors include counts, so specify the adults directly.
+      worker:
+        age: {2027: 31}
+        person_id: {2027: 1}
+        parent_1_id: {2027: 9}
+        disability_benefits: {2027: 18_000}
+        employment_income: {2027: 12_000}
+        monthly_hours_worked: {2027: 50}
+        is_disabled: {2027: true}
+        meets_ssi_disability_criteria: {2027: true}
+      spouse:
+        age: {2027: 31}
+        person_id: {2027: 2}
+        disability_benefits: {2027: 15_600}
   output:
     # Without adoption information retain (18000 + 15600 - 600) / 12.
     ms_wd_countable_unearned_income: [2750.0000, 2750.0000, 0, 0]
@@ -200,6 +212,7 @@
     people:
       <<: *missing_people
       worker: *adopter
+      spouse: {<<: *partner, own_children_in_household: {2027: 0}, disability_benefits: {2027: 15_600}}
       first: {age: {2027: 11}, person_id: {2027: 3}, parent_1_id: {2027: 9}, parent_2_id: {2027: 1}}
   output:
     # (33000 - 6180) / 12.
