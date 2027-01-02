@@ -47,7 +47,10 @@ class mt_non_medical_itemized_deductions_indiv(Variable):
             )
             total_gifts = person.tax_unit.sum(gifts)
             share = np.divide(
-                gifts, total_gifts, out=np.full_like(gifts, share), where=total_gifts > 0
+                gifts,
+                total_gifts,
+                out=np.full_like(gifts, share),
+                where=total_gifts > 0,
             )
         charitable_deduction = person.tax_unit("charitable_deduction", period) * share
         # The interest deduction is the sum of mortagage and investment interest expenses
