@@ -2,15 +2,7 @@
   period: 2024
   input:
     self_employment_income_before_lsr: 3_000
-    farm_operations_income: 1_000
+    farm_income: 1_000
     partnership_s_corp_income: 2_000
   output:
     nipa_proprietors_income: 6_000
-
-- name: Farm profit includes the amount elected for averaging.
-  period: 2024
-  input:
-    farm_operations_income: 10_000
-    farm_income: 5_000
-  output:
-    nipa_proprietors_income: 10_000.0000

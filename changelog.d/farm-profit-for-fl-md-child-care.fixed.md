@@ -1,1 +1,1 @@
-Count farm operating profit, not the Schedule J averaging election, in Florida School Readiness and Maryland Child Care Scholarships. A farm loss takes nothing off other income there. Apply Maryland's 30% business expense deduction to farm profit. Use farm operating profit or loss in NIPA proprietors' income.
+Count farm operating profit, not the Schedule J averaging election, in Florida School Readiness and Maryland Child Care Scholarships. A farm loss takes nothing off other income there. Apply Maryland's 30% business expense deduction to farm profit.
