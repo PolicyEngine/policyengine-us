@@ -48,8 +48,8 @@ class ky_ccap_income_eligible(Variable):
         eligibility_income = where(exclusion_applies, 0, countable_income)
         limit_cents = cents(income_limit(spm_unit, period, parameters))
         if parameters(period).gov.states.ky.dcbs.ccap.income.continuing_fpg_rate:
-            # Section 8(6)(b)1.b rounds annual wages, not a reported monthly
-            # total or the family's other income. Keep the copay base intact.
+            # Section 8(6)(b)1.b rounds each person's annual earnings to the
+            # nearest dollar before adding them.
             eligibility_income = eligibility_income.astype(np.float64) * MONTHS_IN_YEAR
             direct = reported(spm_unit, "ky_ccap_countable_income", period)
             person = spm_unit.members
@@ -61,7 +61,12 @@ class ky_ccap_income_eligible(Variable):
                 period,
                 counted * person("employment_income", period.this_year),
             )
-            rounded = (cents(wages) + 50) // 100
+            rounded = family_total(
+                spm_unit,
+                period,
+                counted
+                * ((cents(person("employment_income", period.this_year)) + 50) // 100),
+            )
             eligibility_income += where(direct | exclusion_applies, 0, rounded - wages)
             # Two float32 monthly wages can drift by two annual cents.
             limit_cents = limit_cents + 2
