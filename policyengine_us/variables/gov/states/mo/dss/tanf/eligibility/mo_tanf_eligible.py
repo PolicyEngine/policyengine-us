@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dss.tanf.mo_tanf import separate_cases
 
 
 class mo_tanf_eligible(Variable):
@@ -42,6 +43,8 @@ class mo_tanf_eligible(Variable):
         unit_size = spm_unit("mo_tanf_assistance_unit_size", period)
         income_eligible = spm_unit("mo_tanf_income_eligible", period)
         resources_eligible = spm_unit("mo_tanf_resources_eligible", period)
-        return (
+        ordinary = (
             has_dependent_child & (unit_size > 0) & income_eligible & resources_eligible
         )
+        split, either_eligible, _ = separate_cases(spm_unit, period, parameters)
+        return where(split, either_eligible, ordinary)

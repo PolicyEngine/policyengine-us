@@ -478,6 +478,7 @@ FORMULA_READS = {
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
+    "mo_tanf": INCOME_TEST,
     "mt_ssp": f"{SPLITS} and {RECEIPT}",
     "nd_tanf": f"{SUPPORT_PAID}; {INCOME_TEST}",
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
@@ -819,10 +820,12 @@ READS_BY_COMPUTED_NAME = {
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
+    "mo_ssp",
+    # Missouri reads unearned income from p.income.sources.unearned.
+    "mo_tanf",
     # It asks whether nd_tanf_child_support_received is an input in the same way.
     "nd_tanf",
     "ne_aabd",
-    "mo_ssp",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",

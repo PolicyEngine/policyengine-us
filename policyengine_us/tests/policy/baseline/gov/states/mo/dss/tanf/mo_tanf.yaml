@@ -317,6 +317,284 @@
     mo_tanf_countable_income: 110
     mo_tanf: 124
 
+- name: Double stepparents on one joint return each have a child from another relationship
+  period: 2025-01
+  input: &two_cases
+    people: &step_family
+      a: &first_parent {age: 36, person_id: 1}
+      b: &second_parent {age: 34, person_id: 2}
+      c: &older_child {age: 9, person_id: 3, parent_1_id: 1, parent_2_id: 92, is_tax_unit_dependent: true}
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true}
+    marital_units: &step_marriages
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+    tax_units: &step_returns
+      joint: {members: &step_members [a, b, c, d], filing_status: JOINT}
+    spm_units: &step_units
+      family: {members: *step_members}
+    households: &step_homes
+      home: {members: *step_members, state_code: MO}
+  output:
+    # DSS 0210.005.45 and Appendix B. Two grants of $234 with no income.
+    mo_tanf: 468
+
+- name: Double stepparents with a child in common keep one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 2}
+  output:
+    # DSS 0210.005.05 Jones example. Four people get $342.
+    mo_tanf: 342
+
+- name: Double stepparents with one wage earner deem into the other case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      b: {<<: *second_parent, employment_income_before_lsr: 10_800}
+  output:
+    # $900 - $90 - $678 = $132 deemed. $234 - $132 = $102.
+    # The earner fails the $678 need test.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf_eligible: true
+    mo_tanf: 102
+
+- name: Double stepparents with savings over the limit in one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      a: {<<: *first_parent, bank_account_assets: 1_001}
+  output:
+    # 13 CSR 40-2.310(3). Both cases count the spouses' $1,001,
+    # above $1,000, so neither receives the $234 grant.
+    mo_tanf: 0
+
+- name: Double stepparents with a deficit just under ten dollars in one case
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      a: {<<: *first_parent, child_support_received: 2_688.12}
+  output:
+    # $234 - $2,688.12 / 12 = $9.99 floors to $9, unpaid. Other grant $234.
+    mo_tanf: 234
+
+- name: Double stepparents before an unrelated family with no parent IDs
+  period: 2025-01
+  input:
+    people:
+      <<: *step_family
+      e: &unlinked_parent {age: 31}
+      f: &unlinked_child {age: 5, is_tax_unit_dependent: true}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      <<: *step_returns
+      single: {members: &other_members [e, f]}
+    spm_units:
+      <<: *step_units
+      other: {members: *other_members}
+    households:
+      <<: *step_homes
+      other: {members: *other_members, state_code: MO}
+  output:
+    # Two $234 grants and one independent $234 grant.
+    mo_tanf: [468, 234]
+
+- name: Double stepparents after an unrelated family with no parent IDs
+  period: 2025-01
+  input:
+    people:
+      e: *unlinked_parent
+      f: *unlinked_child
+      a: *first_parent
+      b: *second_parent
+      c: *older_child
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true}
+    marital_units:
+      adult: {members: [e]}
+      minor: {members: [f]}
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+    tax_units:
+      single: {members: *other_members}
+      joint: {members: *step_members, filing_status: JOINT}
+    spm_units:
+      other: {members: *other_members}
+      family: {members: *step_members}
+    households:
+      other: {members: *other_members, state_code: MO}
+      home: {members: *step_members, state_code: MO}
+  output:
+    # One independent $234 grant followed by $234 + $234.
+    mo_tanf: [234, 468]
+
+- name: Omitted parent_2_id leaves parentage unresolved for both children
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 0}
+      d: {age: 7, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
+  output:
+    # These entries fit two families. DSS 0210.005.05 and Appendix B give
+    # $342 for four with a shared child. Keep that combined grant.
+    # If each child has a parent outside the home, entering those absent
+    # parents' IDs gives $234 + $234 = $468 under DSS 0210.005.45.
+    mo_tanf: 342
+
+- name: Double stepparents cannot be inferred when one child has no parent IDs
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      d: {age: 7, person_id: 4, is_tax_unit_dependent: true}
+  output:
+    # Preserve the four-person $342 grant when parentage is unresolved.
+    mo_tanf: 342
+
+- name: Missouri case allocation with partial IDs and a shared child
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people: &partial_family
+      a: &partial_a {<<: *first_parent, age: 41, own_children_in_household: 1}
+      b: &partial_b {<<: *second_parent, age: 37, own_children_in_household: 2}
+      c: {<<: *older_child, age: 12, parent_2_id: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 2, is_tax_unit_dependent: true}
+  output:
+    # The second spouse is parent to both children. DSS 0210.005.05
+    # combines all four, so Appendix B gives $342 with no income.
+    mo_tanf: 342
+
+- name: Missouri case allocation combines savings for a shared child
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *partial_family
+      a: {<<: *partial_a, bank_account_assets: 600}
+      b: {<<: *partial_b, bank_account_assets: 600}
+  output:
+    # 13 CSR 40-2.310(3). $600 + $600 exceeds $1,000 for one case.
+    mo_tanf: 0
+
+- name: Missouri case allocation with a spouse identified as a stepparent
+  period: 2025-01
+  input:
+    <<: *two_cases
+    people:
+      <<: *step_family
+      c: {<<: *older_child, parent_2_id: 2, mo_tanf_parent_2_is_biological_or_adoptive: false}
+  output:
+    # DSS 0210.005.45 and Appendix B. No shared child, $234 + $234.
+    mo_tanf: 468
+
+- name: Missouri case allocation keeps pooled childcare in one budget
+  period: 2025-01
+  input: &pooled_care
+    <<: *two_cases
+    people: &childcare_family
+      <<: *step_family
+      a: &working_parent
+        <<: *first_parent
+        employment_income_before_lsr: 3_600
+        mo_tanf_employment_started_off_assistance: true
+        mo_tanf_months_since_thirty_plus_one_third_began: 12
+      b: {<<: *second_parent, employment_income_before_lsr: 1_080}
+    spm_units: &pooled_units
+      family:
+        members: *step_members
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+        childcare_expenses: 2_400
+  output:
+    # 13 CSR 40-2.310(9), (13). Without an allocation, keep the combined
+    # $342 - ($300 + $90 - 2 x $90 - $2,400 / 12) = $332.
+    mo_tanf: 332
+
+- name: Missouri case allocation ignores another family's itemized childcare
+  period: 2025-01
+  input:
+    people:
+      <<: *childcare_family
+      e: *unlinked_parent
+      f: {<<: *unlinked_child, pre_subsidy_childcare_expenses: 1_200}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      <<: *step_returns
+      single: {members: *other_members}
+    spm_units:
+      <<: *pooled_units
+      other: {members: *other_members}
+    households:
+      <<: *step_homes
+      other: {members: *other_members, state_code: MO}
+  output:
+    # Same $342 - $10 combined grant. Appendix B gives the unrelated
+    # two-person family $234 because it has no earnings to deduct from.
+    mo_tanf: [332, 234]
+
+- name: Missouri case allocation assigns itemized care to the seven-year-old
+  period: 2025-01
+  input:
+    <<: *pooled_care
+    people:
+      <<: *childcare_family
+      d: {age: 7, person_id: 4, parent_1_id: 2, parent_2_id: 93, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400}
+  output:
+    # DSS 0210.005.45. $234 - ($300 - $90) = $24. The second
+    # parent's $90 exemption leaves no earnings before care, so add $234.
+    mo_tanf: 258
+
+- name: Missouri case allocation gives adult care to the sole earning case
+  period: 2025-01
+  input: &adult_care
+    people: &adult_family
+      <<: *step_family
+      a: {<<: *working_parent, employment_income_before_lsr: 3_768.12}
+      e: {age: 25, is_tax_unit_dependent: true, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2_100}
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+    tax_units:
+      joint: {members: &adult_members [a, b, c, d, e], filing_status: JOINT}
+    spm_units:
+      family: {members: *adult_members}
+    households:
+      home: {members: *adult_members, state_code: MO}
+  output:
+    # 13 CSR 40-2.310(9)(A)5 and (14). $3,768.12 / 12 - $90 -
+    # $2,100 / 12 = $49.01. Floor $234 - $49.01 to $184, plus $234.
+    mo_tanf: 418
+
+- name: Missouri case allocation keeps adult care pooled when both cases earn
+  period: 2025-01
+  input:
+    <<: *adult_care
+    people:
+      <<: *adult_family
+      b: {<<: *second_parent, employment_income_before_lsr: 1_080}
+  output:
+    # Unknown payer. Keep $342 - ($314.01 + $90 - 2 x $90 - $175)
+    # = $292.99, lowered to $292 under 13 CSR 40-2.310(14).
+    mo_tanf: 292
+
 - name: MO counts support held by a parent on SSI for a child.
   period: 2026
   input:
@@ -381,3 +659,271 @@
   output:
     # $234 - $100 = $134.
     mo_tanf: 134
+
+# In both orders the unrelated Missouri parent and child have no income
+# or assets. Appendix B gives them $234 monthly, or 12 x $234 = $2,808.
+- name: Separate grants count both spouses' $600 accounts before another home
+  period: 2025
+  input: &before
+    people:
+      <<: &six_hundred
+        <<: *step_family
+        a: {<<: *first_parent, bank_account_assets: 600}
+        b: {<<: *second_parent, bank_account_assets: 600}
+      e: *unlinked_parent
+      f: *unlinked_child
+    marital_units:
+      <<: *step_marriages
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      <<: *step_returns
+      single: {members: *other_members}
+    spm_units:
+      <<: *step_units
+      other: {members: *other_members}
+    households:
+      <<: *step_homes
+      other: {members: *other_members, state_code: MO}
+  output:
+    # 13 CSR 40-2.310(3). $600 + $600 > $1,000 in both cases.
+    mo_tanf: [0, 2_808]
+
+- name: Separate grants count both spouses' $600 accounts after another home
+  period: 2025
+  input: &after
+    people:
+      <<: [*six_hundred, &neighbors {e: *unlinked_parent, f: *unlinked_child}]
+    marital_units:
+      adult: {members: [e]}
+      minor: {members: [f]}
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+    tax_units:
+      single: {members: *other_members}
+      joint: {members: *step_members, filing_status: JOINT}
+    spm_units:
+      other: {members: *other_members}
+      family: {members: *step_members}
+    households:
+      other: {members: *other_members, state_code: MO}
+      home: {members: *step_members, state_code: MO}
+  output:
+    # $1,200 still bars both grants under (3).
+    mo_tanf: [2_808, 0]
+
+- name: Separate grants with one $1001 account before another home
+  period: 2025
+  input:
+    <<: *before
+    people:
+      <<: [*neighbors, &over_limit {<<: *step_family, a: {<<: *first_parent, bank_account_assets: 1_001}}]
+  output:
+    # Both count $1,001 > $1,000 under (3).
+    mo_tanf: [0, 2_808]
+
+- name: Separate grants with one $1001 account after another home
+  period: 2025
+  input:
+    <<: *after
+    people: {<<: [*over_limit, *neighbors]}
+  output:
+    # Both count $1,001 > $1,000 under (3).
+    mo_tanf: [2_808, 0]
+
+- name: Separate grants at the joint savings limit before another home
+  period: 2025
+  input:
+    <<: *before
+    people:
+      <<: &at_limit
+        <<: *step_family
+        a: {<<: *first_parent, bank_account_assets: 500}
+        b: {<<: *second_parent, bank_account_assets: 500}
+      e: *unlinked_parent
+      f: *unlinked_child
+  output:
+    # $500 + $500 = $1,000 qualifies under (3). 12 x 2 x $234.
+    mo_tanf: [5_616, 2_808]
+
+- name: Separate grants at the joint savings limit after another home
+  period: 2025
+  input:
+    <<: *after
+    people: {<<: [*at_limit, *neighbors]}
+  output:
+    # At $1,000 both qualify for 12 x $234 each.
+    mo_tanf: [2_808, 5_616]
+
+- name: Separate grants a cent above the limit before another home
+  period: 2025
+  input:
+    <<: *before
+    people:
+      <<: [*neighbors, &cent_over {<<: *step_family, a: {<<: *first_parent, bank_account_assets: 1_000.01}}]
+  output:
+    # $1,000.01 > $1,000 bars both under (3).
+    mo_tanf: [0, 2_808]
+
+- name: Separate grants a cent above the limit after another home
+  period: 2025
+  input:
+    <<: *after
+    people: {<<: [*cent_over, *neighbors]}
+  output:
+    # $1,000.01 bars both grants under (3).
+    mo_tanf: [2_808, 0]
+
+- name: Separate grants a cent below the limit before another home
+  period: 2025
+  input:
+    <<: *before
+    people:
+      <<: [*neighbors, &cent_under {<<: *step_family, a: {<<: *first_parent, bank_account_assets: 999.99}}]
+  output:
+    # $999.99 < $1,000. Both qualify for 12 x $234 each.
+    mo_tanf: [5_616, 2_808]
+
+- name: Separate grants a cent below the limit after another home
+  period: 2025
+  input:
+    <<: *after
+    people: {<<: [*cent_under, *neighbors]}
+  output:
+    # $999.99 allows 12 x 2 x $234.
+    mo_tanf: [2_808, 5_616]
+
+- name: Separate grants when the new spouse disregard ends before another home
+  period: 2025
+  input:
+    <<: *before
+    people:
+      <<: &new_spouse
+        <<: *step_family
+        b: {<<: *second_parent, bank_account_assets: 1_200, mo_tanf_new_spouse_disregard_first_month: 202501}
+      e: *unlinked_parent
+      f: *unlinked_child
+  output:
+    # RSMo 208.026(7). January through June pay 6 x 2 x $234.
+    # From July $1,200 > $1,000 bars both under (3).
+    mo_tanf: [2_808, 2_808]
+
+- name: Separate grants when the new spouse disregard ends after another home
+  period: 2025
+  input:
+    <<: *after
+    people: {<<: [*new_spouse, *neighbors]}
+  output:
+    # Six months at $468 then six at $0 under RSMo 208.026(7).
+    mo_tanf: [2_808, 2_808]
+
+- name: Separate grants with care for the other spouse before another home
+  period: 2025-01
+  input:
+    <<: *before
+    people:
+      <<: &spouse_care
+        <<: *step_family
+        a: {<<: *working_parent, employment_income_before_lsr: 3_768.12}
+        b: {<<: *second_parent, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2_100}
+      e: *unlinked_parent
+      f: *unlinked_child
+  output:
+    # 13 CSR 40-2.310(9)(A)5 and (14). $314.01 - $90 - $175
+    # leaves $49.01. Floor $234 - $49.01 to $184, then add $234.
+    mo_tanf: [418, 234]
+
+- name: Separate grants with care for the other spouse after another home
+  period: 2025-01
+  input:
+    <<: *after
+    people: {<<: [*spouse_care, *neighbors]}
+  output:
+    # Floor $234 - ($314.01 - $90 - $175) to $184, plus $234.
+    mo_tanf: [234, 418]
+
+- name: Separate grants with one adult care charge before another home
+  period: 2025-01
+  input: &five_before
+    people:
+      <<: &adult_charge
+        <<: *step_family
+        a: &earner_440 {<<: *working_parent, employment_income_before_lsr: 5_280}
+        g: {age: 25, is_tax_unit_dependent: true, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 4_200}
+      e: *unlinked_parent
+      f: *unlinked_child
+    marital_units:
+      <<: *step_marriages
+      third: {members: [g]}
+      adult: {members: [e]}
+      minor: {members: [f]}
+    tax_units:
+      joint: {members: &five [a, b, c, d, g], filing_status: JOINT}
+      single: {members: *other_members}
+    spm_units:
+      family: {members: *five}
+      other: {members: *other_members}
+    households:
+      home: {members: *five, state_code: MO}
+      other: {members: *other_members, state_code: MO}
+  output:
+    # (9)(A)5 caps $350 at $175 for this adult alone.
+    # $234 - ($440 - $90 - $175) + $234 = $293.
+    mo_tanf: [293, 234]
+
+- name: Separate grants with one adult care charge after another home
+  period: 2025-01
+  input: &five_after
+    people: {<<: [*adult_charge, *neighbors]}
+    marital_units:
+      adult: {members: [e]}
+      minor: {members: [f]}
+      couple: {members: [a, b]}
+      older: {members: [c]}
+      younger: {members: [d]}
+      third: {members: [g]}
+    tax_units:
+      single: {members: *other_members}
+      joint: {members: *five, filing_status: JOINT}
+    spm_units:
+      other: {members: *other_members}
+      family: {members: *five}
+    households:
+      other: {members: *other_members, state_code: MO}
+      home: {members: *five, state_code: MO}
+  output:
+    # One $175 cap leaves $175 counted. $59 + $234.
+    mo_tanf: [234, 293]
+
+- name: Separate grants with paid and free child care before another home
+  period: 2025-01
+  input:
+    <<: *five_before
+    people:
+      <<: &one_charge
+        <<: *step_family
+        a: *earner_440
+        c: {<<: *older_child, pre_subsidy_childcare_expenses: 4_200}
+        g: {<<: *older_child, person_id: 5, age: 6, pre_subsidy_childcare_expenses: 0}
+      e: *unlinked_parent
+      f: *unlinked_child
+    spm_units:
+      family: &child_bill {members: *five, childcare_expenses: 4_200, spm_unit_pre_subsidy_childcare_expenses: 4_200}
+      other: {members: *other_members}
+  output:
+    # (9)(A)5 allows min($350, $175) + min($0, $175).
+    # Appendix B gives $292 - ($440 - $90 - $175) + $234 = $351.
+    mo_tanf: [351, 234]
+
+- name: Separate grants with paid and free child care after another home
+  period: 2025-01
+  input:
+    <<: *five_after
+    people: {<<: [*one_charge, *neighbors]}
+    spm_units:
+      other: {members: *other_members}
+      family: *child_bill
+  output:
+    # One $175 deduction leaves $175 counted. $117 + $234.
+    mo_tanf: [234, 351]
