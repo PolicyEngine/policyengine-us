@@ -94,3 +94,41 @@
   output:
     # 30% * $10,000 = $3,000. Only the third payer deducts $0.01.
     head_start_countable_income: [10_000.0000, 10_000.0000, 9_999.9900]
+
+- name: Family mortgage interest identifies two independent payers in different homes
+  period: 2026
+  input: &mortgages
+    <<: *homes
+    people: &payers
+      <<: *people
+      parent: &owner {<<: *parent, age: 42, employment_income: 25_000}
+      adult: &payer {<<: *adult, employment_income: 48_000, rent: 0, home_mortgage_interest: 16_000}
+      applicant: {<<: *adult, employment_income: 18_000, rent: 0, is_pregnant: true, home_mortgage_interest: 10_000}
+    spm_units:
+      one: &loan {<<: *one, mortgage_payments: 16_000}
+      two: &second_loan {<<: *two, mortgage_payments: 10_000}
+  output:
+    # Neither parent pays. $25,000 > $21,640, so the child gets no place.
+    # $18,000 - ($10,000 - 30% * $18,000) = $13,400 <= $15,960.
+    # Ohio Early Head Start = $120,657,354 * 328.4 / 304.7 / 6,081.
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 21_385.0115]
+    head_start_housing_cost: [0.0000, 0.0000]
+
+- name: Family mortgage paid by the parent and a separate applicant without an election
+  period: 2026
+  input:
+    <<: *mortgages
+    people:
+      <<: *payers
+      parent: {<<: *owner, home_mortgage_interest: 16_000}
+      adult: {<<: *payer, home_mortgage_interest: 0}
+    spm_units:
+      one: *loan
+      two: {<<: *second_loan, head_start_applies_housing_cost_adjustment: false}
+  output:
+    # $25,000 - ($16,000 - $7,500) = $16,500 <= $21,640.
+    # Ohio Head Start = $308,591,400 * 328.4 / 304.7 / 21,315.
+    # Without an election $18,000 > $15,960.
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]

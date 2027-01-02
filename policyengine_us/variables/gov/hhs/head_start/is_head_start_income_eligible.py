@@ -26,21 +26,41 @@ class is_head_start_income_eligible(Variable):
         if period.start.year >= 2021:
             outside_mask = person("is_outside_head_start_family", period)
             outside = spm_unit.sum(outside_mask)
+            income = head_start_person_income(person, period, parameters)
+            remaining = spm_unit.sum(where(outside_mask, 0, income))
+            # An entered unit total can still include the excluded relatives.
+            entered = (
+                abs(spm_unit("head_start_gross_income", period) - remaining) > 0.005
+            )
             size = spm_unit.sum(~outside_mask)
             state_group = person.household("state_group_str", period)
             guideline = where(
-                outside > 0, fpg(size, state_group, period, parameters), guideline
+                (outside > 0) & ~entered,
+                fpg(size, state_group, period, parameters),
+                guideline,
             )
             # A pregnant applicant outside the children's family applies
-            # with the same tax unit we excluded from that family's test.
+            # with her tax unit and any separately filing resident spouse.
             applicant = outside_mask & person("is_pregnant", period)
             if applicant.any():
                 tax_unit = person.tax_unit
-                own_income = tax_unit.sum(
-                    head_start_person_income(person, period, parameters)
+                marital_unit = person.marital_unit
+                spm_id = spm_unit.reference_entity.members_entity_id
+                tax_id = tax_unit.reference_entity.members_entity_id
+                separate_spouse = (
+                    (marital_unit.sum(person.filled_array(1)) == 2)
+                    & (marital_unit.sum(spm_id) == 2 * spm_id)
+                    & (marital_unit.sum(tax_id) != 2 * tax_id)
                 )
+
+                def family_sum(values):
+                    spouse = marital_unit.sum(values) - values
+                    return tax_unit.sum(values) + where(separate_spouse, spouse, 0)
+
+                own_income = family_sum(income)
+                own_size = tax_unit.sum(person.filled_array(1)) + separate_spouse
                 housing = parameters(period).gov.hhs.head_start.housing_cost_adjustment
-                own_cost = tax_unit.sum(
+                own_cost = family_sum(
                     add(
                         person,
                         period,
@@ -51,10 +71,14 @@ class is_head_start_income_eligible(Variable):
                         ],
                     )
                 )
+                if "mortgage_payments" in housing.housing_cost_sources:
+                    own_cost += min_(
+                        spm_unit("mortgage_payments", period),
+                        family_sum(person("home_mortgage_interest", period)),
+                    )
                 excess = max_(own_cost - housing.income_share_threshold * own_income, 0)
                 applies = spm_unit("head_start_applies_housing_cost_adjustment", period)
                 own_income = own_income - where(applies, excess, 0)
-                own_size = tax_unit.sum(person.filled_array(1))
                 countable_income = where(applicant, own_income, countable_income)
                 guideline = where(
                     applicant, fpg(own_size, state_group, period, parameters), guideline
