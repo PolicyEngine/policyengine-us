@@ -35,7 +35,8 @@ def established_stepparent(person, period, child):
     )
     alternatives = np.zeros(person.count, dtype=int)
     stepchildren = np.zeros(person.count, dtype=int)
-    # WF-104 includes stepparents. An inferred age gap cannot rule out
+    couple = person.marital_unit.reference_entity.members_entity_id
+    # State Plan p. 13 rule 3 includes stepparents. An age gap cannot rule out
     # children in the unit needed to meet the reported count.
     for member in household_member_indices(person):
         candidate = (
@@ -45,7 +46,15 @@ def established_stepparent(person, period, child):
         # A child already living with a named parent does not establish
         # that an unrelated second adult is a stepparent.
         in_unit = child[member] & (unit[member] == unit)
-        alternatives += candidate & ~in_unit & (age - age[member] >= PARENT_AGE_GAP)
+        spouse_child = (member != own) & (
+            ((first[member] >= 0) & (couple[first[member]] == couple))
+            | ((second[member] >= 0) & (couple[second[member]] == couple))
+        )
+        alternatives += (
+            candidate
+            & ~in_unit
+            & ((age - age[member] >= PARENT_AGE_GAP) | spouse_child)
+        )
         stepchildren += candidate & in_unit & absent[member]
     remaining = spare - alternatives
     return (remaining > 0) & (remaining <= stepchildren)
@@ -77,20 +86,9 @@ class nc_tanf_non_parent_caretaker(Variable):
         # zero rules out an inferred relationship, never a named parent.
         entered = reported(person, "own_children_in_household", period)
         parent &= ~(grandparent & entered & (count == 0) & (linked == 0))
-        # One blank ID and a parent flag do not establish that a marked
-        # grandparent has a resident own child. Keep WF-114 I's caretaker
-        # exclusion unless a count or a resident parent link establishes it.
-        open_slots = person.spm_unit.sum(
-            child & (person("parent_1_id", period) == 0)
-        ) + person.spm_unit.sum(child & (person("parent_2_id", period) == 0))
-        own_child = (count > linked) | (
-            grandparent
-            & person("is_parent", period)
-            & ~entered
-            & (linked == 0)
-            & (person.spm_unit.sum(child) >= 2)
-            & (open_slots != 1)
-        )
+        # A parent flag alone does not show a resident own child. WF-114 I
+        # keeps a marked grandparent out unless a count or a link shows one.
+        own_child = count > linked
         stepparent = established_stepparent(person, period, child)
         parent_or_spouse = person.marital_unit.any(
             parent | (own_child & possible) | stepparent
