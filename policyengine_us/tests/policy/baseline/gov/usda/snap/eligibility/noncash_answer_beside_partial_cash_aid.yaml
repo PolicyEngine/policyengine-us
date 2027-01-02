@@ -136,3 +136,64 @@
     ar_tea: {2026-03: [162, 162]}
     meets_snap_categorical_eligibility: {2026-03: [true, false]}
     snap: {2026-03: [785, 0]}
+
+- name: An asset test entry before a grandmother outside TAFI
+  period: 2025
+  input: &asset_pair
+    people: &asset_people
+      single: &single {age: 35, bank_account_assets: 6_900}
+      mother: &parent {age: 34, person_id: 1, parent_1_id: 3}
+      child: &child {age: 4, person_id: 2, parent_1_id: 1}
+      grandmother: &grandmother {age: 57, person_id: 3, bank_account_assets: 3_900}
+    tax_units:
+      single: &alone {members: [single]}
+      parent: {members: [mother, child]}
+      grandmother: {members: [grandmother]}
+    families: {single: *alone, family: &family {members: [mother, child, grandmother]}}
+    spm_units:
+      single: &asset_entry
+        <<: *alone
+        meets_tanf_non_cash_asset_test:
+          2025-01: false
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+      family: *family
+    households:
+      single: &single_id {<<: *alone, state_code: ID}
+      family: &family_id {<<: *family, state_code: ID}
+  output:
+    # $6,900 exceeds $5,000. $3,900 qualifies through noncash aid.
+    # 9 x ($768 - ceil(30% x ($309 - $204))) + 3 x ($785 - $30).
+    snap: [0, 8_889]
+
+- name: An asset test entry after a grandmother outside TAFI
+  period: 2025
+  input:
+    <<: *asset_pair
+    people: {mother: *parent, child: *child, grandmother: *grandmother, single: *single}
+    families: {family: *family, single: *alone}
+    spm_units: {family: *family, single: *asset_entry}
+    households: {family: *family_id, single: *single_id}
+  output:
+    # 9 x $736 + 3 x $755. The single adult still exceeds $5,000.
+    snap: [8_889, 0]
+
+- name: An asset test entry beside a grandmother over the noncash limit
+  period: 2025
+  input:
+    <<: *asset_pair
+    people:
+      <<: *asset_people
+      grandmother: {<<: *grandmother, bank_account_assets: 5_001}
+  output:
+    # Both $6,900 and $5,001 exceed the ordinary and $5,000 noncash limits.
+    snap: [0, 0]

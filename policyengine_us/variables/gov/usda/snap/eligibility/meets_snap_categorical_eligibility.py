@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
-    passes_non_cash_tests,
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_asset_test import (
+    meets_tanf_non_cash_asset_test,
+)
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_gross_income_test import (
+    meets_tanf_non_cash_gross_income_test,
+)
+from policyengine_us.variables.gov.hhs.tanf.non_cash.meets_tanf_non_cash_net_income_test import (
+    meets_tanf_non_cash_net_income_test,
 )
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
@@ -321,8 +327,30 @@ class meets_snap_categorical_eligibility(Variable):
                 # calculated answer. Any other home keeps the stored one.
                 entered = reported(spm_unit, program, period)
                 blank = without_cash & receives_tanf_cash & ~entered
-                if entered.any() and blank.any():
-                    calculated = passes_non_cash_tests(spm_unit, period)
+                tests = (
+                    meets_tanf_non_cash_gross_income_test,
+                    meets_tanf_non_cash_net_income_test,
+                    meets_tanf_non_cash_asset_test,
+                )
+                if blank.any() and (
+                    entered.any()
+                    or any(
+                        has_input_for_period(spm_unit.simulation, test.__name__, period)
+                        for test in tests
+                    )
+                ):
+                    calculated = np.ones(spm_unit.count, dtype=bool)
+                    for test in tests:
+                        name = test.__name__
+                        missing = blank & ~reported(spm_unit, name, period)
+                        answer = spm_unit(name, period)
+                        if missing.any():
+                            answer = where(
+                                missing,
+                                test.formula(spm_unit, period, parameters),
+                                answer,
+                            )
+                        calculated &= answer
                     receives = where(blank, calculated, receives)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash
