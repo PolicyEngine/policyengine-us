@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     linked_child_count,
 )
 
@@ -74,7 +76,21 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             reserved = person.spm_unit.sum(open_sibling) - linked_child_count(
                 person, year, open_sibling
             )
-            unlinked = remaining > where(own_unit, reserved, 0)
+            age = person("age_in_month", period)
+            row = np.arange(person.count)
+            open_other = vacant & ~child_in_unit & ~open_sibling
+            others = np.zeros(person.count, dtype=int)
+            for member in group_member_indices(person.household):
+                others += (
+                    (member >= 0)
+                    & open_other[member]
+                    & (first[member] != row)
+                    & (second[member] != row)
+                    & (age - age[member] >= PARENT_AGE_GAP)
+                )
+            # A count that another person at home can explain does not make
+            # this person the parent of a child in the unit.
+            unlinked = remaining > where(own_unit, reserved, 0) + others
             other_parent |= unlinked & person.spm_unit.any(child_in_unit & vacant)
             outside = outside | (
                 person.spm_unit.any(teen_parent)
