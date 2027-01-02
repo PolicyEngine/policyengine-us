@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
 
 
 class il_aabd_budgeted_income(Variable):
@@ -59,12 +63,12 @@ class il_aabd_budgeted_income(Variable):
         )
         # WAG 09-02-03-b: a spouse at home who isn't applying gives the net
         # income above their own needs, but no SSI. So do the parents of a child
-        # under 18. SSI covers the allowance of a resident child, so the child's
-        # part needs no test of where each of them lives.
+        # under 18. A facility stay or custody separates the parent and child
+        # whether it is the parent or the child who is away.
         supported = (spouse_index >= 0) & applicant & ~applicant[spouse]
         supported = supported & ~separate_budgets
         year = period.this_year
-        child = applicant & person("is_child", year)
+        child = applicant & person("is_child", year) & ~apart
         if not np.any(supported | child):
             return budget
         own_needs = add(
@@ -83,8 +87,20 @@ class il_aabd_budgeted_income(Variable):
             "il_aabd_gross_unearned_income", period
         )
         support = max_(min_(net_income - own_needs, net_income - ssi), 0)
-        parents = person("is_ssi_ineligible_parent", year)
-        from_parents = person.spm_unit.sum(where(parents, support, 0))
+        parents = person("is_ssi_ineligible_parent", year) & ~apart
+        parental_support = where(parents, support, 0)
+        from_parents = person.spm_unit.sum(parental_support)
+        # An ID naming an absent parent still rules out the unit-wide proxy.
+        linked = child & has_parent_ids(person, year)
+        if np.any(linked):
+            first, second = co_resident_parent_indices(person, year)
+            named = np.column_stack((first[linked], second[linked]))
+            partners = np.where(named >= 0, spouse_index[np.maximum(named, 0)], -1)
+            relatives = np.sort(np.column_stack((named, partners)), axis=1)
+            # Married parents may each appear twice. Skip duplicates and -1.
+            distinct = np.diff(relatives, axis=1, prepend=-1) > 0
+            amounts = parental_support[np.maximum(relatives, 0)]
+            from_parents[linked] = np.where(distinct, amounts, 0).sum(axis=1)
         return (
             budget
             + where(supported, support[spouse], 0)

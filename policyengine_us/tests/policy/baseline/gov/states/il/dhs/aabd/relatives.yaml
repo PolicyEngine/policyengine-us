@@ -118,3 +118,81 @@
     # child has more than 816.90 + 53.71 = 870.61, so 805 - 25 = 780 counts.
     il_aabd_budgeted_income: [0, 1_128.85, 0, 0, 780]
     il_aabd_person: [0, 0, 0, 0, 90.61]
+
+- name: Illinois cash regression for a parent away and a cousin with absent parents
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &separate_families
+    people:
+      away:
+        <<: *each_parent
+        age: 41
+        taxable_private_pension_income: 10_447.32
+        is_in_medicaid_facility:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: true, 2026-05: true, 2026-06: true,
+           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      home: {<<: *each_parent, age: 39}
+      child: {<<: *blind_child, age: 9}
+      worker: {age: 42, person_id: 201, employment_income: 60_000, own_children_in_household: 1}
+      own:
+        <<: *blind_child
+        age: 8
+        person_id: 202
+        parent_1_id: 201
+        social_security_survivors: 14_400
+      cousin:
+        <<: *blind_child
+        person_id: 203
+        parent_1_id: 204
+        parent_2_id: 205
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_lives_in_medical_treatment_facility:
+          {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: false, 2026-05: false, 2026-06: false,
+           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    marital_units:
+      parents: {members: [away, home]}
+      child: {members: [child]}
+      worker: {members: [worker]}
+      own: {members: [own]}
+      cousin: {members: [cousin]}
+    tax_units:
+      a: {members: [away, home, child]}
+      b: {members: [worker, own]}
+      c: {members: [cousin]}
+    spm_units:
+      a: {members: [away, home, child]}
+      b: {members: [worker, own, cousin]}
+    households:
+      a: {members: [away, home, child], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [worker, own, cousin], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # PM 09-02-04-b excludes the absent parent. At home neither pension
+    # exceeds 816.90 + 53.71 = 870.61. SSI = 994 - (870.61 + 860 - 20
+    # - 1,491 - 20) = 794.39. 870.61 - (794.39 - 25) = 101.22 monthly,
+    # or 1,214.64 / 12. WAG 09-02-03-b gives the cousin no support from
+    # the worker. Only March pays: 870.61 - (30 - 25) = 865.61.
+    il_aabd:
+      2026-01: &usual [101.2200, 0.0000]
+      2026-02: *usual
+      2026-03: [101.2200, 865.6100]
+      2026-04: *usual
+      2026-05: *usual
+      2026-06: *usual
+      2026-07: *usual
+      2026-08: *usual
+      2026-09: *usual
+      2026-10: *usual
+      2026-11: *usual
+      2026-12: *usual
+
+- name: Illinois cash regression for absent parents without SSI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate_families
+    gov.ssa.ssi.abolish_ssi: true
+  output:
+    # WAG 09-02-03-b. Neither child receiving aid has parental excess.
+    # Each gets (816.90 + 53.71) x 12 = 10,447.32. The worker's own
+    # child has 14,400 / 12 - 25 = 1,175, already above the standard.
+    il_aabd: [10_447.3200, 10_447.3200]
