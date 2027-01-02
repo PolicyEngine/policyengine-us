@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    filers,
     filers_share_marital_unit,
     parent_id_links,
 )
@@ -39,7 +41,12 @@ class ri_ui_dependent_allowance(Variable):
         )
         ward = person("ri_ui_court_appointed_ward", period)
         minor = person_age < p.child_age_limit
-        own_minor = dependent & minor & (~names_others | ward)
+        # Parent IDs alone cannot distinguish stepchildren or wards from
+        # other relatives. Keep all dependent minors until someone answers.
+        answered = tax_unit.any(
+            filers(person, period) & reported(person, "own_children_in_household", period)
+        ) | person.household.any(reported(person, "ri_ui_court_appointed_ward", period))
+        own_minor = dependent & minor & (~answered | ~names_others | ward)
         # § 28-44-6(b)(2) covers adult children incapable of earning wages.
         incapable = person("is_permanently_and_totally_disabled", period) & (
             person("employment_income_before_lsr", period) <= 0
@@ -47,7 +54,7 @@ class ri_ui_dependent_allowance(Variable):
         own_adult = dependent & ~minor & names_filer & incapable
         # A tax spouse can be inferred even for unmarried partners. In
         # separate marital units, keep the adult's own parent link.
-        reported = person("own_children_in_household", period)
+        reported_count = person("own_children_in_household", period)
         parents = tax_unit_parent_indices(person, period)
         linked = np.concatenate([slot[own_adult] for slot in parents])
         direct_adults = np.bincount(linked[linked >= 0], minlength=person.count)
@@ -95,7 +102,7 @@ class ri_ui_dependent_allowance(Variable):
                 & (parents[1][member] != row)
             )
             steps += (member >= 0) & candidates[member] & ~sibling(member)
-        rest = max_(reported - known, 0)
+        rest = max_(reported_count - known, 0)
         add_steps = min_(rest, steps)
         all_adults = tax_unit.sum(own_adult)
         adults = where(

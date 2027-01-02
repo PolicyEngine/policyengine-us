@@ -52,7 +52,7 @@
   input:
     <<: *pair
     people:
-      claimant: *claim
+      claimant: &zero {<<: *claim, own_children_in_household: 0}
       child: &niece {<<: *unknown, parent_1_id: 201, parent_2_id: 202}
   output: {ri_ui: [19_370, 0]}
 
@@ -79,7 +79,7 @@
   period: 2026
   input: &five
     people: &relatives
-      claimant: *claim
+      claimant: *zero
       a: *niece
       b: {<<: *niece, person_id: 3}
       c: {<<: *niece, person_id: 4}
@@ -99,7 +99,7 @@
     <<: *five
     people:
       <<: *relatives
-      claimant: {<<: *claim, ri_ui_base_period_wages: 40_000}
+      claimant: {<<: *zero, ri_ui_base_period_wages: 40_000}
   output: {ri_ui: [13_200, 0, 0, 0, 0, 0]}
 
 # Only the daughter counts, 19,370 + 962.
@@ -107,7 +107,7 @@
   period: 2026
   input: &three
     people: &generations
-      claimant: {<<: *claim, age: 55}
+      claimant: {<<: *zero, age: 55}
       daughter: {<<: *own, age: 16}
       baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2}
     tax_units:
@@ -129,7 +129,7 @@
   period: 2026
   input:
     <<: *three
-    people: {<<: *generations, daughter: {<<: *unknown, age: 20}}
+    people: {<<: *generations, claimant: {<<: *claim, age: 55}, daughter: {<<: *unknown, age: 20}}
   output: {ri_ui: [20_332, 0, 0]}
 
 # A shared parent identifies a sibling, 26 * 745.
@@ -138,7 +138,7 @@
   input:
     <<: *pair
     people:
-      claimant: {<<: *claim, age: 30, parent_1_id: 101}
+      claimant: {<<: *zero, age: 30, parent_1_id: 101}
       child: {<<: *unknown, age: 12, parent_1_id: 101}
   output: {ri_ui: [19_370, 0]}
 
@@ -324,7 +324,7 @@
   period: 2026
   input: &mixed
     people:
-      a: *claim
+      a: *zero
       niece: *niece
       b: &b {<<: *claim, person_id: 3}
       ward: &w {<<: *ward, person_id: 4}
@@ -355,7 +355,7 @@
       minor: *m
       b: *b
       ward: *w
-      a: *claim
+      a: *zero
       niece: *niece
     tax_units:
       fourth: *fourth
@@ -725,12 +725,12 @@
   output: {ri_ui: [21_190, 0, 0]}
 
 # No qualifying child, 26 * 777 = 20,202.
-- name: RI remainder - niece alone without a count
+- name: RI remainder - niece alone with a zero count
   period: 2027
   input:
     <<: *pair
     people:
-      claimant: &no_count {<<: *claim, ri_ui_high_quarter_wages: 21_000, ri_ui_second_high_quarter_wages: 21_000, ri_ui_base_period_wages: 84_000}
+      claimant: &zero_2027 {<<: *zero, ri_ui_high_quarter_wages: 21_000, ri_ui_second_high_quarter_wages: 21_000, ri_ui_base_period_wages: 84_000}
       child: *step
   output: {ri_ui: [20_202, 0]}
 
@@ -870,15 +870,15 @@
       fourth: {members: [disabled]}
   output: {ri_ui: [22_204, 0, 0, 0]}
 
-# Without reports or appointments these five look like nieces, 26 * 777 = 20,202.
+# With zero reported children and no appointments, 26 * 777 = 20,202.
 # Five actual stepchildren or wards would give 26 * (777 + 194) = 25,246.
-- name: RI remainder - five stepchildren or wards with neither entry
+- name: RI remainder - five stepchildren or wards with a zero count and no appointments
   period: 2027
   input:
     <<: *five
     people:
       <<: *mixed_people
-      claimant: *no_count
+      claimant: *zero_2027
       e: {<<: *step, person_id: 6}
   output: {ri_ui: [20_202, 0, 0, 0, 0, 0]}
 
@@ -888,7 +888,7 @@
   input:
     <<: *pair
     people:
-      claimant: {<<: *no_count, parent_1_id: 201}
+      claimant: {<<: *zero_2027, parent_1_id: 201}
       child: *step
   output: {ri_ui: [20_202, 0]}
 
@@ -898,7 +898,7 @@
   input:
     <<: *three
     people:
-      claimant: *no_count
+      claimant: *zero_2027
       daughter: {<<: *own, age: 21}
       baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2}
   output: {ri_ui: [20_202, 0, 0]}
@@ -910,10 +910,137 @@
   input:
     <<: *five
     people:
-      claimant: *no_count
+      claimant: {<<: *claim, ri_ui_high_quarter_wages: 21_000, ri_ui_second_high_quarter_wages: 21_000, ri_ui_base_period_wages: 84_000}
       a: &adult_child {<<: *own, age: 21, is_permanently_and_totally_disabled: true}
       b: {<<: *adult_child, person_id: 3}
       c: {<<: *adult_child, person_id: 4}
       d: {<<: *adult_child, person_id: 5}
       e: {<<: *adult_child, person_id: 6}
   output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# § 28-44-6(b)(1). With neither answer, retain all five possible steps
+# or wards. 26 * (777 + floor(5 * 38.85)) = 25,246.
+- name: RI answers - neither answer
+  period: 2027
+  input:
+    <<: *five
+    people: &blank_family
+      claimant: &blank {<<: *claim, age: 50, ri_ui_high_quarter_wages: 21_000, ri_ui_second_high_quarter_wages: 21_000, ri_ui_base_period_wages: 84_000}
+      a: &first_step {<<: *unknown, age: 8, parent_1_id: 81, parent_2_id: 82}
+      b: &second_step {<<: *first_step, age: 9, person_id: 3}
+      c: &third_step {<<: *first_step, age: 10, person_id: 4}
+      d: &fourth_step {<<: *first_step, age: 11, person_id: 5}
+      e: &fifth_step {<<: *first_step, age: 12, person_id: 6}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# Zero children and no wards give 26 * 777 = 20,202.
+- name: RI answers - zero children
+  period: 2027
+  input:
+    <<: *five
+    people: &none_family {<<: *blank_family, claimant: &none_claim {<<: *blank, own_children_in_household: 0}}
+  output: {ri_ui: [20_202, 0, 0, 0, 0, 0]}
+
+# Five reported children give 26 * (777 + 194) = 25,246.
+- name: RI answers - five children
+  period: 2027
+  input:
+    <<: *five
+    people: &step_family_five {<<: *blank_family, claimant: *five_claim}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# Five appointments give 26 * (777 + 194) = 25,246 without a count.
+- name: RI answers - five wards
+  period: 2027
+  input:
+    <<: *five
+    people: &ward_family
+      claimant: *blank
+      a: &wa {<<: *first_step, ri_ui_court_appointed_ward: true}
+      b: &wb {<<: *second_step, ri_ui_court_appointed_ward: true}
+      c: &wc {<<: *third_step, ri_ui_court_appointed_ward: true}
+      d: &wd {<<: *fourth_step, ri_ui_court_appointed_ward: true}
+      e: &we {<<: *fifth_step, ri_ui_court_appointed_ward: true}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# In both orders the other claimant has one stepchild, 26 * (777 + 38)
+# = 21,190. The unanswered family keeps 26 * (777 + 194) = 25,246.
+- name: RI answers - blank before one
+  period: 2027
+  input: &before_one
+    people:
+      <<: *blank_family
+      other: &other_claim {<<: *one, person_id: 21}
+      child: &other_step {<<: *niece, person_id: 22}
+    tax_units:
+      family: *six
+      neighbor: &neighbor {members: [other, child]}
+    households:
+      family: &family_home {<<: *six, state_code: RI}
+      neighbor: &neighbor_home {<<: *neighbor, state_code: RI}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 21_190, 0]}
+
+# 26 * (777 + 38) = 21,190 and 26 * (777 + 194) = 25,246.
+- name: RI answers - blank after one
+  period: 2027
+  input: &after_one
+    people: &reverse_people
+      other: *other_claim
+      child: *other_step
+      claimant: *blank
+      a: *first_step
+      b: *second_step
+      c: *third_step
+      d: *fourth_step
+      e: *fifth_step
+    tax_units: {neighbor: *neighbor, family: *six}
+    households: {neighbor: *neighbor_home, family: *family_home}
+  output: {ri_ui: [21_190, 0, 25_246, 0, 0, 0, 0, 0]}
+
+# 26 * 777 = 20,202 and 26 * (777 + 38) = 21,190.
+- name: RI answers - zero before one
+  period: 2027
+  input:
+    <<: *before_one
+    people: {<<: *none_family, other: *other_claim, child: *other_step}
+  output: {ri_ui: [20_202, 0, 0, 0, 0, 0, 21_190, 0]}
+
+# 26 * (777 + 38) = 21,190 and 26 * 777 = 20,202.
+- name: RI answers - zero after one
+  period: 2027
+  input:
+    <<: *after_one
+    people: {<<: *reverse_people, claimant: *none_claim}
+  output: {ri_ui: [21_190, 0, 20_202, 0, 0, 0, 0, 0]}
+
+# 26 * (777 + 194) = 25,246 and 26 * (777 + 38) = 21,190.
+- name: RI answers - five steps before one
+  period: 2027
+  input:
+    <<: *before_one
+    people: {<<: *step_family_five, other: *other_claim, child: *other_step}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 21_190, 0]}
+
+# 26 * (777 + 38) = 21,190 and 26 * (777 + 194) = 25,246.
+- name: RI answers - five steps after one
+  period: 2027
+  input:
+    <<: *after_one
+    people: {<<: *reverse_people, claimant: *five_claim}
+  output: {ri_ui: [21_190, 0, 25_246, 0, 0, 0, 0, 0]}
+
+# 26 * (777 + 194) = 25,246 and 26 * (777 + 38) = 21,190.
+- name: RI answers - wards before one
+  period: 2027
+  input:
+    <<: *before_one
+    people: {<<: *ward_family, other: *other_claim, child: *other_step}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 21_190, 0]}
+
+# 26 * (777 + 38) = 21,190 and 26 * (777 + 194) = 25,246.
+- name: RI answers - wards after one
+  period: 2027
+  input:
+    <<: *after_one
+    people: {<<: *reverse_people, a: *wa, b: *wb, c: *wc, d: *wd, e: *we}
+  output: {ri_ui: [21_190, 0, 25_246, 0, 0, 0, 0, 0]}
