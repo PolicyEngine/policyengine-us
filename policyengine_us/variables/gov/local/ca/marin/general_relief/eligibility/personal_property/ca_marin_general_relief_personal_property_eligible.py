@@ -20,6 +20,15 @@ class ca_marin_general_relief_personal_property_eligible(Variable):
         )
         countable_property = personal_property + vehicle_value
         limit = spm_unit("ca_marin_general_relief_personal_property_limit", period)
+        # Separate cases have no unallocated vehicle value. One qualifying
+        # owner suffices here. The payment checks all tests on that owner.
+        separate = spm_unit("ca_marin_general_relief_separate_spouses", period)
+        own = spm_unit.members("personal_property", period.this_year)
+        countable_property = where(separate, spm_unit.min(own), countable_property)
+        single = parameters(
+            period
+        ).gov.local.ca.marin.general_relief.eligibility.limit.personal_property.single
+        limit = where(separate, single, limit)
         # Keep fractions of a cent from the average vehicle value.
         return (
             where(

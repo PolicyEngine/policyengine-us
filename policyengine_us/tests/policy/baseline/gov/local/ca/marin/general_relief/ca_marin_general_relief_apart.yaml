@@ -1,0 +1,193 @@
+- name: Only the spouse below the savings limit qualifies from July 2026
+  period: 2026
+  input: &apart
+    people:
+      a: &adult
+        age: 41
+        immigration_status: CITIZEN
+        ca_marin_general_relief_earlier_months_of_aid: 6
+      b: &saver {<<: *adult, bank_account_assets: 700}
+    households:
+      home: &home
+        members: [a, b]
+        county_str: MARIN_COUNTY_CA
+        state_code_str: CA
+        household_vehicles_owned: 0
+        household_vehicles_value: 0
+    tax_units:
+      pair: &return {members: [a, b], eitc_spouses_lived_apart_last_six_months: true}
+    marital_units: &pair
+      pair: {members: [a, b]}
+    families: *pair
+    spm_units: *pair
+  # Sections 1.3, 1.5 and 4.7.3. Prior aid expires from July.
+  # $700 > $400, leaving one case for 6 x $387 = $2,322.
+  output: &one
+    ca_marin_general_relief: 2322.0000
+
+- name: Only the spouse below the savings limit qualifies from July 2025
+  period: 2025
+  input: *apart
+  # $700 exceeds the $400 individual limit. 6 x $387 = $2,322.
+  output: *one
+
+- name: Income and excess savings belong to the same spouse
+  period: 2026
+  input: &income
+    <<: *apart
+    people:
+      a: *adult
+      b: {<<: *saver, survivor_benefits: 4800}
+  # $4,800 / 12 = $400 belongs to b. Only a gets 6 x $387 = $2,322.
+  output: *one
+
+- name: Income and excess savings belong to the same spouse in 2025
+  period: 2025
+  input: *income
+  # b fails both limits. a receives 6 x $387 = $2,322.
+  output: *one
+
+- name: Property belongs to each applicant in three unrelated homes
+  period: 2026
+  input: &property
+    people:
+      a: {<<: *adult, personal_property: 700}
+      b: *adult
+      c: {<<: *adult, personal_property: 600.01}
+      d: {<<: *adult, personal_property: 599.99}
+      e: &limit {<<: *adult, personal_property: 600}
+      f: *limit
+    households:
+      first: *home
+      second: {<<: *home, members: [c, d]}
+      third: {<<: *home, members: [e, f]}
+    tax_units:
+      first: *return
+      second: {<<: *return, members: [c, d]}
+      third: {<<: *return, members: [e, f]}
+    marital_units: &three
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    families: *three
+    spm_units: *three
+  # Section II.G includes $600. One, one and two applicants pass.
+  # 6 x $387 = $2,322 per applicant and 2 x $2,322 = $4,644.
+  output: &awards
+    ca_marin_general_relief: [2322.0000, 2322.0000, 4644.0000]
+
+- name: July 2025 property limits apply separately
+  period: 2025
+  input: *property
+  # Each balance <= $600 earns 6 x $387 = $2,322, twice that for the third home.
+  output: *awards
+
+- name: Savings and income must pass for the same applicant
+  period: 2026
+  input:
+    <<: *property
+    people:
+      a: {<<: *adult, bank_account_assets: 399.99}
+      b: {<<: *adult, bank_account_assets: 400.01}
+      c: &half {<<: *adult, bank_account_assets: 350}
+      d: &paid {<<: *half, survivor_benefits: 4800}
+      e: *saver
+      f: {<<: *paid, bank_account_assets: 0}
+  # Only a and c qualify for 6 x $387 = $2,322. $4,800 / 12 > $387
+  # bars d and f, and balances above $400 bar b and e.
+  output:
+    ca_marin_general_relief: [2322.0000, 2322.0000, 0.0000]
+
+- name: A total without ownership keeps the couple calculation
+  period: 2026
+  input: &total
+    <<: *property
+    people:
+      a: *adult
+      b: *adult
+      c: *adult
+      d: {<<: *adult, survivor_benefits: 4800}
+      e: {<<: *adult, bank_account_assets: 400}
+      f: *half
+    spm_units:
+      first: {members: [a, b], spm_unit_cash_assets: 700}
+      second: {members: [c, d], spm_unit_cash_assets: 700}
+      third: {members: [e, f], spm_unit_cash_assets: 750}
+  # $700 <= $800. Without shares keep 6 x $636 = $3,816 and
+  # 6 x ($636 - $4,800 / 12) = $1,416. Both known shares pass
+  # the inclusive $400 limit, giving 12 x $387 = $4,644.
+  output: &mixed
+    ca_marin_general_relief: [3816.0000, 1416.0000, 4644.0000]
+
+- name: Unallocated savings after the July 2025 increase
+  period: 2025
+  input: *total
+  # 6 x $636 = $3,816, 6 x ($636 - $400) = $1,416 and 12 x $387 = $4,644.
+  output: *mixed
+
+- name: A dependent elsewhere on the return does not share the spouses' balances
+  period: 2025
+  input:
+    people:
+      a: &resident {age: 41, immigration_status: CITIZEN, bank_account_assets: 350, tax_unit_role_input: HEAD}
+      b: {<<: *resident, tax_unit_role_input: SPOUSE}
+      c: {age: 23, tax_unit_role_input: DEPENDENT}
+    households:
+      home: *home
+      away: {members: [c], state_code_str: NV}
+    tax_units:
+      return: {<<: *return, members: [a, b, c]}
+    marital_units: &units
+      pair: {members: [a, b]}
+      other: {members: [c]}
+    families: *units
+    spm_units: *units
+  # $700 > $400 through June. Then $350 <= $400 each.
+  # 2 x 6 x $387 = $4,644 in Marin and $0 outside Marin.
+  output:
+    ca_marin_general_relief: [4644.0000, 0.0000]
+
+- name: Both property owners pass individually despite combined property above $600
+  period: 2026
+  input: &within
+    <<: *property
+    people:
+      a: &owner {<<: *adult, personal_property: 350}
+      b: *owner
+      c: {<<: *adult, personal_property: 599.99}
+      d: *limit
+      e: {<<: *saver, personal_property: 0}
+      f: {<<: *adult, personal_property: 700}
+  # The first two homes each get 2 x 6 x $387 = $4,644.
+  # In the third, e fails savings and f fails property, leaving $0.
+  output: &within_awards
+    ca_marin_general_relief: [4644.0000, 4644.0000, 0.0000]
+
+- name: Both property owners pass individually from July 2025
+  period: 2025
+  input: *within
+  # 12 x $387 = $4,644 for each pair within both limits, $0 for neither.
+  output: *within_awards
+
+- name: No prior aid and only one spouse below the July 2025 savings limit
+  period: 2025
+  input:
+    <<: *apart
+    people:
+      a: {<<: *adult, ca_marin_general_relief_earlier_months_of_aid: 0}
+      b: {<<: *saver, ca_marin_general_relief_earlier_months_of_aid: 0}
+  # $700 exceeds the $400 combined limit through June. From July only
+  # a passes the single limit and receives 6 x $387 = $2,322.
+  output: *one
+
+- name: Other homes entering totals cannot suppress individually entered balances
+  period: 2026
+  input:
+    <<: *total
+    spm_units:
+      first: {members: [a, b], spm_unit_cash_assets: 700}
+      second: {members: [c, d], spm_unit_cash_assets: 700}
+      third: {members: [e, f]}
+  # Keep 6 x $636 = $3,816 and 6 x ($636 - $400) = $1,416.
+  # The third home reports only $400 and $350, so 12 x $387 = $4,644.
+  output: *mixed

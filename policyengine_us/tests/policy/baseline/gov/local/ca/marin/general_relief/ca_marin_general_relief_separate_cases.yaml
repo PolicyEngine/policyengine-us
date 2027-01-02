@@ -23,13 +23,13 @@
     spm_units:
       pair: {members: [a, b], takes_up_snap_if_eligible: false}
   # Sections 1.3 and 1.5. Six prior months expire one by one from July.
-  # Each $350 passes $400. Two resident cases would pay 2 x 6 x $387
-  # = $4,644. Keep the shared grant (6 x $636) absent separate case data.
+  # Each $350 passes $400. Two resident cases pay 2 x $387 = $774
+  # each month, or 6 x $774 = $4,644.
   output:
     ca_marin_general_relief:
       2026-06: 0.0000
-      2026-07: 636.0000
-      2026: 3816.0000
+      2026-07: 774.0000
+      2026: 4644.0000
 
 - name: Joint filers take up SNAP and live apart from July 2025
   period: 2025
@@ -40,12 +40,12 @@
       b: &other {<<: *adult, age: 38}
     spm_units: *pair
   # $700 exceeds $400 through June. From July each $350 passes $400.
-  # Retain 6 x $636 = $3,816 as above.
+  # Sections 1.3 and 1.5 give 2 x $387 = $774 for 6 months = $4,644.
   output:
     ca_marin_general_relief:
       2025-06: 0.0000
-      2025-07: 636.0000
-      2025: 3816.0000
+      2025-07: 774.0000
+      2025: 4644.0000
 
 - name: Separated spouses without return roles and unrelated spouses living together
   period: 2026

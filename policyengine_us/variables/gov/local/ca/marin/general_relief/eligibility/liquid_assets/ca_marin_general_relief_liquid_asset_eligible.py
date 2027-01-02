@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
+    spouses_apart_from_july,
+)
 from policyengine_us.variables.gov.local.ca.marin.general_relief.income.ca_marin_general_relief_net_income import (
     case_income,
 )
@@ -44,16 +47,20 @@ class ca_marin_general_relief_liquid_asset_eligible(Variable):
         )
         separated = spm_unit.any(person("is_separated", year))
         apart = separated & ~spm_unit.any(tax("tax_unit_roles_supplied", year))
-        if period.start.month >= 7:
-            apart = apart | (
-                ~separated
-                & spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
-            )
-        single = parameters(
+        limits = parameters(
             period
-        ).gov.local.ca.marin.general_relief.eligibility.limit.liquid_assets.single
+        ).gov.local.ca.marin.general_relief.eligibility.limit.liquid_assets
+        # A total alone keeps the couple test. For separate cases at
+        # least one balance must pass. Payable_person checks whose it is.
+        july = spouses_apart_from_july(spm_unit, period)
+        limit = where(july & ~divided, limits.married, limit)
+        separate_cases = spm_unit("ca_marin_general_relief_separate_spouses", period)
         return where(
-            pair & divided & apart,
-            spm_unit.max(own) <= single,
-            cash <= limit,
+            separate_cases,
+            spm_unit.min(round_to_cents(own)) <= limits.single,
+            where(
+                pair & divided & (apart | july),
+                spm_unit.max(own) <= limits.single,
+                cash <= limit,
+            ),
         )

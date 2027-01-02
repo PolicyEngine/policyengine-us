@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
+    monthly_income,
+    savings,
+)
 
 
 class ca_marin_general_relief_payable_person(Variable):
@@ -39,4 +43,18 @@ class ca_marin_general_relief_payable_person(Variable):
         case_has_capi = person("ca_marin_general_relief_case_capi", period) > 0
         # Section 4.3: each applicant must be 18 or older.
         adult = person("age_in_month", period) >= p.age_threshold
-        return adult & within_limit & ~(capi_left_out & case_has_capi)
+        payable = adult & within_limit & ~(capi_left_out & case_has_capi)
+        # An award to one spouse must not use up the other's aid months.
+        separate = spm_unit("ca_marin_general_relief_separate_spouses", period)
+        if not separate.any():
+            return payable
+        single = parameters(period).gov.local.ca.marin.general_relief.amount.single
+        qualifies = (
+            (savings(person, year) <= p.limit.liquid_assets.single)
+            & (
+                round_to_cents(person("personal_property", year))
+                <= p.limit.personal_property.single
+            )
+            & (monthly_income(person, year) < single)
+        )
+        return payable & (~separate | qualifies)
