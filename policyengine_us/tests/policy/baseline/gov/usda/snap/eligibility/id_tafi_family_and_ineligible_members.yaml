@@ -277,11 +277,18 @@
   period: 2010-01
   input:
     people:
-      mother: {age: {2010: 46}, person_id: {2010: 51}, parent_1_id: {2010: 55}, meets_snap_general_work_requirements: {2010-01: true}}
-      first: {age: {2010: 2}, person_id: {2010: 52}, parent_1_id: {2010: 51}, meets_snap_general_work_requirements: {2010-01: true}}
-      second: {age: {2010: 6}, person_id: {2010: 53}, parent_1_id: {2010: 51}, meets_snap_general_work_requirements: {2010-01: true}}
-      third: {age: {2010: 9}, person_id: {2010: 54}, parent_1_id: {2010: 51}, meets_snap_general_work_requirements: {2010-01: true}}
-      grandmother: {age: {2010: 69}, person_id: {2010: 55}, bank_account_assets: {2010: 7400}, meets_snap_general_work_requirements: {2010-01: true}}
+      # The SNAP immigration list begins in January 2018.
+      mother:
+        <<: &eligible_2010
+          meets_snap_general_work_requirements: {2010-01: true}
+          is_snap_immigration_status_eligible: {2010-01: true}
+        age: {2010: 46}
+        person_id: {2010: 51}
+        parent_1_id: {2010: 55}
+      first: {<<: *eligible_2010, age: {2010: 2}, person_id: {2010: 52}, parent_1_id: {2010: 51}}
+      second: {<<: *eligible_2010, age: {2010: 6}, person_id: {2010: 53}, parent_1_id: {2010: 51}}
+      third: {<<: *eligible_2010, age: {2010: 9}, person_id: {2010: 54}, parent_1_id: {2010: 51}}
+      grandmother: {<<: *eligible_2010, age: {2010: 69}, person_id: {2010: 55}, bank_account_assets: {2010: 7400}}
     tax_units:
       home: {members: [mother, first, second, third, grandmother]}
     spm_units:
