@@ -53,7 +53,16 @@ class il_aabd_budgeted_income(Variable):
         )
         # A relative doesn't live with a facility resident, not even one who
         # shares the room there, so no excess reaches the other spouse.
-        apart = custody | person("il_aabd_long_term_care_resident", period)
+        # A child's full month in hospital and county sheltered care also
+        # separate budgets without changing the long-term care standard.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        apart = (
+            custody
+            | person("il_aabd_long_term_care_resident", period)
+            | person("il_aabd_county_sheltered_care", period)
+            | person("ssi_lives_in_medical_treatment_facility", period)
+            | (arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY)
+        )
         separate_budgets = apart | apart[spouse]
         spouse_has_more_income = countable_income[spouse] > countable_income
         budget = countable_income + where(

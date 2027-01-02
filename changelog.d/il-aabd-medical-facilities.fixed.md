@@ -1,0 +1,1 @@
+Illinois AABD cash now excludes family support during a full month in a medical treatment facility or county sheltered care. For a blind child hospitalized in March 2026, annual aid rises from $736.22 to $865.61 with married parents receiving $15,600 in pensions, and from $763.30 to $869.15 with one parent receiving $11,760.

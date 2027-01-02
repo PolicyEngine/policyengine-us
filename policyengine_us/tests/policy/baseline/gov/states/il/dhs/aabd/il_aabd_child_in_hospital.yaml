@@ -104,3 +104,79 @@
       home: {members: [younger, at_limit, older, medicaid], state_code: {2026: IL}}
   output:
     il_aabd_long_term_care_resident: [false, true, true, true]
+
+# PM 09-02-04-b excludes parental support for the full month in hospital.
+# March SSI counts as $30 - $25 = $5. In all other months $994 - $25
+# already exceeds either need. The parents receive no AABD.
+- name: Separate facility budgets for a blind child with two pensioner parents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: &parent {age: 40, own_children_in_household: 1, taxable_private_pension_income: 12_000}
+      father: &father {<<: *parent, taxable_private_pension_income: 3_600}
+      first: &patient {<<: *child, age: 10, is_blind: true, is_tax_unit_dependent: true}
+    marital_units: &married
+      couple: {members: [mother, father]}
+      first: {members: [first]}
+    tax_units: &three
+      three: {members: [mother, father, first]}
+    spm_units: *three
+    households:
+      three: &three_home {members: [mother, father, first], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $816.90 + $53.71 - $5 = $865.61. No $1,000 - $870.61 transfer.
+    il_aabd_person: [0.0000, 0.0000, 865.6100]
+
+- name: Separate facility budgets for a blind child with one pensioner parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      single: &single {<<: *parent, taxable_private_pension_income: 11_760}
+      second: *patient
+    marital_units: &unmarried
+      single: {members: [single]}
+      second: {members: [second]}
+    tax_units: &two
+      two: {members: [single, second]}
+    spm_units: *two
+    households:
+      two: &two_home {members: [single, second], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $816.90 + $57.25 - $5 = $869.15. No $980 - $874.15 transfer.
+    il_aabd_person: [0.0000, 869.1500]
+
+- name: Separate facility budgets for hospitalized children with married parents first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *parent
+      father: *father
+      first: *patient
+      single: *single
+      second: *patient
+    marital_units: {<<: [*married, *unmarried]}
+    tax_units: &both {<<: [*three, *two]}
+    spm_units: *both
+    households: {three: *three_home, two: *two_home}
+  output:
+    il_aabd_person: [0.0000, 0.0000, 865.6100, 0.0000, 869.1500]
+
+- name: Separate facility budgets for hospitalized children with the single parent first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      single: *single
+      second: *patient
+      mother: *parent
+      father: *father
+      first: *patient
+    marital_units: {<<: [*unmarried, *married]}
+    tax_units: &reversed {<<: [*two, *three]}
+    spm_units: *reversed
+    households: {two: *two_home, three: *three_home}
+  output:
+    il_aabd_person: [0.0000, 869.1500, 0.0000, 0.0000, 865.6100]
