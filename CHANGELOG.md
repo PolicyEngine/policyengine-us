@@ -1,3 +1,10 @@
+## [2.307.6] - 2027-01-02
+
+### Fixed
+
+- Corrected D.C. TANF work sanctions for young parents and families reporting in different months, who is in the unit and when a grant is withheld if a relative claims a child whose parent lives there on another return, and eligibility of TANF and POWER in the last four months of a dated pregnancy. A second pregnancy at the same month a year later needs a 0 in between. D.C. TANF and POWER now stop counting dependent secondary pupils when they turn 19.
+
+
 ## [2.307.5] - 2027-01-02
 
 ### Fixed
