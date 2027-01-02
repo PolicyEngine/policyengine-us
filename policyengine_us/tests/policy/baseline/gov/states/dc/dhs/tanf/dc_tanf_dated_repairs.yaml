@@ -141,6 +141,47 @@
       2026-05: [504, 0, 0]
       2026-10: [504, 0, 0]
 
+- name: January NONE beside July NONE and an imposed January sanction
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &sanctions
+    people:
+      a: &head {age: 40}
+      b: *little
+      c: *child
+      d: *head
+      e: *little
+      f: *child
+      g: *head
+      h: *little
+      i: *child
+    tax_units:
+      jan: &jan {members: [a, b, c]}
+      jul: &jul {members: [d, e, f]}
+      cut: &cut {members: [g, h, i]}
+    spm_units:
+      jan: &jan_none {<<: *jan, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-01: NONE}}
+      jul: &jul_none {<<: *jul, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-07: NONE}}
+      cut: &jan_cut {<<: *cut, is_tanf_enrolled: true, dc_tanf_work_sanction: {2026-01: IMPOSED}}
+    households:
+      jan: &jan_dc {<<: *jan, state_code: DC}
+      jul: &jul_dc {<<: *jul, state_code: DC}
+      cut: &cut_dc {<<: *cut, state_code: DC}
+  output:
+    # January NONE pays 12 x 803. July NONE leaves six inferred cuts,
+    # 6 x (803 x .94 + 803). IMPOSED pays 12 x floor(803 x .94).
+    dc_tanf: [9_636, 9_346.9200, 9_048]
+
+- name: An imposed January sanction beside July NONE and January NONE
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *sanctions
+    spm_units: {cut: *jan_cut, jul: *jul_none, jan: *jan_none}
+    households: {cut: *cut_dc, jul: *jul_dc, jan: *jan_dc}
+  output:
+    dc_tanf: [9_048, 9_346.9200, 9_636]
+
 - name: An eighteen-year-old pupil beside POWER and TANF pupils turning nineteen
   period: 2026
   input:

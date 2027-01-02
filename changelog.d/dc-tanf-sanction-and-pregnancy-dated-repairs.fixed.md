@@ -1,1 +1,1 @@
-Corrected D.C. TANF work sanctions for young parents who file separately and report being parents.
+Corrected D.C. TANF work sanctions for young parents and families reporting in different months, grant withholding when a relative claims a child living with a parent, and eligibility in the last four months of a dated pregnancy. D.C. TANF and POWER now stop counting dependent secondary pupils when they turn 19.
