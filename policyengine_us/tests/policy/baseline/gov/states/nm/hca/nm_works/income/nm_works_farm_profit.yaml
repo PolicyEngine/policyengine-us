@@ -167,8 +167,8 @@
     <<: *home
     households: {home: {members: *members, state_code: TX}}
   output:
-    # (12,000 / 12 - 120) * 2/3 = 586.67 exceeds recognizable needs of
-    # 751 / 4 = 187.75 (1 TAC 372.408 and 372.409).
+    # 12,000 / 12 = 1,000 exceeds an applicant's budgetary needs of 751
+    # (1 TAC 372.408(a)(1)).
     tx_tanf: 0
 
 - name: Illinois already counts farm profit
