@@ -431,3 +431,67 @@
     spm_units: {d: *d_home, c: *c_home, b: *b_home, a: *a_home}
   output:
     ga_tanf: [0, 2_820, 2_820, 2_004]
+
+- name: Married stepparent budget with applicant earning $674
+  period: 2026
+  input: &applicant
+    people: &applicants
+      mother: {<<: *mom, employment_income_before_lsr: 8_088}
+      father: *unpaid
+      child: *one_parent
+    marital_units:
+      spouses: {members: [mother, father]}
+      minor: {members: [child]}
+    tax_units:
+      family: &trio {members: [mother, father, child]}
+    spm_units:
+      family: *trio
+    households:
+      home: {<<: *trio, state_code: GA}
+  output:
+    # Sections 1635 and 1605 Step 7 leave $674 - $235 = $439 >= $356.
+    ga_tanf: 0.0000
+
+- name: Married stepparent budget with enrolled mother earning $674
+  period: 2026
+  input:
+    <<: *applicant
+    spm_units:
+      family: {<<: *trio, is_tanf_enrolled: true}
+  output:
+    # No applicant trial. Pay 12 x ($356 - ($674 - $250 - $235)).
+    ga_tanf: 2_004.0000
+
+- name: Married stepparent budget at the applicant trial limit
+  period: 2026
+  input: &earners
+    <<: *applicant
+    people: &earning_pair
+      <<: *applicants
+      mother: {<<: *mom, employment_income_before_lsr: 4_272}
+      father: {<<: *step, employment_income_before_lsr: 5_820}
+  output:
+    # Section 1622 leaves $485 - $250 - $235 = $0. Step 7 requires < $356.
+    ga_tanf: 0.0000
+
+- name: Married stepparent budget one cent below the applicant trial limit
+  period: 2026
+  input:
+    <<: *earners
+    people:
+      <<: *earning_pair
+      mother: {<<: *mom, employment_income_before_lsr: 4_271.88}
+  output:
+    # $355.99 passes. $356 - round($355.99 - $250) = $250, capped at 12 x $235 annually.
+    ga_tanf: 2_820.0000
+
+- name: Married stepparent budget one cent above the applicant trial limit
+  period: 2026
+  input:
+    <<: *earners
+    people:
+      <<: *earning_pair
+      mother: {<<: *mom, employment_income_before_lsr: 4_272.12}
+  output:
+    # No balance from $485. Step 7 rejects $356.01 >= $356.
+    ga_tanf: 0.0000

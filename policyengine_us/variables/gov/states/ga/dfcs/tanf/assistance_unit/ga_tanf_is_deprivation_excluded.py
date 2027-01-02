@@ -11,7 +11,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def _beside_named_parents(person, period, parameters, child):
-    """Adults who are no child's parent, where the ids settle every parent.
+    """Return excluded adults and children whose named stepparent is excluded.
 
     An id that resolves to nobody in the home names a parent who lives
     elsewhere, and 0 means unknown.
@@ -60,7 +60,8 @@ def _beside_named_parents(person, period, parameters, child):
     status = person("ga_tanf_immigration_status_eligible_person", period)
     couple = person.marital_unit
     open_case = couple.any(pregnant) | couple.any(parent & ~status)
-    return settled & ~child & ~minor & ~parent & ~open_case
+    excluded = settled & ~child & ~minor & ~parent & ~open_case
+    return excluded, dependent_child & step & excluded[second_row]
 
 
 class ga_tanf_is_deprivation_excluded(Variable):
@@ -104,8 +105,9 @@ class ga_tanf_is_deprivation_excluded(Variable):
                 | (is_second_parent_of(person, year, not_deprived) & ~own_child)
             )
         )
+        excluded, _ = _beside_named_parents(person, period, parameters, child)
         return (
             left_out
             & ~is_parent_of(person, year, deprived)
             & ~is_second_parent_of(person, year, deprived)
-        ) | _beside_named_parents(person, period, parameters, child)
+        ) | excluded
