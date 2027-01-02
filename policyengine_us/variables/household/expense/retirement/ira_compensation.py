@@ -24,9 +24,11 @@ class ira_compensation(Variable):
         "else in the simulation who has compensation. Enter the stipend in "
         "miscellaneous_income as well, so that income counts it. A tax unit "
         "dependent's own IRA deduction uses the amount supplied for that "
-        "year. Otherwise, the deduction is limited to includible compensation, "
-        "which counts taxable care benefits and leaves out qualified Medicaid "
-        "waiver pay excluded from income."
+        "year. Otherwise, once Form 2441 line 26 is settled, the deduction is "
+        "limited to includible compensation, which counts taxable care benefits "
+        "and leaves out qualified Medicaid waiver pay excluded from income "
+        "(while line 26 remains open, waiver pay and care benefits keep their "
+        "previous treatment)."
     )
     definition_period = YEAR
     reference = (
