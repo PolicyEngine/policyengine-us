@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    linked_child_count,
+)
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_family,
     ccap_parent_activity,
@@ -25,25 +29,42 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         settled, parents, _ = ccap_family(person, period, parameters)
         required = where(settled, parents, is_head_or_spouse)
-        # With one child and two adults each reporting that child, tax
-        # dependency does not exempt the second parent under §4070-3 D.
+        # §4070-3 D applies even to a dependent parent. First account for
+        # everyone already naming this adult, including grown children.
         year = period.this_year
-        adult = person("is_adult", year)
-        counted = adult & (person("own_children_in_household", year) == 1)
-        unlinked = (
-            ~adult
-            & (person("parent_1_id", year) == 0)
-            & (person("parent_2_id", year) == 0)
-        )
-        shared = (
-            (spm_unit.sum(counted) == 2)
-            & (spm_unit.sum(~adult) == 1)
-            & spm_unit.any(unlinked)
-            & (spm_unit("spm_unit_size", year) == 3)
-        )
-        # As in ccap_family, the age limits are unavailable before 2015.
-        if period.start.year >= FIRST_MODELED_YEAR and np.any(shared):
-            shared &= spm_unit.any(person("ak_ccap_child_eligible", period))
+        own = person("own_children_in_household", year)
+        if period.start.year >= FIRST_MODELED_YEAR and np.any(own > 0):
+            remaining = own - linked_child_count(person, year)
+            age = person("age", year)
+            first = person("parent_1_id", year)
+            second = person("parent_2_id", year)
+            ids = person("person_id", year)
+            eligible = person("ak_ccap_child_eligible", period)
+            unit = spm_unit.members_entity_id
+            other = np.zeros(person.count, dtype=int)
+            in_care = person.filled_array(False)
+            for member in group_member_indices(person.household):
+                # A blank slot can belong to this person only once. Do not
+                # impose the usual 15-year gap on a reported relationship.
+                available = (
+                    (member >= 0)
+                    & (age > age[member])
+                    & ((first[member] == 0) | (second[member] == 0))
+                    & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
+                )
+                match = eligible[member] & (unit == unit[member])
+                in_care |= available & match
+                other += available & ~match
+            required |= (age >= 16) & in_care & (remaining > other)
+            # If both adults count the sole unlinked child, neither can
+            # explain the other's count merely by being younger.
+            adult = person("is_adult", year)
+            counted = adult & (remaining == 1)
+            shared = (
+                (spm_unit.sum(counted) == 2)
+                & (spm_unit("spm_unit_size", year) == 3)
+                & spm_unit.any(~adult & eligible & (first == 0) & (second == 0))
+            )
             required |= counted & spm_unit.project(shared)
         individually_eligible = ccap_parent_activity(person, period)
         n_parents = spm_unit.sum(required)

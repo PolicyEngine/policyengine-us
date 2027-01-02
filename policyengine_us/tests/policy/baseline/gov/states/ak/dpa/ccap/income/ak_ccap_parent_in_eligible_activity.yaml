@@ -417,7 +417,8 @@
     <<: *open
     people: {parent: *farm, child: *minor, other: {<<: *teen, age: 16}}
   output:
-    ak_ccap_parent_in_eligible_activity: {2027-01: true}  # Only the farmer is required.
+    # §4070-3 D. At 16 this could be the inactive second parent, so keep 12 × 0.
+    ak_ccap_parent_in_eligible_activity: {2027-01: false}
 
 - name: Activity evidence with a twelve-year gap below the possible young parent range
   period: 2027
@@ -425,7 +426,8 @@
     <<: *open
     people: {parent: *farm, child: {<<: *minor, age: 5}, other: *teen}
   output:
-    ak_ccap_parent_in_eligible_activity: {2027-01: true}  # 17 - 5 = 12. Only the farmer is required.
+    # §4070-3 D. A gap of 17 - 5 = 12 cannot rule out an inactive parent, so keep 12 × 0.
+    ak_ccap_parent_in_eligible_activity: {2027-01: false}
 
 - name: Activity evidence when the counted child might be the farmer
   period: 2027
@@ -443,3 +445,152 @@
   input: *unclear
   output:
     ak_child_care_subsidies: 0.0000  # Linking the farmer to the grandparent would restore 12 × 840.
+
+# Manual §4070-3 D requires activity from each parent. The January
+# certification renews each January. Each bill is 8,640 / 12 = 720.
+- name: Only child count from the dependent and no parent links
+  period: 2023
+  input: &only_count
+    <<: *open
+    people:
+      parent: *farm
+      child: *minor
+      other: *dependent
+    spm_units:
+      u: &care {<<: *u, spm_unit_pre_subsidy_childcare_expenses: 8_640, ak_ccap_certification_start_date: "2023-01-01"}
+  output:
+    ak_child_care_subsidies: 0.0000  # One of two parents works, 12 × 0.
+
+- name: Only child count from the dependent on the new schedule
+  period: 2027
+  input: *only_count
+  output:
+    ak_child_care_subsidies: 0.0000  # One of two parents works, 12 × 0.
+
+- name: Only child counted by both parents despite a fourteen-year gap
+  period: 2026
+  input: &young_pair
+    <<: *only_count
+    people:
+      parent: &young_farmer {<<: *farmer, age: 24}
+      child: &five {<<: *minor, age: 5, parent_1_id: 1}
+      other: {<<: *dependent, age: 19}
+  output:
+    ak_child_care_subsidies: 0.0000  # 19 - 5 = 14, but both count the child. 12 × 0.
+
+- name: Only child counted by both young parents on the new schedule
+  period: 2027
+  input: *young_pair
+  output:
+    ak_child_care_subsidies: 0.0000  # The inactive parent prevents payment, 12 × 0.
+
+- name: Only child of the dependent grandparent is the worker
+  period: 2025
+  input: &grown
+    <<: *only_count
+    people:
+      parent: &grown_worker {age: 35, person_id: 1, parent_1_id: 3, employment_income: 24_000, own_children_in_household: 1}
+      child: *minor
+      other: &grandparent {<<: *dependent, age: 60}
+  output:
+    # §4070-4 A.1 excludes the grandparent. 2,000 / 5,897 falls in the 4% band.
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 4% × 2,000).
+
+- name: Only child of the grandparent is grown on the new schedule
+  period: 2027
+  input: *grown
+  output:
+    # Two people under §4070-4 A.1. 2,000 / 7,290 falls in the 3% band.
+    ak_child_care_subsidies: 7_920.0000  # 12 × (720 - 3% × 2,000).
+
+- name: Only child with a possible sixteen-year-old parent and omitted counts
+  period: 2024
+  input: &sixteen
+    <<: *only_count
+    people:
+      parent: *farm
+      child: *five
+      other: &sixteen_other {<<: *teen, age: 16}
+  output:
+    ak_child_care_subsidies: 0.0000  # Possible second parent inactive, 12 × 0.
+
+- name: Only child with a possible sixteen-year-old parent on the new schedule
+  period: 2027
+  input: *sixteen
+  output:
+    ak_child_care_subsidies: 0.0000  # Possible second parent inactive, 12 × 0.
+
+- name: Only child with a possible nineteen-year-old parent and omitted counts
+  period: 2027
+  input:
+    <<: *sixteen
+    people: {parent: *farm, child: *five, other: {<<: *teen, age: 19}}
+  output:
+    ak_child_care_subsidies: 0.0000  # Possible second parent inactive, 12 × 0.
+
+- name: Only child with a fifteen-year-old below the safeguard
+  period: 2027-01
+  input:
+    <<: *sixteen
+    people: {parent: *farm, child: *five, other: {<<: *teen, age: 15}}
+  output:
+    ak_ccap_parent_in_eligible_activity: true  # Only the farmer is required.
+
+- name: Only child with a twenty-year-old and a fourteen-year gap
+  period: 2027-01
+  input:
+    <<: *sixteen
+    people: {parent: *farm, child: {<<: *five, age: 6}, other: {<<: *teen, age: 20}}
+  output:
+    ak_ccap_parent_in_eligible_activity: false  # 20 - 6 = 14, possible inactive parent.
+
+- name: Only child with a twenty-one-year-old and a fourteen-year gap
+  period: 2027-01
+  input:
+    <<: *sixteen
+    people: {parent: *farm, child: {<<: *five, age: 7}, other: {<<: *teen, age: 21}}
+  output:
+    ak_ccap_parent_in_eligible_activity: true  # 21 - 7 = 14, below the usual gap.
+
+- name: Only child with a sibling aged sixteen and an absent second parent
+  period: 2027-01
+  input:
+    <<: *sixteen
+    people: {parent: *farm, child: {<<: *five, parent_2_id: 99}, other: *sixteen_other}
+  output:
+    ak_ccap_parent_in_eligible_activity: true  # Both slots filled, only the farmer at home.
+
+- name: Only child with a second count after the grown child
+  period: 2027
+  input:
+    <<: *grown
+    people: {parent: *grown_worker, child: *minor, other: {<<: *grandparent, own_children_in_household: 2}}
+  output:
+    ak_child_care_subsidies: 0.0000  # 2 - 1 = 1 remaining. One parent inactive, 12 × 0.
+
+- name: Only child in each of two homes with different remaining counts
+  period: 2027
+  input:
+    people:
+      parent: *grown_worker
+      child: *minor
+      other: *grandparent
+      worker: *young_farmer
+      kid: *five
+      dependent: {<<: *dependent, age: 19}
+    tax_units: &two_returns {first: *t, second: {members: [worker, kid, dependent]}}
+    families: *two_returns
+    marital_units: {a: *a, b: *b, c: *c, d: *d, e: *e, f: {members: [dependent]}}
+    spm_units: {u: *care, v: {<<: *care, members: [worker, kid, dependent]}}
+    households: {h: *h, i: {<<: *h, members: [worker, kid, dependent]}}
+  output:
+    # §4070-4 A.1 excludes the grandparent. §4070-3 D requires the inactive co-parent.
+    ak_child_care_subsidies: [7_920.0000, 0.0000]  # 12 × (720 - 3% × 2,000), 12 × 0.
+
+- name: Only child counted by both adults when the farmer is younger
+  period: 2027
+  input:
+    <<: *only_count
+    people: {parent: *young_farmer, child: *minor, other: *dependent}
+  output:
+    ak_child_care_subsidies: 0.0000  # Both count the only child. One inactive, 12 × 0.

@@ -61,7 +61,7 @@ def possible_inactive_parent(person, period, inactive):
     # another child. A spare count can refer to the child or to the farmer.
     unknown = ~reported(person, "own_children_in_household", year) & (own == 0)
     spare = own > linked_child_count(person, year)
-    candidate = inactive & (age >= 17) & (unknown | spare)
+    candidate = inactive & (age >= 16) & (unknown | spare)
     if not np.any(candidate):
         return person.filled_array(False)
     first = person("parent_1_id", year)
@@ -69,8 +69,9 @@ def possible_inactive_parent(person, period, inactive):
     incomplete = person("ak_ccap_child_eligible", period) & (
         (first == 0) | (second == 0)
     )
-    # The usual inference gap cannot rule out a 17- or 18-year-old
-    # co-parent of a four-year-old. This is a safeguard, not a parent link.
+    # Without a count, a 16–20-year-old could be a sibling or a parent.
+    # Keep the prior award until the other parent is identified.
+    young_unknown = unknown & (age <= 20)
     gap = where(age <= 18, 13, PARENT_AGE_GAP)
     partly_named = (first != 0) | (second != 0)
     ids = person("person_id", year)
@@ -83,7 +84,7 @@ def possible_inactive_parent(person, period, inactive):
             & (unit == unit[member])
             & incomplete[member]
             & (unknown | partly_named[member])
-            & (age - age[member] >= gap)
+            & (young_unknown | (age - age[member] >= gap))
             & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
         )
     return person.spm_unit.any(possible)
@@ -108,8 +109,31 @@ def ccap_family(person, period, parameters):
     child = person("ak_ccap_child_eligible", period)
     has_adult = ((first >= 0) & adult[first]) | ((second >= 0) & adult[second])
     settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~has_adult)
+    # §4070-4 A.1 excludes a dependent grandparent whose only counted
+    # child is the adult raising the only unlinked minor in the home.
+    own = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    grandparent = person.filled_array(False)
+    if np.any(adult & (own == 1) & (linked == 1)):
+        unlinked = (
+            child
+            & (person("parent_1_id", year) == 0)
+            & (person("parent_2_id", year) == 0)
+        )
+        raising = (
+            adult
+            & (own > linked)
+            & person("is_tax_unit_head_or_spouse", year)
+            & person.spm_unit.any(unlinked)
+            & (person.spm_unit.sum(~adult) == 1)
+        )
+        grandparent[first[raising & (first >= 0)]] = True
+        grandparent[second[raising & (second >= 0)]] = True
+        grandparent &= (
+            adult & (own == 1) & (linked == 1) & person("is_tax_unit_dependent", year)
+        )
     if not np.any(settled):
-        return settled, settled, ~settled
+        return settled, settled, ~grandparent
     # Manual §4210-2 keeps children through renewal. Named parents remain
     # in the family regardless of age and have already counted in has_adult.
     adult = adult & ~minor_at_certification(person, period, parameters)
@@ -139,8 +163,6 @@ def ccap_family(person, period, parameters):
             | ((second >= 0) & adult[second] & (person("parent_1_id", year) == 0))
         )
     )
-    own = person("own_children_in_household", year)
-    linked = linked_child_count(person, year)
     role_only = adult & (own == 0) & (linked == 0) & person("is_parent", year)
     own = where(role_only, 1, own)
     if np.any(incomplete) and np.any(own > 0):
@@ -224,7 +246,7 @@ def ccap_family(person, period, parameters):
     names_outside = ((first >= 0) & outside[first]) | ((second >= 0) & outside[second])
     names_family = ((first >= 0) & family[first]) | ((second >= 0) & family[second])
     members = ~settled | family | (~adult & (~names_outside | names_family))
-    return settled, parents, members
+    return settled, parents, members & ~grandparent
 
 
 MONTHS_CERTIFIED = 12
@@ -296,7 +318,9 @@ class ak_ccap_family_member(Variable):
         "If a minor's other ID is blank and the parent of the child in care "
         "omits their count, a possible co-parent can still count. "
         "If any eligible child lacks an "
-        "ID linking them to an adult in the SPM unit, everyone in it counts. "
+        "ID linking them to an adult in the SPM unit, everyone in it counts "
+        "except a dependent grandparent whose only child is the adult "
+        "raising the sole unlinked minor. "
         "A child who turns 18 during certification can stay until renewal "
         "when their age at certification is known."
     )
