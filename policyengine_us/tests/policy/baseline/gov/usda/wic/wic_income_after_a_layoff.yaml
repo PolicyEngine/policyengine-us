@@ -1,0 +1,277 @@
+# 7 CFR 246.7(d)(2)(i). Ohio, three people, 185% of the poverty guideline
+# rounded up: $49,303 through June and $50,542 starting in July.
+- name: Unemployment lasts beyond the last payment
+  period: 2026
+  input: &home
+    people:
+      worker: &laid_off
+        age: 32
+        medicaid_enrolled: false
+        employment_income: 24000
+        unemployment_compensation: 6000
+        monthly_employment_income:
+          2026-01: 6000
+          2026-02: 6000
+          2026-03: 6000
+          2026-04: 6000
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+        monthly_unemployment_compensation:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 0
+          2026-12: 0
+      partner: &partner {age: 32, medicaid_enrolled: false, sstb_self_employment_income: 24000}
+      child: &child {age: 3, medicaid_enrolled: false}
+    tax_units:
+      return: &members {members: [worker, partner, child]}
+    spm_units:
+      unit: &unit {members: [worker, partner, child], tanf: 0, snap: 0}
+    households:
+      home: &ohio {members: [worker, partner, child], state_code: OH}
+  output:
+    # Annual $24,000 + $6,000 + $24,000 = $54,000. May-Oct rate
+    # $24,000 + 12 x $1,000 = $36,000, then $24,000 through December.
+    meets_wic_income_test:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    # Child package less embedded cash benefit, CPI-U adjusted, plus May cash:
+    # ($33.65 - $8) x 335.123 / 247.867 + $26 = $60.6795.
+    wic: {2026-05: [0.0000, 0.0000, 60.6795]}
+
+- name: Annual totals alone cannot establish a layoff
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: &annual
+        age: 32
+        medicaid_enrolled: false
+        employment_income: 24000
+        unemployment_compensation: 6000
+      partner: *partner
+      child: *child
+  output:
+    # $54,000 exceeds both limits.
+    meets_wic_income_test: &never
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+
+- name: Steady practice income alone exceeds both limits
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: *laid_off
+      partner: {<<: *partner, sstb_self_employment_income: 60000}
+      child: *child
+  output:
+    # Annual $90,000, current $72,000 then $60,000.
+    meets_wic_income_test: *never
+
+- name: Current rate exactly at the May limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: *laid_off
+      partner: {<<: *partner, sstb_self_employment_income: 37303}
+      child: *child
+  output:
+    # $37,303 + 12 x $1,000 = $49,303 qualifies.
+    meets_wic_income_test: {2026-05: true}
+
+- name: Current rate one dollar above the May limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: *laid_off
+      partner: {<<: *partner, sstb_self_employment_income: 37304}
+      child: *child
+  output:
+    # $37,304 + 12 x $1,000 = $49,304 exceeds $49,303.
+    meets_wic_income_test: {2026-05: false}
+
+- name: September rehire ends unemployment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker:
+        <<: *laid_off
+        employment_income: 48000
+        unemployment_compensation: 4000
+        monthly_employment_income: {2026-01: 6000, 2026-02: 6000, 2026-03: 6000, 2026-04: 6000, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 6000, 2026-10: 6000, 2026-11: 6000, 2026-12: 6000}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 1000, 2026-06: 1000, 2026-07: 1000, 2026-08: 1000, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      partner: *partner
+      child: *child
+  output:
+    # $48,000 + $4,000 + $24,000 = $76,000. Only May-August use $36,000.
+    meets_wic_income_test:
+      <<: *never
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+
+- name: A job lost last year leaves the parent unemployed in January
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker:
+        <<: *laid_off
+        employment_income: 54000
+        unemployment_compensation: 3000
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 6000, 2026-05: 6000, 2026-06: 6000, 2026-07: 6000, 2026-08: 6000, 2026-09: 6000, 2026-10: 6000, 2026-11: 6000, 2026-12: 6000}
+        monthly_unemployment_compensation: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      partner: {<<: *partner, sstb_self_employment_income: 0}
+      child: *child
+  output:
+    # $57,000 annually, but 12 x $1,000 = $12,000 in January-March.
+    meets_wic_income_test:
+      <<: *never
+      2026-01: true
+      2026-02: true
+      2026-03: true
+
+- name: A teacher's unpaid summer has no unemployment pay
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker:
+        <<: *laid_off
+        employment_income: 54000
+        unemployment_compensation: 0
+        monthly_employment_income: {2026-01: 5400, 2026-02: 5400, 2026-03: 5400, 2026-04: 5400, 2026-05: 5400, 2026-06: 5400, 2026-07: 0, 2026-08: 0, 2026-09: 5400, 2026-10: 5400, 2026-11: 5400, 2026-12: 5400}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      partner: {<<: *partner, sstb_self_employment_income: 0}
+      child: *child
+  output:
+    # 10 x $5,400 = $54,000 counts even in July and August.
+    meets_wic_income_test: *never
+
+- name: Only the first family documents unemployment
+  period: 2026
+  input: &pair
+    people:
+      worker: *laid_off
+      partner: *partner
+      child: *child
+      other_worker: *annual
+      other_partner: *partner
+      other_child: *child
+    tax_units:
+      return: *members
+      other: {members: [other_worker, other_partner, other_child]}
+    spm_units:
+      unit: *unit
+      other: {members: [other_worker, other_partner, other_child], tanf: 0, snap: 0}
+    households:
+      home: *ohio
+      other: {members: [other_worker, other_partner, other_child], state_code: OH}
+  output:
+    # Both annual totals are $54,000. Only the first can use $36,000 then $24,000.
+    meets_wic_income_test: &both
+      2026-01: [false, false]
+      2026-02: [false, false]
+      2026-03: [false, false]
+      2026-04: [false, false]
+      2026-05: [true, false]
+      2026-06: [true, false]
+      2026-07: [true, false]
+      2026-08: [true, false]
+      2026-09: [true, false]
+      2026-10: [true, false]
+      2026-11: [true, false]
+      2026-12: [true, false]
+
+- name: Only the second family documents unemployment
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      worker: *annual
+      partner: *partner
+      child: *child
+      other_worker: *laid_off
+      other_partner: *partner
+      other_child: *child
+  output:
+    # Now the first stays at $54,000 and the second uses $36,000 then $24,000.
+    meets_wic_income_test:
+      <<: *both
+      2026-05: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, true]
+      2026-08: [false, true]
+      2026-09: [false, true]
+      2026-10: [false, true]
+      2026-11: [false, true]
+      2026-12: [false, true]
+
+- name: Missing values entered for the year cannot establish a layoff
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker:
+        <<: *annual
+        monthly_employment_income: -1
+        monthly_unemployment_compensation: -1
+      partner: *partner
+      child: *child
+  output:
+    # Both series are missing, leaving $54,000 above both limits.
+    meets_wic_income_test: *never
+
+- name: Georgia foster child's gains still stay outside the caregiver's test
+  period: 2026-01
+  input:
+    people:
+      caregiver: {age: 40, employment_income: 39000, medicaid_enrolled: false}
+      own_child: *child
+      foster_child: {age: 4, is_in_foster_care: true, long_term_capital_gains: 12000, medicaid_enrolled: false}
+    spm_units:
+      unit: {members: [caregiver, own_child, foster_child], tanf: 0, snap: 0}
+    households:
+      home: {members: [caregiver, own_child, foster_child], state_code: GA}
+  output:
+    # $51,000 - $12,000 = $39,000, below the two-person limit of $39,128.
+    meets_wic_income_test: true

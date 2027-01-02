@@ -11,8 +11,8 @@ class monthly_employment_income(Variable):
     default_value = -1
     label = "Wages received in the month"
     documentation = (
-        "SNAP, SSI and Missouri's Supplemental Nursing Care use this entry. "
-        "Enter all twelve months, with zero "
+        "SNAP, SSI, WIC and Missouri's Supplemental Nursing Care use this "
+        "entry. Enter all twelve months, with zero "
         "for a month without this pay. An incomplete year counts as missing "
         "(-1). Enter the year's total in employment_income too, "
         "because taxes and the other programs use that amount. If you have "
