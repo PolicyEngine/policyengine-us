@@ -305,7 +305,6 @@ def _wage_budget(person, period, parameters, spouse, budget):
             "social_security_survivors",
             "taxable_retirement_distributions",
             "tax_exempt_retirement_distributions",
-            "unemployment_compensation",
             "rental_income",
         )
         if any(has_input_for_period(person.simulation, name, year) for name in inputs):
