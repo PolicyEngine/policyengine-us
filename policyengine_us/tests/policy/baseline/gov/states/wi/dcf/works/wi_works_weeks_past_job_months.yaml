@@ -1,0 +1,190 @@
+# W-2 Manual 7.4.1.5 sets CSJ payments by weekly hours in the payment month.
+- name: A 32-week job leaves five full payments including December
+  period: 2026
+  input: &family
+    people: &people
+      parent: &job
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 32
+        wi_works_in_unsubsidized_employment: &off {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      child: &child {age: 5}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: WI}
+  output:
+    # 32 - 7 x 52 / 12 = 1.67 weeks. At 30 hours, 7 x $0 + 5 x $653.
+    wi_works:
+      2026: [3265]
+      2026-12: [653]
+
+- name: A 20-hour job pays a third of the grant for seven months
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weekly_hours_worked_before_lsr: 20}}
+  # 7 x $218 + 5 x $653.
+  output: {wi_works: [4791]}
+
+- name: Less than a month extra keeps the job hours
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weeks_worked: 34}}
+  # 34 x 12 = 408 < 364 + 52. At 30 hours, 7 x $0 + 5 x $653.
+  output: {wi_works: [3265]}
+
+- name: More than a month extra keeps the annual average
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weeks_worked: 35}}
+  # 35 x 12 = 420 > 416. 30 x 35 / 52 = 20.19 hours, so 12 x $218.
+  output: {wi_works: [2616]}
+
+- name: A third of a week short keeps the job hours
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weeks_worked: 30}}
+  # 30.33 - 30 < 1. At 30 hours, 7 x $0 + 5 x $653.
+  output: {wi_works: [3265]}
+
+- name: Two thirds of a week extra keeps the job hours
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weeks_worked: 31}}
+  # 31 - 30.33 < 1. At 30 hours, 7 x $0 + 5 x $653.
+  output: {wi_works: [3265]}
+
+- name: More than a week short spreads the hours over seven months
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *job, weeks_worked: 29}}
+  # 30 x 29 / (7 x 52 / 12) = 28.68 hours, so 7 x $218 + 5 x $653.
+  output: {wi_works: [4791]}
+
+- name: Non-W-2 subsidized work from August keeps full-year work at 40 hours
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &subsidized {<<: *job, weekly_hours_worked_before_lsr: 40, weeks_worked: 52}
+  # 40 x 52 / 52 = 40 hours, so 12 x $0.
+  output: {wi_works: [0]}
+
+- name: Non-W-2 subsidized work all year keeps 40 hours
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *subsidized
+        wi_works_in_unsubsidized_employment: {<<: *off, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false}
+  # 40 x 52 / 52 = 40 hours, so 12 x $0 even with all months false.
+  output: {wi_works: [0]}
+
+- name: December pays in full with 51 weeks
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &december {<<: *job, weeks_worked: 51, wi_works_in_unsubsidized_employment: {2026-12: false}}
+  # 51 x 12 < 11 x 52 + 52. At 30 hours, 11 x $0 + $653.
+  output: {wi_works: [653]}
+
+- name: Exactly one extra month keeps the annual average
+  period: 2026
+  input:
+    <<: *family
+    people: {<<: *people, parent: {<<: *december, weeks_worked: 52}}
+  # 52 x 12 = 11 x 52 + 52. At 30 x 52 / 52 hours, 12 x $0.
+  output: {wi_works: [0]}
+
+- name: Reporting January through July explicitly gives the same five payments
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent:
+        <<: *job
+        wi_works_in_unsubsidized_employment: {<<: *off, 2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+  # 32 - 30.33 < 52 / 12. At 30 hours, 7 x $0 + 5 x $653.
+  output: {wi_works: [3265]}
+
+- name: No marked month keeps the annual average
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &unmarked {age: 34, employment_income: 10_400, weekly_hours_worked_before_lsr: 30, weeks_worked: 32}
+  # 30 x 32 / 52 = 18.46 hours, so 12 x $327.
+  output: {wi_works: [3924]}
+
+- name: Monthly hours override the estimate
+  period: 2026
+  input:
+    <<: *family
+    spm_units:
+      family:
+        members: [parent, child]
+        wi_works_unsubsidized_hours: {2026-01: 15, 2026-02: 15, 2026-03: 15, 2026-04: 15, 2026-05: 15, 2026-06: 15, 2026-07: 15, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  # 15 hours then zero give 7 x $327 + 5 x $653.
+  output: {wi_works: [5554]}
+
+- name: Marked months affect only the reporting household
+  period: 2026
+  input: &three
+    people:
+      a: *job
+      ac: *child
+      b: *subsidized
+      bc: *child
+      c: *unmarked
+      cc: *child
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+    tax_units: &units
+      first: {members: [a, ac]}
+      second: {members: [b, bc]}
+      third: {members: [c, cc]}
+    spm_units: *units
+    households:
+      first: {members: [a, ac], state_code: WI}
+      second: {members: [b, bc], state_code: WI}
+      third: {members: [c, cc], state_code: WI}
+  # 30 hours then zero, 40 all year, 18.46 all year give 5 x $653, $0, 12 x $327.
+  output: {wi_works: [3265, 0, 3924]}
+
+- name: Reversing the households preserves each payment
+  period: 2026
+  input:
+    <<: *three
+    people:
+      a: *unmarked
+      ac: *child
+      b: *subsidized
+      bc: *child
+      c: *job
+      cc: *child
+  # 18.46 all year, 40 all year, 30 then zero give 12 x $327, $0, 5 x $653.
+  output: {wi_works: [3924, 0, 3265]}

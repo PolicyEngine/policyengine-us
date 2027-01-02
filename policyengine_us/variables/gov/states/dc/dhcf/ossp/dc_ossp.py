@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
 
 
 class dc_ossp(Variable):
@@ -11,6 +14,8 @@ class dc_ossp(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.49",
         "https://www.ssa.gov/pubs/EN-05-11162.pdf#page=2",
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
     )
 
     def formula(person, period, parameters):
@@ -21,4 +26,6 @@ class dc_ossp(Variable):
         payment_standard = person("dc_ossp_payment_amount", period)
         uncapped_ssi = person("uncapped_ssi", period)
         income_excess = max_(0, -uncapped_ssi)
-        return max_(0, payment_standard - income_excess)
+        payment = max_(0, payment_standard - income_excess)
+        starts_later = ssi_payment_deferred(person, period, parameters)
+        return where(starts_later, 0, payment)

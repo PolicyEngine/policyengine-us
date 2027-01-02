@@ -105,3 +105,39 @@
   output:
     is_medicaid_lawfully_residing_option_eligible: [false, true, false, true, true, true]
     is_federal_chip_immigration_status_eligible: [false, true, false, true, true, false]
+
+# TX covers children without waiting under 42 USC 1397gg(e)(1)(Q).
+- name: Battered child in Texas after two years
+  period: 2026
+  input: &battered
+    state_code: TX
+    age: 10
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    years_since_us_entry: 2
+  output:
+    is_federal_chip_immigration_status_eligible: true
+
+# Alabama has no option and 2 < 5.
+- name: Battered child in Alabama after two years
+  period: 2026
+  input: &al_battered
+    <<: *battered
+    state_code: AL
+  output:
+    is_federal_chip_immigration_status_eligible: false
+
+# Five years completes the wait under the January list.
+- name: Battered child in Alabama after five years
+  period: 2026
+  input: &al_waited
+    <<: *al_battered
+    years_since_us_entry: 5
+  output:
+    is_federal_chip_immigration_status_eligible: true
+
+# Section 1397gg(e)(1)(R) applies the narrower list throughout 2027.
+- name: Battered child in Alabama after the restriction
+  period: 2027
+  input: *al_waited
+  output:
+    is_federal_chip_immigration_status_eligible: false

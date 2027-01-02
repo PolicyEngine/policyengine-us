@@ -503,29 +503,35 @@
   output:
     ca_ala_general_assistance: {2025-01: 336, 2025-04: 0, 2025-07: 336, 2025-09: 336, 2025-10: 0, 2025: 2016}
 
-- name: No time limit in 2016
+# GA 9-2-4.1 and 9-5-0.11 (August 1, 2014). 3 x $336 = $1,008.
+- name: The three-month limit applies in 2016
   period: 2016
   input: *single
-  output: {ca_ala_general_assistance: 4032}
+  output: {ca_ala_general_assistance: 1008}
 
-- name: No time limit in 2018
+# GA 9-2-4.1 and 9-5-0.11. 3 x $336 = $1,008.
+- name: The three-month limit applies in 2018
   period: 2018
   input: *single
-  output: {ca_ala_general_assistance: 4032}
+  output: {ca_ala_general_assistance: 1008}
 
-- name: January precedes the revision and February starts the count
+# GA 9-2-4.21. January through March pay 3 x $336 = $1,008.
+# April and May pay $0 because January already counted as a full month.
+- name: January starts the three-month count in 2019
   period: 2019
   input: *single
   output:
-    ca_ala_general_assistance: {2019-01: 336, 2019-04: 336, 2019-05: 0, 2019: 1344}
+    ca_ala_general_assistance: {2019-01: 336, 2019-04: 0, 2019-05: 0, 2019: 1008}
 
-- name: Annual total still bars the whole year in 2016
+# GA 9-1-1.1 and 9-2-4.1. January accounts for all $930 of CalWORKs.
+# February through April pay 3 x $336 = $1,008.
+- name: January CalWORKs leaves three months of aid starting in February 2016
   period: 2016
   input:
     <<: *parent
     spm_units:
       unit: {<<: *january, ca_tanf_payable_grant: {2016-01: 930}}
-  output: {ca_ala_general_assistance: 0}
+  output: {ca_ala_general_assistance: 1008}
 
 - name: Explicit defaults do not exempt or use up months
   period: 2025

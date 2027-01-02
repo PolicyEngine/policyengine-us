@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class ok_stc_exemptions(Variable):
@@ -26,8 +29,7 @@ class ok_stc_exemptions(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        # Which members exemptions_count counts: every member, unless a filer
-        # can be claimed as a dependent elsewhere (IRC 151(d)(2), 152(b)(1)).
+        # Match the members counted by exemptions_count (IRC 151 and 152).
         filer = person("is_tax_unit_head_or_spouse", period)
         claimable = person("claimable_as_dependent_on_another_return", period)
         dependent = person("is_tax_unit_dependent", period)
@@ -43,7 +45,7 @@ class ok_stc_exemptions(Variable):
         counted = where(
             claimable_filer,
             (filer & ~claimable) | (dependent & ~no_dependents),
-            True,
+            ~unclaimable_unrelated_person(person, period, parameters),
         )
         # 68 O.S. § 5011(D)(2) names only people in Department of Corrections
         # custody after a felony conviction. is_incarcerated also covers
@@ -56,8 +58,8 @@ class ok_stc_exemptions(Variable):
                 incarcerated
                 & (authority == authority.possible_values.STATE_CORRECTIONS)
             )
-        # The last pass is December. Keep the previous result for each
-        # person whose December authority is unknown.
+        # The last pass is December. Anyone in custody then with no stated
+        # authority counts as an inmate regardless of the other months.
         inmate = inmate | (
             incarcerated & (authority == authority.possible_values.NOT_STATED)
         )

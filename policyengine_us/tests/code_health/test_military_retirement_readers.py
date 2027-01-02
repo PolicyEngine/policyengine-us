@@ -51,6 +51,9 @@ RAW = "military_retirement_pay"
 SURVIVORS = "military_retirement_pay_survivors"
 
 ALLOWED_PYTHON_FILES = {
+    "variables/gov/hhs/tanf/cash/income/_military_pension.py": (
+        "adds both parts, because an entered total makes other people's total read zero"
+    ),
     "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
         "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
     ),
@@ -254,9 +257,9 @@ PENSION_EXCEPTIONS = {
         "recipient's income, which the formula counts",
     ),
     "gov/states/nc/ncdhhs/tanf/income/unearned.yaml": PensionException(
-        {"1997-01-01", "2017-02-01"},
-        "North Carolina WF-114 I excludes a non-parent caretaker's income, which the "
-        "formula counts",
+        {"1997-01-01"},
+        "The list before February 2017 stays unchanged because the text of "
+        "the rule for those years has not been reviewed",
     ),
     "gov/states/sc/tanf/income/unearned/sources.yaml": PensionException(
         {"1996-07-01"},

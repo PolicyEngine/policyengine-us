@@ -1,0 +1,258 @@
+# Franklin County center care. $12,000 / 12 = $1,000 < $2,220.83,
+# so the full toddler rate is 52 x $292.15 with no copay.
+- name: A claimed idle parent of a common child fails the activity test
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      head: &head
+        age: 30
+        person_id: 1
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 12_000
+      adult: &adult
+        age: 28
+        person_id: 2
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 0
+      child: &child
+        age: 2
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 30_000
+    tax_units:
+      tax: &members
+        members: [head, adult, child]
+    spm_units:
+      unit: *members
+    households:
+      home: &franklin
+        <<: *members
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+  output:
+    # OAC 5180:6-1-02(B)(2) requires both caretakers to participate.
+    oh_child_care_subsidies: 0.0000
+
+- name: The claimed parent works ten hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, weekly_hours_worked_before_lsr: 10}
+  output:
+    # Both work, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: The claimed parent studies full time
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: &student {<<: *adult, is_full_time_student: true}
+  output:
+    # Work and study, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Part-time college leaves participation unresolved
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, is_part_time_college_student: true}
+  output:
+    # Preserve 52 x $292.15 pending school details.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Disability leaves ability to provide care unresolved
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, is_disabled: true}
+  output:
+    # Preserve 52 x $292.15 pending certification.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Only the working parent is named
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 0}
+  output:
+    # One known caretaker works, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: No parent IDs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &unlinked {<<: *child, parent_1_id: 0, parent_2_id: 0}
+  output:
+    # Filer works, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: The claimed sister is not a parent of the child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 99}
+  output:
+    # Absent second parent, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Self-employment income with no hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, self_employment_income_before_lsr: 3_000}
+  output:
+    # $15,000 / 12 = $1,250 below poverty, 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Common baby outside care makes both parents caretakers of the preschooler
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &four
+    people: &four_people
+      <<: *people
+      child: {<<: *child, age: 4, parent_2_id: 99}
+      baby: &baby {age: 0, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      tax: &four_members {members: [head, adult, child, baby]}
+    spm_units:
+      unit: *four_members
+    households:
+      home: {<<: [*four_members, *franklin]}
+  output:
+    # (A)(2)(a)(vi) extends the idle parent's duty to all children, so $0.
+    oh_child_care_subsidies: 0.0000
+
+- name: Each adult has a separate child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *four
+    people:
+      <<: *four_people
+      baby: {<<: *baby, parent_1_id: 2, parent_2_id: 0}
+  output:
+    # No shared child, 52 x $258 for the preschooler.
+    oh_child_care_subsidies: 13_416.0000
+
+- name: The voucher also requires both parents to participate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      head: {<<: *head, employment_income_before_lsr: 45_000}
+  output:
+    # Idle caretaker excludes all twelve voucher months.
+    oh_child_care_subsidies: 0.0000
+
+- name: CCDF activity override
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *members, meets_ccdf_activity_test: true}
+  output:
+    # Override preserves 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Homeless family
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    households:
+      home: {<<: *franklin, is_homeless: true}
+  output:
+    # Homeless exemption preserves 52 x $292.15.
+    oh_child_care_subsidies: 15_191.8000
+
+- name: Separate returns already require both parents to participate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [head, child]}
+      second: {members: [adult]}
+  output:
+    # One idle filer, $0.
+    oh_child_care_subsidies: 0.0000
+
+- name: Idle parent beside student
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two
+    people: &both
+      <<: *people
+      head2: *head
+      adult2: *student
+      child2: *child
+    tax_units: &units
+      first: *members
+      second: &others {members: [head2, adult2, child2]}
+    spm_units: *units
+    households:
+      first: *franklin
+      second: {<<: *franklin, members: [head2, adult2, child2]}
+  output:
+    # Only the student family gets 52 x $292.15.
+    oh_child_care_subsidies: [0.0000, 15_191.8000]
+
+- name: Student beside idle parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two
+    people:
+      <<: *both
+      adult: *student
+      adult2: *adult
+  output:
+    # Only the first family gets 52 x $292.15.
+    oh_child_care_subsidies: [15_191.8000, 0.0000]
+
+- name: Idle parent beside family with no links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two
+    people:
+      <<: *both
+      adult2: *adult
+      child2: *unlinked
+  output:
+    # Only the unlinked family keeps 52 x $292.15.
+    oh_child_care_subsidies: [0.0000, 15_191.8000]

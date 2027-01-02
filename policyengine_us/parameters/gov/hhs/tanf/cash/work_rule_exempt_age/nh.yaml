@@ -1,0 +1,12 @@
+description: New Hampshire exempts TANF parents and caretaker relatives from employment activities starting at this age.
+# July 4, 2025 extended SNAP's time limit to ages 55-64.
+# Before July these recipients were exempt from the time limit by age.
+values:
+  2025-07-01: 60
+metadata:
+  unit: year
+  period: year
+  label: New Hampshire TANF work exemption age
+  reference:
+    - title: RSA 167:82, II(d)
+      href: https://gc.nh.gov/rsa/html/XII/167/167-82.htm

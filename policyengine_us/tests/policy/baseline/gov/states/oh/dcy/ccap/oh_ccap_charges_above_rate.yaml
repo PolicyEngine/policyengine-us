@@ -1,0 +1,439 @@
+# OAC 5180:6-1-10(M)(2): "A program is not to ask a caretaker to pay the
+# difference between the program's payment rate and the program's customary
+# charge to the public when the customary charge is higher."
+#
+# Franklin County center, full-time, a month:
+#   preschool (ages 3 and 4): 258 x 52 / 12 = 1,118
+#   toddler (age 2): 292.15 x 52 / 12 = 1,265.98
+# An accredited center gets 10% more than the lower of this rate and its charge.
+# The poverty guideline is 26,650 for three people (27,320 from October), so
+# $24,000 of wages means no copay for a family of three or more.
+
+- name: One center is paid above its charge and the other below it
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: 39
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      accredited: &accredited
+        age: 2
+        oh_ccap_is_accredited: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 12_000
+      plain: &plain
+        age: 4
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 14_400
+    spm_units:
+      unit:
+        members: [parent, accredited, plain]
+        spm_unit_pre_subsidy_childcare_expenses: 26_400
+        spm_unit_work_expenses: 0
+    households:
+      home: {members: [parent, accredited, plain], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 1,000 x 1.10 and the lower of 1,118 and 1,200.
+    oh_ccap_rate_with_addons: [0, 1_100, 1_118]
+    oh_ccap: 2_218
+    oh_ccap_payment_above_bill: 100  # 1,100 - 1,000.
+    oh_ccap_charges_above_rate: 82  # 1,200 - 1,118.
+    oh_ccap_covered_childcare_charges: 2_200
+    child_care_charges_providers_absorb:
+      2026: 984  # 12 x 82.
+    # 2,200 - (2,218 - 100) - 82 = 0.
+    childcare_expenses:
+      2026: 0
+    spm_unit_capped_work_childcare_expenses:
+      2026: 0
+    snap_dependent_care_deduction: 0
+
+- name: The same centers and private care for an older child
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      accredited: *accredited
+      plain: &dear {<<: *plain, pre_subsidy_childcare_expenses: 16_416}
+      teen: &teen {age: 14, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit: {members: [parent, accredited, plain, teen]}
+    households:
+      home: {members: [parent, accredited, plain, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: 100
+    oh_ccap_charges_above_rate: 250  # 1,368 - 1,118.
+    # Only the private bill is the family's: 2,959 - 2,118 - 250 = 591 a month.
+    childcare_expenses:
+      2026: 7_092
+
+- name: A charge at the rate and one dollar above it
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      child_1: &at_rate {<<: *plain, pre_subsidy_childcare_expenses: 13_416}
+      teen_1: &no_bill {age: 14}
+      parent_2: *parent
+      child_2: &dollar_above {<<: *plain, pre_subsidy_childcare_expenses: 13_428}
+      teen_2: *no_bill
+    tax_units:
+      return_1: {members: [parent_1, child_1, teen_1]}
+      return_2: {members: [parent_2, child_2, teen_2]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, teen_1]}
+      unit_2: {members: [parent_2, child_2, teen_2]}
+    households:
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap: [1_118, 1_118]
+    oh_ccap_charges_above_rate: [0, 1]  # 1,118 - 1,118 and 1,119 - 1,118.
+    childcare_expenses:
+      2026: [0, 0]
+
+- name: The same two families in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_2: *parent
+      child_2: *dollar_above
+      teen_2: *no_bill
+      parent_1: *parent
+      child_1: *at_rate
+      teen_1: *no_bill
+    tax_units:
+      return_2: {members: [parent_2, child_2, teen_2]}
+      return_1: {members: [parent_1, child_1, teen_1]}
+    spm_units:
+      unit_2: {members: [parent_2, child_2, teen_2]}
+      unit_1: {members: [parent_1, child_1, teen_1]}
+    households:
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_charges_above_rate: [1, 0]
+    childcare_expenses:
+      2026: [0, 0]
+
+- name: An accredited center's charge just below, at and just above its payment
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      child_1: &bonus {<<: *plain, oh_ccap_is_accredited: true, pre_subsidy_childcare_expenses: 14_748}
+      teen_1: *no_bill
+      parent_2: *parent
+      child_2: {<<: *bonus, pre_subsidy_childcare_expenses: 14_757.60}
+      teen_2: *no_bill
+      parent_3: *parent
+      child_3: {<<: *bonus, pre_subsidy_childcare_expenses: 14_772}
+      teen_3: *no_bill
+    tax_units:
+      return_1: {members: [parent_1, child_1, teen_1]}
+      return_2: {members: [parent_2, child_2, teen_2]}
+      return_3: {members: [parent_3, child_3, teen_3]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, teen_1]}
+      unit_2: {members: [parent_2, child_2, teen_2]}
+      unit_3: {members: [parent_3, child_3, teen_3]}
+    households:
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_3: {members: [parent_3, child_3, teen_3], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap: [1_229.80, 1_229.80, 1_229.80]  # 1,118 x 1.10.
+    oh_ccap_payment_above_bill: [0.80, 0, 0]  # 1,229.80 - 1,229.
+    oh_ccap_charges_above_rate: [0, 0, 1.20]  # 1,231 - 1,229.80.
+    childcare_expenses:
+      2026: [0, 0, 0]
+
+- name: One family has a payment above a charge and the other a charge above the rate
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      accredited_1: *accredited
+      teen_1: *teen
+      parent_2: *parent
+      plain_2: *dear
+      teen_2: *teen
+    tax_units:
+      return_1: {members: [parent_1, accredited_1, teen_1]}
+      return_2: {members: [parent_2, plain_2, teen_2]}
+    spm_units:
+      unit_1: {members: [parent_1, accredited_1, teen_1]}
+      unit_2: {members: [parent_2, plain_2, teen_2]}
+    households:
+      home_1: {members: [parent_1, accredited_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, plain_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: [100, 0]
+    oh_ccap_charges_above_rate: [0, 250]
+    # Each family pays its private bill: 12 x 591.
+    childcare_expenses:
+      2026: [7_092, 7_092]
+
+- name: These two families in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_2: *parent
+      plain_2: *dear
+      teen_2: *teen
+      parent_1: *parent
+      accredited_1: *accredited
+      teen_1: *teen
+    tax_units:
+      return_2: {members: [parent_2, plain_2, teen_2]}
+      return_1: {members: [parent_1, accredited_1, teen_1]}
+    spm_units:
+      unit_2: {members: [parent_2, plain_2, teen_2]}
+      unit_1: {members: [parent_1, accredited_1, teen_1]}
+    households:
+      home_2: {members: [parent_2, plain_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_1: {members: [parent_1, accredited_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_payment_above_bill: [0, 100]
+    oh_ccap_charges_above_rate: [250, 0]
+    childcare_expenses:
+      2026: [7_092, 7_092]
+
+- name: The copay is all that the family owes
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      plain: *dear
+    spm_units:
+      unit: {members: [parent, plain]}
+    households:
+      home: {members: [parent, plain], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 24,000 / 21,150 rounds up to 115%: 2,027 x 0.077 = 156 a month, and 160
+    # from October, when the guideline is 21,640.
+    oh_ccap_copay: 156
+    oh_ccap: 962  # 1,118 - 156.
+    oh_ccap_charges_above_rate: 250
+    childcare_expenses:
+      2026: 1_884  # 9 x 156 + 3 x 160.
+
+- name: Enrolled families with a copay between the rate and the charge, and above the charge
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &earner {<<: *parent, employment_income: 60_000}
+      child_1: &pupil
+        age: 7
+        is_in_k12_school: true
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 9_600
+      teen_1: *no_bill
+      parent_2: *earner
+      child_2: {<<: *pupil, pre_subsidy_childcare_expenses: 8_400}
+      teen_2: *no_bill
+    tax_units:
+      return_1: {members: [parent_1, child_1, teen_1]}
+      return_2: {members: [parent_2, child_2, teen_2]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, teen_1], oh_ccap_enrolled: true}
+      unit_2: {members: [parent_2, child_2, teen_2], oh_ccap_enrolled: true}
+    households:
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # Part-time school-age rate: 110 x 52 / 12 = 476.67. 60,000 / 26,650 rounds
+    # up to 230%: 5,108 x 0.14 = 715.
+    oh_ccap_rate_with_addons: [0, 476.67, 0, 0, 476.67, 0]
+    oh_ccap_copay: [715, 715]
+    oh_ccap: [0, 0]
+    # The family owes the lower of 715 and the charge: 800 - 715 and 700 - 700.
+    oh_ccap_charges_above_rate: [85, 0]
+    # From October 60,000 / 27,320 rounds up to 220%: 5,009 x 0.12 = 601.
+    # 9 x 715 + 3 x 601 and 9 x 700 + 3 x 601.
+    childcare_expenses:
+      2026: [8_238, 8_103]
+
+- name: Without a payment only an enrolled family is known to be in the program
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &near_limit {<<: *parent, employment_income: 38_000}
+      child_1: &few_hours {<<: *plain, childcare_hours_per_week: 5, pre_subsidy_childcare_expenses: 4_800}
+      teen_1: *no_bill
+      parent_2: *near_limit
+      child_2: *few_hours
+      teen_2: *no_bill
+    tax_units:
+      return_1: {members: [parent_1, child_1, teen_1]}
+      return_2: {members: [parent_2, child_2, teen_2]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, teen_1], oh_ccap_enrolled: true}
+      unit_2: {members: [parent_2, child_2, teen_2], oh_ccap_enrolled: false}
+    households:
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 10 an hour x 5 x 52 / 12 = 216.67. 38,000 / 26,650 rounds up to 145%:
+    # 3,221 x 0.0875 = 282.
+    oh_ccap_copay: [282, 282]
+    oh_ccap: [0, 0]
+    oh_ccap_charges_above_rate: [118, 0]  # 400 - 282.
+
+- name: An eligible child without authorized hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      accredited: *accredited
+      plain: {<<: *plain, childcare_hours_per_week: 0, pre_subsidy_childcare_expenses: 7_092}
+    spm_units:
+      unit: {members: [parent, accredited, plain]}
+    households:
+      home: {members: [parent, accredited, plain], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # Ohio pays nothing for the second child, so the whole charge is the
+    # family's: 1,591 - (1,100 - 100) = 591.
+    oh_ccap_charges_above_rate: 0
+    childcare_expenses:
+      2026: 7_092
+
+- name: One bill for both children
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: {age: 12, oh_ccap_is_accredited: true, childcare_hours_per_week: 40}
+      teen: *no_bill
+    spm_units:
+      unit: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [parent, child, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # The bill doesn't say what each provider charges. An equal split gives
+    # 300 x 1.10 = 330, so 600 - 330 = 270 stays, as before.
+    oh_ccap: 330
+    oh_ccap_payment_above_bill: 0
+    oh_ccap_charges_above_rate: 0
+    childcare_expenses:
+      2026: 3_240
+
+- name: Entered yearly subsidies of zero, a different amount and the calculated amount
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *parent
+      child_1: *dear
+      teen_1: *no_bill
+      parent_2: *parent
+      child_2: *dear
+      teen_2: *no_bill
+      parent_3: *parent
+      child_3: *dear
+      teen_3: *no_bill
+    tax_units:
+      return_1: {members: [parent_1, child_1, teen_1]}
+      return_2: {members: [parent_2, child_2, teen_2]}
+      return_3: {members: [parent_3, child_3, teen_3]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, teen_1], child_care_subsidies: {2026: 0}}
+      unit_2: {members: [parent_2, child_2, teen_2], child_care_subsidies: {2026: 10_000}}
+      unit_3: {members: [parent_3, child_3, teen_3], child_care_subsidies: {2026: 13_416}}
+    households:
+      home_1: {members: [parent_1, child_1, teen_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2, teen_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_3: {members: [parent_3, child_3, teen_3], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # Zero means no aid, and 10,000 doesn't say which charges it covers.
+    oh_ccap_charges_above_rate: [0, 0, 250]
+    childcare_expenses:
+      2026: [16_416, 6_416, 0]  # 16,416 - 13,416 - 12 x 250 = 0.
+
+- name: An entered monthly payment
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *dear
+      teen: *no_bill
+    spm_units:
+      unit: {members: [parent, child, teen], oh_ccap: 0}
+    households:
+      home: {members: [parent, child, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_charges_above_rate: 0
+
+- name: Repealing the program ends the provider's obligation
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    gov.abolitions.oh_ccap: true
+    people:
+      parent: *parent
+      child: *dear
+      teen: *no_bill
+    spm_units:
+      unit: {members: [parent, child, teen], oh_ccap_enrolled: true}
+    households:
+      home: {members: [parent, child, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap: 0
+    oh_ccap_charges_above_rate: 0
+    childcare_expenses:
+      2026: 16_416
+
+- name: A voucher family pays what the provider charges above the voucher
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 48_000}
+      child: *dear
+      teen: *no_bill
+    spm_units:
+      unit: {members: [parent, child, teen]}
+    households:
+      home: {members: [parent, child, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # 48,000 is above 145% and below 200% of 26,650.
+    oh_ccap: 0
+    oh_ccvp: 750
+    oh_ccap_charges_above_rate: 0
+    # 16,416 - 10 x 750 - 2 x 1,118.
+    childcare_expenses:
+      2026: 6_680
+
+- name: An after-school bill beside a charge that the unit's own bill leaves out
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *dear
+      teen: {age: 14, after_school_expenses: 15_000}
+    spm_units:
+      unit: {members: [parent, child, teen], spm_unit_work_expenses: 0}
+    households:
+      home: {members: [parent, child, teen], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    child_care_charges_providers_absorb:
+      2026: 3_000  # 12 x 250.
+    # The SPM reads the regular bill from the unit's entry. It is blank here,
+    # so the 3,000 isn't in it and comes off nothing: 15,000 - 13,416.
+    spm_unit_capped_work_childcare_expenses:
+      2026: 1_584

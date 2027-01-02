@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_couple_total,
+    _ssi_separate_budgets,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -36,7 +37,7 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
-    separate = person("ssi_claim_is_joint", year) & ~couple_computation
+    separate = _ssi_separate_budgets(person, period)
 
     def annual_cents(source):
         amount = person(source, year)
@@ -80,11 +81,33 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             )
             gross_total = budget(gross)
             remaining = gross_total.copy()
+            # 7 AAC 40.300(c) spreads gross profit over all twelve months.
+            sources = parameters(year).gov.ssa.ssi.income.sources
+            business = cents(ssi_self_employment_net(person, year, sources))
+            monthly_profit = budget(business) / MONTHS_IN_YEAR
+            net_average = np.rint(total / MONTHS_IN_YEAR)
+            net_entry = np.zeros(person.count, dtype=bool)
         missing = np.full(person.count, MONTHS_IN_YEAR)
         for month in supplied:
             value = cents(person(name, month))
             remaining -= value
             missing -= value != 0
+            if not unearned:
+                # Allow a dollar for gross amounts entered in whole dollars.
+                net_entry |= (value != 0) & (
+                    (value < monthly_profit - 100) | (value == net_average)
+                )
+
+        if not unearned:
+            deduction = gross_total - total
+            net_remaining = remaining - deduction
+            use_net = (
+                (missing > 0)
+                & (missing < MONTHS_IN_YEAR)
+                & net_entry
+                & (net_remaining >= -MONTHS_IN_YEAR)
+            )
+            remaining = where(use_net, net_remaining, remaining)
 
         residual = max_(0, remaining) / 100 / max_(1, missing)
         entered = (period in supplied) & (cents(amount) != 0)
@@ -92,10 +115,7 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         monthly = where(missing == MONTHS_IN_YEAR, average, monthly)
         monthly = where(total <= 0, amount, monthly)
         if not unearned:
-            # 7 AAC 40.300(c) averages self-employment over the year.
             # Check each spouse before combining so offsets cannot hide wages.
-            sources = parameters(year).gov.ssa.ssi.income.sources
-            business = cents(ssi_self_employment_net(person, year, sources))
             wages = cents(person("employment_income", year))
             premiums = max_(0, cents(person("pre_tax_health_insurance_premiums", year)))
             tolerance = max_(1, np.abs(business) * 1e-6)
@@ -104,9 +124,9 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             # Missing months absorb any positive remainder. Deduct only
             # from schedules matching gross earnings within a cent per month.
             unmatched = where(missing > 0, min_(0, remaining), remaining)
-            deduction = gross_total - total
             use_gross = (
                 (missing < MONTHS_IN_YEAR)
+                & ~use_net
                 & (np.abs(unmatched) <= MONTHS_IN_YEAR)
                 & (deduction > 0)
                 & (total > 0)

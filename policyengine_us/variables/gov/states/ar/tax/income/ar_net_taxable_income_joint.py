@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
+    low_income_table_income,
+)
+from policyengine_us.variables.gov.states.ar.tax.income.ar_uses_low_income_tax_tables import (
+    uses_low_income_tax_tables,
+)
 
 
 class ar_net_taxable_income_joint(Variable):
@@ -15,18 +21,12 @@ class ar_net_taxable_income_joint(Variable):
 
     def formula(person, period, parameters):
         taxable_income = person("ar_taxable_income_joint", period)
-        uses_low_income_tax_tables = person.tax_unit(
-            "ar_uses_low_income_tax_tables", period
+        tax_unit = person.tax_unit.reference_entity
+        uses_low = tax_unit.project(
+            uses_low_income_tax_tables(tax_unit, period, parameters)
         )
         # When the low income table is used, the standard deduction
         # is built in, so use AGI instead of taxable income.
-        agi = person("ar_agi_joint", period)
         is_head = person("is_tax_unit_head", period)
-        # A spouse's loss can make the joint total negative; the tax base
-        # cannot be.
-        total_agi = is_head * max_(person.tax_unit.sum(agi), 0)
-        return where(
-            uses_low_income_tax_tables,
-            total_agi,
-            taxable_income,
-        )
+        total_agi = is_head * low_income_table_income(person.tax_unit, period)
+        return where(uses_low, total_agi, taxable_income)

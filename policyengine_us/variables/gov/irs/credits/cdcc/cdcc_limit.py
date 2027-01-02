@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.variables.household.income.person.dependent_care_employer_benefits import (
     form_2441_part_iii_line_15,
 )
@@ -41,11 +42,28 @@ class cdcc_limit(Variable):
     label = "CDCC-relevant care expense limit"
     unit = USD
     definition_period = YEAR
-    reference = "https://uscode.house.gov/us/usc/t26/s21/#c"
+    reference = (
+        "https://uscode.house.gov/us/usc/t26/s21/#c",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-10",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.irs.credits.cdcc
         capped_count_cdcc_eligible = tax_unit("capped_count_cdcc_eligible", period)
+        # Section 21(e)(10) limits the credit. Keep the section 21(b)
+        # count used by section 129 and independent state rules intact.
+        person = tax_unit.members
+        tin = has_taxpayer_number(person, period)
+        if not tin.all():
+            eligible = person("is_cdcc_eligible", period)
+            filer = person("is_tax_unit_head_or_spouse", period)
+            identified = eligible & tin
+            count = tax_unit.sum(identified & ~filer) + tax_unit.any(identified & filer)
+            capped_count_cdcc_eligible = where(
+                tax_unit.any(eligible & ~tin),
+                min_(count, capped_count_cdcc_eligible),
+                capped_count_cdcc_eligible,
+            )
         dollar_limit = p.max * capped_count_cdcc_eligible
         # IRC section 21(c) flush language: the $3,000 / $6,000 dollar limit
         # "shall be reduced by the aggregate amount excludable from gross

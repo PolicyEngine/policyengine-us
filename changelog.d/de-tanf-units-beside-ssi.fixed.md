@@ -1,1 +1,0 @@
-Delaware TANF now excludes an unrelated partner beside a parent on SSI and keeps a child on SSI out of the family size when another child qualifies and an adult's place is uncertain. When both parent IDs identify one unmarried parent at home with an aunt and an only child on SSI, the parent's $300 a month in unemployment pay brings the 2026 grant down from $4,257 to $0.

@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    has_entry,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
@@ -39,17 +43,28 @@ class hi_ccap_countable_income(Variable):
         return gross - minor_student_earnings
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        return annual_income_cents(spm_unit, period, parameters) / (
-            100 * MONTHS_IN_YEAR
-        )
+        return monthly_income(spm_unit, period, parameters)
+
+
+def monthly_income(spm_unit, period, parameters):
+    """Monthly dollars from the same annual cents used for eligibility."""
+    return annual_income_cents(spm_unit, period, parameters) / (100 * MONTHS_IN_YEAR)
 
 
 def minor_students(person, period, p):
     # HAR 17-798.2-11(8) and 17-798.3-11(8) exclude earnings at half time.
-    student = person("is_full_time_student", period.this_year) | person(
-        "hi_ccap_is_at_least_half_time_student", period
+    year = period.this_year
+    name = "hi_ccap_is_at_least_half_time_student"
+    # A monthly false overrides inferred schooling and part-time college.
+    # Explicit full-time enrollment independently establishes attendance.
+    full_time = full_time_student(person, period)
+    student = where(
+        has_entry(person, name, period),
+        person(name, period)
+        | (has_entry(person, "is_full_time_student", year) & full_time),
+        full_time | person("is_part_time_college_student", year),
     )
-    return (person("age", period.this_year) < p.age.minor_age_limit) & student
+    return (person("age", year) < p.age.minor_age_limit) & student
 
 
 def within_monthly_limit(annual_cents, monthly_limit):
@@ -57,12 +72,40 @@ def within_monthly_limit(annual_cents, monthly_limit):
     return annual_cents <= ceiling
 
 
+def charted(spm_unit, name, period):
+    """Identify units whose chart sets this month's income, including zero."""
+    simulation = spm_unit.simulation
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    homes = len(situation.get("spm_units", {})) or 1
+    dates = (str(period), str(period.this_year))
+    result = spm_unit.filled_array(False)
+    for dimension in situation.get("axes") or []:
+        for axis in dimension:
+            if axis.get("name") == name and str(axis.get("period")) in dates:
+                # Core repeats the original units in order at each chart point.
+                result[axis.get("index", 0) :: homes] = True
+    return result
+
+
 def annual_income_cents(spm_unit, period, parameters):
     # Preserve direct monthly inputs. For calculated income, compare before
-    # Core stores the monthly result in single precision.
-    if has_input_for_period(spm_unit.simulation, "hi_ccap_countable_income", period):
-        monthly = spm_unit("hi_ccap_countable_income", period).astype(np.float64)
-        return np.rint(monthly * 100) * MONTHS_IN_YEAR
+    # Core stores the monthly result in single precision. Core also stores zero
+    # for a home without an entry once another home enters the month.
+    name = "hi_ccap_countable_income"
+    entered = has_entry(spm_unit, name, period, "spm_units")
+    direct = np.zeros(spm_unit.count)
+    if entered.any():
+        monthly = spm_unit(name, period).astype(np.float64)
+        # A chart can set zero without an individual entry. Omitted rows
+        # also hold zero, so every nonzero amount was supplied.
+        entered |= charted(spm_unit, name, period) | (monthly != 0)
+        direct = np.rint(monthly * 100) * MONTHS_IN_YEAR
+    if entered.all():
+        return direct
 
     person = spm_unit.members
     year = period.this_year
@@ -92,4 +135,4 @@ def annual_income_cents(spm_unit, period, parameters):
         ):
             cents = where(minor_student, 0, cents)
         income += spm_unit.sum(where(family_member, cents, 0))
-    return income
+    return where(entered, direct, income)

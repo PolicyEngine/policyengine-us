@@ -13,6 +13,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_earned_income_deemed_from_ineligible_spouse import (
     _ky_ssp_spouse_deemed_earned_income,
@@ -45,9 +46,15 @@ class ky_ssp_countable_income(Variable):
             parameters,
             lambda month: person("ky_ssp_earned_income", month),
         )
+        # SI 00820.510 E.2: one exclusion comes off the couple's combined earnings.
+        couple = person("ssi_couple_computation_applies", period)
+        spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+        budget_exclusion = student_exclusion + where(
+            couple, student_exclusion[spouse], 0
+        )
         earned = max_(
             _ssi_couple_income(person, period, "ky_ssp_earned_income")
-            - student_exclusion,
+            - budget_exclusion,
             0,
         )
         unearned = (
@@ -67,7 +74,6 @@ class ky_ssp_countable_income(Variable):
             person, period, parameters, is_eligible_individual, student_exclusion
         )
 
-        both_eligible = person("ssi_couple_computation_applies", period)
         # NOTE: ssi_countable_income now zeroes only people who are not aged,
         # blind or disabled. This keeps SSI's eligibility gate, which changes
         # nothing because KY SSP requires is_ssi_eligible.
@@ -76,7 +82,7 @@ class ky_ssp_countable_income(Variable):
             ~is_eligible,
             0,
             where(
-                both_eligible,
+                couple,
                 personal_countable / 2,
                 personal_countable + spousal_deemed,
             ),

@@ -12,7 +12,8 @@ class in_chip_premium(Variable):
         "families with one CHIP-eligible child and a second, fixed rate "
         "for families with two or more, tiered by the tax unit's income "
         "as a fraction of the federal poverty line. Defined monthly because "
-        "the state paused premiums from March 2020 through July 2024."
+        "the state paused premiums from March 2020 through July 2024. "
+        "American Indian and Alaska Native children owe no premium under 42 CFR 457.535."
     )
     definition_period = MONTH
     defined_for = StateCode.IN
@@ -22,13 +23,20 @@ class in_chip_premium(Variable):
         # The pause ends July 1, 2024, "with invoices sent in July for August
         # benefits".
         "https://www.in.gov/medicaid/providers/files/bulletins/BT202461.pdf#page=1",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
     )
 
     def formula(tax_unit, period, parameters):
         # The child count is a count and the income level a ratio, so both are
         # read at the enclosing year rather than divided into monthly values.
         year = period.this_year
-        n_chip_children = add(tax_unit, year, ["is_chip_eligible_child"])
+        person = tax_unit.members
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged_child = person("is_chip_eligible_child", year) & ~person(
+            "is_american_indian_or_alaska_native_for_chip", year
+        )
+        n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", year)
         p = parameters(period).gov.states["in"].hhs.chip.premium
         # CHIP state plan section 8.2.1 specifies exclusive lower bounds

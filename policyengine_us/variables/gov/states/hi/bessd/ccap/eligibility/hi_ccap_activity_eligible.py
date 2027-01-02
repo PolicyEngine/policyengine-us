@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_d
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_entered,
     family_members,
+    named_as_parent_in_unit,
     names_parent_in_unit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -67,6 +68,7 @@ def activity_caretakers(spm_unit, year, parameters):
         & ~entered
         & similar_age
         & ~names_parent_in_unit(person, year, caretakers)
+        & ~named_as_parent_in_unit(person, year, caretakers, child)
     )
     return caretakers | (possible_parent & spm_unit.project(unsettled))
 

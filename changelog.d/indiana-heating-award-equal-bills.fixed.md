@@ -1,1 +1,0 @@
-In Indiana, the regular heating award of two SPM units with equal bills no longer depends on the order in which the people are entered. Two residents aged 40 and 62 without income who pay equal gas and electric bills get $575 in 2024 in either order; it was $475 if the younger one came first. The dwelling type that one unit reports now holds for the whole home in 2021 to 2025.

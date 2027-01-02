@@ -2463,3 +2463,78 @@
     # The entered 61,000.05 - 1,000.05 of prescriptions counts, not 70,000.16 - 9,000.10 = 61,000.06 of wages.
     wa_pte_combined_disposable_income: [60000]
     wa_senior_disabled_property_tax_exemption: [5760]
+
+- name: Frozen valuation for a King County tier 2 owner at the exemption cap
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 68
+    wa_pte_assessment_year_age: 67
+    employment_income: 65_000
+    adjusted_gross_income: 65_000
+    medicare_part_b_premium: 0
+    wa_pte_reported_combined_disposable_income: 65_000
+    assessed_property_value: 400_000
+    wa_pte_assessor_approved_value: 250_000
+    real_estate_taxes: 6_000
+    wa_pte_levies_exempt_for_all_tiers: 2_000
+  output:
+    # RCW 84.36.381(5)-(6). Rate = (6,000 - 2,000) / 400,000 = 1%.
+    # 35% of 250,000 exceeds the 70,000 cap. Relief = 6,000 - 1% x 180,000.
+    wa_senior_disabled_property_tax_exemption: 4200.0000
+
+- name: Frozen valuation omitted by a King County tier 2 owner
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 68
+    wa_pte_assessment_year_age: 67
+    wa_pte_reported_combined_disposable_income: 65_000
+    assessed_property_value: 400_000
+    real_estate_taxes: 6_000
+    wa_pte_levies_exempt_for_all_tiers: 2_000
+  output:
+    # Without a report use current value. 6,000 - 1% x (400,000 - 70,000).
+    wa_senior_disabled_property_tax_exemption: 2700.0000
+
+- name: Frozen valuation for King County owners in tiers 1 through 3 beside an owner without a report
+  period: 2026
+  input:
+    people:
+      first: {age: 68, wa_pte_assessment_year_age: 67, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+      second: {age: 68, wa_pte_assessment_year_age: 67, employment_income: 65_000, medicare_part_b_premium: 0, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+      third: {age: 68, wa_pte_assessment_year_age: 67, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+      other: {age: 68, wa_pte_assessment_year_age: 67, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+    tax_units:
+      a: {members: [first], wa_pte_reported_combined_disposable_income: 60_000, wa_pte_assessor_approved_value: 250_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+      b: {members: [second], adjusted_gross_income: 65_000, wa_pte_reported_combined_disposable_income: 65_000, wa_pte_assessor_approved_value: 250_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+      c: {members: [third], wa_pte_reported_combined_disposable_income: 72_001, wa_pte_assessor_approved_value: 250_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+      d: {members: [other], wa_pte_reported_combined_disposable_income: 65_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+    households:
+      h1: {members: [first], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [second], state_code: WA, county: KING_COUNTY_WA}
+      h3: {members: [third], state_code: WA, county: KING_COUNTY_WA}
+      h4: {members: [other], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Subtract 1% of taxable value from 6,000. Tier 1 leaves 40% of 250,000,
+    # tier 2 leaves 250,000 - 70,000, tier 3 leaves 250,000 and the
+    # unreported home leaves 400,000 - 70,000.
+    wa_senior_disabled_property_tax_exemption: [5000.0000, 4200.0000, 3500.0000, 2700.0000]
+
+- name: Frozen valuation omitted by the first King County owner and reported by the second
+  period: 2026
+  input:
+    people:
+      other: {age: 68, wa_pte_assessment_year_age: 67, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+      second: {age: 68, wa_pte_assessment_year_age: 67, employment_income: 65_000, medicare_part_b_premium: 0, real_estate_taxes: 6_000, assessed_property_value: 400_000}
+    tax_units:
+      d: {members: [other], wa_pte_reported_combined_disposable_income: 65_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+      b: {members: [second], adjusted_gross_income: 65_000, wa_pte_reported_combined_disposable_income: 65_000, wa_pte_assessor_approved_value: 250_000, wa_pte_levies_exempt_for_all_tiers: 2_000}
+    households:
+      h4: {members: [other], state_code: WA, county: KING_COUNTY_WA}
+      h2: {members: [second], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 6,000 less 1% of (400,000 or 250,000 minus the 70,000 cap).
+    wa_senior_disabled_property_tax_exemption: [2700.0000, 4200.0000]

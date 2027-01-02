@@ -13,4 +13,4 @@ class ne_additions(Variable):
     )
     defined_for = StateCode.NE
 
-    adds = ["ne_other_additions"]
+    adds = ["ne_other_additions", "net_operating_loss_deduction"]

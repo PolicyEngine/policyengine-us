@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation 
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     truncate_monthly_amount,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 
 
 def _recent_earnings(person, period, months):
@@ -18,10 +19,12 @@ def _recent_earnings(person, period, months):
     total = current
     for offset in range(1, months):
         month = period.offset(-offset)
-        if has_input_for_period(person.simulation, variable, month) or (
-            has_input_for_period(person.simulation, "tanf_gross_earned_income", month)
-        ):
-            total = total + person(variable, month)
+        # Another person's entry doesn't establish this person's earnings.
+        own = has_entry(person, variable, month) | has_entry(
+            person, "tanf_gross_earned_income", month
+        )
+        if own.any():
+            total = total + where(own, person(variable, month), current)
         else:
             total = total + current
     # Restore cent precision after summing the monthly float32 amounts.

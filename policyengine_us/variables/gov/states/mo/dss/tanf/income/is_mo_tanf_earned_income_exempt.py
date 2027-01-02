@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    non_parent_caretaker,
     parents_of,
     tax_unit_parent,
 )
@@ -48,7 +49,7 @@ class is_mo_tanf_earned_income_exempt(Variable):
         # legal guardian does not qualify. A parent claimed as someone else's
         # tax dependent needs no separate test: under 19 and in secondary
         # school, they are a dependent child, exempt above.
-        non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        non_parent = non_parent_caretaker(person, period, dependent_child)
         # A child's parent ids say who the parents are, also on a separate
         # return. The shared return stands in only for a child without ids,
         # so a stepparent of a child with ids is not a parent here. As in

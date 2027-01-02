@@ -22,4 +22,20 @@ class co_state_supplement_eligible(Variable):
         age = person("age", period.this_year)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
-        return disabled_or_blind & receives_ssi & in_age_range
+        # 3.548(D), (F): a resident of a hospital or nursing home can get only a
+        # personal needs allowance of at most $79, which isn't modeled, not the
+        # grant that would fill the standard above SSI's $30. The grant stays
+        # "until the month following the first full calendar month" there. Without
+        # an entry for the month before, a month counts as the first one.
+        # An approved temporary stay keeps SSI's community rate, and the grant.
+        # NOTE: adult residents still get the grant.
+        arrangement = person("ssi_federal_living_arrangement", period)
+        child_in_facility = (
+            (arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY)
+            & person("ssi_lives_in_medical_treatment_facility", period.last_month)
+            & (
+                person("is_child", period.this_year)
+                | (person("age_in_month", period) < 18)
+            )
+        )
+        return disabled_or_blind & receives_ssi & in_age_range & ~child_in_facility

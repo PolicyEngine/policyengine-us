@@ -1,11 +1,12 @@
-description: Alameda County applies the January 2019 General Assistance rules from the revision date.
+description: Alameda County applies the time limit and the case rules of its General Assistance regulations.
 values:
-  2015-01-01: false
-  2019-01-08: true
+  2014-08-01: true
 metadata:
-  label: Alameda County January 2019 General Assistance rules apply
+  label: Alameda County General Assistance time limit and case rules apply
   unit: bool
   period: month
   reference:
+    - title: Alameda County General Assistance Regulations, revised August 1, 2014, 9-1-1.1 and 9-2-4 (archived December 26, 2017)
+      href: https://web.archive.org/web/20171226184504/http://www.alamedasocialservices.org/public/services/county_policies_and_regulations/GA_Regulations/index.cfm
     - title: Alameda County General Assistance Regulations, January 8, 2019, 9-2-4, pages 16 and 17
       href: https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=16

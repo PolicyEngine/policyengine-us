@@ -1,8 +1,27 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.tools.parameters import _change_list_parameter
 from policyengine_us.variables.gov.states.tax.income.non_refundable_credit_cap import (
+    applied_state_non_refundable_credit,
     ordered_capped_state_non_refundable_credits,
 )
+
+
+def non_refundable_credits(parameters, period):
+    # R.C. 5747.98(A)-(B): refundable credits follow all nonrefundable credits.
+    credits = parameters(period).gov.states.oh.tax.income.credits.non_refundable
+    return [credit for credit in credits if credit != "oh_eitc"]
+
+
+def report_refundable_eitc(parameters):
+    _change_list_parameter(
+        parameters.gov.states.household.state_eitcs,
+        lambda credits: [
+            "oh_refundable_eitc" if credit == "oh_eitc" else credit
+            for credit in credits
+        ],
+    )
+    return parameters
 
 
 def create_oh_refundable_eitc() -> Reform:
@@ -50,6 +69,25 @@ def create_oh_refundable_eitc() -> Reform:
             # Reform makes EITC fully refundable, so nonrefundable portion is 0
             return 0
 
+    class oh_non_public_school_credits(Variable):
+        value_type = float
+        entity = TaxUnit
+        label = "Ohio nonchartered nonpublic school tuition credit"
+        unit = USD
+        definition_period = YEAR
+        reference = "https://tax.ohio.gov/static/forms/ohio_individual/individual/2021/pit-it1040-booklet.pdf#page=21"
+        defined_for = StateCode.OH
+
+        def formula(tax_unit, period, parameters):
+            return applied_state_non_refundable_credit(
+                tax_unit,
+                period,
+                non_refundable_credits(parameters, period),
+                "oh_income_tax_before_non_refundable_credits",
+                "oh_non_public_school_credits",
+                "oh_non_public_school_credits_potential",
+            )
+
     class oh_non_refundable_credits(Variable):
         value_type = float
         entity = TaxUnit
@@ -66,23 +104,10 @@ def create_oh_refundable_eitc() -> Reform:
         defined_for = StateCode.OH
 
         def formula(tax_unit, period, parameters):
-            # Mirror the baseline's ordered-cap logic but drop oh_eitc from
-            # the non-refundable bucket — it's paid as refundable under this
-            # reform. The previous formula returned only oh_non_refundable_eitc
-            # (= 0 under the reform), which silently zeroed out every other
-            # entry in Ohio's ordered non-refundable list (CDCC, senior,
-            # retirement, non-public school, exemption, joint filing — plus the
-            # adoption credit for pre-2023 years).
-            ordered_credits = parameters(
-                period
-            ).gov.states.oh.tax.income.credits.non_refundable
-            filtered_credits = [
-                credit for credit in list(ordered_credits) if credit != "oh_eitc"
-            ]
             return ordered_capped_state_non_refundable_credits(
                 tax_unit,
                 period,
-                filtered_credits,
+                non_refundable_credits(parameters, period),
                 "oh_income_tax_before_non_refundable_credits",
             )
 
@@ -109,8 +134,10 @@ def create_oh_refundable_eitc() -> Reform:
         def apply(self):
             self.update_variable(oh_refundable_eitc)
             self.update_variable(oh_non_refundable_eitc)
+            self.update_variable(oh_non_public_school_credits)
             self.update_variable(oh_non_refundable_credits)
             self.update_variable(oh_refundable_credits)
+            self.modify_parameters(report_refundable_eitc)
 
     return reform
 

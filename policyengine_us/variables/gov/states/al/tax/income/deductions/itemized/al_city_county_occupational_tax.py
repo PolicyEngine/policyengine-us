@@ -8,8 +8,9 @@ class al_city_county_occupational_tax(Variable):
     documentation = (
         "City, county, and occupational taxes withheld from the wages of the "
         "filer and spouse, as reported on their Forms W-2 (Alabama Schedule A, "
-        "line 8). Leave out a dependent's. It counts only in Alabama's itemized "
-        "deductions. The federal deduction for state and local taxes reads "
+        "line 8). Leave out a dependent's. It counts in Alabama's itemized "
+        "deductions and, as a tax paid, in the household's local taxes. "
+        "The federal deduction for state and local taxes reads "
         "local_income_tax, which Alabama's deduction does not read."
     )
     unit = USD

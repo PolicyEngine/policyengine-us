@@ -63,19 +63,19 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent1: {age: 31, employment_income: 121_612.49}
+      parent1: {age: 31, employment_income: 148_463.99}
       baby1:
         age: 1
         is_tax_unit_dependent: true
         childcare_hours_per_week: 40
         vt_ccfap_provider_type: LICENSED_CENTER
-      parent2: {age: 31, employment_income: 121_612.50}
+      parent2: {age: 31, employment_income: 148_464}
       baby2:
         age: 1
         is_tax_unit_dependent: true
         childcare_hours_per_week: 40
         vt_ccfap_provider_type: LICENSED_CENTER
-      parent3: {age: 31, employment_income: 121_612.51}
+      parent3: {age: 31, employment_income: 148_464.01}
       baby3:
         age: 1
         is_tax_unit_dependent: true
@@ -95,7 +95,8 @@
       b: {members: [parent2, baby2], state_code: VT}
       c: {members: [parent3, baby3], state_code: VT}
   output:
-    # $21,150 x 5.75 = $121,612.50. At and one cent below the limit,
+    # A family of two reads the column for 3 or less. The October 6, 2024 schedule
+    # ends at $12,372 a month, $148,464 a year. At and one cent below the limit,
     # ($471 - $425) x 52 / 12 = $199.33. One cent above pays $0.
     vt_ccfap_income_eligible: [true, true, false]
     vt_ccfap: [199.33, 199.33, 0]

@@ -36,6 +36,8 @@ class az_families_tax_rebate(Variable):
         "https://www.azleg.gov/legtext/56leg/1R/laws/0147.pdf#page=4",
         "https://www.azleg.gov/legtext/56leg/1R/laws/0147.pdf#page=6",
         "https://azdor.gov/individuals/arizona-families-tax-rebate",
+        "https://www.azleg.gov/ars/43/01073-01.htm",
+        "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2021_140i-2D.pdf#page=4",
     )
     definition_period = YEAR
     defined_for = StateCode.AZ
@@ -93,6 +95,26 @@ class az_families_tax_rebate(Variable):
             & ~tax_unit.project(filer_is_dependent)
             & ~exempt
         )
+        # Sec. 3(A) asks for a dependent tax credit claimed on the return.
+        # A.R.S. 43-1073.01(C) takes 5 percent off for each $1,000 of income, or
+        # part of it, above $200,000 ($400,000 on a joint return), so nothing is
+        # left above $219,000 ($419,000). Amounts on the return are rounded to
+        # whole dollars. The credit starts with 2019.
+        filing_status = tax_unit("filing_status", period)
+        if period.start.year >= 2019:
+            p_credit = parameters(period).gov.states.az.tax.income.credits
+            reduction = p_credit.dependent_credit.reduction
+            # Core stores SINGLE for a couple without a filing status when
+            # another return in the calculation enters one.
+            single = filing_status == filing_status.possible_values.SINGLE
+            unstated = single & tax_unit("tax_unit_married", period)
+            start = where(
+                unstated, reduction.start.JOINT, reduction.start[filing_status]
+            )
+            income = np.floor(tax_unit("adjusted_gross_income", period) + 0.5)
+            steps = np.ceil((income - start) / reduction.increment)
+            has_credit = steps * reduction.percentage < 1
+            dependent = dependent & tax_unit.project(has_credit)
         age = person("age", period)
 
         # Get counts by age group for max dependent limit prioritization
@@ -104,7 +126,6 @@ class az_families_tax_rebate(Variable):
         young_count = tax_unit.sum(young_dependent)
         older_count = tax_unit.sum(older_dependent)
 
-        filing_status = tax_unit("filing_status", period)
         max_dependents = p.max_dependents[filing_status]
 
         # Prioritize young dependents since they have higher value

@@ -1,0 +1,191 @@
+# Care of 25 or more hours a week is full-time from March 2024 (Child Care
+# Bulletin 24-04, pages 2 and 3).
+- name: One child's weekly hours leave another child's daily schedule alone.
+  period: 2026-01
+  input:
+    people:
+      five_days_of_five_hours:
+        age: 3
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      four_days_of_six_hours:
+        age: 3
+        childcare_days_per_week: 4
+        childcare_hours_per_day: 6
+      weekly_hours:
+        age: 3
+        childcare_hours_per_week: 24
+      days_a_month:
+        age: 3
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 6
+      no_hours:
+        age: 3
+        childcare_days_per_week: 5
+    households:
+      household:
+        members: [five_days_of_five_hours, four_days_of_six_hours, weekly_hours, days_a_month, no_hours]
+        state_code: CA
+  output:
+    # 25, 24, 24, 30 and 0 hours a week. Twenty days a month are five a week.
+    ca_calworks_child_care_full_time: [true, false, false, true, false]
+
+- name: The daily schedule sets the ceiling beside a child with weekly hours.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      scheduled:
+        age: 3
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+      weekly_hours:
+        age: 3
+        ca_calworks_child_care_child_age_eligible: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        childcare_hours_per_week: 24
+    households:
+      household:
+        members: [scheduled, weekly_hours]
+        state_code: CA
+        county: FRESNO_COUNTY_CA
+  output:
+    # Fresno center, ages two through five, weekly: full-time and part-time.
+    ca_calworks_child_care_payment_standard: [260.08, 167.70]
+
+# California authorizes full-time Stage One care unless the family asks for
+# part-time care (All County Letter 19-99, page 4). Payment follows the authorized
+# hours from July 1, 2020 through July 1, 2028 (Child Care Bulletin 25-24E, pages
+# 2 and 3).
+- name: Stage One care without hours is part-time in June 2020.
+  period: 2020-06
+  input:
+    state_code: {2020: CA}
+    age: {2020: 3}
+    ca_calworks_child_care_eligible: {2020: true}
+    childcare_days_per_week: {2020: 5}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Stage One care without hours is full-time from July 2020.
+  period: 2020-07
+  input:
+    state_code: {2020: CA}
+    age: {2020: 3}
+    ca_calworks_child_care_eligible: {2020: true}
+    childcare_days_per_week: {2020: 5}
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Stage One care without hours is full-time through June 2028.
+  period: 2028-06
+  input:
+    state_code: {2028: CA}
+    age: {2028: 3}
+    ca_calworks_child_care_eligible: {2028: true}
+    childcare_days_per_week: {2028: 5}
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Stage One care without hours is part-time again in July 2028.
+  period: 2028-07
+  input:
+    state_code: {2028: CA}
+    age: {2028: 3}
+    ca_calworks_child_care_eligible: {2028: true}
+    childcare_days_per_week: {2028: 5}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Only Stage One families who didn't ask for part-time care get full-time care without hours.
+  period: 2026-01
+  input:
+    state_code: [CA, CA, CA]
+    age: [3, 3, 3]
+    ca_calworks_child_care_eligible: [true, true, false]
+    ca_calworks_child_care_requests_part_time: [false, true, false]
+    childcare_days_per_week: [5, 5, 5]
+  output:
+    ca_calworks_child_care_full_time: [true, false, false]
+
+- name: Fifteen certified hours of Stage One care are part-time.
+  period: 2026-02
+  input:
+    state_code: {2026: CA}
+    age: {2026: 8}
+    ca_calworks_child_care_eligible: {2026: true}
+    childcare_hours_per_week: {2026: 15}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Hourly Stage One care within the hourly limits stays part-time.
+  period: 2026-02
+  input:
+    state_code: {2026: CA}
+    age: {2026: 8}
+    ca_calworks_child_care_eligible: {2026: true}
+    ca_calworks_child_care_time_category: HOURLY
+    childcare_hours_per_week: {2026: 15}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Stage One care with zero hours entered isn't full-time.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 8
+    ca_calworks_child_care_eligible: true
+    childcare_hours_per_week: 0
+    childcare_days_per_week: 5
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Asking for part-time care in December doesn't count in January.
+  period: 2026-01
+  input:
+    people:
+      december: {age: 3, childcare_days_per_week: 5, ca_calworks_child_care_requests_part_time: {2025-12: true}}
+      january: {age: 3, childcare_days_per_week: 5, ca_calworks_child_care_requests_part_time: {2026-01: true}}
+    spm_units:
+      first: {members: [december], ca_calworks_child_care_eligible: true}
+      second: {members: [january], ca_calworks_child_care_eligible: true}
+    households:
+      first: {members: [december], state_code: CA}
+      second: {members: [january], state_code: CA}
+  output:
+    ca_calworks_child_care_full_time: [true, false]
+
+- name: Days a month give a certified week of whole days, and monthly care their average.
+  period: 2024-04
+  input:
+    people:
+      weekly:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_day: {2024: 8.25}
+        childcare_attending_days_per_month: {2024: 13.17}
+      monthly:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: {2024: 8.25}
+        childcare_attending_days_per_month: {2024: 13.17}
+    households:
+      household: {members: [weekly, monthly], state_code: {2024: CA}}
+  output:
+    # Mondays through Wednesdays in 2024 are 158 days, or 13.17 a month. Three days
+    # are 24.75 hours a week. The month's average is 13.17 * 8.25 / 4.33 = 25.09.
+    ca_calworks_child_care_full_time: [false, true]
+
+- name: Daily care without hours counts days just long enough for the daily rate.
+  period: 2026-01
+  input:
+    people:
+      twenty_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 20}
+      sixteen_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 16}
+      ten_days: {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_attending_days_per_month: 10}
+    households:
+      household: {members: [twenty_days, sixteen_days, ten_days], state_code: CA}
+  output:
+    # Five and four days of five hours a week are 25 and 20 hours. Ten days are paid
+    # by the day, which is always full-time.
+    ca_calworks_child_care_full_time: [true, false, true]

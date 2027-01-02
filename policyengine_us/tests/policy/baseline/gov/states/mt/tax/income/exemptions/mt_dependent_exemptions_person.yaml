@@ -939,3 +939,47 @@
     # $2,662.30 - 6.75% x $2,960 = $2,462.50.
     mt_dependent_exemptions_person: [0, 2_960]
     mt_income_tax: 2_462.50
+
+- name: Montana certification is independent of the federal age exception and of other families
+  period: 2023
+  input:
+    people:
+      filer: {age: 55, person_id: 1, is_tax_unit_head: true}
+      son: &adult
+        age: 30
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+        mt_certified_child_disability_percentage: 50
+      below: {<<: *adult, mt_certified_child_disability_percentage: 49}
+      uncertified: {<<: *adult, mt_certified_child_disability_percentage: 0}
+      limit: {<<: *adult, employment_income: 2_960}
+      over: {<<: *adult, employment_income: 2_961}
+      minor: {<<: *adult, age: 10}
+      no_certificate: {<<: *adult, age: 11, mt_certified_child_disability_percentage: 0}
+      parent: {age: 80, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, mt_certified_child_disability_percentage: 80}
+      relative: {age: 35, is_tax_unit_dependent: true, employment_income: 4_000}
+      other: {age: 45, is_tax_unit_head: true}
+      unknown: {age: 9, is_tax_unit_dependent: true, is_disabled: true}
+    tax_units:
+      one: &one {members: [filer, son, below, uncertified, limit, over, minor, no_certificate, parent, relative]}
+      two: &two {members: [other, unknown]}
+    households:
+      h: {<<: *one, state_code: MT}
+      j: {<<: *two, state_code: MT}
+  output:
+    # 2 x $2,960 at 50% if eligible. Adult income above $2,960 bars both
+    # exemptions. The second household keeps its qualifying-child proxy.
+    mt_dependent_exemptions_person: [0, 5_920, 2_960, 2_960, 5_920, 0, 5_920, 2_960, 2_960, 0, 0, 5_920]
+
+- name: Certification gives no exemption after repeal
+  period: 2024
+  input:
+    state_code: MT
+    is_tax_unit_dependent: true
+    mt_certified_child_disability_percentage: 50
+  output:
+    # No state exemptions from 2024.
+    mt_dependent_exemptions_person: 0

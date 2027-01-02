@@ -263,7 +263,10 @@ def _deemed_income(person, period, tanf, gross_income):
     one = np.ones(len(gross_income), dtype=int)
     net_standard = tanf.income_standards.cash_standards_table.net[one]
     expense = tanf.income.deductions.deemed_income_expense.amount
-    left = gross_income - expense - net_standard - _support_paid(person, period)
+    # Manual 603-1 names payments of alimony beside child support.
+    alimony = max_(person("alimony_expense", period.this_year), 0) / MONTHS_IN_YEAR
+    paid_out = _support_paid(person, period) + alimony
+    left = gross_income - expense - net_standard - paid_out
     return where(income_excluded(person, period), 0, max_(left, 0))
 
 
@@ -558,6 +561,20 @@ def _beside_expecting_woman(person, period, parameters):
     return pair & other
 
 
+def _parent_or_child_of(person, period, people):
+    """Whom the parent ids make a parent or a child of one of these people.
+
+    Only links within an SPM unit count, because each unit has its own case.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    related = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period.this_year):
+        here = (parent >= 0) & (unit[parent] == unit)
+        related |= here & people[parent]
+        related[parent[here & people]] = True
+    return related
+
+
 def _outside_the_childrens_case(person, period, parameters):
     """Adults who aren't in the children's case, and the income deemed from them."""
     placed, relative = _placed_elsewhere(person, period)
@@ -583,6 +600,8 @@ def outside_case(person, period, parameters):
     earned, _, unearned, _ = _amounts(person, period, parameters, nobody, 0)
     tanf = parameters(period).gov.states.mt.dhs.tanf
     income = _deemed_income(person, period, tanf, earned + unearned)
+    woman = ~beside & person.spm_unit.any(beside)
+    income = where(_parent_or_child_of(person, period, woman), 0, income)
     return outside | beside, where(beside, income, deemed)
 
 
@@ -900,13 +919,14 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     own_earned, _, own_unearned, _ = _amounts(
         person, period, parameters, person.filled_array(False), 0
     )
+    father = ~child & ~due & ~_parent_or_child_of(person, period, due)
     from_father = person.spm_unit.sum(
-        (~child & ~due)
-        * _deemed_income(person, period, tanf, own_earned + own_unearned)
+        father * _deemed_income(person, period, tanf, own_earned + own_unearned)
     )
+    her_countable = countable + from_father - _support_paid(person, period)
     pregnant_case = where(
         due & paid,
-        _grant(tanf, due * 1, gross + from_father, countable + from_father),
+        _grant(tanf, due * 1, gross + from_father, max_(her_countable, 0)),
         0,
     )
     smallest = where(has_child, smallest, spm_unit.max(pregnant_case))
