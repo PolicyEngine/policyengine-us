@@ -1,3 +1,12 @@
+## [2.306.64] - 2027-01-02
+
+### Fixed
+
+- Correct Covered Connecticut payments for partial-year Silver coverage, using each covered month's benchmark and premium. An annual premium beside covered months left blank still gives those months the benchmark's price. Keep the annual estimate if a covered month lacks a positive benchmark. Exclude Gold and Platinum plans. When the federal premium tax credit is abolished, exclude Bronze plans and cover only qualifying members during temporary assistance.
+
+  Apply the monthly credit even when a short benchmark history leaves no annual credit and the buyer otherwise need not file. When an entered or stored zero replaces a positive federal credit, cap partial-year assistance at the annual estimate. In 2026, another household's credit entry can still leave a February–December buyer at $11,186.34 instead of $3,109.54 or a January–September buyer at $7,550.78 instead of $2,544.20.
+
+
 ## [2.306.63] - 2027-01-02
 
 ### Fixed
