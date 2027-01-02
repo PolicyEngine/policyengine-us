@@ -63,16 +63,23 @@ def matched_monthly_credits(tax_unit, period, annual, share, *, cap_by_month=Fal
     matches = candidate & (share < 1) & (count == np.rint(share * MONTHS_IN_YEAR))
     # Without Medicaid, only the used credit needs the monthly premium
     # limit. A zero price is known, but a missing price is not.
-    if cap_by_month and len(covered) == MONTHS_IN_YEAR:
+    if len(covered) == MONTHS_IN_YEAR:
         prices = monthly_values(tax_unit, covered, premium)
         benchmarks = monthly_values(tax_unit, covered, "aca_ptc_slcsp")
+        known = candidate & (prices >= 0).all(axis=0) & (count > 0)
+        remaining = np.rint(share * MONTHS_IN_YEAR)
+        # The benchmark identifies every month outside family Medicaid.
+        # A household may pay for only a subset of those months.
         matches |= (
-            candidate
-            & (share == 1)
-            & (prices >= 0).all(axis=0)
-            & (prices > 0).any(axis=0)
-            & (np.ptp(benchmarks, axis=0) > 0)
+            known
+            & (share > 0)
+            & (share < 1)
+            & (count < remaining)
+            & ((benchmarks > 0).sum(axis=0) == remaining)
+            & ((prices == 0) | (benchmarks > 0)).all(axis=0)
         )
+        if cap_by_month:
+            matches |= known & (share == 1) & (np.ptp(benchmarks, axis=0) > 0)
     if not matches.any():
         return False, {}
 

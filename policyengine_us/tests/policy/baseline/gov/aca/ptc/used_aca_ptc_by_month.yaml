@@ -152,3 +152,45 @@
     households: *couple_homes
   output:
     used_aca_ptc: [2567.1000, 4500.0000, 1800.0000]
+
+- name: NJ parents pay two, five or six months after six months of Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &parents
+      a: &parent {age: 38, employment_income: 42300, medicaid_transitional_coverage_months: 6}
+      x: &child {age: 9}
+      b: *parent
+      y: *child
+      c: *parent
+      z: *child
+    tax_units:
+      a: &november
+        members: [a, x]
+        slcsp: &july {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *free, 2026-11: 700, 2026-12: 700}
+      b: &august
+        members: [b, y]
+        slcsp: *july
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *july, 2026-07: 0}
+      c: &six
+        members: [c, z]
+        slcsp: *july
+        monthly_selected_marketplace_plan_premium_proxy: *july
+    households: &parent_homes
+      a: {members: [a, x], state_code: NJ}
+      b: {members: [b, y], state_code: NJ}
+      c: {members: [c, z], state_code: NJ}
+  output:
+    # 700 - 42300 x .066 / 12 = 467.35 for each of 2, 5 or 6 paid months.
+    used_aca_ptc: [934.7000, 2336.7500, 2804.1000]
+
+- name: NJ parents paying from July, August and November after Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *parents
+    tax_units: {c: *six, b: *august, a: *november}
+    households: *parent_homes
+  output:
+    used_aca_ptc: [2804.1000, 2336.7500, 934.7000]
