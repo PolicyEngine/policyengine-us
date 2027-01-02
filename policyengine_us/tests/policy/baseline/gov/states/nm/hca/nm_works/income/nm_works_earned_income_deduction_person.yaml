@@ -414,3 +414,126 @@
       first: *first_home
   output:
     nm_works: [134.5000, 44.5000]  # $447 or $357 less $312.50.
+
+- name: Work incentive for unmarried parents of two children without links in 2022
+  period: 2022-01
+  input: &unmarried
+    people: &parents
+      a: &a {age: 35, employment_income_before_lsr: 9900}
+      b: &b {age: 34, is_tax_unit_spouse: false}
+      c: &c {age: 1}
+      d: &d {age: 6}
+    tax_units:
+      pair: &pair {members: [a, b, c, d]}
+    families:
+      pair: &family {<<: *pair, is_married: false}
+    spm_units:
+      # 8.102.520.12(D) caps each bill separately. Enter the allowed
+      # min($250, $200) + min($100, $175) = $300 as the monthly deduction.
+      pair: &bills {<<: *pair, childcare_expenses: 4200, nm_works_childcare_deduction: 300}
+    households:
+      pair: &home {<<: *pair, state_code: NM}
+  output:
+    # 8.102.520.12(C). $225 + ($825 - $225) / 2 = $525.
+    # $825 - $525 - $300 = $0. $539 x 12 = $6,468.
+    nm_works_earned_income_deduction_person: [525.0000, 0, 0, 0]
+    nm_works: 539.0000
+
+- name: Work incentive for unmarried parents of two children without links in 2026
+  period: 2026-01
+  input: *unmarried
+  output:
+    # Same $0 net income. $663 x 12 = $7,956.
+    nm_works_earned_income_deduction_person: [525.0000, 0, 0, 0]
+    nm_works: 663.0000
+
+- name: Work incentive for unmarried parents before a grandmother and her daughter
+  period: 2022-01
+  input: &pair_first
+    people:
+      <<: *parents
+      mother: &mother {<<: *a, parent_1_id: 9}
+      grandmother: &grandmother {age: 60, person_id: 9, is_tax_unit_spouse: false}
+      baby: *c
+      student: *d
+    tax_units:
+      pair: *pair
+      kin: &kin {members: [mother, grandmother, baby, student]}
+    families:
+      pair: *family
+      kin: &kin_family {<<: *kin, is_married: false}
+    spm_units:
+      pair: *bills
+      kin: &kin_bills {<<: *bills, members: [mother, grandmother, baby, student]}
+    households:
+      pair: *home
+      kin: &kin_home {<<: *kin, state_code: NM}
+  output:
+    # Grandmother is not the second parent. ($825 - $125) / 2 - $300 = $50.
+    nm_works: [539.0000, 489.0000]
+
+- name: Work incentive for a grandmother and her daughter before unmarried parents
+  period: 2022-01
+  input: &pair_last
+    people:
+      mother: *mother
+      grandmother: *grandmother
+      baby: *c
+      student: *d
+      a: *a
+      b: *b
+      c: *c
+      d: *d
+    tax_units:
+      kin: *kin
+      pair: *pair
+    families:
+      kin: *kin_family
+      pair: *family
+    spm_units:
+      kin: *kin_bills
+      pair: *bills
+    households:
+      kin: *kin_home
+      pair: *home
+  output:
+    nm_works: [489.0000, 539.0000]  # $539 less $50 or $0.
+
+- name: Work incentive for unmarried parents before an adult reporting no children
+  period: 2026-01
+  input:
+    <<: *pair_first
+    people:
+      <<: *parents
+      mother: *a
+      grandmother: &no_children {<<: *b, own_children_in_household: 0}
+      baby: *c
+      student: *d
+  output:
+    nm_works: [663.0000, 613.0000]  # $663 less $0 or $50.
+
+- name: Work incentive for an adult reporting no children before unmarried parents
+  period: 2026-01
+  input:
+    <<: *pair_last
+    people:
+      mother: *a
+      grandmother: *no_children
+      baby: *c
+      student: *d
+      a: *a
+      b: *b
+      c: *c
+      d: *d
+  output:
+    nm_works: [613.0000, 663.0000]  # $663 less $50 or $0.
+
+- name: Work incentive for a filer claiming the other adult as a dependent
+  period: 2026-01
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *b, is_tax_unit_dependent: true}
+  output:
+    nm_works: 613.0000  # $663 - (($825 - $125) / 2 - $300).

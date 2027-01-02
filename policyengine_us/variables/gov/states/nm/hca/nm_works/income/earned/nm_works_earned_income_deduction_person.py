@@ -1,13 +1,61 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
     parents_in_unit,
 )
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
     only_child_at_home,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
+
+
+def unmarried_parents(person, period, member, has_own_parent):
+    """Infer a pair only on one return with minors who name no parent."""
+    year = period.this_year
+    unit = person.spm_unit
+    adult = each_age_in_month(person, period) >= 18
+    returns = person.tax_unit.reference_entity.members_entity_id
+    homes = person.household.reference_entity.members_entity_id
+    candidate = (
+        unit.all(member)
+        & (unit.sum(adult) == 2)
+        & unit.any(~adult)
+        & (unit.min(returns) == unit.max(returns))
+        & (unit.min(homes) == unit.max(homes))
+    )
+    if not np.any(candidate):
+        return candidate
+    named = (person("parent_1_id", year) != 0) | (person("parent_2_id", year) != 0)
+    # With no spouse the other adult defaults to a dependent. Preserve
+    # reported claims and cases where that adult could be a grown child.
+    role = person("tax_unit_role_input", year)
+    dependent = (
+        (
+            reported(person, "is_tax_unit_dependent", year)
+            & person("is_tax_unit_dependent", year)
+        )
+        | (role == role.possible_values.DEPENDENT)
+        | person("claimed_as_dependent_on_another_return", year)
+        | person("is_qualifying_child_dependent", year)
+    )
+    no_children = reported(person, "own_children_in_household", year) & (
+        person("own_children_in_household", year) == 0
+    )
+    not_parent = reported(person, "is_parent", year) & ~person("is_parent", year)
+    excluded = (
+        has_own_parent
+        | dependent
+        | no_children
+        | not_parent
+        | person.family("is_married", year)
+        | ~person("is_citizen_or_legal_immigrant", year)
+    )
+    return candidate & ~unit.any((~adult & named) | (adult & excluded))
 
 
 class nm_works_earned_income_deduction_person(Variable):
@@ -48,6 +96,9 @@ class nm_works_earned_income_deduction_person(Variable):
         settled = spm_unit.any(parent) & ~spm_unit.any(open_role)
         filers = spm_unit.sum(member & person("is_tax_unit_head_or_spouse", year))
         adult_count = where(settled, spm_unit.sum(parent), filers)
+        if np.any(adult_count == 1):
+            pair = unmarried_parents(person, period, member, has_own_parent)
+            adult_count = where((adult_count == 1) & pair, 2, adult_count)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
         adult_count = where(pregnancy_only, spm_unit.sum(member), adult_count)
 
