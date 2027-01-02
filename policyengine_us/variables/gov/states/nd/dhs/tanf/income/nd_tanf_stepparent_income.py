@@ -20,7 +20,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def income_left(person, period, parameters, stepparent, child_care=0):
+def income_left(
+    person, period, parameters, stepparent, child_care=0, *, single_stepchild=False
+):
     """A stepparent's income after everything that comes off."""
     year = period.this_year
     p = parameters(period).gov.states.nd.dhs.tanf
@@ -35,7 +37,9 @@ def income_left(person, period, parameters, stepparent, child_care=0):
         person, period, first, second, _is_able(person, period, parameters)
     )
     # A shared child still in the grant cannot raise the allowance as well.
-    if np.any(shared):
+    # The preliminary care comparison uses only homes with one stepchild.
+    # Shared children in other homes depend on that same budget decision.
+    if not single_stepchild and np.any(shared):
         stepchild |= shared & ~person("nd_tanf_is_left_out_child", period)
     dependents = linked_child_count(
         person, year, person("is_tax_unit_dependent", year) & ~stepchild

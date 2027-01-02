@@ -1,0 +1,220 @@
+# Johnson County, initial applications. KEESM 2810 protects a child already
+# approved through the eligibility period. The family share cap does not
+# identify which child was approved, so these cases test initial eligibility.
+# 30 x 52 x $7.25 = $11,310 < $21,600. May 2026 F-1 gives a zero share
+# at $21,600 / 12 = $1,800. C-18 center care at 60+ months costs
+# 24 x 52 / 12 x $4.81 = $500.24, below $14,400 / 12 = $1,200.
+- name: Case 1, child turning 13 in November still qualifies in September.
+  period: 2026
+  input:
+    people:
+      parent: &worker
+        age: 36
+        employment_income_before_lsr: 21_600
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 52
+      child: &younger
+        age: 13
+        monthly_age: {2026-09: 12.8333333333} # 154 / 12
+        is_tax_unit_dependent: true
+        ks_ccap_provider_type: {2026-09: CENTER}
+        childcare_hours_per_week: 24
+        pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      first: &first
+        members: [parent, child]
+    spm_units:
+      first: &first_cost
+        <<: *first
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      first: &johnson
+        <<: *first
+        state_code: KS
+        county: JOHNSON_COUNTY_KS
+  output:
+    ks_ccap: {2026-09: 500.2400}
+
+- name: Case 2, unrelated new applicant already 13 has no monthly entry.
+  period: 2026
+  input:
+    people:
+      other: *worker
+      teen: &older
+        age: 13
+        is_tax_unit_dependent: true
+        ks_ccap_provider_type: {2026-09: CENTER}
+        childcare_hours_per_week: 24
+        pre_subsidy_childcare_expenses: 14_400
+    tax_units:
+      second: &second
+        members: [other, teen]
+    spm_units:
+      second: &second_cost
+        <<: *second
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      second: &neighbor
+        <<: *johnson
+        members: [other, teen]
+  output:
+    # Annual fallback of 13 fails the strict under-13 test.
+    ks_ccap: {2026-09: 0.0000}
+
+- name: Case 3, child aged 154 months followed by unrelated 13-year-old.
+  period: 2026
+  input:
+    people:
+      parent: *worker
+      child: *younger
+      other: *worker
+      teen: *older
+    tax_units:
+      first: *first
+      second: *second
+    spm_units:
+      first: *first_cost
+      second: *second_cost
+    households:
+      first: *johnson
+      second: *neighbor
+  output:
+    ks_ccap: {2026-09: [500.2400, 0.0000]}
+
+- name: Case 4, unrelated 13-year-old first with direct monthly age on second child.
+  period: 2026
+  input:
+    people:
+      other: *worker
+      teen: *older
+      parent: *worker
+      child:
+        <<: *older
+        age_in_month: {2026-09: 12.8333333333} # 154 / 12
+    tax_units:
+      second: *second
+      first: *first
+    spm_units:
+      second: *second_cost
+      first: *first_cost
+    households:
+      second: *neighbor
+      first: *johnson
+  output:
+    ks_ccap_eligible_child: {2026-09: [false, false, false, true]}
+    ks_ccap: {2026-09: [0.0000, 500.2400]}
+
+- name: Case 5, court-supervised teens just before and at age 19.
+  period: 2026
+  input:
+    state_code: [KS, KS]
+    age: [19, 19]
+    monthly_age: {2026-09: [18.9166666667, 19]} # 227 / 12 and 228 / 12
+    is_under_court_supervision: [true, true]
+  output:
+    ks_ccap_eligible_child: {2026-09: [true, false]}
+
+- name: Case 6, Johnson County children below or at provider rate boundaries.
+  period: 2026
+  input:
+    state_code: [KS, KS, KS]
+    county: [JOHNSON_COUNTY_KS, JOHNSON_COUNTY_KS, JOHNSON_COUNTY_KS]
+    age: [5, 1, 1] # 62, 20 and 21 months in December
+    monthly_age: {2026-09: [4.9166666667, 1.4166666667, 1.5]} # 59, 17 and 18 months
+    ks_ccap_provider_type: {2026-09: [CENTER, LICENSED_HOME, OUT_OF_HOME_RELATIVE]}
+  output:
+    # C-18 Group 1, preschool, 0-17 months and through 18 months inclusive.
+    ks_ccap_hourly_rate: {2026-09: [5.5100, 4.5200, 2.9400]}
+
+- name: Case 7, nonparent worker turns 18 later this year.
+  period: 2026
+  input:
+    state_code: KS
+    age: 18
+    monthly_age: {2026-09: 17.9166666667} # 215 / 12
+    employment_income_before_lsr: 12_000
+  output:
+    # KEESM 6410 exempts all $12,000 / 12 = $1,000 before age 18.
+    ks_ccap_countable_income: {2026-09: 0.0000}
+
+- name: Case 8, self-care answers apply only to the person who supplied them.
+  keywords: [ks_ccap_closing]
+  period: 2026
+  input:
+    people:
+      parent: *worker
+      child:
+        <<: *older
+        age: 19
+        monthly_age: {2026-09: 18.75} # 225 / 12
+        is_disabled: true
+        is_incapable_of_self_care: false
+        is_under_court_supervision: false
+      other: *worker
+      teen:
+        <<: *older
+        age: 18
+        has_developmental_delay: true
+    tax_units:
+      first: *first
+      second: *second
+    spm_units:
+      first: *first_cost
+      second: *second_cost
+    households:
+      first: *johnson
+      second: *neighbor
+  output:
+    # KEESM 2810 excludes the first teen. With no answer for the second,
+    # the delay proxy still qualifies them. C-18 pays 104 x $4.81.
+    ks_ccap: {2026-09: [0.0000, 500.2400]}
+
+- name: Case 9, self-care and court supervision at the age limits.
+  keywords: [ks_ccap_closing]
+  period: 2026
+  input:
+    state_code: [KS, KS, KS, KS, KS, KS, KS]
+    age: [12, 13, 14, 18, 19, 20, 18]
+    is_disabled: [true, true, true, false, false, false, true]
+    is_incapable_of_self_care: [false, false, false, true, true, true, false]
+    is_under_court_supervision: [false, false, false, false, false, false, true]
+  output:
+    # KEESM 2810 requires incapacity or supervision from 13 through 18.
+    ks_ccap_eligible_child: {2026-09: [true, false, false, true, false, false, true]}
+
+- name: Case 10, same-age dependent partner without parent links or child counts.
+  keywords: [ks_ccap_closing]
+  period: 2026
+  input:
+    people:
+      parent: *worker
+      partner:
+        age: 36
+        is_tax_unit_dependent: true
+        is_unmarried_partner_of_household_head: true
+        weekly_hours_worked_before_lsr: 0
+      child:
+        <<: *older
+        age: 3
+        age_in_month: {2026-09: 3} # 36 / 12
+      other:
+        age: 21
+        is_in_secondary_school: true
+      teen:
+        <<: *older
+        age: 2
+    tax_units:
+      first:
+        members: [parent, partner, child]
+      second: *second
+    spm_units:
+      first: {<<: *first_cost, members: [parent, partner, child]}
+      second: *second_cost
+    households:
+      first: {<<: *johnson, members: [parent, partner, child]}
+      second: *neighbor
+  output:
+    # KEESM 4410 and 2820 test both partners. Under 2835 the unrelated
+    # 21-year-old pupil is too old for the exemption. Both fail at zero hours.
+    ks_ccap_is_caretaker: {2026-09: [true, true, false, true, false]}
+    ks_ccap: {2026-09: [0.0000, 0.0000]}

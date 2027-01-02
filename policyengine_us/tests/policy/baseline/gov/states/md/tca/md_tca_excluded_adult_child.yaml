@@ -345,3 +345,91 @@
     md_tca_excluded_adult_child: [false, false, true, false]
     md_tca_childcare_deduction: [300, 0]
     md_tca: [432, 0]
+
+- name: Case 13, grandparent with a grown parent and a three-year-old.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1}
+      parent: {age: 23, person_id: 2, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # Manual 302 and IM 26-13: two members, $612 x 12 = $7,344.
+    md_tca_excluded_adult_child: [true, false, false]
+    md_tca_assistance_unit_size: 2
+    md_tca: 612
+
+- name: Case 14, grandparent with an unresolved grandchild link.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1}
+      parent: {age: 23, person_id: 2, parent_1_id: 1, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 99}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # A count cannot establish the second link. Keep $773 for three.
+    md_tca: 773
+
+- name: Case 15, grandparent beside another with an unmatched child count.
+  period: 2026-01
+  input:
+    people:
+      g: {age: 47, person_id: 1}
+      p: {age: 23, person_id: 2, parent_1_id: 1}
+      c: {age: 3, person_id: 3, parent_1_id: 2}
+      other_g: {age: 47, person_id: 4, own_children_in_household: 2}
+      other_p: {age: 23, person_id: 5, parent_1_id: 4}
+      other_c: {age: 3, person_id: 6, parent_1_id: 5}
+    tax_units:
+      first: {members: [g, p, c]}
+      second: {members: [other_g, other_p, other_c]}
+    spm_units:
+      first: {members: [g, p, c]}
+      second: {members: [other_g, other_p, other_c]}
+    households:
+      first: {members: [g, p, c], state_code: MD}
+      second: {members: [other_g, other_p, other_c], state_code: MD}
+  output:
+    # Two get $612. Only the second home reports another child, keeping $773.
+    md_tca: [612, 773]
+
+- name: Case 16, grandparent with an unmatched count first and a linked family second.
+  period: 2026-01
+  input:
+    people:
+      other_g: {age: 47, person_id: 4, own_children_in_household: 2}
+      other_p: {age: 23, person_id: 5, parent_1_id: 4}
+      other_c: {age: 3, person_id: 6, parent_1_id: 5}
+      g: {age: 47, person_id: 1}
+      p: {age: 23, person_id: 2, parent_2_id: 1}
+      c: {age: 3, person_id: 3, parent_2_id: 2}
+    tax_units:
+      first: {members: [other_g, other_p, other_c]}
+      second: {members: [g, p, c]}
+    spm_units:
+      first: {members: [other_g, other_p, other_c]}
+      second: {members: [g, p, c]}
+    households:
+      first: {members: [other_g, other_p, other_c], state_code: MD}
+      second: {members: [g, p, c], state_code: MD}
+  output:
+    # Three get $773. Parent IDs in the second slot still give two $612.
+    md_tca: [773, 612]
+
+- name: Case 17, grandparent with unearned income and a grown parent.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1, tanf_gross_unearned_income: 200}
+      parent: {age: 23, person_id: 2, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # The grandparent's $200 is outside the unit. $612 - $0 = $612.
+    md_tca_countable_unearned_income: 0.0000
+    md_tca: 612

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._need_based_aid import (
+    receives_need_based_aid,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -69,12 +72,14 @@ def ok_ssp_income(person, period, parameters, *, combined):
         allocation = ~eligible * person("ok_ssp_spouse_child_allocation", period)
         earned = max_(earned - max_(allocation - unearned, 0), 0)
         unearned = max_(unearned - allocation, 0)
-        earned = _ssi_couple_total(person, period.this_year, earned)
-        unearned = _ssi_couple_total(person, period.this_year, unearned)
-        # 317:35-5-42(l)(2) excludes an ineligible spouse's SSI. Its exclusion
-        # of "any income that was counted or excluded in figuring the amount
-        # of that payment" is not modeled; the spouse's other income stays
-        # counted.
+        # 317:35-5-42(l)(2) excludes an ineligible spouse's need-based aid "and
+        # any income that was counted or excluded in figuring the amount of
+        # that payment", as federal SSI does.
+        counted = eligible | ~receives_need_based_aid(person, period)
+        earned = _ssi_couple_total(person, period.this_year, earned * counted)
+        unearned = _ssi_couple_total(person, period.this_year, unearned * counted)
+        # The same paragraph excludes the spouse's SSI. Without the entry for
+        # aid, the other income of a spouse on SSI stays counted.
         benefit = _ssi_couple_total(person, period.this_year, benefit * eligible)
         # 317:35-5-42(b)(8)(A) counts the one-third value once, for the
         # individual or the eligible couple, never for an ineligible spouse.

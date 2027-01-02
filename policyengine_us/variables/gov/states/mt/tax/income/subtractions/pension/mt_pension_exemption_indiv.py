@@ -17,9 +17,8 @@ class mt_pension_exemption_indiv(Variable):
         p = parameters(period).gov.states.mt.tax.income.subtractions.pension.phase_out
         exemption = person("mt_pension_exemption_before_phase_out", period)
         # Lines 4-6: a single filer, or each spouse filing separately, reduces
-        # the exemption by their own federal adjusted gross income. Spouses
-        # filing separately on the same form divide the return's losses
-        # equally, as in mt_agi_indiv.
+        # the exemption by their own federal adjusted gross income. Apply
+        # the same Schedule C ownership rule as in mt_agi_indiv.
         agi = person("adjusted_gross_income_person", period) + person(
             "mt_loss_ald_reallocation", period
         )

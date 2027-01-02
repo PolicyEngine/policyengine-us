@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 
 
 class oh_ui_monetarily_eligible(Variable):
@@ -21,12 +22,18 @@ class oh_ui_monetarily_eligible(Variable):
         p = parameters(period).gov.states.oh.odjfs.unemployment_insurance.eligibility
         weeks = person("oh_ui_qualifying_weeks", period)
         aww = person("oh_ui_average_weekly_wage", period)
+
         # ORC 4141.01(R)(1) sets the minimum at this share, with no rounding.
-        min_aww = p.statewide_average_weekly_wage * p.min_average_weekly_wage_share
+        def meets_minimum(tree):
+            eligibility = tree.gov.states.oh.odjfs.unemployment_insurance.eligibility
+            wage = eligibility.statewide_average_weekly_wage
+            return aww >= wage * p.min_average_weekly_wage_share
+
+        wage_eligible = read_at_claim_start(
+            person, period, parameters, "2024-12-29", meets_minimum
+        )
         # ORC 4141.01(R)(1): work and pay since an earlier benefit year began.
         meets_requalifying_test = person("oh_ui_meets_requalifying_test", period)
         return (
-            (weeks >= p.min_qualifying_weeks)
-            & (aww >= min_aww)
-            & meets_requalifying_test
+            (weeks >= p.min_qualifying_weeks) & wage_eligible & meets_requalifying_test
         )
