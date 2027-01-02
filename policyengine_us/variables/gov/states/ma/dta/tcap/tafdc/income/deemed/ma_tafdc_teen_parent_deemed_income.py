@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -38,14 +39,17 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         dependent = person("is_tax_unit_dependent", period.this_year)
         year = period.this_year
         on_parents_return = person.tax_unit.any(deeming_parent)
-        # Read both entries: once somebody enters the first one, everybody
-        # without an entry of it reads false.
-        claimable = person("claimable_as_dependent_on_another_return", year) | person(
-            "claimed_as_dependent_on_another_return", year
+        # An explicit claimability entry elsewhere in the simulation can
+        # suppress the default for a filer with only an actual claim.
+        claimed = person("claimed_as_dependent_on_another_return", year)
+        name = "claimable_as_dependent_on_another_return"
+        can_claim = person(name, year)
+        # Claimability defaults to the actual claim. For a dependent on a
+        # sibling's return that default alone does not identify the parents,
+        # but an independent report of eligibility still counts under 704.236.
+        claimable = where(
+            dependent, can_claim & reported(person, name, year), can_claim | claimed
         )
-        # A dependent on a different filer's return is already accounted
-        # for there. An outside claim alone does not identify the parents.
-        claimable = claimable & ~dependent
         family_size = spm_unit.sum(
             excluded & where(on_parents_return, deeming_parent | dependent, claimable)
         )
