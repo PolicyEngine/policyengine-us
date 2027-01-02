@@ -3,6 +3,7 @@ from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -81,15 +82,23 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
 
     has_ids = has_parent_ids(person, year)
     ids_entered = spm_unit.project(spm_unit.any(child & has_ids))
-    own_child = names_one | ~ids_entered
-    own_child &= person("is_related_to_head_or_spouse", year)
-    own_child &= ~person("is_in_foster_care", period)
+    reports_count = reported(person, "own_children_in_household", year)
+    counts_all = person("own_children_in_household", year) >= spm_unit.project(children)
     says_not_theirs = (
-        reported(person, "is_parent", year) & ~person("is_parent", year)
-    ) | (
-        reported(person, "own_children_in_household", year)
-        & (person("own_children_in_household", year) < spm_unit.project(children))
+        (reported(person, "is_parent", year) & ~person("is_parent", year))
+        | newest_entry(person, "is_grandparent_raising_grandchild", year)
+        | (reports_count & ~counts_all)
     )
+    # Both unmarried parents can identify the family by counting every child.
+    all_count = spm_unit.all(child | (reports_count & counts_all & ~says_not_theirs))
+    couple |= all_count
+    # A count can fill a missing link, but cannot displace two named parents.
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
+    both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    own_child = names_one | ~ids_entered | (spm_unit.project(all_count) & ~both_named)
+    own_child &= newest_entry(person, "is_related_to_head_or_spouse", year)
+    own_child &= ~newest_entry(person, "is_in_foster_care", period)
     return (
         ((adults == 1) | ((adults == 2) & couple))
         & spm_unit.all(own_child | ~child)

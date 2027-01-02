@@ -1,1 +1,1 @@
-A parent or couple in Louisiana enrolled in cash aid with their children under 18 stays categorically eligible for SNAP while the grant is recouped or pending.
+Keep SNAP's categorical eligibility for Louisiana families enrolled in cash aid whose grant is recouped or still unpaid, where the entries show a parent or a couple with their children under 18.

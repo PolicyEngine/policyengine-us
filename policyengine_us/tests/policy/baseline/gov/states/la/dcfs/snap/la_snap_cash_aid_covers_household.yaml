@@ -361,3 +361,154 @@
     people: {parent: {<<: *unpaid_parent, own_children_in_household: {2026: 1}}, spouse: {age: {2026: 10}, person_id: {2026: 3}}, child: *unpaid_child}
   output:
     la_snap_cash_aid_covers_household: false
+
+- name: Unpaid grant with a grandmother raising her grandchild
+  # $1,200 / 12 = $100, below both deductions. Her $3,500 counts in December.
+  # Nine months at $546 and two at $562 give $6,038.
+  period: 2026
+  input: &grandmother_home
+    <<: *unpaid
+    people:
+      parent: &grandmother
+        age: {2026: 48}
+        unemployment_compensation: {2026: 1_200}
+        bank_account_assets: {2026: 3_500}
+        is_grandparent_raising_grandchild: {2026: true}
+      child: *unpaid_child
+    spm_units:
+      spm_unit: &enrolled
+        members: [parent, child]
+        is_tanf_enrolled: {2026: true}
+        tanf: {2026: 0}
+        snap_utility_allowance_type: {2026: NONE}
+  output:
+    snap: {2026: 6_038, 2026-12: 0}
+
+- name: Unpaid grant with no parenthood information
+  # FITAP counts two ($376 - $100 = $276). Presuming a parent adds December's $562.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people:
+      parent: &unknown {age: {2026: 48}, unemployment_compensation: {2026: 1_200}, bank_account_assets: {2026: 3_500}}
+      child: *unpaid_child
+  output:
+    la_fitap: {2026-12: 276}
+    snap: 6_600
+
+- name: Unpaid grant with a grandmother beside a presumed parent
+  # Only the parent gets December's $562 on top of $6,038.
+  period: 2026
+  input: &neighbors
+    people:
+      parent: *grandmother
+      child: *unpaid_child
+      adult: *unknown
+      kid: &kid {age: {2026: 4}, is_related_to_head_or_spouse: {2026: true}, is_in_foster_care: {2026-12: false}}
+    spm_units:
+      first: *enrolled
+      second: &next_unit {<<: *enrolled, members: [adult, kid]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: &next_tax {members: [adult, kid]}
+    households:
+      first: {members: [parent, child], state_code: {2026: LA}}
+      second: &next_home {members: [adult, kid], state_code: {2026: LA}}
+  output:
+    snap: [6_038, 6_600]
+
+- name: Unpaid grant with an unrelated teenager alone
+  # The teenager's $3,500 counts. $100 monthly leaves 9 x $785 + 2 x $808.
+  period: 2026
+  input: &teen_home
+    <<: *unmarried
+    people:
+      parent: &low_income {<<: *unpaid_parent, unemployment_compensation: {2026: 1_200}}
+      spouse: &teen {age: {2026: 17}, bank_account_assets: {2026: 3_500}, is_related_to_head_or_spouse: {2025: false}}
+      child: *unpaid_child
+    spm_units: {spm_unit: &teen_unit {<<: *enrolled, members: [parent, spouse, child]}}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid grant with an unrelated teenager before a later relationship entry
+  # The later answer cannot add December's $808 to $8,681.
+  period: 2026
+  input: &teen_neighbors
+    people: {parent: *low_income, spouse: *teen, child: *unpaid_child, adult: *unknown, kid: *kid}
+    spm_units: {first: *teen_unit, second: *next_unit}
+    tax_units: {first: &teen_tax {members: [parent, spouse, child]}, second: *next_tax}
+    households: {first: &teen_house {members: [parent, spouse, child], state_code: {2026: LA}}, second: *next_home}
+  output:
+    la_fitap_grant_withheld: {2026-12: [false, true]}
+    snap: [8_681, 6_600]
+
+- name: Unpaid grant with an unrelated teenager after a later relationship entry
+  # Same $6,038 + $562 and $8,681 in reverse order.
+  period: 2026
+  input:
+    people: {adult: *unknown, kid: *kid, parent: *low_income, spouse: *teen, child: *unpaid_child}
+    spm_units: {second: *next_unit, first: *teen_unit}
+    tax_units: {second: *next_tax, first: *teen_tax}
+    households: {second: *next_home, first: *teen_house}
+  output:
+    la_fitap_grant_withheld: {2026-12: [true, false]}
+    snap: [6_600, 8_681]
+
+- name: Unpaid grant with a foster placement before another child's December entry
+  # November's placement still rules out counting all three in December.
+  period: 2026-12
+  input:
+    <<: *teen_neighbors
+    people:
+      parent: *low_income
+      spouse: {age: {2026: 17}, is_in_foster_care: {2026-11: true}}
+      child: *unpaid_child
+      adult: *unknown
+      kid: *kid
+  output:
+    la_fitap_grant_withheld: [false, true]
+
+- name: Unpaid grant with unmarried parents who each count the child
+  # $4,200 / 12 = $350. Round 30% of $141 and $133 up to $43 and $40.
+  # 9 x ($785 - $43) + 3 x ($808 - $40) = $8,982.
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      parent: {<<: *unpaid_parent, own_children_in_household: {2026: 1}}
+      spouse: {<<: *spouse, own_children_in_household: {2026: 1}}
+      child: *unpaid_child
+    spm_units: {spm_unit: {<<: *three, snap_utility_allowance_type: {2026: NONE}}}
+  output:
+    snap: 8_982
+
+- name: Unpaid grant with two own children and only one parent link
+  # $100 is below both deductions. 9 x $785 + 3 x $808 = $9,489.
+  period: 2026
+  input: &partial
+    <<: *teen_home
+    people:
+      parent: &two_own {<<: *low_income, own_children_in_household: {2026: 2}}
+      spouse: &older {age: {2026: 17}, person_id: {2026: 3}, bank_account_assets: {2026: 3_500}}
+      child: &linked {<<: *unpaid_child, parent_1_id: {2026: 1}}
+  output:
+    snap: 9_489
+
+- name: Unpaid grant with an own-child count above the two children under 18
+  # Three reported covers both, so December still pays $808.
+  period: 2026-12
+  input:
+    <<: *partial
+    people: {parent: {<<: *low_income, own_children_in_household: {2026: 3}}, spouse: *older, child: *linked}
+  output:
+    snap: 808
+
+- name: Unpaid grant with two other parents named for the teenager
+  # Two other IDs rule out the link. The teenager's $3,500 leaves $0 in December.
+  period: 2026-12
+  input:
+    <<: *partial
+    people: {parent: *two_own, spouse: {<<: *older, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}}, child: *linked}
+  output:
+    la_fitap_grant_withheld: false
+    snap: 0
