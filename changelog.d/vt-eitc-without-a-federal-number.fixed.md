@@ -1,0 +1,1 @@
+Fixed Vermont's earned income tax credit for 2025 onward so filers, spouses and qualifying children without a qualifying Social Security number count when calculating both the credit and the state match rate from the income entered.
