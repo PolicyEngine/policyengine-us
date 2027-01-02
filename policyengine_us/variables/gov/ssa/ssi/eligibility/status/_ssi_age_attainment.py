@@ -121,8 +121,13 @@ def ssi_age_attainment_month(person, period, parameters):
                 birthday = date.fromisoformat(str(exact[i]))
             except ValueError:
                 continue
-            # An inconsistent date cannot establish a first-day birthday.
-            if birth_month[i] in (0, birthday.month):
+            # A date counts only if its year and month agree with the age and
+            # birth month entered. A date that shows an earlier 65th birthday
+            # means the person was 65 all year.
+            reached = birthday.year + threshold
+            if reached < year.start.year:
+                birth_month[i] = 0
+            elif reached == year.start.year and birth_month[i] in (0, birthday.month):
                 birth_month[i] = birthday.month
                 first[i] = birthday.day == 1
     attained = birth_month - first

@@ -141,3 +141,75 @@
     mn_msa_net_income_eligible: {2026-01: false, 2026-02: true}
     mn_msa_gross_income: {2026-01: 2_195.0000, 2026-12: 3_043.0000}
     mn_msa: 610.0000  # February through November, 10 x $61.
+
+- name: SSI timing for someone who turned 65 last November
+  period: 2026
+  input:
+    people:
+      prior: &prior
+        age: 65
+        ss_calculator_birth_date: {ETERNITY: "1960-11-15"}
+    households:
+      prior: &prior_home {members: [prior], state_code: MN}
+  output:
+    # 20 CFR 416.501. All 12 months pay $994 SSI and $1,055 - $974 MSA.
+    ssi: 11_928.0000
+    mn_msa: 972.0000
+
+- name: SSI timing for someone turning 65 this November
+  period: 2026
+  input:
+    people:
+      current: &current
+        age: 65
+        ss_calculator_birth_date: {ETERNITY: "1961-11-15"}
+    households:
+      current: &current_home {members: [current], state_code: MN}
+  output:
+    # November 14 attainment leaves December only, $994 + ($1,055 - $974).
+    ssi: 994.0000
+    mn_msa: 81.0000
+
+- name: SSI timing with an entered July month after turning 65 last year
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    ss_calculator_birth_date: {ETERNITY: "1960-07-01"}
+  output:
+    # June 30, 2025 attainment leaves all 12 x ($994 + $81) in 2026.
+    ssi: 11_928.0000
+    mn_msa: 972.0000
+
+- name: SSI timing for last November followed by this November
+  period: 2026
+  input:
+    people: {prior: *prior, current: *current}
+    marital_units: &years
+      prior: {members: [prior]}
+      current: {members: [current]}
+    families: *years
+    tax_units: *years
+    spm_units: *years
+    households: {prior: *prior_home, current: *current_home}
+  output:
+    # Twelve payments of $994 and $81, then one of each.
+    ssi: [11_928.0000, 994.0000]
+    mn_msa: [972.0000, 81.0000]
+
+- name: SSI timing for this November followed by last November
+  period: 2026
+  input:
+    people: {current: *current, prior: *prior}
+    marital_units: &reverse_years
+      current: {members: [current]}
+      prior: {members: [prior]}
+    families: *reverse_years
+    tax_units: *reverse_years
+    spm_units: *reverse_years
+    households: {current: *current_home, prior: *prior_home}
+  output:
+    # One payment of $994 and $81, then twelve of each.
+    ssi: [994.0000, 11_928.0000]
+    mn_msa: [81.0000, 972.0000]
