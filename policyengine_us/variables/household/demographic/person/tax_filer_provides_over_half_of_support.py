@@ -60,23 +60,27 @@ class tax_filer_provides_over_half_of_support(Variable):
     )
 
     def formula(person, period, parameters):
-        threshold = parameters(period).gov.irs.dependent.support_share
-        share = person(
-            "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
-        )
-        payments, costs, sources = support_figures(person, period)
-        # IRC 152(d)(3)(A): an agreement needs that no one person contributed
-        # over half, so an estimate of the costs can't show that the filer did.
-        under_agreement = person("is_claimed_under_multiple_support_agreement", period)
-        has_figures = (share > 0) | (payments > 0) | (costs > 0)
-        over_half = share > threshold
-        # Payments without costs are compared with the estimate for the year
-        # they were entered for. It's worked out only for a year somebody needs
-        # it for, because the poverty guidelines start in 1992.
-        needs_estimate = (share <= 0) & (costs <= 0) & ~under_agreement
-        for year, from_year in sources:
-            compare = needs_estimate & from_year
-            if compare.any():
-                estimate = person("estimated_care_and_support_costs", year)
-                over_half = where(compare, payments > threshold * estimate, over_half)
-        return (~has_figures | over_half) & ~under_agreement
+        return provides_over_half_from_figures(person, period, parameters)
+
+
+def provides_over_half_from_figures(person, period, parameters):
+    threshold = parameters(period).gov.irs.dependent.support_share
+    share = person(
+        "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
+    )
+    payments, costs, sources = support_figures(person, period)
+    # IRC 152(d)(3)(A): an agreement needs that no one person contributed
+    # over half, so an estimate of the costs can't show that the filer did.
+    under_agreement = person("is_claimed_under_multiple_support_agreement", period)
+    has_figures = (share > 0) | (payments > 0) | (costs > 0)
+    over_half = share > threshold
+    # Payments without costs are compared with the estimate for the year
+    # they were entered for. It's worked out only for a year somebody needs
+    # it for, because the poverty guidelines start in 1992.
+    needs_estimate = (share <= 0) & (costs <= 0) & ~under_agreement
+    for year, from_year in sources:
+        compare = needs_estimate & from_year
+        if compare.any():
+            estimate = person("estimated_care_and_support_costs", year)
+            over_half = where(compare, payments > threshold * estimate, over_half)
+    return (~has_figures | over_half) & ~under_agreement

@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person.tax_filer_provides_over_half_of_support import (
-    tax_filer_provides_over_half_of_support,
+    provides_over_half_from_figures,
 )
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
@@ -187,9 +187,7 @@ def meets_qualifying_relative_tests(person, period, parameters):
     if entered.any() and not entered.all():
         # A partial override fills blank rows with True. Restore the support
         # calculation for those people while preserving each explicit answer.
-        calculated = tax_filer_provides_over_half_of_support.formula(
-            person, period, parameters
-        )
+        calculated = provides_over_half_from_figures(person, period, parameters)
         over_half = where(entered, over_half, calculated)
     meets_support_test = over_half | person(
         "is_claimed_under_multiple_support_agreement", period
