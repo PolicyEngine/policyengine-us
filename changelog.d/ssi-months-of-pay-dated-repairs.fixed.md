@@ -1,1 +1,1 @@
-Federal SSI now uses reported November and December wages for the following January and February when monthly pay records show continuous eligibility.
+Federal SSI now accounts for reported winter wages and restarts after a break in eligibility. It also gives a sole claimant the individual rate when a spouse declines and keeps entered annual budgets separate across households.

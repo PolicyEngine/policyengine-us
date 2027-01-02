@@ -4,27 +4,55 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_month import (
+    PAY,
+)
 
 
 def payment_income(person, period, parameters, current, amount):
     """Keep current eligibility, then date the payment under 416.420(a)-(b)."""
     year = period.this_year
-    if year.start.year <= FIRST_MODELED_YEAR:
+    if year.start.year < FIRST_MODELED_YEAR or not any(
+        has_input_for_period(person.simulation, name, period) for name in PAY
+    ):
+        return current
+    monthly = person("ssi_counts_pay_by_month", year) & (current < amount)
+    if not np.any(monthly):
         return current
     november = year.first_month.offset(-2)
     december = year.first_month.offset(-1)
     wages = "monthly_employment_income"
-    history = reported(person, wages, november) & reported(person, wages, december)
-    if not np.any(history):
-        return current
-
-    # Last winter's wages alone establish the budget only when there is
-    # no other income to allocate. A blank (-1) is not a zero payment.
-    prior = november.this_year
-    history &= (person(wages, november) >= 0) & (person(wages, december) >= 0)
-    history &= person("ssi_unearned_income", prior) == 0
-    history &= person("ssi_earned_income", prior) == person("employment_income", prior)
-    dated = history & person("ssi_counts_pay_by_month", year) & (current < amount)
+    history = np.zeros(person.count, dtype=bool)
+    if year.start.year > FIRST_MODELED_YEAR:
+        history = reported(person, wages, november) & reported(person, wages, december)
+    if np.any(history):
+        # Last winter's wages alone establish the budget only when there is
+        # no other income to allocate. A blank (-1) is not a zero payment.
+        prior = november.this_year
+        history &= (person(wages, november) >= 0) & (person(wages, december) >= 0)
+        history &= person("ssi_unearned_income", prior) == 0
+        history &= person("ssi_earned_income", prior) == person(
+            "employment_income", prior
+        )
+    dated = monthly & history
+    if period.start.month > 2 and np.any(monthly & ~history):
+        # Without winter entries retain the current-month approximation for
+        # uninterrupted claims. An income stop breaks the link between the
+        # two spells: earnings before the stop cannot reduce the restart.
+        # Do not count January or February income twice when their
+        # payments already used it in the absence of last year's entries.
+        paid_early = np.zeros(person.count, dtype=bool)
+        stopped_before = np.zeros(person.count, dtype=bool)
+        interrupted = np.zeros(person.count, dtype=bool)
+        for month in year.get_subperiods(MONTH):
+            income = person("ssi_countable_income_monthly", month)
+            stop = income >= person("ssi_amount_if_eligible", month)
+            interrupted |= stop
+            if month.start.month <= 2:
+                paid_early |= (income > 0) & ~stop
+            if month.start.month < period.start.month:
+                stopped_before |= stop
+        dated |= monthly & (stopped_before | (interrupted & ~paid_early))
     if not np.any(dated):
         return current
 

@@ -827,3 +827,78 @@
     households: *two_kansas
   output:
     ssi: [11604.0000, 10989.0000] # same budgets in reverse order
+
+- name: Dated SSI with two narrow wage margins before a May stop
+  period: 2024
+  input:
+    people:
+      adult: &may_stop
+        age: 70
+        employment_income: 5911
+        monthly_employment_income: {<<: *june, 2024-03: 1969, 2024-04: 1969, 2024-05: 1973, 2024-06: 0}
+    households: *ks
+  output:
+    # March and April count zero. (1973 - 85)/2 > 943 stops May.
+    # June starts fresh, so neither 942 reduction carries over.
+    ssi: 10373.0000 # 11 x 943
+
+- name: Dated SSI restarting with April wages after a March stop
+  period: 2024
+  input:
+    people:
+      adult: &march_stop
+        age: 70
+        employment_income: 7400
+        monthly_employment_income: {<<: *june, 2024-03: 5000, 2024-04: 1200, 2024-05: 1200, 2024-06: 0}
+    households: *ks
+  output:
+    # April counts for April through June and May for July.
+    ssi: 8143.0000 # 11 x 943 - 4 x (1200 - 85)/2
+
+- name: Dated SSI after a winter without wages and a summer unemployment spell
+  period: 2024
+  input:
+    people:
+      adult: &summer_stop
+        age: 70
+        employment_income: 6000
+        monthly_employment_income: {<<: *spring, 2023-11: 0, 2023-12: 0}
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: *benefits
+    households: *ks
+  output:
+    # Only March and April count wages. 1600 - 20 ends SSI May-July.
+    ssi: 7072.0000 # 9 x 943 - 2 x (1500 - 85)/2
+
+- name: Dated SSI for two interrupted claims beside two winter workers
+  period: 2024
+  input:
+    people: {a: *may_stop, b: *march_stop, c: *summer_stop, d: *lower_winter}
+    marital_units: &singles
+      a1: {members: [a]}
+      b1: {members: [b]}
+      c1: {members: [c]}
+      d1: {members: [d]}
+    families: *singles
+    tax_units: *singles
+    spm_units: *singles
+    households: &single_homes
+      a1: {members: [a], state_code: KS}
+      b1: {members: [b], state_code: KS}
+      c1: {members: [c], state_code: KS}
+      d1: {members: [d], state_code: KS}
+  output:
+    # Same 11, 11, 9 and 12 eligible months as alone.
+    ssi: [10373.0000, 8143.0000, 7072.0000, 11316.0000]
+
+- name: Dated SSI for winter workers followed by April and June restarts
+  period: 2024
+  input:
+    people: {a: *lower_winter, b: *summer_stop, c: *march_stop, d: *may_stop}
+    marital_units: *singles
+    families: *singles
+    tax_units: *singles
+    spm_units: *singles
+    households: *single_homes
+  output:
+    ssi: [11316.0000, 7072.0000, 8143.0000, 10373.0000] # reversed
