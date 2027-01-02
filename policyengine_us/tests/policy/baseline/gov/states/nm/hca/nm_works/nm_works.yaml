@@ -651,3 +651,60 @@
     nm_works_countable_income: {2026-01: [99.9900, 100.0000, 100.0100]}
     # 8.102.620.9(B)(4). 12 x ($439 - $99) or 12 x ($439 - $100).
     nm_works: [4_080, 4_068, 4_068]
+
+- name: NM Works 2026 grant keeps an incomplete roster until the separate filer reports parenthood
+  period: 2026
+  input:
+    people:
+      a: &applicant_only {age: 36, nm_works_benefit_group_member: true}
+      b: &unknown_adult {age: 34, employment_income_before_lsr: 7_920}
+      c: {age: 6}
+      d: *applicant_only
+      e: &unknown_noncitizen {<<: *unknown_adult, immigration_status: UNDOCUMENTED}
+      f: {age: 6}
+      g: *applicant_only
+      h: {<<: *unknown_adult, own_children_in_household: 1}
+      i: {age: 6}
+      j: *applicant_only
+      k: {<<: *unknown_noncitizen, own_children_in_household: 1}
+      l: {age: 6}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    tax_units:
+      first: {members: [a, c]}
+      second: {members: [b]}
+      third: {members: [d, f]}
+      fourth: {members: [e]}
+      fifth: {members: [g, i]}
+      sixth: {members: [h]}
+      seventh: {members: [j, l]}
+      eighth: {members: [k]}
+    spm_units:
+      unknown1: {members: [a, b, c]}
+      unknown2: {members: [d, e, f]}
+      parent1: {members: [g, h, i]}
+      parent2: {members: [j, k, l]}
+    households:
+      unknown1: {members: [a, b, c], state_code: NM}
+      unknown2: {members: [d, e, f], state_code: NM}
+      parent1: {members: [g, h, i], state_code: NM}
+      parent2: {members: [j, k, l], state_code: NM}
+  output:
+    # 8.102.400.10 and .11(B) NMAC distinguish parents from uncles.
+    # Without that fact keep the entered roster (12 x $327). An uncle
+    # confirmed outside the case would leave 12 x $439 = $5,268.
+    # 8.102.520.12-.13 and .620.9(B)(4). $7,920 / 12 = $660.
+    # ($660 - $225)/2 = $217.50, so 9 x ($549 - $217) + 3 x ($550 - $217).
+    # ($660 - $125) x 2/3 = $356.6667, so 12 x ($439 - $356).
+    nm_works: [3_924, 3_924, 3_987, 996]

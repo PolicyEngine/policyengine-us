@@ -61,9 +61,22 @@ def case_member(person, period):
         )
     required = child | parents_in_unit(person, period.this_year, child)
     required |= unit.any(child) & parent_by_count(person, period)
+    # A separate filer with no child on their return might be a parent
+    # or another relative (8.102.400.10 and .11(B) NMAC). Keep the
+    # supplied roster until a link, count or membership settles their role.
+    year = period.this_year
+    unknown = (
+        ~entered
+        & ~required
+        & ~child
+        & person("is_tax_unit_head", year)
+        & ~person.tax_unit.any(child)
+        & (person("own_children_in_household", year) == 0)
+    )
+    incomplete = unit.any(member & ~child) & unit.any(unknown)
     # A home without any entry keeps everybody in an ordinary group.
     ordinary = ~unit("nm_works_pregnancy_only", period)
-    unentered = where(unit.any(entered), required & ~on_ssi, ordinary)
+    unentered = where(unit.any(entered), required & ~on_ssi & ~incomplete, ordinary)
     return member | (~entered & unentered)
 
 
@@ -133,8 +146,9 @@ class nm_works_eligible_group_member(Variable):
         "income counts. For others whom only their status keeps out, see "
         "nm_works_countable_income. A noncitizen with income beside a child's "
         "parent keeps the whole case roster unchanged while their relationship "
-        "is unclear. For one child, own_children_in_household can identify a "
-        "parent. Enter parent_1_id and parent_2_id for the child, or "
+        "is unclear. An own-child count can identify a parent of one child "
+        "or two parents who each report all the children. Enter "
+        "parent_1_id and parent_2_id for the child, or "
         "nm_works_benefit_group_member for everybody in the home, to settle it."
     )
 
