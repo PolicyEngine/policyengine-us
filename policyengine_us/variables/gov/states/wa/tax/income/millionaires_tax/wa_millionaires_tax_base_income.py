@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.tax.income.wa_capital_gains_tax import (
     capital_gains_deductions,
+    washington_adjusted_gains,
 )
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
     filer_schedule_d_lines,
@@ -9,6 +10,7 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_sc
 
 class wa_millionaires_tax_base_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     label = "Washington millionaires tax base income"
     unit = USD
@@ -31,12 +33,7 @@ class wa_millionaires_tax_base_income(Variable):
 
         p = parameters(period).gov.states.wa.tax.income.capital_gains
         # Section 302(3) excludes both gains and losses exempt under RCW 82.87.050.
-        exempt = tax_unit_non_dep_add(
-            tax_unit,
-            period,
-            ["long_term_capital_gains_exempt_from_wa_capital_gains_tax"],
-        )
-        adjusted_gains = lines.line_15 - exempt
+        adjusted_gains = washington_adjusted_gains(tax_unit, period, lines.line_15)
         _, charitable_deduction, _ = capital_gains_deductions(
             tax_unit, period, adjusted_gains, p
         )

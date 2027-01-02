@@ -4,6 +4,26 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_sc
 )
 
 
+def washington_adjusted_gains(tax_unit, period, line_15):
+    """Remove nonfilers' sales and distributions, then filers' signed exemptions."""
+    person = tax_unit.members
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    with_head = marital_unit == person.tax_unit.max(where(head, marital_unit, -1))
+    federal = on_federal_return(person, period)
+    filer = federal & (
+        head | (spouse & (with_head | person("is_related_to_head_or_spouse", period)))
+    )
+    # Schedule D can include related nondependents who have neither role.
+    sales = person("long_term_capital_gains", period).astype(np.float64)
+    distributions = max_(0, person("non_sch_d_capital_gains", period))
+    other = tax_unit.sum((federal & ~filer) * (sales + distributions))
+    # RCW 82.87.020(1)(a) and (h) take exempt gains and losses out.
+    exempt = person("long_term_capital_gains_exempt_from_wa_capital_gains_tax", period)
+    return line_15 - other - tax_unit.sum(filer * exempt.astype(np.float64))
+
+
 def capital_gains_deductions(tax_unit, period, gains, p):
     """Return the standard and charitable deductions and whether rates are shared."""
     gifts = tax_unit("wa_qualified_charitable_donations", period)
@@ -52,6 +72,7 @@ def capital_gains_deductions(tax_unit, period, gains, p):
 
 class wa_capital_gains_tax(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     label = "Washington capital gains tax"
     unit = USD
@@ -74,13 +95,8 @@ class wa_capital_gains_tax(Variable):
             # gains are on the dependent's own return. Schedule D line 15
             # includes capital gain distributions from mutual funds, which the
             # Department of Revenue counts too.
-            # RCW 82.87.020(1)(a) and (h) take exempt gains and losses out.
-            exempt = tax_unit_non_dep_add(
-                tax_unit,
-                period,
-                ["long_term_capital_gains_exempt_from_wa_capital_gains_tax"],
-            )
-            ltcg = filer_schedule_d_lines(tax_unit, period).line_15 - exempt
+            lines = filer_schedule_d_lines(tax_unit, period)
+            ltcg = washington_adjusted_gains(tax_unit, period, lines.line_15)
             standard, charity, pooled = capital_gains_deductions(
                 tax_unit, period, ltcg, p
             )

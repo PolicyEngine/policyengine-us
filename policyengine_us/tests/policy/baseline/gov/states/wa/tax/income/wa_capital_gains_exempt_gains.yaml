@@ -257,3 +257,115 @@
   output:
     # 7% x ($400,000 - $290,000) = $7,700.
     wa_capital_gains_tax: 7_700.0000
+
+- name: Annual classification - sibling and joint filers in unrelated households
+  period: 2025
+  input:
+    people: &wa_filers
+      head: {age: 45, is_tax_unit_head: true, long_term_capital_gains: 620_000}
+      sibling:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        long_term_capital_gains: 0
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 160_000
+      first:
+        age: 45
+        is_tax_unit_head: true
+        long_term_capital_gains: 1_100_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 240_000
+      second:
+        age: 40
+        is_tax_unit_spouse: true
+        long_term_capital_gains: -240_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: -240_000
+    tax_units:
+      single: {members: [head, sibling]}
+      joint: {members: [first, second], filing_status: JOINT}
+    households:
+      single: {members: [head, sibling], state_code: WA}
+      joint: {members: [first, second], state_code: WA}
+  output:
+    # Sibling sold exempt property and lost the same amount on stock.
+    # Only the head counts. 7% x ($620,000 - $278,000) = $23,940.
+    # Joint exemptions cancel. 7% x ($860,000 - $278,000) = $40,740.
+    wa_capital_gains_tax: [23_940.0000, 40_740.0000]
+
+- name: Annual classification - joint return before sibling household
+  period: 2025
+  input:
+    people: *wa_filers
+    tax_units:
+      joint: {members: [first, second], filing_status: JOINT}
+      single: {members: [head, sibling]}
+    households:
+      joint: {members: [first, second], state_code: WA}
+      single: {members: [head, sibling], state_code: WA}
+  output:
+    # 7% x ($860,000 - $278,000) and 7% x ($620,000 - $278,000).
+    wa_capital_gains_tax: [40_740.0000, 23_940.0000]
+
+- name: Annual classification - separate filers share deductions on adjusted gains
+  period: 2026
+  input:
+    people:
+      a:
+        age: 45
+        long_term_capital_gains: 1_100_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 200_000
+      b:
+        age: 44
+        long_term_capital_gains: 700_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: -200_000
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      first:
+        members: [a]
+        filing_status: SEPARATE
+        wa_qualified_charitable_donations: 170_000
+      second:
+        members: [b]
+        filing_status: SEPARATE
+        wa_qualified_charitable_donations: 170_000
+    household: {state_code: WA}
+  output:
+    # Each has $900,000 after exemptions. Qualified gifts above $290,000
+    # deduct $50,000. $1,800,000 - $290,000 - $50,000 = $1,460,000.
+    # ($1,000,000 x 7% + $460,000 x 9.9%) / 2 = $57,770 each.
+    wa_capital_gains_tax: [57_770.0000, 57_770.0000]
+
+- name: Annual classification - only qualified gifts reduce the millionaires tax base
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    long_term_capital_gains: 800_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+    total_charitable_donations: 500_000
+    wa_qualified_charitable_donations: 0
+  output:
+    # Section 302 adds back $500,000 with no qualifying gifts.
+    # $2,000,000 - $800,000 + $500,000 = $1,700,000.
+    wa_millionaires_tax_base_income: 1_700_000.0000
+
+- name: Annual classification - one cent either side of the standard deduction
+  period: 2025
+  input:
+    people:
+      below:
+        long_term_capital_gains: 278_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0.01
+      at: {long_term_capital_gains: 278_000}
+      above:
+        long_term_capital_gains: 278_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: -0.01
+    tax_units:
+      a: {members: [below]}
+      b: {members: [at]}
+      c: {members: [above]}
+    household: {state_code: WA}
+  output:
+    # Only the last return exceeds $278,000. 7% x $0.01 = $0.0007.
+    wa_capital_gains_tax: [0.0000, 0.0000, 0.0007]
