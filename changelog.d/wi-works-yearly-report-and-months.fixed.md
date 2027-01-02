@@ -1,1 +1,1 @@
-Wisconsin Works now counts business profit when monthly earnings reports match listed earnings to within a fraction of a cent each month or within 12 cents over a full year. This can reduce annual benefits from $7,836 to $0.
+When the members of the Wisconsin Works group are known, Wisconsin Works now counts business profit if each monthly earnings report is within a cent of one twelfth of the listed annual wages, or if twelve reports add up to the listed wages within 12 cents. This can reduce annual benefits from $7,836 to $0.
