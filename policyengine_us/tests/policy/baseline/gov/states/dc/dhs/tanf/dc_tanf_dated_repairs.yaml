@@ -32,3 +32,38 @@
     households: {away: *away, home: *home}
   output:
     dc_tanf: [8_592, 9_048]
+
+- name: A nephew living with his mother and claiming aunt beside a nephew with only his aunt
+  period: 2026
+  input: &aunts
+    people:
+      aunt: {age: 45, person_id: 1}
+      parent: {age: 35, person_id: 2}
+      nephew: {age: 9, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 99, social_security_survivors: 7_488}
+      caretaker: {age: 45, person_id: 4}
+      boy: {age: 9, person_id: 5, is_tax_unit_dependent: true, parent_1_id: 97, parent_2_id: 98, social_security_survivors: 1_200}
+    tax_units:
+      claim: {members: [aunt, nephew]}
+      separate: {members: [parent]}
+      pair: &pair {members: [caretaker, boy]}
+    spm_units:
+      trio: &trio {members: [aunt, nephew, parent]}
+      pair: *pair
+    households:
+      trio: &trio_dc {<<: *trio, state_code: DC}
+      pair: &pair_dc {<<: *pair, state_code: DC}
+  output:
+    # §§ 4-205.15, 4-205.51. Mother and child get 629 - 7488/12 = 5,
+    # withheld below $10. The lone caretaker's grant stays 629 - 1200/12.
+    dc_tanf: {2026-10: [0, 529]}
+    dc_tanf_payment_withheld: {2026-10: [true, false]}
+
+- name: A lone aunt beside an aunt claiming a nephew who lives with his mother
+  period: 2026
+  input:
+    <<: *aunts
+    spm_units: {pair: *pair, trio: *trio}
+    households: {pair: *pair_dc, trio: *trio_dc}
+  output:
+    dc_tanf: {2026-10: [529, 0]}
+    dc_tanf_payment_withheld: {2026-10: [false, true]}
