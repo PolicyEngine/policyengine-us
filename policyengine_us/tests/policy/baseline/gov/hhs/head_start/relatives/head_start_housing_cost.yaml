@@ -1,0 +1,96 @@
+# 45 CFR 1305.2 and 1302.12(i)(1)(ii). Two Ohio homes reuse person IDs.
+- name: Only the pregnant applicant can use her own rent in 2026
+  period: 2026
+  input: &homes
+    people: &people
+      parent: &parent {age: 44, person_id: 1, employment_income: 24_200}
+      child: &child {age: 3, person_id: 2, parent_1_id: 1}
+      adult: &adult {age: 20, person_id: 3, parent_1_id: 1, employment_income: 51_000, rent: 16_000}
+      mother: {<<: *parent, employment_income: 7_000}
+      sibling: {<<: *child, age: 9}
+      applicant: {<<: *adult, employment_income: 18_000, rent: 10_000, is_pregnant: true}
+    tax_units:
+      first: {members: [parent, child]}
+      independent: {members: [adult]}
+      second: {members: [mother, sibling]}
+      separate: {members: [applicant]}
+    spm_units:
+      one: &one {members: [parent, child, adult], snap: 0, tanf: 0, head_start_applies_housing_cost_adjustment: true}
+      two: &two {<<: *one, members: [mother, sibling, applicant]}
+    households:
+      first: {members: [parent, child, adult], state_code: OH}
+      second: {members: [mother, sibling, applicant], state_code: OH}
+  output: &results
+    # Neither parent pays rent. $24,200 > $21,640 and $7,000 <= $21,640.
+    # $18,000 - ($10,000 - 0.30 * $18,000) = $13,400 <= $15,960.
+    # Ohio Early Head Start = $120,657,354 * 328.4 / 304.7 / 6,081.
+    head_start_housing_cost: [0.0000, 0.0000]
+    head_start_countable_income: [24_200.0000, 7_000.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 21_385.0115]
+
+- name: The same rent belongs to the separate filers in 2025
+  period: 2025
+  input: *homes
+  output:
+    <<: *results
+    # $24,200 > $21,150. $18,000 - ($10,000 - $5,400) = $13,400 <= $15,650.
+    # Ohio Early Head Start = $120,657,354 * 321.9 / 304.7 / 6,081.
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 20_961.7393]
+
+- name: A shared mortgage stays with the children and the second program opts out
+  period: 2026
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      adult: {<<: *adult, rent: 0}
+    spm_units:
+      one: {<<: *one, mortgage_payments: 16_000}
+      two: {<<: *two, head_start_applies_housing_cost_adjustment: false}
+  output:
+    # If the parent pays, $24,200 - ($16,000 - $7,260) = $15,460 <= $21,640.
+    # If the adult pays, $24,200 > $21,640, but the mortgage has no payer ID.
+    # Ohio Head Start = $308,591,400 * 328.4 / 304.7 / 21,315.
+    # Without the election the applicant has $18,000 > $15,960.
+    head_start_countable_income: [15_460.0000, 7_000.0000]
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Separate applicants qualify exactly when excess costs cover the income gap
+  period: 2026
+  input:
+    people:
+      parent: {age: 44, employment_income: 30_000, is_outside_head_start_family: false}
+      a: &outside {age: 20, is_pregnant: true, is_outside_head_start_family: true, employment_income: 18_000, rent: 7_439.99}
+      b: {<<: *outside, rent: 7_440}
+      c: {<<: *outside, rent: 0, real_estate_taxes: 7_440.01}
+    tax_units:
+      family: {members: [parent]}
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      unit: {members: [parent, a, b, c], head_start_applies_housing_cost_adjustment: true}
+    households:
+      home: {members: [parent, a, b, c], state_code: OH}
+  output:
+    # $18,000 + 30% * $18,000 - $7,440 = $15,960, inclusive under 1302.12(c).
+    # A cent less cost leaves $15,960.01 and a cent more leaves $15,959.99.
+    head_start_housing_cost: 0.0000
+    is_head_start_income_eligible: [false, false, true, true]
+
+- name: Only costs over thirty percent reduce income
+  period: 2026
+  input:
+    people:
+      a: {employment_income: 10_000, rent: 2_999.99}
+      b: {employment_income: 10_000, rent: 3_000}
+      c: {employment_income: 10_000, rent: 3_000.01}
+    spm_units:
+      one: {members: [a], head_start_applies_housing_cost_adjustment: true}
+      two: {members: [b], head_start_applies_housing_cost_adjustment: true}
+      three: {members: [c], head_start_applies_housing_cost_adjustment: true}
+  output:
+    # 30% * $10,000 = $3,000. Only the third payer deducts $0.01.
+    head_start_countable_income: [10_000.0000, 10_000.0000, 9_999.9900]

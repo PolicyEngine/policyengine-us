@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.head_start.head_start_housing_cost import (
+    PERSON_HOUSING_COSTS,
+)
 from policyengine_us.variables.gov.hhs.head_start.is_outside_head_start_family import (
     head_start_person_income,
 )
@@ -36,6 +39,21 @@ class is_head_start_income_eligible(Variable):
                 own_income = tax_unit.sum(
                     head_start_person_income(person, period, parameters)
                 )
+                housing = parameters(period).gov.hhs.head_start.housing_cost_adjustment
+                own_cost = tax_unit.sum(
+                    add(
+                        person,
+                        period,
+                        [
+                            source
+                            for source in housing.housing_cost_sources
+                            if source in PERSON_HOUSING_COSTS
+                        ],
+                    )
+                )
+                excess = max_(own_cost - housing.income_share_threshold * own_income, 0)
+                applies = spm_unit("head_start_applies_housing_cost_adjustment", period)
+                own_income = own_income - where(applies, excess, 0)
                 own_size = tax_unit.sum(person.filled_array(1))
                 countable_income = where(applicant, own_income, countable_income)
                 guideline = where(
