@@ -96,11 +96,15 @@ def net_529_contributions(tax_unit, period):
     payments = person("investment_in_529_plan_indv", period)
     dependent = own_dependents(tax_unit, period)
     total = tax_unit("investment_in_529_plan", period)
-    # A total below the sum of the personal payments can't include them all:
-    # it leaves the dependents' out, or only another home entered a total.
+    # 2026 Schedule M1529, Line Instructions: round to the nearest whole
+    # dollar. An exact match to the filers' own payments takes precedence.
     total_cents = np.rint(total.astype(np.float64) * 100)
     payment_cents = np.rint(tax_unit.sum(payments.astype(np.float64)) * 100)
-    includes_dependents = total_cents >= payment_cents
+    filer_cents = np.rint(tax_unit.sum(payments.astype(np.float64) * ~dependent) * 100)
+    whole_dollars = (total_cents == np.floor(payment_cents / 100 + 0.5) * 100) & (
+        total_cents != filer_cents
+    )
+    includes_dependents = (total_cents >= payment_cents) | whole_dollars
     own = where(
         includes_dependents,
         total - tax_unit.sum(payments * dependent),
