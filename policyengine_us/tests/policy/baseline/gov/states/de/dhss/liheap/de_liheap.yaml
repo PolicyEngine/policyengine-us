@@ -2121,7 +2121,8 @@
       second: {members: [parent2, student2], state_code: DE, in_wilmington: true}
       third: {members: [parent3, student3], state_code: DE, in_wilmington: true}
   output:
-    # Manual 418 excludes dependent students under 22. Remove their
+    # The exclusion-age parameter cites manual 429.2 for dependent
+    # full-time college students under 22. Remove their
     # 10,000 x (7.65% + 0.4%) = 805 payroll tax and 125 city tax.
     # 30,000 - (4,200 or 3,700 - 805) - 375. Independent student's
     # wages offset the loss, but both taxes remain: 30,000 - 4,200 - 500.
@@ -2154,3 +2155,106 @@
     de_liheap_countable_income: [9_501.0000, 9_000.0000, 10_500.0000]
     # FY2027 oil band 2 ends at floor(40,380 x .2524995), then band 3.
     de_liheap: [1_560, 1_560, 934]
+
+- name: Paycheck test - interest alone with no withholding entries
+  period: 2026
+  input:
+    state_code: DE
+    age: 54
+    taxable_interest_income: 15_000
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_000
+  output:
+    # No wages means no estimated withholding. 15,000 exceeds
+    # floor(39,342 x .3774995) = 14,851, so oil band 4 pays 853.
+    de_liheap_countable_income: 15_000.0000
+    de_liheap: 853
+
+- name: Paycheck test - interest and wage households with different withholding answers
+  period: 2026
+  input:
+    people:
+      low: {age: 54, taxable_interest_income: 10_000}
+      high: {age: 54, taxable_interest_income: 15_000}
+      zero: {age: 54, taxable_interest_income: 15_000}
+      blank: {age: 38, employment_income: 22_949}
+      first: {age: 38, employment_income: 22_949}
+      second: {age: 38, employment_income: 22_949}
+    tax_units: &single_returns
+      low: {members: [low]}
+      high: {members: [high]}
+      zero: {members: [zero]}
+      blank: {members: [blank]}
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      low: {members: [low], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      high: {members: [high], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      zero: {members: [zero], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 0}
+      blank: {members: [blank], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      first: {members: [first], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 2_753.88}
+      second: {members: [second], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 3_500}
+    households: &oil_homes
+      low: {members: [low], state_code: DE}
+      high: {members: [high], state_code: DE}
+      zero: {members: [zero], state_code: DE}
+      blank: {members: [blank], state_code: DE}
+      first: {members: [first], state_code: DE}
+      second: {members: [second], state_code: DE}
+  output:
+    # Interest less zero stays 10,000 or 15,000. Wages less estimated
+    # 3,258.85 or reported 2,753.88 and 3,500 give 19,690.15, 20,195.12
+    # and 19,449. Floor(39,342 x .2524995, .3774995, .5024995) gives
+    # 9,933, 14,851 and 19,769. Oil bands 3/4/5 pay 1,432/853/570.
+    de_liheap: [1_432, 853, 853, 853, 570, 853]
+
+- name: Paycheck test - 2027 oil bands with and without wages
+  period: 2027
+  input:
+    people:
+      low: {age: 54, taxable_interest_income: 10_300}
+      high: {age: 54, taxable_interest_income: 15_400}
+      zero: {age: 54, taxable_interest_income: 10_300}
+      blank: {age: 35, employment_income: 11_100}
+      first: {age: 35, employment_income: 11_100}
+      second: {age: 35, employment_income: 11_100}
+    tax_units: *single_returns
+    spm_units:
+      low: {members: [low], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      high: {members: [high], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      zero: {members: [zero], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 0}
+      blank: {members: [blank], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      first: {members: [first], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 893.55}
+      second: {members: [second], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 1_100}
+    households: *oil_homes
+  output:
+    # Interest less zero stays 10,300 or 15,400. Wages less estimated
+    # 1,070.70 or reported 893.55 and 1,100 give 10,029.30, 10,206.45
+    # and 10,000. Floor(40,380 x .2524995 and .3774995) gives 10,195
+    # and 15,243. Oil bands 2/3/4 pay 1,560/934/649.
+    de_liheap: [934, 649, 934, 1_560, 934, 1_560]
+
+- name: Paycheck test - a wage correction, zero wages and a one-cent paycheck
+  period: 2027
+  input:
+    people:
+      correction: {age: 54, taxable_interest_income: 10_300, employment_income: -0.01}
+      zero: {age: 54, taxable_interest_income: 10_300, employment_income: 0}
+      paid: {age: 54, taxable_interest_income: 10_300, employment_income: 0.01}
+    tax_units:
+      correction: {members: [correction]}
+      zero: {members: [zero]}
+      paid: {members: [paid]}
+    spm_units:
+      correction: {members: [correction], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      zero: {members: [zero], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      paid: {members: [paid], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+    households:
+      correction: {members: [correction], state_code: DE}
+      zero: {members: [zero], state_code: DE}
+      paid: {members: [paid], state_code: DE}
+  output:
+    # 10,299.99 and 10,300 exceed the 10,195 band 2 ceiling (band 3).
+    # Positive wages retain the estimate, about 10,300.01 - 145.95
+    # = 10,154.06 (band 2), even when mostly interest.
+    de_liheap: [934, 934, 1_560]

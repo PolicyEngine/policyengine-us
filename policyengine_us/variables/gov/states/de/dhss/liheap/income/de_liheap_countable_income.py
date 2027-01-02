@@ -61,6 +61,10 @@ class de_liheap_countable_income(Variable):
                 ],
             ) - add(spm_unit, period, ["excess_advance_ptc_repayment"])
             paycheck = where(supplied, paycheck, estimate)
+        # Tax on interest or other nonwage income is not a paycheck
+        # deduction. Apply this to both mixed and entirely blank inputs.
+        has_wages = spm_unit.any(person("employment_income", period) > 0)
+        paycheck = where(supplied | has_wages, paycheck, 0)
         # Remove excluded members' identifiable taxes from the supplied
         # aggregate; keep any remaining deduction and never create a refund.
         withholding = max_(
