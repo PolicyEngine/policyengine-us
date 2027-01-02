@@ -113,15 +113,11 @@ def long_term_care_amounts(tax_unit, period, parameters):
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
         health = health_premiums_line_8(tax_unit, period)
         # Schedule A cannot hold health premiums that Schedule 1 deducted.
-        # Unless the return reports its exclusion, keep them off line 1.
         filer_premiums = tax_unit_non_dep_sum(
             "medical_expense_health_insurance_premiums", tax_unit, period
         )
         left = max_(0, filer_premiums - (deduction - filer_care))
-        capped = ~reported(
-            tax_unit, "itemized_medical_expenses_applied_exclusion", period
-        ) & (filer_premiums > 0)
-        health = where(capped, min_(health, left), health)
+        health = where(filer_premiums > 0, min_(health, left), health)
         available = max_(0, paid - deducted_elsewhere)
         overlap = min_(schedule_a_care, max_(0, medical - health))
         return available, min_(available, overlap)
