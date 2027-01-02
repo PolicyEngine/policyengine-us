@@ -1,0 +1,155 @@
+- name: An eligible child can qualify the parent even when SSI excludes the child from the grant
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: {2026: 34}, immigration_status: {2026: CITIZEN}}
+      child: &child {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      supported_parent: *parent
+      supported_child: {<<: *child, child_support_received: {2026: 6840}}
+      sibling_parent: *parent
+      sibling_child: *child
+      sibling: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      caretaker: *parent
+      recipient:
+        <<: *child
+        immigration_status: {2026: CITIZEN}
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      pregnant: {<<: *parent, is_pregnant: {2026: true}}
+      unborn_sibling: *child
+    spm_units:
+      first: {members: &first [parent, child]}
+      second: {members: &second [supported_parent, supported_child]}
+      third: {members: &third [sibling_parent, sibling_child, sibling]}
+      fourth: {members: &fourth [caretaker, recipient]}
+      fifth: {members: &fifth [pregnant, unborn_sibling]}
+    households:
+      first: {members: *first, state_code: {2026: WA}}
+      second: {members: *second, state_code: {2026: WA}}
+      third: {members: *third, state_code: {2026: WA}}
+      fourth: {members: *fourth, state_code: {2026: WA}}
+      fifth: {members: *fifth, state_code: {2026: WA}}
+  output:
+    # WAC 388-400-0005(3) requires an eligible child regardless of support.
+    # The sibling gives a two-person grant. SSI and pregnancy leave one payee.
+    wa_tanf: [0, 0, 6840, 5400, 5400]
+    wa_sfa: [0, 0, 0, 0, 0]
+
+- name: Parent IDs resolve whether both unmarried parents belong after the April birthday
+  period: 2026
+  input:
+    people:
+      mother: &mother {age: {2026: 45}, person_id: {2026: 1}, immigration_status: {2026: CITIZEN}}
+      father: &father {age: {2026: 43}, person_id: {2026: 2}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 1392}}
+      child: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      student:
+        age: {2026: 18}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        wa_tanf_attends_school_part_time: {2026: true}
+        employment_income_before_lsr: {2026: 6504}
+        monthly_age: &april {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+      adult1: *mother
+      adult2: *father
+      younger: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      older: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 6504}, monthly_age: *april}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [father]}
+      c: {members: [child]}
+      d: {members: [student]}
+      e: {members: [adult1]}
+      f: {members: [adult2]}
+      g: {members: [younger]}
+      h: {members: [older]}
+    spm_units:
+      linked: {members: &linked [mother, father, child, student]}
+      unknown: {members: &unknown [adult1, adult2, younger, older]}
+    households:
+      linked: {members: *linked, state_code: {2026: WA}}
+      unknown: {members: *unknown, state_code: {2026: WA}}
+  output:
+    # 4 x $833 then 8 x $706. Without IDs retain $833 - ($116 + $542 - $500)/2.
+    wa_tanf: {2026-04: [833, 833], 2026-05: [706, 754], 2026: [8980, 9364]}
+
+- name: An excluded undocumented parent leaves only the younger child on TANF
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      student: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 3600}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    household: {state_code: {2026: WA}}
+  output:
+    # Neither the student nor the $300 monthly wages count. 12 x $450.
+    wa_tanf: 5400
+
+- name: Older parent without reported SSI alone with two children
+  period: 2024
+  input:
+    people: &family
+      parent: &older_parent {age: {2024: 68}, immigration_status: {2024: CITIZEN}}
+      student: &pupil {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}}
+      child: &young {age: {2024: 8}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}}
+    household: {state_code: {2024: WA}}
+  output:
+    wa_tanf: 6840
+
+- name: SSI take-up in the following home leaves the parent and child at 12 x $570
+  period: 2024
+  input:
+    people:
+      <<: *family
+      other: &other {<<: *older_parent, takes_up_ssi_if_eligible: {2024: true}}
+    spm_units:
+      family: {members: &members [parent, student, child]}
+      other: {members: [other]}
+    households:
+      family: {members: *members, state_code: {2024: WA}}
+      other: {members: [other], state_code: {2024: WA}}
+  output:
+    wa_tanf: [6840, 0]
+
+- name: SSI take-up in the preceding home also leaves the grant unchanged
+  period: 2024
+  input:
+    people:
+      other: *other
+      parent: *older_parent
+      student: *pupil
+      child: *young
+    spm_units:
+      other: {members: [other]}
+      family: {members: *members}
+    households:
+      other: {members: [other], state_code: {2024: WA}}
+      family: {members: *members, state_code: {2024: WA}}
+  output:
+    wa_tanf: [0, 6840]
+
+- name: January birthday ends the wage exemption on the first only for a January 1 birth
+  period: 2024
+  input:
+    people:
+      parent: &adult {age: {2024: 39}, immigration_status: {2024: CITIZEN}}
+      child: &nine {<<: *young, age: {2024: 9}}
+      first: &january
+        <<: *pupil
+        employment_income_before_lsr: {2024: 12000}
+        monthly_age: {2023-12: 17, 2024-01: 18, 2024-02: 18, 2024-03: 18, 2024-04: 18, 2024-05: 18, 2024-06: 18, 2024-07: 18, 2024-08: 18, 2024-09: 18, 2024-10: 18, 2024-11: 18, 2024-12: 18}
+        social_security_birth_month: {2024: 1}
+        social_security_birth_day: {2024: 1}
+      second_parent: *adult
+      second_child: *nine
+      seventh: {<<: *january, social_security_birth_day: {2024: 7}}
+    spm_units:
+      first: {members: &jan1 [parent, child, first]}
+      seventh: {members: &jan7 [second_parent, second_child, seventh]}
+    households:
+      first: {members: *jan1, state_code: {2024: WA}}
+      seventh: {members: *jan7, state_code: {2024: WA}}
+  output:
+    # January precedes the August disregard. $706 - $1,000/2 or $706, then 11 x $570.
+    wa_tanf: {2024-01: [206, 706], 2024: [6476, 6976]}

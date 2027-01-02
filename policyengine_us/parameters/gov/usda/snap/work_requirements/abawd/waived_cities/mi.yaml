@@ -1,0 +1,28 @@
+description: Cities in Michigan with an approved USDA FNS waiver of the SNAP ABAWD time limit.
+
+values:
+  2018-01-01: []
+  2025-11-01:
+    - BAY_CITY_MI
+    - DETROIT_MI
+    - EASTPOINTE_MI
+    - FLINT_MI
+    - JACKSON_MI
+    - SAGINAW_MI
+  2026-11-01:
+    - DETROIT_MI
+    - EASTPOINTE_MI
+    - FLINT_MI
+    - JACKSON_MI
+    - SAGINAW_MI
+  2027-11-01: []
+
+metadata:
+  unit: list
+  period: month
+  label: SNAP ABAWD waived cities in Michigan
+  reference:
+    - title: "USDA FNS Michigan ABAWD Waiver Response, November 20, 2025 #page 2-4"
+      href: https://www.fns.usda.gov/sites/default/files/resource-files/mi-abawd-response-fy2026.pdf#page=2
+    - title: MDHHS Work Requirements for Food Assistance (waiver locations and expiration)
+      href: https://www.michigan.gov/mdhhs/assistance-programs/food/learn-more/work-requirements

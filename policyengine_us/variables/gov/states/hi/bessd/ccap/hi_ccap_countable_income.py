@@ -40,9 +40,12 @@ class hi_ccap_countable_income(Variable):
         return gross - minor_student_earnings
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        return annual_income_cents(spm_unit, period, parameters) / (
-            100 * MONTHS_IN_YEAR
-        )
+        return monthly_income(spm_unit, period, parameters)
+
+
+def monthly_income(spm_unit, period, parameters):
+    """Monthly dollars from the same annual cents used for eligibility."""
+    return annual_income_cents(spm_unit, period, parameters) / (100 * MONTHS_IN_YEAR)
 
 
 def minor_students(person, period, p):

@@ -9,6 +9,7 @@ from policyengine_us.model_api import *
 EXPENSE_VARIABLE_OVERRIDES = {
     "electricity_expense": "pre_subsidy_electricity_expense",
     "gas_and_fuel_expense": "has_gas_and_fuel_expense",
+    "phone_expense": "snap_has_qualifying_phone_expense",
 }
 
 

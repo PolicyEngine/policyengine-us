@@ -522,6 +522,8 @@ FORMULA_READS = {
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
+    # The supplement goes to couples on SSI, so it asks whether the spouse gets it.
+    "wy_ssp": RECEIPT,
 }
 # For each formula with a ruling above or in FORMULA_SUMS or FORMULA_PARTS,
 # the variables it reads by name, in its own text or a helper's, that another
@@ -533,7 +535,21 @@ RULED_READS = {
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
     "al_ssp": {"ssi"},
-    "ca_capi_person": {"ca_state_supplement_person", "ssi"},
+    # The earnings and capital gains names come from the table reported() uses to
+    # match an entry with its stored name. The formula only asks it who entered an
+    # in-kind support total, which it subtracts for that spouse.
+    "ca_capi_person": {
+        "ca_state_supplement_person",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
     # branches copy the pre-response inputs, neutralize the behavioral
@@ -650,6 +666,9 @@ RULED_READS = {
     "nj_ssp": {"ssi"},
     "nv_oss": {"ssi"},
     "vt_aabd_federal": {"ssi"},
+    # The income test reads the support that came in to give each child the share
+    # that is for it. The payment never returns that support.
+    "nd_tanf": {"child_support_received"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -719,6 +738,7 @@ RULED_READS = {
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wy_ssp": {"ssi"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
 # or a helper's: capital_gains_behavioral_response reads the response
@@ -765,6 +785,8 @@ READS_BY_COMPUTED_NAME = {
     "ak_ssp",
     # Alabama tests gross income by reading each SSI source in annual cents.
     "al_ssp",
+    # The names are the yearly and monthly totals of in-kind support.
+    "ca_capi_person",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
@@ -784,6 +806,8 @@ READS_BY_COMPUTED_NAME = {
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
+    # It asks whether nd_tanf_child_support_received is an input in the same way.
+    "nd_tanf",
     "ne_aabd",
     "mo_ssp",
     "reduced_price_school_meals",

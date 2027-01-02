@@ -471,8 +471,9 @@
         members: [person1]
         state_code: {2024: VT}
   output:
-    # Registered home, full time, school age = $270 (rates from January 1, 2024)
-    vt_ccfap_state_rate: [270]
+    # Registered home, full time, school age = $270 through June 29, 2024. On June 30
+    # the child is in the preschool group, at $361: (270 x 29 + 361) / 30 = 273.03.
+    vt_ccfap_state_rate: [273.03]
 
 - name: Case 26, registered home full time at 5 years old in July 2024.
   absolute_error_margin: 0.01
@@ -492,3 +493,58 @@
   output:
     # Registered home, full time, preschool = $361
     vt_ccfap_state_rate: [361]
+
+- name: Case 27, infant and toddler rates of July 13, 2025 cover 19 days of July.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      infant:
+        age: 1
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+      toddler:
+        age: 2
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+      preschooler:
+        age: 4
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 40
+        is_tax_unit_dependent: true
+    households:
+      household:
+        members: [infant, toddler, preschooler]
+        state_code: VT
+  output:
+    # The infant rate rises from $471 to $495 and the toddler rate from $443 to $465
+    # on July 13, 2025. July has 12 days at the old rate and 19 at the new one:
+    # (12 x 471 + 19 x 495) / 31 = 485.71 and (12 x 443 + 19 x 465) / 31 = 456.48.
+    # The preschool rate stays.
+    vt_ccfap_state_rate:
+      2025-06: [471, 443, 439]
+      2025-07: [485.71, 456.48, 439]
+      2025-08: [495, 465, 439]
+
+- name: Case 28, a child who turns 6 after June 2024 joins the preschool group on June 30.
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    people:
+      person1:
+        age: {2024: 6}
+        monthly_age: {2024-06: 5}
+        vt_ccfap_provider_type: REGISTERED_HOME
+        childcare_days_per_week: {2024: 5}
+        childcare_hours_per_day: {2024: 8}
+        is_tax_unit_dependent: {2024: true}
+    households:
+      household:
+        members: [person1]
+        state_code: {2024: VT}
+  output:
+    # As in case 25, by the age in June: (270 x 29 + 361) / 30 = 273.03. At 6 the
+    # child would stay in the school-age group: (270 x 29 + 321) / 30 = 271.70.
+    vt_ccfap_state_rate: [273.03]
