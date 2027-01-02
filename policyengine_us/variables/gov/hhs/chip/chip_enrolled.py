@@ -21,7 +21,12 @@ def child_premium_income_level(tax_unit, period, parameters):
             tax_unit, period, ["current_pregnancies"]
         )
         different_size = size != tax_unit.project(return_size)
-        entered = entered & ~(household_has_parent_ids(person, period) & different_size)
+        two_parents = (
+            person.household.sum(person("own_children_in_household", period) > 0) >= 2
+        )
+        entered = entered & ~(
+            (household_has_parent_ids(person, period) | two_parents) & different_size
+        )
         if entered.all():
             return person.tax_unit(name, period)
 
