@@ -1,1 +1,0 @@
-California now denies the earned income credit and linked credits to filers who enter a foreign earned income or housing exclusion or deduction (Form 2555) for their return. The infant supplement instructions now explain how to enter plan coverage for each month after a partial month.

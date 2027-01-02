@@ -1,1 +1,0 @@
-Virginia Auxiliary Grants that end in exactly 50 cents now round up, in partial and in full months. A Henrico resident with only SSI at the monthly rate of $2,103 and 15 days in care in January 2025 receives $172 for that month instead of $171.
