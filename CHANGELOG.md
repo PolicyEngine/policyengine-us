@@ -1,3 +1,14 @@
+## [2.306.71] - 2027-01-02
+
+### Fixed
+
+- New York State's and New York City's care credits now leave out a teenager's care and count a younger child's care after the subsidy, if one return has all the bills, each bill is entered for its child, no child turned 13 that year and no teenager could have received the aid. With $23,000 of earnings in 2021, bills of $1,000 for a child of 2 and $2,000 for one of 14, and $500 of aid, the annual state credit falls from $852.50 to $170.50 and the city credit from $319.69 to $127.88.
+
+  With bills on both sides of age four, the city credit stays within what the bills allow. With $23,000 of earnings in 2021, bills of $2,000, $10,000 and $5,000 for ages 2, 8 and 14 and $2,000 of aid, it falls from $511.50 to $306.90. It can still come out too high if part of the bill isn't entered for a child, if earnings limit the credit, or if the return also has care for an adult.
+
+  If the aid paid for the teenager's care, both credits come out too low. With $23,000 of earnings in 2026, bills of $1,000 each for ages 2 and 14 and $1,000 of aid for the teenager, they are $0 instead of $530 for the state and $397.50 for the city. If another return in the same calculation enters `cdcc_qualifying_childcare_expenses` and this one doesn't, this return keeps its earlier estimate.
+
+
 ## [2.306.70] - 2027-01-02
 
 ### Fixed
