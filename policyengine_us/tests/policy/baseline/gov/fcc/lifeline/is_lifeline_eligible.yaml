@@ -276,8 +276,10 @@
           2015-11: false
           2015-12: false
   output:
+    # $36,000 exceeds 135% of $15,930. June alone gives 1 x $9.25
+    # under 47 CFR 54.409(a)(2) and 54.403(a).
     is_lifeline_income_eligible: false
-    lifeline: 111
+    lifeline: 9.2500
 
 - name: Florida family reporting federal free lunch alone
   period: 2015
@@ -392,7 +394,8 @@
           2016-11: false
           2016-12: true
   output:
-    lifeline: [111, 0]
+    # 1 x $9.25 for November. December alone is outside the ordinary list.
+    lifeline: [9.2500, 0.0000]
 
 - name: Annual assistance uses the January list and only positive payments count
   period: 2016
@@ -446,3 +449,131 @@
   input: *veteran
   output:
     lifeline: 111
+
+- name: Florida Lifeline with a yearly TANF payment and December alone
+  period: 2016
+  input: &payment
+    <<: *family
+    people:
+      parent: {<<: *adult, employment_income: 23_000}
+      child: *student
+    spm_units:
+      unit:
+        <<: &paid {members: [parent, child], phone_cost: 420, snap: 0, tanf: 150, fdpir: 0}
+        receives_tanf: &december {<<: *early, 2016-11: false, 2016-12: true}
+  output:
+    # TANF left the ordinary list December 1. No listed month x $9.25.
+    is_lifeline_categorically_eligible: false
+    lifeline: 0.0000
+
+- name: Florida Lifeline with a yearly TANF payment and November alone
+  period: 2016
+  input:
+    <<: *payment
+    spm_units:
+      unit: {<<: *paid, receives_tanf: {<<: *early, 2016-11: true, 2016-12: false}}
+  output:
+    # November alone gives 1 x $9.25.
+    lifeline: 9.2500
+
+- name: Florida Lifeline with an undated TANF payment
+  period: 2016
+  input:
+    <<: *payment
+    spm_units:
+      unit: *paid
+  output:
+    # January's list applies all year, 12 x $9.25.
+    lifeline: 111.0000
+
+- name: Florida Lifeline with November and December TANF in 2015
+  period: 2015
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_tanf: {<<: *june, 2015-06: false, 2015-11: true, 2015-12: true}
+  output:
+    # Both months listed, 2 x $9.25.
+    lifeline: 18.5000
+
+- name: Florida Lifeline with continuous TANF through December 2016
+  period: 2016
+  input:
+    people:
+      p1: *adult
+      c1: *student
+      p2: *adult
+      c2: *student
+      p3: *adult
+      c3: *student
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+      h3: {members: [p3, c3], state_code: FL}
+    spm_units:
+      u1:
+        <<: *unit
+        members: [p1, c1]
+        receives_tanf: &november {<<: *early, 2016-11: true, 2016-12: true}
+      u2:
+        <<: *unit
+        members: [p2, c2]
+        receives_tanf: &july {<<: *november, 2016-07: true, 2016-08: true, 2016-09: true, 2016-10: true}
+      u3:
+        <<: *unit
+        members: [p3, c3]
+        receives_tanf: {<<: *july, 2016-01: true, 2016-02: true, 2016-03: true, 2016-04: true, 2016-05: true, 2016-06: true}
+  output:
+    # 81 FR 33026 para. 145 preserves December for existing subscribers.
+    # 2, 6 and 12 months x $9.25 under 47 CFR 54.403(a).
+    lifeline: [18.5000, 55.5000, 111.0000]
+
+- name: Florida Lifeline with only an FCC ratio above both limits
+  period: 2015
+  input: &ratio_only
+    <<: *family
+    people:
+      parent: {age: 37, medicaid_enrolled: false, ssi: 0, head_start: 0}
+      child: *student
+    spm_units:
+      unit: {<<: *unit, fcc_fpg_ratio: 1.5}
+  output:
+    # 150% exceeds both 130% for meals and 135% for Lifeline.
+    is_lifeline_categorically_eligible: false
+    lifeline: 0.0000
+
+- name: Florida Lifeline with only an FCC ratio below both limits
+  period: 2015
+  input:
+    <<: *ratio_only
+    spm_units:
+      unit: {<<: *unit, fcc_fpg_ratio: 1.2}
+  output:
+    # 120% meets both limits, 12 x $9.25.
+    is_lifeline_categorically_eligible: true
+    lifeline: 111.0000
+
+- name: Florida Lifeline on Tribal land with December TANF alone
+  period: 2016
+  input:
+    <<: *family
+    households:
+      home: {members: [parent, child], state_code: FL, is_on_tribal_land: true}
+    spm_units:
+      unit: {<<: *unit, receives_tanf: *december}
+  output:
+    # TANF remains listed on Tribal lands, 1 x ($9.25 + $25).
+    lifeline_tanf_report_months: 1
+    lifeline: 34.2500
+
+- name: Florida Lifeline with an even monthly bill below the TANF discount
+  period: 2015
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, phone_cost: 60, broadband_cost: 0, receives_tanf: *june}
+  output:
+    # June costs $60 / 12 = $5, below $9.25.
+    lifeline: 5.0000

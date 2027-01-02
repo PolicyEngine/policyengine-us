@@ -1,4 +1,4 @@
-# One family's school meal entries don't change another family's discount.
+# Compare entered meal incomes and ratios with neighboring families' wages.
 # The 2015 guideline for two is $15,930. Free lunch ends at 130% ($20,709)
 # and Lifeline's own income test at 135% ($21,505.50). The discount is
 # 12 x $9.25 = $111.
@@ -237,3 +237,130 @@
   output:
     is_lifeline_categorically_eligible: [false, true]
     lifeline: [0, 111]
+
+# $15,930 x 130% = $20,709. With the FCC ratio set to 2, only
+# participating families within the meal limit get 12 x $9.25.
+- name: Florida Lifeline beside an entered meal income first
+  period: 2015
+  input: &mixed_income
+    people:
+      p1: *parent
+      c1: *child
+      p2: &limit_parent {<<: *parent, employment_income: 20_709}
+      c2: *child
+      p3: &above_parent {<<: *parent, employment_income: 20_710}
+      c3: *child
+      p4: *parent
+      c4: *child
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+      h3: {members: [p3, c3], state_code: FL}
+      h4: {members: [p4, c4], state_code: FL}
+    spm_units:
+      u1: &entered {<<: *enters_income, fcc_fpg_ratio: 2}
+      u2: &limit {<<: *blank, fcc_fpg_ratio: 2}
+      u3: &above {<<: *limit, members: [p3, c3], takes_up_school_meals_if_eligible: false}
+      u4: &high {<<: *limit, members: [p4, c4]}
+  output:
+    lifeline: [111.0000, 111.0000, 0.0000, 0.0000]
+
+- name: Florida Lifeline beside an entered meal income last
+  period: 2015
+  input:
+    <<: *mixed_income
+    spm_units: {u4: *high, u3: *above, u2: *limit, u1: *entered}
+  output:
+    lifeline: [0.0000, 0.0000, 111.0000, 111.0000]
+
+- name: Florida Lifeline with entered meal income alone
+  period: 2015
+  input:
+    people: {p1: *parent, c1: *child}
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+    spm_units: {u1: *entered}
+  output:
+    lifeline: 111.0000
+
+- name: Florida Lifeline at the meal limit alone
+  period: 2015
+  input: &at_limit
+    people: {p2: *limit_parent, c2: *child}
+    households:
+      h2: {members: [p2, c2], state_code: FL}
+    spm_units: {u2: *limit}
+  output:
+    lifeline: 111.0000
+
+- name: Florida Lifeline at the meal limit with a veterans pension
+  period: 2015
+  input:
+    <<: *mixed_income
+    people:
+      p1: *parent
+      c1: *child
+      p2: {<<: *limit_parent, receives_veterans_pension: true}
+      c2: *child
+      p3: *above_parent
+      c3: *child
+      p4: *parent
+      c4: *child
+  output:
+    # Lunch alone qualifies the second family under the 2015 list.
+    lifeline: [111.0000, 111.0000, 0.0000, 0.0000]
+
+- name: Florida Lifeline above the meal limit alone without participation
+  period: 2015
+  input:
+    people: {p3: *above_parent, c3: *child}
+    households:
+      h3: {members: [p3, c3], state_code: FL}
+    spm_units: {u3: *above}
+  output:
+    lifeline: 0.0000
+
+- name: Florida Lifeline at higher wages alone
+  period: 2015
+  input:
+    people: {p4: *parent, c4: *child}
+    households:
+      h4: {members: [p4, c4], state_code: FL}
+    spm_units: {u4: *high}
+  output:
+    lifeline: 0.0000
+
+- name: Florida Lifeline meal limit to the cent with calculated FCC income
+  period: 2015
+  input:
+    <<: *mixed_income
+    people:
+      p1: *parent
+      c1: *child
+      p2: {<<: *parent, employment_income: 20_708.99}
+      c2: *child
+      p3: *limit_parent
+      c3: *child
+      p4: {<<: *parent, employment_income: 20_709.01}
+      c4: *child
+    spm_units:
+      u1: {<<: *enters_income, school_meal_countable_income: 0}
+      u2: *blank
+      u3: {<<: *blank, members: [p3, c3]}
+      u4: {<<: *blank, members: [p4, c4]}
+  output:
+    # Entered zero qualifies. The last family exceeds $20,709 by a cent.
+    is_lifeline_categorically_eligible: [true, true, true, false]
+
+- name: Florida Lifeline ratio controls also apply to Nevada calculated TANF
+  period: 2015
+  input:
+    people: {p1: *nv_adult, c1: *nv_child}
+    households:
+      first: {members: [p1, c1], state_code: NV}
+    spm_units:
+      first: {<<: *nv_first, fcc_fpg_ratio: 1.5}
+  output:
+    # 150% exceeds 130% and 135%. No reported TANF or other qualifying aid.
+    is_lifeline_categorically_eligible: false
+    lifeline: 0.0000
