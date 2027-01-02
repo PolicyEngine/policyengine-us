@@ -1,9 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_gross_income_amount,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    entered_care_benefits,
     meets_qualifying_relative_income_test,
 )
 
@@ -15,11 +20,27 @@ def _earns_too_much(person, period, parameters):
     students aged 19–23 and people with either disability flag.
     """
     p = parameters(period).gov.irs
+    gross = person("dependent_gross_income", period)
+    supplied = reported(person, "dependent_gross_income", period)
+    # One supplied total suppresses the formula and the separate care
+    # benefit addition for everyone. Restore both only for blank rows.
+    if supplied.any() and not supplied.all():
+        computed = dependent_gross_income_amount(
+            person,
+            period,
+            parameters,
+            person("dependent_taxable_social_security", period),
+        )
+        gross = where(
+            supplied,
+            gross,
+            computed + entered_care_benefits(person, period, parameters),
+        )
     below_limit = meets_qualifying_relative_income_test(
         person,
         period,
         parameters,
-        person("dependent_gross_income", period),
+        gross,
         p.income.exemption.amount,
     )
     age = person("age", period)

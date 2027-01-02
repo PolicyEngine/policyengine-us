@@ -346,3 +346,23 @@
     <<: *reverse
     people: {b: *adult, younger: *young, a: *adult, older: *old}
   output: *backward
+
+- name: Maryland dependent income - wages first and another family's supplied total second
+  # IRC 152(d)(1)(B). $16,000 >= $5,200 leaves the parent alone.
+  # The other total of $4,000 keeps both, so $15,650 + $5,500 = $21,150.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: *parent
+      older: *child
+      b: *parent
+      younger: &reported_child {<<: *child, dependent_gross_income: 4_000}
+  output: *forward
+
+- name: Maryland dependent income - supplied total first and another family's wages second
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *parent, younger: *reported_child, a: *parent, older: *child}
+  output: *backward
