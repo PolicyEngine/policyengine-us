@@ -47,3 +47,62 @@
         receives_tanf: true
   output:
     is_tanf_enrolled: false
+
+- name: Dated enrollment - Illinois parents reporting receipt in January and October
+  period: 2023
+  input:
+    people: &three
+      a: {age: 35, employment_income: 4812}
+      b: {age: 34, employment_income: 4812}
+      c: {age: 5}
+    spm_units:
+      first: &parents {members: [a, b, c], receives_tanf: {2023-01: true, 2023-10: true}}
+    households:
+      first: &large {members: [a, b, c], state_code: IL}
+  output:
+    # Illinois disregards floor(401 * 75%) per enrolled worker, leaving
+    # 2 * 101. WAG 25-06-02 gives 9 * (576 - 202) + 3 * (725 - 202).
+    il_tanf: 4935.0000
+
+- name: Dated enrollment - Illinois parents beside a family first reporting in May
+  period: 2023
+  input:
+    people:
+      <<: *three
+      d: &single {age: 30, employment_income: 12000}
+      e: &young {age: 5}
+    families: &groups {first: {members: [a, b, c]}, second: {members: [d, e]}}
+    tax_units: *groups
+    spm_units:
+      first: *parents
+      second: &may {members: [d, e], receives_tanf: {2023-05: true}}
+    households:
+      first: *large
+      second: &small {members: [d, e], state_code: IL}
+  output:
+    # The second family fails the applicant test through April. From May
+    # it counts 25% of 1,000. 5 * (458 - 250) + 3 * (575 - 250) = 2,015.
+    il_tanf: [4935.0000, 2015.0000]
+    is_tanf_enrolled: {2023-04: [true, false], 2023-05: [true, true], 2023-10: [true, true]}
+
+- name: Dated enrollment - May family beside Illinois parents reporting in January and October
+  period: 2023
+  input:
+    people: {d: *single, e: *young, <<: *three}
+    families: &reverse {second: {members: [d, e]}, first: {members: [a, b, c]}}
+    tax_units: *reverse
+    spm_units: {second: *may, first: *parents}
+    households: {second: *small, first: *large}
+  output:
+    il_tanf: [2015.0000, 4935.0000]
+    is_tanf_enrolled: {2023-04: [false, true], 2023-05: [true, true], 2023-10: [true, true]}
+
+- name: Dated enrollment - explicit end of receipt stands beside a later report
+  period: 2023-06
+  input:
+    people: {a: {age: 35}, b: {age: 30}}
+    spm_units:
+      first: {members: [a], receives_tanf: {2023-01: true, 2023-04: false}}
+      second: {members: [b], receives_tanf: {2023-05: true}}
+  output:
+    is_tanf_enrolled: [false, true]
