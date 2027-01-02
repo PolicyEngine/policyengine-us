@@ -34,6 +34,10 @@ values:
     # North Dakota's Tax Commissioner pays the renter's refund on SFN 24777.
     - nd_renters_refund
     - pa_property_tax_or_rent_rebate
+    # Utah's Tax Commission pays the renter's credit, the cash part of
+    # ut_homeowner_renter_relief; counties apply the homeowner's credit to
+    # the property tax bill.
+    - ut_renters_credit
     - vt_renter_credit
   2025-01-01:
     - co_ptc_rebate
@@ -42,9 +46,6 @@ values:
     - mt_property_tax_rebate
     - nd_renters_refund
     - pa_property_tax_or_rent_rebate
-    # Utah's Tax Commission pays the renter's credit, the cash part of
-    # ut_homeowner_renter_relief; counties apply the homeowner's credit to
-    # the property tax bill.
     - ut_renters_credit
     - vt_renter_credit
 

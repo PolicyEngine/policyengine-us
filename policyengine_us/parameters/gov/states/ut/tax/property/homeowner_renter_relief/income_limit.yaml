@@ -1,11 +1,19 @@
-description: Utah limits household income to this amount under the Homeowner's/Renter's Relief program.
+description: Utah limits current-year household income to this amount for the renter's credit.
 values:
+  2023-01-01: 40_840
+  2024-01-01: 42_623
   2025-01-01: 44_221
 metadata:
   unit: currency-USD
   period: year
-  label: Utah homeowner's/renter's relief income limit
+  label: Utah renter's credit income limit
   reference:
+    - title: Utah Property Tax Relief Amendments, draft heard November 19, 2025, renter income brackets
+      href: https://le.utah.gov/interim/2025/pdf/00004341.pdf#page=24
+    - title: Utah State Tax Commission Renter Refund Workshop, May 6, 2025, income limit
+      href: https://files.tax.utah.gov/tax/train/webinars/2025-05-06-circuit-breaker-renter-refund-workshop.pdf#page=12
+    - title: Utah Code Section 59-2a-205(1)(a)
+      href: https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=11
     - title: Utah State Tax Commission Homeowner's or Renter's Relief 2025 Household Income Schedule
       href: https://tax.utah.gov/relief/homeowner-renter-relief/
     - title: 2025 Utah TC-90CB Renter Refund Application
