@@ -42,7 +42,8 @@ class ut_ccap_child_charge(Variable):
         minor = each_age_in_month(person, period) < 18
         attends = minor & (hours > 0)
         # The annual schedule still identifies whose bill this is after
-        # the scheduled child turns 18. Don't reassign it to a sibling.
+        # the scheduled child turns 18. Don't reassign it to a sibling. This
+        # holds only for a child who met the age and status rules in January.
         aged_out = ~minor & person(
             "ut_ccap_age_and_status_eligible_child", year.first_month
         )

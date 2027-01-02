@@ -148,7 +148,8 @@
 # R986-700-710(4)(d)(i) and (5). Through October, ($18,000 + $60,000)
 # / 12 - $100 - $100 = $6,300, above even 85% of two-person SMI
 # ($122,407 x .68 x .85 / 12 rounded to $5,896 in October).
-# From November the child is 18, outside both extensions in R986-700-702.
+# From November the child is 18. R986-700-717(5) keeps the higher rate through
+# the month of the birthday, which the model doesn't do yet.
 - name: An approved child receives a pension before turning 18 in November
   keywords: &dated [dated_child_care]
   period: 2026
