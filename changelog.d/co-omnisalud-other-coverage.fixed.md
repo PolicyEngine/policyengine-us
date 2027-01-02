@@ -1,1 +1,0 @@
-Fixed Colorado OmniSalud eligibility so an employer offer alone no longer excludes people whose immigration status bars the federal premium tax credit. DACA recipients covered under Colorado's original rule are now screened for Medicaid, Medicare and CHP+ eligibility.
