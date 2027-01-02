@@ -16,18 +16,19 @@ def _is_supplied(simulation, name, period):
     ``_user_input_keys`` by variable, branch and period. Neither lists a value
     that a formula calculated.
     """
-    return name in simulation.input_variables or _set_after_construction(
-        simulation, name, period
+    return name in simulation.input_variables or bool(
+        _visible_input_periods(simulation, name, period)
     )
 
 
-def _set_after_construction(simulation, name, period):
+def _visible_input_periods(simulation, name, period):
     keys = getattr(simulation, "_user_input_keys", None) or ()
     branches = set(simulation._get_visible_branch_names())
-    return any(
-        variable == name and branch in branches and set_period == period
+    return {
+        (branch, set_period)
         for variable, branch, set_period in keys
-    )
+        if variable == name and branch in branches and set_period == period
+    }
 
 
 def supplied_amount(person, name, period):
@@ -88,12 +89,16 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
         generated_desired = desired_traditional + desired_roth
         available = own_limit
     else:
-        # A later array supplies every person's amount, including explicit
-        # zeros. Only construction-time entries can leave someone blank.
-        if _set_after_construction(person.simulation, "roth_ira_contributions", period):
+        # Core records construction inputs too. Only a later set_input
+        # supplies every person's amount, including explicit zeros.
+        name = "roth_ira_contributions"
+        later = getattr(person.simulation.get_holder(name), "_ltss_set_inputs", ())
+        if later and _visible_input_periods(
+            person.simulation, name, period
+        ).intersection(later):
             blank = False
         else:
-            own = reported(person, "roth_ira_contributions", period)
+            own = reported(person, name, period)
             blank = own.any() & ~own & (supplied_roth == 0)
         generated_desired = desired_traditional + desired_roth * blank
         available = max_(own_limit - max_(supplied_roth, 0), 0)
