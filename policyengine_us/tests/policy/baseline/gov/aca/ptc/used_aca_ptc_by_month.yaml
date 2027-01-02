@@ -1,0 +1,42 @@
+# 26 USC 36B(b)(2), Rev. Proc. 2025-25. At 200% of poverty in 2026,
+# 31,300 x 6.6% / 12 = 172.15. A 0 or 100 benchmark gives no credit.
+- name: NJ adult with annual premium and zero monthly prices beside a paying adult
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &adults
+      a: &adult {age: 38, employment_income: 31300}
+      b: *adult
+      c: *adult
+    tax_units:
+      a: &annual
+        members: [a]
+        slcsp: &summer {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        selected_marketplace_plan_premium_proxy: 3600
+        monthly_selected_marketplace_plan_premium_proxy: &free {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b: &paying
+        members: [b]
+        slcsp: &varying {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        selected_marketplace_plan_premium_proxy: 5400
+        monthly_selected_marketplace_plan_premium_proxy: &prices {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      c: &zero
+        members: [c]
+        slcsp: *summer
+        monthly_selected_marketplace_plan_premium_proxy: *free
+    households: &homes
+      a: &home_a {members: [a], state_code: NJ}
+      b: &home_b {members: [b], state_code: NJ}
+      c: &home_c {members: [c], state_code: NJ}
+  output:
+    # min(3600, 6 x 427.85), 6 x min(300, 427.85), and no premium.
+    used_aca_ptc: [2567.1000, 1800.0000, 0.0000]
+
+- name: NJ paying adult before adult with only an annual premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *zero, b: *paying, a: *annual}
+    households: *homes
+  output:
+    used_aca_ptc: [0.0000, 1800.0000, 2567.1000]
