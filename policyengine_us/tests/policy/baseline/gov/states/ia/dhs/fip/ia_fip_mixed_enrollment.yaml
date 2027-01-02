@@ -1,0 +1,127 @@
+- name: An applicant with savings shares a home with a recipient without income
+  # Manual 4-C p. 53, 441-41.26(1)(e) and 41.28(2). The applicant's
+  # $2,500 exceeds $2,000. The recipient has $0 <= $5,000 and gets $361.
+  period: 2026-01
+  input:
+    people: &savers
+      a: &saver {age: 32, person_id: 1, ia_fip_reported_caretaker_role: PARENT, bank_account_assets: 2_500, ia_fip_is_recipient: false}
+      b: &recipient {age: 34, person_id: 2, ia_fip_reported_caretaker_role: PARENT, ia_fip_is_recipient: true}
+      ca: &ca {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      cb: &cb {age: 6, person_id: 4, parent_1_id: 2, parent_2_id: 92}
+    tax_units: &ab
+      a: {members: [a, ca]}
+      b: {members: [b, cb]}
+    spm_units:
+      ab: &ab_unit {members: [a, ca, b, cb], receives_tanf: true}
+    households:
+      ab: &ab_home {members: [a, ca, b, cb], state_code: IA}
+  output:
+    ia_fip: 361
+
+- name: An applicant with wages shares a home with a recipient receiving survivor benefits
+  # 441-41.27 and 41.28. $10,800 / 12 x 80% = $720 >= $719, so the
+  # applicant fails before the work incentive. $361 - $4,200 / 12 = $11.
+  period: 2026-01
+  input:
+    people: &earners
+      c: {<<: *saver, person_id: 5, bank_account_assets: 0, employment_income: 10_800}
+      d: {<<: *recipient, person_id: 6, survivor_benefits: 4_200}
+      cc: {<<: *ca, person_id: 7, parent_1_id: 5, parent_2_id: 93}
+      cd: {<<: *cb, person_id: 8, parent_1_id: 6, parent_2_id: 94}
+    tax_units: &cd
+      c: {members: [c, cc]}
+      d: {members: [d, cd]}
+    spm_units:
+      cd: &cd_unit {members: [c, cc, d, cd], receives_tanf: true}
+    households:
+      cd: &cd_home {members: [c, cc, d, cd], state_code: IA}
+  output:
+    ia_fip: 11
+
+- name: An applicant over the asset limit lives with a recipient over the income limit
+  # $2,500 > $2,000 for the applicant. Social Security of $6,000 / 12
+  # = $500 exceeds the recipient's $361. Neither family passes both tests.
+  period: 2026-01
+  input:
+    people: &neither
+      e: {<<: *saver, person_id: 9}
+      f: {<<: *recipient, person_id: 10, social_security: 6_000}
+      ce: {<<: *ca, person_id: 11, parent_1_id: 9, parent_2_id: 95}
+      cf: {<<: *cb, person_id: 12, parent_1_id: 10, parent_2_id: 96}
+    tax_units: &ef
+      e: {members: [e, ce]}
+      f: {members: [f, cf]}
+    spm_units:
+      ef: &ef_unit {members: [e, ce, f, cf], receives_tanf: true}
+    households:
+      ef: &ef_home {members: [e, ce, f, cf], state_code: IA}
+  output:
+    ia_fip: 0
+
+- name: Two families report enrollment without identifying a recipient
+  # One budget under 441-41.28(2). $2,500 <= $5,000, so four people get $495.
+  period: 2026-01
+  input:
+    people: &unknown
+      g: {age: 32, person_id: 13, ia_fip_reported_caretaker_role: PARENT, bank_account_assets: 2_500}
+      h: {age: 34, person_id: 14, ia_fip_reported_caretaker_role: PARENT}
+      cg: {<<: *ca, person_id: 15, parent_1_id: 13, parent_2_id: 97}
+      ch: {<<: *cb, person_id: 16, parent_1_id: 14, parent_2_id: 98}
+    tax_units: &gh
+      g: {members: [g, cg]}
+      h: {members: [h, ch]}
+    spm_units:
+      gh: &gh_unit {members: [g, cg, h, ch], receives_tanf: true}
+    households:
+      gh: &gh_home {members: [g, cg, h, ch], state_code: IA}
+  output:
+    ia_fip: 495
+
+- name: Both families identify recipients and one has savings
+  # $2,500 and $0 each pass the $5,000 limit. $361 + $361 = $722.
+  period: 2026-01
+  input:
+    people:
+      <<: *savers
+      a: {<<: *saver, ia_fip_is_recipient: true}
+    tax_units: *ab
+    spm_units: {ab: *ab_unit}
+    households: {ab: *ab_home}
+  output:
+    ia_fip: 722
+
+- name: The earning family also continues beside a survivor benefit recipient
+  # No initial test. $720 x 42% = $302.40 leaves $58 whole dollars.
+  # The second family gets $361 - $350 = $11, for $58 + $11 = $69.
+  period: 2026-01
+  input:
+    people:
+      <<: *earners
+      c: {<<: *recipient, person_id: 5, employment_income: 10_800}
+    tax_units: *cd
+    spm_units: {cd: *cd_unit}
+    households: {cd: *cd_home}
+  output:
+    ia_fip: 69
+
+- name: Mixed families with savings, wages and Social Security precede unidentified recipients
+  # Each home keeps its grant above, including the one with no named recipient.
+  period: 2026-01
+  input:
+    people: {<<: [*savers, *earners, *neither, *unknown]}
+    tax_units: {<<: [*ab, *cd, *ef, *gh]}
+    spm_units: {ab: *ab_unit, cd: *cd_unit, ef: *ef_unit, gh: *gh_unit}
+    households: {ab: *ab_home, cd: *cd_home, ef: *ef_home, gh: *gh_home}
+  output:
+    ia_fip: [361, 11, 0, 495]
+
+- name: Unidentified recipients precede mixed families with Social Security, wages and savings
+  # Reverse the same four homes. Their grants must reverse with them.
+  period: 2026-01
+  input:
+    people: {<<: [*unknown, *neither, *earners, *savers]}
+    tax_units: {<<: [*gh, *ef, *cd, *ab]}
+    spm_units: {gh: *gh_unit, ef: *ef_unit, cd: *cd_unit, ab: *ab_unit}
+    households: {gh: *gh_home, ef: *ef_home, cd: *cd_home, ab: *ab_home}
+  output:
+    ia_fip: [495, 0, 11, 361]
