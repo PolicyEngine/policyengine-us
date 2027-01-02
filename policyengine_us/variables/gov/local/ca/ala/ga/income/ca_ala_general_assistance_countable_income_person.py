@@ -13,26 +13,33 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
-def capi_in_month(person, month, parameters, status_allowed):
+def capi_in_month(person, month, parameters, status_allowed, has_monthly_age):
     """Return CAPI, whether it was entered and whether this month can count.
 
-    CAPI's yearly age test pays all year in the year of the 65th birthday. What
-    the model works out for an earlier month doesn't count as received.
+    For an age-based award, count calculated CAPI from the 65th birthday
+    month. Use the person's monthly ages first, then their reported birth month.
     """
+    year = month.this_year
     amount = person("ca_capi_person", month)
     entered = reported(person, "ca_capi_person", month)
     # One home's input suppresses the formula for every home in this month.
     unit_entered = person.spm_unit.any(entered)
     if np.any(entered) and not np.all(unit_entered):
         calculated = where(
-            person("ca_capi_eligible_person", month.this_year),
+            person("ca_capi_eligible_person", year),
             capi_amount(person, month, parameters),
             0,
         )
         amount = where(unit_entered, amount, calculated)
     aged_threshold = parameters(month).gov.ssa.ssi.eligibility.aged_threshold
+    before_birthday = (
+        reported(person, "social_security_birth_month", year)
+        & ~has_monthly_age
+        & (person("age", year) == aged_threshold)
+        & (month.start.month < person("social_security_birth_month", year))
+    )
     aged_blind_disabled = (
-        (person("age_in_month", month) >= aged_threshold)
+        ((person("age_in_month", month) >= aged_threshold) & ~before_birthday)
         | person("is_blind", month.this_year)
         | person("is_ssi_disabled", month.this_year)
     )
@@ -55,9 +62,13 @@ def capi_received(person, period, parameters):
     # WIC 18938. Exclude undocumented relatives before dividing the total.
     status = person("immigration_status", year)
     status_allowed = status != status.possible_values.UNDOCUMENTED
+    periods = year.get_subperiods(MONTH)
+    has_monthly_age = np.any(
+        [reported(person, "monthly_age", month) for month in periods], axis=0
+    )
     months = {
-        month: capi_in_month(person, month, parameters, status_allowed)
-        for month in year.get_subperiods(MONTH)
+        month: capi_in_month(person, month, parameters, status_allowed, has_monthly_age)
+        for month in periods
     }
     amount, entered_now, can_receive = months[period]
     computed = unit.sum(np.sum([value for value, _, _ in months.values()], axis=0))
