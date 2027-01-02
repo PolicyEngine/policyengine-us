@@ -380,7 +380,7 @@
     # 12 x ($200 - ($400/2 - $20)) = $240 each.
     ak_ssp: [240.0000, 240.0000]
 
-- name: Monthly ceiling distinguishes missing annual wages from an explicit zero
+- name: Monthly ceiling treats missing annual wages and an explicit zero alike
   period: 2026
   input:
     <<: *neighbors
