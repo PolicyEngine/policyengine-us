@@ -42,9 +42,12 @@ def ia_ssa_smme_spouse_income(person, period):
     first (20 CFR 416.1163(b)(3)). A spouse who is not an ineligible spouse
     is combined as for an eligible couple, with no allocations and after the
     spouse's own student earned income exclusion (20 CFR 416.1112(c)(3)).
-    Only the identified co-resident spouse contributes. As in SSI's own deeming, support and
-    alimony the spouse pays are not deducted (20 CFR 416.1161(a)(10), 8-E
-    p.12; issue 10454), children are found through the applicant's tax unit,
+    Only the identified co-resident spouse contributes. As in SSI's own
+    deeming, support and alimony an ineligible spouse pays are deducted
+    before the allocations, from unearned income first (8-E p.12: "Deduct
+    support payments from the income of the ineligible spouse or parent
+    before determining the amount of income deemed"; 20 CFR
+    416.1161(a)(10)). Children are found through the applicant's tax unit,
     no allocation is skipped for a child who receives public
     income-maintenance payments (416.1163(b); both in PR 10146), and an
     ineligible spouse's student earned income is not excluded
@@ -54,10 +57,22 @@ def ia_ssa_smme_spouse_income(person, period):
     exclusion = person("ssi_blind_or_disabled_working_student_exclusion", period)
     not_ineligible = ia_ssa_smme_spouse_is_not_ineligible(person, period)
     spouse_exclusion = ia_ssa_spouse_value(person, period, exclusion) * not_ineligible
+    # 20 CFR 416.1161(a)(10) and 8-E p.12: support an ineligible spouse pays
+    # comes off before the allocations, from unearned income first and then
+    # from earned income (POMS SI 01320.145 C.3). These are the steps of
+    # SSI's ineligible_spouse_income_after_support. That helper tests
+    # is_ssi_ineligible_spouse, which is false for the spouse of an SMME
+    # applicant working above the SGA level, so Iowa applies them with its
+    # own spouse test.
+    support = max_(0, add(person, period, ["child_support_expense", "alimony_expense"]))
+    spouse_support = ia_ssa_spouse_value(person, period, support) * ~not_ineligible
+    spouse_unearned_before_support = ia_ssa_spouse_value(person, period, unearned)
+    spouse_unearned = max_(spouse_unearned_before_support - spouse_support, 0)
+    support_left = max_(spouse_support - spouse_unearned_before_support, 0)
     spouse_earned = max_(
-        ia_ssa_spouse_value(person, period, earned) - spouse_exclusion, 0
+        ia_ssa_spouse_value(person, period, earned) - spouse_exclusion - support_left,
+        0,
     )
-    spouse_unearned = ia_ssa_spouse_value(person, period, unearned)
     allocations = (
         add(person.tax_unit, period, ["ssi_ineligible_child_allocation_monthly"])
         * ~not_ineligible

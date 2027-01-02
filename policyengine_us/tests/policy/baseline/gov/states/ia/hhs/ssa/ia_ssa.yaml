@@ -4426,3 +4426,149 @@
     ia_ssa_care_countable_income: [0, 1_014]
     ia_ssa_ihhrc_participation: [0, 20]
     ia_ssa: [0, 380]
+
+- name: Case 127, court-ordered support a spouse pays is deducted before the 497 dollar deeming test.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 50
+        meets_ssi_disability_criteria:
+          2026: true
+        # Case 77's worker: SSDI of $900 and wages of $2,000 a month.
+        social_security_disability:
+          2026: 10_800
+        employment_income:
+          2026: 24_000
+        ia_ssa_category: SMME
+        ia_ssa_smme_coverage_eligible: true
+      person2:
+        age:
+          2026: 45
+        # A spouse earning $1,000 a month who pays $600 a month in child support.
+        employment_income:
+          2026: 12_000
+        child_support_expense:
+          2026: 7_200
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # 8-E p.12 deducts support "from the income of the ineligible spouse or
+    # parent before determining the amount of income deemed": 1,000 - 600 =
+    # 400 is not more than 497, so nothing is deemed, unlike Case 82, and the
+    # applicant's own income is (900 - 20) + (2,000 - 65) / 2 = 1,847.50.
+    # person2's own income is (1,000 - 20 - 65) / 2 = 457.50.
+    ia_ssa_smme_spousal_deeming_applies: [false, false]
+    ia_ssa_smme_countable_income: [1_847.5, 457.5]
+    ia_ssa: [1, 0]
+
+- name: Case 128, a spouse's wages net of the support the spouse pays are deemed to an SMME applicant.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 50
+        meets_ssi_disability_criteria:
+          2026: true
+        # Case 77's worker: SSDI of $900 and wages of $2,000 a month.
+        social_security_disability:
+          2026: 10_800
+        employment_income:
+          2026: 24_000
+        ia_ssa_category: SMME
+        ia_ssa_smme_coverage_eligible: true
+      person2:
+        age:
+          2026: 45
+        # A spouse earning $1,500 a month who pays $600 a month in child support.
+        employment_income:
+          2026: 18_000
+        child_support_expense:
+          2026: 7_200
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # 1,500 - 600 = 900 is more than 497, so 900 is deemed: (900 - 20) +
+    # (2,000 + 900 - 65) / 2 = 2,297.50, at least the two-person 2,164.
+    # person2's own income is (1,500 - 20 - 65) / 2 = 707.50.
+    ia_ssa_smme_spousal_deeming_applies: [true, false]
+    ia_ssa_smme_countable_income: [2_297.5, 707.5]
+    ia_ssa: [1, 0]
+
+- name: Case 129, support a spouse pays comes off the spouse's pension first and then wages before deeming to an SMME applicant.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 50
+        meets_ssi_disability_criteria:
+          2026: true
+        # Case 77's worker: SSDI of $900 and wages of $2,000 a month.
+        social_security_disability:
+          2026: 10_800
+        employment_income:
+          2026: 24_000
+        ia_ssa_category: SMME
+        ia_ssa_smme_coverage_eligible: true
+      person2:
+        age:
+          2026: 45
+        # A spouse with a $700 pension and $1,000 of wages a month who pays
+        # $900 a month in child support.
+        taxable_private_pension_income:
+          2026: 8_400
+        employment_income:
+          2026: 12_000
+        child_support_expense:
+          2026: 10_800
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # POMS SI 01320.145 C.3: the 900 comes off the 700 pension first, and the
+    # remaining 200 off the wages, leaving 800 of wages. 800 is more than
+    # 497, so it is deemed: (900 - 20) + (2,000 + 800 - 65) / 2 = 2,247.50.
+    # person2's own income is (700 - 20) + (1,000 - 65) / 2 = 1,147.50.
+    ia_ssa_smme_spousal_deeming_applies: [true, false]
+    ia_ssa_smme_countable_income: [2_247.5, 1_147.5]
