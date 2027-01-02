@@ -1804,7 +1804,7 @@ wheels = [
 
 [[package]]
 name = "policyengine-us"
-version = "2.306.73"
+version = "2.306.74"
 source = { editable = "." }
 dependencies = [
     { name = "microdf-python" },
