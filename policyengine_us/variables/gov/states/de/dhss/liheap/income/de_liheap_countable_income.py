@@ -71,22 +71,30 @@ class de_liheap_countable_income(Variable):
             axis=0,
             dtype=np.float64,
         )
+        net_profit = person("self_employment_income", period) + max_(
+            person("sstb_self_employment_income", period), 0
+        )
+        if period.start.year >= 2021:
+            net_profit = max_(net_profit, 0)
         counted_pay = spm_unit.sum(where(~excluded_earner, pay, 0))
+        counted_profit = spm_unit.sum(where(~excluded_earner, max_(net_profit, 0), 0))
+        for source in ["farm_operations_income", "farm_rent_income"]:
+            counted_profit += spm_unit.sum(
+                where(~excluded_earner, max_(person(source, period), 0), 0)
+            )
         # Remove excluded members' identifiable taxes before applying the cap.
         withholding = max_(
             paycheck
             - spm_unit.sum(where(excluded_earner, payroll_tax, 0) + excluded_state_tax),
             0,
         )
-        # An estimate can include tax on interest, but withholding cannot exceed
-        # the pay and pensions it is taken from. Manual 415 and 416 count
-        # pensions net after deductions.
-        withholding = where(supplied, withholding, min_(withholding, counted_pay))
-        net_profit = person("self_employment_income", period) + max_(
-            person("sstb_self_employment_income", period), 0
+        # An estimate can include tax on interest, so cap it at counted pay,
+        # pensions and business profit. Manual 418.3 counts self-employment at
+        # adjusted gross income. The estimated tax stands in for the half of
+        # self-employment tax that this takes off.
+        withholding = where(
+            supplied, withholding, min_(withholding, counted_pay + counted_profit)
         )
-        if period.start.year >= 2021:
-            net_profit = max_(net_profit, 0)
         city_earnings = where(
             person.household("in_wilmington", period),
             person("employment_income", period) + net_profit,

@@ -2165,8 +2165,8 @@
     heating_type: FUEL_OIL
     fuel_oil_expense: 2_000
   output:
-    # No wages means no estimated withholding. 15,000 exceeds
-    # floor(39,342 x .3774995) = 14,851, so oil band 4 pays 853.
+    # No pay, pension, retirement distribution or business profit means no estimated withholding.
+    # 15,000 exceeds floor(39,342 x .3774995) = 14,851, so oil band 4 pays 853.
     de_liheap_countable_income: 15_000.0000
     de_liheap: 853
 
@@ -2715,3 +2715,64 @@
   period: 2027
   input: *claimant_evidence
   output: {de_liheap: [649, 934, 934, 649, 934, 649, 934, 649]}
+
+- name: Delaware profit cap - two single filers and a married couple in 2026
+  period: 2026
+  input:
+    people:
+      low: {age: 40, self_employment_income: 20_000}
+      high: {age: 40, self_employment_income: 40_000}
+      earner: {age: 40, self_employment_income: 19_800}
+      spouse: {age: 40}
+    marital_units:
+      low: {members: [low]}
+      high: {members: [high]}
+      couple: {members: [earner, spouse]}
+    tax_units:
+      low: {members: [low]}
+      high: {members: [high]}
+      couple: {members: [earner, spouse]}
+    spm_units:
+      low: {members: [low], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      high: {members: [high], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      couple: {members: [earner, spouse], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+    households:
+      low: {members: [low], state_code: DE, in_wilmington: false}
+      high: {members: [high], state_code: DE, in_wilmington: false}
+      couple: {members: [earner, spouse], state_code: DE, in_wilmington: false}
+  # Manual 418.3 AGI = profit x (1 - .9235 x .153 / 2).
+  # 18,587.045 and 37,174.09 fall in single oil bands 4 and 8
+  # (14,851 to 19,769 and 34,522 to 39,342, lower bounds exclusive).
+  # 18,401.17455 falls in two-person band 3 (12,990 to 19,421).
+  output: {de_liheap: [853, 278, 1_432]}
+
+- name: Delaware profit cap - single filer in 2027
+  period: 2027
+  input:
+    age: 40
+    state_code: DE
+    in_wilmington: false
+    self_employment_income: 10_250
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_000
+  # Manual 418.3 AGI = 10,250 x (1 - .9235 x .153 / 2) = 9,525.8605625.
+  # Above 5,148 through 10,195, oil band 2 pays 1,560.
+  output: {de_liheap: 1_560}
+
+- name: Delaware profit cap - farm income a cent below, at and above estimated tax
+  period: 2026
+  input:
+    state_code: [DE, DE, DE]
+    age: [40, 40, 40]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [2_000, 2_000, 2_000]
+    taxable_interest_income: [100, 100, 100]
+    farm_operations_income: [0.99, 0, 0.50]
+    farm_rent_income: [0, 1, 0.51]
+    income_tax_before_credits: [1, 1, 1]
+    state_withheld_income_tax: [0, 0, 0]
+    employee_payroll_tax: [0, 0, 0]
+    excess_advance_ptc_repayment: [0, 0, 0]
+  # Interest plus farm income less the smaller of farm income and $1.
+  output:
+    de_liheap_countable_income: [100.0000, 100.0000, 100.0100]

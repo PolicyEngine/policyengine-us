@@ -1,6 +1,6 @@
 For Delaware LIHEAP, exclude the income of full-time college students under 22 who file separately when the return claiming them has a member at home. If the return is unknown, use the student's answer about living with the claimant, then look for a named parent or a plausible parent by age. With both answers missing, an outside claim can still give $1,432 instead of $570 in annual oil aid in 2026 or $934 instead of $649 in 2027.
 
-Cap estimated Delaware withholding at the wages, military basic pay and pensions of members whose income counts. Compare Florida energy burdens in cents and round each South Carolina income source to cents in 64-bit precision before summing countable income.
+Cap estimated Delaware withholding at the wages, military basic pay, pensions, retirement distributions and self-employment profit of members whose income counts. Compare Florida energy burdens in cents and round each South Carolina income source to cents in 64-bit precision before summing countable income.
 
 Keep missing `spm_unit_paycheck_withholdings` answers in Delaware LIHEAP and missing `is_citizen_or_legal_immigrant` answers in New Jersey LIHEAP independent across households.
 
