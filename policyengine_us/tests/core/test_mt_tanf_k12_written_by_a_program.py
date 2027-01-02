@@ -81,6 +81,8 @@ def grants(students, written):
         ("leaver of 18", False, 6_900),
         ("trainee from September", False, 6_900),
         # In K-12 or nothing written: six months under 18, July and August.
+        # Without an entry the training isn't known, so this is the amount for a
+        # student who left school. Entering the training months gives 12 x $575.
         ("trainee from September", True, 4_600),
         ("trainee from September", None, 4_600),
     ],
