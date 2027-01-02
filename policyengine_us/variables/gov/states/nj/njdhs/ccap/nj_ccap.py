@@ -5,10 +5,14 @@ from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_acti
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
+)
 
 
 class nj_ccap(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     unit = USD
     label = "New Jersey CCAP benefit amount"
@@ -37,13 +41,19 @@ class nj_ccap(Variable):
             | (weekly_days > 0)
         )
         maximum = person("nj_ccap_maximum_monthly_benefit", period) * in_care
-        family_bill = spm_unit(
-            "spm_unit_pre_subsidy_childcare_expenses", period.this_year
-        ).astype(np.float64)
+        family_bill = (
+            annual_charge_cents(
+                spm_unit("spm_unit_pre_subsidy_childcare_expenses", period.this_year)
+            )
+            / 100
+        )
         # An automatic split of the family bill is not a reported charge.
         reported = reports_childcare_charge(person, period.this_year)
-        charges = person("pre_subsidy_childcare_expenses", period.this_year).astype(
-            np.float64
+        charges = (
+            annual_charge_cents(
+                person("pre_subsidy_childcare_expenses", period.this_year)
+            )
+            / 100
         )
         receiving_care = maximum > 0
         active = person("nj_ccap_child_in_active_authorization", period)
@@ -51,9 +61,16 @@ class nj_ccap(Variable):
         protected_only = has_authorization & ~meets_activity_requirements(
             spm_unit, period, parameters
         )
-        # An unscheduled sibling can still account for the shared bill.
-        sibling = person("is_child", period.this_year) | person(
-            "is_tax_unit_dependent", period.this_year
+        # A capable adult can report the family bill even when claimed as
+        # a dependent. Keep dependents who need care and eligible older children.
+        eligible_child = person("nj_ccap_eligible_child", period)
+        sibling = (
+            eligible_child
+            | person("is_child", period.this_year)
+            | (
+                person("is_tax_unit_dependent", period.this_year)
+                & person("is_incapable_of_self_care", period.this_year)
+            )
         )
         ambiguous_pooled = (
             protected_only
@@ -67,7 +84,6 @@ class nj_ccap(Variable):
                 spm_unit, period, parameters, pooled=True
             )
         itemized = spm_unit.any(reported & in_care)
-        eligible_child = person("nj_ccap_eligible_child", period)
         # A charge for an excluded sibling is outside the benefit even
         # without a schedule. A parent's entry can represent the family bill.
         excluded = sibling & ~eligible_child
@@ -78,7 +94,18 @@ class nj_ccap(Variable):
                 0,
             )
         )
-        remaining_bill = max_(family_bill - uncovered_charges, 0)
+        # Even if several prices are missing, the excess at a known
+        # provider cannot be spent at a sibling's provider (CC-230).
+        excess = spm_unit.sum(
+            where(
+                reported & receiving_care,
+                max_(charges / MONTHS_IN_YEAR - maximum, 0),
+                0,
+            )
+        )
+        remaining_bill = max_(
+            (family_bill - uncovered_charges) / MONTHS_IN_YEAR - excess, 0
+        )
         # An active authorization identifies the place taking the balance.
         # Without it, keep the pooled estimate for an incomplete split.
         missing = receiving_care & ~reported
@@ -109,7 +136,7 @@ class nj_ccap(Variable):
             itemized & ~incomplete,
             spm_unit.sum(min_(max_(charges, 0) / MONTHS_IN_YEAR, maximum)),
             min_(
-                remaining_bill / MONTHS_IN_YEAR,
+                remaining_bill,
                 spm_unit.sum(where(reported & (charges == 0), 0, maximum)),
             ),
         )

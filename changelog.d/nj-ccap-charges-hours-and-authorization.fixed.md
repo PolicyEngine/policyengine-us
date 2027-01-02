@@ -1,8 +1,10 @@
-In New Jersey's Child Care Assistance Program, cap each covered child's charge at that child's rate when the family reports all charges and care schedules, then subtract one family copayment.
+In New Jersey's Child Care Assistance Program, deduct the part of each known charge above the child's rate even when other prices are missing. Subtract one family copayment. In 2027, a $53,988 charge on a $54,000 bill for three authorized preschoolers leaves $15,199.92 payable.
 Subtract charges for children outside the program even when the family leaves their care schedules blank.
-Ignore a parent's copy of the family bill when adding children's charges. Assign the balance to an authorized child only when no other child's charge is missing.
+Treat a capable adult parent's copy of the family bill as a family expense even if the parent is a tax dependent. Assign the balance to an authorized child only when no other child's charge is missing.
 Exclude free places from the combined ceiling. In 2027, one free place among three authorized preschoolers leaves at most $30,375.84 on a $54,000 bill. With no charges entered the estimate is $45,563.76, even if only one place costs money and its limit is $15,187.92.
-Keep the previous pooled estimate when an eligible sibling's schedule is missing or reduced hours protect only some places and the bill leaves their costs unresolved. A sibling without a schedule can still account for the bill.
+Estimate the unresolved balance jointly. In 2025, a $24,000 preschool charge on a $30,000 bill leaves up to $21,126.89 payable. If an excluded sibling accounts for half the balance, entering the split gives $18,126.89.
+In 2027, entering only a $12 charge on the three-place bill still gives $45,563.76 even if the actual split allows $15,199.92. Enter each child's charge, including zero for free care.
 Use 25 weekly work hours at renewal through September 2024 and 20 from October 2024.
 For enrolled families with missing authorization status, keep the earlier 20-hour estimate in 2024.
+A missing authorization beside an explicit renewal can still give $2,550 instead of $10,200 in 2024. Enter each child's authorization status.
 Keep authorized children covered when a parent's hours fall below the threshold between reviews.
