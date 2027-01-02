@@ -60,13 +60,19 @@ def _excluded_adult(person, period, parameters):
     grandparent = linked_child_count(person, year, raises) > 0
     both_known = ~person.spm_unit.any(child & ((first < 0) | (second < 0)))
     count_known = reported(person, "own_children_in_household", year)
-    # The state application defines the family as the adults and children
-    # in the same house and lets the family list its members. A dependent
-    # student on the parents' return stays in it.
-    own_student = (
+    # The state application lets other adults be a separate eligibility group.
+    # The model keeps a full-time student in the group of the parents who
+    # claim the student.
+    child_of_raiser = (first >= 0) & raises[first] & (unit[first] == unit)
+    child_of_raiser |= (second >= 0) & raises[second] & (unit[second] == unit)
+    on_parents_return = person.tax_unit.any(raises) & (
         person("is_tax_unit_dependent", year)
-        & person("is_full_time_college_student", year)
-        & person.tax_unit.any(raises)
+        | ~person("is_tax_unit_head_or_spouse", year)
+        | child_of_raiser
+    )
+    claimed = child_of_raiser & person("claimed_as_dependent_on_another_return", year)
+    own_student = person("is_full_time_college_student", year) & (
+        on_parents_return | claimed
     )
     return (
         adult

@@ -53,8 +53,8 @@
       <<: *people
       pupil: {<<: *weekly, childcare_attending_days_per_month: 0}
       older: {<<: *paid, childcare_attending_days_per_month: 1}
-  # FSU §4.1: the dependent college student stays in the three-person
-  # family even without care. 55,000 < 64,459.92, so under CCDF §3.1.1
+  # FSU 4.1 allows the student in the parents' group, and the model keeps
+  # the student there. 55,000 < 64,459.92, so under CCDF §3.1.1
   # 35 x 264 - .04 x 55,000 = 7,040. One day adds 28 x 12 = 336.
   output: {ar_sra: [7040.0000, 7376.0000]}
 
@@ -78,8 +78,8 @@
       <<: *people
       pupil: {<<: *weekly, age: 17}
       older: {<<: *paid, age: 19, childcare_days_per_week: 3}
-  # FSU §4.1: at 19 the dependent college student stays in the three-person
-  # family. 55,000 < 64,459.92, so under CCDF §3.1.1 the toddler receives
+  # FSU 4.1 allows the student in the parents' group, and the model keeps
+  # the student there. 55,000 < 64,459.92, so under CCDF §3.1.1 the toddler receives
   # 35 x 264 - .04 x 55,000 = 7,040. At 17 FSU §5.6.1 adds 28 x 156.
   output: {ar_sra: [11408.0000, 7040.0000]}
 
@@ -142,7 +142,8 @@
     spm_units: *four
     households:
       one: &pulaski {members: [mother, father, child, son], state_code: AR, county_str: PULASKI_COUNTY_AR}
-  # FSU §4.1 and the October 2024 application p. 2 include the student.
+  # FSU 4.1 allows the student in the parents' group, and the model keeps
+  # the student there.
   # 60% x 90,280 < 70,000 < 85% x 90,280 = 76,738. Statewide rates
   # give .70 x 35 x 264 = 6,468. Copay 2,772 < .04 x 70,000 = 2,800.
   output: {ar_sra: 6468.0000}
@@ -159,7 +160,8 @@
     spm_units: *single
     households:
       one: {<<: *pulaski, members: [parent, toddler, daughter]}
-  # FSU §4.1 includes the student. 55,000 < 64,459.92 for three.
+  # FSU 4.1 allows the student in the parents' group, and the model keeps
+  # the student there. 55,000 < 64,459.92 for three.
   # Statewide rate and CCDF §3.1.1 give 35 x 264 - .04 x 55,000 = 7,040.
   output: {ar_sra: 7040.0000}
 
@@ -291,3 +293,100 @@
   # One weekly hour below the cap subtracts 35 x 52 / 7 = 260.
   # One above still pays 35 x 264.
   output: {ar_sra: [8980.0000, 9240.0000]}
+
+- <<: *case
+  name: SRA student group with only the toddler flagged on a married return
+  input: &married
+    people: &married_people
+      mother: *worker
+      father: &father {<<: *worker, age: 43, person_id: 2}
+      child: {<<: *toddler, person_id: 3, parent_2_id: 2}
+      son: &son {age: 19, person_id: 4, parent_1_id: 1, parent_2_id: 2, is_full_time_college_student: true}
+    marital_units: &marriages
+      couple: {members: [mother, father]}
+      young: {members: [child]}
+      older: {members: [son]}
+    tax_units: *four
+    spm_units: *four
+    households:
+      one: *pulaski
+  # FSU 4.1 allows four members. 70,000 < .85 x 90,280 = 76,738.
+  # Statewide rate: .70 x 35 x 264 = 6,468 since 2,772 < .04 x 70,000.
+  output: {ar_sra: 6468.0000}
+
+- <<: *case
+  name: SRA student group with both flags beside a family with neither
+  input: &neighbors
+    people: &neighbors_people
+      <<: *married_people
+      son: {<<: *son, is_tax_unit_dependent: true}
+      mom: {<<: *worker, person_id: 5}
+      dad: {<<: *father, person_id: 6}
+      infant: {age: 2, person_id: 7, parent_1_id: 5, parent_2_id: 6, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 22, pre_subsidy_childcare_expenses: 12_000}
+      student: {<<: *son, person_id: 8, parent_1_id: 5, parent_2_id: 6}
+    marital_units:
+      <<: *marriages
+      parents: {members: [mom, dad]}
+      little: {members: [infant]}
+      big: {members: [student]}
+    tax_units: &two_returns
+      <<: *four
+      two: &second_return {members: [mom, dad, infant, student]}
+    spm_units: *two_returns
+    households:
+      one: *pulaski
+      two: &second_home {<<: *pulaski, members: [mom, dad, infant, student]}
+  # Both groups have four members. .70 x 35 x 264 = 6,468 each,
+  # with a 2,772 copay below the 2,800 cap under CCDF 3.1.1.
+  output: {ar_sra: [6468.0000, 6468.0000]}
+
+- <<: *case
+  name: SRA student group without flags first and both flags second
+  input:
+    <<: *neighbors
+    tax_units: &reverse
+      two: *second_return
+      one: {members: [mother, father, child, son]}
+    spm_units: *reverse
+    households:
+      two: *second_home
+      one: *pulaski
+  # Order cannot change the statewide .70 x 35 x 264 = 6,468 per family.
+  output: {ar_sra: [6468.0000, 6468.0000]}
+
+- <<: *case
+  name: SRA student group with a claimed student filing separately
+  input: &own_return
+    <<: *three
+    people:
+      <<: *three_people
+      daughter:
+        <<: &filing_student {age: 20, person_id: 3, parent_1_id: 1, own_children_in_household: 0, is_full_time_college_student: true}
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      family: {members: [parent, toddler]}
+      filer: {members: [daughter]}
+  # FSU 4.1 allows three members. 55,000 < 64,459.92, so CCDF 3.1.1
+  # gives 35 x 264 - .04 x 55,000 = 7,040.
+  output: {ar_sra: 7040.0000}
+
+- <<: *case
+  name: SRA student group with an independent student filing separately
+  input:
+    <<: *own_return
+    people:
+      <<: *three_people
+      daughter: *filing_student
+  # Separate under FSU 4.1. 55,000 > .85 x .68 x 90,280 = 52,181.84.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA student group with only the toddler flagged on a lone parent's return
+  input:
+    <<: *three
+    people:
+      <<: *three_people
+      daughter: {<<: *filing_student, age: 19}
+  # Three members under the model's FSU 4.1 choice. 55,000 < 64,459.92,
+  # so CCDF 3.1.1 gives 35 x 264 - .04 x 55,000 = 7,040.
+  output: {ar_sra: 7040.0000}
