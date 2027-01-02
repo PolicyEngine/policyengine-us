@@ -26,8 +26,17 @@ def entered_pay(person, year, variable):
     annual = np.asarray(person(annual_variable, year), dtype=np.float64)
     # Allow a dollar for rounding when reconciling each person's total.
     cents = np.rint(amounts * 100).astype(np.int64)
-    difference = cents.sum(axis=0) - np.rint(annual * 100).astype(np.int64)
-    return np.all(amounts >= 0, axis=0) & (np.abs(difference) <= 100)
+    annual_cents = np.rint(annual * 100).astype(np.int64)
+    matches = np.abs(cents.sum(axis=0) - annual_cents) <= 100
+    # SSI reconciles the sum of stored payments. SNAP follows that budget
+    # for a person alone on monthly SSI, even when the two sums differ.
+    ssi_matches = np.abs(np.rint(amounts.sum(axis=0) * 100) - annual_cents) <= 100
+    if np.any(matches != ssi_matches):
+        ssi_adult = person("is_ssi_aged_blind_disabled", year) & ~person(
+            "is_child", year
+        )
+        matches = where(ssi_adult, ssi_matches, matches)
+    return np.all(amounts >= 0, axis=0) & matches
 
 
 def alone_with_ssi_by_month(person, year):
@@ -186,7 +195,7 @@ class snap_counts_pay_by_month(Variable):
             left_out = left_out_students(person, period, parameters)
             counted = ~(spm_unit.project(grant) & left_out)
 
-        # SSI, cash aid and the three-month time limit still use yearly inputs.
+        # counted_pay handles people alone with monthly SSI separately.
         # Pennsylvania's calculated grants go by the month.
         # For an NJ parent and child in 2024, missing nine $425 grants would
         # give $4,818 instead of $4,203, farther off than the yearly $4,065.

@@ -1914,3 +1914,48 @@
     # 5 x (298 - 106) + 4 x (298 - 154) + (306 - 103) + 2 x (306 - 151).
     snap_counts_pay_by_month: true
     snap: 2049
+
+- name: Separate SNAP and SSI reconciliation of wages in unrelated Kansas homes
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 34
+        employment_income: 126001.24
+        monthly_employment_income: &monthly_cents {2026-01: 10500.02, 2026-02: 10500.02, 2026-03: 10500.02, 2026-04: 10500.02, 2026-05: 10500.02, 2026-06: 10500.02, 2026-07: 10500.02, 2026-08: 10500.02, 2026-09: 10500.02, 2026-10: 10500.02, 2026-11: 10500.02, 2026-12: 10500.02}
+      senior:
+        age: 70
+        employment_income: 126001.24
+        monthly_employment_income: *monthly_cents
+    tax_units: &separate_units
+      first: {members: [worker]}
+      second: {members: [senior]}
+    spm_units: *separate_units
+    households: &separate_homes
+      first: {members: [worker], state_code: KS}
+      second: {members: [senior], state_code: KS}
+  output:
+    # SNAP sums 12 x $10,500.02 to $126,000.24, exactly $1 short.
+    # SSI rounds the sum of stored amounts to $126,000.23, $1.01 short.
+    snap_counts_pay_by_month: [true, false]
+    ssi_counts_pay_by_month: [false, false]
+
+- name: Separate SNAP and SSI reconciliation of unemployment in unrelated Kansas homes
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 34
+        unemployment_compensation: 126001.24
+        monthly_unemployment_compensation: *monthly_cents
+      senior:
+        age: 70
+        unemployment_compensation: 126001.24
+        monthly_unemployment_compensation: *monthly_cents
+    tax_units: *separate_units
+    spm_units: *separate_units
+    households: *separate_homes
+  output:
+    # The same $1 and $1.01 differences apply to unemployment pay.
+    snap_counts_pay_by_month: [true, false]
+    ssi_counts_pay_by_month: [false, false]
