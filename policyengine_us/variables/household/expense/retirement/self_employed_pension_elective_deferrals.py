@@ -11,7 +11,10 @@ class self_employed_pension_elective_deferrals(Variable):
         "The person's allowable elective deferrals to their own self-employed "
         "retirement plan for the tax year under section 402(g)(3), including "
         "designated Roth deferrals. Exclude employer contributions. Enter zero "
-        "for employer contributions only. If omitted (-1), the saver's credit "
+        "for employer contributions only. This total caps regular deferrals "
+        "first and then age catch-ups across all businesses. Report its Roth "
+        "share in self_employed_pension_roth_elective_deferrals. If omitted "
+        "(-1), the deduction assumes unused deductible room and the saver's credit "
         "counts deductible contributions up to the unused workplace deferral "
         "limit. Other negative entries count as zero."
     )

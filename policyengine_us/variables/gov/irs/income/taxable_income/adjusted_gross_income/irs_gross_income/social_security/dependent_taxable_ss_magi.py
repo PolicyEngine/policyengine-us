@@ -112,7 +112,9 @@ def amount_in_whole_cents(person, period, parameters, name):
 
     if name == "irs_employment_income":
         wages = total(["employment_income"]) - total(["pre_tax_contributions"])
-        parts = max_(0, wages) + total(["md_famli_employer_pickup"])
+        parts = max_(0, wages) + total(
+            ["md_famli_employer_pickup", "co_famli_employer_pickup"]
+        )
     elif name == "pre_tax_contributions":
         parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
     elif name in AMOUNTS_WITH_PARTS:

@@ -1,0 +1,414 @@
+# HAR 17-798.2, Exhibits I and III. Each column includes its upper limit.
+# The state plan (p. 154) applies the share to the capped bill per child.
+- name: Home 1, family of three at the zero-share ceiling
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 9012
+        weekly_hours_worked_before_lsr: 40
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      sibling: &sibling
+        age: 8
+        immigration_status: CITIZEN
+    tax_units:
+      tax: {members: &members [parent, child, sibling]}
+    spm_units:
+      unit: &earnings_only
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+        # Earnings are the entire income at the $751 boundary.
+        takes_up_tanf_if_eligible: false
+    households:
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: 7200.0000  # 9,012 / 12 = 751, so 12 x 600.
+
+- name: Home 2, one cent into the ten percent band
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 9012.12}
+  output:
+    hi_child_care_subsidies: 6480.0000  # 751.01 > 751, so 90% x 7,200.
+
+- name: Home 3, family home with half the payment covered
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &half
+    <<: *home
+    spm_units:
+      unit: &unit {members: *members, spm_unit_pre_subsidy_childcare_expenses: 7200}
+    people: &half_people
+      <<: *people
+      parent: {<<: *parent, employment_income: 24000}
+  output:
+    hi_child_care_subsidies: 3600.0000  # 1,878 < 2,000 <= 2,253, so 50% x 7,200.
+
+- name: Home 4, highest family share
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &high
+    <<: *home
+    spm_units:
+      unit: *unit
+    people:
+      <<: *people
+      parent: &high_parent {<<: *parent, employment_income: 43500}
+  output:
+    hi_child_care_subsidies: 720.0000  # 3,004 < 3,625 <= 3,927, so 10% x 7,200.
+
+- name: Home 5, exactly at the income ceiling
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *high
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 47124}
+  output:
+    hi_child_care_subsidies: 720.0000  # 47,124 / 12 = 3,927, so 10% x 7,200.
+
+- name: Home 6, one cent above the income ceiling
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *high
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 47124.12}
+  output:
+    hi_child_care_subsidies: 0.0000  # 3,927.01 > 3,927 excludes the family.
+
+- name: Home 7, the share applies to a bill below the maximum
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *high
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 4800}
+  output:
+    hi_child_care_subsidies: 480.0000  # 12 x (400 - 90% x 400).
+
+- name: Home 8, licensed preschool center
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &center
+    <<: *home
+    people:
+      <<: *half_people
+      child: &center_child {<<: *child, hi_ccap_provider_category: LICENSED_CENTER_OR_GROUP_HOME}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 9600}
+  output:
+    hi_child_care_subsidies: 4050.0000  # 12 x 50% x min(800, 675).
+
+- name: Home 9, licensed center infant
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &infant
+    people:
+      parent: &infant_parent {<<: *parent, employment_income: 21000}
+      child: &baby {<<: *center_child, age: 1}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 18000}
+    households:
+      household: {members: [parent, child], state_code: HI}
+  output:
+    hi_child_care_subsidies: 8370.0000  # 1,496 < 1,750 <= 1,796, so 12 x 50% x 1,395.
+
+- name: Home 10, accredited center uses the same infant row
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *infant
+    people:
+      parent: *infant_parent
+      child: {<<: *baby, hi_ccap_provider_category: ACCREDITED_CENTER}
+  output:
+    hi_child_care_subsidies: 8370.0000  # HAR 17-798.2-12(a)(1)(B), 12 x 50% x 1,395.
+
+- name: Home 11, family home in the second hours band
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &short {<<: *child, childcare_hours_per_week: 15}
+  output:
+    hi_child_care_subsidies: 6408.0000  # 15 x 52 / 12 = 65 hours, 12 x 534.
+
+- name: Home 12, fractional hours below 61
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, childcare_hours_per_week: 14}
+  output:
+    hi_child_care_subsidies: 4008.0000  # 14 x 52 / 12 = 60.67 hours, 12 x 334.
+
+- name: Home 13, family home in the lowest hours band
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, childcare_hours_per_week: 5}
+  output:
+    hi_child_care_subsidies: 1608.0000  # 5 x 52 / 12 = 21.67 hours, 12 x 134.
+
+- name: Home 14, family home and licensed after-school care
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *half_people
+      child: {<<: *child, pre_subsidy_childcare_expenses: 7200}
+      sibling:
+        <<: *sibling
+        hi_ccap_provider_category: LICENSED_BEFORE_AFTER_SCHOOL
+        childcare_hours_per_week: 10
+        pre_subsidy_childcare_expenses: 1800
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 9000}
+  output:
+    hi_child_care_subsidies: 4416.0000  # 43.33 school hours, 12 x 50% x (600 + 136).
+
+- name: Home 15, protective services waive the income test
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    <<: *high
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 60000}
+      child: {<<: *child, receives_or_needs_protective_services: true}
+  output:
+    hi_child_care_subsidies: 6552.0000  # Above 3,927 retain the fallback, 91% x 7,200.
+
+- name: Home 4 in 2019, final year of Exhibit III
+  period: 2019
+  absolute_error_margin: 0.001
+  input: *high
+  output:
+    hi_child_care_subsidies: 720.0000  # 12 x 10% x 600.
+    hi_ccap: {2019-12: 60.0000}  # 10% x 600.
+
+- name: Home 8 in 2019, revised preschool rate
+  period: 2019
+  absolute_error_margin: 0.001
+  input: *center
+  output:
+    hi_child_care_subsidies: 4440.0000  # 12 x 50% x 740.
+
+- name: Home 9 in 2019, revised infant rate
+  period: 2019
+  absolute_error_margin: 0.001
+  input: *infant
+  output:
+    hi_child_care_subsidies: 8940.0000  # 12 x 50% x 1,490.
+
+- name: Home 8 before the December 31 rate change
+  period: 2017
+  absolute_error_margin: 0.001
+  input: *center
+  output:
+    hi_ccap: {2017-12: 337.5000}  # December 1 rate, 50% x 675.
+
+- name: Home 8 after the December 31 rate change
+  period: 2018
+  absolute_error_margin: 0.001
+  input: *center
+  output:
+    hi_ccap: {2018-01: 370.0000}  # January 1 rate, 50% x 740.
+
+- name: Home 4 in January 2020 keeps the later scale
+  period: 2020
+  absolute_error_margin: 0.001
+  input: *high
+  output:
+    hi_ccap: {2020-01: 570.0000}  # 600 - 5% x 600.
+
+- name: Homes 4 and 11 together
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *high_parent
+      child: *child
+      sibling: *sibling
+      other_parent: *parent
+      other_child: *short
+      other_sibling: *sibling
+    tax_units:
+      tax: {members: *members}
+      other_tax: {members: &others [other_parent, other_child, other_sibling]}
+    spm_units:
+      unit: *unit
+      other_unit: &other_unit {<<: *earnings_only, members: *others}
+    households:
+      household: {members: *members, state_code: HI}
+      other_household: {members: *others, state_code: HI}
+  output:
+    hi_child_care_subsidies: [720.0000, 6408.0000]  # 12 x [10% x 600, 534].
+
+- name: Homes 11 and 4 together in reverse order
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *parent
+      other_child: *short
+      other_sibling: *sibling
+      parent: *high_parent
+      child: *child
+      sibling: *sibling
+    tax_units:
+      other_tax: {members: *others}
+      tax: {members: *members}
+    spm_units:
+      other_unit: *other_unit
+      unit: *unit
+    households:
+      other_household: {members: *others, state_code: HI}
+      household: {members: *members, state_code: HI}
+  output:
+    hi_child_care_subsidies: [6408.0000, 720.0000]  # 12 x [534, 10% x 600].
+
+- name: Home 3 in 2020
+  period: 2020
+  input: *half
+  output:
+    hi_child_care_subsidies: 7200.0000  # Below the guideline, 12 x 600.
+
+- name: Home 8 in 2020
+  period: 2020
+  input: *center
+  output:
+    hi_child_care_subsidies: 9540.0000  # Below the guideline, 12 x 795.
+
+- name: Home 3 in 2021
+  period: 2021
+  input: *half
+  output:
+    hi_child_care_subsidies: 7200.0000  # Zero share under both schedules, 12 x 600.
+
+- name: Home 8 in 2021
+  period: 2021
+  input: *center
+  output:
+    hi_child_care_subsidies: 9540.0000  # Zero share under both schedules, 12 x 795.
+
+- name: Home 3 in 2026
+  period: 2026
+  input: *half
+  output:
+    hi_child_care_subsidies: 7200.0000  # Income waiver, 12 x 600.
+
+- name: Home 8 in 2026
+  period: 2026
+  input: *center
+  output:
+    hi_child_care_subsidies: 9540.0000  # Income waiver, 12 x 795.
+
+- name: January 2016 inclusive ceilings, blank columns and additional people
+  period: 2016-01
+  absolute_error_margin: 0.001
+  input: &limits
+    people:
+      a: {}
+      b: {}
+      c: {}
+      d: {}
+      e: {}
+      f: {}
+      g: {}
+      h: {}
+      i: {}
+    households:
+      home_a: {members: [a], state_code: HI}
+      home_b: {members: [b], state_code: HI}
+      home_c: {members: [c], state_code: HI}
+      home_d: {members: [d], state_code: HI}
+      home_e: {members: [e], state_code: HI}
+      home_f: {members: [f], state_code: HI}
+      home_g: {members: [g], state_code: HI}
+      home_h: {members: [h], state_code: HI}
+      home_i: {members: [i], state_code: HI}
+    spm_units:
+      unit_a: {members: [a], spm_unit_size: 3, hi_ccap_countable_income: 3927}
+      unit_b: {members: [b], spm_unit_size: 3, hi_ccap_countable_income: 3927.01}
+      unit_c: {members: [c], spm_unit_size: 16, hi_ccap_countable_income: 7574}
+      unit_d: {members: [d], spm_unit_size: 16, hi_ccap_countable_income: 7574.01}
+      unit_e: {members: [e], spm_unit_size: 9, hi_ccap_countable_income: 5831}
+      unit_f: {members: [f], spm_unit_size: 9, hi_ccap_countable_income: 5831.01}
+      unit_g: {members: [g], spm_unit_size: 9, hi_ccap_countable_income: 6592}
+      unit_h: {members: [h], spm_unit_size: 16, hi_ccap_countable_income: 2733}
+      unit_i: {members: [i], spm_unit_size: 16, hi_ccap_countable_income: 2733.01}
+  output:
+    # Size 3 ends at 3,927 and size 16 at 7,434 + 140 = 7,574.
+    hi_ccap_income_eligible: [true, false, true, false, true, true, true, true, true]
+    # Size 9 ends at 80%. Size 16 has 0% through 2,581 + 152 and 50% at its limit.
+    spm_units:
+      unit_c: {hi_ccap_copay_rate: 0.5000}
+      unit_e: {hi_ccap_copay_rate: 0.7000}
+      unit_f: {hi_ccap_copay_rate: 0.8000}
+      unit_g: {hi_ccap_copay_rate: 0.8000}
+      unit_h: {hi_ccap_copay_rate: 0.0000}
+      unit_i: {hi_ccap_copay_rate: 0.1000}
+
+- name: January 2021 keeps the median income test and poverty guideline bands
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input: *limits
+  output:
+    # All below 85% of SMI. Sizes 3, 16 and 9 fall in the 6%, 0% and 2–3% bands.
+    hi_ccap_income_eligible: [true, true, true, true, true, true, true, true, true]
+    hi_ccap_copay_rate: [0.0600, 0.0600, 0.0000, 0.0000, 0.0200, 0.0200, 0.0300, 0.0000, 0.0000]
+
+- name: January 2016 family home hours at and just below each floor
+  period: 2016-01
+  input: &hours
+    people:
+      a: &care
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        hi_ccap_monthly_care_hours: 97
+      b: {<<: *care, hi_ccap_monthly_care_hours: 96.99}
+      c: {<<: *care, hi_ccap_monthly_care_hours: 61}
+      d: {<<: *care, hi_ccap_monthly_care_hours: 60.99}
+      e: {<<: *care, hi_ccap_monthly_care_hours: 25}
+      f: {<<: *care, hi_ccap_monthly_care_hours: 24.99}
+      g: {<<: *care, hi_ccap_monthly_care_hours: 1}
+      h: {<<: *care, hi_ccap_monthly_care_hours: 0.99}
+    households:
+      household: {members: [a, b, c, d, e, f, g, h], state_code: HI}
+  output:
+    # Exhibit I pays 600 from 97 hours, 534 from 61, 334 from 25 and 134 from 1.
+    hi_ccap_maximum_monthly_rate: [600.0000, 534.0000, 534.0000, 334.0000, 334.0000, 134.0000, 134.0000, 0.0000]
+
+- name: January 2021 family home keeps two hours bands
+  period: 2021-01
+  input: *hours
+  output:
+    # The replacement exhibit pays 600 from 87 hours and 334 from 1.
+    hi_ccap_maximum_monthly_rate: [600.0000, 600.0000, 334.0000, 334.0000, 334.0000, 334.0000, 334.0000, 0.0000]

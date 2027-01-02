@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_dependent_care_deduction import (
+    earnings_after_care,
+)
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_earned_income import (
     ordinary_countable_earned_income,
@@ -85,9 +88,7 @@ def _passes_temporary_disregard_income_test(spm_unit, period, parameters, candid
         member * person("tanf_gross_unearned_income", period)
     )
     earned = ordinary_countable_earned_income(spm_unit, period, parameters)
-    earned_after_care = max_(
-        earned - spm_unit("ok_tanf_dependent_care_deduction", period), 0
-    )
+    earned_after_care = earnings_after_care(spm_unit, period, earned)
     ordinary_countable = (
         earned_after_care
         + unearned_income

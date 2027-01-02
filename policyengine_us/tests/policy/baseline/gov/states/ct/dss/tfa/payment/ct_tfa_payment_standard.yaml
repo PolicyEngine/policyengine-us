@@ -244,3 +244,57 @@
     # Round $21,640 / 12 up to $1,804, then 55% up to $993.
     # Round 73% of $993 ($724.89) up to $725.
     ct_tfa_payment_standard: 725
+
+- name: Region B family of three in 1997-01
+  period: 1997-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {1997: 35}}
+      child: {age: {1997: 7}}
+      sibling: {age: {1997: 4}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {1997: CT}, ct_tfa_region: REGION_B}
+  output:
+    ct_tfa_unit_size: 3
+    ct_tfa_payment_standard: 543
+    # October 1996: ($7,740 + 2 x $2,620) / 12.
+    ct_tfa_fpg: 1081.6666666666667
+
+- name: Region B family of three in 2010-06
+  period: 2010-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2010: 35}}
+      child: {age: {2010: 7}}
+      sibling: {age: {2010: 4}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2010: CT}, ct_tfa_region: REGION_B}
+  output:
+    ct_tfa_unit_size: 3
+    ct_tfa_payment_standard: 543
+    # October 2009: ($10,830 + 2 x $3,740) / 12.
+    ct_tfa_fpg: 1525.8333333333333
+
+- name: Region B family of three in 2010-07
+  period: 2010-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2010: 35}}
+      child: {age: {2010: 7}}
+      sibling: {age: {2010: 4}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2010: CT}, ct_tfa_region: REGION_B}
+  output:
+    ct_tfa_unit_size: 3
+    ct_tfa_payment_standard: 543
+    # October 2009: ($10,830 + 2 x $3,740) / 12.
+    ct_tfa_fpg: 1525.8333333333333

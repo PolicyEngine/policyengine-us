@@ -39,11 +39,18 @@ class oh_owf_in_assistance_group(Variable):
         # An unlinked minor might be the adult child's own child.
         unknown_parent = person.spm_unit.any(minor & ~has_parent_ids(person, year))
         parent = is_parent_of_child_in_spm_unit(person, year, minor)
-        adult_child = (
-            lives_with_parent
-            & (age >= p.student)
-            & ~unknown_parent
-            & ~parent
-            & ~person("is_pregnant", period)
-        )
-        return member & ~adult_child
+        adult_child = lives_with_parent & (age >= p.student) & ~unknown_parent
+        # A relative asks for aid instead of a parent. So if each minor lives with
+        # a parent, that parent's own parents and their spouses stay out.
+        grandparent = np.zeros(person.count, dtype=bool)
+        for index in (first, second):
+            linked = parent & member & (index >= 0) & (units[index] == units)
+            grandparent[index[linked]] = True
+        grandparent &= ~parent
+        filer = person("is_tax_unit_head_or_spouse", year)
+        # A spouse in another home isn't a relative in this one.
+        spouse_unit = person.tax_unit.max(where(grandparent & filer, units, -1))
+        relative = grandparent | (filer & (spouse_unit == units))
+        relative &= ~person.spm_unit.any(minor & ~lives_with_parent)
+        outside = (adult_child | relative) & ~parent & ~person("is_pregnant", period)
+        return member & ~outside

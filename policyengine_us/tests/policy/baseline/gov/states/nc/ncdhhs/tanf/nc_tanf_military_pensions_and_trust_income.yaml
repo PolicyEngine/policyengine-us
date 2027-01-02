@@ -1,0 +1,272 @@
+- name: Military retirement pay counts under .0408(d)(4)
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 x 12 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: A total in another household cannot erase military pay
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+      retiree: {age: 33, person_id: 3, military_retirement_income: 3_600}
+      dependent: {age: 7, person_id: 4, parent_1_id: 3}
+      adult: {age: 33, person_id: 5}
+      minor: {age: 7, person_id: 6, parent_1_id: 5}
+      neighbor: {age: 33, person_id: 7, military_retirement_pay: 3_600}
+      youth: {age: 7, person_id: 8, parent_1_id: 7}
+    tax_units:
+      pay: {members: [parent, child]}
+      total: {members: [retiree, dependent]}
+      neither: {members: [adult, minor]}
+      outside: {members: [neighbor, youth]}
+    spm_units:
+      pay: {members: [parent, child]}
+      total: {members: [retiree, dependent]}
+      neither: {members: [adult, minor]}
+      outside: {members: [neighbor, youth]}
+    households:
+      pay: {members: [parent, child], state_code: NC}
+      total: {members: [retiree, dependent], state_code: NC}
+      neither: {members: [adult, minor], state_code: NC}
+      outside: {members: [neighbor, youth], state_code: SC}
+  output:
+    # ($5,664 - $3,600) / 2, twice $5,664 / 2 without components, no NC grant in SC.
+    nc_tanf_countable_gross_unearned_income: [3_600.0000, 0.0000, 0.0000, 0.0000]
+    nc_tanf: [1_032.0000, 2_832.0000, 2_832.0000, 0.0000]
+
+- name: Reversing households preserves the grant based on military pay
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 33, person_id: 7, military_retirement_pay: 3_600}
+      youth: {age: 7, person_id: 8, parent_1_id: 7}
+      adult: {age: 33, person_id: 5}
+      minor: {age: 7, person_id: 6, parent_1_id: 5}
+      retiree: {age: 33, person_id: 3, military_retirement_income: 3_600}
+      dependent: {age: 7, person_id: 4, parent_1_id: 3}
+      parent: {age: 33, person_id: 1, military_retirement_pay: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    tax_units:
+      outside: {members: [neighbor, youth]}
+      neither: {members: [adult, minor]}
+      total: {members: [retiree, dependent]}
+      pay: {members: [parent, child]}
+    spm_units:
+      outside: {members: [neighbor, youth]}
+      neither: {members: [adult, minor]}
+      total: {members: [retiree, dependent]}
+      pay: {members: [parent, child]}
+    households:
+      outside: {members: [neighbor, youth], state_code: SC}
+      neither: {members: [adult, minor], state_code: NC}
+      total: {members: [retiree, dependent], state_code: NC}
+      pay: {members: [parent, child], state_code: NC}
+  output:
+    # No NC grant in SC, twice $5,664 / 2, then ($5,664 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: [0.0000, 0.0000, 0.0000, 3_600.0000]
+    nc_tanf: [0.0000, 2_832.0000, 2_832.0000, 1_032.0000]
+
+- name: Military survivor annuity counts as retirement income
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay_survivors: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: Trust and estate income counts under .0408(d)(9)
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, estate_income: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: Military pension exceeds the two-person standard
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 9_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # $9,600 exceeds $472 x 12, leaving no need.
+    nc_tanf_countable_gross_unearned_income: 9_600.0000
+    nc_tanf: 0.0000
+
+- name: An included child's trust income counts under .0408(a)(2)
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1}
+      child: {age: 7, person_id: 2, parent_1_id: 1, estate_income: 1_200}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $1,200) / 2.
+    nc_tanf_countable_gross_unearned_income: 1_200.0000
+    nc_tanf: 2_232.0000
+
+- name: Military pay leaves exactly the minimum grant
+  period: 2026
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 5_064}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $5,064) / 2 = $25 x 12.
+    nc_tanf_countable_gross_unearned_income: 5_064.0000
+    nc_tanf: 300.0000
+
+- name: One cent less per month in military pay leaves more than the minimum
+  period: 2026
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 5_063.88}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $5,063.88) / 2 = $300.06.
+    nc_tanf_countable_gross_unearned_income: 5_063.8800
+    nc_tanf: 300.0600
+
+- name: One cent more per month in military pay leaves less than the minimum
+  period: 2026
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 5_064.12}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - $5,064.12) / 2 = $299.94, below $25 x 12.
+    nc_tanf_countable_gross_unearned_income: 5_064.1200
+    nc_tanf: 0.0000
+
+- name: A trust loss cannot offset a pension
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, estate_income: -1_200, pension_income: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # $3,600 + max(-$1,200, 0) leaves ($5,664 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: An estate loss alone leaves the full grant
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, estate_income: -1_200}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - max(-$1,200, 0)) / 2.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 2_832.0000
+
+- name: Both military payments and trust income count once each
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 1_200, military_retirement_pay_survivors: 1_200, estate_income: 1_200}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($5,664 - 3 x $1,200) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: A parent receiving SSI contributes no military pay
+  period: 2025
+  input:
+    people:
+      parent: {age: 33, person_id: 1, receives_ssi: true, military_retirement_pay: 9_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # Only the child counts, $362 x 12 / 2.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 2_172.0000
+
+- name: A non-parent grandparent's military pension is excluded
+  period: 2025
+  input:
+    people:
+      grandparent: {age: 55, person_id: 1, is_grandparent_raising_grandchild: true, military_retirement_pay: 9_600}
+      child: {age: 7, person_id: 2, parent_1_id: 3}
+    households:
+      household: {members: [grandparent, child], state_code: NC}
+  output:
+    # Only the child counts, $362 x 12 / 2.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 2_172.0000
+
+- name: January 2017 still uses the earlier pension list
+  period: 2017
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # January precedes the February change, $472 x 12 / 2.
+    nc_tanf_countable_gross_unearned_income: 0.0000
+    nc_tanf: 2_832.0000
+
+- name: January 2018 uses the February 2017 pension list
+  period: 2018
+  input:
+    people:
+      parent: {age: 33, person_id: 1, military_retirement_pay: 3_600}
+      child: {age: 7, person_id: 2, parent_1_id: 1}
+    households:
+      household: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 x 12 - $3,600) / 2.
+    nc_tanf_countable_gross_unearned_income: 3_600.0000
+    nc_tanf: 1_032.0000
+
+- name: An adult without relationship information is treated as a possible parent
+  period: 2025
+  input:
+    people:
+      adult: {age: 55, person_id: 1, military_retirement_pay: 9_600}
+      child: {age: 7, person_id: 2}
+    households:
+      household: {members: [adult, child], state_code: NC}
+  output:
+    # For a parent $9,600 exceeds $5,664. An unidentified non-parent
+    # caretaker would instead qualify for the child-only $362 x 12 / 2.
+    nc_tanf_countable_gross_unearned_income: 9_600.0000
+    nc_tanf: 0.0000

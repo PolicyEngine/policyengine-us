@@ -17,6 +17,10 @@ class la_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.la.ldoe.ccap
         income = spm_unit("la_ccap_countable_income", period)
         monthly_smi = spm_unit("la_ccap_smi", period)
-        # LAC 28:CLXV.509.A.3: countable income at or below 85% of the
-        # state median income. LDOE prints the limit in whole dollars.
-        return income <= np.round(p.income.limit * monthly_smi)
+        # Section 509.A.3 sets the limit at application. During certification,
+        # section 517.B.1 uses the continuing limit. LDOE prints whole dollars.
+        year = period.this_year
+        enrolled = add(spm_unit, year, ["is_enrolled_in_ccdf"]) > 0
+        initial = np.round(p.income.limit * monthly_smi)
+        continuing = np.round(p.income.continuing_limit * monthly_smi)
+        return income <= where(enrolled, continuing, initial)

@@ -246,3 +246,136 @@
     # Only the younger parent's $690 is excluded. Floor($765.824 - $0) = $765.
     vt_reach_up_dependent_child: [true, false, true]
     vt_reach_up: 765
+
+- name: A teenage parent's own child count prevents an earnings exclusion.
+  period: 2026
+  input:
+    <<: *unlinked
+    people:
+      teen: &counted_teen {<<: *teenage_mother, own_children_in_household: 1}
+      older: &adult34 {<<: *older_father, age: 34}
+      baby: &one_link {age: 0, person_id: 5, parent_1_id: 4}
+    tax_units:
+      teen: {members: [teen]}
+      family: {members: [older, baby]}
+  output:
+    # Floor($765.824 - ($800 - $350) * 0.75) * 12 = $5,136.
+    vt_reach_up_lives_with_caretaker: {2026-01: [false, false, true]}
+    vt_reach_up_countable_earned_income_person: {2026-01: [337.50, 0, 0]}
+    vt_reach_up: 5_136
+
+- name: Neither a child count nor a resident child's link disappears beside a reported parent.
+  period: 2026
+  input:
+    people:
+      teen: *counted_teen
+      older: *adult34
+      baby: *one_link
+      mother: *teenage_mother
+      father: *adult34
+      infant: *infant
+      parent: {age: 42, pre_subsidy_rent: 3_696, is_parent: true}
+      child: {age: 10}
+    marital_units:
+      a: {members: [teen]}
+      b: {members: [older]}
+      c: {members: [baby]}
+      d: {members: [mother]}
+      e: {members: [father]}
+      f: {members: [infant]}
+      g: {members: [parent]}
+      h: {members: [child]}
+    tax_units:
+      teen: {members: [teen]}
+      first: {members: [older, baby]}
+      mother: {members: [mother]}
+      second: {members: [father, infant]}
+      third: {members: [parent, child]}
+    spm_units:
+      first: {members: [teen, older, baby]}
+      second: {members: [mother, father, infant]}
+      third: {members: [parent, child]}
+    households:
+      first: {members: [teen, older, baby], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [mother, father, infant], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      third: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    vt_reach_up_countable_earned_income_person: {2026-01: [337.50, 0, 0, 337.50, 0, 0, 0, 0]}
+    vt_reach_up: [5_136, 5_136, 7_440]
+
+- name: Sharing a marital unit alone does not make a ten-year-old a spouse.
+  period: 2026
+  input: &shared_unit
+    people:
+      parent: &parent42 {age: 42, person_id: 1, pre_subsidy_rent: 3_696}
+      child: {age: 10}
+    marital_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output: &child_grant
+    # ($942 + $308) * 0.496 * 12 = $7,440.
+    vt_reach_up_lives_with_caretaker: {2026-01: [false, true]}
+    vt_reach_up: 7_440
+
+- name: A shared marital unit at 15 without a resident parent link.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 15}
+  output: *child_grant
+
+- name: A shared marital unit at 16 without a resident parent link.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 16}
+  output: &ambiguous_pair
+    vt_reach_up_lives_with_caretaker: {2026-01: [false, false]}
+    vt_reach_up: 0
+
+- name: A shared marital unit at 17 without a resident parent link.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 17}
+  output: *ambiguous_pair
+
+- name: A shared marital unit at 16 with a resident parent link.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 16, parent_1_id: 1}
+  output: *child_grant
+
+- name: A shared marital unit at 17 with a resident parent link.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 17, parent_1_id: 1}
+  output: *child_grant
+
+- name: A shared unit uses the child's age in the month of the sixteenth birthday.
+  period: 2026
+  input:
+    <<: *shared_unit
+    people:
+      parent: *parent42
+      child: {age: 16, monthly_age: {2026-01: 15.95, 2026-02: 16.03}}
+  output:
+    vt_reach_up_lives_with_caretaker: {2026-01: [false, true], 2026-02: [false, false]}
+    vt_reach_up: {2026-01: 620, 2026-02: 0}

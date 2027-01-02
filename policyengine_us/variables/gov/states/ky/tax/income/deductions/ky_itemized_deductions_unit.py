@@ -30,6 +30,10 @@ class ky_itemized_deductions_unit(Variable):
         if not p.wagering_losses_allowed:
             # KRS 141.019(2) excluded every section 165 loss for 2018.
             deductions = deductions - tax_unit("wagering_losses_deduction", period)
+        if not p.casualty_losses_allowed:
+            # KRS 141.019(2)(b) allows no section 165 loss other than wagering
+            # losses, so none from a declared disaster either.
+            deductions = deductions - tax_unit("casualty_loss_deduction", period)
 
         allowed_share = tax_unit(
             "itemized_taxable_income_deductions_allowed_share", period

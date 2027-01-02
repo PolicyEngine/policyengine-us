@@ -1107,7 +1107,7 @@
     people:
       student: {pell_grant_max_fpg_percent_limit: 1.75, pell_grant_min_fpg_percent_limit: 3.5, pell_grant: 740}
 
-# Before the SAI limits, ($20,000 - $15,000) x 9/9 = $5,000.
+# EFC 15,000 exceeds the 2023-24 limit of 6,656, so the award is zero.
 - name: The 2023 EFC exceeds attendance costs less the maximum grant
   period: 2023
   input:
@@ -1133,7 +1133,7 @@
       other_home: {members: [other], state_name: CA}
   output:
     people:
-      student: {pell_grant: 5000}
+      student: {pell_grant: 0}
 
 # 20 USC 1070a(b)(1)(A), (C). For a sibling, $26,355 < $30,000 <= $41,415.
 
@@ -1640,7 +1640,7 @@
 # The father claims the child from his own home, and no parent IDs are entered.
 # The student reports one child. A partner of 34, a sister of 30 or somebody 11
 # years younger isn't the student's child, so the child claimed away is.
-# $30,000 <= 2.25 x $20,440 = $45,990, so the maximum of $7,395. Somebody 12 years
+# $30,000 <= 2.25 x $15,060 = $33,885, so the maximum of $7,395. Somebody 16 years
 # younger can be the child behind the count: 1.75 x $15,060 = $26,355 < $30,000
 # <= 3.5 x $15,060 = $52,710, so $740.
 - name: A partner or a sister at home does not explain the student's child count
@@ -1662,7 +1662,7 @@
       student4: {person_id: 13, age: 35, is_tax_unit_head: true, employment_income: 30000, is_full_time_college_student: true, pell_grant_sai: 8000, cost_of_attending_college: 20000, own_children_in_household: 1}
       child4: {person_id: 14, age: 7, is_tax_unit_dependent: true}
       other4: {person_id: 15, age: 36, is_tax_unit_head: true, employment_income: 62000}
-      daughter4: {person_id: 16, age: 23, is_tax_unit_head: true}
+      daughter4: {person_id: 16, age: 19, is_tax_unit_head: true}
     tax_units:
       student1_unit: {members: [student1]}
       other1_unit: {members: [other1, child1]}

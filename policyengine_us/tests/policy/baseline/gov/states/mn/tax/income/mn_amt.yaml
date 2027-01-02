@@ -79,6 +79,7 @@
     filing_status: JOINT
     mn_amt_taxable_income: 300_000
     mn_basic_tax: 17_000
+    mn_non_refundable_credits: 0
     state_code: MN
   output:
     # max(0, 16,202.03 - 17,000) = 0. (At 50%: 18,733.28 - 17,000 = 1,733.28.)
@@ -184,3 +185,44 @@
   output:
     # 0.0675 * (100,000 - 59,150), and likewise with 78,880 and 39,440.
     mn_amt: [2757.38, 1425.60, 2400.30]
+
+- name: Minnesota net credits in regular tax for a joint return in 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    state_code: MN
+    filing_status: JOINT
+    mn_amt_taxable_income: 100_000
+    mn_basic_tax: 1_500
+    mn_non_refundable_credits: 200
+  output:
+    # 6.75% * (100,000 - 73,360) - (1,500 - 200).
+    mn_amt: 498.2000
+
+- name: Minnesota net credits at the AMT crossover
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    mn_amt_taxable_income: [97_000, 97_000, 97_000, 97_000]
+    mn_basic_tax: [1428.45, 465.45, 2113.24, 2113.25]
+    mn_non_refundable_credits: [500, 500, 500, 500]
+  output:
+    # 6.75% * (97,000 - 73,100) less (basic tax - 500), floored only
+    # after subtraction. The second AMT is 1,613.25 - (465.45 - 500).
+    mn_amt: [684.8000, 1647.8000, 0.0100, 0.0000]
+
+- name: Minnesota net credits one cent around zero regular tax and above crossover
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MN, MN, MN, MN]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE]
+    mn_amt_taxable_income: [97_000, 97_000, 97_000, 97_000]
+    mn_basic_tax: [499.99, 500, 500.01, 2113.26]
+    mn_non_refundable_credits: [500, 500, 500, 500]
+  output:
+    # Regular tax is -0.01, 0, 0.01 and 1,613.26 against 1,613.25.
+    # The first AMT is 1,613.25 - (499.99 - 500).
+    mn_amt: [1613.2600, 1613.2500, 1613.2400, 0.0000]

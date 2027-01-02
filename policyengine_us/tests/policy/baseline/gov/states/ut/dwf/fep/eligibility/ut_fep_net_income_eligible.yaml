@@ -198,4 +198,4 @@
     # ($101.01 - $100) / 2 + $455.49 = $455.995 < $456.
     # The grant is $531 - $455.995 = $75.005.
     ut_fep_net_income_eligible: true
-    ut_fep: 75.005
+    ut_fep: 75

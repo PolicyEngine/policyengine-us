@@ -1,0 +1,160 @@
+# WAC 110-15-0190(4) and (7). The $60,000 bill exceeds each cap and the
+# copay is zero. The 2026 full unit is 22 x $51.14 x 12 = $13,500.96.
+- name: Full days without daily hours use the usual ten-hour limit.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &five
+    people: &people
+      p1: &worker {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      c1: &ten {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: FAMILY_HOME, childcare_attending_days_per_month: 10}
+      p2: *worker
+      c2: &eleven {<<: *ten, childcare_attending_days_per_month: 11}
+      p3: *worker
+      c3: {<<: *ten, childcare_attending_days_per_month: 22}
+      p4: *worker
+      c4: &blank {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: FAMILY_HOME}
+      p5: *worker
+      c5: {<<: *ten, childcare_attending_days_per_month: 0}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+      t4: {members: [p4, c4]}
+      t5: {members: [p5, c5]}
+    spm_units:
+      s1: &bill {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      s2: {<<: *bill, members: [p2, c2]}
+      s3: {<<: *bill, members: [p3, c3]}
+      s4: {<<: *bill, members: [p4, c4]}
+      s5: {<<: *bill, members: [p5, c5]}
+    households:
+      h1: &adams {members: [p1, c1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      h2: {<<: *adams, members: [p2, c2]}
+      h3: {<<: *adams, members: [p3, c3]}
+      h4: {<<: *adams, members: [p4, c4]}
+      h5: {<<: *adams, members: [p5, c5]}
+  output:
+    # 10 x $51.14 x 12. Both 11 x 10 and 22 x 5 reach 110 hours.
+    # At 5, 6, 7, 8, 9 or 10 hours, ten days mean 50 to 100 hours.
+    # An unreported 11-hour day looks identical but needs the full unit.
+    # The next case enters that extended schedule explicitly.
+    # Blank and zero days retain the 22-day estimate.
+    wa_child_care_subsidies: [6_136.80, 13_500.96, 13_500.96, 13_500.96, 13_500.96]
+
+- name: Entered daily hours decide whether the child reaches 110 hours.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *five
+    people:
+      <<: *people
+      c1: {<<: *eleven, childcare_hours_per_day: 9.99}
+      c2: {<<: *eleven, childcare_hours_per_day: 10}
+      c3: {<<: *ten, childcare_attending_days_per_month: 15, childcare_hours_per_day: 7}
+      c4: {<<: *ten, childcare_attending_days_per_month: 15, childcare_hours_per_day: 8}
+      c5: {<<: *ten, childcare_hours_per_day: 11}
+  output:
+    # 109.89 and 105 hours pay 11 and 15 x $51.14 x 12 respectively.
+    # 110, 120 and 110 hours pay 22 x $51.14 x 12.
+    wa_child_care_subsidies: [6_750.48, 13_500.96, 9_205.20, 13_500.96, 13_500.96]
+
+- name: Half days can pay fewer or more than 22 units. Part-time work still qualifies.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *five
+    people:
+      <<: *people
+      c1: &half {<<: *ten, wa_wccc_day_type: HALF_DAY}
+      c2: {<<: *half, childcare_attending_days_per_month: 21}
+      c3: {<<: *half, childcare_attending_days_per_month: 22}
+      c4: {<<: *half, childcare_attending_days_per_month: 25, childcare_hours_per_day: 4}
+      p5: {<<: *worker, weekly_hours_worked_before_lsr: 20}
+      c5: *ten
+  output:
+    # 10, 21, 22 and 25 x $25.57 x 12. Even 25 x 4 is only 100 hours.
+    # 20 x 52 / 12 < 110, so the last home gets 10 x $51.14 x 12.
+    wa_child_care_subsidies: [3_068.40, 6_443.64, 6_750.48, 7_671, 6_136.80]
+
+- name: Missing work hours, school-age care and other providers.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *five
+    people:
+      <<: *people
+      p1: {age: 30, employment_income: 12_000}
+      c2: {<<: *ten, age: 8}
+      c3: {<<: *ten, age: 8, wa_wccc_day_type: PARTIAL_DAY}
+      c4: {<<: *ten, wa_wccc_provider_type: CENTER}
+      c5: {<<: *ten, wa_wccc_provider_type: IN_HOME_RELATIVE}
+  output:
+    # 10 x $51.14 x 12 and 10 x $60 x 12. Partial days pay
+    # 10 x (17 x $45 + 5 x $60) + 2 x 22 x $60.
+    # Center: 23 x $53.18 x 12. Relative: 230 x $4.50 x 12.
+    wa_child_care_subsidies: [6_136.80, 7_200, 13_290, 14_677.68, 12_420]
+
+- name: Authorized full days override attendance.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &one
+    people:
+      p1: *worker
+      c1: {<<: *ten, wa_wccc_authorized_full_day_units: 22}
+    tax_units:
+      t1: {members: [p1, c1]}
+    spm_units:
+      s1: *bill
+    households:
+      h1: *adams
+  output:
+    # 22 authorized days x $51.14 x 12.
+    wa_child_care_subsidies: 13_500.96
+
+- name: Ten days under the first family home rate schedule.
+  period: 2024
+  absolute_error_margin: 0.05
+  input:
+    <<: *one
+    people: {p1: *worker, c1: *ten}
+  output:
+    # 10 x $40 x 12.
+    wa_child_care_subsidies: 4_800
+
+- name: December 2022 keeps the full monthly unit before the modeled rates start.
+  period: 2022
+  absolute_error_margin: 0.05
+  input:
+    <<: *one
+    people: {p1: *worker, c1: *ten}
+  output:
+    # 22 x $40 for December alone.
+    wa_wccc: {2022-12: 880}
+
+- name: Only the first household enters ten days.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &two
+    people: {p1: *worker, c1: *ten, p2: *worker, c2: *blank}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+    spm_units:
+      s1: *bill
+      s2: {<<: *bill, members: [p2, c2]}
+    households:
+      h1: *adams
+      h2: {<<: *adams, members: [p2, c2]}
+  output:
+    # 10 and 22 x $51.14 x 12.
+    wa_child_care_subsidies: [6_136.80, 13_500.96]
+
+- name: Only the second household enters ten days.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *two
+    people: {p1: *worker, c1: *blank, p2: *worker, c2: *ten}
+  output:
+    # 22 and 10 x $51.14 x 12.
+    wa_child_care_subsidies: [13_500.96, 6_136.80]

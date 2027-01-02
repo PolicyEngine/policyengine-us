@@ -1,5 +1,12 @@
 description: Iowa provides this amount as the monthly residential care personal needs allowance under the State Supplementary Assistance program.
 values:
+  2017-01-01: 100
+  2018-01-01: 99
+  # The 2018 amount carries through 2019 pending the 2019 schedule.
+  # 441 IAC 52.1 makes the annual cost-of-living adjustments effective January 1.
+  2020-01-01: 104
+  2021-01-01: 106
+  2022-01-01: 111
   2023-01-01: 120
   2024-01-01: 123
   2025-01-01: 126
@@ -25,6 +32,18 @@ metadata:
       type: nearest
       interval: 1
   reference:
+    - title: 441 IAC 52.1(3) (01-04-2017 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-04-2017.441.52.pdf#page=1
+    - title: 441 IAC 52.1(3) (07-04-2018 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/07-04-2018.441.52.pdf#page=1
+    - title: 441 IAC 52.1, annual adjustments to the assistance standards (01-01-2020 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-01-2020.441.52.pdf#page=1
+    - title: Iowa DHS Employees' Manual 6-B (revised September 4, 2020), Personal Needs Allowance (RCF)
+      href: https://wayback.archive-it.org/all/20210204211643/https://dhs.iowa.gov/sites/default/files/6-B.pdf?020420212116#page=71
+    - title: Iowa DHS State Supplementary Assistance Standards, Residential Care (January 2021)
+      href: https://wayback.archive-it.org/all/20210205032028/https://dhs.iowa.gov/sites/default/files/SSA_Standards_2021.pdf?010420211419#page=1
+    - title: Iowa DHS Employees' Manual 6-B (revised February 4, 2022), Personal Needs Allowance (RCF)
+      href: https://wayback.archive-it.org/all/20230204215417/https://hhs.iowa.gov/sites/default/files/6-B.pdf#page=71
     - title: Iowa HHS Employees' Manual 6-B (revised May 22, 2026), Personal Needs Allowance (RCF)
       href: https://hhs.iowa.gov/media/3987/download?inline=#page=62
     - title: 441 IAC 52.1 and 52.1(3)"a"(2)

@@ -1314,3 +1314,449 @@
     medicaid_optional_senior_or_disabled_countable_income: 10_096
     medicaid_optional_senior_or_disabled_income_limit: 10_214.40
     is_optional_senior_or_disabled_income_eligible: true
+
+# In-kind support of $994 / 3 + $20 a month (20 CFR 416.1140) is the applicant's only income.
+# counts_in_kind_support.yaml cites each state's rule.
+- name: States whose own rules leave out in-kind support count none of an applicant's shelter support.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ak_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      az_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ct_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      dc_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      fl_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      id_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      il_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ks_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ky_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ma_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      md_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      me_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      mi_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      mn_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      mo_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ms_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      nd_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      nh_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ny_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      or_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      pa_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      sc_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      va_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      vt_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wa_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wi_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wv_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+    tax_units:
+      ak_h: {members: [ak_h_applicant]}
+      az_h: {members: [az_h_applicant]}
+      ct_h: {members: [ct_h_applicant]}
+      dc_h: {members: [dc_h_applicant]}
+      fl_h: {members: [fl_h_applicant]}
+      id_h: {members: [id_h_applicant]}
+      il_h: {members: [il_h_applicant]}
+      ks_h: {members: [ks_h_applicant]}
+      ky_h: {members: [ky_h_applicant]}
+      ma_h: {members: [ma_h_applicant]}
+      md_h: {members: [md_h_applicant]}
+      me_h: {members: [me_h_applicant]}
+      mi_h: {members: [mi_h_applicant]}
+      mn_h: {members: [mn_h_applicant]}
+      mo_h: {members: [mo_h_applicant]}
+      ms_h: {members: [ms_h_applicant]}
+      nd_h: {members: [nd_h_applicant]}
+      nh_h: {members: [nh_h_applicant]}
+      ny_h: {members: [ny_h_applicant]}
+      or_h: {members: [or_h_applicant]}
+      pa_h: {members: [pa_h_applicant]}
+      sc_h: {members: [sc_h_applicant]}
+      va_h: {members: [va_h_applicant]}
+      vt_h: {members: [vt_h_applicant]}
+      wa_h: {members: [wa_h_applicant]}
+      wi_h: {members: [wi_h_applicant]}
+      wv_h: {members: [wv_h_applicant]}
+    marital_units:
+      ak_h: {members: [ak_h_applicant]}
+      az_h: {members: [az_h_applicant]}
+      ct_h: {members: [ct_h_applicant]}
+      dc_h: {members: [dc_h_applicant]}
+      fl_h: {members: [fl_h_applicant]}
+      id_h: {members: [id_h_applicant]}
+      il_h: {members: [il_h_applicant]}
+      ks_h: {members: [ks_h_applicant]}
+      ky_h: {members: [ky_h_applicant]}
+      ma_h: {members: [ma_h_applicant]}
+      md_h: {members: [md_h_applicant]}
+      me_h: {members: [me_h_applicant]}
+      mi_h: {members: [mi_h_applicant]}
+      mn_h: {members: [mn_h_applicant]}
+      mo_h: {members: [mo_h_applicant]}
+      ms_h: {members: [ms_h_applicant]}
+      nd_h: {members: [nd_h_applicant]}
+      nh_h: {members: [nh_h_applicant]}
+      ny_h: {members: [ny_h_applicant]}
+      or_h: {members: [or_h_applicant]}
+      pa_h: {members: [pa_h_applicant]}
+      sc_h: {members: [sc_h_applicant]}
+      va_h: {members: [va_h_applicant]}
+      vt_h: {members: [vt_h_applicant]}
+      wa_h: {members: [wa_h_applicant]}
+      wi_h: {members: [wi_h_applicant]}
+      wv_h: {members: [wv_h_applicant]}
+    spm_units:
+      ak_h: {members: [ak_h_applicant]}
+      az_h: {members: [az_h_applicant]}
+      ct_h: {members: [ct_h_applicant]}
+      dc_h: {members: [dc_h_applicant]}
+      fl_h: {members: [fl_h_applicant]}
+      id_h: {members: [id_h_applicant]}
+      il_h: {members: [il_h_applicant]}
+      ks_h: {members: [ks_h_applicant]}
+      ky_h: {members: [ky_h_applicant]}
+      ma_h: {members: [ma_h_applicant]}
+      md_h: {members: [md_h_applicant]}
+      me_h: {members: [me_h_applicant]}
+      mi_h: {members: [mi_h_applicant]}
+      mn_h: {members: [mn_h_applicant]}
+      mo_h: {members: [mo_h_applicant]}
+      ms_h: {members: [ms_h_applicant]}
+      nd_h: {members: [nd_h_applicant]}
+      nh_h: {members: [nh_h_applicant]}
+      ny_h: {members: [ny_h_applicant]}
+      or_h: {members: [or_h_applicant]}
+      pa_h: {members: [pa_h_applicant]}
+      sc_h: {members: [sc_h_applicant]}
+      va_h: {members: [va_h_applicant]}
+      vt_h: {members: [vt_h_applicant]}
+      wa_h: {members: [wa_h_applicant]}
+      wi_h: {members: [wi_h_applicant]}
+      wv_h: {members: [wv_h_applicant]}
+    families:
+      ak_h: {members: [ak_h_applicant]}
+      az_h: {members: [az_h_applicant]}
+      ct_h: {members: [ct_h_applicant]}
+      dc_h: {members: [dc_h_applicant]}
+      fl_h: {members: [fl_h_applicant]}
+      id_h: {members: [id_h_applicant]}
+      il_h: {members: [il_h_applicant]}
+      ks_h: {members: [ks_h_applicant]}
+      ky_h: {members: [ky_h_applicant]}
+      ma_h: {members: [ma_h_applicant]}
+      md_h: {members: [md_h_applicant]}
+      me_h: {members: [me_h_applicant]}
+      mi_h: {members: [mi_h_applicant]}
+      mn_h: {members: [mn_h_applicant]}
+      mo_h: {members: [mo_h_applicant]}
+      ms_h: {members: [ms_h_applicant]}
+      nd_h: {members: [nd_h_applicant]}
+      nh_h: {members: [nh_h_applicant]}
+      ny_h: {members: [ny_h_applicant]}
+      or_h: {members: [or_h_applicant]}
+      pa_h: {members: [pa_h_applicant]}
+      sc_h: {members: [sc_h_applicant]}
+      va_h: {members: [va_h_applicant]}
+      vt_h: {members: [vt_h_applicant]}
+      wa_h: {members: [wa_h_applicant]}
+      wi_h: {members: [wi_h_applicant]}
+      wv_h: {members: [wv_h_applicant]}
+    households:
+      ak_h: {members: [ak_h_applicant], state_code: AK}
+      az_h: {members: [az_h_applicant], state_code: AZ}
+      ct_h: {members: [ct_h_applicant], state_code: CT}
+      dc_h: {members: [dc_h_applicant], state_code: DC}
+      fl_h: {members: [fl_h_applicant], state_code: FL}
+      id_h: {members: [id_h_applicant], state_code: ID}
+      il_h: {members: [il_h_applicant], state_code: IL}
+      ks_h: {members: [ks_h_applicant], state_code: KS}
+      ky_h: {members: [ky_h_applicant], state_code: KY}
+      ma_h: {members: [ma_h_applicant], state_code: MA}
+      md_h: {members: [md_h_applicant], state_code: MD}
+      me_h: {members: [me_h_applicant], state_code: ME}
+      mi_h: {members: [mi_h_applicant], state_code: MI}
+      mn_h: {members: [mn_h_applicant], state_code: MN}
+      mo_h: {members: [mo_h_applicant], state_code: MO}
+      ms_h: {members: [ms_h_applicant], state_code: MS}
+      nd_h: {members: [nd_h_applicant], state_code: ND}
+      nh_h: {members: [nh_h_applicant], state_code: NH}
+      ny_h: {members: [ny_h_applicant], state_code: NY}
+      or_h: {members: [or_h_applicant], state_code: OR}
+      pa_h: {members: [pa_h_applicant], state_code: PA}
+      sc_h: {members: [sc_h_applicant], state_code: SC}
+      va_h: {members: [va_h_applicant], state_code: VA}
+      vt_h: {members: [vt_h_applicant], state_code: VT}
+      wa_h: {members: [wa_h_applicant], state_code: WA}
+      wi_h: {members: [wi_h_applicant], state_code: WI}
+      wv_h: {members: [wv_h_applicant], state_code: WV}
+  output:
+    # SSI's own value: ($994 / 3 + $20) x 12 = $4,216.
+    ssi_in_kind_support_and_maintenance: [4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216, 4_216]
+    medicaid_optional_senior_or_disabled_countable_income: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+# No lower value is entered for the support.
+- name: Arkansas, Nebraska, North Carolina, Colorado and Indiana count an applicant's shelter support less the general disregard.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ar_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ne_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      nc_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      co_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      in_h_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+    tax_units:
+      ar_h: {members: [ar_h_applicant]}
+      ne_h: {members: [ne_h_applicant]}
+      nc_h: {members: [nc_h_applicant]}
+      co_h: {members: [co_h_applicant]}
+      in_h: {members: [in_h_applicant]}
+    marital_units:
+      ar_h: {members: [ar_h_applicant]}
+      ne_h: {members: [ne_h_applicant]}
+      nc_h: {members: [nc_h_applicant]}
+      co_h: {members: [co_h_applicant]}
+      in_h: {members: [in_h_applicant]}
+    spm_units:
+      ar_h: {members: [ar_h_applicant]}
+      ne_h: {members: [ne_h_applicant]}
+      nc_h: {members: [nc_h_applicant]}
+      co_h: {members: [co_h_applicant]}
+      in_h: {members: [in_h_applicant]}
+    families:
+      ar_h: {members: [ar_h_applicant]}
+      ne_h: {members: [ne_h_applicant]}
+      nc_h: {members: [nc_h_applicant]}
+      co_h: {members: [co_h_applicant]}
+      in_h: {members: [in_h_applicant]}
+    households:
+      ar_h: {members: [ar_h_applicant], state_code: AR}
+      ne_h: {members: [ne_h_applicant], state_code: NE}
+      nc_h: {members: [nc_h_applicant], state_code: NC}
+      co_h: {members: [co_h_applicant], state_code: CO}
+      in_h: {members: [in_h_applicant], state_code: IN}
+  output:
+    # $994 / 3 x 12 = $3,976. The caps in Colorado and Indiana leave out SSI's extra $20:
+    # ($994 / 3 - $20) x 12 = $3,736.
+    medicaid_optional_senior_or_disabled_countable_income: [3_976, 3_976, 3_976, 3_736, 3_736]
+
+- name: Social Security and shelter support share one general disregard for a single applicant.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ma_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true, social_security_retirement: 12_000}
+      ne_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true, social_security_retirement: 12_000}
+    tax_units:
+      ma: {members: [ma_applicant]}
+      ne: {members: [ne_applicant]}
+    marital_units:
+      ma: {members: [ma_applicant]}
+      ne: {members: [ne_applicant]}
+    spm_units:
+      ma: {members: [ma_applicant]}
+      ne: {members: [ne_applicant]}
+    families:
+      ma: {members: [ma_applicant]}
+      ne: {members: [ne_applicant]}
+    households:
+      ma: {members: [ma_applicant], state_code: MA}
+      ne: {members: [ne_applicant], state_code: NE}
+  output:
+    # Massachusetts: ($1,000 - $20) x 12. Nebraska: ($1,000 + $994 / 3) x 12.
+    medicaid_optional_senior_or_disabled_countable_income: [11_760, 15_976]
+    medicaid_medically_needy_ssi_countable_income_monthly: [11_760, 15_976]
+
+# The support is left out, and the $20 comes off the spouse's pension.
+- name: Shelter support left out by New Hampshire, Oregon, Washington and West Virginia doesn't end a married applicant's Medicaid.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      nh_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      nh_spouse: {age: 50, taxable_pension_income: 15_180}
+      or_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      or_spouse: {age: 50, taxable_pension_income: 15_180}
+      wa_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wa_spouse: {age: 50, taxable_pension_income: 15_180}
+      wv_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      wv_spouse: {age: 50, taxable_pension_income: 15_180}
+    tax_units:
+      nh_couple: {members: [nh_applicant, nh_spouse]}
+      or_couple: {members: [or_applicant, or_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    marital_units:
+      nh_couple: {members: [nh_applicant, nh_spouse]}
+      or_couple: {members: [or_applicant, or_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    spm_units:
+      nh_couple: {members: [nh_applicant, nh_spouse]}
+      or_couple: {members: [or_applicant, or_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    families:
+      nh_couple: {members: [nh_applicant, nh_spouse]}
+      or_couple: {members: [or_applicant, or_spouse]}
+      wa_couple: {members: [wa_applicant, wa_spouse]}
+      wv_couple: {members: [wv_applicant, wv_spouse]}
+    households:
+      nh_couple: {members: [nh_applicant, nh_spouse], state_code: NH}
+      or_couple: {members: [or_applicant, or_spouse], state_code: OR}
+      wa_couple: {members: [wa_applicant, wa_spouse], state_code: WA}
+      wv_couple: {members: [wv_applicant, wv_spouse], state_code: WV}
+  output:
+    # ($1,265 - $20) x 12 = $14,940, under limits of $17,892 or more.
+    medicaid_optional_senior_or_disabled_countable_income: [14_940, 0, 14_940, 0, 14_940, 0, 14_940, 0]
+    is_optional_senior_or_disabled_for_medicaid: [true, false, true, false, true, false, true, false]
+
+# 42 CFR 435.601(d)(1) lets a state count less income than SSI does for optional
+# groups, medically needy people and 209(b) states, but not for SSI recipients'
+# group. These applicants fail the immigration test and stand in that group.
+- name: Emergency Medicaid counts shelter support by SSI's rule where the state covers only SSI recipients.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ks_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ks_spouse: {age: 50, taxable_pension_income: 15_180}
+      ky_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ky_spouse: {age: 50, taxable_pension_income: 15_180}
+      ms_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ms_spouse: {age: 50, taxable_pension_income: 15_180}
+      tx_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      tx_spouse: {age: 50, taxable_pension_income: 15_180}
+      nd_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      nd_spouse: {age: 50, taxable_pension_income: 15_180}
+    tax_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    marital_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    spm_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    families:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    households:
+      ks_couple: {members: [ks_applicant, ks_spouse], state_code: KS}
+      ky_couple: {members: [ky_applicant, ky_spouse], state_code: KY}
+      ms_couple: {members: [ms_applicant, ms_spouse], state_code: MS}
+      tx_couple: {members: [tx_applicant, tx_spouse], state_code: TX}
+      nd_couple: {members: [nd_applicant, nd_spouse], state_code: ND}
+  output:
+    # ($1,265 + $258.50 - $20) x 12 = $18,042, over SSI's couple rate of $17,892.
+    # North Dakota's 209(b) rule leaves the support out: ($1,265 - $20) x 12 = $14,940.
+    medicaid_optional_senior_or_disabled_countable_income: [18_042, 0, 18_042, 0, 18_042, 0, 18_042, 0, 14_940, 0]
+    is_optional_senior_or_disabled_for_medicaid: [false, false, false, false, false, false, false, false, true, false]
+
+# Healthier Mississippi reads this budget. None of the three covers these citizens in the pathway.
+- name: Kansas, Kentucky and Mississippi leave a citizen's shelter support out of the same budget.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ks_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ks_spouse: {age: 50, taxable_pension_income: 15_180}
+      ky_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ky_spouse: {age: 50, taxable_pension_income: 15_180}
+      ms_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ms_spouse: {age: 50, taxable_pension_income: 15_180}
+    tax_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    marital_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    spm_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    families:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    households:
+      ks_couple: {members: [ks_applicant, ks_spouse], state_code: KS}
+      ky_couple: {members: [ky_applicant, ky_spouse], state_code: KY}
+      ms_couple: {members: [ms_applicant, ms_spouse], state_code: MS}
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: [14_940, 0, 14_940, 0, 14_940, 0]
+    is_optional_senior_or_disabled_for_medicaid: [false, false, false, false, false, false]
+
+- name: Arkansas applicant with parental income qualifies at the exact limit with shelter support.
+  period: 2026
+  input:
+    people:
+      ar_applicant: {age: 19, is_disabled: true, meets_ssi_disability_criteria: true, taxable_pension_income: 9_807.40, medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 2_000, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 1_200.60}
+    tax_units:
+      ar_couple: {members: [ar_applicant]}
+    marital_units:
+      ar_couple: {members: [ar_applicant]}
+    spm_units:
+      ar_couple: {members: [ar_applicant]}
+    families:
+      ar_couple: {members: [ar_applicant]}
+    households:
+      ar_couple: {members: [ar_applicant], state_code: AR}
+  output:
+    # $9,807.40 + $2,000 + $1,200.60 - $240 = $12,768.
+    medicaid_optional_senior_or_disabled_income_limit: 12_768
+    is_optional_senior_or_disabled_income_eligible: true
+
+- name: California individual budgets deduct only their own family's dependent premiums.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      child: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 12_000, medicare_enrolled: false}
+      married: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      spouse: {age: 50, is_tax_unit_spouse: true, medicare_enrolled: false}
+      dependent: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 12_000, medicare_enrolled: false}
+      control: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      uninsured: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 0, medicare_enrolled: false}
+      low: {age: 67, is_tax_unit_head: true, pension_income: 33_600, medicare_enrolled: false}
+      insured: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 36_000, medicare_enrolled: false}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [married, spouse]}
+      d: {members: [dependent]}
+      e: {members: [control]}
+      f: {members: [uninsured]}
+      g: {members: [low]}
+      h: {members: [insured]}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [married, spouse, dependent]}
+      three: {members: [control, uninsured]}
+      four: {members: [low, insured]}
+    households:
+      one: {members: [parent, child], state_code: CA}
+      two: {members: [married, spouse, dependent], state_code: CA}
+      three: {members: [control, uninsured], state_code: CA}
+      four: {members: [low, insured], state_code: CA}
+  output:
+    # 22 CCR 50555.2(a): 36,000 - 240 - 12,000 = 23,760 with or without
+    # a non-ABD spouse. Zero premiums leave 35,760. 33,600 - 240 - 36,000
+    # floors at zero.
+    medicaid_optional_senior_or_disabled_countable_income: [23_760, 0, 23_760, 0, 0, 35_760, 0, 0, 0]

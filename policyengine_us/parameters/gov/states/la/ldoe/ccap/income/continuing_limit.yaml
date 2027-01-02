@@ -1,0 +1,11 @@
+description: Louisiana limits income to this share of the state median income during certification under the Child Care Assistance Program.
+values:
+  2016-01-20: 0.85
+
+metadata:
+  unit: /1
+  period: year
+  label: Louisiana CCAP continuing income limit as a share of state median income
+  reference:
+    - title: Louisiana Register Vol. 42 No. 1 (January 20, 2016), LAC 28:CLXV.517.B.1
+      href: https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=49

@@ -40,10 +40,13 @@ class msp_asset_eligible(Variable):
         married = (
             person.marital_unit.nb_persons() == 2
         ) & ~msp_spouses_are_individuals(person, period, spouse)
-        countable_resources = where(
-            married,
-            person.marital_unit.sum(personal_resources),
-            personal_resources,
+        # Compare whole cents after combining both spouses' resources.
+        countable_resources = round_to_cents(
+            where(
+                married,
+                person.marital_unit.sum(personal_resources),
+                personal_resources,
+            )
         )
         # States may set a higher limit than the federal one, never a lower one.
         state_limit = p.asset.state_limit

@@ -2,6 +2,9 @@ from policyengine_core import periods
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_is_unsettled import (
+    is_unsettled,
+)
 
 # The lists of TANF earnings and the age limits have no values before this month.
 FIRST_COUNTED_MONTH = instant("2010-07-01")
@@ -60,6 +63,36 @@ def _record(person, month):
     return where(starting, value, 0)
 
 
+def advance_entered_month(person, month, value, parameters):
+    """The month of the cycle that follows ``value`` in ``month``."""
+    following = month.offset(1, MONTH)
+    # Before the first modeled grant, keep advancing the entered month
+    # without looking up earnings before the child age limits begin.
+    if following.start < (2011, 10, 1):
+        return where(value > 0, value + 1, 0)
+    # DSSM 4004.2: "When an earner's wages are so low ($90 or less in the
+    # month)", that month does not count as one of the four, and the earner
+    # is eligible for four additional months.
+    p = parameters(month).gov.states.de.dhss.tanf.income.deductions
+    earnings = person("de_tanf_gross_earned_income", month)
+    # Without an entry, zero can also mean that nobody knows the wages. So only an
+    # entered zero shows a month without work.
+    name = "tanf_gross_earned_income"
+    no_work = _entry_masks(person, name, month)[0] & (person(name, month) == 0)
+    # Round the gap, because amounts are stored in single precision.
+    low_earnings = ((earnings > 0) | no_work) & (
+        np.round(earnings - p.work_expense, 3) <= 0
+    )
+    first_phase = value <= p.earned_income_disregard.percentage_months
+    # DSSM 4004.4: a month in which the disregards are denied counts.
+    denied = person("de_tanf_earned_income_disregard_denied", month)
+    # When a place in the unit is open, the new months could raise the grant
+    # above the manual's amount.
+    unsettled = is_unsettled(person, following, parameters)
+    counted = where(low_earnings & first_phase & ~denied & ~unsettled, 0, value)
+    return where(value > 0, counted + 1, 0)
+
+
 class de_tanf_earned_income_disregard_month(Variable):
     value_type = int
     entity = Person
@@ -76,7 +109,14 @@ class de_tanf_earned_income_disregard_month(Variable):
         "Without original inputs, stored values are used. With receipt history, later "
         "events advance the cycle across years. Without history an entry "
         "advances through December. Supply monthly wages for uneven pay. "
-        "Without a record or receipt history, zero allows both disregards."
+        "Without a record or receipt history, zero allows both disregards. "
+        "A month with earnings of $90 or less doesn't count as one of the "
+        "first 4 months, and the 4 months start again. After a month supplied "
+        "directly, that needs entries that settle who is in the assistance "
+        "unit (see de_tanf_unit_is_unsettled). For a month without work, enter "
+        "0 in tanf_gross_earned_income. A blank doesn't start them again there, "
+        "because it doesn't show that there was no work. A month in which the "
+        "disregards are denied counts as one of the first 4."
     )
 
     def formula(person, period, parameters):
@@ -94,12 +134,18 @@ def effective_month(person, period, parameters):
     }
     explicit = np.zeros(person.count, dtype=int)
     current = _record(person, period) if period in recorded_months else explicit
-    for month in sorted(recorded_months):
-        if month.start.year == period.start.year:
+    # Each entry replaces the count, which then goes on month by month.
+    month = min(
+        (m for m in recorded_months if m.start.year == period.start.year),
+        default=period,
+    )
+    while month.start <= period.start:
+        if month in recorded_months:
             value = _record(person, month)
-            explicit = where(
-                value > 0, value + period.start.month - month.start.month, explicit
-            )
+            explicit = where(value > 0, value, explicit)
+        if month.start < period.start:
+            explicit = advance_entered_month(person, month, explicit, parameters)
+        month = month.offset(1, MONTH)
 
     receipt_months = {
         month
@@ -175,8 +221,10 @@ def effective_month(person, period, parameters):
                 # An entry cannot renew exhausted deductions before 12 months off.
                 recorded = _record(person, month)
                 use_record = (recorded > 0) & ~exhausted
+                # Low earnings in that month start the first four months again.
+                used = advance_entered_month(person, month, recorded, parameters) - 1
                 months_used = where(
-                    use_record, min_(recorded, disregard.flat_months), months_used
+                    use_record, min_(used, disregard.flat_months), months_used
                 )
                 no_receipt_months = where(use_record, 0, no_receipt_months)
             month = month.offset(1, MONTH)

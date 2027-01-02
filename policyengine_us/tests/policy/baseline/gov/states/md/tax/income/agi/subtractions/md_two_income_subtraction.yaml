@@ -289,3 +289,185 @@
     # Line 5: head 3,500; spouse -2,000 - 2,000 + 3,500 = -500. Line 6: 0.
     adjusted_gross_income: -4_000
     md_two_income_subtraction: 0
+
+- name: Wages alone leave the smaller wage below the cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 45, is_tax_unit_head: true, employment_income: 97_000}
+      spouse: {age: 45, is_tax_unit_spouse: true, employment_income: 800}
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    md_two_income_subtraction: 800
+
+- name: A higher earner's loss and an unassigned HSA deduction on a separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 97_000
+        self_employment_income: -15_000
+      spouse: {age: 45, is_tax_unit_spouse: true, employment_income: 800}
+      other_head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 97_000
+        self_employment_income: -15_000
+      other_spouse: {age: 45, is_tax_unit_spouse: true, employment_income: 800}
+    tax_units:
+      known:
+        members: [head, spouse]
+      unknown:
+        members: [other_head, other_spouse]
+        health_savings_account_ald: 1_000
+    households:
+      first:
+        members: [head, spouse]
+        state_code: MD
+      second:
+        members: [other_head, other_spouse]
+        state_code: MD
+  output:
+    adjusted_gross_income: [82_800, 81_800]
+    # The first couple has min(82,000, 800). The second retains the gross
+    # income split, 81,800 * 800 / 97,800, because the HSA owner is unknown.
+    md_two_income_subtraction: [800, 669.12]
+
+- name: The smaller income after the loss still exceeds the cap
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 100_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 17_000
+        self_employment_income: -15_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # min(1,200, 100,000, 17,000 - 15,000)
+    md_two_income_subtraction: 1_200
+
+- name: The spouse's loss makes the smaller income negative
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 100_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 2_000
+        self_employment_income: -15_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Worksheet 13D floors the smaller income of 2,000 - 15,000 at zero.
+    adjusted_gross_income: 87_000
+    md_two_income_subtraction: 0
+    md_agi: 87_000
+    # 87,000 - 5,450 - 2 * 3,200 = 75,150.
+    md_taxable_income: 75_150
+    # 20 + 30 + 40 + 0.0475 * (75,150 - 3,000).
+    md_income_tax_before_credits: 3_517.125
+
+- name: The head's loss makes the smaller income negative
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 2_000
+        self_employment_income: -15_000
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 100_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # Worksheet 13D floors the smaller income of 2,000 - 15,000 at zero.
+    adjusted_gross_income: 87_000
+    md_two_income_subtraction: 0
+    md_agi: 87_000
+    # 87,000 - 5,450 - 2 * 3,200 = 75,150.
+    md_taxable_income: 75_150
+    # 20 + 30 + 40 + 0.0475 * (75,150 - 3,000).
+    md_income_tax_before_credits: 3_517.125
+
+- name: A Form 4797 loss with no recorded owner retains the gross income split
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 45, is_tax_unit_head: true, employment_income: 97_000}
+      spouse: {age: 45, is_tax_unit_spouse: true, employment_income: 800}
+    tax_units:
+      unit:
+        members: [head, spouse]
+        other_net_gain: -15_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # 82,800 * 800 / 97,800
+    md_two_income_subtraction: 677.30
+
+- name: Repealing the loss deduction leaves both wages intact
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.deductions: []
+    people:
+      head: {age: 45, is_tax_unit_head: true, employment_income: 97_000}
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        employment_income: 800
+        self_employment_income: -15_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    adjusted_gross_income: 97_800
+    md_two_income_subtraction: 800

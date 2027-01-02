@@ -1,0 +1,76 @@
+- name: A claimed mother's younger brother isn't taken for a child of the father whom the child names.
+  period: 2025
+  input:
+    people:
+      father1: {age: 35, person_id: 11, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother1: {age: 30, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 4, person_id: 13, parent_1_id: 11, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      uncle1: {age: 21, person_id: 14, tax_unit_role_input: HEAD, own_children_in_household: 0}
+      father2: {age: 35, person_id: 21, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother2: {age: 30, person_id: 22, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: {age: 4, person_id: 23, parent_1_id: 21, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      uncle2: {age: 21, person_id: 24, tax_unit_role_input: HEAD, own_children_in_household: 0}
+    marital_units:
+      m11: {members: [father1]}
+      m12: {members: [mother1]}
+      m13: {members: [child1]}
+      m14: {members: [uncle1]}
+      m21: {members: [father2]}
+      m22: {members: [mother2]}
+      m23: {members: [child2]}
+      m24: {members: [uncle2]}
+    tax_units:
+      t1: {members: [father1, mother1, child1]}
+      t1u: {members: [uncle1]}
+      t2: {members: [father2, mother2, child2]}
+      t2u: {members: [uncle2]}
+    spm_units:
+      s1: {members: [father1, mother1, child1, uncle1]}
+      s2: {members: [father2, mother2, child2, uncle2]}
+    households:
+      h1: {members: [father1, mother1, child1, uncle1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [father2, mother2, child2, uncle2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Without work the mother misses the five hours of 922 KAR 2:160 section 4(1). Her
+    # count fits a claimed relative too, so all filers' hours decide. Her brother files
+    # and doesn't work: $0. With her 10 hours the parents pass, and so would the father
+    # alone. $22,800 / 12 = $1,900 a month for three people has a $4 fee:
+    # ($41 - $4) x 240 = $8,880.
+    ky_ccap: [0, 8_880]
+
+- name: A younger relative who names two other parents isn't a child of the claimed adult.
+  period: 2025
+  input:
+    people:
+      father1: {age: 35, person_id: 11, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother1: {age: 34, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 4, person_id: 13, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      uncle1: {age: 21, person_id: 14, parent_1_id: 95, parent_2_id: 96, tax_unit_role_input: HEAD, own_children_in_household: 0}
+      father2: {age: 35, person_id: 21, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother2: {age: 34, person_id: 22, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: {age: 4, person_id: 23, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      uncle2: {age: 21, person_id: 24, parent_1_id: 97, parent_2_id: 98, tax_unit_role_input: HEAD, own_children_in_household: 0}
+    marital_units:
+      m11: {members: [father1]}
+      m12: {members: [mother1]}
+      m13: {members: [child1]}
+      m14: {members: [uncle1]}
+      m21: {members: [father2]}
+      m22: {members: [mother2]}
+      m23: {members: [child2]}
+      m24: {members: [uncle2]}
+    tax_units:
+      t1: {members: [father1, mother1, child1]}
+      t1u: {members: [uncle1]}
+      t2: {members: [father2, mother2, child2]}
+      t2u: {members: [uncle2]}
+    spm_units:
+      s1: {members: [father1, mother1, child1, uncle1]}
+      s2: {members: [father2, mother2, child2, uncle2]}
+    households:
+      h1: {members: [father1, mother1, child1, uncle1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [father2, mother2, child2, uncle2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The same holds if the child names nobody and the brother's two parent IDs name
+    # other people.
+    ky_ccap: [0, 8_880]

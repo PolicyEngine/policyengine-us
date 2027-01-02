@@ -786,15 +786,31 @@ class SharedParameterPolicy:
         return self.__dict__.get("detaching_shared_parameters", False)
 
     def detach_parameters(self):
-        """Take a private copy of the shared tree; report whether one was made."""
+        """Take a private copy of the shared tree; report whether one was made.
+
+        While a reform is applied, also count what is written in this system's
+        own tree from now on as a reform's (core's ``record_reform_writes``).
+        Core marks the tree in the ``parameters`` attribute of a system, and
+        this class keeps its tree elsewhere. Core has started to apply the
+        reform by the time the reform reads the tree, and nothing is written
+        yet. So a tree that other systems read is never marked, and a reform
+        that changes only variables copies and marks nothing.
+        """
         tree = self.__dict__["shared_parameters"]
-        if tree is None or not tree_is_shared(tree):
+        applying_a_reform = self.detaching_shared_parameters
+        if tree is None:
+            return False
+        if not tree_is_shared(tree):
+            if applying_a_reform:
+                self.record_reform_writes(tree)
             return False
         # Clear the barrier first: cloning reads the tree through core, and
         # that read must not re-enter this method.
         self.__dict__["detaching_shared_parameters"] = False
         private = unmark_tree_shared(tree.clone())
         self.__dict__["shared_parameters"] = private
+        if applying_a_reform:
+            self.record_reform_writes(private)
         record_own_tree(self, private)
         # The lender keeps its warm at-instant cache; this system starts cold
         # because its parameter values are about to differ.
@@ -1185,16 +1201,19 @@ def copy_parameter_nodes(node, parent=None):
     Everything else matches a clone: each node, history, at-instant cache and
     metadata dictionary outside those lists is the copy's own, so the copy builds
     every view from its histories, and an update, interpolation or added child on
-    either tree leaves the other's numbers alone. Only a reform modifier assigns
-    an entry's value after core builds the entry, and it runs on a private tree
-    (see :class:`SharedParameterPolicy`). The 1.3 million entries are what a
+    either tree leaves the other's numbers alone. In this package only a reform
+    modifier assigns an entry's value after core builds the entry, and it runs on
+    a private tree (see :class:`SharedParameterPolicy`). Assigning one by hand
+    reaches every tree that shares the entry. The 1.3 million entries are what a
     clone spends most of its time rebuilding.
     """
     copied = object.__new__(type(node))
     copied.__dict__.update(node.__dict__)
     copied.metadata = copy_metadata(node.metadata)
     if isinstance(node, Parameter):
-        copied.values_list = list(node.values_list)
+        # Not through the property: core can give a tree its own copy of each
+        # dated value when it is read there.
+        vars(copied)["values_list"] = list(vars(node)["values_list"])
     elif isinstance(node, ParameterScale):
         copied.brackets = [
             copy_parameter_nodes(bracket, copied) for bracket in node.brackets
@@ -1205,10 +1224,11 @@ def copy_parameter_nodes(node, parent=None):
             for name, child in node.children.items()
         }
         for name, child in copied.children.items():
-            setattr(copied, name, child)
+            # Core gives no attribute to a child whose name the node uses itself:
+            # Montana's LIHEAP payment has a child named ``modified``.
+            if vars(node).get(name) is node.children[name]:
+                setattr(copied, name, child)
         copied._at_instant_cache = {}
-    # After the children, as in a clone, because each child sets an attribute of
-    # its own name: Medicaid's categories have a child named ``parent``.
     copied.parent = parent
     return copied
 

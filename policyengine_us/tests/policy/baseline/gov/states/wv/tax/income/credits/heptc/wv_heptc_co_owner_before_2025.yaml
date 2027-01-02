@@ -1,0 +1,119 @@
+# W. Va. Code § 11-21-23(g) bars only homes with an over-limit owner.
+# The 2024 one-person limit is 3 x $15,060 = $45,180.
+- name: A co-owner affects only that home at and below the 2024 income limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      p2: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      p3: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      p4: {age: 45, employment_income: 45_180, real_estate_taxes: 2_500}
+      p5: {age: 45, employment_income: 45_180, real_estate_taxes: 2_500}
+      p6: {age: 45, employment_income: 45_181, real_estate_taxes: 2_500}
+      p7: {age: 45, employment_income: 20_000, real_estate_taxes: 3_000}
+    tax_units:
+      t1: {members: [p1], wv_heptc_co_owner_over_income_limit: true}
+      t2: {members: [p2]}
+      t3: {members: [p3], wv_heptc_co_owner_over_income_limit: false}
+      t4: {members: [p4], wv_heptc_co_owner_over_income_limit: true}
+      t5: {members: [p5]}
+      t6: {members: [p6]}
+      t7: {members: [p7], wv_heptc_co_owner_over_income_limit: true}
+    households:
+      h1: {members: [p1], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h2: {members: [p2], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h3: {members: [p3], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h4: {members: [p4], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h5: {members: [p5], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h6: {members: [p6], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h7: {members: [p7], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # 1-3: $2,500 - 4% x $45,000 = $700. Only home 1 is barred.
+    # 4-5: $2,500 - $1,807.20 = $692.80 at the limit. Home 4 is barred.
+    # 6: $1 over the limit. 7: min($3,000 - $800, $1,000) is barred.
+    # No other refundable credits apply.
+    wv_homestead_excess_property_tax_credit: [0.0000, 700.0000, 700.0000, 0.0000, 692.8000, 0.0000, 0.0000]
+    wv_refundable_credits: [0.0000, 700.0000, 700.0000, 0.0000, 692.8000, 0.0000, 0.0000]
+
+- name: Omitting the co-owner input entirely preserves the 2024 credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 45
+    employment_income: 45_000
+    real_estate_taxes: 2_500
+  output:
+    # $2,500 - 4% x $45,000 = $700.
+    wv_homestead_excess_property_tax_credit: 700.0000
+
+- name: Only the 2015 owner reporting an over-limit co-owner loses the credit
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p8: {age: 45, employment_income: 30_000, real_estate_taxes: 2_000}
+      p9: {age: 45, employment_income: 30_000, real_estate_taxes: 2_000}
+    tax_units:
+      t8: {members: [p8], wv_heptc_co_owner_over_income_limit: true}
+      t9: {members: [p9]}
+    households:
+      h8: {members: [p8], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h9: {members: [p9], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $30,000 < 3 x $11,770 = $35,310. Home 9 gets $2,000 - $1,200.
+    wv_homestead_excess_property_tax_credit: [0.0000, 800.0000]
+
+- name: The co-owner bar begins in 2012
+  period: 2012
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 45
+    adjusted_gross_income: 30_000
+    wv_gross_household_income: 30_000
+    wv_sctc: 0
+    real_estate_taxes: 2_000
+    wv_heptc_co_owner_over_income_limit: true
+  output:
+    # $30,000 < 3 x $11,170 = $33,510. Section (g) bars $2,000 - $1,200.
+    wv_homestead_excess_property_tax_credit: 0.0000
+
+- name: The 2025 formula continues to apply the co-owner bar
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p11: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+      p12: {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+    tax_units:
+      t11: {members: [p11], wv_heptc_co_owner_over_income_limit: true}
+      t12: {members: [p12]}
+    households:
+      h11: {members: [p11], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      h12: {members: [p12], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # $45,000 < 3 x $15,650 = $46,950. Home 12 gets $2,500 - $1,800.
+    wv_homestead_excess_property_tax_credit: [0.0000, 700.0000]
+
+- name: A barred senior retains the separate 2024 senior citizens tax credit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 65
+    employment_income: 0
+    assessed_property_value: 60_000
+    real_estate_taxes: 200
+    wv_sctc_property_tax_paid_on_covered_value: 100
+    wv_heptc_co_owner_over_income_limit: true
+  output:
+    # Section 11-21-21 preserves $100 of covered tax. Section 11-21-23(g)
+    # bars the remaining $200 - $100 - $0, leaving only $100 refundable.
+    wv_sctc: 100.0000
+    wv_homestead_excess_property_tax_credit: 0.0000
+    wv_refundable_credits: 100.0000

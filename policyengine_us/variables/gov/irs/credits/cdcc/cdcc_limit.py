@@ -14,16 +14,16 @@ def credit_exclusion(tax_unit, period, parameters):
 
     benefits = form_2441_part_iii_line_15(person, period)
     reporting = (reported >= 0) & (benefits > 0)
-    use_report = (tax_unit.sum(reporting) > 0) & (
-        tax_unit("dependent_care_assistance_qualified_expenses", period) <= 0
+    # Without qualified expenses the computed exclusion is zero. A positive one
+    # was entered for the return, so it stays.
+    use_report = (
+        (tax_unit.sum(reporting) > 0)
+        & (tax_unit("dependent_care_assistance_qualified_expenses", period) <= 0)
+        & (computed <= 0)
     )
     if not use_report.any():
         return computed
 
-    # Replace only the reporting filer's proportional share of line 25.
-    total = tax_unit.sum(benefits)
-    unreported = tax_unit.sum(where(reporting, 0, benefits))
-    share = np.divide(unreported, total, out=np.zeros_like(total), where=total > 0)
     implied = tax_unit.sum(where(reporting, max_(benefits - reported, 0), 0))
     p = parameters(period).gov.irs.gross_income.dependent_care_assistance_programs
     cap = where(
@@ -32,8 +32,7 @@ def credit_exclusion(tax_unit, period, parameters):
         p.reduction_amount[tax_unit("filing_status", period)],
     )
     earnings = tax_unit("min_head_spouse_earned", period)
-    limit = min_(total, min_(cap, earnings))
-    return where(use_report, max_(0, min_(implied + computed * share, limit)), computed)
+    return where(use_report, max_(0, min_(implied, min_(cap, earnings))), computed)
 
 
 class cdcc_limit(Variable):

@@ -1,0 +1,228 @@
+# October 2026, family of three: 1 + ceil((5,700 - 2,277) / 294) = 13.
+# 3,423 * 8.95% = 306.3585, below 5,700 * 7% = 399. Half is 153.17925.
+- name: Case 1, part-time voucher for three long days a week beside an unstated voucher.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40}
+      b: {age: 34, weekly_hours_worked_before_lsr: 22}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_provider_type: CENTER_BASED_CARE
+        ma_ccfa_care_authorization: {2026-10: PART_TIME}
+        ma_ccfa_uncapped_daily_payment: {2026-10: 100}
+      c: {age: 35, weekly_hours_worked_before_lsr: 40}
+      d: {age: 34, weekly_hours_worked_before_lsr: 22}
+      other:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_uncapped_daily_payment: {2026-10: 100}
+    tax_units:
+      first: {members: [a, b, child]}
+      second: {members: [c, d, other]}
+    spm_units:
+      first:
+        members: [a, b, child]
+        ma_ccfa_countable_income: {2026-10: 5_700}
+        ma_ccfa_eligible: {2026-10: true}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+      second:
+        members: [c, d, other]
+        ma_ccfa_countable_income: {2026-10: 5_700}
+        ma_ccfa_eligible: {2026-10: true}
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      first: {members: [a, b, child], state_code: MA}
+      second: {members: [c, d, other], state_code: MA}
+  output:
+    ma_ccfa_total_copay: {2026-10: [153.1793, 306.3585]}
+    ma_ccfa_reimbursement_ratio: {2026-10: [1, 1, 1, 1, 1, 1]}
+    # min(12,000 / 12, 13 * 100) less each fee.
+    ma_ccfa: {2026-10: [846.8208, 693.6415]}
+
+- name: Case 2, unstated voucher first and part-time second across the policy change.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40}
+      b: {age: 34, weekly_hours_worked_before_lsr: 22}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+      c: {age: 35, weekly_hours_worked_before_lsr: 40}
+      d: {age: 34, weekly_hours_worked_before_lsr: 22}
+      other:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026: PART_TIME}
+    tax_units:
+      first: {members: [a, b, child]}
+      second: {members: [c, d, other]}
+    spm_units:
+      first:
+        members: [a, b, child]
+        ma_ccfa_countable_income: {2026-04: 5_700, 2026-05: 5_700, 2026-06: 5_700, 2026-10: 5_700}
+      second:
+        members: [c, d, other]
+        ma_ccfa_countable_income: {2026-04: 5_700, 2026-05: 5_700, 2026-06: 5_700, 2026-10: 5_700}
+    households:
+      first: {members: [a, b, child], state_code: MA}
+      second: {members: [c, d, other], state_code: MA}
+  output:
+    # FY26 level 14: (5,700 - 2,221) * 9.4% = 327.0260.
+    ma_ccfa_total_copay:
+      2026-04: [327.0260, 327.0260]
+      2026-05: [327.0260, 327.0260]
+      2026-06: [327.0260, 163.5130]
+      2026-10: [306.3585, 153.1793]
+
+- name: Case 3, travel can support a full-time voucher for a parent working 22 hours.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40}
+      b: {age: 34, weekly_hours_worked_before_lsr: 22}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026: FULL_TIME}
+      c: {age: 35}
+      d: {age: 34}
+      other:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026: NOT_STATED}
+    tax_units:
+      first: {members: [a, b, child]}
+      second: {members: [c, d, other]}
+    spm_units:
+      first: {members: [a, b, child], ma_ccfa_countable_income: {2026-10: 5_700}}
+      second: {members: [c, d, other], ma_ccfa_countable_income: {2026-10: 5_700}}
+    households:
+      first: {members: [a, b, child], state_code: MA}
+      second: {members: [c, d, other], state_code: MA}
+  output:
+    ma_ccfa_total_copay: {2026-10: [306.3585, 306.3585]}
+
+- name: Case 4, five hours with and without a full-time voucher.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 34}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 5
+        ma_ccfa_care_authorization: {2026-10: FULL_TIME}
+      c: {age: 35}
+      d: {age: 34}
+      other:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 5
+    tax_units:
+      first: {members: [a, b, child]}
+      second: {members: [c, d, other]}
+    spm_units:
+      first: {members: [a, b, child], ma_ccfa_countable_income: {2026-10: 5_700}}
+      second: {members: [c, d, other], ma_ccfa_countable_income: {2026-10: 5_700}}
+    households:
+      first: {members: [a, b, child], state_code: MA}
+      second: {members: [c, d, other], state_code: MA}
+  output:
+    ma_ccfa_total_copay: {2026-10: [306.3585, 153.1793]}
+    ma_ccfa_reimbursement_ratio: {2026-10: [1, 1, 0.6, 1, 1, 0.6]}
+
+- name: Case 5, EEC family of two with a part-time authorization.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026-10: PART_TIME}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], ma_ccfa_countable_income: {2026-10: 3_502}}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    # Level 9: (3,502 - 1,803) * 7.15%, then half.
+    ma_ccfa_base_copay: {2026-10: 121.4785}
+    ma_ccfa_total_copay: {2026-10: 60.7393}
+
+- name: Case 6, only the younger sibling has a part-time authorization.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35}
+      younger:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026-10: PART_TIME}
+      older:
+        age: 4
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+    tax_units:
+      family: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older], ma_ccfa_countable_income: {2026-10: 5_700}}
+    households:
+      home: {members: [parent, younger, older], state_code: MA}
+  output:
+    # 100% * 1/2 for the youngest, 50% * 1 for the second child.
+    ma_ccfa_copay_person: {2026-10: [0, 153.1793, 153.1793]}
+    ma_ccfa_total_copay: {2026-10: 306.3585}
+
+- name: Case 7, below poverty each authorization gives a zero fee.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child:
+        age: 3
+        childcare_attending_days_per_month: 13
+        childcare_hours_per_day: 8
+        ma_ccfa_care_authorization: {2026-10: PART_TIME, 2026-11: FULL_TIME, 2026-12: NOT_STATED}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        ma_ccfa_countable_income: {2026-10: 1_800, 2026-11: 1_800, 2026-12: 1_800}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    ma_ccfa_total_copay: {2026-10: 0, 2026-11: 0, 2026-12: 0}
+
+- name: Case 8, full-time authorization overrides the school schedule for fees only.
+  period: 2026
+  input:
+    state_code: MA
+    age: 8
+    ma_ccfa_care_provider_type: FAMILY_CHILD_CARE
+    ma_ccfa_schedule_type: AFTER_ONLY
+    ma_ccfa_care_authorization: {2026-10: FULL_TIME}
+    childcare_hours_per_day: 8
+  output:
+    ma_ccfa_is_part_time_care: {2026-10: false}
+    ma_ccfa_reimbursement_ratio: {2026-10: 0.6}

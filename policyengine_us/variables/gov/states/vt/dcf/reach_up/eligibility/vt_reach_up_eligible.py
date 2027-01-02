@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_dependent_child import (
+    dependent_child_status,
+)
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
     entered,
+    resolved,
 )
 
 
@@ -15,7 +19,14 @@ class vt_reach_up_eligible(Variable):
     def formula(spm_unit, period, parameters):
         people = spm_unit.members
         demographic_eligible = spm_unit.any(
-            people("vt_reach_up_dependent_child", period)
+            resolved(
+                people,
+                period,
+                "vt_reach_up_dependent_child",
+                lambda members, month: dependent_child_status(
+                    members, month, parameters
+                ),
+            )
             | people("is_pregnant", period)
         )
         # Preserve a supplied demographic decision for that unit alone.

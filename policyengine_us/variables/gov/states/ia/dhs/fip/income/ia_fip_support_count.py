@@ -31,6 +31,9 @@ class ia_fip_support_count(Variable):
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=32",
     )
     documentation = (
+        "Enter in child_support_expense only ordered support actually paid for "
+        "children living elsewhere, including arrears. Omit payments for children "
+        "now home even when both parents are present. "
         "The first $50 a month of current child support is exempt, and past-due "
         "support has no exemption. One entry holds both. So the whole grant is "
         "worked out three times, each time with one count of support in all of the "
@@ -85,6 +88,10 @@ class ia_fip_support_count(Variable):
             | keeps
             | (may_choose & ~below_current & (~together | nearer))
         )
+        # The application settles the group. The as-entered approximation
+        # would skip the companion tests and support paid elsewhere.
+        separate = spm_unit.any(spm_unit.members("ia_fip_separate_applicant", period))
+        stays = stays & ~separate
         c = IAFIPSupportCount
         return select(
             [stays, ~below_current], [c.AS_ENTERED, c.CURRENT], default=c.PAST_DUE

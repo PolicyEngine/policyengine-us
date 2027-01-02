@@ -1091,3 +1091,52 @@
     # $900 - $90 - $393 = $417, above $234.
     mo_tanf_deemed_stepparent_income: 417
     mo_tanf: 0
+
+- name: Reported parent flags correct a separate return's shared stepparent link
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      parent: {<<: *case_parent, mo_tanf_is_parent_of_dependent_child: true}
+      spouse: {<<: *wage_spouse, mo_tanf_is_parent_of_dependent_child: false}
+      child: *case_child
+  output:
+    # The reported flag identifies the stepparent who deems $600 - $90 - $393 = $117.
+    mo_tanf_deemed_stepparent_income: 117
+
+- name: A positive residential care supplement excludes a stepparent's other income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_ssp: 100, mo_ssp_living_arrangement: RCF_LEVEL_I}
+  output:
+    # The positive mo_ssp payment excludes all $600 of wages. The grant is $234 - $0.
+    mo_tanf_deemed_stepparent_income: 0
+    mo_tanf: 234
+
+- name: Needs allowance accepts a reported claimable adult without a parent link
+  period: 2026-01
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      spouse: {<<: *higher_wage_spouse, mo_tanf_stepparent_dependent_count: 1}
+      student: {<<: *adult_student, parent_1_id: 0, is_tax_unit_dependent: false}
+  output:
+    # One reported dependent gives a two-person allowance. $900 - $90 - $678 = $132.
+    mo_tanf_deemed_stepparent_income: 132
+    mo_tanf: 102
+
+- name: Court-ordered support for a nonresident reduces deemed income
+  period: 2026-01
+  input:
+    <<: *stepparent_home
+    people:
+      <<: *stepparent_people
+      spouse: {<<: *wage_spouse, mo_tanf_stepparent_support_paid_outside_home: 40}
+  output:
+    # Deduct $40 in paid court-ordered support. $600 - $90 - $393 - $40 = $77.
+    mo_tanf_deemed_stepparent_income: 77
+    mo_tanf: 157

@@ -1,7 +1,7 @@
 """Reforms must not change years outside their own period.
 
-``CountryTaxBenefitSystem`` backdates every parameter to 2015 by copying its
-earliest value back. It used to do so after applying the reform, so for a
+The build backdates every parameter to 2015 by copying its earliest value back
+(core's ``backdate`` step). It used to do so after applying the reform, so for a
 parameter first dated after 2015:
 
 1. a reform starting on or before the first dated value was copied back to
@@ -16,7 +16,8 @@ so any ``start_instant`` from 2015 through 2023 raised
 ``ParameterNotFoundError`` while the system was built.
 
 Backdating now runs before the reform is applied, on the baseline values, and
-again afterwards for any parameter the reform added or replaced.
+afterwards only for the parameters whose law values the reform changed, such as
+one it added.
 """
 
 import datetime
@@ -110,12 +111,10 @@ def formula_files(tax_benefit_system):
 
 
 def add_parameter(parameters):
-    # ``__init__`` applies a reform twice, so an added child needs a guard.
-    if ADDED_NAME not in parameters.gov.contrib.children:
-        parameters.gov.contrib.add_child(
-            ADDED_NAME,
-            Parameter(ADDED_PARAMETER, data={f"{ADDED_YEAR}-01-01": ADDED_VALUE}),
-        )
+    parameters.gov.contrib.add_child(
+        ADDED_NAME,
+        Parameter(ADDED_PARAMETER, data={f"{ADDED_YEAR}-01-01": ADDED_VALUE}),
+    )
     return parameters
 
 
@@ -250,9 +249,8 @@ def test_parameter_added_by_reform_is_backdated(reformed):
 
 def test_only_reformed_parameters_are_marked_modified(reformed):
     # The macro-impact cache reads ``modified`` as "differs from current law".
-    # ``Parameter.update`` marks every late-dated parameter that backdating
-    # fills, so the reset in ``__init__`` must stay after backdating. This
-    # guards the new order; the old order passes it too.
+    # Some of the steps that build the law's parameters mark what they write, so
+    # the build's last step clears the flags before a reform is applied.
     for name in (
         f"{SCALE}[{FIRST_DATE_BRACKET}].amount",
         f"{SCALE}[{EARLY_BRACKET}].amount",
@@ -269,8 +267,8 @@ def test_only_reformed_parameters_are_marked_modified(reformed):
 
 
 def test_simulation_reform_leaves_earlier_years():
-    # ``Simulation(reform=...)`` builds ``CountryTaxBenefitSystem(reform=...)``
-    # (``spm.py`` ``_prepare_spm_system``); core then applies the reform again.
+    # ``Simulation(reform=...)`` derives its system from the default one
+    # (``CountryTaxBenefitSystem.derive_reform_system``).
     years = range(EARLY_SCALAR_YEAR - 1, RANGE_START_YEAR + 1)
     situation = {
         "people": {
@@ -432,16 +430,29 @@ def perturbed(value):
     return None
 
 
+def parameters_others_grow_from():
+    """The name of each parameter that another grows from, and of each national
+    total whose per-capita series another grows from."""
+    names = set()
+    for parameter in system.parameters.get_descendants():
+        uprating = parameter.metadata.get("uprating")
+        names.add(uprating.get("parameter") if isinstance(uprating, dict) else uprating)
+        names.add(parameter.metadata.get(DERIVED_FROM))
+    return names - {None}
+
+
 @pytest.fixture(scope="module")
 def every_backdated_parameter():
     """Reform every backdated numeric or boolean parameter at once.
 
     The selection also takes the few parameters that only look backdated (see
-    ``backdated_first_date``). Parameters cycle through three windows: the year from the first dated
-    value, the year before it, and from a year before it to 2100 (the app's
-    format). ``gov.contrib`` is left out because its switches trigger
-    structural reforms.
+    ``backdated_first_date``). Parameters cycle through three windows: the year
+    from the first dated value, the year before it, and from a year before it to
+    2100 (the app's format). ``gov.contrib`` is left out because its switches
+    trigger structural reforms. A parameter that others grow from is left out
+    because reforming it changes those too, as ``test_parameter_build.py`` tests.
     """
+    others_grow_from = parameters_others_grow_from()
     windows = {}
     for parameter in sorted(
         system.parameters.get_descendants(), key=lambda node: node.name
@@ -449,6 +460,8 @@ def every_backdated_parameter():
         if not isinstance(parameter, Parameter):
             continue
         if parameter.name.startswith("gov.contrib."):
+            continue
+        if parameter.name in others_grow_from:
             continue
         first = backdated_first_date(parameter)
         value = perturbed(parameter(first)) if first else None

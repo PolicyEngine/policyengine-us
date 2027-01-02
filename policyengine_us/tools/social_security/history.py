@@ -1,8 +1,8 @@
 """Complete, explicitly certified annual earnings for own-record retirement.
 
 Initial earnings are frozen at claim year Q, through Q-1. This is an opt-in
-household service, not a replacement for the population variable's rolling
-lookback. Annual caps precede E-2 wage indexing. The ordinary AIME selects the
+household service, not a replacement for the population variable ``ss_aime``.
+Annual caps precede E-2 wage indexing. The ordinary AIME selects the
 cohort's computation years (35 from 1991 eligibility, fewer before) and floors
 their sum divided by that many months.
 """

@@ -1129,3 +1129,17 @@
     nh_ssp_countable_income: [1_933, 1_933]
     # $1,934 - $1,933 = $1, below the He-W 670.03(a)(4) minimum of $2.
     nh_ssp: [0, 0]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    nh_ssp_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

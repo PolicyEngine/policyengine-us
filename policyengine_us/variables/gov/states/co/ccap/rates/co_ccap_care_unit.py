@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_adams_after_school_authorization import (
+    AdamsAfterSchoolAuthorization,
+)
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_daily_rate import (
+    adams_after_school,
+)
 
 # The full-time unit pays the full-time daily rate itself.
 FULL_TIME_UNIT = 1
@@ -30,6 +36,18 @@ class co_ccap_care_unit(Variable):
             part_time_unit,
             FULL_TIME_UNIT,
         )
+        rates = p.after_school.TIER_1_2
+        if "ADAMS_COUNTY_CO" in rates and rates.ADAMS_COUNTY_CO > 0:
+            approval = person("co_ccap_adams_after_school_authorization", period)
+            short_day = (approval == AdamsAfterSchoolAuthorization.PART_TIME) | (
+                approval == AdamsAfterSchoolAuthorization.DISABILITY_PART_TIME
+            )
+            if short_day.any():
+                unit_without_hours = where(
+                    short_day & adams_after_school(person, period),
+                    part_time_unit,
+                    unit_without_hours,
+                )
         return where(
             hours > 0,
             p.care_unit.calc(hours, right=True),

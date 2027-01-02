@@ -1,0 +1,255 @@
+# A.R.S. § 46-292(P)(1) https://www.azleg.gov/ars/46/00292.htm
+# June grants use ($7,200 / 12 - $90) * 70% = $357 before care
+# and a two-person payment standard of $9,190 * 36% / 12 = $275.70.
+- name: Yearly age one without a monthly entry
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 7_200}
+        pre_subsidy_rent: {2026: 7_200}
+      child: &one {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: &family {members: [parent, child], childcare_expenses: {2026: 3_600}}
+    households:
+      home: &home {members: [parent, child], state_code: {2026: AZ}}
+  output:
+    # min(3,600 / 12, 200) = 200. Grant = 275.70 - (357 - 200).
+    az_tanf_dependent_care_deduction: 200.0000
+    az_tanf: 118.7000
+
+- name: Monthly age just below two
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *one
+        monthly_age: {"2026-06": 1.99}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(300, 200) = 200. Grant = 275.70 - (357 - 200).
+    az_tanf_dependent_care_deduction: 200.0000
+    az_tanf: 118.7000
+
+- name: Child turns two in June
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: &birthday
+        <<: *one
+        monthly_age: {"2026-06": 2}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(300, 175) = 175. Grant = 275.70 - (357 - 175).
+    az_tanf_dependent_care_deduction: 175.0000
+    az_tanf: 93.7000
+
+- name: Child is still one in June despite yearly age two
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        age: {2026: 2}
+        monthly_age: {"2026-06": 1}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(300, 200) = 200. Grant = 275.70 - (357 - 200).
+    az_tanf_dependent_care_deduction: 200.0000
+    az_tanf: 118.7000
+
+- name: Yearly age two without a monthly entry
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(300, 175) = 175. Grant = 275.70 - (357 - 175).
+    az_tanf_dependent_care_deduction: 175.0000
+    az_tanf: 93.7000
+
+- name: Bill between the limits when the child turns two
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *birthday
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2026: 2_220}}
+    households:
+      home: *home
+  output:
+    # min(2,220 / 12, 175) = 175. Grant = 275.70 - (357 - 175).
+    az_tanf_dependent_care_deduction: 175.0000
+    az_tanf: 93.7000
+
+- name: Bill exactly at the lower limit when the child turns two
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *birthday
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: {2026: 2_100}}
+    households:
+      home: *home
+  output:
+    # min(2,100 / 12, 175) = 175. Grant = 275.70 - (357 - 175).
+    az_tanf_dependent_care_deduction: 175.0000
+    az_tanf: 93.7000
+
+- name: Missing August entry restores yearly age one
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *one
+        monthly_age: {"2026-05": 1, "2026-06": 2, "2026-07": 2}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # $300 exceeds both limits. Ages 1, 2, 2, 1 give 200, 175, 175, 200.
+    az_tanf_dependent_care_deduction:
+      2026-05: 200.0000
+      2026-06: 175.0000
+      2026-07: 175.0000
+      2026-08: 200.0000
+
+- name: Older sibling keeps yearly age four
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      younger: *birthday
+      older: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit: {members: [parent, younger, older]}
+    spm_units:
+      family: {members: [parent, younger, older], childcare_expenses: {2026: 6_000}}
+    households:
+      home: {members: [parent, younger, older], state_code: {2026: AZ}}
+  output:
+    # min(6,000 / 12, 175 + 175) = 350.
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: Explicit monthly age zero qualifies for the infant limit
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *one
+        monthly_age: {"2026-06": 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    # min(3,600 / 12, 200) = 200.
+    az_tanf_dependent_care_deduction: 200.0000
+
+- name: A monthly entry affects only the middle family
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: *parent
+      child1: *one
+      parent2: *parent
+      child2: *birthday
+      worker: *parent
+      adult: &adult
+        age: {2026: 28}
+        is_tax_unit_dependent: {2026: true}
+        care_expenses: {2026: 1_200}
+    tax_units:
+      t1: {members: [parent1, child1]}
+      t2: {members: [parent2, child2]}
+      t3: {members: [worker, adult]}
+    spm_units:
+      s1: &s1 {members: [parent1, child1], childcare_expenses: {2026: 3_600}}
+      s2: &s2 {members: [parent2, child2], childcare_expenses: {2026: 3_600}}
+      s3: &s3 {members: [worker, adult], childcare_expenses: {2026: 0}}
+    households:
+      h1: &h1 {members: [parent1, child1], state_code: {2026: AZ}}
+      h2: &h2 {members: [parent2, child2], state_code: {2026: AZ}}
+      h3: &h3 {members: [worker, adult], state_code: {2026: AZ}}
+  output:
+    # min(300, 200), min(300, 175), min(1,200 / 12, 175).
+    az_tanf_dependent_care_deduction: [200.0000, 175.0000, 100.0000]
+
+- name: Reversing the three families preserves each deduction
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *parent
+      adult: *adult
+      parent2: *parent
+      child2: *birthday
+      parent1: *parent
+      child1: *one
+    tax_units:
+      t3: {members: [worker, adult]}
+      t2: {members: [parent2, child2]}
+      t1: {members: [parent1, child1]}
+    spm_units:
+      s3: *s3
+      s2: *s2
+      s1: *s1
+    households:
+      h3: *h3
+      h2: *h2
+      h1: *h1
+  output:
+    # min(1,200 / 12, 175), min(300, 175), min(300, 200).
+    az_tanf_dependent_care_deduction: [100.0000, 175.0000, 200.0000]

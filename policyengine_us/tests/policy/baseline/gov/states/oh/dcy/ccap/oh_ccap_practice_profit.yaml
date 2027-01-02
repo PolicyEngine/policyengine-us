@@ -1,0 +1,176 @@
+- name: Practice profit exceeds both income limits at intake.
+  period: 2026-01
+  input: &family
+    people: &people
+      parent: &high {age: 30, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 90_000}
+      spouse: &spouse {age: 28, weekly_hours_worked_before_lsr: 40}
+      child: &child {age: 3}
+    spm_units:
+      unit: &unit {members: [parent, spouse, child]}
+    households:
+      home: {<<: *unit, state_code: OH}
+  output:
+    # 90,000 / 12 = 7,500 > 3,221.
+    oh_ccap_countable_income: 7500.0000
+    oh_ccap_income_eligible: false
+
+- name: Enrollment does not protect a family above the continuing limit.
+  period: 2026-01
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, oh_ccap_enrolled: true}
+  output:
+    # 90,000 / 12 = 7,500 > 6,663.
+    oh_ccap_countable_income: 7500.0000
+    oh_ccap_income_eligible: false
+
+- name: Practice profit below the intake limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &low {<<: *high, sstb_self_employment_income: 36_000}
+  output:
+    # 36,000 / 12 = 3,000 < 3,221.
+    oh_ccap_countable_income: 3000.0000
+    oh_ccap_income_eligible: true
+
+- name: Ordinary business profit gives the same assessment.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, self_employment_income: 36_000}
+  output:
+    # 36,000 / 12 = 3,000 < 3,221.
+    oh_ccap_countable_income: 3000.0000
+    oh_ccap_income_eligible: true
+
+- name: Practice profit exactly at intake limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *high, sstb_self_employment_income: 38_652}
+  output:
+    # 38,652 / 12 = 3,221, inclusive.
+    oh_ccap_countable_income: 3221.0000
+    oh_ccap_income_eligible: true
+
+- name: Practice profit one dollar above the monthly limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *high, sstb_self_employment_income: 38_664}
+  output:
+    # 38,664 / 12 = 3,222 > 3,221.
+    oh_ccap_countable_income: 3222.0000
+    oh_ccap_income_eligible: false
+
+- name: A practice loss cannot offset the other parent's wages.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *high, sstb_self_employment_income: -60_000}
+      spouse: {<<: *spouse, employment_income: 72_000}
+  output:
+    # (max(-60,000, 0) + 72,000) / 12 = 6,000.
+    oh_ccap_countable_income: 6000.0000
+
+- name: A loss cannot offset the same parent's practice profit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *high, sstb_self_employment_income: 24_000, self_employment_income: -12_000}
+  output:
+    # (24,000 + max(-12,000, 0)) / 12 = 2,000.
+    oh_ccap_countable_income: 2000.0000
+
+- name: SSI excludes the recipient's practice earnings.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: {<<: *high, sstb_self_employment_income: 12_000, ssi: 6_000}
+  output:
+    # Both SSI and the 12,000 / 12 of earnings are excluded.
+    oh_ccap_countable_income: 0.0000
+
+- name: October practice profit keeps the fractional twelfth.
+  period: 2026-10
+  input:
+    <<: *family
+    people:
+      parent: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}, sstb_self_employment_income: {2026: 33_006}}
+      spouse: {age: {2026: 28}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 3}}
+    households:
+      home: {<<: *unit, state_code: {2026: OH}}
+  output:
+    # 33,006 / 12 = 2,750.50.
+    oh_ccap_countable_income: 2750.5000
+
+- name: Wages alone.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      <<: *people
+      parent: &wages {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 24_000}
+  output:
+    # 24,000 / 12 = 2,000.
+    oh_ccap_countable_income: 2000.0000
+
+- name: Separate practice and wage households.
+  period: 2026-01
+  input: &group
+    people:
+      a: *high
+      b: *spouse
+      c: *child
+      d: *low
+      e: *spouse
+      f: *child
+      g: *wages
+      h: *spouse
+      i: *child
+    spm_units:
+      first: &first {members: [a, b, c]}
+      second: &second {members: [d, e, f]}
+      third: &third {members: [g, h, i]}
+    households:
+      one: {<<: *first, state_code: OH}
+      two: {<<: *second, state_code: OH}
+      three: {<<: *third, state_code: OH}
+  output:
+    # [90,000, 36,000, 24,000] / 12.
+    oh_ccap_countable_income: [7500.0000, 3000.0000, 2000.0000]
+    oh_ccap_income_eligible: [false, true, true]
+
+- name: Reverse the order of practice and wage households.
+  period: 2026-01
+  input:
+    <<: *group
+    spm_units:
+      third: *third
+      second: *second
+      first: *first
+    households:
+      three: {<<: *third, state_code: OH}
+      two: {<<: *second, state_code: OH}
+      one: {<<: *first, state_code: OH}
+  output:
+    # [24,000, 36,000, 90,000] / 12.
+    oh_ccap_countable_income: [2000.0000, 3000.0000, 7500.0000]
+    oh_ccap_income_eligible: [true, true, false]

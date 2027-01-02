@@ -48,7 +48,15 @@ def family_tier_multiplier(
         p.ny.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
         p.vt.TWO_ADULTS_AND_ONE_OR_MORE_CHILDREN,
     )
-    child_only = where(in_ny, p.ny.CHILD_ONLY, p.vt.CHILD_ONLY * tax_unit.sum(enrolled))
+    # A New York child-only policy costs the child rate for each child, up to
+    # three; Vermont charges one single rate for each child.
+    enrollees = tax_unit.sum(enrolled)
+    max_children = parameters(period).gov.aca.max_child_count
+    child_only = where(
+        in_ny,
+        p.ny.CHILD_ONLY * clip(enrollees, 1, max_children),
+        p.vt.CHILD_ONLY * enrollees,
+    )
 
     base_multiplier = select(
         [
@@ -86,6 +94,10 @@ class slcsp_family_tier_multiplier(Variable):
     unit = "/1"
     definition_period = MONTH
     defined_for = "slcsp_family_tier_applies"
+    reference = (
+        "https://myportal.dfs.ny.gov/documents/538523/10367891/Aetna%2BLife_IND_OFFX_AETN-130549431_Application.pdf/cb70f6f0-e73e-4d0a-a946-f5259ec21b55#page=10",
+        "https://www.law.cornell.edu/cfr/text/45/147.102#c_1",
+    )
     documentation = (
         "For 2014 benchmark estimates, New York extended dependents use the "
         "ordinary child tier without an additional premium factor. As a "

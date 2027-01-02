@@ -1,0 +1,70 @@
+# The two budgets of a needy non-parent caretaker deduct the year's child care
+# costs. DSS Manual 0210.005.15 includes the caretaker only if the grant does
+# not fall. Maximum grants (13 CSR 40-2.310(13)): one person $136, two $234.
+# Wages of $420 a month count $420 - $90 - $30 = $300, less one-third, $200,
+# before child care (13 CSR 40-2.310(9)(A)). Without days in care, Missouri's
+# child care subsidy pays nothing.
+
+- name: Child care of $102 a month keeps the caretaker in
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, mo_tanf_is_non_parent_caretaker: true, employment_income: 5_040}
+      grandchild: {age: 6, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1_224}
+    tax_units:
+      tax_unit: {members: [grandparent, grandchild]}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household: {members: [grandparent, grandchild], state_code: MO}
+  output:
+    # $1,224 / 12 = $102, under the $175 limit. $234 - ($200 - $102) = $136,
+    # as much as the child alone gets.
+    mo_tanf_if_non_parent_caretaker_included: 136
+    mo_tanf_if_non_parent_caretaker_excluded: 136
+    mo_tanf_non_parent_caretaker_included: true
+    mo_tanf: 136
+
+- name: Child care of $101 a month leaves the caretaker out
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 55, mo_tanf_is_non_parent_caretaker: true, employment_income: 5_040}
+      grandchild: {age: 6, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1_212}
+    tax_units:
+      tax_unit: {members: [grandparent, grandchild]}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household: {members: [grandparent, grandchild], state_code: MO}
+  output:
+    # $1,212 / 12 = $101. $234 - ($200 - $101) = $135, a dollar less than the
+    # child alone gets.
+    mo_tanf_if_non_parent_caretaker_included: 135
+    mo_tanf_if_non_parent_caretaker_excluded: 136
+    mo_tanf_non_parent_caretaker_included: false
+    mo_tanf: 136
+
+- name: An entered grant needs no child care costs in 2014
+  period: 2014-01
+  input:
+    people:
+      grandparent: {age: 55, mo_tanf_non_parent_caretaker: true}
+      grandchild: {age: 6, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1_200}
+    tax_units:
+      tax_unit: {members: [grandparent, grandchild]}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+        mo_tanf_non_parent_caretaker_needy: true
+        mo_tanf: 100
+        child_care_subsidies: 0
+        child_care_subsidies_above_provider_bills: 0
+    households:
+      household: {members: [grandparent, grandchild], state_code: MO}
+  output:
+    # Both budgets give the entered $100. The model's list of child care
+    # programs begins in 2015, so the costs can't be calculated here.
+    mo_tanf_non_parent_caretaker_included: true

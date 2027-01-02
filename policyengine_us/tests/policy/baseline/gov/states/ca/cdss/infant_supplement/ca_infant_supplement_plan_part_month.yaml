@@ -1,0 +1,146 @@
+- name: A plan approved on June 16 brings half of June's increase
+  period: 2025
+  input:
+    state_code: CA
+    age: 19
+    own_children_in_household: 1
+    ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+    ca_infant_supplement_plan_children:
+      2025-06: 0.5
+      2025-07: 1
+      2025-08: 1
+      2025-09: 1
+      2025-10: 1
+      2025-11: 1
+      2025-12: 1
+  output:
+    ca_la_infant_supplement:
+      2025-05: 900  # No plan yet.
+      2025-06: 1_000  # $900 + 15 / 30 days * $200.
+      2025-07: 1_100  # $900 + $200.
+      2025: 12_100  # 12 months * $900 + 6.5 months * $200.
+
+- name: Approval on the first or last day of a 30-day month
+  period: 2025-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_day: &first_day
+        age: {2025: 19}
+        own_children_in_household: {2025: 1}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 1
+      last_day:
+        age: {2025: 19}
+        own_children_in_household: {2025: 1}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 0.0333333
+    households:
+      one:
+        members: [first_day]
+        state_code: {2025: CA}
+      two:
+        members: [last_day]
+        state_code: {2025: CA}
+  output:
+    # $900 + $200, and $900 + 1 / 30 * $200.
+    ca_la_infant_supplement: [1_100, 906.67]
+
+- name: A part month in one home leaves the others' plans unchanged
+  period: 2025-06
+  input:
+    people:
+      no_plan: &no_plan
+        age: {2025: 19}
+        own_children_in_household: {2025: 1}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+      half: &half
+        age: {2025: 19}
+        own_children_in_household: {2025: 1}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 0.5
+      whole: *first_day
+    households:
+      one:
+        members: [no_plan]
+        state_code: {2025: CA}
+      two:
+        members: [half]
+        state_code: {2025: CA}
+      three:
+        members: [whole]
+        state_code: {2025: CA}
+  output:
+    # $900, $900 + $100 and $900 + $200.
+    ca_la_infant_supplement: [900, 1_000, 1_100]
+
+- name: The order of the homes makes no difference
+  period: 2025-06
+  input:
+    people:
+      whole: *first_day
+      half: *half
+      no_plan: *no_plan
+    households:
+      one:
+        members: [whole]
+        state_code: {2025: CA}
+      two:
+        members: [half]
+        state_code: {2025: CA}
+      three:
+        members: [no_plan]
+        state_code: {2025: CA}
+  output:
+    ca_la_infant_supplement: [1_100, 1_000, 900]
+
+- name: One child's plan runs all month and the other's starts halfway
+  period: 2025-06
+  input:
+    people:
+      two_children:
+        age: {2025: 19}
+        own_children_in_household: {2025: 2}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 1.5
+      one_child:
+        age: {2025: 19}
+        own_children_in_household: {2025: 1}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 1.5
+    households:
+      one:
+        members: [two_children]
+        state_code: {2025: CA}
+      two:
+        members: [one_child]
+        state_code: {2025: CA}
+  output:
+    # 2 * $900 + 1.5 * $200, and $900 + $200 because one child limits the plan.
+    ca_la_infant_supplement: [2_100, 1_100]
+
+- name: The share for June and the whole count from July hold for the rest of the year
+  period: 2025
+  input:
+    state_code: CA
+    age: 19
+    own_children_in_household: 1
+    ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+    ca_infant_supplement_plan_children:
+      2025-06: 0.5
+      2025-07: 1
+  output:
+    # 5 months * $900 + ($900 + 15 / 30 days * $200) + 6 months * ($900 + $200).
+    ca_la_infant_supplement: 12_100
+
+- name: One child's plan all year counts as one child
+  period: 2025
+  input:
+    state_code: CA
+    age: 19
+    own_children_in_household: 1
+    ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+    ca_infant_supplement_plan_children: 1
+  output:
+    ca_infant_supplement_plan_children: 1  # December's count, not the sum of 12 months.
+    ca_la_infant_supplement: 13_200  # 12 months * ($900 + $200).

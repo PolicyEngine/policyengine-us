@@ -18,9 +18,12 @@ class ma_tafdc_if_claimed(Variable):
         # on the Mass.gov website: https://www.mass.gov/how-to/transitional-aid-to-families-with-dependent-children-tafdc
         # Per 106 CMR 704.236, a teen parent's parents and their other
         # dependents are not in the teen parent's filing unit, so their
-        # allowances are paid only in the months they are in the unit.
+        # allowances are paid only in the months they are in the unit. The same
+        # holds for an unrelated child outside the unit.
         person = spm_unit.members
-        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
         allowances = person("ma_tafdc_clothing_allowance", period) + person(
             "ma_tafdc_infant_benefit", period
         )

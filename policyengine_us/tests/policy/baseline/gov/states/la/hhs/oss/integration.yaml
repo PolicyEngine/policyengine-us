@@ -255,3 +255,36 @@
   output:
     la_oss_eligible: true
     la_oss: 8
+
+- name: Scenario 13, facility resident whose ineligible spouse at home has a pension.
+  # 20 CFR 416.1163(f)(5): the spouse's $1,200 a month is not deemed while the
+  # $30 rate applies, so countable income is $0 and SSI is $30. The supplement
+  # is $45 - $30 - $0 = $15.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 60
+        pension_income:
+          2026: 14_400
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: LA
+  output:
+    ssi_countable_income_monthly: [0, 0]
+    ssi: [30, 0]
+    la_oss: [15, 0]

@@ -1,0 +1,156 @@
+# Rule 118A II E(3)(b) and Rule 126A III B(2)(f). With her own mother
+# the pupil stays dependent. Exclude wages: 9 * 917 + 3 * 943 = 11082.
+# With the baby's other parent, count (21600 / 12 - 108) / 2 = 846.
+# 9 * (1052 - 846) + 3 * (1078 - 846) = 2550.
+- name: The pupil's mother is eleven years older and files separately.
+  period: 2026
+  input: &home
+    people: &family
+      pupil: &pupil
+        age: 17
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 21600
+        own_children_in_household: 1
+      baby: &baby {age: 0}
+      adult: &mother {age: 28, own_children_in_household: 1, is_parent_of_filer_or_spouse: true}
+    tax_units:
+      first: {members: [pupil, baby]}
+      second: {members: [adult]}
+    spm_units:
+      unit: {members: [pupil, baby, adult]}
+    households:
+      home: {members: [pupil, baby, adult], state_code: ME}
+  output:
+    me_tanf: 11082.0000
+
+- name: The pupil claims both her mother and baby.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      pupil: {<<: *pupil, tax_unit_role_input: HEAD}
+      baby: {<<: *baby, tax_unit_role_input: DEPENDENT}
+      adult: {<<: *mother, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      first: {members: [pupil, baby, adult]}
+  output:
+    me_tanf: 11082.0000
+
+- name: The pupil's lower wages are also excluded beside her mother.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      pupil: {<<: *pupil, employment_income_before_lsr: 7200}
+  output:
+    me_tanf: 11082.0000
+
+- name: Only the two child counts identify the baby's parents.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: &coparent {age: 28, own_children_in_household: 1}
+  output:
+    me_tanf: 2550.0000
+
+- name: Explicit false answers still allow inference from child counts.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      pupil: {<<: *pupil, is_parent_of_filer_or_spouse: false}
+      baby: {<<: *baby, is_parent_of_filer_or_spouse: false}
+      adult: {<<: *coparent, is_parent_of_filer_or_spouse: false}
+  output:
+    me_tanf: 2550.0000
+
+- name: The pupil with her mother comes before the two parents.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      student: *pupil
+      infant: *baby
+      other: *coparent
+    tax_units:
+      first: {members: [pupil, baby]}
+      second: {members: [adult]}
+      third: {members: [student, infant]}
+      fourth: {members: [other]}
+    spm_units:
+      relatives: {members: [pupil, baby, adult]}
+      parents: {members: [student, infant, other]}
+    households:
+      relatives: {members: [pupil, baby, adult], state_code: ME}
+      parents: {members: [student, infant, other], state_code: ME}
+  output:
+    me_tanf: [11082.0000, 2550.0000]
+
+- name: The two parents come before the pupil with her mother.
+  period: 2026
+  input:
+    people:
+      student: *pupil
+      infant: *baby
+      other: *coparent
+      pupil: *pupil
+      baby: *baby
+      adult: *mother
+    tax_units:
+      third: {members: [student, infant]}
+      fourth: {members: [other]}
+      first: {members: [pupil, baby]}
+      second: {members: [adult]}
+    spm_units:
+      parents: {members: [student, infant, other]}
+      relatives: {members: [pupil, baby, adult]}
+    households:
+      parents: {members: [student, infant, other], state_code: ME}
+      relatives: {members: [pupil, baby, adult], state_code: ME}
+  output:
+    me_tanf: [2550.0000, 11082.0000]
+
+- name: A twelve-year gap alone prevents inference.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *coparent, age: 29}
+  output:
+    me_tanf: 11082.0000
+
+- name: A twelve-year gap with the mother identified.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      adult: {<<: *mother, age: 29}
+  output:
+    me_tanf: 11082.0000
+
+- name: Parent IDs alone identify three generations.
+  period: 2026
+  input:
+    <<: *home
+    people: &linked
+      pupil: {<<: *pupil, person_id: 1, parent_1_id: 2}
+      baby: {<<: *baby, parent_1_id: 1}
+      adult: {<<: *coparent, person_id: 2}
+  output:
+    me_tanf: 11082.0000
+
+- name: Parent IDs and the mother's entry agree.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *linked
+      adult: {<<: *mother, person_id: 2}
+  output:
+    me_tanf: 11082.0000

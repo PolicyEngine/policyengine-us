@@ -1,8 +1,11 @@
 description: Washington subtracts adjusted monthly income from this constant under the Low Income Home Energy Assistance Program.
-# Preserve the FY2026-labelled worksheet's constants. Its embedded poverty
-# table is older; annual recalibration was not recovered.
+# The FY2027 workbook refits this constant, quotient_numerator and
+# multiplier_constant to the 2026 poverty guidelines, so that a one-person
+# household receives 90% of its heat cost with no income, 70% at 110% of the
+# guideline and 50% at 150%. The FY2026 worksheet embeds an older poverty table.
 values:
   2025-10-01: 3648.1
+  2026-10-01: 3133.4
 
 metadata:
   unit: currency-USD
@@ -11,3 +14,5 @@ metadata:
   reference:
     - title: "FY2026 Benefit Matrix, Actual and Surrogate Heat Cost worksheet"
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1
+    - title: FY2027 Benefit Matrix workbook, MAIN WORKSHEET sheet, rounded step 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WA.xlsx

@@ -24,3 +24,13 @@
     state_code: IL
   output:
     il_aabd_personal_allowance: 39.96
+
+- name: Illinois personal allowance for a single bedfast recipient in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    il_aabd_is_bedfast: true
+  output:
+    # 89 Ill. Admin. Code 113.247(b), $35.91 + $4.24 + $2.56 + $5.40.
+    il_aabd_personal_allowance: 48.11

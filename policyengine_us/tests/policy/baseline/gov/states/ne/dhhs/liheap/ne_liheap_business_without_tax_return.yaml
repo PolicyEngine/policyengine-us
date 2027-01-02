@@ -1,0 +1,180 @@
+# 476 NAC 2-002.01 incorporates 475 NAC 3-002.04(B)(i)-(iii).
+# With costs but no usable return, count 51% of each business's receipts.
+# Single-family gas heat uses 80% of earnings for the payment tier.
+- name: Case 1, a first-year business qualifies on 51% of receipts.
+  period: 2027
+  input:
+    state_code: NE
+    age: 35
+    self_employment_income: 30_000
+    self_employment_tax_expenses: 6_000
+    ne_liheap_business_without_tax_return: true
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+  output:
+    # 36,000 * 0.51 = 18,360. Payment ratio = 14,688 / 15,960.
+    ne_liheap_earned_income: 18_360.0000
+    ne_liheap: 550
+    ne_liheap_cooling: 0
+
+- name: Case 2, high costs, no costs and a loss after costs.
+  period: 2027
+  input:
+    state_code: [NE, NE, NE]
+    age: [35, 35, 35]
+    self_employment_income: [20_000, 20_000, -4_000]
+    self_employment_tax_expenses: [30_000, 0, 14_000]
+    ne_liheap_business_without_tax_return: [true, true, true]
+    ssi: [0, 0, 0]
+    ne_aabd: [0, 0, 0]
+    general_assistance: [0, 0, 0]
+    tanf: [0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200, 1_200]
+  output:
+    # 50,000 * 0.51 exceeds 23,940. No costs counts in full.
+    # The loss leaves 14,000 - 4,000 = 10,000 in receipts.
+    ne_liheap_earned_income: [25_500.0000, 20_000.0000, 5_100.0000]
+    ne_liheap: [0, 400, 700]
+
+- name: Case 3, an omitted answer counts net profit.
+  period: 2027
+  input:
+    state_code: NE
+    age: 35
+    self_employment_income: 30_000
+    self_employment_tax_expenses: 6_000
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+  output:
+    ne_liheap_earned_income: 30_000.0000
+    ne_liheap: 0
+
+- name: Case 4, a usable return counts net profit.
+  period: 2027
+  input:
+    state_code: NE
+    age: 35
+    self_employment_income: 30_000
+    self_employment_tax_expenses: 6_000
+    ne_liheap_business_without_tax_return: false
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+  output:
+    ne_liheap_earned_income: 30_000.0000
+    ne_liheap: 0
+
+- name: Case 5, a cent of receipts crosses the income limit.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [35, 35]
+    self_employment_income: [40_941.17, 40_941.18]
+    self_employment_tax_expenses: [6_000, 6_000]
+    ne_liheap_business_without_tax_return: [true, true]
+    ssi: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    tanf: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [1_200, 1_200]
+  output:
+    # 46,941.17 and 46,941.18 times 0.51 straddle 15,960 * 1.5.
+    ne_liheap_earned_income: [23_939.9967, 23_940.0018]
+    ne_liheap_income_eligible: [true, false]
+    ne_liheap: [400, 0]
+
+- name: Case 6, only the first adult lacks a usable return.
+  period: 2027
+  input:
+    people:
+      first: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 12_000, self_employment_tax_expenses: 4_000, ne_liheap_business_without_tax_return: true}
+      second: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 12_000, self_employment_tax_expenses: 4_000}
+    spm_units:
+      unit: {members: [first, second], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      home: {members: [first, second], state_code: NE}
+  output:
+    # 16,000 * 0.51 + 12,000
+    ne_liheap_earned_income: 20_160.0000
+
+- name: Case 7, a specified service business uses its own costs.
+  period: 2027
+  input:
+    state_code: NE
+    age: 35
+    sstb_self_employment_income: 30_000
+    sstb_self_employment_tax_expenses: 6_000
+    ne_liheap_business_without_tax_return: true
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+  output:
+    ne_liheap_earned_income: 18_360.0000
+    ne_liheap: 550
+
+- name: Case 8, the first household lacks a return and the second omits the answer.
+  period: 2027
+  input:
+    people:
+      first: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 30_000, self_employment_tax_expenses: 6_000, ne_liheap_business_without_tax_return: true}
+      second: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 30_000, self_employment_tax_expenses: 6_000}
+    spm_units:
+      unit1: {members: [first], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      unit2: {members: [second], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      home1: {members: [first], state_code: NE}
+      home2: {members: [second], state_code: NE}
+  output:
+    ne_liheap_earned_income: [18_360.0000, 30_000.0000]
+    ne_liheap: [550, 0]
+
+- name: Case 9, the second household alone lacks a return.
+  period: 2027
+  input:
+    people:
+      first: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 30_000, self_employment_tax_expenses: 6_000}
+      second: {age: 35, ssi: 0, ne_aabd: 0, general_assistance: 0, self_employment_income: 30_000, self_employment_tax_expenses: 6_000, ne_liheap_business_without_tax_return: true}
+    spm_units:
+      unit1: {members: [first], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+      unit2: {members: [second], heating_type: NATURAL_GAS, gas_expense: 1_200, tanf: 0}
+    households:
+      home1: {members: [first], state_code: NE}
+      home2: {members: [second], state_code: NE}
+  output:
+    ne_liheap_earned_income: [30_000.0000, 18_360.0000]
+    ne_liheap: [0, 550]
+
+- name: Case 10, the same disregard applies in FY2026.
+  period: 2026
+  input:
+    state_code: NE
+    age: 35
+    self_employment_income: 30_000
+    self_employment_tax_expenses: 6_000
+    ne_liheap_business_without_tax_return: true
+    ssi: 0
+    ne_aabd: 0
+    general_assistance: 0
+    tanf: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 1_200
+  output:
+    # 18,360 < 23,475 and 14,688 / 15,650 falls in the second tier.
+    ne_liheap_earned_income: 18_360.0000
+    ne_liheap: 550

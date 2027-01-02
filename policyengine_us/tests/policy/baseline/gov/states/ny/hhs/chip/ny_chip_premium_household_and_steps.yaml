@@ -1,0 +1,558 @@
+# $90,896 / $26,650 = 341% for the child. 12 x $45 on the claiming return.
+- name: Both unmarried parents count when the higher earner claims the child.
+  period: 2025
+  input: &parents
+    people: &linked
+      a: &a {age: 45, person_id: 1, employment_income: 89_896}
+      b: &b {age: 43, person_id: 2, employment_income: 1_000}
+      c: &c {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    families: {abc: &abc {members: [a, b, c]}}
+    marital_units: {a: &ma {members: [a]}, b: &mb {members: [b]}, c: &mc {members: [c]}}
+    tax_units: {ac: &ac {members: [a, c]}, b: *mb}
+    households: {abc: &ny3 {<<: *abc, state_code: NY}}
+  output: {ny_chip_premium: [540.0000, 0.0000]}
+
+# Same $90,896 / $26,650. The second return pays 12 x $45.
+- name: The lower earner claims the child.
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      a: {<<: *a, employment_income: 50_896}
+      b: {<<: *b, employment_income: 40_000}
+      c: *c
+    tax_units: {a: *ma, bc: {members: [b, c]}}
+  output: {ny_chip_premium: [0.0000, 540.0000]}
+
+# $81,000 / $26,650 = 304%, so 12 x $45.
+- name: Both parents count even when the second has little income.
+  period: 2025
+  input:
+    <<: *parents
+    people: &lower {<<: *linked, a: {<<: *a, employment_income: 80_000}}
+  output: {ny_chip_premium: [540.0000, 0.0000]}
+
+# $90,896 / $26,650 = 341%, so 12 x $45 even on separate returns.
+- name: Spouses live together and file separately.
+  period: 2025
+  input:
+    <<: *parents
+    people: {a: *a, b: *b, c: {age: 17, person_id: 3}}
+    marital_units: {ab: {members: [a, b]}, c: *mc}
+    tax_units:
+      ac: {<<: *ac, cohabitating_spouses: true}
+      b: {<<: *mb, cohabitating_spouses: true}
+  output: {ny_chip_premium: [540.0000, 0.0000]}
+
+# $110,000 / $33,000 = 333%, $70,000 / $27,320 = 256%. 12 x ($45 + $30).
+- name: Half siblings on the same return have different Medicaid households.
+  period: 2026
+  input:
+    people:
+      a: {age: 40, person_id: 1, employment_income: 70_000}
+      b: {age: 38, person_id: 2, employment_income: 40_000}
+      c: {age: 10, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 8, person_id: 4, parent_1_id: 1}
+    families: &family4 {all: &four {members: [a, b, c, d]}}
+    marital_units: &singles {a: *ma, b: *mb, c: *mc, d: &md {members: [d]}}
+    tax_units: {acd: {members: [a, c, d]}, b: *mb}
+    households: &home4 {all: {<<: *four, state_code: NY}}
+  output: {ny_chip_premium: [900.0000, 0.0000]}
+
+# $73,260 / $33,000 = 222%, below 223%. 12 x 2 x $0.
+- name: Exactly 222 percent is free.
+  period: 2026
+  input: &couple
+    people: &kids
+      a: {age: 40, employment_income: 73_260}
+      b: {age: 38}
+      c: {age: 8}
+      d: {age: 10}
+    families: *family4
+    marital_units: &married {ab: {members: [a, b]}, c: *mc, d: *md}
+    tax_units: *family4
+    households: *home4
+  output: {ny_chip_premium: 0.0000}
+
+# One cent below 2.23 x $33,000, so 12 x 2 x $0.
+- name: Just below 223 percent is free.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 73_589.99}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $82,500 / $33,000 = 250%. 12 x 2 x $15.
+- name: Exactly 250 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 82_500}}}
+  output: {ny_chip_premium: 360.0000}
+
+# $99,000 / $33,000 = 300%. 12 x 2 x $30.
+- name: Exactly 300 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 99_000}}}
+  output: {ny_chip_premium: 720.0000}
+
+# $115,500 / $33,000 = 350%. 12 x 2 x $45.
+- name: Exactly 350 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 115_500}}}
+  output: {ny_chip_premium: 1080.0000}
+
+# $132,000 / $33,000 = 400%. 12 x 2 x $60.
+- name: Exactly 400 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 132_000}}}
+  output: {ny_chip_premium: 1440.0000}
+
+# $64,920 / $21,640 = 300%. 12 x $30.
+- name: One parent and child at 300 percent.
+  period: 2026
+  input: &single
+    people: {a: {age: 40, employment_income: 64_920}, c: {age: 8}}
+    families: {ac: *ac}
+    marital_units: {a: *ma, c: *mc}
+    tax_units: {ac: *ac}
+    households: {ac: {<<: *ac, state_code: NY}}
+  output: {ny_chip_premium: 360.0000}
+
+# $135,380 / $38,680 = 350%. 12 x $135.
+- name: Three children at 350 percent.
+  period: 2026
+  input:
+    people: &five {<<: *kids, a: {age: 40, employment_income: 135_380}, e: {age: 12}}
+    families: &family5 {all: {members: [a, b, c, d, e]}}
+    marital_units: &married5 {<<: *married, e: &me {members: [e]}}
+    tax_units: *family5
+    households: {all: {members: [a, b, c, d, e], state_code: NY}}
+  output: {ny_chip_premium: 1620.0000}
+
+# $177,440 / $44,360 = 400%. 12 x min(4 x $60, $180).
+- name: Four children at 400 percent reach the family cap.
+  period: 2026
+  input: &large
+    people: &six {<<: *five, a: {age: 40, employment_income: 177_440}, f: {age: 14}}
+    families: &family6 {all: {members: [a, b, c, d, e, f]}}
+    marital_units: {<<: *married5, f: &mf {members: [f]}}
+    tax_units: *family6
+    households: {all: {members: [a, b, c, d, e, f], state_code: NY}}
+  output: {ny_chip_premium: 2160.0000}
+
+# $96,450 / $32,150 = 300%. 12 x 2 x $30.
+- name: Exactly 300 percent in 2025.
+  period: 2025
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 96_450}}}
+  output: {ny_chip_premium: 720.0000}
+
+# $58,830 / $26,500 = 222%. Section 2510(9)(d)(ii), 12 x 2 x $9.
+- name: Exactly 222 percent before restructuring.
+  period: 2021
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 58_830}}}
+  output: {ny_chip_premium: 216.0000}
+
+# $69,375 / $27,750 = 250%. Both (d) and (e) give 12 x 2 x $15.
+- name: Exactly 250 percent through the October transition.
+  period: 2022
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 69_375}}}
+  output: {ny_chip_premium: 360.0000}
+
+# $61,743.75 / $27,750 = 222.5%. 9 x 2 x $15, then free.
+- name: Between 222 and 223 percent through the October transition.
+  period: 2022
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 61_743.75}}}
+  output: {ny_chip_premium: 270.0000}
+
+# $120,000 / $30,000 = 400%. 12 x 2 x $60.
+- name: Exactly 400 percent before full plan prices are available.
+  period: 2023
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 120_000}}}
+  output: {ny_chip_premium: 1440.0000}
+
+# $92,400 / $33,000 = 280%. Two enrolled, 12 x 2 x $30.
+- name: Both children enroll by default.
+  period: 2026
+  input: &standard
+    <<: *couple
+    people: &standard_people {<<: *kids, a: {age: 40, employment_income: 92_400}}
+  output: {ny_chip_premium: 720.0000}
+
+# At 280% only one enrolls, 12 x $30.
+- name: One child declines.
+  period: 2026
+  input:
+    <<: *standard
+    people: &one_out {<<: *standard_people, c: &declines {age: 8, takes_up_chip_if_eligible: false}}
+  output: {ny_chip_premium: 360.0000}
+
+# At 280% neither enrolls, 12 x 0 x $30.
+- name: Both children decline.
+  period: 2026
+  input:
+    <<: *standard
+    people: {<<: *one_out, d: {age: 10, takes_up_chip_if_eligible: false}}
+  output: {ny_chip_premium: 0.0000}
+
+# At 280% only the child without an advance credit enrolls, 12 x $30.
+- name: One child receives an advance premium tax credit.
+  period: 2026
+  input:
+    <<: *standard
+    people: {<<: *standard_people, c: {age: 8, aca_advance_ptc_paid_on_eligible_estimate: true}}
+  output: {ny_chip_premium: 360.0000}
+
+# At 280% the other child still enrolls by default, 12 x $30.
+- name: Explicit nonenrollment applies only to the named child.
+  period: 2026
+  input:
+    <<: *standard
+    people: {<<: *standard_people, c: {age: 8, chip_enrolled: false}}
+  output: {ny_chip_premium: 360.0000}
+
+# $84,600 / $21,150 = 400%. 12 x $60.
+- name: Single parent at exactly 400 percent in 2025 (issue 11217).
+  period: 2025
+  input: {<<: *single, people: {a: {age: 40, employment_income: 84_600}, c: {age: 8}}}
+  output: {ny_chip_premium: 720.0000}
+
+# $90,896 / $26,650 = 341%, 12 x $45. $90,020 / $32,150 = 280%, 12 x 2 x $30.
+- name: Separate families with no overrides.
+  period: 2025
+  input: &mixed
+    people: &both
+      a: *a
+      b: *b
+      c: *c
+      w: &w {age: 40, person_id: 4, employment_income: 90_020}
+      x: &x {age: 38, person_id: 5}
+      y: &y {age: 8, person_id: 6}
+      z: &z {age: 10, person_id: 7}
+    families: {abc: *abc, wxyz: &wxyz {members: [w, x, y, z]}}
+    marital_units: {a: *ma, b: *mb, c: *mc, wx: &wx {members: [w, x]}, y: &my {members: [y]}, z: &mz {members: [z]}}
+    tax_units: {ac: *ac, b: *mb, wxyz: *wxyz}
+    households: {abc: *ny3, wxyz: &ny4 {<<: *wxyz, state_code: NY}}
+  output: &forward {ny_chip_premium: [540.0000, 0.0000, 720.0000]}
+
+# 280% gives 12 x 2 x $30, then 341% gives 12 x $45.
+- name: Separate families with no overrides in reverse order.
+  period: 2025
+  input: &reverse
+    people: &back {w: *w, x: *x, y: *y, z: *z, a: *a, b: *b, c: *c}
+    families: {wxyz: *wxyz, abc: *abc}
+    marital_units: {wx: *wx, y: *my, z: *mz, a: *ma, b: *mb, c: *mc}
+    tax_units: {wxyz: *wxyz, ac: *ac, b: *mb}
+    households: {wxyz: *ny4, abc: *ny3}
+  output: &backward {ny_chip_premium: [720.0000, 540.0000, 0.0000]}
+
+# 341% gives 12 x $45. Entered 280% gives 12 x 2 x $30.
+- name: Only the couple reports individual Medicaid levels.
+  period: 2025
+  input:
+    <<: *mixed
+    people:
+      <<: *both
+      w: &rw {<<: *w, medicaid_income_level: 2.8}
+      x: &rx {<<: *x, medicaid_income_level: 2.8}
+      y: &ry {<<: *y, medicaid_income_level: 2.8}
+      z: &rz {<<: *z, medicaid_income_level: 2.8}
+  output: *forward
+
+# Entered 280% gives 12 x 2 x $30. Calculated 341% gives 12 x $45.
+- name: Only the couple reports individual Medicaid levels in reverse order.
+  period: 2025
+  input: {<<: *reverse, people: {<<: *back, w: *rw, x: *rx, y: *ry, z: *rz}}
+  output: *backward
+
+# 341% gives 12 x $45. Entered return level of 280% gives 12 x 2 x $30.
+- name: Only the couple reports a return level.
+  period: 2025
+  input:
+    <<: *mixed
+    tax_units: {ac: *ac, b: *mb, wxyz: &reported {<<: *wxyz, tax_unit_medicaid_income_level: 2.8}}
+  output: *forward
+
+# Entered 280% gives 12 x 2 x $30. Calculated 341% gives 12 x $45.
+- name: Only the couple reports a return level in reverse order.
+  period: 2025
+  input: {<<: *reverse, tax_units: {wxyz: *reported, ac: *ac, b: *mb}}
+  output: *backward
+
+# One enrolled in each home, 12 x $45 and 12 x $30.
+- name: Only the couple reports one unenrolled child.
+  period: 2025
+  input: {<<: *mixed, people: {<<: *both, y: &out {<<: *y, chip_enrolled: false}}}
+  output: {ny_chip_premium: [540.0000, 0.0000, 360.0000]}
+
+# One enrolled in each home, 12 x $30 and 12 x $45.
+- name: Only the couple reports one unenrolled child in reverse order.
+  period: 2025
+  input: {<<: *reverse, people: {<<: *back, y: *out}}
+  output: {ny_chip_premium: [360.0000, 540.0000, 0.0000]}
+
+# $73,000 / $33,000 < 223%. 12 x 2 x $0.
+- name: Below the free limit.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 73_000}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $73,590 / $33,000 = 223%. 12 x 2 x $15.
+- name: Exactly 223 percent starts the first paid group.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 73_590}}}
+  output: {ny_chip_premium: 360.0000}
+
+# One cent below 2.5 x $33,000. 12 x 2 x $15.
+- name: Just below 250 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 82_499.99}}}
+  output: {ny_chip_premium: 360.0000}
+
+# One cent above 2.5 x $33,000. 12 x 2 x $30.
+- name: Just above 250 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 82_500.01}}}
+  output: {ny_chip_premium: 720.0000}
+
+# One cent below 3 x $33,000. 12 x 2 x $30.
+- name: Just below 300 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 98_999.99}}}
+  output: {ny_chip_premium: 720.0000}
+
+# One cent above 3 x $33,000. 12 x 2 x $45.
+- name: Just above 300 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 99_000.01}}}
+  output: {ny_chip_premium: 1080.0000}
+
+# One cent below 3.5 x $33,000. 12 x 2 x $45.
+- name: Just below 350 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 115_499.99}}}
+  output: {ny_chip_premium: 1080.0000}
+
+# One cent above 3.5 x $33,000. 12 x 2 x $60.
+- name: Just above 350 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 115_500.01}}}
+  output: {ny_chip_premium: 1440.0000}
+
+# One cent below 4 x $33,000. 12 x 2 x $60.
+- name: Just below 400 percent.
+  period: 2026
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 131_999.99}}}
+  output: {ny_chip_premium: 1440.0000}
+
+# One cent above 4 x $33,000. 12 x 2 x $270.14.
+- name: Just above 400 percent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 132_000.01}}}
+  output: {ny_chip_premium: 6483.3600}
+
+# $60,000 / $21,640 = 277%. 12 x $30.
+- name: Single parent between steps.
+  period: 2026
+  input: {<<: *single, people: {a: {age: 40, employment_income: 60_000}, c: {age: 8}}}
+  output: {ny_chip_premium: 360.0000}
+
+# $144,170 / $44,360 = 325%. 12 x min(4 x $45, $135).
+- name: Four children reach the 325 percent cap.
+  period: 2026
+  input: {<<: *large, people: &capped {<<: *six, a: {age: 40, employment_income: 144_170}}}
+  output: {ny_chip_premium: 1620.0000}
+
+# At 325% three enrolled still reach 12 x $135.
+- name: One of four declines at the cap.
+  period: 2026
+  input: {<<: *large, people: {<<: *capped, c: *declines}}
+  output: {ny_chip_premium: 1620.0000}
+
+# Only one parent named. $80,000 / $21,150 = 378%, 12 x $60.
+- name: One parent link.
+  period: 2025
+  input: {<<: *parents, people: {<<: *lower, c: {age: 17, person_id: 3, parent_1_id: 1}}}
+  output: {ny_chip_premium: [720.0000, 0.0000]}
+
+# No parent links. $80,000 / $21,150 = 378%, 12 x $60.
+- name: No parent links.
+  period: 2025
+  input: {<<: *parents, people: {<<: *lower, c: {age: 17, person_id: 3}}}
+  output: {ny_chip_premium: [720.0000, 0.0000]}
+
+# Each return has $60,000 / $21,150 = 284%, 12 x $30 each.
+- name: Child counts alone cannot establish shared parentage.
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      <<: *kids
+      a: {age: 40, employment_income: 60_000, own_children_in_household: 1}
+      b: {age: 38, employment_income: 60_000, own_children_in_household: 1}
+    marital_units: *singles
+    tax_units: {ac: *ac, bd: {members: [b, d]}}
+  output: {ny_chip_premium: [360.0000, 360.0000]}
+
+# $170,000 / $44,360 = 383%. Two returns at 12 x 2 x $45 sum to 12 x $180.
+- name: Four enrolled children split between two returns.
+  period: 2026
+  input:
+    <<: *large
+    people:
+      a: {age: 40, person_id: 1, employment_income: 85_000}
+      b: {age: 38, person_id: 2, employment_income: 85_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      e: {age: 12, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      f: {age: 14, person_id: 6, parent_1_id: 1, parent_2_id: 2}
+    marital_units: {<<: *singles, e: *me, f: *mf}
+    tax_units: {acd: {members: [a, c, d]}, bef: {members: [b, e, f]}}
+  output: {ny_chip_premium: [1080.0000, 1080.0000]}
+
+# Entered 320% gives 12 x 2 x $45.
+- name: Return income level overrides wages.
+  period: 2026
+  input: {<<: *standard, tax_units: {all: {<<: *four, tax_unit_medicaid_income_level: 3.2}}}
+  output: {ny_chip_premium: 1080.0000}
+
+# $108,900 / $33,000 = 330%. 12 x 2 x $45.
+- name: Entered Medicaid MAGI overrides wages.
+  period: 2026
+  input: {<<: *standard, tax_units: {all: {<<: *four, medicaid_magi: 108_900}}}
+  output: {ny_chip_premium: 1080.0000}
+
+# $58,962.50 / $26,500 = 222.5%, above the old $9 group. 12 x 2 x $15.
+- name: Between 222 and 223 percent before restructuring.
+  period: 2021
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 58_962.50}}}
+  output: {ny_chip_premium: 360.0000}
+
+# $44,400 / $27,750 = 160%. 9 x 2 x $9, then free.
+- name: Exactly 160 percent through the October transition.
+  period: 2022
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 44_400}}}
+  output: {ny_chip_premium: 162.0000}
+
+# One cent above 4 x $30,000. No full price available, 12 x 2 x $0.
+- name: Above 400 percent in 2023.
+  period: 2023
+  input: {<<: *couple, people: {<<: *kids, a: {age: 40, employment_income: 120_000.01}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $92,400 / $33,000 = 280%. 12 x 2 x $30.
+- name: Explicit website defaults leave both children enrolled.
+  period: 2026
+  input:
+    <<: *standard
+    people:
+      a: &defaults
+        age: 40
+        employment_income: 92_400
+        <<: &blank
+          takes_up_chip_if_eligible: true
+          aca_advance_ptc_paid_on_eligible_estimate: false
+          parent_1_id: 0
+          parent_2_id: 0
+          own_children_in_household: 0
+      b: {<<: *blank, age: 38}
+      c: {<<: *blank, age: 8}
+      d: {<<: *blank, age: 10}
+  output: {ny_chip_premium: 720.0000}
+
+# The two linked children's own households leave out the third child.
+# Return: $100,000 / $33,000 = 303%, 12 x 3 x $45. The household of five,
+# $133,000 / $38,680 = 344%, has the same price.
+- name: One of three siblings has no parent IDs.
+  period: 2026
+  input: &one_blank
+    people: &blank_sibling
+      a: {age: 45, person_id: 1, employment_income: 100_000}
+      b: {age: 43, person_id: 2, employment_income: 33_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      e: {age: 12, person_id: 5}
+    families: *family5
+    marital_units: &apart {<<: *singles, e: *me}
+    tax_units: {acde: &acde {members: [a, c, d, e]}, b: *mb}
+    households: {all: &home5 {members: [a, b, c, d, e], state_code: NY}}
+  output: {ny_chip_premium: [1620.0000, 0.0000]}
+
+# All linked: $133,000 / $38,680 = 344%, 12 x 3 x $45.
+- name: All three siblings have parent IDs.
+  period: 2026
+  input:
+    <<: *one_blank
+    people: {<<: *blank_sibling, e: {age: 12, person_id: 5, parent_1_id: 1, parent_2_id: 2}}
+  output: {ny_chip_premium: [1620.0000, 0.0000]}
+
+# Return: $62,000 / $33,000 = 188%, below 223%. The household of five has
+# $65,500 / $38,680 = 169%. Both are free.
+- name: Only one of three siblings has parent IDs.
+  period: 2026
+  input:
+    <<: *one_blank
+    people:
+      a: {age: 45, person_id: 1, employment_income: 62_000}
+      b: {age: 43, person_id: 2, employment_income: 3_500}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4}
+      e: {age: 12, person_id: 5}
+  output: {ny_chip_premium: [0.0000, 0.0000]}
+
+# Return: $80,000 / $27,320 = 293%, 12 x 2 x $30. The household of four,
+# $90,000 / $33,000 = 273%, has the same price.
+- name: A sibling aged 18 without parent IDs belongs to the household.
+  period: 2026
+  input: &older
+    people: &older_people
+      a: {age: 45, person_id: 1, employment_income: 80_000}
+      b: {age: 43, person_id: 2, employment_income: 10_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      d: {age: 18, person_id: 4, is_tax_unit_dependent: true}
+    families: *family4
+    marital_units: *singles
+    tax_units: {acd: {members: [a, c, d]}, b: *mb}
+    households: *home4
+  output: {ny_chip_premium: [720.0000, 0.0000]}
+
+# At 19 the sibling is no child under 42 CFR 435.603(f)(3)(iv).
+# $90,000 / $27,320 = 329%, 12 x $45 for the younger child.
+- name: A sibling aged 19 without parent IDs changes nothing.
+  period: 2026
+  input:
+    <<: *older
+    people: {<<: *older_people, d: {age: 19, person_id: 4, is_tax_unit_dependent: true}}
+  output: {ny_chip_premium: [540.0000, 0.0000]}
+
+# 303% on the first family's return gives 12 x 3 x $45. The second family is
+# fully linked, $90,000 / $27,320 = 329%, 12 x $45.
+- name: A family with one blank sibling beside a fully linked family.
+  period: 2026
+  input:
+    people:
+      <<: *blank_sibling
+      p: &p {age: 40, person_id: 11, employment_income: 80_000}
+      q: &q {age: 40, person_id: 12, employment_income: 10_000}
+      r: &r {age: 9, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+    families: {abcde: &abcde {members: [a, b, c, d, e]}, pqr: &pqr {members: [p, q, r]}}
+    marital_units: {<<: *apart, p: &mp {members: [p]}, q: &mq {members: [q]}, r: &mr {members: [r]}}
+    tax_units: {acde: *acde, b: *mb, pr: &pr {members: [p, r]}, q: *mq}
+    households: {abcde: *home5, pqr: &linked_home {<<: *pqr, state_code: NY}}
+  output: {ny_chip_premium: [1620.0000, 0.0000, 540.0000, 0.0000]}
+
+# The same two families in the other order.
+- name: The fully linked family comes first.
+  period: 2026
+  input:
+    people:
+      p: *p
+      q: *q
+      r: *r
+      a: {age: 45, person_id: 1, employment_income: 100_000}
+      b: {age: 43, person_id: 2, employment_income: 33_000}
+      c: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 10, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      e: {age: 12, person_id: 5}
+    families: {pqr: *pqr, abcde: *abcde}
+    marital_units: {p: *mp, q: *mq, r: *mr, a: *ma, b: *mb, c: *mc, d: *md, e: *me}
+    tax_units: {pr: *pr, q: *mq, acde: *acde, b: *mb}
+    households: {pqr: *linked_home, abcde: *home5}
+  output: {ny_chip_premium: [540.0000, 0.0000, 1620.0000, 0.0000]}

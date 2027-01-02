@@ -1,0 +1,289 @@
+# ARSD 67:10:05:01(1), (5) and 67:10:05:03. Monthly benefits.
+- name: One named parent earns wages in public housing
+  period: 2024-01
+  input: &public
+    people: &people
+      a: &worker {age: 30, person_id: 1, employment_income: 4_920}
+      b: &partner {age: 28, person_id: 2}
+      c: &child {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [a, c]}
+      second: {members: [b]}
+    spm_units:
+      unit: {members: [a, b, c]}
+    households:
+      home: &housing {members: [a, b, c], state_code: SD, is_in_public_housing: true}
+  # $507 - ($4,920 / 12 - $90) x 0.80 = $251.
+  output: &shared_wages
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 507.0000
+    sd_tanf: 251.0000
+
+- name: Shelter subsidy with one named parent
+  period: 2024-01
+  input:
+    <<: *public
+    households: &private
+      home: {members: [a, b, c], state_code: SD}
+    spm_units:
+      unit: {members: [a, b, c], receives_housing_assistance: true}
+  # Subsidy alone gives $507 - $256 = $251.
+  output: *shared_wages
+
+- name: One named parent without earnings in public housing
+  period: 2024-01
+  input: &unpaid
+    <<: *public
+    # Annual inputs must start in January even for June and July benefits.
+    people:
+      a:
+        age: {2015: 30, 2024: 30, 2026: 30}
+        person_id: &first_id {2015: 1, 2024: 1, 2026: 1}
+      b:
+        age: {2015: 28, 2024: 28, 2026: 28}
+        person_id: {2015: 2, 2024: 2, 2026: 2}
+      c:
+        age: {2015: 5, 2024: 5, 2026: 5}
+        person_id: {2015: 3, 2024: 3, 2026: 3}
+        parent_1_id: *first_id
+    households:
+      home:
+        members: [a, b, c]
+        state_code: {2015: SD, 2024: SD, 2026: SD}
+        is_in_public_housing: {2015: true, 2024: true, 2026: true}
+  # Three shared, $507 - $0 = $507.
+  output: &shared
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 507.0000
+    sd_tanf: 507.0000
+
+- name: July 2026 shared standard with one named parent
+  period: 2026-07
+  input: *unpaid
+  # Three shared, $486 - $0 = $486.
+  output:
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 486.0000
+    sd_tanf: 486.0000
+
+- name: First modeled shared standard with one named parent
+  period: 2015-06
+  input: *unpaid
+  # Three shared, $445 - $0 = $445.
+  output:
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 445.0000
+    sd_tanf: 445.0000
+
+- name: Joint return without parent IDs in public housing
+  period: 2024-01
+  input: &joint
+    <<: *public
+    people: &family
+      a: {age: 30}
+      b: {age: 28}
+      c: {age: 5}
+    tax_units:
+      joint: {members: [a, b, c]}
+  # Three shared, $507 - $0 = $507.
+  output: *shared
+
+- name: Joint return with an unidentified earner in public housing
+  period: 2024-01
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      a: {age: 30, employment_income: 4_920}
+  # Uncertain income keeps $701 - $256 = $445.
+  output: &independent_wages
+    sd_tanf_is_shared_living: false
+    sd_tanf_payment_standard: 701.0000
+    sd_tanf: 445.0000
+
+- name: Joint return with both parents named in public housing
+  period: 2024-01
+  input:
+    <<: *joint
+    people:
+      <<: *people
+      c: {<<: *child, parent_2_id: 2}
+  # Both parents count, $507 - $256 = $251.
+  output: *shared_wages
+
+- name: One dollar of annual wages for the unidentified partner
+  period: 2024-01
+  input:
+    <<: *public
+    people:
+      <<: *people
+      b: {<<: *partner, employment_income: 1}
+  # Partner's wages fall below $90 monthly but keep $701 - $256 = $445.
+  output: *independent_wages
+
+- name: Explicit zero wages for the unidentified partner
+  period: 2024-01
+  input:
+    <<: *public
+    people:
+      <<: *people
+      b: {<<: *partner, employment_income: 0}
+  # No uncertain earnings, $507 - $256 = $251.
+  output: *shared_wages
+
+- name: No shelter assistance or SSI with one named parent
+  period: 2024-01
+  input:
+    <<: *public
+    households: *private
+  # Independent, $701 - $256 = $445.
+  output: *independent_wages
+
+- name: SSI recipient at home without parent IDs
+  period: 2024-01
+  input: &ssi
+    <<: *joint
+    households: *private
+    people:
+      <<: *family
+      b: {age: 28, receives_ssi: true}
+  # Open membership still counts three, $507 - $0 = $507.
+  output: *shared
+
+- name: Homeless family with an SSI recipient
+  period: 2024-01
+  input:
+    <<: *ssi
+    households:
+      home: {members: [a, b, c], state_code: SD, is_homeless: true}
+  # Subdivision (1) keeps independent living, $701 - $0 = $701.
+  output:
+    sd_tanf_is_shared_living: false
+    sd_tanf_payment_standard: 701.0000
+    sd_tanf: 701.0000
+
+- name: Child alone with a named parent in another SPM unit
+  period: 2024-01
+  input:
+    people:
+      a: {age: 30, person_id: 1}
+      c: *child
+    households:
+      home: {<<: *housing, members: [a, c]}
+    tax_units:
+      first: {members: [a, c]}
+    spm_units:
+      child_unit: {members: [c]}
+      other: {members: [a]}
+  # Keep independent for one in the child's unit, $512 - $0 = $512.
+  output:
+    spm_units:
+      child_unit:
+        sd_tanf_is_shared_living: false
+        sd_tanf_payment_standard: 512.0000
+        sd_tanf: 512.0000
+
+- name: Aunt in the child's unit and named parent in another SPM unit
+  period: 2024-01
+  input:
+    <<: *public
+    people:
+      a: {age: 30, person_id: 1}
+      b: {age: 30, person_id: 2}
+      c: *child
+    spm_units:
+      child_unit: {members: [b, c]}
+      other: {members: [a]}
+  # Keep independent for two in the child's unit, $627 - $0 = $627.
+  output:
+    spm_units:
+      child_unit:
+        sd_tanf_is_shared_living: false
+        sd_tanf_payment_standard: 627.0000
+        sd_tanf: 627.0000
+
+- name: Sole parent in public housing without IDs
+  period: 2024-01
+  input:
+    people:
+      a: {age: 30}
+      c: {age: 5}
+    tax_units:
+      first: {members: [a, c]}
+    spm_units:
+      unit: {members: [a, c]}
+    households:
+      home: {<<: *housing, members: [a, c]}
+  # Two shared, $432 - $0 = $432.
+  output:
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 432.0000
+    sd_tanf: 432.0000
+
+- name: Ordinary child support paid to the unidentified partner
+  period: 2024-01
+  input:
+    <<: *public
+    people:
+      <<: *people
+      b: {<<: *partner, child_support_received: 1_200}
+  # Ordinary support is excluded, $507 - $256 = $251.
+  output: *shared_wages
+
+- name: Public housing, uncertain wages, private housing and sole parent together
+  period: 2024-01
+  input: &mixed
+    people:
+      a: *worker
+      b: *partner
+      c: *child
+      d: {age: 30, employment_income: 4_920}
+      e: {age: 28}
+      f: {age: 5}
+      g: {age: 30, person_id: 7, employment_income: 4_920}
+      h: {age: 28, person_id: 8}
+      i: {age: 5, person_id: 9, parent_1_id: 7}
+      j: {age: 30}
+      k: {age: 5}
+    tax_units:
+      t1: {members: [a, c]}
+      t2: {members: [b]}
+      t3: {members: [d, e, f]}
+      t4: {members: [g, i]}
+      t5: {members: [h]}
+      t6: {members: [j, k]}
+    spm_units:
+      one: {members: [a, b, c]}
+      five: {members: [d, e, f]}
+      seven: {members: [g, h, i]}
+      ten: {members: [j, k]}
+    households:
+      h1: *housing
+      h5: {<<: *housing, members: [d, e, f]}
+      h7: {state_code: SD, members: [g, h, i]}
+      h10: {<<: *housing, members: [j, k]}
+  # $507 - $256, twice $701 - $256, then $432 - $0.
+  output:
+    sd_tanf_is_shared_living: [true, false, false, true]
+    sd_tanf_payment_standard: [507.0000, 701.0000, 701.0000, 432.0000]
+    sd_tanf: [251.0000, 445.0000, 445.0000, 432.0000]
+
+- name: Same four homes in reverse order
+  period: 2024-01
+  input:
+    <<: *mixed
+    spm_units:
+      ten: {members: [j, k]}
+      seven: {members: [g, h, i]}
+      five: {members: [d, e, f]}
+      one: {members: [a, b, c]}
+    households:
+      h10: {<<: *housing, members: [j, k]}
+      h7: {state_code: SD, members: [g, h, i]}
+      h5: {<<: *housing, members: [d, e, f]}
+      h1: *housing
+  # $432 - $0, twice $701 - $256, then $507 - $256.
+  output:
+    sd_tanf_is_shared_living: [true, false, false, true]
+    sd_tanf_payment_standard: [432.0000, 701.0000, 701.0000, 507.0000]
+    sd_tanf: [432.0000, 445.0000, 445.0000, 251.0000]

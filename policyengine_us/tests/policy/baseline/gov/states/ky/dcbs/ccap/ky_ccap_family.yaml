@@ -1,0 +1,837 @@
+- name: Case 1, a Kentucky home with no reports has no income or certified work.
+  period: 2025-01
+  input:
+    state_code: KY
+  output:
+    # No receipts or support payments give $0. No child means $0 of care.
+    ky_ccap_countable_income: 0
+    ky_ccap_child_care_worker_exclusion_applies: false
+    ky_ccap_eligible: false
+    ky_ccap: 0
+
+- name: Case 2, monthly and annual reports stay with each caregiver.
+  period: 2023
+  input:
+    people:
+      head_a:
+        age: 55
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      parent_a:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        employment_income: 57_600
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: 1}
+        ky_ccap_child_care_worker_income_exclusion: {2023-07: true}
+      child_a: {age: 3, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      head_b:
+        age: 55
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      parent_b:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        employment_income: 57_600
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023: 1}
+        ky_ccap_child_care_worker_income_exclusion: {2023: true}
+      child_b: {age: 3, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      parent_c:
+        age: 32
+        employment_income: 57_600
+        weekly_hours_worked_before_lsr: 0
+      child_c: {age: 3, immigration_status: CITIZEN}
+      parent_d:
+        age: 32
+        employment_income: 57_600
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: 0}
+        ky_ccap_child_care_worker_income_exclusion: {2023-07: false}
+      child_d:
+        age: 3
+        immigration_status: CITIZEN
+        ky_ccap_child_care_worker_income_exclusion: {2023-07: true}
+    tax_units:
+      ta: {members: [head_a, parent_a, child_a]}
+      tb: {members: [head_b, parent_b, child_b]}
+      tc: {members: [parent_c, child_c]}
+      td: {members: [parent_d, child_d]}
+    spm_units:
+      ua: {members: [head_a, parent_a, child_a]}
+      ub: {members: [head_b, parent_b, child_b]}
+      uc: {members: [parent_c, child_c]}
+      ud: {members: [parent_d, child_d]}
+    households:
+      a: {members: [head_a, parent_a, child_a], state_code: KY}
+      b: {members: [head_b, parent_b, child_b], state_code: KY}
+      c: {members: [parent_c, child_c], state_code: KY}
+      d: {members: [parent_d, child_d], state_code: KY}
+  output:
+    # $57,600 / 12 = $4,800. A identifies the dependent only in July.
+    # Otherwise A retains both adults' ($57,600 + $24,000) / 12 = $6,800.
+    # B reports the whole year. C leaves both blank. D stores the defaults.
+    # D's child cannot certify a worker. All exceed the $3,743 or $4,623
+    # limit and have 0 reported hours. Only verified caregivers qualify.
+    ky_ccap_countable_income:
+      2023-06: [6_800, 4_800, 4_800, 4_800]
+      2023-07: [4_800, 4_800, 4_800, 4_800]
+      2023-08: [6_800, 4_800, 4_800, 4_800]
+    ky_ccap_child_care_worker_exclusion_applies:
+      2023-06: [false, true, false, false]
+      2023-07: [true, true, false, false]
+      2023-08: [false, true, false, false]
+    ky_ccap_activity_eligible:
+      2023-07: [true, true, false, false]
+      2023-08: [false, true, false, false]
+    ky_ccap_eligible:
+      2023-06: [false, true, false, false]
+      2023-07: [true, true, false, false]
+      2023-08: [false, true, false, false]
+
+- name: Case 3, a claiming grandmother and a dependent parent report one child each.
+  period: 2023
+  input:
+    people:
+      grandmother:
+        age: 61
+        tax_unit_role_input: HEAD
+        own_children_in_household: 1
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 0
+      parent:
+        age: 32
+        tax_unit_role_input: DEPENDENT
+        own_children_in_household: 1
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      child: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+    tax_units:
+      t: {members: [grandmother, parent, child]}
+    spm_units:
+      u: {members: [grandmother, parent, child]}
+    households:
+      h: {members: [grandmother, parent, child], state_code: KY}
+  output:
+    # The filer claims the parent. The dependent reports a child of their
+    # own. The parent's $42,000 / 12 = $3,500 falls below $3,743 for two.
+    # Adding $24,000 / 12 = $2,000 would make $5,500. Only 30 hours count.
+    ky_ccap_family_size: {2023-07: 2}
+    ky_ccap_countable_income: {2023-07: 3_500}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: true}
+
+- name: Case 4, a named co-parent lives at home in another SPM unit.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        immigration_status: CITIZEN
+      other:
+        age: 47
+        person_id: 3
+        employment_income: 9_600
+        weekly_hours_worked_before_lsr: 10
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [other]}
+    spm_units:
+      u1: {members: [parent, child]}
+      u2: {members: [other]}
+    households:
+      h: {members: [parent, child, other], state_code: KY}
+  output:
+    # Count each person once. ($48,000 + $9,600) / 12 = $4,800 > $4,623.
+    # The parents work 30 + 10 = 40 hours. No wages or hours remain in u2.
+    ky_ccap_family_size: {2023-07: [3, 0]}
+    ky_ccap_countable_income: {2023-07: [4_800, 0]}
+    ky_ccap_activity_eligible: {2023-07: [true, false]}
+    ky_ccap_income_eligible: {2023-07: [false, true]}
+
+- name: Case 5, only the applicant's family sets the limit and the daily fee.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 32
+        person_id: 1
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 30
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 24_000
+      relative:
+        age: 50
+        person_id: 3
+        employment_income: 36_000
+        ky_ccap_is_applicant_or_responsible_adult: 2
+        ky_ccap_child_care_worker_income_exclusion: true
+      cousin:
+        age: 4
+        person_id: 4
+        parent_1_id: 3
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [relative, cousin]}
+    spm_units:
+      u: {members: [parent, child, relative, cousin]}
+    households:
+      h:
+        members: [parent, child, relative, cousin]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # The relative adds neither $3,000 nor a third person. The parent
+    # earns $24,000 / 12 = $2,000. The two-person fee is $5 × 20 = $100.
+    # Each $100 daily bill exceeds $41. Exclude the cousin's care.
+    # Pay $41 × 20 - $100 = $720 for the applicant's child.
+    ky_ccap_child_care_worker_exclusion_applies: false
+    ky_ccap_countable_income: 2_000
+    ky_ccap_family_size: 2
+    ky_ccap_copay: 100
+    ky_ccap: 720
+
+- name: Case 6, verified child care employment waives the copayment.
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 60_000
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_child_care_worker_income_exclusion: true
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u: {members: [parent, child]}
+    households:
+      h:
+        members: [parent, child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    # $60,000 / 12 = $5,000 exceeds $4,217. Certification supplies
+    # activity compliance. MS 3040(L)(7) assesses zero income for the fee.
+    # Pay min($24,000 / 12 / 20, $41) × 20 - $0 = $820.
+    ky_ccap_countable_income: 5_000
+    ky_ccap_eligible: true
+    ky_ccap_copay: 0
+    ky_ccap: 820
+
+- name: Case 7, birthday months change the child age tests independently.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 30
+      teen:
+        age: 18
+        monthly_age: {2025-05: 18, 2025-06: 19}
+        tax_unit_role_input: DEPENDENT
+        is_disabled: true
+        immigration_status: CITIZEN
+      sibling:
+        age: 12
+        monthly_age: {2025-05: 12, 2025-06: 13}
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      t: {members: [parent, teen, sibling]}
+    spm_units:
+      u: {members: [parent, teen, sibling]}
+    households:
+      h: {members: [parent, teen, sibling], state_code: KY}
+  output:
+    # May has two eligible children (18 < 19 and 12 < 13). Neither qualifies
+    # in June. $24,000 / 12 = $2,000 and the parent's 30 hours stay the same.
+    people:
+      teen:
+        ky_ccap_eligible_child: {2025-05: true, 2025-06: false}
+      sibling:
+        ky_ccap_eligible_child: {2025-05: true, 2025-06: false}
+    ky_ccap_countable_income: {2025-05: 2_000, 2025-06: 2_000}
+    ky_ccap_activity_eligible: {2025-05: true, 2025-06: true}
+    ky_ccap_eligible: {2025-05: true, 2025-06: false}
+
+- name: Case 8, a worker report in 2021 cannot establish eligibility.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 60_000
+        weekly_hours_worked_before_lsr: 0
+        ky_ccap_child_care_worker_income_exclusion: {2021-10: true}
+      child: {age: 4, immigration_status: CITIZEN}
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u: {members: [parent, child]}
+    households:
+      h: {members: [parent, child], state_code: KY}
+  output:
+    # Before October 2022 the report has no effect. $60,000 / 12 = $5,000
+    # exceeds the unverified $4,217 fallback. Zero hours fall short of 20.
+    ky_ccap_countable_income: {2021-10: 5_000}
+    ky_ccap_child_care_worker_exclusion_applies: {2021-10: false}
+    ky_ccap_income_eligible: {2021-10: false}
+    ky_ccap_activity_eligible: {2021-10: false}
+
+- name: Case 9, an early year with a supplied income needs no prior guideline.
+  period: 2015
+  input:
+    people:
+      parent: {age: 32, tax_unit_role_input: HEAD}
+      child: {age: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income: {2015-01: 4_216.99, 2015-02: 4_217, 2015-03: 4_217.01}
+    households:
+      h: {members: [parent, child], state_code: KY}
+  output:
+    # Two people use the $4,217 fallback. Only $4,217 + $0.01 fails.
+    ky_ccap_income_eligible: {2015-01: true, 2015-02: true, 2015-03: false}
+
+- name: Case 10, evidence distinguishes a spouse from a housemate in the same group.
+  period: 2023
+  input:
+    people:
+      parent_a:
+        age: 30
+        person_id: 1
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      child_a: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN}
+      spouse_a:
+        age: 46
+        person_id: 3
+        employment_income: 15_600
+        weekly_hours_worked_before_lsr: 10
+      parent_b:
+        age: 30
+        person_id: 4
+        employment_income: 42_000
+        weekly_hours_worked_before_lsr: 30
+      child_b: {age: 4, person_id: 5, parent_1_id: 4, immigration_status: CITIZEN}
+      housemate_b:
+        age: 46
+        person_id: 6
+        own_children_in_household: 0
+        employment_income: 15_600
+        weekly_hours_worked_before_lsr: 10
+    marital_units:
+      couple_a: {members: [parent_a, spouse_a]}
+      ca: {members: [child_a]}
+      pair_b: {members: [parent_b, housemate_b]}
+      cb: {members: [child_b]}
+    tax_units:
+      ta: {members: [parent_a, child_a], cohabitating_spouses: true}
+      sa: {members: [spouse_a], cohabitating_spouses: true}
+      tb: {members: [parent_b, child_b]}
+      sb: {members: [housemate_b]}
+    spm_units:
+      ua: {members: [parent_a, child_a, spouse_a]}
+      ub: {members: [parent_b, child_b, housemate_b]}
+    households:
+      ha: {members: [parent_a, child_a, spouse_a], state_code: KY}
+      hb: {members: [parent_b, child_b, housemate_b], state_code: KY}
+  output:
+    # A reports cohabiting spouses. ($42,000 + $15,600) / 12 = $4,800
+    # exceeds $4,623 for three. B has $42,000 / 12 = $3,500 < $3,743
+    # for two. Hours are 30 + 10 = 40 in A and 30 in B.
+    ky_ccap_family_size: {2023-07: [3, 2]}
+    ky_ccap_countable_income: {2023-07: [4_800, 3_500]}
+    ky_ccap_activity_eligible: {2023-07: [true, true]}
+    ky_ccap_eligible: {2023-07: [false, true]}
+
+- name: Case 11, both adults pay support and leave their roles blank.
+  period: 2023
+  input:
+    people:
+      head:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 48_000
+        child_support_expense: 1_200
+        weekly_hours_worked_before_lsr: 30
+      adult:
+        age: 22
+        tax_unit_role_input: DEPENDENT
+        employment_income: 9_600
+        child_support_expense: 6_000
+        weekly_hours_worked_before_lsr: 0
+      child: {age: 4, immigration_status: CITIZEN, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: [head, adult, child]}
+    spm_units:
+      u: {members: [head, adult, child]}
+    households:
+      h: {members: [head, adult, child], state_code: KY}
+  output:
+    # MS 3565 allows both payments because both incomes count.
+    # ($48,000 - $1,200 + $9,600 - $6,000) / 12 = $4,200 <= $4,623.
+    ky_ccap_countable_income: {2023-07: 4_200}
+    ky_ccap_activity_eligible: {2023-07: true}
+    ky_ccap_income_eligible: {2023-07: true}
+
+- name: Case 12, the older daily fee chart uses the applicant and child.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 32
+        employment_income: 22_800
+        weekly_hours_worked_before_lsr: 30
+        ky_ccap_is_applicant_or_responsible_adult: 1
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      relative:
+        age: 50
+        ky_ccap_is_applicant_or_responsible_adult: 2
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [relative]}
+    spm_units:
+      u: {members: [parent, child, relative]}
+    households:
+      h: {members: [parent, child, relative], state_code: KY}
+  output:
+    # $22,800 / 12 = $1,900 falls in the $1,800 to $1,999.99 band
+    # for two. $10 a day × 20 days = $200.
+    ky_ccap_family_size: 2
+    ky_ccap_countable_income: 1_900
+    ky_ccap_copay: 200
+
+- name: Case 13, both parents named on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2, own_children_in_household: 1}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    spm_units:
+      u: {members: [mother, father, child]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false]}
+    ky_ccap: 0
+
+- name: Case 14, only mother named and father leaves count blank on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    spm_units:
+      u: {members: [mother, father, child]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false]}
+    ky_ccap: 0
+
+- name: Case 15, aunt reports no children on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      aunt: {age: 34, person_id: 2, own_children_in_household: 0}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [aunt]}
+    spm_units:
+      u: {members: [mother, aunt, child]}
+    households:
+      h: {members: [mother, aunt, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The aunt has no children. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false]}
+    ky_ccap: 6_960
+
+- name: Case 16, both parents named on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2, own_children_in_household: 1}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, father, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false, true, false, false]}
+    ky_ccap: [0, 6_960]
+
+- name: Case 17, only mother named and father leaves count blank on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, father, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false, true, false, false]}
+    ky_ccap: [0, 6_960]
+
+- name: Case 18, aunt reports no children on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      aunt: {age: 34, person_id: 2, own_children_in_household: 0}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [aunt]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, aunt, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, aunt, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The aunt has no children. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, true, false, false]}
+    ky_ccap: [6_960, 6_960]
+
+- name: Case 19, a possible second parent must be at least twelve years older.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, person_id: 1}
+      child: {age: 8, parent_1_id: 1, immigration_status: CITIZEN}
+      adult:
+        age: 20
+        monthly_age: {2025-01: 19, 2025-02: 20, 2025-03: 21}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [adult]}
+    spm_units:
+      unit: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: KY}
+  output:
+    # The age gaps are 11, 12 and 13 years.
+    people:
+      adult:
+        ky_ccap_is_caretaker: {2025-01: false, 2025-02: true, 2025-03: true}
+
+- name: Case 20, an identified dependent at 18 counts toward family size at both incomes.
+  period: 2025
+  input:
+    people:
+      parent_a: {age: 40, person_id: 1, employment_income: 54_000, weekly_hours_worked_before_lsr: 30}
+      older_a: {age: 18, person_id: 2, parent_1_id: 1}
+      child_a:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent_b: {age: 40, person_id: 4, employment_income: 24_000, weekly_hours_worked_before_lsr: 30}
+      older_b: {age: 18, person_id: 5, parent_1_id: 4}
+      child_b:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      ta: {members: [parent_a, older_a, child_a]}
+      tb: {members: [parent_b, older_b, child_b]}
+    spm_units:
+      ua: {members: [parent_a, older_a, child_a]}
+      ub: {members: [parent_b, older_b, child_b]}
+    households:
+      ha: {members: [parent_a, older_a, child_a], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      hb: {members: [parent_b, older_b, child_b], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Three members lower the daily fee by $1. At $4,500 and $2,000
+    # per month, ($41 - $12) × 240 = $6,960 and ($41 - $4) × 240 = $8,880.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, true, false, false]}
+    ky_ccap_family_size: {2025-01: [3, 3]}
+    ky_ccap_countable_income: {2025-01: [4_500, 2_000]}
+    ky_ccap: [6_960, 8_880]
+
+- name: Case 21, only the linked dependent through age 18 adds to family size.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      older:
+        age: 18
+        monthly_age: {2025-01: 17, 2025-02: 18, 2025-03: 19}
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+      child: {age: 4, parent_1_id: 1, immigration_status: CITIZEN}
+    tax_units:
+      t: {members: [parent, older, child]}
+    spm_units:
+      u: {members: [parent, older, child]}
+    households:
+      h: {members: [parent, older, child], state_code: KY}
+  output:
+    ky_ccap_family_size: {2025-01: 3, 2025-02: 3, 2025-03: 2}
+
+- name: Case 22, siblings naming one parent in separate SPM units share one fee.
+  period: 2023
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      preschooler:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      pupil:
+        age: 7
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t: {members: [parent, preschooler, pupil]}
+    spm_units:
+      u1: {members: [parent, preschooler]}
+      u2: {members: [pupil]}
+    households:
+      h: {members: [parent, preschooler, pupil], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # At $4,000 per month, three people pass the $4,623 limit. The
+    # two-child fee applies once on each of 20 days. Pay the family
+    # ($41 × 20 + $37 × 10 - $14 × 20) × 12 = $10,920.
+    ky_ccap_family_size: {2023-01: [3, 0]}
+    ky_ccap_copay: {2023-01: [280, 0]}
+    ky_ccap: [10_920, 0]
+
+- name: Case 23, a spouse leaves her entries blank after the other filer answers no.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN}
+      husband:
+        age: 34
+        person_id: 3
+        tax_unit_role_input: HEAD
+        ky_ccap_is_applicant_or_responsible_adult: {2025-01: 2}
+      wife: {age: 33, person_id: 4, tax_unit_role_input: SPOUSE, employment_income: 12_000}
+      parent_a: {age: 31, person_id: 5, own_children_in_household: 1, ky_ccap_is_applicant_or_responsible_adult: {2025-01: 1}, employment_income: 36_000}
+      parent_b: {age: 35, person_id: 6, own_children_in_household: 1, ky_ccap_is_applicant_or_responsible_adult: {2025-01: 1}, employment_income: 6_000}
+      preschooler: {age: 4, person_id: 7, parent_1_id: 5, parent_2_id: 6, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [husband, wife]}
+      t3: {members: [parent_a, parent_b, preschooler]}
+    spm_units:
+      u: {members: [mother, child, husband, wife]}
+      v: {members: [parent_a, parent_b, preschooler]}
+    households:
+      h: {members: [mother, child, husband, wife], state_code: KY}
+      j: {members: [parent_a, parent_b, preschooler], state_code: KY}
+  output:
+    # Only the mother counts, at $48,000 / 12. The other family has $42,000 / 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, false, true, true, false]}
+    ky_ccap_family_size: {2025-01: [2, 3]}
+    ky_ccap_countable_income: {2025-01: [4_000, 3_500]}
+
+- name: Case 24, a spouse reports her own child after the other filer answers no.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN}
+      husband:
+        age: 34
+        person_id: 3
+        tax_unit_role_input: HEAD
+        ky_ccap_is_applicant_or_responsible_adult: {2025-01: 2}
+      wife: {age: 33, person_id: 4, tax_unit_role_input: SPOUSE, employment_income: 12_000, own_children_in_household: 1}
+      parent_a: {age: 31, person_id: 5, own_children_in_household: 1, ky_ccap_is_applicant_or_responsible_adult: {2025-01: 1}, employment_income: 36_000}
+      parent_b: {age: 35, person_id: 6, own_children_in_household: 1, ky_ccap_is_applicant_or_responsible_adult: {2025-01: 1}, employment_income: 6_000}
+      preschooler: {age: 4, person_id: 7, parent_1_id: 5, parent_2_id: 6, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [husband, wife]}
+      t3: {members: [parent_a, parent_b, preschooler]}
+    spm_units:
+      u: {members: [mother, child, husband, wife]}
+      v: {members: [parent_a, parent_b, preschooler]}
+    households:
+      h: {members: [mother, child, husband, wife], state_code: KY}
+      j: {members: [parent_a, parent_b, preschooler], state_code: KY}
+  output:
+    # The open second parent slot and her own count add $12,000 / 12. The other family has $42,000 / 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, true, true, true, false]}
+    ky_ccap_family_size: {2025-01: [3, 3]}
+    ky_ccap_countable_income: {2025-01: [5_000, 3_500]}

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     childcare_charge_allocation,
 )
@@ -40,7 +41,7 @@ class ny_cdcc_max(Variable):
         # Line 5 also takes line 3b (Worksheet 1, line 16): the smaller of the
         # New York cap and the expenses, each less the excluded employer
         # dependent care benefits (line 13). If zero or less, no credit.
-        exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        exclusion = credit_exclusion(tax_unit, period, parameters)
         # 2021 IT-216 Worksheet 1, line 11 uses New York's exclusion limit.
         exclusion = exclusion - tax_unit("ny_dependent_care_addback", period)
         line_5 = max_(min_(cdcc_expenses, ny_cap) - exclusion, 0)

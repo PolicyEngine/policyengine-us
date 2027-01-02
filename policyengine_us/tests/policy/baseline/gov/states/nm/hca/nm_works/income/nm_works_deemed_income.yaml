@@ -1,0 +1,710 @@
+- name: A citizen parent and child receive two thirds of the other parent's net wages
+  period: 2026
+  input:
+    people:
+      first: &first {age: 35, person_id: 1, immigration_status: CITIZEN}
+      second: &second {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_400}
+      child: &child {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units: &unit
+      unit: {members: [first, second, child]}
+    spm_units: *unit
+    households: &home
+      home: {members: [first, second, child], state_code: NM}
+  output:
+    # ($700 - $125) x 2/3 = $383.33. 12 x ($439 - $383).
+    nm_works: 672
+
+- name: A child with two undocumented parents counts one third of net wages
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 6_000}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($500 - $125) / 3 = $125. 12 x ($327 - $125).
+    nm_works: 2_424
+
+- name: A child with one undocumented parent counts half of net wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 7_200}
+      child: {age: 5, person_id: 2, parent_1_id: 1}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output:
+    # ($600 - $125) / 2 = $237.50. 12 x ($327 - $237).
+    nm_works: 1_080
+
+- name: Wages equal to the deduction
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 1_500}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($125 - $125) x 2/3 = $0. 12 x $439.
+    nm_works: 5_268
+
+- name: Wages two dollars above the deduction
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 1_524}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($127 - $125) x 2/3 = $1.33. 12 x ($439 - $1).
+    nm_works: 5_256
+
+- name: Last dollar of monthly aid
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 9_396}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($783 - $125) x 2/3 = $438.67. 12 x ($439 - $438).
+    nm_works: 12
+
+- name: Deemed income reaches the payment standard
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 9_408}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($784 - $125) x 2/3 = $439.33. 12 x ($439 - $439).
+    nm_works: 0
+
+- name: Rental income receives no earned income deduction
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, rental_income: 3_600}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # $300 x 2/3 = $200. 12 x ($439 - $200).
+    nm_works: 2_868
+
+- name: Add the member's earnings and deemed wages before rounding down
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: CITIZEN, employment_income_before_lsr: 6_000}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 3_600}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($500 - $125)/2 + ($300 - $125) x 2/3 = $304.17. 12 x ($439 - $304).
+    nm_works: 1_620
+
+- name: Savings do not change the excluded parent's wage share
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_400, bank_account_assets: 100}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=16
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20
+    # https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.510.11
+    # Two members. ($700 - $125) x 2/3 = $383.33. 12 x ($439 - $383).
+    nm_works: 672
+
+- name: A permanent resident stays in the case
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, employment_income_before_lsr: 8_400}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($700 - $225)/2 = $237.50. 9 x ($549 - $237) + 3 x ($550 - $237).
+    nm_works: 3_747
+
+- name: No parental income to deem
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # No income or savings. 12 x $439.
+    nm_works: 5_268
+
+- name: Income proration begins in July 2024
+  period: 2024
+  input:
+    people:
+      first: *first
+      second: *second
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # 6 x ($549 - $237.50) + 6 x ($439 - $383).
+    nm_works: 2_205.0000
+
+- name: Deemed income stays within each family
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *second
+      child: *child
+      a: &a {age: 35, person_id: 4, immigration_status: UNDOCUMENTED}
+      b: &b {age: 34, person_id: 5, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 6_000}
+      c: &c {age: 5, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      d: &d {age: 35, person_id: 7, immigration_status: CITIZEN}
+      e: &e {age: 34, person_id: 8, immigration_status: CITIZEN, employment_income_before_lsr: 8_400}
+      f: &f {age: 5, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units: &units
+      mixed: {members: [first, second, child]}
+      both: {members: [a, b, c]}
+      citizens: {members: [d, e, f]}
+    spm_units: *units
+    households:
+      mixed: {members: [first, second, child], state_code: NM}
+      both: {members: [a, b, c], state_code: NM}
+      citizens: {members: [d, e, f], state_code: NM}
+  output:
+    # 12 x ($439 - $383), 12 x ($327 - $125), 9 x $312 + 3 x $313.
+    nm_works: [672, 2_424, 3_747]
+
+- name: Reversing family order preserves each award
+  period: 2026
+  input:
+    people:
+      d: *d
+      e: *e
+      f: *f
+      a: *a
+      b: *b
+      c: *c
+      first: *first
+      second: *second
+      child: *child
+    tax_units: &reversed
+      citizens: {members: [d, e, f]}
+      both: {members: [a, b, c]}
+      mixed: {members: [first, second, child]}
+    spm_units: *reversed
+    households:
+      citizens: {members: [d, e, f], state_code: NM}
+      both: {members: [a, b, c], state_code: NM}
+      mixed: {members: [first, second, child], state_code: NM}
+  output:
+    # 9 x $312 + 3 x $313, 12 x ($327 - $125), 12 x ($439 - $383).
+    nm_works: [3_747, 2_424, 672]
+
+- name: Undocumented sibling and family help
+  period: 2026
+  input:
+    people:
+      parent: &earner {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 7_200, financial_assistance: 2_400}
+      sibling: &sibling {age: 9, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+      child: &one_link {age: 5, person_id: 3, parent_1_id: 1, immigration_status: CITIZEN}
+    tax_units: &siblings
+      unit: {members: [parent, sibling, child]}
+    spm_units: *siblings
+    households: &siblings_home
+      home: {members: [parent, sibling, child], state_code: NM}
+  output:
+    # Only the citizen child is in the case. ($600 - $125 + $200) / 3 = $225.
+    # 12 x ($327 - $225).
+    nm_works_benefit_group_member: {2026-01: [false, false, true]}
+    nm_works: 1_224
+
+- name: Undocumented sibling with rent beside a parent with rent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, rental_income: 360}
+      sibling: {age: 9, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED, rental_income: 3_636}
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($30 + $303) / 3 = $111. 12 x ($327 - $111).
+    nm_works: 2_592
+
+- name: Undocumented sibling, last dollar of monthly aid
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_236}
+      sibling: *sibling
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($1,103 - $125) / 3 = $326. 12 x ($327 - $326).
+    nm_works: 12
+
+- name: Undocumented sibling, deemed income reaches the payment standard
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_272}
+      sibling: *sibling
+      child: *one_link
+    tax_units: *siblings
+    spm_units: *siblings
+    households: *siblings_home
+  output:
+    # ($1,106 - $125) / 3 = $327. 12 x ($327 - $327).
+    nm_works: 0
+
+- name: Undocumented sibling and a grandparent outside the case
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 4, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_700}
+      sibling: *sibling
+      child: *one_link
+      grandparent: {age: 60, person_id: 4, employment_income_before_lsr: 9_600}
+    tax_units:
+      unit: {members: [parent, sibling, child]}
+      grandparent: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, sibling, child, grandparent]}
+    households:
+      home: {members: [parent, sibling, child, grandparent], state_code: NM}
+  output:
+    # The grandparent's wages do not count. ($725 - $125) / 3 = $200.
+    # 12 x ($327 - $200).
+    nm_works: 1_524
+
+- name: A sole undocumented child opens no case
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      child: {age: 5, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED}
+    tax_units: &pair
+      unit: {members: [parent, child]}
+    spm_units: *pair
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output:
+    # The state plan, sections 9.3 and 9.4, leaves the only child out, so there is no group.
+    nm_works: 0
+
+- name: A child counts one third of both parents' rent despite savings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 0.01, rental_income: 3_636}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, rental_income: 360}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # The child alone receives 12 x ($327 - ($303 + $30) / 3).
+    nm_works: 2_592
+
+- name: Neither undocumented parent has savings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, rental_income: 3_636}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, rental_income: 360}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # ($303 + $30) / 3 = $111. 12 x ($327 - $111).
+    nm_works: 2_592
+
+- name: One parent has savings and the other's wages fall below the deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 100, financial_assistance: 3_600}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 1_200}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=16
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20
+    # https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.510.11
+    # $100 wages < $125. The child counts ($300 + $0) / 3 = $100.
+    # 12 x ($327 - $100).
+    nm_works: 2_724
+
+- name: A family with an undocumented sibling beside one without
+  period: 2026
+  input:
+    people:
+      parent: *earner
+      sibling: *sibling
+      child: *one_link
+      g: &g {age: 35, person_id: 7, immigration_status: CITIZEN}
+      h: &h {age: 34, person_id: 8, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8_400}
+      i: &i {age: 5, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units: &siblings_first
+      siblings: {members: [parent, sibling, child]}
+      mixed: {members: [g, h, i]}
+    spm_units: *siblings_first
+    households:
+      siblings: &home_a {members: [parent, sibling, child], state_code: NM}
+      mixed: &home_b {members: [g, h, i], state_code: NM}
+  output:
+    # 12 x ($327 - $225), 12 x ($439 - $383).
+    nm_works: [1_224, 672]
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      g: *g
+      h: *h
+      i: *i
+      parent: *earner
+      sibling: *sibling
+      child: *one_link
+    tax_units: &siblings_last
+      mixed: {members: [g, h, i]}
+      siblings: {members: [parent, sibling, child]}
+    spm_units: *siblings_last
+    households:
+      mixed: *home_b
+      siblings: *home_a
+  output:
+    # 12 x ($439 - $383), 12 x ($327 - $225).
+    nm_works: [672, 1_224]
+
+- name: An 18-year-old pupil with a baby and her mother both leave the case
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &pupil_with_baby
+    people:
+      mother: &saving_mother {age: 40, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 100, financial_assistance: 2_640}
+      child: *one_link
+      daughter: &pupil {age: 18, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED, is_in_secondary_school: true}
+      baby: &pupils_baby {age: 1, person_id: 4, parent_1_id: 2, immigration_status: CITIZEN}
+    tax_units: &four
+      unit: {members: [mother, child, daughter, baby]}
+    spm_units: *four
+    households:
+      home: {members: [mother, child, daughter, baby], state_code: NM}
+    marital_units: &each_alone
+      mother: {members: [mother]}
+      child: {members: [child]}
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+  output:
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=16
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20
+    # https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.510.11
+    # Only the child and baby qualify. No minor parent at 18.
+    # $439 - $2,640 / 12 x 2/4 = $329.
+    nm_works_benefit_group_member: {2025-01: [false, true, false, true]}
+    nm_works: {2025-01: 329}
+
+- name: At 17 the pupil leaves and half her mother's savings count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *pupil_with_baby
+    people:
+      mother: *saving_mother
+      child: *one_link
+      daughter: {age: 17, person_id: 2, parent_1_id: 1, immigration_status: UNDOCUMENTED, is_in_secondary_school: true}
+      baby: *pupils_baby
+  output:
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=16
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20
+    # https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.510.11
+    # Only the child and baby qualify. Under (E), $100 x 2/4 = $50 < $1,500.
+    # $439 - $2,640 / 12 x 2/4 = $329.
+    nm_works_benefit_group_member: {2025-01: [false, true, false, true]}
+    nm_works: {2025-01: 329}
+
+- name: Without savings the mother and the pupil of 18 are both outside the case
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *pupil_with_baby
+    people:
+      mother: {age: 40, person_id: 1, immigration_status: UNDOCUMENTED, financial_assistance: 2_640}
+      child: *one_link
+      daughter: *pupil
+      baby: *pupils_baby
+  output:
+    # Two members and two others: $439 - $2,640 / 12 x 2/4 = $329.
+    nm_works_benefit_group_member: {2025-01: [false, true, false, true]}
+    nm_works: {2025-01: 329}
+
+- name: The undocumented brother and mother leave despite her savings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *saving_mother
+      sibling: *sibling
+      child: *one_link
+    tax_units: &mother_first
+      unit: {members: [mother, sibling, child]}
+    spm_units: *mother_first
+    households:
+      home: {members: [mother, sibling, child], state_code: NM}
+  output:
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=16
+    # https://www.hca.nm.gov/sites/default/files/wp/TANF-Final-State-Plan-2024-to-2026.pdf#page=20
+    # https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.510.11
+    # Only the citizen child qualifies. $220 / 3 = $73.33. $327 - $73 = $254.
+    nm_works_benefit_group_member: {2025-01: [false, false, true]}
+    nm_works: {2025-01: 254}
+
+- name: Savings ownership - one cent leaves rent prorated
+  period: 2025
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 0.01, rental_income: 3_996}
+      second: &outside_parent {age: 34, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # 12 x ($327 - $3,996 / 12 / 3).
+    nm_works: 2_592
+
+- name: Savings ownership - only the citizen child receives aid
+  period: 2025
+  input:
+    people:
+      mother: *saving_mother
+      sibling: *sibling
+      child: *one_link
+    tax_units: *mother_first
+    spm_units: *mother_first
+    households:
+      home: {members: [mother, sibling, child], state_code: NM}
+  output:
+    # 12 x ($327 - floor($220 / 3)).
+    nm_works: 3_048
+
+- name: Savings ownership - the excluded parent's account does not count
+  period: 2026
+  input: &outside_savings
+    people:
+      first: *first
+      second: &saver {<<: *outside_parent, bank_account_assets: 5_000}
+      child: *child
+    tax_units: *unit
+    spm_units: *unit
+    households: *home
+  output:
+    # 12 x $439 for two members.
+    nm_works: 5_268
+
+- name: Savings ownership - the citizen parent's account counts
+  period: 2026
+  input:
+    <<: *outside_savings
+    people:
+      first: {<<: *first, bank_account_assets: 5_000}
+      second: *outside_parent
+      child: *child
+  output:
+    # $5,000 exceeds $1,500.
+    nm_works: 0
+
+- name: Savings ownership - member at the limit
+  period: 2026
+  input:
+    <<: *outside_savings
+    people:
+      first: {<<: *first, bank_account_assets: 1_500}
+      second: *outside_parent
+      child: *child
+  output:
+    # $1,500 is allowed. 12 x $439.
+    nm_works: 5_268
+
+- name: Savings ownership - member one cent above the limit
+  period: 2026
+  input:
+    <<: *outside_savings
+    people:
+      first: {<<: *first, bank_account_assets: 1_500.01}
+      second: *outside_parent
+      child: *child
+  output:
+    nm_works: 0
+
+- name: Savings ownership - an unallocated unit total still counts
+  period: 2026
+  input:
+    <<: *outside_savings
+    people:
+      first: *first
+      second: *outside_parent
+      child: *child
+    spm_units:
+      unit: {members: [first, second, child], spm_unit_cash_assets: 5_000}
+  output:
+    nm_works: 0
+
+- name: Savings ownership - exclusion starts in July 2024
+  period: 2024
+  input: *outside_savings
+  output:
+    # June counts $5,000. July counts no savings and pays two members.
+    nm_works: {2024-06: 0.0000, 2024-07: 439}
+
+- name: Savings ownership - saver before a family without savings
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: &earning_saver {<<: *second, bank_account_assets: 100}
+      child: *child
+      a: &citizen {<<: *first, person_id: 4}
+      b: &worker {<<: *second, person_id: 5}
+      c: *c
+    tax_units: &saver_first
+      saving: {members: [first, second, child]}
+      other: {members: [a, b, c]}
+    spm_units: *saver_first
+    households:
+      saving: {members: [first, second, child], state_code: NM}
+      other: {members: [a, b, c], state_code: NM}
+  output:
+    # Both receive 12 x ($439 - floor(($700 - $125) x 2/3)).
+    nm_works: [672, 672]
+
+- name: Savings ownership - saver after a family without savings
+  period: 2026
+  input:
+    people:
+      a: *citizen
+      b: *worker
+      c: *c
+      first: *first
+      second: *earning_saver
+      child: *child
+    tax_units: &saver_last
+      other: {members: [a, b, c]}
+      saving: {members: [first, second, child]}
+    spm_units: *saver_last
+    households:
+      other: {members: [a, b, c], state_code: NM}
+      saving: {members: [first, second, child], state_code: NM}
+  output:
+    nm_works: [672, 672]
+
+- name: Savings ownership - parent of a minor parent at the prorated limit
+  period: 2025
+  input:
+    <<: *pupil_with_baby
+    people: &minor_family
+      mother: {<<: *saving_mother, bank_account_assets: 3_000}
+      child: *one_link
+      daughter: {<<: *pupil, age: 17}
+      baby: *pupils_baby
+  output:
+    # $3,000 x 2/4 = $1,500. $439 - $220 x 2/4 = $329.
+    nm_works_countable_liquid_resources: {2025-01: 1_500.0000}
+    nm_works: {2025-01: 329}
+
+- name: Savings ownership - one cent above the prorated limit
+  period: 2025
+  input:
+    <<: *pupil_with_baby
+    people:
+      <<: *minor_family
+      mother: {<<: *saving_mother, bank_account_assets: 3_000.02}
+  output:
+    # $3,000.02 x 2/4 = $1,500.01.
+    nm_works_countable_liquid_resources: {2025-01: 1_500.0100}
+    nm_works: {2025-01: 0}
+
+- name: Savings ownership - parent of a minor parent above the prorated limit
+  period: 2025
+  input:
+    <<: *pupil_with_baby
+    people:
+      <<: *minor_family
+      mother: &large_account {<<: *saving_mother, bank_account_assets: 5_000}
+  output:
+    # $5,000 x 2/4 = $2,500.
+    nm_works_countable_liquid_resources: {2025-01: 2_500.0000}
+    nm_works: {2025-01: 0}
+
+- name: Savings ownership - the pupil is no longer a minor at 18
+  period: 2025
+  input:
+    <<: *pupil_with_baby
+    people:
+      <<: *minor_family
+      mother: *large_account
+      daughter: *pupil
+  output:
+    # No resources deemed. $439 - $220 x 2/4 = $329.
+    nm_works_countable_liquid_resources: {2025-01: 0.0000}
+    nm_works: {2025-01: 329}
+
+- name: Savings ownership - no child can form a group
+  period: 2026
+  input:
+    <<: *outside_savings
+    people:
+      first: *first
+      second: *saver
+      child: {<<: *child, immigration_status: UNDOCUMENTED}
+  output:
+    nm_works: 0

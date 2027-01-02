@@ -9,6 +9,7 @@ class ga_liheap(Variable):
     label = "Georgia LIHEAP ordinary heating benefit"
     defined_for = "ga_liheap_eligible"
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/GA_BenefitMatrix_Heat-Cool_2026.pdf",
         "https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=4",
     )

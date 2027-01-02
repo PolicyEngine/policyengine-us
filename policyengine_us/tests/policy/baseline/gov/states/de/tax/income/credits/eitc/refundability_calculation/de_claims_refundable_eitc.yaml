@@ -15,3 +15,12 @@
     de_income_tax_if_claiming_non_refundable_eitc: 501
   output:
     de_claims_refundable_eitc: true
+
+- name: Entered taxes are compared in a year without a federal limitation in the model
+  period: 2008
+  input:
+    state_code: DE
+    de_income_tax_if_claiming_refundable_eitc: 500
+    de_income_tax_if_claiming_non_refundable_eitc: 501
+  output:
+    de_claims_refundable_eitc: true

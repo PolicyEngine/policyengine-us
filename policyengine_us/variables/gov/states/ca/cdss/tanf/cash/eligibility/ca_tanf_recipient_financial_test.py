@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_tanf_pregnancy_special_need import (
+    pregnancy_payment,
+)
 
 
 class ca_tanf_recipient_financial_test(Variable):
@@ -25,5 +28,13 @@ class ca_tanf_recipient_financial_test(Variable):
         pregnancy_special_need = add(
             spm_unit, period, ["ca_tanf_pregnancy_special_need"]
         )
+        # The grant goes by the month, and this test covers the year. Count a
+        # payment for each month here, so that the end of a pregnancy doesn't
+        # take away the grants of the months before it.
+        every_month = sum(
+            pregnancy_payment(spm_unit, month, parameters)
+            for month in period.get_subperiods(MONTH)
+        )
+        pregnancy_special_need = max_(pregnancy_special_need, every_month)
         threshold = maximum_payment + where(enrolled, pregnancy_special_need, 0)
         return countable_income < threshold

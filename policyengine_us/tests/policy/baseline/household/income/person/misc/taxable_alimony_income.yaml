@@ -266,7 +266,7 @@
     ga_taxable_income: 35_000
     ga_income_tax: 1_886.50
 
-- name: Georgia retirement sources retain gross receipts before the 2021 worksheet in 2019.
+- name: Georgia excludes untaxed alimony from retirement income in 2019.
   period: 2019
   input:
     state_code: GA
@@ -275,10 +275,10 @@
     divorce_year: 2019
     alimony_income: 12_200
   output:
-    # $4,000 of earnings plus $12,200 gross alimony.
-    ga_retirement_exclusion: 16_200
+    # Rule 560-7-4-.02(3): $4,000 of earnings + $0 taxable out of $12,200.
+    ga_retirement_exclusion: 4_000
 
-- name: Georgia retirement sources retain gross receipts before the 2021 worksheet in 2020.
+- name: Georgia excludes untaxed alimony from retirement income in 2020.
   period: 2020
   input:
     state_code: GA
@@ -287,8 +287,8 @@
     divorce_year: 2019
     alimony_income: 12_200
   output:
-    # $4,000 of earnings plus $12,200 gross alimony.
-    ga_retirement_exclusion: 16_200
+    # Rule 560-7-4-.02(3): $4,000 of earnings + $0 taxable out of $12,200.
+    ga_retirement_exclusion: 4_000
 
 - name: Georgia retirement sources use taxable receipts from the 2021 worksheet in 2021.
   period: 2021
@@ -301,3 +301,77 @@
   output:
     # $4,000 of earnings plus $0 taxable alimony.
     ga_retirement_exclusion: 4_000
+
+- name: Georgia counts taxable alimony only for the unchanged 2018 agreement in 2019.
+  period: 2019
+  input:
+    people:
+      modified:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+        alimony_agreement_adopts_repeal: true
+      first_child:
+        age: 7
+        is_tax_unit_dependent: true
+      unchanged:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+      second_child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      first: {members: [modified, first_child]}
+      second: {members: [unchanged, second_child]}
+    households:
+      first: {members: [modified, first_child], state_code: GA}
+      second: {members: [unchanged, second_child], state_code: GA}
+  output:
+    # Section 11051(c) leaves only the unchanged agreement taxable.
+    adjusted_gross_income: [115_000, 127_400]
+    # Rule 560-7-4-.02(3) allows $4,000 of wages plus taxable receipts.
+    ga_retirement_exclusion: [4_000, 16_400]
+    # $115,000 - $4,000 = $127,400 - $16,400.
+    ga_agi: [111_000, 111_000]
+
+- name: Georgia counts taxable alimony only for the unchanged 2018 agreement in 2020.
+  period: 2020
+  input:
+    people:
+      modified:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+        alimony_agreement_adopts_repeal: true
+      first_child:
+        age: 7
+        is_tax_unit_dependent: true
+      unchanged:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+      second_child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      first: {members: [modified, first_child]}
+      second: {members: [unchanged, second_child]}
+    households:
+      first: {members: [modified, first_child], state_code: GA}
+      second: {members: [unchanged, second_child], state_code: GA}
+  output:
+    # Section 11051(c) leaves only the unchanged agreement taxable.
+    adjusted_gross_income: [115_000, 127_400]
+    # Rule 560-7-4-.02(3) allows $4,000 of wages plus taxable receipts.
+    ga_retirement_exclusion: [4_000, 16_400]
+    # $115,000 - $4,000 = $127,400 - $16,400.
+    ga_agi: [111_000, 111_000]

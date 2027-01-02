@@ -1,3 +1,0 @@
-Correct D.C. child care subsidies from October 2024. At 151% of poverty in 2026, a family of three earning $41,253.20 pays $452.40 for two children attending 120 full days. The model still starts this fee at 151%, although the sliding fee scale charges it from just above 150%. Under OSSE manual §§ 2.5.5 and 5.1, family composition matters. When parent IDs are missing, assumed age gaps can exclude an adult.
-
-Enter 0 for a free place and omit an unknown charge (stored as -0.0). A family total alone cannot assign costs. Under D.C. Code § 4-409(a)(2), a $3,000 itemized bill entirely for an ineligible child now pays $0 when the eligible child's place is free.

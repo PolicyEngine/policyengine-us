@@ -9,9 +9,6 @@ SPM units where they do (ia_cca_minor_parent_is_known).
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_provider_type import (
     IACCAProviderType,
 )
@@ -29,7 +26,9 @@ def parent_rows(person, period):
     """
     rows = co_resident_parent_indices(person, period)
     named, second = np.maximum(*rows), np.minimum(*rows)
-    spouse = np.where(named >= 0, _ssi_spouse_index(person, period)[named], -1)
+    spouse = np.where(
+        named >= 0, person("ssi_co_resident_spouse_index", period)[named], -1
+    )
     return named, np.where(second >= 0, second, spouse)
 
 
@@ -63,19 +62,18 @@ def is_young(person, period, parameters):
 
 
 def is_minor(person, period, parameters):
-    """Whether each person is a minor and not a tax unit head or spouse.
-
-    Through 2026, the ages are those of the children whose earnings don't count,
-    with a higher age for a full-time student.
-    """
-    return is_young(person, period, parameters) & ~person(
-        "is_tax_unit_head_or_spouse", period.this_year
-    )
+    """Identify dependent minors by age (Iowa Code 599.1), independently of wages."""
+    year = period.this_year
+    if period.start.year < 2023:
+        return is_young(person, period, parameters) & ~person(
+            "is_tax_unit_head_or_spouse", year
+        )
+    return ~person("is_adult", year) & ~person("is_tax_unit_head_or_spouse", year)
 
 
 def is_of_age(person, period, parameters):
     """Whether each person is of full age. Marriage ends minority (Iowa Code 599.1)."""
-    is_married = _ssi_spouse_index(person, period.this_year) >= 0
+    is_married = person("ssi_co_resident_spouse_index", period.this_year) >= 0
     return is_married | ~is_minor(person, period, parameters)
 
 
@@ -233,39 +231,13 @@ def parents_meet_need(spm_unit, period, is_parent, min_hours):
     )
 
 
-def hours_are_open(spm_unit, period, parameters, children):
-    """Whether the sources disagree on the hours of work for a minor's children.
-
-    A parent works 32 hours a week. The regulation asks for 28 "if the family
-    includes a special needs child" (IAC 441-170.2(2)"d"(2)). Iowa Code
-    237A.13(1)"c" asks for 28 only "if the child is a special needs child". This
-    is true if a child in basic care would get aid under the regulation only.
-    """
-    year = period.this_year
-    p = parameters(period).gov.states.ia.hhs.cca.activity_requirements
-    person = spm_unit.members
-    is_disabled = person("is_disabled", year)
-    is_parent = child_count(person, year, children) > 0
-    in_family = is_parent | is_child_of(person, year, is_parent)
-    has_special_needs = spm_unit.any(
-        in_family & person("ia_cca_eligible_child", period) & is_disabled
-    )
-    in_basic_care = children & ~is_parent & ~is_disabled
-    return (
-        has_special_needs
-        & spm_unit.any(in_basic_care)
-        & parents_meet_need(spm_unit, period, is_parent, p.weekly_hours_special_needs)
-        & ~parents_meet_need(spm_unit, period, is_parent, p.weekly_hours)
-        & ~spm_unit("ia_cca_income_exception", period)
-    )
-
-
 def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children, except a child who lives with another parent outside this
-    application (Employees' Manual 13-G, pages 55 and 56).
+    children. The minor's own children count even in free care. A partner's
+    other child living with both parents belongs with those parents instead
+    (Employees' Manual 13-G, pages 55 and 56).
     """
     year = period.this_year
     minors_child_in_care = (
@@ -277,7 +249,8 @@ def minor_parent_family(person, period, parameters):
     child = is_child_of(person, year, is_parent) & ~is_child_of(
         person, year, ~is_parent
     )
-    return is_parent, is_parent | child
+    applying_minor = is_parent & is_minor(person, period, parameters)
+    return is_parent, is_parent | child | is_child_of(person, year, applying_minor)
 
 
 def is_in_adults_family(person, period, parameters):
@@ -297,7 +270,7 @@ def is_in_adults_family(person, period, parameters):
     has_minors_child = of_age & (child_count(person, year, minors_child) > 0)
     adult = of_age & ~has_minors_child
     adults_child = is_child_of(person, year, adult)
-    spouse = _ssi_spouse_index(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
     belongs = (
         ~has_minors_child
         | adults_child
@@ -308,7 +281,15 @@ def is_in_adults_family(person, period, parameters):
     is_partner = child_count(person, year, is_child_of(person, year, belongs)) > 0
     in_split_family = ~on_minors_application & (belongs | ~is_partner)
     is_split = person.spm_unit("ia_cca_minor_parent_is_known", period)
-    return ~person("ia_cca_outside_family", period) & (in_split_family | ~is_split)
+    # A common baby links the teen to the partner, but not to the
+    # partner's other application when the teen's own family is outside.
+    outside = person("ia_cca_outside_family", period)
+    separate_teen = (
+        is_minor(person, period, parameters)
+        & is_child_of(person, year, outside)
+        & (child_count(person, year, on_minors_application) > 0)
+    )
+    return ~outside & ((in_split_family & ~separate_teen) | ~is_split)
 
 
 def yearly_income(person, period, parameters, counts_earnings):
@@ -320,16 +301,42 @@ def yearly_income(person, period, parameters, counts_earnings):
         for name in variables:
             is_yearly = person.entity.get_variable(name).definition_period == YEAR
             amount = person(name, period.this_year if is_yearly else period)
-            amounts = amounts + np.round(
-                amount.astype(np.float64) * (1 if is_yearly else MONTHS_IN_YEAR), 2
-            )
-        return amounts
+            cents = np.rint(amount.astype(np.float64) * 100)
+            amounts = amounts + cents * (1 if is_yearly else MONTHS_IN_YEAR)
+        return amounts / 100
 
     # A net loss from self-employment doesn't offset other income.
-    earnings = total(sources.earned_sources) + max_(
-        total(sources.self_employment_sources), 0
-    )
+    wages = np.round(monthly_wages(person, period, parameters) * MONTHS_IN_YEAR, 2)
+    earnings = wages + max_(total(sources.self_employment_sources), 0)
     return earnings * counts_earnings + total(sources.unearned_sources)
+
+
+def monthly_wages(person, period, parameters):
+    """Return each person's wages for a month.
+
+    Iowa counts four weekly or two biweekly paychecks, however many paydays a month
+    has (Employees' Manual 13-G, page 59). Other wages are a twelfth of the year's.
+    From July 2022 through June 2024, wages without a pay schedule count as weekly.
+    """
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    wages = add(person, year, p.countable_income.earned_sources).astype(np.float64)
+    frequency = person("ia_cca_employment_pay_frequency", year)
+    schedules = frequency.possible_values
+    assumed_weekly = p.count_unspecified_wages_as_weekly & (
+        frequency == schedules.UNSPECIFIED
+    )
+    return select(
+        [
+            (frequency == schedules.WEEKLY) | assumed_weekly,
+            frequency == schedules.BIWEEKLY,
+        ],
+        [
+            wages / WEEKS_IN_YEAR * p.paychecks_per_month.WEEKLY,
+            wages / (WEEKS_IN_YEAR / 2) * p.paychecks_per_month.BIWEEKLY,
+        ],
+        default=wages / MONTHS_IN_YEAR,
+    )
 
 
 def adults_yearly_income(spm_unit, period, parameters):
@@ -342,11 +349,11 @@ def adults_yearly_income(spm_unit, period, parameters):
     year = period.this_year
     person = spm_unit.members
     in_family = is_in_adults_family(person, period, parameters)
-    is_single_child = is_child_of(person, year, in_family) & (
-        _ssi_spouse_index(person, year) < 0
-    )
-    counts_earnings = is_of_age(person, period, parameters) & ~(
-        is_single_child & is_young(person, period, parameters)
+    single = person("ssi_co_resident_spouse_index", year) < 0
+    dependent = ~person("is_tax_unit_head_or_spouse", year)
+    child = is_child_of(person, year, in_family)
+    counts_earnings = ~(
+        single & (dependent | child) & is_young(person, period, parameters)
     )
     return spm_unit.sum(
         yearly_income(person, period, parameters, counts_earnings) * in_family
@@ -387,11 +394,21 @@ def income_limit_rate(spm_unit, period, parameters, has_special_needs):
 
 def income_for_fpg_limit(spm_unit, period, parameters):
     """Annual countable income for the same family as ia_cca_family_size."""
-    monthly = spm_unit("ia_cca_countable_income", period)
+    # Match the whole-unit fallback in ia_cca_countable_income, but sum
+    # the original sources before converting to a monthly float.
+    person = spm_unit.members
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    counts = (
+        person("is_tax_unit_head_or_spouse", year)
+        | (p.count_minor_parent_earnings & person("is_parent", year))
+        | ~is_young(person, period, parameters)
+    )
+    whole_unit = spm_unit.sum(yearly_income(person, period, parameters, counts))
     return where(
         spm_unit("ia_cca_uses_family_rules", period),
         adults_yearly_income(spm_unit, period, parameters),
-        np.round(monthly.astype(np.float64) * MONTHS_IN_YEAR, 2),
+        whole_unit,
     )
 
 

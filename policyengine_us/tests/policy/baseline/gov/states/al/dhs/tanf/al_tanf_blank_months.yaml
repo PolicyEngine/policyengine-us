@@ -120,3 +120,424 @@
       # The first parent's January keeps $300. The second parent's January too.
       2026-01: [301, 301]
       2026-12: [300, 300]
+
+- name: January pay accounts for the worker's entire year
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+  output:
+    # January counts $1,200 - $360 = $840. Eleven months pay $304 each.
+    al_tanf_countable_earned_income:
+      2026-01: 840
+      2026-02: 0
+    al_tanf:
+      2026-01: 0
+      2026: 3_344
+
+- name: January and February pay belong to different families
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child2:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf_countable_earned_income:
+      2026-01: [840, 0]
+      2026-02: [0, 840]
+    al_tanf: [3_344, 3_344]
+
+- name: February and January pay in reversed family order
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child2:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf_countable_earned_income:
+      2026-01: [0, 840]
+      2026-02: [840, 0]
+    al_tanf: [3_344, 3_344]
+
+- name: Partial and absent wage reports keep their own averages beside complete reports
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child2:
+        age: 6
+      parent3:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 100}
+      child3:
+        age: 6
+      parent4:
+        age: 35
+        employment_income_before_lsr: 1_200
+      child4:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+      unit3: {members: [parent3, child3], state_code: AL}
+      unit4: {members: [parent4, child4], state_code: AL}
+  output:
+    # Both remaining parents count $100 - $30 each month. 12 x $234 = $2,808.
+    al_tanf_countable_earned_income:
+      2026-01: [840, 0, 70, 70]
+      2026-02: [0, 840, 70, 70]
+    al_tanf: [3_344, 3_344, 2_808, 2_808]
+
+- name: Eleven reported zeros leave the year's pay in December
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5_400
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # December counts $5,400 less $1,620. Only the eleven unpaid months pay $304.
+    al_tanf:
+      2026-01: 304
+      2026-02: 304
+      2026-03: 304
+      2026-04: 304
+      2026-05: 304
+      2026-06: 304
+      2026-07: 304
+      2026-08: 304
+      2026-09: 304
+      2026-10: 304
+      2026-11: 304
+      2026-12: 0
+      2026: 3_344
+
+- name: Eleven unpaid months at the 2021 standard
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5_400
+        tanf_gross_earned_income:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 0
+          2021-06: 0
+          2021-07: 0
+          2021-08: 0
+          2021-09: 0
+          2021-10: 0
+          2021-11: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 11 x $190. December counts $5,400 less 20%.
+    al_tanf:
+      2021: 2_090
+
+- name: Only January is reported unpaid
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5_400
+        tanf_gross_earned_income:
+          2026-01: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # $5,400 / 11 = $490.91. Less 30% each blank month counts $343.64, above $304.
+    al_tanf:
+      2026-01: 304
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+      2026: 304
+
+- name: February is unpaid and ten months are blank
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 2_400
+        tanf_gross_earned_income:
+          2026-01: 1_200
+          2026-02: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # ($2,400 - $1,200) / 10 = $120. $304 + 10 x ($304 - ($120 - $36)).
+    al_tanf:
+      2026-01: 0
+      2026-02: 304
+      2026-03: 220
+      2026-04: 220
+      2026-05: 220
+      2026-06: 220
+      2026-07: 220
+      2026-08: 220
+      2026-09: 220
+      2026-10: 220
+      2026-11: 220
+      2026-12: 220
+      2026: 2_504
+
+- name: Biweekly pay ends in June with thirteen paydays in the year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 2_525.90
+        tanf_gross_earned_income:
+          2026-01: 417.75
+          2026-02: 417.75
+          2026-03: 417.75
+          2026-04: 417.75
+          2026-05: 417.75
+          2026-06: 417.75
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # §3205(B) converts $194.30 to $417.75. Less $125.33 leaves $292.42.
+    al_tanf:
+      2026-01: 12
+      2026-02: 12
+      2026-03: 12
+      2026-04: 12
+      2026-05: 12
+      2026-06: 12
+      2026-07: 304
+      2026-08: 304
+      2026-09: 304
+      2026-10: 304
+      2026-11: 304
+      2026-12: 304
+      2026: 1_896
+
+- name: January stays unpaid when the pay left still allows a grant
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 1_320
+        tanf_gross_earned_income:
+          2026-01: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # $1,320 / 11 = $120. $304 + 11 x ($304 - ($120 - $36)).
+    al_tanf:
+      2026-01: 304
+      2026-02: 220
+      2026: 2_724
+
+- name: Twelve reported zeros take precedence over contradictory annual wages
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 5_400
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 12 x $304.
+    al_tanf:
+      2026: 3_648
+
+- name: Reported zeros, complete pay and annual-only wages stay separate
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 5_400
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+      child1: {age: 6}
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child2: {age: 6}
+      parent3: {age: 35, employment_income_before_lsr: 1_200}
+      child3: {age: 6}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+      unit3: {members: [parent3, child3], state_code: AL}
+  output:
+    al_tanf:
+      2026-02: [304, 0, 234]
+      2026-12: [0, 304, 234]
+      2026: [3_344, 3_344, 2_808]

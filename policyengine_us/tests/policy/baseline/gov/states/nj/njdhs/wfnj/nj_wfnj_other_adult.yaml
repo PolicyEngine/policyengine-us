@@ -1320,10 +1320,11 @@
     households:
       home: {members: [mother, sister, child], state_code: NJ}
   output:
-    # At five years the mother replaces the sister. Either pair gets 12 x 425.
+    # 2.7(a)1ii and v exclude the sister. Only the child counts before
+    # five years (12 x 214). Then the mother joins (12 x 425).
     nj_wfnj_unit_member:
-      2026-01: [false, true, true]
-    nj_wfnj: 5_100
+      2026-01: [false, false, true]
+    nj_wfnj: 2_568
 
 - name: Permanent resident mother after 5 years with her sister
   period: 2026
@@ -1335,7 +1336,8 @@
     households:
       home: {members: [mother, sister, child], state_code: NJ}
   output:
-    # At five years the mother replaces the sister. Either pair gets 12 x 425.
+    # Only the child counts before five years (12 x 214).
+    # At five years the mother joins the child (12 x 425).
     nj_wfnj_unit_member:
       2026-01: [true, false, true]
     nj_wfnj: 5_100
@@ -1350,7 +1352,8 @@
     households:
       home: {members: [mother, sister, child], state_code: NJ}
   output:
-    # At five years the mother replaces the sister. Either pair gets 12 x 425.
+    # Only the child counts before five years (12 x 214).
+    # From five years the mother and child count (12 x 425).
     nj_wfnj_unit_member:
       2026-01: [true, false, true]
     nj_wfnj: 5_100

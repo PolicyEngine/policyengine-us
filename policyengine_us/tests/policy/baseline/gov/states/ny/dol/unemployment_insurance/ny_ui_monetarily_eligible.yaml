@@ -228,3 +228,15 @@
         state_code: NY
   output:
     ny_ui_monetarily_eligible: [false, false, false]
+
+# In binary floating point, 100 times this amount is not a whole number of cents.
+- name: High quarter equal to a reformed minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.ny.dol.unemployment_insurance.eligibility.high_quarter_minimum: 4_096.02
+    state_code: [NY, NY]
+    ny_ui_high_quarter_wages: [4_096.02, 4_096.01]
+    ny_ui_base_period_wages: [8_000, 8_000]
+    ny_ui_quarters_with_wages: [2, 2]
+  output:
+    ny_ui_monetarily_eligible: [true, false]

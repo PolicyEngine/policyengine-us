@@ -22,4 +22,5 @@ class acp_monthly(Variable):
             spm_unit("ebb", year) > 0,
             has_input_for_period(spm_unit.simulation, "ebb", year),
         )
-        return where(spm_unit("is_acp_eligible", year), discount, 0)
+        started = spm_unit("acp_first_month", year) <= period.start.month
+        return where(spm_unit("is_acp_eligible", year) & started, discount, 0)

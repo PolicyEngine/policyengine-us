@@ -1,0 +1,243 @@
+# 2021 Form 2 line 20, using the top bracket as in mt_income_tax_rebate.yaml:
+# Parent: 92,000 - 9,660 - 3 x 2,580 = 74,600. 6.9% x 74,600 - 599.20 = 4,548.20.
+# Couple: 90,000 - 9,660 - 2 x 2,580 = 75,180. 6.9% x 75,180 - 599.20 = 4,588.22.
+# Both exceed the MCA 15-30-2191(1)(b) caps. The rebate is per person.
+# Parent: 4,548.20 - 1,250 = 3,298.20 or 4,548.20 - 2,500 = 2,048.20 if joint.
+# Couple: 4,588.22 - 2,500 = 2,088.22. No other refundable credits apply.
+
+# Spouses entered as singletons without another marriage entry look identical
+# here. They need JOINT, a married family or explicit roles for the joint cap.
+- name: Another couple explains the shared SPM marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &shared
+    people: &people
+      parent: &parent {age: 35, employment_income: 92_000}
+      partner: &partner {age: 32}
+      child: &child {age: 4}
+      earner: {age: 35, employment_income: 90_000}
+      spouse: {age: 32}
+    marital_units: &units
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      couple: &couple {members: [earner, spouse]}
+    tax_units: &returns
+      parents: &parents {members: [parent, partner, child]}
+      couple: *couple
+    families: *returns
+    spm_units: &shared_spm
+      shared: {members: &all [parent, partner, child, earner, spouse], spm_unit_is_married: true}
+    households: &households
+      shared: {members: *all, state_code: MT}
+  output: &single
+    mt_income_tax_before_refundable_credits_unit: [4548.2000, 4588.2200]
+    mt_income_tax_rebate: [1250, 0, 0, 1250, 1250]
+    mt_income_tax: [3298.2000, 2088.2200]
+
+- name: No SPM marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    spm_units:
+      shared: {members: *all}
+  output: *single
+
+- name: False SPM marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    spm_units:
+      shared: {members: *all, spm_unit_is_married: false}
+  output: *single
+
+- name: Married family retains the joint cap alongside another couple
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    families:
+      parents: {<<: *parents, is_married: true}
+      couple: *couple
+  output: &joint
+    mt_income_tax_before_refundable_credits_unit: [4548.2000, 4588.2200]
+    mt_income_tax_rebate: [1250, 1250, 0, 1250, 1250]
+    mt_income_tax: [2048.2000, 2088.2200]
+
+- name: Both returns explicitly file jointly
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    tax_units:
+      parents: {<<: *parents, filing_status: JOINT}
+      couple: {<<: *couple, filing_status: JOINT}
+  output: *joint
+
+- name: Neither pair is identified as the married couple
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &split
+    <<: *shared
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [earner]}
+      fifth: {members: [spouse]}
+  output: *joint
+
+- name: Unmarried family shares the SPM unit with two other singletons
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *split
+    families:
+      parents: {<<: *parents, is_married: false}
+      couple: *couple
+  output: *single
+
+- name: One family alone in a married SPM unit
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &alone
+    people:
+      parent: *parent
+      partner: *partner
+      child: *child
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+    tax_units:
+      parents: *parents
+    families:
+      parents: *parents
+    spm_units:
+      parents: {<<: *parents, spm_unit_is_married: true}
+    households:
+      parents: {<<: *parents, state_code: MT}
+  output: &alone_joint
+    mt_income_tax_before_refundable_credits_unit: 4548.2000
+    mt_income_tax_rebate: [1250, 1250, 0]
+    mt_income_tax: 2048.2000
+
+- name: Conflicting entries for the same people preserve the SPM marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    families:
+      parents: {<<: *parents, is_married: false}
+  output: *alone_joint
+
+- name: Only the other SPM unit has a marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    spm_units:
+      parents: *parents
+      couple: {<<: *couple, spm_unit_is_married: true}
+  output: *single
+
+- name: A couple outside the parents' SPM unit cannot explain its marriage entry
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    spm_units:
+      parents: {<<: *parents, spm_unit_is_married: true}
+      couple: *couple
+  output: *joint
+
+- name: Shared household before an unrelated married family
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      other_parent: *parent
+      other_partner: *partner
+      other_child: *child
+    marital_units:
+      <<: *units
+      fourth: {members: [other_parent]}
+      fifth: {members: [other_partner]}
+      sixth: {members: [other_child]}
+    tax_units: &combined
+      <<: *returns
+      other: &other {members: [other_parent, other_partner, other_child]}
+    families: *combined
+    spm_units:
+      <<: *shared_spm
+      other: &other_spm {<<: *other, spm_unit_is_married: true}
+    households:
+      <<: *households
+      other: &other_home {<<: *other, state_code: MT}
+  output:
+    mt_income_tax_before_refundable_credits_unit: [4548.2000, 4588.2200, 4548.2000]
+    mt_income_tax_rebate: [1250, 0, 0, 1250, 1250, 1250, 1250, 0]
+    mt_income_tax: [3298.2000, 2088.2200, 2048.2000]
+
+- name: Unrelated married family before the shared household
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_parent: *parent
+      other_partner: *partner
+      other_child: *child
+      parent: *parent
+      partner: *partner
+      child: *child
+      earner: {age: 35, employment_income: 90_000}
+      spouse: {age: 32}
+    marital_units:
+      fourth: {members: [other_parent]}
+      fifth: {members: [other_partner]}
+      sixth: {members: [other_child]}
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      couple: *couple
+    tax_units: &reversed
+      other: *other
+      parents: *parents
+      couple: *couple
+    families: *reversed
+    spm_units:
+      other: *other_spm
+      shared: {members: *all, spm_unit_is_married: true}
+    households:
+      other: *other_home
+      shared: {members: *all, state_code: MT}
+  output:
+    mt_income_tax_before_refundable_credits_unit: [4548.2000, 4548.2000, 4588.2200]
+    mt_income_tax_rebate: [1250, 1250, 0, 1250, 0, 0, 1250, 1250]
+    mt_income_tax: [2048.2000, 3298.2000, 2088.2200]
+
+- name: Scalar singleton names with another couple in the SPM unit
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    marital_units:
+      first: {members: parent}
+      second: {members: partner}
+      third: {members: child}
+      couple: *couple
+  output: *single
+
+- name: Scalar singleton names with no other couple
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    marital_units:
+      first: {members: parent}
+      second: {members: partner}
+      third: {members: child}
+  output: *alone_joint

@@ -14,7 +14,9 @@ class tx_tanf_eligible_parent(Variable):
 
     def formula(person, period, parameters):
         # Per § 372.104, parents living in household must be included in certified group
-        is_parent = person("is_tax_unit_head_or_spouse", period)
+        is_parent = person("is_tax_unit_head_or_spouse", period) | person(
+            "tx_tanf_claimed_second_parent", period
+        )
 
         # Must meet inclusion requirements
         inclusion_requirements = person("tx_tanf_categorically_eligible_person", period)

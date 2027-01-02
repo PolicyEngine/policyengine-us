@@ -474,3 +474,72 @@
       "2026-01": [0, 125, 125]
     la_fitap:
       "2026": [2928, 1428, 1428]
+
+- name: An included parent identifies support for an excluded child in the same family
+  # LAC 67:III.1229(D) pays $376 for two or $484 for three, less
+  # $2,928 / 12 = $244 monthly when the support counts (B-620-8).
+  period: 2026
+  input:
+    people:
+      marked_parent: {age: 35, child_support_received: 2928, la_fitap_support_for_excluded_recipient: true}
+      marked_older: {age: 8, ssi: 3600}
+      marked_younger: {age: 5}
+      blank_parent: {age: 35, child_support_received: 2928}
+      blank_older: {age: 8, ssi: 3600}
+      blank_younger: {age: 5}
+      defaults_parent: {age: 35, ssi: 0, child_support_received: 2928, la_fitap_support_for_excluded_recipient: false}
+      defaults_older: {age: 8, ssi: 3600, child_support_received: 0, la_fitap_support_for_excluded_recipient: false}
+      defaults_younger: {age: 5, ssi: 0, child_support_received: 0, la_fitap_support_for_excluded_recipient: false}
+      direct_parent: {age: 35}
+      direct_older: {age: 8, ssi: 3600, child_support_received: 2928}
+      direct_younger: {age: 5}
+      no_ssi_parent: {age: 35, child_support_received: 2928, la_fitap_support_for_excluded_recipient: true}
+      no_ssi_older: {age: 8}
+      no_ssi_younger: {age: 5}
+    spm_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      defaults: {members: [defaults_parent, defaults_older, defaults_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+      no_ssi: {members: [no_ssi_parent, no_ssi_older, no_ssi_younger]}
+    tax_units:
+      marked: {members: [marked_parent, marked_older, marked_younger]}
+      blank: {members: [blank_parent, blank_older, blank_younger]}
+      defaults: {members: [defaults_parent, defaults_older, defaults_younger]}
+      direct: {members: [direct_parent, direct_older, direct_younger]}
+      no_ssi: {members: [no_ssi_parent, no_ssi_older, no_ssi_younger]}
+    households:
+      marked: {members: [marked_parent, marked_older, marked_younger], state_code: LA}
+      blank: {members: [blank_parent, blank_older, blank_younger], state_code: LA}
+      defaults: {members: [defaults_parent, defaults_older, defaults_younger], state_code: LA}
+      direct: {members: [direct_parent, direct_older, direct_younger], state_code: LA}
+      no_ssi: {members: [no_ssi_parent, no_ssi_older, no_ssi_younger], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: [true, true, true, true, true]
+    la_fitap_countable_income:
+      "2026-01": [0, 244, 244, 0, 244]
+    la_fitap:
+      "2026": [4512, 1584, 1584, 4512, 2880]
+
+- name: Identified support stays excluded under the previous calculation
+  # Mixed child statuses leave the SSI adult's $1,200 ambiguous.
+  # Exclude it and the parent's $2,928 once each, leaving 12 x $376.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 2928, la_fitap_support_for_excluded_recipient: true}
+      older: {age: 8, ssi: 3600}
+      younger: {age: 5}
+      adult: {age: 40, ssi: 3600, child_support_received: 1200}
+    spm_units:
+      family: {members: [parent, older, younger, adult]}
+    tax_units:
+      family: {members: [parent, older, younger, adult]}
+    households:
+      family: {members: [parent, older, younger, adult], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap_countable_income:
+      "2026-01": 0
+    la_fitap:
+      "2026": 4512

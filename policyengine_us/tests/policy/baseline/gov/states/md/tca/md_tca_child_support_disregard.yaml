@@ -743,3 +743,181 @@
       home2: {members: [parent2, child2], state_code: MD}
   output:
     md_tca: [6144, 7344]
+
+- name: Pregnancy does not add a child but a full-time secondary student under 19 does.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 3600, is_tax_unit_head: true}
+      child1: {age: 5}
+      other1: {age: 25, is_pregnant: true, is_tax_unit_spouse: false}
+      parent2: {age: 35, child_support_received: 3600, is_tax_unit_head: true}
+      child2: {age: 5}
+      other2: {age: 18, is_full_time_student: true, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent3: {age: 35, child_support_received: 9480, is_tax_unit_head: true}
+      child3: {age: 5}
+      other3: {age: 25, is_pregnant: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+      unit2: {members: [parent2, child2, other2]}
+      unit3: {members: [parent3, child3, other3]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+      home2: {members: [parent2, child2, other2], state_code: MD}
+      home3: {members: [parent3, child3, other3], state_code: MD}
+  output:
+    # 12 x ($773 - $300 + $100 or $200). At $790, pay 12 x ($773 - $790 + $100).
+    md_tca: [6876, 8076, 996]
+
+- name: SSI recipients report their own support or collect for the eligible child.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 0, is_tax_unit_head: true}
+      child1: {age: 5}
+      other1: {age: 19, child_support_received: 3600, md_tca_support_for_self: true, ssi: 3600}
+      parent2: {age: 35, child_support_received: 0, is_tax_unit_head: true}
+      child2: {age: 5}
+      other2: {age: 18, child_support_received: 3600, md_tca_support_for_self: true, ssi: 3600}
+      parent3: {age: 35, child_support_received: 3600, is_tax_unit_head: true, ssi: 3600}
+      child3: {age: 5}
+      other3: {age: 25}
+      parent4: {age: 35, child_support_received: 3600, is_tax_unit_head: true, md_tca_support_for_self: false, ssi: 3600}
+      child4: {age: 5}
+      other4: {age: 25}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+      unit2: {members: [parent2, child2, other2]}
+      unit3: {members: [parent3, child3, other3]}
+      unit4: {members: [parent4, child4, other4]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+      home2: {members: [parent2, child2, other2], state_code: MD}
+      home3: {members: [parent3, child3, other3], state_code: MD}
+      home4: {members: [parent4, child4, other4], state_code: MD}
+  output:
+    # Own support leaves 12 x $612. For the child pay 12 x ($612 - $300 + $100).
+    md_tca: [7344, 7344, 4944, 4944]
+
+- name: SSI parent collecting for two children under the 2020 rules.
+  period: 2020
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 3600, is_tax_unit_head: true, ssi: 3600}
+      child1: {age: 5}
+      other1: {age: 8}
+    spm_units:
+      unit1: {members: [parent1, child1, other1]}
+    households:
+      home1: {members: [parent1, child1, other1], state_code: MD}
+  output:
+    # Before the verified exclusion, 12 x ($727 - $300 + $200).
+    md_tca: 7524
+
+- name: Secondary pupil with no full-time entries.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: Secondary pupil beside a full-time adult in another home.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      adult2: {age: 35, is_full_time_student: true}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [adult2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [adult2], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: [8076, 0]
+
+- name: Secondary pupil with a full-time parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, is_full_time_student: true}
+      child1: {age: 10}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # Two children allow $200 of $300 monthly support. Pay 12 x ($773 - $100).
+    md_tca: 8076
+
+- name: SSI parent with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+  output:
+    # The beneficiary is unknown. Count no support and pay 12 x $348.
+    md_tca: 4176
+
+- name: Support attribution flags with a secondary pupil outside the unit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: true}
+      child1: {age: 4}
+      pupil1: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600, ssi: 3600, md_tca_support_for_self: false}
+      child2: {age: 4}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false, is_full_time_student: false, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+  output:
+    # Neither flag identifies a particular child. Both units receive 12 x $348.
+    md_tca: [4176, 4176]
+
+- name: Secondary school allowance around the age limit.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child1: {age: 10}
+      pupil1: {age: 17, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent2: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child2: {age: 10}
+      pupil2: {age: 18, is_in_secondary_school: true, is_tax_unit_spouse: false}
+      parent3: {age: 35, is_tax_unit_head: true, child_support_received: 3600}
+      child3: {age: 10}
+      pupil3: {age: 19, is_in_secondary_school: true, is_tax_unit_spouse: false}
+    spm_units:
+      unit1: {members: [parent1, child1, pupil1], is_tanf_enrolled: false}
+      unit2: {members: [parent2, child2, pupil2], is_tanf_enrolled: false}
+      unit3: {members: [parent3, child3, pupil3], is_tanf_enrolled: false}
+    households:
+      home1: {members: [parent1, child1, pupil1], state_code: MD}
+      home2: {members: [parent2, child2, pupil2], state_code: MD}
+      home3: {members: [parent3, child3, pupil3], state_code: MD}
+  output:
+    # At 19 the allowance falls from $200 to $100 for this three-person unit.
+    md_tca: [8076, 8076, 6876]

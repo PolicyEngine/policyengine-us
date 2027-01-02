@@ -1,0 +1,177 @@
+description: Hawaii Child Care Subsidy income limits, family shares and payment rates before 2020.
+metadata:
+  reference:
+    - title: Hawaii Administrative Rules 17-798.2-12(b), Exhibit I, October 1, 2009
+      href: https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=49
+    - title: Hawaii Administrative Rules 17-798.2, Exhibit III, October 1, 2009
+      href: https://humanservices.hawaii.gov/bessd/files/2013/01/HAR-17-798.2-Child-Care-Services-Rules.pdf#page=52
+    - title: Hawaii Child Care Rate Table, August 1, 2017
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/04/Child-Care-Rate-Table-2017-08-01.pdf
+    - title: Hawaii CCDF Plan FFY 2019–2021, sliding scale and rate adoption dates, pages 153–154 and 174
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2020/09/Amended-Hawaii-CCDF-State-Plan-FFY-2019-2021-approved-9-11-2020.pdf#page=153
+
+in_effect:
+  description: Hawaii uses the historical exhibits from the start of the sliding scale until the month of the January 2020 replacement tables.
+  metadata:
+    label: Hawaii CCAP historical exhibits in effect
+    unit: bool
+    period: month
+  values:
+    0000-01-01: false
+    2010-02-01: true
+    2020-01-01: false
+
+income_limits:
+  description: Exhibit III maximum monthly gross income for family sizes 1 through 15.
+  metadata:
+    label: Hawaii CCAP historical monthly income limits
+    unit: currency-USD
+    period: month
+  values:
+    2010-02-01: [2431, 3179, 3927, 4675, 5423, 6171, 6312, 6452, 6592, 6732, 6873, 7013, 7153, 7293, 7434]
+
+additional_person_income_limit:
+  description: Increase in the Exhibit III monthly limit per person beyond 15.
+  metadata:
+    label: Hawaii CCAP historical income limit increase
+    unit: currency-USD
+    period: month
+  values:
+    2010-02-01: 140
+
+copay_rates:
+  description: Family share of the eligible payment in each Exhibit III column.
+  metadata:
+    label: Hawaii CCAP historical family shares
+    unit: /1
+  values:
+    2010-02-01: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+copay_band_tops:
+  description: Inclusive monthly income ceilings for each share by family size. Null cells are blank in Exhibit III.
+  metadata:
+    label: Hawaii CCAP historical co-payment band tops
+    unit: currency-USD
+    period: month
+  values:
+    2010-02-01:
+      - [446, 669, 892, 981, 1115, 1338, 1427, 1561, 1784, 2431]  # 1
+      - [599, 898, 1197, 1317, 1496, 1796, 1915, 2095, 2394, 3179]  # 2
+      - [751, 1127, 1502, 1652, 1878, 2253, 2403, 2629, 3004, 3927]  # 3
+      - [904, 1355, 1807, 1988, 2259, 2711, 2891, 3162, 3614, 4675]  # 4
+      - [1056, 1584, 2112, 2323, 2640, 3168, 3379, 3696, 4224, 5423]  # 5
+      - [1209, 1813, 2417, 2659, 3021, 3626, 3867, 4230, 4834, 6171]  # 6
+      - [1361, 2042, 2722, 2994, 3403, 4083, 4355, 4764, 5444, 6312]  # 7
+      - [1514, 2270, 3027, 3330, 3784, 4541, 4843, 5297, 6054, 6452]  # 8
+      - [1666, 2499, 3332, 3665, 4165, 4998, 5331, 5831, 6592, null]  # 9
+      - [1819, 2728, 3637, 4001, 4546, 5456, 5819, 6365, 6732, null]  # 10
+      - [1971, 2957, 3942, 4336, 4928, 5913, 6307, 6873, null, null]  # 11
+      - [2124, 3185, 4247, 4672, 5309, 6371, 6795, 7013, null, null]  # 12
+      - [2276, 3414, 4552, 5007, 5690, 6828, 7153, null, null, null]  # 13
+      - [2429, 3643, 4857, 5343, 6071, 7286, 7293, null, null, null]  # 14
+      - [2581, 3872, 5162, 5678, 6453, 7434, null, null, null, null]  # 15
+
+additional_person_copay_band_tops:
+  description: Increase in each Exhibit III monthly band ceiling per person beyond 15.
+  metadata:
+    label: Hawaii CCAP historical co-payment band increases
+    unit: currency-USD
+    period: month
+  values:
+    2010-02-01: [152, 229, 305, 335, 382, 140, 0, 0, 0, 0]
+
+hours_from:
+  standard:
+    description: Minimum monthly hours for each standard care rate, highest tier first.
+    metadata:
+      label: Hawaii CCAP historical standard hours
+      unit: hour
+      period: month
+    values:
+      2010-02-01: [97, 61, 25, 1]
+  before_after_school:
+    description: Minimum monthly hours for each before or after school rate, highest tier first.
+    metadata:
+      label: Hawaii CCAP historical school care hours
+      unit: hour
+      period: month
+    values:
+      2010-02-01: [45, 30, 15, 1]
+
+monthly_rates:
+  center_infant_toddler:
+    description: Center-based infant and toddler care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical infant and toddler center rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [1395, 1243, 777, 311]
+      2017-12-31: [1490, 1328, 830, 332]
+  accredited_center:
+    description: NAEYC or NECPA accredited center-based care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical accredited center rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [710, 632, 395, 158]
+      2017-12-31: [919, 818, 511, 205]
+  licensed_center:
+    description: Licensed center-based or group child care home by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical licensed center rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [675, 601, 376, 150]
+      2017-12-31: [740, 659, 412, 164]
+  family_home_infant_toddler:
+    description: Licensed family child care home infant and toddler care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical infant and toddler family home rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [650, 579, 362, 145]
+  family_home:
+    description: Licensed family child care home by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical family home rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [600, 534, 334, 134]
+  exempt_infant_toddler:
+    description: License-exempt relative and non-relative infant and toddler care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical exempt infant and toddler rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [400, 356, 223, 89]
+  exempt:
+    description: License-exempt relative, non-relative and group care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical exempt rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [350, 312, 195, 78]
+  licensed_before_after_school:
+    description: Licensed before and after school care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical licensed school care rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [155, 136, 90, 43]
+  exempt_before_after_school:
+    description: License-exempt before and after school care by monthly hours.
+    metadata:
+      label: Hawaii CCAP historical exempt school care rates
+      unit: currency-USD
+      period: month
+    values:
+      2010-02-01: [60, 53, 35, 17]
+      2017-12-31: [100, 88, 58, 28]

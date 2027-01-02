@@ -32,8 +32,8 @@ for every input:
    child_care_subsidy_programs and the rest) and every other list. A reformed
    system marks modified exactly the lists its reform changes, and current law
    marks none.
-3. Applying a reform a second time changes no list. A simulation can apply a
-   structural reform twice: once when its system is built, once at start.
+3. Applying a reform a second time changes no list. A reform can be applied to
+   a system that has it already, such as one a caller supplies.
 4. No reform neutralizes a benefit total or changes its formula. The totals
    are household_benefits, spm_unit_benefits and every variable that sums a
    list feeding them, at any depth; this file derives them from the built model
@@ -385,9 +385,8 @@ def test_add_to_list_parameter_appends_only_missing_names(values, names, days):
         assert parameter(instant(day)) == value_on(expected, day)
         assert node_value(parameter, day) == value_on(expected, day)
 
-    # CountryTaxBenefitSystem clears every flag below the root before it
-    # applies a reform it is given for the second time. That call adds
-    # nothing, and must mark the parameter again.
+    # A second call with the same names adds nothing, and must still mark the
+    # parameter, whose flags may have been cleared since the first.
     parameter.modified = parameter.parent.modified = False
     add_to_list_parameter(parameter, names)
     assert parameter.modified and parameter.parent.modified
@@ -478,8 +477,6 @@ def test_reform_lists_are_baseline_lists_plus_own_changes(policy):
 
 def test_reformed_systems_mark_exactly_the_lists_they_change(policy):
     # The macro cache reads a modified flag as "differs from current law".
-    # The fixture passes each reform to CountryTaxBenefitSystem, which clears
-    # every flag below the root between its two applications of that reform.
     name, reformed = policy
     for parameter_name, parameter in list_parameters(reformed).items():
         assert parameter.modified == changes(name, parameter_name), parameter_name

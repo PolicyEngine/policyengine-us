@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 
 
 class ca_calworks_child_care_child_age_eligible(Variable):
@@ -39,9 +42,13 @@ class ca_calworks_child_care_child_age_eligible(Variable):
         # full-time.
         disabled_age_eligible = under_extended_age | (student_age & full_time_student)
         # MPP 42-101.2: any other 18-year-old must be a full-time high school
-        # or vocational student.
+        # or vocational student. Only an entry for this pupil shows part-time
+        # attendance. Somebody else's entry fills this row with false.
+        part_time = entered_for(person, "is_full_time_student", period) & ~person(
+            "is_full_time_student", period
+        )
         court_age_eligible = under_extended_age | (
-            student_age & high_school_student & full_time_student
+            student_age & high_school_student & full_time_student & ~part_time
         )
         return (
             ordinary_age_eligible

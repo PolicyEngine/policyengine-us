@@ -137,3 +137,144 @@
   output:
     # 12 x ($1,300 - $771) = $6,348.
     oh_rss: 6_348
+
+- name: Ohio RSS from August 2016 with $2000 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2000
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # At or below $2,000, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: 6_500
+
+- name: Ohio RSS from August 2016 with $1999.99 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 1999.99
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # At or below $2,000, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: 6_500
+
+- name: Ohio RSS from August 2016 with $2000.01 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2000.01
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # One cent above the Medicaid limit rules out all five payments.
+    oh_rss: 0
+
+- name: Ohio RSS from August 2016 with $3000 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # At or below $3,000 combined, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: [6_500, 0]
+
+- name: Ohio RSS from August 2016 with $2999.99 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1499.99
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # At or below $3,000 combined, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: [6_500, 0]
+
+- name: Ohio RSS from August 2016 with $3000.01 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500.01
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # One cent above the Medicaid limit rules out all five payments.
+    oh_rss: [0, 0]

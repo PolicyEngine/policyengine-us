@@ -1,5 +1,0 @@
-Missouri Child Care Subsidy excludes earnings of children under 18 with reported school attendance from May 2026 (DESE Eligibility Policy Manual § 5.6.3(2)). In Howard County, excluding $528 raises monthly aid from $1,320 to $1,700 ($15,840 to $20,400 at annual rates, $18,880 paid in 2026).
-
-The October 2023 and November 2025 DESE sliding fee chart footnotes start part-time care at half an hour. From October 2023, recorded shorter visits earn no aid or fee. In Warren County, 16 visits of 0.49 hours in October 2025 now pay $0 instead of $210.40. At 0.50 hours, the fee is $36 and aid is $210.40. An average cannot identify which visits qualify.
-
-Under the pooled bill rules from October 2024, set shares_childcare_bill to true for the Howard infant and false for the sibling with short visits to assign the $30,000 bill to the infant ($20,400 annual aid). Without both entries, the equal split remains ($13,800 annual aid). Entering $15,000 in pre_subsidy_childcare_expenses for each child also gives $13,800.

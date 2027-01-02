@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
+    grant_standard,
+)
 
 
 class va_tanf(Variable):
@@ -20,9 +23,9 @@ class va_tanf(Variable):
         p_up = parameters(period).gov.states.va.dss.tanf.payment.up_grant_standard
         up_tanf_eligibility = spm_unit("va_up_tanf_eligibility", period)
         uses_up_standards = up_tanf_eligibility & p_up.in_effect
-        grant_standard = spm_unit("va_tanf_grant_standard", period)
+        regular_grant = spm_unit("va_tanf_grant_standard", period)
         up_grant_standard = spm_unit("va_tanf_up_grant_standard", period)
-        grant = where(uses_up_standards, up_grant_standard, grant_standard)
+        grant = where(uses_up_standards, up_grant_standard, regular_grant)
         countable_income = spm_unit("va_tanf_countable_income", period)
         payment = max_(grant - countable_income, 0)
 
@@ -55,5 +58,19 @@ class va_tanf(Variable):
         # dollar; no payment is made when it is under the minimum, but the
         # unit stays eligible (TANF Manual 502.1 A). Rounding to cents first
         # keeps float error from dropping a whole dollar.
-        capped_payment = np.floor(np.round(min_(payment, maximum), 2))
-        return where(capped_payment >= p.minimum_payment, capped_payment, 0)
+        def payable(amount, cap):
+            capped = np.floor(np.round(min_(amount, cap), 2))
+            return where(capped >= p.minimum_payment, capped, 0)
+
+        combined = payable(payment, maximum)
+        if period.start < (2018, 10, 1):
+            return combined
+        second = spm_unit("va_tanf_second_unit_size", period.this_year)
+        if not np.any(second):
+            return combined
+        # Manual § 302.8 B. Each unit has one parent and no income.
+        first = spm_unit("va_tanf_unit_size", period) - second
+        first_grant = grant_standard(spm_unit, period, parameters, first)
+        second_grant = grant_standard(spm_unit, period, parameters, second)
+        separate = payable(first_grant, tanf_max) + payable(second_grant, tanf_max)
+        return where(second > 0, separate, combined)

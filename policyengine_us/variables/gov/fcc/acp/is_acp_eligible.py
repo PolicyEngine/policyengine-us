@@ -1,7 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.school_meal_categorical_eligibility_months import (
+    covered_months,
+)
 from policyengine_us.variables.gov.usda.school_meals.school_meal_daily_subsidy import (
     _school_meal_tiers_without_household_category,
 )
+
+
+ACP_FREEZE_YEAR = period("2024")
 
 
 class is_acp_eligible(Variable):
@@ -62,6 +68,9 @@ class is_acp_eligible(Variable):
         )
 
         programs = fcc.acp.categorical_eligibility
+        check_pell = period == ACP_FREEZE_YEAR and "pell_grant" in programs
+        if check_pell:
+            programs = [p for p in programs if p != "pell_grant"]
         if 0 < len(payable) < len(months):
             # DA 24-23, para. 21 froze enrollment February 8. Receipt has
             # no day, so count a payable month if open on its first day.
@@ -86,8 +95,9 @@ class is_acp_eligible(Variable):
             )
             if meals in programs:
                 approved = spm_unit(meals, period)
-                covered = spm_unit("school_meal_categorical_eligibility_months", period)
-                # Coverage runs from the first qualifying month through December.
+                # Count from the first covered month through December, even if the
+                # coverage ended with the school year.
+                _, covered = covered_months(spm_unit, period, parameters)
                 late = (covered > 0) & ~np.isin(
                     covered,
                     [len(months) - months.index(month) for month in open_months],
@@ -122,10 +132,25 @@ class is_acp_eligible(Variable):
         else:
             categorically_eligible = any_month(spm_unit, period, programs)
 
+        if check_pell:
+            categorically_eligible |= _pell_before_freeze(spm_unit, period)
+
         fpg_eligible = spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit
         # Annual qualification does not exclude EBB; the payment formula
         # applies the exclusion within funded EBB months.
         return categorically_eligible | fpg_eligible | lifeline_categorically_eligible
+
+
+def _pell_before_freeze(spm_unit, period):
+    # 47 USC 1752(a)(6)(C): the current award year at the February
+    # freeze was 2023–24. Never infer receipt from a computed prior grant.
+    answer = spm_unit("acp_pell_grant_before_freeze", period)
+    receipt = answer.possible_values
+    proxy = spm_unit.any(spm_unit.members("pell_grant", period) > 0)
+    if has_input_for_period(spm_unit.simulation, "pell_grant", period.last_year):
+        # A zero can be padding for another household's input.
+        proxy |= spm_unit.any(spm_unit.members("pell_grant", period.last_year) > 0)
+    return where(answer == receipt.UNREPORTED, proxy, answer == receipt.YES)
 
 
 def _received_during_acp(spm_unit, period, receipt_months, programs):

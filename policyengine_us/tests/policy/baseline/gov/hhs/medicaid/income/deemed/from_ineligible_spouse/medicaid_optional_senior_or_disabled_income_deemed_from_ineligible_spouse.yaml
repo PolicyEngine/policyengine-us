@@ -348,7 +348,8 @@
 
 # 42 USC 1396r-5(b)(1): "no income of the community spouse shall be deemed available to
 # the institutionalized spouse". The spouse's 8,000 is above SSI's 12 x 497 = 5,964 and
-# stays out: 15,000 - 240 = 14,760, against the one-person 15,960.
+# stays out: 15,000 - 240 = 14,760, against the one-person 15,960. SSI deems nothing
+# either at its $30 facility rate (20 CFR 416.1163(f)(5)).
 - name: Case 6, a facility resident has no spouse income deemed above SSI's threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -372,7 +373,7 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    is_ssi_spousal_deeming_applies: [true, false]
+    is_ssi_spousal_deeming_applies: [false, false]
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [0, 0]
     medicaid_optional_senior_or_disabled_countable_income: [14_760, 0]
     medicaid_optional_senior_or_disabled_income_limit: [15_960, 15_960]
@@ -511,3 +512,130 @@
     medicaid_senior_or_disabled_unearned_income: [12_240, 9_000]
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [9_000, 0]
     medicaid_optional_senior_or_disabled_countable_income: [21_000, 0]
+
+# In-kind support counts in the applicant's and the couple's budgets, so the
+# couple gets one general disregard (POMS SI 01320.150 B.1.a, SI 01320.400 B.1.e).
+# https://secure.ssa.gov/poms.nsf/lnx/0501320150
+# https://secure.ssa.gov/poms.nsf/lnx/0501320400
+- name: Case 11, shelter support and a spouse's wages share one general disregard.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      texas_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      texas_spouse: {age: 50, employment_income: 24_000}
+      part_year_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: {2026-01: true, 2026-04: false}}
+      part_year_spouse: {age: 50, employment_income: 24_000}
+      nebraska_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      nebraska_spouse: {age: 50, taxable_pension_income: 4_800}
+    tax_units:
+      texas: {members: [texas_applicant, texas_spouse]}
+      part_year: {members: [part_year_applicant, part_year_spouse]}
+      nebraska: {members: [nebraska_applicant, nebraska_spouse]}
+    marital_units:
+      texas: {members: [texas_applicant, texas_spouse]}
+      part_year: {members: [part_year_applicant, part_year_spouse]}
+      nebraska: {members: [nebraska_applicant, nebraska_spouse]}
+    spm_units:
+      texas: {members: [texas_applicant, texas_spouse]}
+      part_year: {members: [part_year_applicant, part_year_spouse]}
+      nebraska: {members: [nebraska_applicant, nebraska_spouse]}
+    families:
+      texas: {members: [texas_applicant, texas_spouse]}
+      part_year: {members: [part_year_applicant, part_year_spouse]}
+      nebraska: {members: [nebraska_applicant, nebraska_spouse]}
+    households:
+      texas: {members: [texas_applicant, texas_spouse], state_code: TX}
+      part_year: {members: [part_year_applicant, part_year_spouse], state_code: TX}
+      nebraska: {members: [nebraska_applicant, nebraska_spouse], state_code: NE}
+  output:
+    # Texas: support $258.50. Couple: $238.50 + ($2,000 - $65) / 2 = $1,206 a
+    # month; alone: $238.50; deemed: $967.50.
+    # Three months of support: 3 x $967.50 + 9 x ($2,000 - $85) / 2 = $11,520
+    # deemed, plus 3 x $238.50 = $12,235.50.
+    # Nebraska counts a spouse's income below SSI's threshold: support
+    # $994 / 3 + $20, deemed $400 a month, countable ($994 / 3 + $400) x 12 = $8,776.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [11_610, 0, 11_520, 0, 4_800, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [14_472, 0, 12_235.50, 0, 8_776, 0]
+
+# South Carolina MPPM 301.03 excludes in-kind support and maintenance, and
+# Missouri MHABD 0805.015.30 (14) leaves out contributions paid to a third party.
+# https://img1.scdhhs.gov/mppm/SCMPPM/Section_300.docx
+# https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/
+- name: Case 12, states that leave out shelter support keep the disregard for a spouse's income.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      sc_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      sc_spouse: {age: 50, taxable_pension_income: 24_000}
+      mo_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      mo_spouse: {age: 50, taxable_pension_income: 24_000}
+    tax_units:
+      sc: {members: [sc_applicant, sc_spouse]}
+      mo: {members: [mo_applicant, mo_spouse]}
+    marital_units:
+      sc: {members: [sc_applicant, sc_spouse]}
+      mo: {members: [mo_applicant, mo_spouse]}
+    spm_units:
+      sc: {members: [sc_applicant, sc_spouse]}
+      mo: {members: [mo_applicant, mo_spouse]}
+    families:
+      sc: {members: [sc_applicant, sc_spouse]}
+      mo: {members: [mo_applicant, mo_spouse]}
+    households:
+      sc: {members: [sc_applicant, sc_spouse], state_code: SC}
+      mo: {members: [mo_applicant, mo_spouse], state_code: MO}
+  output:
+    # South Carolina: ($2,000 - $50) x 12. Missouri: ($2,000 - $20) x 12.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [23_400, 0, 23_760, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [23_400, 0, 23_760, 0]
+
+# Neither budget counts a student applicant's excluded wages (POMS SI 00820.510).
+# https://secure.ssa.gov/poms.nsf/lnx/0500820510
+- name: Case 13, a supported student applicant's own wages stay out of the deeming budgets.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      spouse: {age: 25, employment_income: 24_000}
+    tax_units:
+      couple: {members: [student, spouse]}
+    marital_units:
+      couple: {members: [student, spouse]}
+    spm_units:
+      couple: {members: [student, spouse]}
+    families:
+      couple: {members: [student, spouse]}
+    households:
+      couple: {members: [student, spouse], state_code: TX}
+  output:
+    # Deemed: ($2,000 - $65) / 2 x 12 = $11,610, because the support uses the $20.
+    # Countable: $11,610 + ($258.50 - $20) x 12 = $14,472.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [11_610, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [14_472, 0]
+
+# 10 CCR 2505-10 8.100.5 caps in-kind support at one-third of the federal benefit rate.
+# https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100_v2
+- name: Case 14, Colorado caps shelter support at one-third of the benefit rate.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      co_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      co_spouse: {age: 50, taxable_pension_income: 4_800}
+    tax_units:
+      co: {members: [co_applicant, co_spouse]}
+    marital_units:
+      co: {members: [co_applicant, co_spouse]}
+    spm_units:
+      co: {members: [co_applicant, co_spouse]}
+    families:
+      co: {members: [co_applicant, co_spouse]}
+    households:
+      co: {members: [co_applicant, co_spouse], state_code: CO}
+  output:
+    # ($994 / 3 + $400 - $20) x 12 = $8,536.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [4_800, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [8_536, 0]

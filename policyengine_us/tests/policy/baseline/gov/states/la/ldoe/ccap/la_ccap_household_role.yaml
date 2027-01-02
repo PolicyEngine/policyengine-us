@@ -1570,8 +1570,8 @@
     la_ccap: 0
 
 - name: Case 66, a named mother without work on a grandparent's return stays in the household.
-  # She needs 20 hours of work or training, so the rule gives $0. The model
-  # doesn't test a dependent's work, so every adult counts here, as in Case 54.
+  # She needs 20 hours of work or training, so the rule gives $0. No entry of
+  # hers says that she has too few, so every adult counts here, as in Case 54.
   period: 2026-02
   absolute_error_margin: 0.01
   input:

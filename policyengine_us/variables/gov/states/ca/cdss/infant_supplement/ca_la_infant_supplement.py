@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type impor
 )
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
     born_child_count,
+    child_roster,
     unborn_children,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -55,6 +56,44 @@ class ca_la_infant_supplement(Variable):
             duplicate_parent[shared_child], minlength=person.count
         )
         paid_count = max_(born_count - duplicate_count, 0)
+        # With two reporting parents, claims beyond the born roster must
+        # overlap. Count only the excess left after the two-link deduction.
+        roster = child_roster(person, period) & ~unborn
+        children = household.sum(roster)
+        complete = (
+            p.one_payment_per_child
+            & (household.sum(eligible) == 2)
+            & (household.max(born_count * eligible) <= children)
+        )
+        excess = max_(household.sum(paid_count * eligible) - children, 0) * complete
+        same_rate = ~(
+            household.any(eligible & is_in_group_home)
+            & household.any(eligible & ~is_in_group_home)
+        )
+        # For different rates, identify each shared child and its custodian.
+        # A parent reporting every child necessarily shares the other
+        # parent's linked children, even if their own link is absent.
+        all_children = eligible & (born_count == person.household.sum(roster))
+        linked_parent = ((first >= 0) & eligible[first] & ~all_children[first]) | (
+            (second >= 0) & eligible[second] & ~all_children[second]
+        )
+        all_count = person.household.sum(all_children)
+        shared = (
+            roster
+            & ~shared_child
+            & ((all_count == 2) | ((all_count == 1) & linked_parent))
+        )
+        # With one parent at each rate, each rate identifies a single ID.
+        mixed = household.project((excess > 0) & ~same_rate)
+        family_id = person.household.sum(person_id * eligible * ~is_in_group_home)
+        group_id = person.household.sum(person_id * eligible * is_in_group_home)
+        named = mixed & shared & (custodian_id != 0) & (family_id != group_id)
+        deduction = where(
+            is_in_group_home,
+            person.household.sum(named & (custodian_id == family_id)),
+            person.household.sum(named & (custodian_id == group_id)),
+        )
+        paid_count = max_(paid_count - deduction, 0)
         covered = person("ca_infant_supplement_plan_children", period)
         # ACIN I-10-20 p. 3 limits the base to one payment per child.
         # ACL 16-50 Q4 allows each qualifying SILP parent sharing custody
@@ -65,9 +104,12 @@ class ca_la_infant_supplement(Variable):
         reported = person("own_children_in_household", period.this_year)
         incomplete = reported > linked_child_count(person, period.this_year)
         uncertain = person.household.any(paid & (is_in_group_home | incomplete))
-        plan_limit = where(silp & ~uncertain, born_count, paid_count)
+        proven = household.project((excess > 0) & same_rate)
+        plan_limit = where(silp & (~uncertain | proven), born_count, paid_count)
         covered_count = min_(max_(covered, 0), plan_limit)
         plan_rate = person("ca_infant_supplement_plan_rate", period)
-        return household.sum(
-            (amount * paid_count + plan_rate * covered_count) * eligible
+        duplicate_base = excess * same_rate * household.max(amount * eligible)
+        return (
+            household.sum((amount * paid_count + plan_rate * covered_count) * eligible)
+            - duplicate_base
         )

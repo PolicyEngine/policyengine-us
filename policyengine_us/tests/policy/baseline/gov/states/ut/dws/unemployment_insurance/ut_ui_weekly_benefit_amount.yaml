@@ -60,3 +60,66 @@
     # floor(21,060 / 26) = 810, - 5 = 805 (schedule row "21060.00 to 21085.99 | 805").
     # floor(21,086 / 26) = 811, - 5 = 806, equal to the maximum.
     ut_ui_weekly_benefit_amount: [777, 777, 804, 804, 805, 806]
+
+- name: High-quarter wages with a fraction of a cent just below a $26 step
+  period: 2026
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [2_859.9949, 2_859.996]
+  output:
+    # Wages carried to a later year can hold a fraction of a cent. They count as their
+    # nearest cent.
+    # 2,859.9949 -> 2,859.99; floor(2,859.99 / 26) = floor(109.9996) = 109, - 5 = 104.
+    # 2,859.996 -> 2,860.00; 2,860 / 26 = 110, - 5 = 105.
+    ut_ui_weekly_benefit_amount: [104, 105]
+
+- name: 2026 wages carried to 2027, half a cent below a whole-dollar benefit
+  period: 2027
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [3_379.995, 2_027.995]
+    ut_ui_base_period_wages: [5_559.1084, 5_572.3896]
+    ut_ui_quarters_with_wages: [2, 3]
+  output:
+    # $3,277.82 and $1,966.69 of 2026 wages grow to about these amounts. 3,379.995 is stored
+    # just above itself and counts as 3,380.00: 3,380 / 26 = 130, less 5 is 125. 2,027.995
+    # is stored just below itself and counts as 2,027.99: 77.9996 -> 77, less 5 is 72.
+    ut_ui_weekly_benefit_amount: [125, 72]
+
+- name: The maximum of each year from 2015 to 2026
+  period: 2026
+  input:
+    people:
+      claimant:
+        # floor(30,000 / 26) - 5 = 1,148, above every maximum.
+        ut_ui_high_quarter_wages: {2015: 30_000, 2016: 30_000, 2017: 30_000, 2018: 30_000, 2019: 30_000, 2020: 30_000, 2021: 30_000, 2022: 30_000, 2023: 30_000, 2024: 30_000, 2025: 30_000, 2026: 30_000}
+    households:
+      household:
+        members: [claimant]
+        state_code: {2015: UT, 2016: UT, 2017: UT, 2018: UT, 2019: UT, 2020: UT, 2021: UT, 2022: UT, 2023: UT, 2024: UT, 2025: UT, 2026: UT}
+  output:
+    ut_ui_weekly_benefit_amount: {2015: 496, 2016: 509, 2017: 524, 2018: 543, 2019: 560, 2020: 580, 2021: 617, 2022: 661, 2023: 712, 2024: 746, 2025: 777, 2026: 806}
+
+- name: A claim keeps the maximum of the year in which it began
+  period: 2026
+  input:
+    # No start day, January 4, December 27 and January 1, 2026; then December 31 and
+    # January 5, 2025.
+    state_code: [UT, UT, UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [22_100, 22_100, 22_100, 22_100, 22_100, 22_100]
+    unemployment_insurance_benefit_year_start_day: [0, 4, 361, 1, -1, -361]
+  output:
+    # 22,100 / 26 - 5 = 845, above 2025's $777 and 2026's $806.
+    ut_ui_weekly_benefit_amount: [806, 806, 806, 806, 777, 777]
+
+- name: A claim from December 28, 2014 and one from January 4, 2015, in 2015
+  period: 2015
+  input:
+    state_code: [UT, UT]
+    ut_ui_high_quarter_wages: [24_000, 24_000]
+    ut_ui_base_period_wages: [40_000, 40_000]
+    ut_ui_quarters_with_wages: [2, 2]
+    unemployment_insurance_benefit_year_start_day: [-4, 4]
+  output:
+    # 24,000 / 26 - 5 = 918, above 2014's $487 and 2015's $496.
+    ut_ui_weekly_benefit_amount: [487, 496]

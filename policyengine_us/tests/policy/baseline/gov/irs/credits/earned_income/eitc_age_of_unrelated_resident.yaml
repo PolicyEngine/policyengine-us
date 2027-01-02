@@ -1,0 +1,144 @@
+# 26 USC 32(c)(1)(A)(ii)(II) requires age 25 through 64 for either filer.
+- name: A housemate aged 63 cannot qualify a filer aged 70
+  period: 2025
+  input: &home
+    people:
+      filer: &worker
+        age: 70
+        employment_income: 17_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      resident: &retiree
+        age: 63
+        social_security_retirement: 36_000
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      unit: &unit
+        members: [filer, resident]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households:
+      home: &texas {members: [filer, resident], state_code: TX}
+  output:
+    eitc: 0.0000  # The only filer has attained 65.
+
+- name: A housemate aged 30 cannot qualify a filer aged 22
+  period: 2025
+  input: &young_home
+    <<: *home
+    people: &young_pair
+      filer: &young {<<: *worker, age: 22, employment_income: 8_000}
+      resident: &housemate
+        <<: *retiree
+        age: 30
+        social_security_retirement: 0
+  output:
+    eitc: 0.0000  # Age 22 is below 25, so none of the $612 is due.
+
+- name: A filer aged 64 qualifies on wages alone
+  period: 2025
+  input:
+    <<: *home
+    people:
+      filer: {<<: *worker, age: 64}
+      resident: *retiree
+  output:
+    eitc: 160.9300  # $649 - 7.65% × ($17,000 - $10,620).
+
+- name: A filer aged 65 has reached the upper limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      filer: {<<: *worker, age: 65}
+      resident: *retiree
+  output:
+    eitc: 0.0000  # Age 65 excludes the entire $160.93.
+
+- name: A filer aged 25 qualifies at the lower limit
+  period: 2025
+  input:
+    <<: *young_home
+    people:
+      filer: {<<: *young, age: 25}
+      resident: *housemate
+  output:
+    eitc: 612.0000  # 7.65% × $8,000.
+
+- name: A filer aged 24 is below the lower limit
+  period: 2025
+  input:
+    <<: *young_home
+    people:
+      filer: {<<: *young, age: 24}
+      resident: *housemate
+  output:
+    eitc: 0.0000  # Age 24 excludes the entire $612.
+
+- name: A spouse aged 63 qualifies the couple on a joint return
+  period: 2025
+  input:
+    <<: *home
+    people:
+      filer: *worker
+      resident:
+        age: 63
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      unit: {<<: *unit, filing_status: JOINT}
+  output:
+    eitc: 649.0000  # 7.65% × $17,000 exceeds $649 and phaseout starts at $17,730.
+
+- name: A missing relationship preserves the age test for an adult without a role
+  period: 2025
+  input:
+    <<: *home
+    people:
+      filer: *worker
+      resident:
+        age: 63
+        lived_with_tax_filer_all_year: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+  output:
+    # Default related gives $649 - 7.65% × $6,380. Entering unrelated gives $0.
+    eitc: 160.9300
+
+- name: A housemate cannot affect the next household
+  period: 2025
+  input:
+    people:
+      <<: *young_pair
+      solo: &alone {<<: *young, age: 40}
+    tax_units:
+      unit: *unit
+      single: &single {<<: *unit, members: [solo]}
+    households:
+      home: *texas
+      second: &second {members: [solo], state_code: TX}
+  output:
+    eitc: [0.0000, 612.0000]  # Age 22 fails, age 40 gets 7.65% × $8,000.
+
+- name: A housemate cannot affect the preceding household
+  period: 2025
+  input:
+    people:
+      solo: *alone
+      filer: *young
+      resident: *housemate
+    tax_units:
+      single: *single
+      unit: *unit
+    households:
+      second: *second
+      home: *texas
+  output:
+    eitc: [612.0000, 0.0000]  # Age 40 gets 7.65% × $8,000, age 22 fails.

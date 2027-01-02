@@ -299,9 +299,9 @@ The merged implementation takes precedence over older design descriptions:
   public benefits. Payment-year totals retain the merged one-month check lag.
 - Runtime parameters already include historical bends and future wage-indexed
   paths. The history route reuses them, including future household claim years.
-- Legacy `ss_aime` keeps its rolling lookback, age filters, and untruncated
-  result. The opt-in complete-history route shares applicable arithmetic and
-  is compared with it where those legacy assumptions match.
+- `ss_aime` works out average earnings from the yearly earnings entries under
+  42 U.S.C. 415(b), also for disabled workers. The opt-in complete-history route
+  shares applicable arithmetic and is compared with it.
 - One structural JSON source holds all annual observations instead of many
   period-specific inputs. Explicit certificates preserve missing-versus-zero
   semantics and make source export complete.

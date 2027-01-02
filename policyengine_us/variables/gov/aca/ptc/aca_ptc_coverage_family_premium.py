@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member
 from policyengine_us.variables.gov.aca.ptc.monthly_selected_marketplace_plan_premium_proxy import (
     unconditional_monthly_selected_marketplace_plan_premium,
 )
+from policyengine_us.variables.gov.aca.ptc.selected_marketplace_plan_premium_proxy import (
+    counted_monthly_plan_premiums,
+)
 from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
     benchmark_premium,
 )
@@ -53,10 +56,14 @@ def coverage_family_selected_plan_premium(
     parameters,
     *,
     use_enrollment_gate: bool = True,
+    monthly: bool = False,
     take_up_variable: str = "takes_up_aca_if_eligible",
     include_active_price_response_draws: bool = False,
 ):
     """Allocate the selected Marketplace plan premium to the PTC coverage family.
+
+    With monthly=True, return the allocated premiums of the entered months for
+    use after assignment, preserving any supplied annual selected premium.
 
     When ``use_enrollment_gate`` is False, derived monthly plan quotes use
     ``<take_up_variable> & pays_marketplace_premium`` instead of
@@ -64,8 +71,10 @@ def coverage_family_selected_plan_premium(
     reforms and subsidy checks that feed into ``enrolls_in_aca_marketplace``.
     """
     sim = tax_unit.simulation
-    if not use_enrollment_gate and has_input_for_period(
-        sim, "aca_ptc_coverage_family_premium", period
+    if (
+        not monthly
+        and not use_enrollment_gate
+        and has_input_for_period(sim, "aca_ptc_coverage_family_premium", period)
     ):
         return tax_unit("aca_ptc_coverage_family_premium", period)
     months = period.get_subperiods(MONTH)
@@ -79,6 +88,14 @@ def coverage_family_selected_plan_premium(
         for month in months
     ]
     premium_supplied = annual_supplied or any(monthly_supplied)
+    if monthly:
+        # Callers match the entered months with the months left after family
+        # Medicaid, so a supplied annual premium belongs to those months. Don't
+        # ask for the other months' prices, which some years don't have.
+        months = [m for m, supplied in zip(months, monthly_supplied) if supplied]
+        monthly_supplied = [True] * len(months)
+        if not months:
+            return {}
 
     person = tax_unit.members
     enrolled = person("is_aca_marketplace_enrollee", period)
@@ -127,20 +144,25 @@ def coverage_family_selected_plan_premium(
         premium_without_enrollment & ~tax_unit.any(enrolled) & tax_unit.any(tax_family)
     )
     every_enrollee_covered = ~tax_unit.any(enrolled & ~member)
-    if every_enrollee_covered.all():
+    if every_enrollee_covered.all() and not monthly:
         # No tax unit has an enrollee outside its tax family, so no
         # premium is allocated and the monthly benchmarks below are not
         # needed (as in aca_magi).
         return where(any_enrollee_covered | no_enrollee_found, premium, 0)
 
     if monthly_premiums is None:
-        monthly_premiums = [
-            tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
-            for month in months
-        ]
+        monthly_premiums = (
+            [
+                tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
+                for month in months
+            ]
+            if monthly
+            else counted_monthly_plan_premiums(tax_unit, period)
+        )
     monthly_premiums = max_(0, np.stack(monthly_premiums))
     annual_proxy = monthly_premiums.sum(axis=0)
     allocated_share = 0
+    allocated_months = {}
     for month, monthly_premium in zip(months, monthly_premiums):
         # Preserve a supplied annual premium while retaining the monthly
         # price pattern. With derived inputs this is the month's actual
@@ -151,8 +173,24 @@ def coverage_family_selected_plan_premium(
             out=np.full_like(annual_proxy, 1 / len(months)),
             where=annual_proxy > 0,
         )
+        if monthly:
+            price = premium * month_weight if annual_supplied else monthly_premium
+            if every_enrollee_covered.all():
+                allocated_months[month] = where(
+                    any_enrollee_covered | no_enrollee_found, price, 0
+                )
+                continue
         share = coverage_family_share(tax_unit, month, parameters, member, enrolled)
-        allocated_share += month_weight * share
+        if monthly:
+            allocated_months[month] = where(
+                any_enrollee_covered,
+                price * where(every_enrollee_covered, 1, share),
+                where(no_enrollee_found, price, 0),
+            )
+        else:
+            allocated_share += month_weight * share
+    if monthly:
+        return allocated_months
     return where(
         any_enrollee_covered,
         premium * where(every_enrollee_covered, 1, allocated_share),

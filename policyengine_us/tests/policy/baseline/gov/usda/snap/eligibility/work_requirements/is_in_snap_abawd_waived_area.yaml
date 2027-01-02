@@ -114,9 +114,13 @@
     is_in_snap_abawd_waived_area:
       2027-01: true
       2027-11: false
+    is_subject_to_snap_abawd:
+      2027-01: false
+      2027-11: true
     meets_snap_abawd_work_requirements:
       2027-01: true
-      2027-11: false
+      # November is the first countable month (7 CFR 273.24(b)).
+      2027-11: true
 
 # California county waivers (CDSS ACL 25-79, ACL 26-15): Colusa, Imperial,
 # Tulare, Alpine, Merced, Monterey, and Plumas counties, 2025-11-01 through
@@ -155,7 +159,9 @@
       2026: "06037"
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 9, CA resident of waived Tulare County (2026-07, after CA adopts HR1 rules on 2026-06-01) remains exempt via the county waiver under the post-HR1 branch.
   period: 2026-07
@@ -221,7 +227,9 @@
       2026: NV
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # February is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 13, DC resident (2025-12) is exempt via the districtwide waiver.
   period: 2025-12
@@ -251,7 +259,9 @@
       2026: DC
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # D.C. counts no month before July 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 15, IL resident (2025-06, before HR1 takes effect) is exempt via the statewide waiver under the pre-HR1 branch.
   period: 2025-06
@@ -351,7 +361,9 @@
       2027: "06107"
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    # November is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 # Statewide waiver expiry (2026-01-31) with no county geography: after the
 # CA and IL statewide waivers expire, a household with no county information
@@ -372,7 +384,9 @@
       2026: CA
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 22, IL resident (2026-02, after the statewide waiver expired on 2026-01-31) is not exempt.
   period: 2026-02
@@ -387,7 +401,9 @@
       2026: IL
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # February is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 # CA county waiver (ACL 26-15) retroactive window: the Monterey County
 # modification was approved 2026-02-10 but is retroactively effective
@@ -507,7 +523,9 @@
       2026: LOS_ANGELES_COUNTY_CA
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 29, AK Anchorage resident remains subject when the FY2026 area waiver ends.
   period: 2026
@@ -574,7 +592,9 @@
       2026: ALAMEDA_COUNTY_CA
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 # FY2025 partial-state waivers (FNS FY2025 Q1 status report; USDA February 26,
 # 2026 Appendix A terminations). Kentucky's 117-county waiver runs 2024-12-01
@@ -611,7 +631,9 @@
       2025: "21001"
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    # December is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 # Washington handoff. The FY2024 waiver (2024-02-01 through 2025-01-31,
 # modeled from 2024-11-01) and the FY2025 waiver (from 2025-02-01) cover
@@ -810,8 +832,9 @@
 
 # Statewide waiver expiry, end to end. A single IL adult who does not work
 # is waived through the statewide waiver's 2026-01-31 expiration. From
-# 2026-02 no waiver applies, so the adult fails the ABAWD work requirement,
-# is excluded from the SNAP unit, and the one-person unit size falls to 0.
+# 2026-02 no waiver applies. February through April are the three countable
+# months. From May the adult fails the ABAWD work requirement, is excluded
+# from the SNAP unit, and the one-person unit size falls to 0.
 # General work rules pass (no work-registration noncompliance), so the
 # waiver alone drives the unit result.
 
@@ -932,7 +955,9 @@
     county_fips: "35013"
   output:
     is_in_snap_abawd_waived_area: false
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    # January is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 57, NM resident of Bernalillo County is not waived in 2025 because Bernalillo is excluded from the FY2025 county waiver.
   period: 2025
@@ -1627,3 +1652,135 @@
     is_in_snap_abawd_waived_area:
       2026-10: true
       2026-11: false
+
+# The end of the time limit after a waiver. A waived month never counts, so
+# an adult without an exemption keeps SNAP for the first three months after the
+# waiver (7 CFR 273.24(b)) and loses it in the fourth. Each case follows one of
+# the cases above that test the first months.
+
+- name: Case 109, AK resident of Fairbanks North Star Borough uses the third countable month in January 2028 after the good-faith exemption ends on 2027-10-31 (see Case 6).
+  period: 2028
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: AK
+    county_fips: "02090"
+  output:
+    is_in_snap_abawd_waived_area:
+      2028-01: false
+    meets_snap_abawd_work_requirements:
+      2028-01: true
+      2028-02: false
+
+# California counts no month before June 2026 and D.C. none before July 2026,
+# because they hadn't screened anybody (7 CFR 273.24(k), Cases 110 and 112).
+- name: Case 110, CA resident of Los Angeles County uses three countable months from June 2026 after the statewide waiver ends on 2026-01-31 (see Cases 8, 21, 28 and 32).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: CA
+    county_fips: "06037"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-02: false
+    meets_snap_abawd_work_requirements:
+      2026-02: true
+      2026-05: true
+      2026-08: true
+      2026-09: false
+
+- name: Case 111, NV resident without county geography uses three countable months after the statewide waiver ends on 2026-01-31 (see Case 12).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: NV
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-02: false
+    meets_snap_abawd_work_requirements:
+      2026-02: true
+      2026-04: true
+      2026-05: false
+
+- name: Case 112, DC resident uses three countable months from July 2026 after the districtwide waiver ends on 2025-12-31 (see Case 14).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: DC
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-01: false
+    meets_snap_abawd_work_requirements:
+      2026-01: true
+      2026-06: true
+      2026-09: true
+      2026-10: false
+
+- name: Case 113, CA resident of Tulare County uses the third countable month in January 2028 after the county waiver ends on 2027-10-31 (see Case 20).
+  period: 2028
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: CA
+    county_fips: "06107"
+  output:
+    is_in_snap_abawd_waived_area:
+      2028-01: false
+    meets_snap_abawd_work_requirements:
+      2028-01: true
+      2028-02: false
+
+- name: Case 114, IL resident uses three countable months after the statewide waiver ends on 2026-01-31 (see Cases 22 and 50).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: IL
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-02: false
+    meets_snap_abawd_work_requirements:
+      2026-02: true
+      2026-04: true
+      2026-05: false
+
+- name: Case 115, KY resident of Adair County uses three countable months after the county waiver ends on 2025-11-30 (see Case 34).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: KY
+    county_fips: "21001"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-01: false
+    meets_snap_abawd_work_requirements:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+
+- name: Case 116, NM resident of Dona Ana County uses three countable months after the county waiver ends on 2025-12-31 (see Case 56).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: NM
+    county_fips: "35013"
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-01: false
+    meets_snap_abawd_work_requirements:
+      2026-01: true
+      2026-03: true
+      2026-04: false
