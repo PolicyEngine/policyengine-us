@@ -172,3 +172,57 @@
     hud_utility_allowance: [0, 0, 0, 1_800]
   output:
     ga_liheap_cooling: [0, 400, 400, 400]
+
+- name: Dated cooling-only worker before Georgia offered regular cooling
+  period: 2018
+  input: &worker
+    state_code: GA
+    age: 35
+    immigration_status: CITIZEN
+    employment_income_before_lsr: 10_000
+    ssi: 0
+    has_heating_expense: false
+    has_cooling_expense: true
+  output:
+    # Both FY2018 cooling levels are $0, so there is no regular award.
+    ga_liheap_cooling_eligible: false
+    ga_liheap_cooling: 0.0000
+
+- name: Dated cooling-only worker before a worker without a bill in FY2018
+  period: 2018
+  input:
+    <<: *worker
+    state_code: [GA, GA]
+    age: [35, 35]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income_before_lsr: [10_000, 10_000]
+    ssi: [0, 0]
+    has_heating_expense: [false, false]
+    has_cooling_expense: [true, false]
+  output:
+    # Neither worker can get a payment when both levels are $0.
+    ga_liheap_cooling_eligible: [false, false]
+    ga_liheap_cooling: [0.0000, 0.0000]
+
+- name: Dated worker without a bill before the cooling-only worker in FY2018
+  period: 2018
+  input:
+    state_code: [GA, GA]
+    age: [35, 35]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income_before_lsr: [10_000, 10_000]
+    ssi: [0, 0]
+    has_heating_expense: [false, false]
+    has_cooling_expense: [false, true]
+  output:
+    # Both levels still pay $0 in reverse order.
+    ga_liheap_cooling_eligible: [false, false]
+    ga_liheap_cooling: [0.0000, 0.0000]
+
+- name: Dated cooling-only worker in the first modeled cooling year
+  period: 2020
+  input: *worker
+  output:
+    # FY2020 uses the FY2021 estimate, one Level I payment of $400.
+    ga_liheap_cooling_eligible: true
+    ga_liheap_cooling: 400.0000
