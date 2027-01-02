@@ -70,7 +70,13 @@ def sra_smi(spm_unit, period, parameters):
     year = period.this_year
     monthly = spm_unit("hhs_smi", period)
     size = spm_unit("spm_unit_size", year)
-    excluded = spm_unit.sum(_excluded_adult(spm_unit.members, period, parameters))
+    person = spm_unit.members
+    # FSU §5.6.1: an eligible pupil in care through age 18 still counts
+    # in family size even when excluded from the adult tests.
+    in_care = person("is_ar_sra_child_eligible", period) & (
+        person("childcare_attending_days_per_month", year) > 0
+    )
+    excluded = spm_unit.sum(_excluded_adult(person, period, parameters) & ~in_care)
     factor = smi_size_factor(size - excluded, year, parameters)
     original = smi_size_factor(size, year, parameters)
     adjusted = (monthly * (factor / original)).astype(monthly.dtype)

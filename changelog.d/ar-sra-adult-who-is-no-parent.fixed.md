@@ -1,2 +1,5 @@
-Arkansas School Readiness Assistance now excludes adults identified as neither parents nor their spouses from income, activity and family size. A full-time student living with her father can receive $9,240 a year for her toddler in 2026 even if he earns $90,000.
-The program adjusts an entered household median income to the same family size as a calculated median. In 2026, a parent earning $29,000 who lives with a grandfather earning $22,000 receives $8,080 for full-time toddler care at $35 a day for 22 days a month if assessed separately, or $7,200 if assessed together. Parents of eligible 18-year-olds with disabilities or under court supervision count toward eligibility.
+Arkansas School Readiness Assistance now excludes adults identified as neither parents nor their spouses from the income and activity tests. A full-time student living with her father can receive $9,240 a year for her toddler in 2026 even if he earns $90,000.
+
+Entered and calculated median incomes use the same family size. Eligible 18-year-olds in care count even when they report no children or both parents are named. In 2026, full-time school-age care pays $5,592 for one parent earning $45,000 or $5,032 for two parents earning $59,000 together.
+
+The model cannot tell whether a parent and grandfather apply together. For a parent earning $29,000 and a grandfather earning $22,000, it pays the separate assessment of $8,080 for full-time toddler care in 2026. A joint assessment would pay $7,200.
