@@ -549,8 +549,10 @@
       home1: {members: [parent, younger_child, older_child], state_code: DC}
   output:
     dc_tanf_countable_disability_benefits: [0, 0, 0]
-    # $803 a month for everybody at home. By law the other two get $629.
-    dc_tanf: 9_636
+    # $629 a month for the parent and the younger child. The older child has
+    # left school, so neither their needs nor their $800 count (D.C. Code
+    # 4-205.15(c)). 12 * $629 = $7,548.
+    dc_tanf: 7_548
 
 - name: Case 17, a pregnant unrelated child's benefits leave another child's payment alone.
   # An adult claims two unrelated children who aren't siblings. The older one is
@@ -699,8 +701,10 @@
       home2: {members: [parent2, child2], state_code: DC}
   output:
     dc_tanf_countable_disability_benefits: [0, 0, 0, 2_400]
-    # $629 and $629 - $200 a month.
-    dc_tanf: [7_548, 5_148]
+    # $504 a month for the first parent alone (ESA Policy Manual, part IV,
+    # 1.10, PDF pages 103-104), and $629 - $200 for the second home, where
+    # no school entry means enrolled. 12 * $504 and 12 * $429.
+    dc_tanf: [6_048, 5_148]
 
 - name: Case 21, a minor who lives alone with a baby is the head of their unit.
   # The minor of 17 has a tax return of their own, claims the baby and has $200 a month

@@ -52,6 +52,36 @@ DISABILITY_BENEFITS = [
 ]
 
 
+def dc_tanf_left_school(person, period, parameters):
+    """A dependent minor excluded under D.C. Code § 4-205.15(c)."""
+    if period.start.year < FIRST_STUDENT_LIMIT_YEAR:
+        return person.filled_array(False)
+    year = period.this_year
+    entered = entered_for(person, "is_in_k12_school", year)
+    if not entered.any():
+        return entered
+    p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
+    age = person("age_in_month", period)
+    # Part-time secondary school and vocational or technical training count.
+    attends = (
+        person("is_in_k12_school", year)
+        | person("is_in_secondary_school", year)
+        | (person("dc_pap_full_time_secondary_student", period) == 1)
+        | person("is_full_time_college_student", year)
+        | (
+            entered_for(person, "is_full_time_student", year)
+            & person("is_full_time_student", year)
+        )
+    )
+    return (
+        entered
+        & ~attends
+        & (age >= p.school_attendance)
+        & (age < p.minor_child)
+        & person("is_tax_unit_dependent", period)
+    )
+
+
 def dc_tanf_receives_ssi(person, period):
     """Reported receipt counts too: the model can work out $0 for a recipient."""
     return (person("ssi", period) > 0) | person("receives_ssi", period)
@@ -223,8 +253,17 @@ class dc_tanf_is_assistance_unit_member(Variable):
     value_type = bool
     entity = Person
     label = "Member of the DC Temporary Assistance for Needy Families (TANF) assistance unit"
+    documentation = """
+    For dependents aged 16 or 17, an explicit is_in_k12_school of false
+    without other evidence of study means the child left school without
+    a diploma or GED. A blank assumes attendance. The parent can still
+    qualify through a child excluded for leaving school.
+    """
     definition_period = MONTH
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(c)",
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=118",
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=103",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(a)",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
@@ -241,10 +280,11 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # benefits", a parent or a child.
         receives_ssi = dc_tanf_receives_ssi(person, period)
         unrelated = dc_tanf_unrelated_dependent(person, period)
+        left_school = dc_tanf_left_school(person, period, parameters)
         if period.start.year < FIRST_MODELED_YEAR:
             # The limit for savings starts then. Without it the tests below can't
             # be made, and everybody else counts.
-            return ~unrelated
+            return ~unrelated & ~left_school
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
         related_child = child & ~unrelated
@@ -317,7 +357,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # And for savings, if an adult who may be no parent has some of them and only
         # the age or disability of a person on SSI keeps the total under the limit.
         accounts = dc_cash_assets(person, period)
-        outside = receives_ssi | unrelated | stranger
+        outside = receives_ssi | unrelated | stranger | left_school
         savings = home.sum(accounts * ~outside)
         over_limit = np.round(savings, 2) > limits.standard
         savings_unknown = home.any(unknown & ~outside & (accounts > 0)) & over_limit
@@ -384,9 +424,10 @@ class dc_tanf_is_assistance_unit_member(Variable):
             return where(eligible, net * where(fails, 1 - rate, 1), 0)
 
         # Everybody together can be over the limit too, with the savings of people on SSI.
-        savings_of_ssi = accounts * (receives_ssi & ~unrelated)
+        larger = ~unrelated & ~left_school
+        savings_of_ssi = accounts * (receives_ssi & larger)
         limit_of_all = where(
-            home.any(higher_limit & ~unrelated),
+            home.any(higher_limit & larger),
             limits.elderly_disabled,
             limits.standard,
         )
@@ -395,7 +436,6 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # Compare with the grant if the possible relative were left out.
         # Keep the smaller unit on ties and when it already pays nothing.
         smaller = ~outside
-        larger = ~unrelated
         without_relative = smaller & ~unknown
         regular = work.sanction.rate
         small_grant = grant(smaller, savings, regular)
@@ -454,7 +494,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         sanctioned_grant = grant(larger, savings_of_all, early)
         # dc_tanf_work_sanction_rate makes the early cut only if it leaves the
         # payment for the children and an exempt caregiver without SSI.
-        kept = (related_child | (claims & exempt)) & ~receives_ssi
+        kept = (related_child | (claims & exempt)) & ~receives_ssi & ~left_school
         kept_size = min_(home.sum(kept), table.max_unit_size).astype(int)
         cut_applies = np.round(sanctioned_grant, 2) >= table.amount[kept_size]
         sanction_unknown = (
@@ -480,4 +520,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         # At 18 only a full-time secondary student is a qualifying sibling.
         outside = outside_unit_by_student_age(person, period, parameters)
-        return (~receives_ssi & ~stranger | unsettled) & ~unrelated & ~outside
+        return (
+            (~receives_ssi & ~stranger | unsettled)
+            & ~unrelated
+            & ~outside
+            & ~left_school
+        )

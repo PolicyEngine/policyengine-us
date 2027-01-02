@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     CHILD_AGE_LIMIT,
     PARENT_AGE_GAP,
+    dc_tanf_left_school,
     dc_tanf_receives_ssi,
     dc_tanf_unrelated_child,
     dc_tanf_unrelated_dependent,
@@ -37,20 +38,9 @@ def outside_every_unit(person, period, parameters):
     Neither one can be in a unit (4-205.15(c) and (e)(1)), but a child like that can
     still give the parents one (ESA Policy Manual, PDF page 103).
     """
-    p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
-    year = period.this_year
-    child = person("dc_pap_eligible_child", period)
-    # At these ages is_in_k12_school is true without an entry. An entry for one
-    # person fills in false for everybody else.
-    attends = (
-        person("is_in_k12_school", year)
-        | ~entered_for(person, "is_in_k12_school", year)
-        | person("is_in_secondary_school", year)
-        | (person("dc_pap_full_time_secondary_student", period) == 1)
+    return dc_tanf_receives_ssi(person, period) | dc_tanf_left_school(
+        person, period, parameters
     )
-    age = person("age_in_month", period)
-    left_school = child & (age >= p.school_attendance) & ~attends
-    return dc_tanf_receives_ssi(person, period) | left_school
 
 
 def answers_no(person, period):

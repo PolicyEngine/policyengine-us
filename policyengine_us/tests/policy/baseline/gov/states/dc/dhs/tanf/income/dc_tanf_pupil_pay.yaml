@@ -63,7 +63,8 @@
     households:
       home: {members: [parent, child], state_code: DC}
   output:
-    dc_power: 108.0000 # 12 * ($629 - ($780 - $160))
+    # D.C. Code 4-205.15(c) excludes the child and wages. Parent alone, 12 * $504.
+    dc_power: 6048.0000
 
 - name: POWER applicant with an eligible secondary pupil aged 18
   period: 2026
@@ -168,8 +169,9 @@
       second: {members: [c, d], state_code: DC}
       third: {members: [e, f], state_code: DC}
   output:
-    # Each pupil gets 12 * $629. The leaver gets 12 * ($629 - $620).
-    dc_power: [7548.0000, 108.0000, 7548.0000]
+    # 12 * $629 with a pupil. Section 4-205.15(c) leaves only the parent
+    # in the middle unit, with no countable wages, so 12 * $504.
+    dc_power: [7548.0000, 6048.0000, 7548.0000]
 
 - name: Explicit full-time pupil and school leaver before a default pupil
   period: 2026
@@ -194,8 +196,9 @@
       second: {members: [c, d], state_code: DC}
       third: {members: [a, b], state_code: DC}
   output:
-    # Reversing order preserves 12 * $629 and 12 * ($629 - $620).
-    dc_power: [7548.0000, 108.0000, 7548.0000]
+    # Reversing order preserves 12 * $629 with a pupil and 12 * $504
+    # for the parent alone under section 4-205.15(c).
+    dc_power: [7548.0000, 6048.0000, 7548.0000]
 
 - name: Website defaults leave school attendance unspecified
   period: 2026

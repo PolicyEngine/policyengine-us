@@ -105,3 +105,161 @@
     # In the first home the grandparent's own child is the parent on SSI. In the second
     # nothing says if one child belongs to the adult on SSI. The third enters it.
     dc_tanf_is_assistance_unit_member: [true, true, true, true, true, true, true, true, true, true, false]
+
+- name: School attendance - POWER leaver before a pupil, both earning $780 a month
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+      c: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      d: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: true}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+  output:
+    # Only the pupil counts. Neither wage counts. 12 * $504 and 12 * $629.
+    dc_power: [6048.0000, 7548.0000]
+
+- name: School attendance - POWER pupil before a leaver, both earning $780 a month
+  period: 2026
+  input:
+    people:
+      c: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      d: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: true}
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+    tax_units:
+      first: {members: [c, d]}
+      second: {members: [a, b]}
+    spm_units:
+      first: {members: [c, d]}
+      second: {members: [a, b]}
+    households:
+      first: {members: [c, d], state_code: DC}
+      second: {members: [a, b], state_code: DC}
+  output:
+    # Same grants in reverse order, 12 * $629 and 12 * $504.
+    dc_power: [7548.0000, 6048.0000]
+
+- name: School attendance - POWER and TANF parents with a working leaver and a younger child
+  period: 2026
+  input:
+    people:
+      a: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      b: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+      c: {age: 9, is_tax_unit_dependent: true}
+      d: {age: 40, is_parent: true}
+      e: {age: 16, is_tax_unit_dependent: true, employment_income: 9360, is_in_k12_school: false}
+      f: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    households:
+      first: {members: [a, b, c], state_code: DC}
+      second: {members: [d, e, f], state_code: DC}
+  output:
+    # Section 4-205.15(c) leaves two members and no wages, 12 * $629.
+    dc_power: [7548.0000, 0.0000]
+    dc_tanf: [0.0000, 7548.0000]
+
+- name: School attendance - only child out of school turns 18 in June
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true}
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_in_k12_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    # Parent alone through May, then no dependent child. 5 * $504 + 7 * $0.
+    dc_tanf: 2520.0000
+
+- name: School attendance - leaver at 17, college student, full-time trainee and part-time secondary pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false}
+      c: {age: 40}
+      d: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, is_full_time_college_student: true}
+      e: {age: 40}
+      f: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, is_full_time_student: true}
+      g: {age: 40}
+      h: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, is_in_secondary_school: true, is_full_time_student: false}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+      third: {members: [e, f], state_code: DC}
+      fourth: {members: [g, h], state_code: DC}
+  output:
+    # 12 * $504 without study and 12 * $629 with qualifying study.
+    # A graduate with the first child's entries should get 12 * $629 under
+    # ESA 4.4. The school entry alone cannot distinguish that case.
+    dc_tanf: [6048.0000, 7548.0000, 7548.0000, 7548.0000]
+
+- name: School attendance - unrelated leaver at 17 and unrelated child at 15 in separate GAC homes
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_in_k12_school: false}
+      c: {age: 40}
+      d: {age: 15, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_in_k12_school: false}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    spm_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: DC}
+      second: {members: [c, d], state_code: DC}
+  output:
+    # No member at 17 under 4-205.05a(c). At 15 one child gets 12 * $504.
+    dc_gac: [0.0000, 6048.0000]
+
+- name: School attendance - dependent aged 17 before and after April 20, 1999
+  period: 1999
+  input:
+    people:
+      parent: {age: 40, is_parent: true}
+      child: {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    # Section 4-205.15(c) first applies at a month start on May 1.
+    dc_tanf_is_assistance_unit_member:
+      1999-04: [true, true]
+      1999-05: [true, false]
