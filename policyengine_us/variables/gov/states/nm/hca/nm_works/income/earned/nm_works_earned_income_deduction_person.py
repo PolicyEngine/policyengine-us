@@ -10,12 +10,13 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
 )
 
 
 def unmarried_parents(person, period, member, has_own_parent):
-    """Infer a pair only on one return with minors who name no parent."""
+    """Count two parents when both adults report own children and must share one."""
     year = period.this_year
     unit = person.spm_unit
     adult = each_age_in_month(person, period) >= 18
@@ -30,9 +31,18 @@ def unmarried_parents(person, period, member, has_own_parent):
     )
     if not np.any(candidate):
         return candidate
+    ages = each_age_in_month(person, period)
+    counts = where(adult, person("own_children_in_household", year), 0)
+    gap = unit.max(where(adult, ages, -np.inf)) - unit.min(where(adult, ages, np.inf))
+    shared_child = (
+        (unit.min(where(adult, counts, np.inf)) > 0)
+        & (unit.sum(counts) > unit.sum(~adult))
+        & (gap < PARENT_AGE_GAP)
+        & (person.household.nb_persons() == unit.nb_persons())
+    )
     named = (person("parent_1_id", year) != 0) | (person("parent_2_id", year) != 0)
-    # With no spouse the other adult defaults to a dependent. Preserve
-    # reported claims and cases where that adult could be a grown child.
+    # Keep the single-parent amount when the other adult could be a grown
+    # child, a grandparent or a partner who is not the parent.
     role = person("tax_unit_role_input", year)
     dependent = (
         (
@@ -55,7 +65,7 @@ def unmarried_parents(person, period, member, has_own_parent):
         | person.family("is_married", year)
         | ~person("is_citizen_or_legal_immigrant", year)
     )
-    return candidate & ~unit.any((~adult & named) | (adult & excluded))
+    return candidate & shared_child & ~unit.any((~adult & named) | (adult & excluded))
 
 
 class nm_works_earned_income_deduction_person(Variable):
