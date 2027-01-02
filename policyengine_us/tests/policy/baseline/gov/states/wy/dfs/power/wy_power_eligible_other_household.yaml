@@ -224,3 +224,43 @@
     # = 10,374 assuming the pupil finishes before 19. If not, W.S. 42-2-104(b)
     # gives the pupil's home 12 × 0 = 0 with the same available inputs.
     wy_power: [0.0000, 10374.0000, 10374.0000]
+
+- name: POWER applicant who is pregnant and emancipated at 17
+  period: 2026
+  input:
+    people:
+      teen: &pregnant {age: 17, wy_power_emancipated: true, is_pregnant: true}
+    households:
+      home: {members: [teen], state_code: WY}
+  output:
+    # Pregnancy qualifies the applicant. Table II pays 6 × (512 + 533) = 6,270.
+    wy_power: 6270.0000
+
+- name: POWER applicant who is pregnant and emancipated at 17 with a spouse
+  period: 2026
+  input: &married
+    people:
+      teen: *pregnant
+      spouse: {age: 19}
+    marital_units:
+      couple: &couple {members: [teen, spouse]}
+    tax_units:
+      couple: *couple
+    spm_units:
+      couple: *couple
+    households:
+      home: {members: [teen, spouse], state_code: WY}
+  output:
+    # Pregnancy qualifies both spouses. Table II pays 6 × (847 + 882) = 10,374.
+    wy_power: 10374.0000
+
+- name: POWER applicant emancipated at 17 with a pregnant spouse
+  period: 2026
+  input:
+    <<: *married
+    people:
+      teen: {age: 17, wy_power_emancipated: true}
+      spouse: {age: 19, is_pregnant: true}
+  output:
+    # The pregnant spouse qualifies the pair. Table II pays 6 × (847 + 882) = 10,374.
+    wy_power: 10374.0000

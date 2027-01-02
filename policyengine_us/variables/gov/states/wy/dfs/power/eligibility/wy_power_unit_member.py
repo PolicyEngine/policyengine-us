@@ -150,7 +150,8 @@ class wy_power_unit_member(Variable):
         "grandparent's spouse also counts. Give two families that both have "
         "dependent children a separate SPM unit each. An emancipated minor "
         "without a dependent child leaves the unit if no dependent child "
-        "remains or a qualifying sibling stays with the parent."
+        "remains or a qualifying sibling stays with the parent, unless "
+        "the minor or their spouse in the unit is pregnant."
         " From 2026, §1101(B) budgets a minor parent and baby separately "
         "from one resident grandparent with wages or no income. Only wages "
         "above the grandparent's disregard and allowance count. Put a "
@@ -223,7 +224,12 @@ def _separate_relatives(person, period, parameters):
     staying_parent = _linked_parents(person, first, second, staying)
     # POWER Ch. 1 §9(a)(iii) also excludes an emancipated only child.
     sibling = ~married & names_parent(staying_parent & ~ssi)
-    excluded = emancipated & ~parent & (sibling | ~person.spm_unit.any(dependent))
+    # Pregnancy makes the minor or the couple applicants in their own right.
+    pregnant = person("is_pregnant", year)
+    applicant = pregnant | (married & pregnant[spouse])
+    excluded = (
+        emancipated & ~parent & ~applicant & (sibling | ~person.spm_unit.any(dependent))
+    )
     return grandparent & separate, excluded
 
 
