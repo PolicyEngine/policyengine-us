@@ -150,10 +150,13 @@ class meets_snap_parent_exception(Variable):
             | is_parent_of(is_young_child & (unit[parent_1] == unit), parent_1)
             | is_parent_of(is_young_child & (unit[parent_2] == unit), parent_2)
         )
-        # A stated choice applies only to this unit and month. With no
-        # choice, count linked parents even when claimed as dependents.
+        # An answer applies only to this unit and month. Under a cap,
+        # use links to choose between competing students. Otherwise a
+        # link alone does not establish who claims care (KEESM 2531).
         has_choice = spm_unit.any(named | declines)
-        parent = where(has_choice, is_parent, linked_caregiver)
+        competing = spm_unit.sum(linked_caregiver & needs_claim) > 1
+        use_links = ~has_choice & (~(caps_per_household | caps_per_child) | competing)
+        parent = where(use_links, linked_caregiver, is_parent)
         caregiver_count = spm_unit.sum(parent)
 
         # Exception 8 takes full-time study and a child under 12 whose only
