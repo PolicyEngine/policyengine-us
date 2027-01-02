@@ -881,3 +881,36 @@
   # 12 x $336 + 3 x ($336 - $100) = $4,740.
   # 12 x $336 + 3 x ($336 - $300) = $4,140.
   output: {ca_ala_general_assistance: [4740, 4140]}
+
+- name: Dated aid for a senior and working adult child with excess unit income
+  period: 2018
+  input: &excess
+    <<: *wages_and_unit
+    spm_units:
+      one: &reported_pair {members: [a, b], ca_ala_general_assistance_countable_income: 3900}
+  # ($3,900 - $3,600) / 12 / 2 = $12.50 each. GA 9-2-4 and 9-5-0.11
+  # give 12 x ($336 - $12.50) + 3 x ($336 - $300 - $12.50).
+  output: {ca_ala_general_assistance: 3952.5000}
+
+- name: Dated aid with excess income beside a family reporting exactly its wages
+  period: 2018
+  input: &income_pairs
+    people: {a: *senior, b: *earner, c: *senior, d: *earner}
+    households: *two_pairs
+    spm_units:
+      one: *reported_pair
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: *four_cases
+    families: *four_cases
+    marital_units: *four_cases
+  # No excess in the second home. 12 x $336 + 3 x $36 = $4,140.
+  output: {ca_ala_general_assistance: [3952.5000, 4140.0000]}
+
+- name: Dated aid with the family reporting exactly its wages first
+  period: 2018
+  input:
+    <<: *income_pairs
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+      two: {<<: *reported_pair, members: [c, d]}
+  output: {ca_ala_general_assistance: [4140.0000, 3952.5000]}

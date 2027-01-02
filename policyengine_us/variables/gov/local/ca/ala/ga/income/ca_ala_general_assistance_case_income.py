@@ -38,9 +38,11 @@ class ca_ala_general_assistance_case_income(Variable):
         # adds up from them.
         own = person.spm_unit.sum(counted_cases(person, period, income) * income)
         entered = entered & (np.abs(own - amount) >= 0.005)
-        # Any other entry is the income of the unit's only case. Several cases
-        # share it in proportion to their maximums.
+        # Keep known case income and share only the excess in proportion
+        # to the maximums. A lower reported total still replaces the estimate.
         maximum = person("ca_ala_general_assistance_case_maximum", period)
         total = unit.project(unit.sum(case_stands(person, period) * maximum))
-        share = amount * maximum / max_(total, 1)
+        keep = amount > own
+        remainder = where(keep, amount - own, amount)
+        share = where(keep, income, 0) + remainder * maximum / max_(total, 1)
         return where(entered, share, income)
