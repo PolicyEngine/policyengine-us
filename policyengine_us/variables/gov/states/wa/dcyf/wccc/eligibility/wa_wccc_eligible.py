@@ -94,17 +94,15 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | (person("weekly_snap_work_program_hours", year) > 0)
         | (person("medicaid_community_engagement_work_program_hours", year) > 0)
         | person("is_snap_workfare_participant", year)
-        # WAC 110-15-0020(2) asks at application and reapplication, so a work
-        # program in one month keeps the aid for the year. WAC 110-15-0040
-        # approves the activities of TANF recipients.
+        # Keep the annual check for work programs other than TANF.
         | any_month(
-            person,
-            year,
-            [
-                "is_in_work_program",
-                "is_snap_work_program_participant",
-                "is_complying_with_tanf_work_requirements",
-            ],
+            person, year, ["is_in_work_program", "is_snap_work_program_participant"]
+        )
+        # WAC 110-15-0020(2)(a) and 0040. TANF compliance establishes
+        # activity this month unless the parent reports zero approved hours.
+        | (
+            person("is_complying_with_tanf_work_requirements", period)
+            & (person("wa_wccc_approved_activity_hours", period) != 0)
         )
         | _has_approved_hours(person, period)
         # Secondary attendance also implies full-time study by default.

@@ -270,8 +270,9 @@
   input:
     <<: *home
     people: {<<: *people, parent: {<<: *parent, is_complying_with_tanf_work_requirements: *fall}}
-  # WAC 110-15-0040. Earlier activity is unknown. 9 x $835 + 3 x $796 = $9,903.
-  output: *paid
+  # WAC 110-15-0020(2)(a), 0040 and 0075. Compliance starts in September.
+  # 8 × $0 + ($900 - $65) + 3 × ($900 - $104) = $3,223.
+  output: {wa_wccc: 3_223.0000}
 
 - name: Claimed parent activity - only the self-employed family keeps aid
   period: 2026
@@ -312,3 +313,82 @@
     people: {<<: *people, parent: {<<: *business, self_employment_income: 0.01}}
   # WAC 110-15-0045(1)(b). Same copay tiers, 9 x $835 + 3 x $796 = $9,903.
   output: *paid
+
+- name: TANF compliance starts in September without reported hours
+  keywords: [claimed_activity_month]
+  period: 2026
+  input: &king_tanf
+    people: &king_people
+      worker: {<<: *worker, employment_income: 12_500}
+      parent: &fall_parent {<<: *parent, age: 25, is_complying_with_tanf_work_requirements: *fall}
+      child: {<<: *child, age: 2}
+    tax_units: {unit: *tax}
+    spm_units: {unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {unit: {<<: *house, county_str: KING_COUNTY_WA}}
+  # WAC 110-15-0020(2)(a), 0040 and 0075. No copay, 4 × ($7,200 / 12).
+  output: {wa_wccc: 2_400.0000}
+
+- name: TANF compliance only in December without reported hours
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *king_tanf
+    people:
+      <<: *king_people
+      parent:
+        <<: *fall_parent
+        is_complying_with_tanf_work_requirements: &december
+          <<: *fall
+          2026-09: false
+          2026-10: false
+          2026-11: false
+  # WAC 110-15-0040. Only December qualifies, 1 × $600.
+  output: {wa_wccc: 600.0000}
+
+- name: Zero approved hours before December TANF compliance
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *king_tanf
+    people:
+      <<: *king_people
+      worker: {<<: *worker, employment_income: 13_000}
+      parent:
+        <<: *parent
+        age: 24
+        is_complying_with_tanf_work_requirements: *december
+        wa_wccc_approved_activity_hours:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 120
+  # WAC 110-15-0020(2)(a) and 0040. 11 × $0 + 1 × $600.
+  output: {wa_wccc: 600.0000}
+
+- name: Zero hours block TANF activity only for the reporting parent
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    people:
+      <<: *people
+      parent: &compliant {<<: *parent, is_complying_with_tanf_work_requirements: *fall, wa_wccc_approved_activity_hours: {2026-09: 0}}
+      worker_b: {<<: *worker, person_id: 4}
+      parent_b: {<<: *compliant, person_id: 5, wa_wccc_approved_activity_hours: {2026-09: -1}}
+      child_b: {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      worker_c: {<<: *worker, person_id: 7}
+      parent_c: {<<: *compliant, person_id: 8, wa_wccc_approved_activity_hours: {2026-09: 1}}
+      child_c: {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units: {a: *tax, b: *tax_b, c: *tax_c}
+    spm_units: {a: *spm, b: *spm_b, c: *spm_c}
+    households: {a: *house, b: *house_b, c: *house_c}
+  # WAC 110-15-0020(2)(a) and 0040. Only explicit zero bars compliance.
+  # -1 denotes missing hours. One approved hour establishes activity.
+  output: {wa_wccc_eligible: {2026-09: [false, true, true]}}
