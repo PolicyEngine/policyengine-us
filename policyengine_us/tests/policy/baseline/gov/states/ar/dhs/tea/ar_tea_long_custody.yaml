@@ -934,3 +934,25 @@
       2026-02: 162.0000
       2026-03: 204.0000
       2026: 2_406.0000
+
+- name: Dated repair, applicant with active partnership profit and other parent in jail
+  period: 2026
+  input: &partnership_home
+    people: &partners
+      parent: &working_partner {age: 40, person_id: 1, partnership_income: 11_310}
+      absent: {age: 38, person_id: 2, is_incarcerated: true, ssi_in_public_institution_full_month: true, employment_income_before_lsr: 5_000}
+      child: {age: 17, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [parent, absent, child], state_code: AR}
+  # 20 CAR 502-513, 11,310 / 12 * 80% = 754 > 513 for an applicant.
+  output: {ar_tea: 0.0000}
+
+- name: Dated repair, passive partnership share and other parent in jail
+  period: 2026
+  input:
+    <<: *partnership_home
+    people:
+      <<: *partners
+      parent: {<<: *working_partner, passive_partnership_s_corp_income: 11_310}
+  # No earnings from the partnership. Two members get 12 * 162.
+  output: {ar_tea: 1_944.0000}
