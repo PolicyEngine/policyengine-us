@@ -314,20 +314,22 @@
     # Annual benefit = min((26 - 1) x $100, $2,600) = $2,500.
     mn_ui: 2_500
 
-- name: Base-period wages one cent above four high quarters fail consistency
+- name: Base-period wages three cents above four high quarters fail consistency
   period: 2026
   input:
     people:
       claimant:
         mn_ui_high_quarter_wages: 2_600
-        mn_ui_base_period_wages: 10_400.01
+        mn_ui_base_period_wages: 10_400.03
         weeks_unemployed: 26
     households:
       household:
         members: [claimant]
         state_code: MN
   output:
-    # B = $10,400.01 >= $3,900 meets the initial wage minimum. B is one cent
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # B = $10,400.03 >= $3,900 meets the initial wage minimum. B is three cents
     # above 4 x $2,600 = $10,400, so consistency alone gates all amounts to $0.
     mn_ui_monetarily_eligible: false
     mn_ui_maximum_benefit_amount: 0

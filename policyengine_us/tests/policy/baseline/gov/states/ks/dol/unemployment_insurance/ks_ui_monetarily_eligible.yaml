@@ -261,13 +261,13 @@
     # min(16 x $425 = $6,800, floor($40,000 / 3)) = $6,800.
     ks_ui: 6_800
 
-- name: base-period wages two cents above four high quarters
+- name: base-period wages three cents above four high quarters
   period: 2026
   input:
     people:
       person:
         ks_ui_high_quarter_wages: 10_000
-        ks_ui_base_period_wages: 40_000.02
+        ks_ui_base_period_wages: 40_000.03
         ks_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -275,7 +275,9 @@
         members: [person]
         state_code: KS
   output:
-    # B = $40,000.02 > 4 x H = Q x H = $40,000.
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # B = $40,000.03 > 4 x H = Q x H = $40,000.
     # WBA would be $425; B >= 30 x $425 = $12,750 and 4 >= 2.
     # The consistency check alone gates weekly payable and annual UI to $0.
     ks_ui_monetarily_eligible: false
@@ -303,13 +305,13 @@
     # min(16 x $425 = $6,800, floor($20,000 / 3)) = $6,666.
     ks_ui: 6_666
 
-- name: base-period wages one cent above two high quarters
+- name: base-period wages two cents above two high quarters
   period: 2026
   input:
     people:
       person:
         ks_ui_high_quarter_wages: 10_000
-        ks_ui_base_period_wages: 20_000.01
+        ks_ui_base_period_wages: 20_000.02
         ks_ui_quarters_with_wages: 2
         weeks_unemployed: 26
     households:
@@ -317,7 +319,9 @@
         members: [person]
         state_code: KS
   output:
-    # B = $20,000.01 > Q x H = $20,000 but B <= 4 x H = $40,000.
+    # Rounding an even split over two quarters to the cent explains at most one cent, so
+    # two cents is the least that can't happen.
+    # B = $20,000.02 > Q x H = $20,000 but B <= 4 x H = $40,000.
     # WBA would be $425; B >= 30 x $425 = $12,750 and 2 >= 2.
     # B <= Q x H alone fails, gating weekly payable and annual UI to $0.
     ks_ui_monetarily_eligible: false

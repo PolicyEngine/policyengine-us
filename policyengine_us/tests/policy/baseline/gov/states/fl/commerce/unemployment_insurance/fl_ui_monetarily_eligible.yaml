@@ -128,13 +128,13 @@
     fl_ui_weekly_benefit_amount: 100
     fl_ui: 1_200
 
-- name: Base period wages one cent above four times the high quarter
+- name: Base period wages three cents above four times the high quarter
   period: 2026
   input:
     people:
       person1:
         fl_ui_high_quarter_wages: 2_600
-        fl_ui_base_period_wages: 10_400.01
+        fl_ui_base_period_wages: 10_400.03
         fl_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -142,8 +142,10 @@
         members: [person1]
         state_code: FL
   output:
-    # Q = 4 >= 2 and B = $10,400.01 exceeds $3,400 and 1.5 x $2,600 = $3,900.
-    # B exceeds 4H and Q x H by one cent. Eligibility gates each benefit to $0.
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # Q = 4 >= 2 and B = $10,400.03 exceeds $3,400 and 1.5 x $2,600 = $3,900.
+    # B exceeds 4H and Q x H by three cents. Eligibility gates each benefit to $0.
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0
     fl_ui_weekly_payable: 0
@@ -169,13 +171,13 @@
     fl_ui_weekly_benefit_amount: 100
     fl_ui: 1_200
 
-- name: Base period wages one cent above the two wage quarter maximum
+- name: Base period wages two cents above the two wage quarter maximum
   period: 2026
   input:
     people:
       person1:
         fl_ui_high_quarter_wages: 2_600
-        fl_ui_base_period_wages: 5_200.01
+        fl_ui_base_period_wages: 5_200.02
         fl_ui_quarters_with_wages: 2
         weeks_unemployed: 26
     households:
@@ -183,7 +185,9 @@
         members: [person1]
         state_code: FL
   output:
-    # Q = 2 and B = $5,200.01 exceeds $3,400 and 1.5 x $2,600 = $3,900.
+    # Rounding an even split over two quarters to the cent explains at most one cent, so
+    # two cents is the least that can't happen.
+    # Q = 2 and B = $5,200.02 exceeds $3,400 and 1.5 x $2,600 = $3,900.
     # B <= $10,400 = 4H, but B > $5,200 = Q x H. Each gated benefit is $0.
     fl_ui_monetarily_eligible: false
     fl_ui_weekly_benefit_amount: 0

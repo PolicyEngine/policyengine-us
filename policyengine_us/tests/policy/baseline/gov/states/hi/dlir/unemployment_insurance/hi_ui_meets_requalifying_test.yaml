@@ -301,7 +301,7 @@
     people:
       person1:
         hi_ui_high_quarter_wages: 10_500
-        hi_ui_base_period_wages: 21_000.01
+        hi_ui_base_period_wages: 21_000.02
         hi_ui_quarters_with_wages: 2
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
@@ -311,7 +311,8 @@
         members: [person1]
         state_code: HI
   output:
-    # An impossible input: two quarters of at most 10,500 cannot hold 21,000.01. The
+    # An impossible input: two quarters of at most 10,500 cannot hold 21,000.02, as
+    # rounding an even split to the cent explains one cent, not two. The
     # 26-times, two-quarter and requalifying tests are met, and only the wage-record
     # check fails.
     hi_ui_meets_requalifying_test: true
@@ -2887,7 +2888,7 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_340
       person5:
         hi_ui_high_quarter_wages: 10_500
-        hi_ui_base_period_wages: 21_000.01
+        hi_ui_base_period_wages: 21_000.02
         hi_ui_quarters_with_wages: 2
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
@@ -2916,7 +2917,7 @@
     # Person 4: quarters (450,000, 0, 0, 0), then 4,340. One quarter is not enough,
     # however high.
     # Person 5: these entries can't happen together, as in Case 12: two quarters of at
-    # most 10,500 cannot hold 21,000.01.
+    # most 10,500 cannot hold 21,000.02, and rounding an even split explains one cent.
     # Person 6: these entries can't happen together: the base-period total, 22,568, is
     # less than its highest quarter, 22,600.
     hi_ui_meets_requalifying_test: [true, true, true, true, true, true]
@@ -2964,7 +2965,7 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_340
       person5:
         hi_ui_high_quarter_wages: 10_500
-        hi_ui_base_period_wages: 21_000.01
+        hi_ui_base_period_wages: 21_000.02
         hi_ui_quarters_with_wages: 2
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
@@ -3026,7 +3027,7 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_340
       person5:
         hi_ui_high_quarter_wages: 10_500
-        hi_ui_base_period_wages: 21_000.01
+        hi_ui_base_period_wages: 21_000.02
         hi_ui_quarters_with_wages: 2
         weeks_unemployed: 11
         unemployment_insurance_received_in_prior_benefit_year: true

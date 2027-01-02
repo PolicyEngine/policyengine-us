@@ -265,12 +265,12 @@
     # 26 * $200 = $5,200, below 30% * $20,000 = $6,000, so the cap is $5,200.
     wy_ui: 5_200
 
-- name: Base-period wages one cent above the four-quarter ceiling are rejected
+- name: Base-period wages three cents above the four-quarter ceiling are rejected
   period: 2026
   input:
     people:
       claimant:
-        wy_ui_base_period_wages: 20_000.01
+        wy_ui_base_period_wages: 20_000.03
         wy_ui_high_quarter_wages: 5_000
         weeks_unemployed: 26
     households:
@@ -278,7 +278,9 @@
         members: [claimant]
         state_code: WY
   output:
-    # $20,000.01 clears the $4,900 floor and $7,000 ratio threshold, and
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # $20,000.03 clears the $4,900 floor and $7,000 ratio threshold, and
     # no prior benefits were received. Only B > 4 * $5,000 rejects it.
     wy_ui_monetarily_eligible: false
     # Failed eligibility sets the weekly payment to $0.

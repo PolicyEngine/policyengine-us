@@ -177,21 +177,23 @@
     # min(26 x 20, 720 / 2) = 360.
     de_ui: 360
 
-- name: Case 12, base-period wages one cent above four times the high quarter.
+- name: Case 12, base-period wages three cents above four times the high quarter.
   period: 2026
   input:
     people:
       person1:
         de_ui_high_quarter_wages: 180
         de_ui_second_high_quarter_wages: 180
-        de_ui_base_period_wages: 720.01
+        de_ui_base_period_wages: 720.03
         weeks_unemployed: 26
     households:
       household:
         members: [person1]
         state_code: DE
   output:
-    # B = 720.01 > 4 x H = 720 (also > H + 3 x S).
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # B = 720.03 > 4 x H = 720 (also > H + 3 x S).
     # WBA = 20 (minimum); B >= 36 x 20 = 720, so both statutory tests pass,
     # but the consistency check rejects the record.
     de_ui_monetarily_eligible: false

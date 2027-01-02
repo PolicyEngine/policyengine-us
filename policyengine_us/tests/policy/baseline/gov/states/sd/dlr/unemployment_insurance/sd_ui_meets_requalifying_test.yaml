@@ -5142,7 +5142,7 @@
         sd_ui_high_quarter_wages: 10_400
         sd_ui_base_period_wages: 21_400
         sd_ui_high_quarter_wages_after_removal: 780
-        sd_ui_base_period_wages_after_removal: 3_120.01
+        sd_ui_base_period_wages_after_removal: 3_120.03
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
@@ -5218,7 +5218,7 @@
         sd_ui_high_quarter_wages: 10_400
         sd_ui_base_period_wages: 21_400
         sd_ui_high_quarter_wages_after_removal: 780
-        sd_ui_base_period_wages_after_removal: 3_120.01
+        sd_ui_base_period_wages_after_removal: 3_120.03
         weeks_unemployed: 11
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -5295,7 +5295,7 @@
         sd_ui_high_quarter_wages: 10_400
         sd_ui_base_period_wages: 21_400
         sd_ui_high_quarter_wages_after_removal: 780
-        sd_ui_base_period_wages_after_removal: 3_120.01
+        sd_ui_base_period_wages_after_removal: 3_120.03
         weeks_unemployed: 11
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
@@ -5370,7 +5370,8 @@
     # 10,000 and 21,000.01: the quarter falls by 400 and the total by 399.99, a cent
     # less. Fourth 10,000 and 21,000, as if A had paid 400 in Q4, and B 10,000 in Q4 and
     # 9,600 in Q1. 384, and 11,000 >= 7,680: 3,840, below 21,000 / 3 = 7,000. Fifth 780
-    # and 3,120.01, a cent more than four quarters of 780. Sixth 780 and 3,120, the most
+    # and 3,120.03, three cents more than four quarters of 780, where rounding an even
+    # split to the cent explains two. Sixth 780 and 3,120, the most
     # that four can hold: 30, and 2,340 >= 600: 300, below 780. This can't happen
     # either, because Q3 held only 620, but the checks see only the highest quarter and
     # the total, so it is paid. Seventh 0 and 1,400. Eighth 780 and 0. Ninth 780 and

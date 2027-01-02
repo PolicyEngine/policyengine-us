@@ -195,13 +195,13 @@
         # min((26 - 1) x $120, 12 x $120) = $1,440.
         la_ui: 1_440
 
-- name: Base wages one cent above the four-quarter maximum are rejected
+- name: Base wages three cents above the four-quarter maximum are rejected
   period: 2026
   input:
     people:
       claimant:
         la_ui_high_quarter_wages: 3_000
-        la_ui_base_period_wages: 12_000.01
+        la_ui_base_period_wages: 12_000.03
         weeks_unemployed: 26
     households:
       household:
@@ -210,7 +210,9 @@
   output:
     people:
       claimant:
-        # B = $12,000.01 > 4 x $3,000 = $12,000 by one cent.
+        # Rounding an even split over four quarters to the cent explains at most two cents, so
+        # three cents is the least that can't happen.
+        # B = $12,000.03 > 4 x $3,000 = $12,000 by three cents.
         # B >= $1,200 and >= $4,500, so only consistency rejects it; UI = $0.
         la_ui_monetarily_eligible: false
         la_ui: 0

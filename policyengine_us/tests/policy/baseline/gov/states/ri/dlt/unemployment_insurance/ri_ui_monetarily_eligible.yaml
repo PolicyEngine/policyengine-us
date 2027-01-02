@@ -157,22 +157,24 @@
     ri_ui_weekly_benefit_amount: 192
     ri_ui: 4_800
 
-- name: Base-period wages one cent above four times the high quarter are rejected
+- name: Base-period wages three cents above four times the high quarter are rejected
   period: 2026
   input:
     people:
       person1:
         ri_ui_high_quarter_wages: 5_000
         ri_ui_second_high_quarter_wages: 5_000
-        ri_ui_base_period_wages: 20_000.01
+        ri_ui_base_period_wages: 20_000.03
         weeks_unemployed: 26
     households:
       household:
         members: [person1]
         state_code: RI
   output:
-    # $20,000.01 >= $19,200 passes the alternate test, but B exceeds
-    # 4 x $5,000 by $0.01. The eligibility gate zeros benefits and weeks.
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # $20,000.03 >= $19,200 passes the alternate test, but B exceeds
+    # 4 x $5,000 by $0.03. The eligibility gate zeros benefits and weeks.
     ri_ui_monetarily_eligible: false
     ri_ui: 0
     ri_ui_payable_weeks: 0
