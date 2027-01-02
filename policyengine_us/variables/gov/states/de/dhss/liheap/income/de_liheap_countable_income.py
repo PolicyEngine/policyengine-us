@@ -66,7 +66,11 @@ class de_liheap_countable_income(Variable):
             "military_retirement_income",
             "retirement_distributions",
         ]
-        pay = sum(max_(person(source, period), 0) for source in pay_sources)
+        pay = np.sum(
+            [max_(person(source, period), 0) for source in pay_sources],
+            axis=0,
+            dtype=np.float64,
+        )
         counted_pay = spm_unit.sum(where(~excluded_earner, pay, 0))
         # Remove excluded members' identifiable taxes before applying the cap.
         withholding = max_(
