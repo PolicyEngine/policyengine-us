@@ -86,9 +86,13 @@ def eceap_has_prior_income(person, prior_year, parameters, rules):
                 for row in rows.values()
             ]
             if not rows:
-                # A dataset holds everybody's entry. A restored calculation has
-                # no list of entries, so only a nonzero amount counts there.
-                records |= holds_dataset_inputs(simulation)
+                # An exact-period input belongs to the sole family even
+                # when zero. With several restored units a zero may be
+                # padding for a missing row. Datasets cover every row.
+                records |= (
+                    person.spm_unit.reference_entity.count == 1
+                    or holds_dataset_inputs(simulation)
+                )
             elif group:
                 units = person.spm_unit.reference_entity.members_entity_id
                 records |= np.asarray(entered)[units % len(entered)]
@@ -204,7 +208,12 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
             & ~family_of_one
             & ~has_exact_income
             & ~verified
-            & ((unrelated_children > 0) | (income_year != year) | supplied)
+            & (
+                (unrelated_children > 0)
+                | (income_year != year)
+                | supplied
+                | (not rules)
+            )
         )
         if adjust.any():
             adjusted = eceap_countable_family_income(
@@ -213,7 +222,8 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
                 income_year,
                 parameters,
                 unrelated if policy.foster_child_family_of_one else False,
-                person("is_child", year),
+                year,
+                family_rules=rules,
             )
             annual = where(adjust, adjusted, annual)
         income = where(selected & ~has_exact_income, annual, income)

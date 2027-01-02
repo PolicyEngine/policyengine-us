@@ -1,12 +1,15 @@
 description: Georgia provides this cooling payment by income level under the Low Income Home Energy Assistance Program.
 # The matrices print one cooling amount per income level for every main heating
-# fuel.
+# fuel. The federal LIHEAP tables report no Georgia cooling benefit for
+# FY2015-19. Keep the FY2021 amounts as the existing FY2020 estimate.
 lower_income:
-  2020-10-01: 400
+  2014-10-01: 0
+  2019-10-01: 400
   2021-10-01: 450
   2023-10-01: 500
 higher_income:
-  2020-10-01: 350
+  2014-10-01: 0
+  2019-10-01: 350
   2023-10-01: 400
 metadata:
   unit: currency-USD

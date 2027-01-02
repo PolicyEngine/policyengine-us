@@ -24,7 +24,8 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
     2026, with a zero exemption amount, a married individual filing separately
     must file even with no gross income. A filer with gross income whose
     spouse heads another return counts as filing separately even if the
-    filing status says single, unless they have an EITC qualifying child.
+    filing status says single, unless they have an EITC qualifying child
+    or are a head of household living apart under section 7703(b).
     That test applies to every filer, including one who can be claimed as a
     dependent (with the section 63(c)(5) limited basic standard deduction),
     and section 6012(a)(1)(C) adds that filer's unearned income and standard
@@ -40,6 +41,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
     """
     definition_period = YEAR
     reference = (
+        "https://uscode.house.gov/us/usc/t26/s7703/#b",
         # Section 6012(f) for 2018 to 2025, and 6012(a)(1)(A) and (B) in other
         # years.
         "https://www.law.cornell.edu/uscode/text/26/6012",
@@ -90,6 +92,11 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
         # age requires one. section_6012_gross_income_thresholds sets out
         # both thresholds; the Idaho military retirement employment test
         # applies them too.
+        # Section 7703(b) still applies to section 6012 after the 2021
+        # change to the EITC's definition of a married filer.
+        unmarried_head = (
+            filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
+        ) & tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         standard_deduction_threshold, basic_threshold = (
             section_6012_gross_income_thresholds(
                 tax_unit,
@@ -100,6 +107,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
                         "eitc_childless_filer_with_spouse_on_another_return", period
                     )
                     & (gross_income > 0)
+                    & ~unmarried_head
                 ),
             )
         )

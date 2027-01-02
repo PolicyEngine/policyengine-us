@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     dc_tanf_receives_ssi,
     dc_tanf_unrelated_child,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.eligibility.dc_tanf_demographic_eligible_person import (
+    pregnancy_window,
+)
 
 # With more adults who may be relatives, the grant can be further from the law than
 # no grant at all.
@@ -77,7 +80,14 @@ class dc_tanf_applicant_needs_no_hours(Variable):
         # due within four months (ESA Policy Manual, part IV, 6.3). The yearly
         # is_pregnant doesn't tell when that is.
         related_child = child & ~dc_tanf_unrelated_child(person, period)
-        only_pregnant = ~spm_unit.any(related_child)
+        _, due = pregnancy_window(person, period)
+        dated_applicant = (
+            due
+            & member
+            & person("is_pregnant", year)
+            & person("dc_tanf_immigration_status_eligible_person", period)
+        )
+        undated_pregnancy = ~spm_unit.any(related_child | dated_applicant)
 
         # The grant for a unit with a possible relative can be too high. Without
         # countable income it's still nearer to the law than nothing. An adult who
@@ -95,7 +105,7 @@ class dc_tanf_applicant_needs_no_hours(Variable):
         return ~(
             can_get_power
             | means_left_out
-            | only_pregnant
+            | undated_pregnancy
             | unit_unsettled
             | enters_other_cash_aid(spm_unit, period)
         )

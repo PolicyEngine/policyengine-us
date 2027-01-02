@@ -163,3 +163,110 @@
     # reduced: flat 8,000 + 0 x 6,800 + 0 x 2 x 1,000 = 8,000.
     # notes: Suggestion 7c - SINGLE with 2+ dependents, addition fully suppressed.
     ma_income_tax_exemption_threshold: 8_000
+
+- name: A joint return with a claimable head has no dependent addition
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      spouse: {age: 22, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: MA}}
+  output:
+    # M.G.L. c. 62, §§ 3 and 5: $7,600 + $8,800 + 0 × $1,000 = $16,400.
+    ma_income_tax_exemption_threshold: 16_400
+
+- name: A claimable head of household keeps the dependent addition in 2019
+  period: 2019
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: MA}}
+  output:
+    # The model has no base amount before 2021, so the dependent addition stays,
+    # as on main: $6,800 + 1 × $1,000.
+    ma_income_tax_exemption_threshold: 7_800
+
+- name: A claimable head of household keeps the dependent addition in 2020
+  period: 2020
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: MA}}
+  output:
+    # The model has no base amount before 2021, so the dependent addition stays,
+    # as on main: $6,800 + 1 × $1,000.
+    ma_income_tax_exemption_threshold: 7_800
+
+- name: A claimable head of household has no dependent addition in 2021
+  period: 2021
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: MA}}
+  output:
+    # The first year with a base amount: $7,600 + $6,800 + 0 × $1,000.
+    ma_income_tax_exemption_threshold: 14_400
+
+- name: A claimable head of household has no dependent addition in 2025
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: MA}}
+  output:
+    # $7,600 + $6,800 + 0 × $1,000.
+    ma_income_tax_exemption_threshold: 14_400
+
+- name: A joint return with a claimable head keeps the dependent addition in 2017
+  period: 2017
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      spouse: {age: 22, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: MA}}
+  output:
+    # The model has no base amount before 2021, so the dependent addition stays,
+    # as on main: $8,800 + 1 × $1,000.
+    ma_income_tax_exemption_threshold: 9_800

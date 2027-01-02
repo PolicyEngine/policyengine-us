@@ -1,0 +1,256 @@
+- name: Separately billed after-school care in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &base
+    people:
+      parent: &worker {age: 35, employment_income: 60_000}
+      child: &pupil {age: 8, after_school_expenses: 2_000}
+    tax_units:
+      unit: &unit {members: &pair [parent, child]}
+    spm_units:
+      unit: {members: *pair, child_care_subsidies: 0}
+    households:
+      home: {members: *pair, state_code: VA}
+  output:
+    # $2,000 x 20%.
+    cdcc: 400.0000
+
+- name: The higher 2026 rate applies to after-school care
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *base
+  output:
+    # $2,000 x 35%.
+    cdcc: 700.0000
+
+- name: Regular and after-school care have separate bills
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {age: 8, pre_subsidy_childcare_expenses: 1_000, after_school_expenses: 1_000}
+  output:
+    # ($1,000 + $1,000) x 20%.
+    cdcc: 400.0000
+
+- name: Regular care already exhausts the one-child limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *pupil, pre_subsidy_childcare_expenses: 3_000}
+  output:
+    # min($5,000, $3,000) x 20%.
+    cdcc: 600.0000
+
+- name: Combined care one cent below the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: &near {age: 8, pre_subsidy_childcare_expenses: 2_000, after_school_expenses: 999.99}
+  output:
+    # $2,999.99 x 20%.
+    cdcc: 599.9980
+
+- name: Combined care at the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *near, after_school_expenses: 1_000}
+  output:
+    # $3,000 x 20%.
+    cdcc: 600.0000
+
+- name: Combined care one cent above the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *near, after_school_expenses: 1_000.01}
+  output:
+    # min($3,000.01, $3,000) x 20%.
+    cdcc: 600.0000
+
+- name: A twelve-year-old qualifies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *pupil, age: 12}
+  output:
+    # $2,000 x 20%.
+    cdcc: 400.0000
+
+- name: A thirteen-year-old capable of self-care does not qualify
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *pupil, age: 13}
+  output:
+    # No qualifying person, so $0 x 20%.
+    cdcc: 0.0000
+
+- name: A fourteen-year-old incapable of self-care qualifies
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: {<<: *pupil, age: 14, is_incapable_of_self_care: true}
+  output:
+    # $2,000 x 20% under the self-care exception.
+    cdcc: 400.0000
+
+- name: Two qualifying pupils share the higher limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &three
+    people:
+      parent: *worker
+      child: {age: 8, after_school_expenses: 2_500}
+      other: {age: 10, after_school_expenses: 2_500}
+    tax_units:
+      unit: {members: &trio [parent, child, other]}
+    spm_units:
+      unit: {members: *trio, child_care_subsidies: 0}
+    households:
+      home: {members: *trio, state_code: VA}
+  output:
+    # min(2 x $2,500, $6,000) x 20%.
+    cdcc: 1_000.0000
+
+- name: Joint return with no earnings for the second parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people:
+      parent: *worker
+      child: *pupil
+      other: {age: 36, employment_income: 0}
+    marital_units:
+      parents: {members: [parent, other]}
+      pupil: {members: [child]}
+  output:
+    # The lower earner limits expenses to $0.
+    cdcc: 0.0000
+
+- name: Employer assistance reduces the available expense limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: {<<: *worker, dependent_care_employer_benefits: 2_000}
+      child: {age: 8, after_school_expenses: 5_000}
+    tax_units:
+      unit: {<<: *unit, dependent_care_assistance_qualified_expenses: 2_000}
+  output:
+    # $3,000 limit less $2,000 excluded employer assistance.
+    cdcc_relevant_expenses: 1_000.0000
+
+- name: Zero after-school charges leave regular care alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      parent: *worker
+      child: &regular {age: 8, pre_subsidy_childcare_expenses: 1_000, after_school_expenses: 0}
+  output:
+    # ($1,000 + $0) x 20%.
+    cdcc: 200.0000
+
+- name: Colorado excludes both the subsidy and uncollectible charges
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, employment_income: 12_000}
+      child:
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        co_quality_rating_of_child_care_facility: 1
+        after_school_expenses: 4_800
+    households:
+      home: {members: *pair, state_code: CO}
+    tax_units: &single {unit: *unit}
+    families: *single
+    spm_units: *single
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [child]}
+  output:
+    # $4,800 - $3,881.76 - 12 x ($400 - $328.48) = $60.
+    cdcc_qualified_care_expenses: 60.0000
+    # $60 / $4,800.
+    after_school_share_paid_by_family: 0.0125
+
+- name: Unrelated families with after-school care first
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &both
+    people:
+      parent: *worker
+      child: *pupil
+      parent_b: *worker
+      child_b: *regular
+    households:
+      first: {members: *pair, state_code: VA}
+      second: {members: &pair_b [parent_b, child_b], state_code: VA}
+    tax_units: &units
+      first: *unit
+      second: {members: *pair_b}
+    families: *units
+    spm_units:
+      first: {members: *pair, child_care_subsidies: 0}
+      second: {members: *pair_b, child_care_subsidies: 0}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+  output:
+    # $2,000 x 20% and $1,000 x 20%.
+    cdcc: [400.0000, 200.0000]
+
+- name: Unrelated families with regular care first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *both
+    people:
+      parent: *worker
+      child: *regular
+      parent_b: *worker
+      child_b: *pupil
+  output:
+    # $1,000 x 20% and $2,000 x 20%.
+    cdcc: [200.0000, 400.0000]
+
+- name: Refundable credit in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *base
+  output:
+    # $60,000 is below $125,000, so min($2,000, $8,000) x 50%.
+    cdcc: 1_000.0000

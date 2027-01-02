@@ -1,0 +1,72 @@
+- name: A senior homeowner's wages determine household resources in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 73
+    employment_income: 20_000
+    assessed_property_value: 30_000
+    real_estate_taxes: 1_500
+  output:
+    # MCL 206.522(1)(c) gives $1,500 - 3.5% × $20,000 = $800.
+    mi_homestead_property_tax_credit: 800.0000
+
+- name: Michigan applies the 2017 resource brackets, senior share and credit cap separately
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI, MI, MI, MI, MI, MI]
+    age: [73, 73, 73, 73, 45, 73, 73, 40]
+    is_disabled: [false, false, false, false, true, false, false, false]
+    mi_household_resources: [20_000, 6_000, 6_000.01, 25_000, 41_000, 20_000, 20_000, 20_000]
+    real_estate_taxes: [1_500, 1_000, 1_000, 1_500, 2_000, 1_900, 1_899.99, 1_500]
+  output:
+    # MCL 206.522(1)(a)-(c) and the $1,200 cap on the 2017 MI-1040CR.
+    mi_homestead_property_tax_credit:
+      - 800.0000  # A. $1,500 - 3.5% × $20,000
+      - 820.0000  # B. $1,000 - 3% × $6,000
+      - 789.9997  # C. $1,000 - 3.5% × $6,000.01 = $789.99965
+      - 525.0000  # D. 84% × ($1,500 - 3.5% × $25,000)
+      - 565.0000  # E. $2,000 - 3.5% × $41,000
+      - 1_200.0000  # F. $1,900 - 3.5% × $20,000
+      - 1_199.9900  # G. $1,899.99 - 3.5% × $20,000
+      - 480.0000  # H. 60% × ($1,500 - 3.5% × $20,000)
+
+- name: The pre-2018 rate applies to senior, disabled and ordinary claimants in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI]
+    age: [73, 45, 40]
+    is_disabled: [false, true, false]
+    mi_household_resources: [20_000, 41_000, 20_000]
+    real_estate_taxes: [1_500, 2_000, 1_500]
+  output:
+    # $1,500 - 3.5% × $20,000 = $800, $2,000 - 3.5% × $41,000 = $565, 60% × $800 = $480.
+    mi_homestead_property_tax_credit: [800.0000, 565.0000, 480.0000]
+
+- name: The pre-2018 rate applies to senior, disabled and ordinary claimants in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI]
+    age: [73, 45, 40]
+    is_disabled: [false, true, false]
+    mi_household_resources: [20_000, 41_000, 20_000]
+    real_estate_taxes: [1_500, 2_000, 1_500]
+  output:
+    # $1,500 - 3.5% × $20,000 = $800, $2,000 - 3.5% × $41,000 = $565, 60% × $800 = $480.
+    mi_homestead_property_tax_credit: [800.0000, 565.0000, 480.0000]
+
+- name: Michigan switches all three claimants above $6,000 to 3.2 percent in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI]
+    age: [73, 45, 40]
+    is_disabled: [false, true, false]
+    mi_household_resources: [20_000, 41_000, 20_000]
+    real_estate_taxes: [1_500, 2_000, 1_500]
+  output:
+    # $1,500 - 3.2% × $20,000 = $860, $2,000 - 3.2% × $41,000 = $688, 60% × $860 = $516.
+    mi_homestead_property_tax_credit: [860.0000, 688.0000, 516.0000]

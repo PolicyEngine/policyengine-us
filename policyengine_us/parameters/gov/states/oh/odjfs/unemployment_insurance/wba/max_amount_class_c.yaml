@@ -1,6 +1,7 @@
 description: Ohio limits the weekly benefit amount for dependency class C to this amount under the Unemployment Insurance program.
 
 values:
+  2024-12-29: 810
   # 2025 amount published in the LSC Greenbook. ORC 4141.30(B)(3)
   # uprates it by the statewide average weekly wage growth, rounded down.
   # 2026: floor(810 * 1280 / 1230) = 842, below the statutory 66 2/3% ceiling.

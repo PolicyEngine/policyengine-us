@@ -50,6 +50,6 @@ def _unit_unearned_income(spm_unit, period, parameters):
             & nonparent_grandparent(person, period)
         )
         income = where((receives_ssi & ~spouse) | excluded_relative, 0, income)
-    if period.start >= (2015, 7, 1):
+    if period.start >= (2015, 1, 1):
         income = where(outside_unborn_unit(person, period, parameters), 0, income)
     return spm_unit.sum(income)

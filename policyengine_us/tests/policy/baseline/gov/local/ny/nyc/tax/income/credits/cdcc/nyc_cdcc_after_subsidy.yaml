@@ -1,0 +1,426 @@
+# IT-216 lines 3a and 23. Only the three-year-old's $500 net
+# charge counts for NYC. $500 x .31 x 1.10 x .75 = $127.875.
+# Under 45 CFR 98.20(a)(1) a court-supervised teen could receive
+# the aid. In both orders IT-216 line 3 column C allows at most the
+# toddler's $1,000 on lines 3a and 23. $1,000 x .31 x 1.10 = $341,
+# and Worksheet 2 gives $341 x 1 x .75 = $255.75. For ages 3 and 4
+# the state gets $500 x .31 x 1.10 = $170.50, with no city share at 4.
+- name: City age boundary beside a teen who could receive aid
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &parent {age: 35, employment_income: 23000}
+      a1: &three {age: 3, pre_subsidy_childcare_expenses: 1000}
+      a2: &teen {age: 14, pre_subsidy_childcare_expenses: 2000}
+      b: *parent
+      b1: &four {age: 4, pre_subsidy_childcare_expenses: 1000}
+      b2: *teen
+      c: *parent
+      c1: &two {age: 2, pre_subsidy_childcare_expenses: 1000}
+      c2: &supervised {age: 14, pre_subsidy_childcare_expenses: 2000, is_under_court_supervision: true}
+    families:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2]}
+    spm_units:
+      a: {members: [a, a1, a2], child_care_subsidies: 500}
+      b: {members: [b, b1, b2], child_care_subsidies: 500}
+      c: {members: [c, c1, c2], child_care_subsidies: 500}
+    households:
+      a: {members: [a, a1, a2], state_code: NY, in_nyc: true}
+      b: {members: [b, b1, b2], state_code: NY, in_nyc: true}
+      c: {members: [c, c1, c2], state_code: NY, in_nyc: true}
+  output:
+    ny_cdcc: [170.5000, 170.5000, 341.0000]
+    nyc_cdcc_age_restricted_expenses: [500.0000, 0.0000, 1000.0000]
+    nyc_cdcc: [127.8750, 0.0000, 255.7500]
+
+- name: Possible teen aid first leaves the other city returns unchanged
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *parent
+      c1: *two
+      c2: *supervised
+      b: *parent
+      b1: *four
+      b2: *teen
+      a: *parent
+      a1: *three
+      a2: *teen
+    families:
+      c: {members: [c, c1, c2]}
+      b: {members: [b, b1, b2]}
+      a: {members: [a, a1, a2]}
+    tax_units:
+      c: {members: [c, c1, c2]}
+      b: {members: [b, b1, b2]}
+      a: {members: [a, a1, a2]}
+    spm_units:
+      c: {members: [c, c1, c2], child_care_subsidies: 500}
+      b: {members: [b, b1, b2], child_care_subsidies: 500}
+      a: {members: [a, a1, a2], child_care_subsidies: 500}
+    households:
+      c: {members: [c, c1, c2], state_code: NY, in_nyc: true}
+      b: {members: [b, b1, b2], state_code: NY, in_nyc: true}
+      a: {members: [a, a1, a2], state_code: NY, in_nyc: true}
+  output:
+    ny_cdcc: [341.0000, 170.5000, 170.5000]
+    nyc_cdcc_age_restricted_expenses: [1000.0000, 0.0000, 500.0000]
+    nyc_cdcc: [255.7500, 0.0000, 127.8750]
+
+# IT-216 Worksheet 2: .31 x 1.10 x .75 times the capped bill
+# multiplied by line 23 / line 3a. The teenager's bill is excluded.
+# Line 3a is 1500, 8000, 5000, 10000, 12000 and 1500.
+# Line 23 is bounded above by 1000 in A and C, below by 4000 in B
+# and at most 2000 in D. E retains one third and F retains half.
+- name: Net care across age four with and without a teenager
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: &eight {age: 8, pre_subsidy_childcare_expenses: 1000}
+      a3: *teen
+      b: *parent
+      b1: {age: 2, pre_subsidy_childcare_expenses: 12000}
+      b2: {age: 8, pre_subsidy_childcare_expenses: 4000}
+      b3: &teen3 {age: 14, pre_subsidy_childcare_expenses: 3000}
+      c: *parent
+      c1: *two
+      c2: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      c3: *teen3
+      d: *parent
+      d1: {age: 2, pre_subsidy_childcare_expenses: 2000}
+      d2: &older {age: 8, pre_subsidy_childcare_expenses: 10000}
+      d3: &teen5 {age: 14, pre_subsidy_childcare_expenses: 5000}
+      e: *parent
+      e1: {age: 2, pre_subsidy_childcare_expenses: 5000}
+      e2: *older
+      e3: *teen5
+      f: *parent
+      f1: *two
+      f2: *eight
+    families: &mixed
+      a: &a {members: [a, a1, a2, a3]}
+      b: &b {members: [b, b1, b2, b3]}
+      c: &c {members: [c, c1, c2, c3]}
+      d: &d {members: [d, d1, d2, d3]}
+      e: &e {members: [e, e1, e2, e3]}
+      f: &f {members: [f, f1, f2]}
+    tax_units: *mixed
+    spm_units:
+      a: {<<: *a, child_care_subsidies: 500}
+      b: {<<: *b, child_care_subsidies: 8000}
+      c: {<<: *c, child_care_subsidies: 2000}
+      d: {<<: *d, child_care_subsidies: 2000}
+      e: {<<: *e, child_care_subsidies: 3000}
+      f: {<<: *f, child_care_subsidies: 500}
+    households:
+      a: {<<: *a, state_code: NY, in_nyc: true}
+      b: {<<: *b, state_code: NY, in_nyc: true}
+      c: {<<: *c, state_code: NY, in_nyc: true}
+      d: {<<: *d, state_code: NY, in_nyc: true}
+      e: {<<: *e, state_code: NY, in_nyc: true}
+      f: {<<: *f, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc_age_restricted_expenses: [1000.0000, 4000.0000, 1000.0000, 2000.0000, 4000.0000, 750.0000]
+    nyc_cdcc: [255.7500, 767.2500, 255.7500, 306.9000, 511.5000, 191.8125]
+
+# Only the child with a bill can receive the $500 of aid.
+# Line 23 is $500 or zero. $500 x .31 x 1.10 x .75 = $127.875.
+- name: Net care when only one qualifying child has a bill
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: {age: 8}
+      b: *parent
+      b1: {age: 2}
+      b2: *eight
+    families: &pair
+      a: &first {members: [a, a1, a2]}
+      b: &second {members: [b, b1, b2]}
+    tax_units: *pair
+    spm_units: &aid
+      a: {<<: *first, child_care_subsidies: 500}
+      b: {<<: *second, child_care_subsidies: 500}
+    households: &homes
+      a: {<<: *first, state_code: NY, in_nyc: true}
+      b: {<<: *second, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: [127.8750, 0.0000]
+
+# A federal expense input on one return fills the omitted entry with
+# zero on the other. Preserve half of $2,500 on that return.
+- name: Net care with federal expenses entered last
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people: &neighbors
+      a: *parent
+      a1: *two
+      a2: *supervised
+      b: *parent
+      b1: *two
+      b2: *supervised
+    families: *pair
+    tax_units:
+      a: *first
+      b: {<<: *second, cdcc_qualifying_childcare_expenses: 1000}
+    spm_units: *aid
+    households: *homes
+  output:
+    ny_cdcc: [852.5000, 341.0000]
+    nyc_cdcc: [319.6875, 255.7500]
+
+- name: Net care with federal expenses entered first
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people: *neighbors
+    families: *pair
+    tax_units:
+      a: {<<: *first, cdcc_qualifying_childcare_expenses: 1000}
+      b: *second
+    spm_units: *aid
+    households: *homes
+  output:
+    ny_cdcc: [341.0000, 852.5000]
+    nyc_cdcc: [255.7500, 319.6875]
+
+# Line 3a straddles the $6,000 cap. Line 23 is $6,000 / 3
+# through the cap and $6,000.01 / 3 above it. At full reimbursement
+# and beyond, line 3a and line 23 are zero.
+- name: Net care at the state cap and full reimbursement
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: &young {age: 3, pre_subsidy_childcare_expenses: 2400}
+      a2: &atFour {age: 4, pre_subsidy_childcare_expenses: 4100}
+      a3: *teen
+      b: *parent
+      b1: *young
+      b2: *atFour
+      b3: *teen
+      c: *parent
+      c1: *young
+      c2: {age: 5, pre_subsidy_childcare_expenses: 4100}
+      c3: *teen
+      d: *parent
+      d1: *two
+      d2: *eight
+      d3: *teen
+      e: *parent
+      e1: *two
+      e2: *eight
+      e3: *teen
+      f: *parent
+      f1: *two
+      f2: *eight
+    families: *mixed
+    tax_units: *mixed
+    spm_units:
+      a: {<<: *a, child_care_subsidies: 500.01}
+      b: {<<: *b, child_care_subsidies: 500}
+      c: {<<: *c, child_care_subsidies: 499.99}
+      d: {<<: *d, child_care_subsidies: 2000}
+      e: {<<: *e, child_care_subsidies: 2000.01}
+      f: {<<: *f, child_care_subsidies: 1999.99}
+    households:
+      a: {<<: *a, state_code: NY, in_nyc: true}
+      b: {<<: *b, state_code: NY, in_nyc: true}
+      c: {<<: *c, state_code: NY, in_nyc: true}
+      d: {<<: *d, state_code: NY, in_nyc: true}
+      e: {<<: *e, state_code: NY, in_nyc: true}
+      f: {<<: *f, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc_age_restricted_expenses: [2000.0000, 2000.0000, 2000.0033, 0.0000, 0.0000, 0.0050]
+    nyc_cdcc: [511.5000, 511.5000, 511.5000, 0.0000, 0.0000, 0.0013]
+
+# Half the net bill meets the $1,000 upper bound in B and the
+# $1,500 - $500 lower bound in E. Vary the older bill by a cent.
+- name: Net care at both limits on younger expenses
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: {age: 8, pre_subsidy_childcare_expenses: 1499.99}
+      b: *parent
+      b1: *two
+      b2: {age: 8, pre_subsidy_childcare_expenses: 1500}
+      c: *parent
+      c1: *two
+      c2: {age: 8, pre_subsidy_childcare_expenses: 1500.01}
+      d: *parent
+      d1: &young1500 {age: 2, pre_subsidy_childcare_expenses: 1500}
+      d2: {age: 8, pre_subsidy_childcare_expenses: 999.99}
+      e: *parent
+      e1: *young1500
+      e2: *eight
+      f: *parent
+      f1: *young1500
+      f2: {age: 8, pre_subsidy_childcare_expenses: 1000.01}
+    families: &limits
+      a: *first
+      b: *second
+      c: &third {members: [c, c1, c2]}
+      d: &fourth {members: [d, d1, d2]}
+      e: &fifth {members: [e, e1, e2]}
+      f: *f
+    tax_units: *limits
+    spm_units:
+      <<: *aid
+      c: {<<: *third, child_care_subsidies: 500}
+      d: {<<: *fourth, child_care_subsidies: 500}
+      e: {<<: *fifth, child_care_subsidies: 500}
+      f: {<<: *f, child_care_subsidies: 500}
+    households:
+      <<: *homes
+      c: {<<: *third, state_code: NY, in_nyc: true}
+      d: {<<: *fourth, state_code: NY, in_nyc: true}
+      e: {<<: *fifth, state_code: NY, in_nyc: true}
+      f: {<<: *f, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc_age_restricted_expenses: [999.9950, 1000.0000, 1000.0000, 1000.0000, 1000.0000, 1000.0050]
+
+# IT-216 Worksheet 2. Half of $8,000 is within the $2,000 to
+# $4,000 range. $6,000 x .341 x .75 x 1/2 = $767.25.
+- name: Bounded city credit with the younger child on the first return
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: &toddler4k {age: 2, pre_subsidy_childcare_expenses: 4000}
+      a2: &older4k {age: 8, pre_subsidy_childcare_expenses: 4000}
+      b: *parent
+      b1: &five {age: 5, pre_subsidy_childcare_expenses: 12000}
+    families: &returns
+      a: *first
+      b: &other {members: [b, b1]}
+    tax_units: *returns
+    spm_units: &shared_aid
+      home: &shared {members: [a, a1, a2, b, b1], child_care_subsidies: 2000}
+    households: &shared_home
+      home: {members: [a, a1, a2, b, b1], state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: [767.2500, 0.0000]
+
+- name: Bounded city credit with the younger child on the second return
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b: *parent
+      b1: *five
+      a: *parent
+      a1: *toddler4k
+      a2: *older4k
+    families: &reverse
+      b: *other
+      a: *first
+    tax_units: *reverse
+    spm_units:
+      home: {members: [b, b1, a, a1, a2], child_care_subsidies: 2000}
+    households:
+      home: {members: [b, b1, a, a1, a2], state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: [0.0000, 767.2500]
+
+# Line 23 cannot exceed the toddler's bill. Worksheet 2 gives
+# $6,000 x .341 x .75 x $1,000 / $11,000, or zero for free care.
+- name: Bounded city credit with a supervised teenager
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: *older
+      a3: {<<: *supervised, pre_subsidy_childcare_expenses: 7000}
+      b: *parent
+      b1: {age: 2, pre_subsidy_childcare_expenses: 0}
+      b2: {age: 8, pre_subsidy_childcare_expenses: 8000}
+      b3: {<<: *supervised, pre_subsidy_childcare_expenses: 9000}
+    families: &teen_returns
+      a: *a
+      b: *b
+    tax_units: *teen_returns
+    spm_units:
+      a: {<<: *a, child_care_subsidies: 2000}
+      b: {<<: *b, child_care_subsidies: 1000}
+    households:
+      a: {<<: *a, state_code: NY, in_nyc: true}
+      b: {<<: *b, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: [139.5000, 0.0000]
+
+# Line 3a for A cannot exceed $2,000. B reaches the $3,000 cap.
+- name: Bounded city credit retains separate state expense limits
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: *eight
+      b: *parent
+      b1: *five
+    families: *returns
+    tax_units: *returns
+    spm_units: *shared_aid
+    households: *shared_home
+  output:
+    ny_cdcc: [682.0000, 1023.0000]
+
+# At or above the $8,000 allocation the estimate stays $8,000 / 3.
+# One cent below it, line 23 is limited to the $1,000 toddler bill.
+- name: Bounded city credit at the allocated expense
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: *two
+      a2: &seven {age: 8, pre_subsidy_childcare_expenses: 7000}
+      a3: *supervised
+      b: *parent
+      b1: *two
+      b2: *seven
+      b3: *supervised
+      c: *parent
+      c1: *two
+      c2: *seven
+      c3: *supervised
+    families:
+      a: *a
+      b: *b
+      c: *c
+    tax_units:
+      a: {<<: *a, cdcc_qualifying_childcare_expenses: 7999.99}
+      b: {<<: *b, cdcc_qualifying_childcare_expenses: 8000}
+      c: {<<: *c, cdcc_qualifying_childcare_expenses: 8000.01}
+    spm_units:
+      a: {<<: *a, child_care_subsidies: 2000}
+      b: {<<: *b, child_care_subsidies: 2000}
+      c: {<<: *c, child_care_subsidies: 2000}
+    households:
+      a: {<<: *a, state_code: NY, in_nyc: true}
+      b: {<<: *b, state_code: NY, in_nyc: true}
+      c: {<<: *c, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc_age_restricted_expenses: [1000.0000, 2666.6667, 2666.6667]

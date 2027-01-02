@@ -1,0 +1,303 @@
+# RSMo 208.010.2(7) includes the limit and rounds each July increase
+# to the nearest nickel. Annual eligibility uses the preceding July.
+- name: Missouri individual between the published and projected limits
+  period: 2028
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_300
+  output:
+    # 6,220.50 < 6,300 < 6,220.50 × 333.918 / 323.048 rounded to 6,429.80.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri individual at the July 2027 projection
+  period: 2028
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_429.80
+  output:
+    # 6,220.50 × 333.918 / 323.048 rounds to 6,429.80.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri individual one cent above the July 2027 projection
+  period: 2028
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_429.81
+  output:
+    # 6,429.81 > 6,429.80 after rounding the CPI-U increase.
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: Missouri individual at the published July 2026 limit
+  period: 2027
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_220.50
+  output:
+    # 6,220.50 equals the Appendix J limit on January 1, 2027.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri individual one cent above the published July 2026 limit
+  period: 2027
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_220.51
+  output:
+    # 6,220.51 > 6,220.50 on January 1, 2027.
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: Missouri couple at the July 2027 projection
+  period: 2028
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_429.80}
+      b: {age: 68, ssi_countable_resources: 6_429.80}
+    tax_units:
+      joint: {members: [a, b], tax_unit_is_joint: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    # 12,441 × 333.918 / 323.048 rounds to 12,859.60 = 2 × 6,429.80.
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: Missouri couple one cent above the July 2027 projection
+  period: 2028
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_429.80}
+      b: {age: 68, ssi_countable_resources: 6_429.81}
+    tax_units:
+      joint: {members: [a, b], tax_unit_is_joint: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    # 6,429.80 + 6,429.81 = 12,859.61 > 12,859.60.
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+
+- name: Missouri couple at the published July 2026 limit
+  period: 2027
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_220.50}
+      b: {age: 68, ssi_countable_resources: 6_220.50}
+    tax_units:
+      joint: {members: [a, b], tax_unit_is_joint: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    # 2 × 6,220.50 = 12,441.00, the Appendix J limit.
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: Missouri couple one cent above the published July 2026 limit
+  period: 2027
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_220.50}
+      b: {age: 68, ssi_countable_resources: 6_220.51}
+    tax_units:
+      joint: {members: [a, b], tax_unit_is_joint: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    # 6,220.50 + 6,220.51 = 12,441.01 > 12,441.00.
+    is_optional_senior_or_disabled_asset_eligible: [false, false]
+
+- name: Missouri individual at the July 2028 projection
+  period: 2029
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_552.70
+  output:
+    # July 2027 uses CBO's annual projection. 6,429.80 × 340.3 / 333.918 rounds to 6,552.70.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri individual one cent above the July 2028 projection
+  period: 2029
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_552.71
+  output:
+    # 6,552.71 > 6,552.70 after the second July increase.
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: Kansas individual with the same savings as the Missouri applicant
+  period: 2028
+  input:
+    age: 70
+    state_code: KS
+    ssi_countable_resources: 6_300
+  output:
+    # 6,300 > 2,000.
+    is_optional_senior_or_disabled_asset_eligible: false
+
+- name: Illinois individual with the same savings as the Missouri applicant
+  period: 2028
+  input:
+    age: 70
+    state_code: IL
+    ssi_countable_resources: 6_300
+  output:
+    # 6,300 < 17,500.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri individual and couple followed by a Kansas individual
+  period: 2028
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_300}
+      b: {age: 70, ssi_countable_resources: 6_429.80}
+      c: {age: 68, ssi_countable_resources: 6_429.81}
+      d: {age: 70, ssi_countable_resources: 6_300}
+    tax_units:
+      single: {members: [a]}
+      joint: {members: [b, c], tax_unit_is_joint: true}
+      kansas: {members: [d]}
+    marital_units:
+      single: {members: [a]}
+      couple: {members: [b, c]}
+      kansas: {members: [d]}
+    households:
+      single: {members: [a], state_code: MO}
+      couple: {members: [b, c], state_code: MO}
+      kansas: {members: [d], state_code: KS}
+  output:
+    # MO 6,300 < 6,429.80, MO 12,859.61 > 12,859.60, KS 6,300 > 2,000.
+    is_optional_senior_or_disabled_asset_eligible: [true, false, false, false]
+
+- name: Kansas individual followed by the Missouri couple and individual
+  period: 2028
+  input:
+    people:
+      d: {age: 70, ssi_countable_resources: 6_300}
+      b: {age: 70, ssi_countable_resources: 6_429.80}
+      c: {age: 68, ssi_countable_resources: 6_429.81}
+      a: {age: 70, ssi_countable_resources: 6_300}
+    tax_units:
+      kansas: {members: [d]}
+      joint: {members: [b, c], tax_unit_is_joint: true}
+      single: {members: [a]}
+    marital_units:
+      kansas: {members: [d]}
+      couple: {members: [b, c]}
+      single: {members: [a]}
+    households:
+      kansas: {members: [d], state_code: KS}
+      couple: {members: [b, c], state_code: MO}
+      single: {members: [a], state_code: MO}
+  output:
+    # KS 6,300 > 2,000, MO 12,859.61 > 12,859.60, MO 6,300 < 6,429.80.
+    is_optional_senior_or_disabled_asset_eligible: [false, false, false, true]
+
+- name: Missouri individual and unrelated couple one cent below the July 2027 projections
+  period: 2028
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_429.79}
+      b: {age: 70, ssi_countable_resources: 6_429.79}
+      c: {age: 68, ssi_countable_resources: 6_429.80}
+    tax_units:
+      single: {members: [a]}
+      joint: {members: [b, c], tax_unit_is_joint: true}
+    marital_units:
+      single: {members: [a]}
+      couple: {members: [b, c]}
+    households:
+      single: {members: [a], state_code: MO}
+      couple: {members: [b, c], state_code: MO}
+  output:
+    # RSMo 208.010.2(7): multiplying 6,220.50 and 12,441 by 333.918 / 323.048
+    # gives 6,429.8089 and 12,859.6179. Each rounds to the next nickel above
+    # the respective balances of 6,429.79 and 12,859.59.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, true]
+
+- name: Missouri couples one cent below, at and one cent above the July 2028 projection
+  period: 2029
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 6_552.69}
+      b: {age: 68, ssi_countable_resources: 6_552.70}
+      c: {age: 70, ssi_countable_resources: 6_552.70}
+      d: {age: 68, ssi_countable_resources: 6_552.70}
+      e: {age: 70, ssi_countable_resources: 6_552.71}
+      f: {age: 68, ssi_countable_resources: 6_552.70}
+    tax_units:
+      below: {members: [a, b], tax_unit_is_joint: true}
+      equal: {members: [c, d], tax_unit_is_joint: true}
+      above: {members: [e, f], tax_unit_is_joint: true}
+    marital_units:
+      below: {members: [a, b]}
+      equal: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: MO}
+      equal: {members: [c, d], state_code: MO}
+      above: {members: [e, f], state_code: MO}
+  output:
+    # RSMo 208.010.2(7): 12,859.60 × 340.3 / 333.918 = 13,105.3788.
+    # The nearest nickel is 13,105.40. Only 13,105.41 exceeds it.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, true, true, false, false]
+
+- name: Missouri individual one cent below the July 2028 projection
+  period: 2029
+  input:
+    age: 70
+    state_code: MO
+    ssi_countable_resources: 6_552.69
+  output:
+    # RSMo 208.010.2(7): 6,429.80 × 340.3 / 333.918 = 6,552.6894.
+    # The nearest nickel is 6,552.70, one cent above the balance.
+    is_optional_senior_or_disabled_asset_eligible: true
+
+- name: Missouri couple qualifies at the independently rounded July 2032 projection
+  period: 2033
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 7_174.65}
+      b: {age: 68, ssi_countable_resources: 7_174.70}
+    tax_units:
+      joint: {members: [a, b], tax_unit_is_joint: true}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MO}
+  output:
+    # RSMo 208.010.2(7): after annual nickel rounding through July 2031,
+    # 14,029.70 × 372.6 / 364.3 = 14,349.3446, rounding to 14,349.35.
+    # Doubling the rounded individual limit would give only 14,349.30.
+    is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: Missouri couples one cent either side of the July 2032 projection
+  period: 2033
+  input:
+    people:
+      a: {age: 70, ssi_countable_resources: 7_174.65}
+      b: {age: 68, ssi_countable_resources: 7_174.69}
+      c: {age: 70, ssi_countable_resources: 7_174.65}
+      d: {age: 68, ssi_countable_resources: 7_174.71}
+    tax_units:
+      below: {members: [a, b], tax_unit_is_joint: true}
+      above: {members: [c, d], tax_unit_is_joint: true}
+    marital_units:
+      below: {members: [a, b]}
+      above: {members: [c, d]}
+    households:
+      below: {members: [a, b], state_code: MO}
+      above: {members: [c, d], state_code: MO}
+  output:
+    # RSMo 208.010.2(7): 14,029.70 × 372.6 / 364.3 rounds to 14,349.35.
+    # The combined balances are 14,349.34 and 14,349.36.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, false, false]

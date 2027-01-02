@@ -33,10 +33,11 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 person("taxable_interest_income", period)
                 - person("us_govt_interest_person", period),
             )
-            # An unspecified addition may be interest too.
+            # Only federally exempt interest can enter through an addition.
+            # Treasury interest already subtracted cannot absorb it.
             additions = max_(0, person("oh_other_additions", period))
-            ohio_interest = min_(
-                person("interest_income", period), ohio_interest + additions
+            ohio_interest = ohio_interest + min_(
+                additions, max_(person("tax_exempt_interest_income", period), 0)
             )
 
         if deduct_losses and period.start.year >= 2021:
@@ -63,6 +64,10 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
             if period.start.year >= 2021:
                 if source == "interest_income":
                     amount = where(known, ohio_interest, amount)
+                elif source == "estate_royalty_income":
+                    # Royalties classify part of estate income already in AGI.
+                    estate = max_(0, person("estate_income", period))
+                    amount = where(known, min_(max_(0, amount), estate), 0)
                 elif source == "non_sch_d_capital_gains":
                     amount = where(known, max_(0, amount), 0)
                 elif deduct_losses and source == "capital_gains":

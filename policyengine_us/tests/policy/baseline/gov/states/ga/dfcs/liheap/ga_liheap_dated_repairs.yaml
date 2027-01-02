@@ -1,0 +1,114 @@
+# Federal LIHEAP tables, Georgia FY2015-19: heating $310 to $350, cooling $0.
+# The existing Level I estimate is floor($70,659 x .52 x .39) = $14,329.
+# $20,000 is Level II ($310), and $10,000 is Level I ($310 + $40).
+- name: Case 1, a 35-year-old gas customer above Level I in 2018.
+  period: 2018
+  input:
+    state_code: GA
+    age: 35
+    immigration_status: CITIZEN
+    heating_type: NATURAL_GAS
+    gas_expense: 900
+    has_cooling_expense: true
+    ga_liheap_income: 20_000
+  output:
+    ga_liheap: 310
+    ga_liheap_cooling: 0
+
+- name: Case 2, the gas customer beside a lower-income customer.
+  period: 2018
+  input: &gas
+    state_code: [GA, GA]
+    age: [35, 35]
+    immigration_status: [CITIZEN, CITIZEN]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [900, 900]
+    has_cooling_expense: [true, true]
+    ga_liheap_income: [20_000, 10_000]
+  output:
+    ga_liheap: [310, 350]
+    ga_liheap_cooling: [0, 0]
+
+- name: Case 3, the lower-income gas customer first.
+  period: 2018
+  input:
+    <<: *gas
+    ga_liheap_income: [10_000, 20_000]
+  output:
+    ga_liheap: [350, 310]
+    ga_liheap_cooling: [0, 0]
+
+# The senior gets the heating maximum of $350 and no cooling payment.
+- name: Case 4, a senior and a lower-income worker in the last heating-only year.
+  period: 2019
+  input:
+    <<: *gas
+    age: [60, 35]
+  output:
+    ga_liheap: [350, 350]
+    ga_liheap_cooling: [0, 0]
+
+# Preserve the FY2020 estimate of $350 and $350 + $50 per season.
+- name: Case 5, gas customers on either side of Level I in 2020.
+  period: 2020
+  input: *gas
+  output:
+    ga_liheap: [350, 400]
+    ga_liheap_cooling: [350, 400]
+
+# FY2023 Georgia payment schedule, two people: $36,690 inclusive.
+# At age 60 the couple gets $500 + $500 = $1,000 at the ceiling.
+# $36,690 + $1 exceeds it, so both payments are zero.
+- name: Case 6, a couple aged 60 and 58 one dollar above the ceiling.
+  period: 2023
+  input: &above
+    people:
+      a: &older {age: 60, immigration_status: CITIZEN}
+      b: &younger {age: 58, immigration_status: CITIZEN}
+    spm_units:
+      first: &over
+        members: [a, b]
+        ga_liheap_income: 36_691
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_800
+        has_cooling_expense: true
+    households:
+      first: &first {members: [a, b], state_code: GA}
+  output:
+    ga_liheap_income_limit: 36_690
+    ga_liheap: 0
+    ga_liheap_cooling: 0
+
+- name: Case 7, the couple above the ceiling beside a couple at the ceiling.
+  period: 2023
+  input: &couples
+    people: {a: *older, b: *younger, c: *older, d: *younger}
+    spm_units:
+      first: *over
+      second: &at {<<: *over, members: [c, d], ga_liheap_income: 36_690}
+    households:
+      first: *first
+      second: &second {members: [c, d], state_code: GA}
+  output:
+    ga_liheap: [0, 500]
+    ga_liheap_cooling: [0, 500]
+
+- name: Case 8, the couple at the ceiling first.
+  period: 2023
+  input:
+    <<: *couples
+    spm_units: {second: *at, first: *over}
+    households: {second: *second, first: *first}
+  output:
+    ga_liheap: [500, 0]
+    ga_liheap_cooling: [500, 0]
+
+# FY2024 returns to floor(floor($95,238 x .60) x .68) = $38,856.
+# Above Level I, electricity and cooling pay $400 each.
+- name: Case 9, the same couple at $36,691 in 2024.
+  period: 2024
+  input: *above
+  output:
+    ga_liheap_income_limit: 38_856
+    ga_liheap: 400
+    ga_liheap_cooling: 400

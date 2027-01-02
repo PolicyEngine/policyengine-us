@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_dependent_c
     pay_eligible_for_care,
 )
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _before_birth,
     _receives_ssi,
 )
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_out_by_age_or_status import (
@@ -24,7 +25,8 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # OAC 340:10-3-26(2): an SSI or SSP recipient may receive support
     # for a member. If a child is excluded, the payee alone is ambiguous.
     support_received = max_(person("child_support_received", period), 0)
-    excluded_child = ~member & ~adult & ~outside
+    excluded = ~member & ~_before_birth(person, period)
+    excluded_child = excluded & ~adult & ~outside
     excluded_adult = ~member & adult & (ssi | (person("ok_ssp", period) > 0))
     support_payee = outside | (excluded_adult & ~person.spm_unit.any(excluded_child))
 
@@ -77,7 +79,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # (2): unearned income counts in full.
     unearned = person("tanf_gross_unearned_income", period) - support_received
     # (3): the needs of the spouse and of dependents outside the case.
-    needs = p.need_standard.calc(1 + person.tax_unit.sum(dependent & ~member))
+    needs = p.need_standard.calc(1 + person.tax_unit.sum(dependent & excluded))
     # (4): support paid to people outside the home.
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     share = max_(net_earned + unearned - needs - max_(support_paid, 0), 0)

@@ -120,3 +120,148 @@
     # Texas (71 FR 3848): ($9,800 + $3,400) / 12 = $1,100.
     # Territory placeholders: ($0 + $0) / 12 = $0.
     msp_fpg: [1_100, 0, 0, 0]
+
+- name: Two Pennsylvania Medicare beneficiaries switch to individual tests in July
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15_000
+        other_medical_expenses: 13_000
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_000
+        other_medical_expenses: 11_000
+        ssi_lives_in_medical_treatment_facility:
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_medicaid_pays_majority_of_care:
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: PA}
+  output:
+    # June: ($27,000 - $240) / 12 against $21,640 / 12.
+    # From July: each pension / 12 less $20 against $15,960 / 12.
+    msp_tests_as_couple:
+      2026-06: [true, true]
+      2026-07: [false, false]
+      2026-12: [false, false]
+    msp_countable_income:
+      2026-06: [2_230, 2_230]
+      2026-07: [1_230, 980]
+      2026-12: [1_230, 980]
+    msp_fpg:
+      2026-06: [1_803.33, 1_803.33]
+      2026-07: [1_330, 1_330]
+      2026-12: [1_330, 1_330]
+
+- name: Both Medicare spouses in care, both at home, and only the first spouse in care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        taxable_pension_income: 15_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      second:
+        age: 69
+        taxable_pension_income: 12_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      third: {age: 70, taxable_pension_income: 15_000}
+      fourth: {age: 69, taxable_pension_income: 12_000}
+      fifth:
+        age: 70
+        taxable_pension_income: 15_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      sixth: {age: 69, taxable_pension_income: 12_000}
+    marital_units:
+      care: {members: [first, second]}
+      home: {members: [third, fourth]}
+      apart: {members: [fifth, sixth]}
+    tax_units:
+      care: {members: [first, second]}
+      home: {members: [third, fourth]}
+      apart: {members: [fifth, sixth]}
+    households:
+      care: {members: [first, second], state_code: PA}
+      home: {members: [third, fourth], state_code: PA}
+      apart: {members: [fifth, sixth], state_code: PA}
+  output:
+    # 20 CFR 416.414(b)(2)-(3): only the last pair gets separate exclusions.
+    msp_tests_as_couple:
+      2026-07: [true, true, true, true, false, false]
+    msp_countable_income:
+      2026-07: [2_230, 2_230, 2_230, 2_230, 1_230, 980]
+    msp_fpg:
+      2026-07: [1_803.33, 1_803.33, 1_803.33, 1_803.33, 1_330, 1_330]
+
+- name: Medicare spouses without a joint SSI claim also separate when one is in care
+  period: 2026
+  input:
+    people:
+      first:
+        age: 70
+        is_medicare_eligible: true
+        taxable_pension_income: 15_000
+      second:
+        age: 62
+        is_medicare_eligible: true
+        taxable_pension_income: 12_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: PA}
+  output:
+    # Separate $20 exclusions and the individual $15,960 / 12 guideline.
+    msp_tests_as_couple:
+      2026-07: [false, false]
+    msp_countable_income:
+      2026-07: [1_230, 980]
+    msp_fpg:
+      2026-07: [1_330, 1_330]
+
+- name: A public institution does not separate two Medicare spouses for these programs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        taxable_pension_income: 26_000
+      second:
+        age: 69
+        taxable_pension_income: 9_000
+        ssi_in_public_institution_full_month: true
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: PA}
+  output:
+    # ($35,000 - $240) / 12 against $21,640 / 12.
+    msp_tests_as_couple:
+      2026-07: [true, true]
+    msp_countable_income:
+      2026-07: [2_896.67, 2_896.67]
+    msp_fpg:
+      2026-07: [1_803.33, 1_803.33]

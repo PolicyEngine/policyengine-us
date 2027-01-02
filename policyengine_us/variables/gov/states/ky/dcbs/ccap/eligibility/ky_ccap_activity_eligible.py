@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
     family_total,
+    protection_marks,
     unsettled_adult,
 )
 
@@ -18,7 +19,7 @@ class ky_ccap_activity_eligible(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=5",
     )
 
-    # Preserve the earlier model for months before June 2019.
+    # Preserve the earlier model for months before September 2016.
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ky.dcbs.ccap.eligibility
         person = spm_unit.members
@@ -37,14 +38,11 @@ class ky_ccap_activity_eligible(Variable):
             num_caretakers >= 2, couple_eligible, single_parent_eligible
         )
         is_tanf = spm_unit("is_tanf_enrolled", period)
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
-        )
+        is_protection_permanency = spm_unit.any(protection_marks(person, period))
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         return is_tanf | work_eligible | is_protection_permanency | fallback
 
-    def formula_2019_05_31(spm_unit, period, parameters):
+    def formula_2016_09(spm_unit, period, parameters):
         # 922 KAR 2:160 Section 4(1): a single parent must work an average of at
         # least 20 hours per week; a couple must work an average of at least 40
         # combined hours per week with the lesser-working adult averaging at least
@@ -89,11 +87,11 @@ class ky_ccap_activity_eligible(Variable):
         filer = person("is_tax_unit_head_or_spouse", period.this_year)
         work_eligible = where(with_all == without, with_all, works_enough(filer))
         is_tanf = spm_unit("is_tanf_enrolled", period)
-        marked = person("is_in_foster_care", period) | person(
-            "receives_or_needs_protective_services", period.this_year
-        )
-        is_protection_permanency = family_total(spm_unit, period, marked) > 0
+        marked = protection_marks(person, period)
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
+        if (period.start.year, period.start.month) < (2019, 6):
+            return is_tanf | work_eligible | spm_unit.any(marked) | fallback
+        is_protection_permanency = family_total(spm_unit, period, marked) > 0
         # The funded worker input already certifies Section 4(1) compliance.
         verified_activity = spm_unit(
             "ky_ccap_child_care_worker_exclusion_applies", period

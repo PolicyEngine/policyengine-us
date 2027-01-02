@@ -28,12 +28,31 @@ class mt_non_medical_itemized_deductions_indiv(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mt.tax.income.deductions.itemized
-        # Since we only compute the federal charitable deduction at the tax unit level,
-        # we will split the value between each spouse
-        charitable_deduction = (
-            person.tax_unit("charitable_deduction", period) * p.spouse_allocation_rate
-        )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        share = p.spouse_allocation_rate
+        # Worksheet VI-IDL limits each column separately. Attribute the
+        # federal deduction by gifts, keeping the joint split if unknown.
+        if period.start.year >= 2017 and p.limitation.rate:
+            gifts = head_or_spouse * add(
+                person,
+                period,
+                [
+                    "resolved_charitable_cash_donations_50_pct",
+                    "resolved_charitable_cash_donations_non_50_pct",
+                    "resolved_charitable_non_cash_donations_50_pct",
+                    "resolved_charitable_non_cash_donations_non_50_pct",
+                    "resolved_charitable_capital_gain_donations_50_pct",
+                    "resolved_charitable_capital_gain_donations_non_50_pct",
+                ],
+            )
+            total_gifts = person.tax_unit.sum(gifts)
+            share = np.divide(
+                gifts,
+                total_gifts,
+                out=np.full_like(gifts, share),
+                where=total_gifts > 0,
+            )
+        charitable_deduction = person.tax_unit("charitable_deduction", period) * share
         # The interest deduction is the sum of mortagage and investment interest expenses
         investment_interest = person("investment_interest_expense", period)
         # Montana allows the mortgage interest federal law allows, so interest

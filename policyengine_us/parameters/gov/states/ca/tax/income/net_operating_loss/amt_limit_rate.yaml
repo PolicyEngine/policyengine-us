@@ -1,0 +1,10 @@
+description: California limits the alternative minimum tax net operating loss deduction to this share of income before the loss.
+values:
+  2020-01-01: 0.9
+metadata:
+  unit: /1
+  period: year
+  label: California alternative minimum tax net operating loss limit rate
+  reference:
+    - title: 2025 Schedule P (540) instructions, line 20
+      href: https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html

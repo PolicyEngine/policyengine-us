@@ -453,3 +453,90 @@
     # Half of SE tax = 3,532.3875; earned income limit = 46,467.6125.
     # The filer deducts min(6,000, 46,467.6125) = 6,000.
     self_employed_health_insurance_ald_person: 6_000
+
+- &married_student
+  name: A married student claimed by a parent can join a spouse's subsidized plan across returns
+  period: 2025
+  input: &student_home
+    people:
+      parent: &parent {age: 50, employment_income: 80_000}
+      student: &student
+        age: 22
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_self_employed: true
+        self_employment_income: 3_000
+        medicare_part_b_premiums_reported: 2_220
+      spouse: &family_offer
+        age: 24
+        offered_aca_disqualifying_esi: true
+        esi_family_coverage_offered: true
+    tax_units:
+      return1: {members: [parent, student]}
+      return2: {members: [spouse]}
+    marital_units:
+      single: {members: [parent]}
+      couple: {members: [student, spouse]}
+    households:
+      home: {members: [parent, student, spouse], state_code: TX}
+  output:
+    # 26 USC 162(l)(2)(B) excludes all 12 months of Part B premiums.
+    # $2,220 - 12 x $185 = $0. Neither other adult pays premiums.
+    self_employed_health_insurance_employer_plan_eligible: [false, true, true]
+    self_employed_health_insurance_ald_person: [0.0000, 0.0000, 0.0000]
+
+- <<: *married_student
+  name: A married student whose spouse has only an individual offer keeps the deduction
+  input:
+    <<: *student_home
+    people:
+      parent: *parent
+      student: *student
+      spouse: &individual_offer {age: 24, offered_esi: true, esi_family_coverage_offered: false}
+  output:
+    # No months barred. Form 7206 line 14 allows the smaller of $2,220
+    # and $3,000 - $3,000 x 0.9235 x 0.153 / 2 = $2,788.05675.
+    self_employed_health_insurance_employer_plan_eligible: [false, false, true]
+    self_employed_health_insurance_ald_person: [0.0000, 2220.0000, 0.0000]
+
+- <<: *married_student
+  name: A married student with family access precedes an unrelated student without access
+  input: &two_homes
+    people:
+      p1: *parent
+      d1: *student
+      s1: *family_offer
+      p2: *parent
+      d2: *student
+      s2: *individual_offer
+    tax_units:
+      first: {members: [p1, d1]}
+      second: {members: [s1]}
+      third: {members: [p2, d2]}
+      fourth: {members: [s2]}
+    marital_units:
+      single1: {members: [p1]}
+      couple1: {members: [d1, s1]}
+      single2: {members: [p2]}
+      couple2: {members: [d2, s2]}
+    households:
+      home1: {members: [p1, d1, s1], state_code: TX}
+      home2: {members: [p2, d2, s2], state_code: TX}
+  output:
+    # Only the first spouse supplies an ACA offer. As above, $0 then $2,220.
+    self_employed_health_insurance_ald_person: [0.0000, 0.0000, 0.0000, 0.0000, 2220.0000, 0.0000]
+
+- <<: *married_student
+  name: A married student without family access precedes an unrelated student with access
+  input:
+    <<: *two_homes
+    people:
+      p1: *parent
+      d1: *student
+      s1: *individual_offer
+      p2: *parent
+      d2: *student
+      s2: *family_offer
+  output:
+    # The same deductions in reverse order, $2,220 then $0.
+    self_employed_health_insurance_ald_person: [0.0000, 2220.0000, 0.0000, 0.0000, 0.0000, 0.0000]
