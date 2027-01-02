@@ -1,0 +1,59 @@
+# O.C.G.A. § 48-7-27(a)(11.3), HB 223 (2025) Section 2-1, subtracts Hurricane
+# Helene agricultural disaster relief payments for tax years 2025 through
+# 2029. The payments are entered as miscellaneous income so that federal AGI
+# has no self-employment tax deduction and stays easy to check by hand.
+- name: Case 1, Hurricane Helene relief payments are not subtracted in 2024.
+  period: 2024
+  input:
+    state_code: GA
+    employment_income: 40_000
+    miscellaneous_income: 10_000
+    ga_hurricane_helene_disaster_relief_payments: 10_000
+  output:
+    ga_subtractions: 0
+    ga_agi: 50_000
+
+- name: Case 2, Hurricane Helene relief payments are subtracted in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    employment_income: 40_000
+    miscellaneous_income: 10_000
+    ga_hurricane_helene_disaster_relief_payments: 10_000
+  output:
+    # Federal AGI = 40,000 + 10,000 = 50,000; Georgia AGI = 50,000 - 10,000 = 40,000
+    ga_subtractions: 10_000
+    ga_agi: 40_000
+
+- name: Case 3, Hurricane Helene relief payments are subtracted in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    employment_income: 40_000
+    miscellaneous_income: 10_000
+    ga_hurricane_helene_disaster_relief_payments: 10_000
+  output:
+    ga_subtractions: 10_000
+    ga_agi: 40_000
+
+- name: Case 4, Hurricane Helene relief payments are subtracted in 2029.
+  period: 2029
+  input:
+    state_code: GA
+    employment_income: 40_000
+    miscellaneous_income: 10_000
+    ga_hurricane_helene_disaster_relief_payments: 10_000
+  output:
+    ga_subtractions: 10_000
+    ga_agi: 40_000
+
+- name: Case 5, Hurricane Helene relief payments are not subtracted in 2030.
+  period: 2030
+  input:
+    state_code: GA
+    employment_income: 40_000
+    miscellaneous_income: 10_000
+    ga_hurricane_helene_disaster_relief_payments: 10_000
+  output:
+    ga_subtractions: 0
+    ga_agi: 50_000

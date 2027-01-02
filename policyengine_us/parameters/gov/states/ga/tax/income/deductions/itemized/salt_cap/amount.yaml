@@ -1,0 +1,26 @@
+description: Georgia removes the state and local tax deduction above this amount from federal itemized deductions, based on filing status.
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: year
+  label: Georgia itemized deduction state and local tax cap
+  breakdown:
+    - filing_status
+  reference:
+    - title: Georgia HB 1437 (2022), Section 2-4, amending O.C.G.A. § 48-7-27(b)(3)
+      href: https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=9
+    - title: 2026 IT-511 Individual Income Tax Booklet, Lines 12a-c
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=17
+SINGLE:
+  2024-01-01: 10_000
+JOINT:
+  2024-01-01: 10_000
+SEPARATE:
+  2024-01-01: 5_000
+HEAD_OF_HOUSEHOLD:
+  2024-01-01: 10_000
+SURVIVING_SPOUSE:
+  # O.C.G.A. § 48-7-27(b)(3) names no amount for a qualifying surviving
+  # spouse. The 2026 IT-511 (Lines 12a-c) applies $10,000 to every filer but
+  # a married filer filing separately, so the model uses $10,000.
+  2024-01-01: 10_000

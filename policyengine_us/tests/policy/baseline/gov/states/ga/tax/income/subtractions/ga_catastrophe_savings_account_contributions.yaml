@@ -1,0 +1,37 @@
+- name: Case 1, catastrophe savings account contributions and interest reduce Georgia AGI in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    employment_income: 50_000
+    taxable_interest_income: 100
+    ga_catastrophe_savings_account_contributions: 2_000
+    ga_catastrophe_savings_account_interest: 100
+  output:
+    # Federal AGI = 50,000 + 100 = 50,100
+    # Subtractions = 2,000 + 100 = 2,100; Georgia AGI = 50,100 - 2,100 = 48,000
+    ga_subtractions: 2_100
+    ga_agi: 48_000
+
+- name: Case 2, catastrophe savings account contributions and interest give no subtraction in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    employment_income: 50_000
+    taxable_interest_income: 100
+    ga_catastrophe_savings_account_contributions: 2_000
+    ga_catastrophe_savings_account_interest: 100
+  output:
+    # HB 511 applies from 2026: Georgia AGI = federal AGI = 50,100
+    ga_subtractions: 0
+    ga_agi: 50_100
+
+- name: Case 3, contributions alone still reduce Georgia AGI in 2029.
+  period: 2029
+  input:
+    state_code: GA
+    employment_income: 50_000
+    ga_catastrophe_savings_account_contributions: 2_000
+  output:
+    # The subtraction has no end date: 50,000 - 2,000 = 48,000
+    ga_subtractions: 2_000
+    ga_agi: 48_000

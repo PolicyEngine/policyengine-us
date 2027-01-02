@@ -47,7 +47,7 @@
   output:
     ga_retirement_income_exclusion_retirement_income: 30_000
 
-- name: GA 2024 military retirement pay reduced by under-62 exclusion plus survivor pay
+- name: GA 2024 military retirement pay reduced by under-62 exclusion, with survivor pay excluded separately
   period: 2024
   input:
     state_code: GA
@@ -56,7 +56,9 @@
     military_retirement_pay: 40_000
     military_retirement_pay_survivors: 5_000
   output:
-    ga_retirement_income_exclusion_retirement_income: 27_500
+    # 40,000 - 17,500 = 22,500. O.C.G.A. § 48-7-27(a)(5)(E)(ii) excludes the
+    # 5,000 survivor annuity through ga_veteran_survivor_income_exclusion.
+    ga_retirement_income_exclusion_retirement_income: 22_500
 
 - name: Georgia bond interest is exempt while taxable interest counts for a 1956-born filer
   period: 2026

@@ -1,0 +1,11 @@
+description: Georgia removes the state and local tax deduction above a cap from federal itemized deductions if this is true.
+values:
+  0000-01-01: false
+  2024-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Georgia itemized deduction state and local tax cap in effect
+  reference:
+    - title: "Georgia HB 1437 (2022), Sections 2-4 and 5-1(a), amending O.C.G.A. § 48-7-27(b)(3) #page 9,13"
+      href: https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=9

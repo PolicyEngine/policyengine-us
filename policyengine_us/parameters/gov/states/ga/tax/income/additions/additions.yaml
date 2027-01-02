@@ -1,10 +1,17 @@
 description: Georgia adds these variables to the federal taxable income when computing the state taxable income.
+# Georgia HB 511 (2025) adds taxable catastrophe savings account amounts
+# (O.C.G.A. section 48-7-28.5(d)(3) and (e)) from tax year 2026.
 values:
   2021-01-01:
     - form_4972_lumpsum_distributions
     - ga_other_additions
     - net_operating_loss_deduction
     - ga_non_georgia_municipal_bond_interest
+  2026-01-01:
+    - form_4972_lumpsum_distributions
+    - ga_other_additions
+    - ga_non_georgia_municipal_bond_interest
+    - ga_catastrophe_savings_account_taxable_distributions
 
 metadata:
   unit: list
@@ -18,3 +25,7 @@ metadata:
       href: https://www.zillionforms.com/2021/I2122607361.PDF
     - title: 2022 Official Code of Georgia Annotated | CH7 Income Taxes | § 48-7-27
       href: https://law.justia.com/codes/georgia/2022/title-48/chapter-7/article-2/section-48-7-27/
+    - title: "Georgia HB 511 (2025), Sections 1-2 adding O.C.G.A. § 48-7-28.5(d)(3) and (e) - catastrophe savings account #page 3-4"
+      href: https://gov.georgia.gov/document/2025-signed-legislation/hb-511/download#page=3
+    - title: 2026 IT-511 Individual Income Tax Booklet, Catastrophe Savings Account
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=26

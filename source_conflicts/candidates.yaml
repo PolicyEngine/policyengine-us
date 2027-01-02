@@ -6377,7 +6377,7 @@ candidates:
   program: income-tax
   years:
     from: 2025
-    to: 2025
+    to: 2026
     type: tax
   question: Does Georgia's 2010 amendment exclude a claimable but unclaimed filer from the low-income credit?
   sources:
@@ -6387,6 +6387,9 @@ candidates:
   - kind: instructions
     citation: 2025 IT-511, line 17 eligibility, page 17
     url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17
+  - kind: instructions
+    citation: 2026 IT-511, line 17 eligibility, page 18
+    url: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=18
   - kind: guidance
     citation: Georgia Department of Revenue, Low Income Tax Credit
     url: https://dor.georgia.gov/low-income-tax-credit
@@ -6402,15 +6405,16 @@ candidates:
     - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10050
+    - https://github.com/PolicyEngine/policyengine-us/pull/13889
   state: ruled
   note: Read the 2010 amendment to reach claimable filers whom nobody claims; a claimed filer nearly always already
-    could be claimed. DOR's 2025 IT-511 supports this reading. PE-US excludes the claimable filer and gives $0;
-    the literal disjunction gives $26.
+    could be claimed. DOR's 2025 and 2026 IT-511 booklets support this reading. PE-US excludes the claimable filer
+    and gives $0; the literal disjunction gives $26.
 - id: us-ga:low-income-credit-food-stamp-recipients
   program: income-tax
   years:
     from: 2025
-    to: 2025
+    to: 2026
     type: tax
   question: Can a filer who received food stamps during the year claim Georgia's low-income credit?
   sources:
@@ -6420,6 +6424,9 @@ candidates:
   - kind: instructions
     citation: 2025 IT-511, line 17 eligibility, page 17
     url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17
+  - kind: instructions
+    citation: 2026 IT-511, line 17 eligibility, page 18
+    url: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=18
   - kind: guidance
     citation: Georgia Department of Revenue, Low Income Tax Credit
     url: https://dor.georgia.gov/low-income-tax-credit
@@ -6435,8 +6442,9 @@ candidates:
     - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12415
+    - https://github.com/PolicyEngine/policyengine-us/pull/13889
   state: ruled
-  note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
+  note: The 2026 IT-511 still does not mention food stamps. PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
     receipt (`receives_snap`).
 - id: us-ga:low-income-credit-from-age-65
   program: income-tax
@@ -6536,6 +6544,37 @@ candidates:
   note: PE-US counts positive wages, self-employment profit, farm profit or a partner's net earnings, each before
     any loss from another source. The Georgia statute imports no federal definition of earned income, and no
     Department of Revenue source for this refund addresses netting. Nobody has ruled on this choice.
+- id: us-ga:itemized-other-state-income-tax-addback
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Do Georgia itemizers still remove income taxes paid to other states from their itemized deductions
+    from 2024?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7-27(b)(3), HB 1437 (2022) sections 2-4 and 5-1(a), lines 189-198 and 283-286
+    url: https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=9
+  - kind: instructions
+    citation: 2026 IT-511, Lines 12a-c, page 17
+    url: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=17
+  readings:
+    statute: HB 1437 struck the add-back of income taxes imposed by any jurisdiction other than Georgia and put in
+      its place the section 164 deduction above $10,000 ($5,000 married filing separately), from 2024.
+    other: The booklet applies the $10,000 limit and also has itemizers remove other-state income taxes on Line
+      12b, prorated to the federal cap of $40,400 ($20,200 married filing separately).
+  example: In 2026, full-year resident joint filers itemize $35,000, made up of $20,000 of mortgage interest,
+    $5,000 of gifts to charity, $6,000 of property tax and $4,000 of income tax paid to another state. Georgia
+    itemized deductions are $35,000 under the statute versus $31,000 under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/deductions/ga_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13889
+  state: unreviewed
+  note: PE-US removes only the section 164 deduction above the cap. ga_itemized_deductions_adjustment stays an
+    input for the other Line 12b items, such as investment interest for income Georgia exempts.
 - id: us-ga:liheap-subsidized-renter-energy-burden
   program: liheap
   years:

@@ -9,7 +9,8 @@ class ga_ctc_potential(Variable):
     definition_period = YEAR
     defined_for = StateCode.GA
     reference = (
-        "https://legiscan.com/GA/text/HB136/id/3204611/Georgia-2025-HB136-Enrolled.pdf#page=2",
+        # O.C.G.A. § 48-7-29.27, HB 136 (2025) Section 1-2
+        "https://gov.georgia.gov/document/2025-signed-legislation/hb-136/download#page=3",
     )
 
     def formula(tax_unit, period, parameters):

@@ -49,3 +49,162 @@
     state_code: GA
   output:
     ga_deductions: 0
+
+# O.C.G.A. § 48-7-27(b)(3), as amended by HB 1437 (2022) Section 2-4, removes
+# the section 164 deduction above $10,000 ($5,000 married filing separately)
+# from Georgia itemized deductions from 2024.
+- name: Joint itemizers in 2026 remove state and local taxes above $10,000.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 200_000
+      spouse:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 30_000
+        interest_deduction: 20_000
+        charitable_deduction: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: GA
+  output:
+    adjusted_gross_income: 200_000
+    # 30,000 is under the 2026 federal cap of 40,400 for joint filers.
+    salt_deduction: 30_000
+    # 30,000 + 20,000 + 5,000 = 55,000, with no section 68 reduction.
+    itemized_taxable_income_deductions: 55_000
+    # 55,000 - (30,000 - 10,000) = 35,000
+    ga_deductions: 35_000
+
+- name: The state and local tax add-back comes before the Georgia itemized adjustment.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 200_000
+      spouse:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 30_000
+        interest_deduction: 20_000
+        charitable_deduction: 5_000
+        ga_itemized_deductions_adjustment: 1_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: GA
+  output:
+    # 55,000 - 20,000 - 1,000 = 34,000
+    ga_deductions: 34_000
+
+- name: A married filer filing separately with state and local taxes at the $5,000 limit removes nothing.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 5_000
+        interest_deduction: 10_000
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    salt_deduction: 5_000
+    itemized_taxable_income_deductions: 15_000
+    ga_deductions: 15_000
+
+- name: A married filer filing separately removes state and local taxes above $5,000.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SEPARATE
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 8_000
+        interest_deduction: 10_000
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    # 8,000 is under the 2026 federal cap of 20,200 for separate filers.
+    salt_deduction: 8_000
+    itemized_taxable_income_deductions: 18_000
+    # 18,000 - (8,000 - 5,000) = 15,000
+    ga_deductions: 15_000
+
+- name: A qualifying surviving spouse removes state and local taxes above $10,000.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 100_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SURVIVING_SPOUSE
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 12_000
+        interest_deduction: 10_000
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    salt_deduction: 12_000
+    itemized_taxable_income_deductions: 22_000
+    # 22,000 - (12,000 - 10,000) = 20,000
+    ga_deductions: 20_000
+
+- name: Joint itemizers in 2023 keep their federal itemized deductions.
+  period: 2023
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 200_000
+      spouse:
+        age: 45
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        tax_unit_itemizes: true
+        state_and_local_sales_or_income_tax: 30_000
+        interest_deduction: 20_000
+        charitable_deduction: 5_000
+    households:
+      household:
+        members: [head, spouse]
+        state_code: GA
+  output:
+    # The federal cap holds the deduction to 10,000.
+    salt_deduction: 10_000
+    # 10,000 + 20,000 + 5,000 = 35,000
+    itemized_taxable_income_deductions: 35_000
+    ga_deductions: 35_000

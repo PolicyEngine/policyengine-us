@@ -6,5 +6,7 @@ metadata:
   period: year
   label: Georgia child tax credit amount
   reference:
-    - title: House Bill 136 # Establishes the CTC for tax year 2026.
-      href: https://legiscan.com/GA/text/HB136/id/3204611/Georgia-2025-HB136-Enrolled.pdf#page=2
+    - title: Georgia HB 136 (2025), Section 1-2 adding O.C.G.A. § 48-7-29.27(b)
+      href: https://gov.georgia.gov/document/2025-signed-legislation/hb-136/download#page=3
+    - title: 2026 IT-511 Individual Income Tax Booklet, Form IND-CR 215, Line 2
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=69

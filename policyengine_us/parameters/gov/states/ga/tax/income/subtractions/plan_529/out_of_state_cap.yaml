@@ -1,0 +1,38 @@
+description: Georgia caps the subtraction for contributions to other states' qualified tuition programs at this amount per beneficiary, based on filing status.
+metadata:
+  propagate_metadata_to_children: true
+  label: Georgia out-of-state 529 plan contribution subtraction cap per beneficiary
+  period: year
+  unit: currency-USD
+  breakdown:
+    - filing_status
+  reference:
+    - title: "O.C.G.A. § 48-7-27(a)(11.5)(B)-(D), as added by Georgia SB 556 (2026), Section 5-2 #page 16-17"
+      href: https://www.legis.ga.gov/api/legislation/document/20252026/249223#page=16
+    - title: "2026 IT-511 Individual Income Tax Booklet, Qualified Tuition Programs #page 9,26"
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=9
+
+# SB 556 Section 5-2 allows this subtraction for taxable years 2026 through
+# 2030 only. The statute sets $2,000 on a single or separate return and $4,000
+# on a joint return; heads of household and qualifying surviving spouses take
+# the single-return amount, as the booklet lists for heads of household.
+SINGLE:
+  2000-01-01: 0
+  2026-01-01: 2_000
+  2031-01-01: 0
+SEPARATE:
+  2000-01-01: 0
+  2026-01-01: 2_000
+  2031-01-01: 0
+HEAD_OF_HOUSEHOLD:
+  2000-01-01: 0
+  2026-01-01: 2_000
+  2031-01-01: 0
+SURVIVING_SPOUSE:
+  2000-01-01: 0
+  2026-01-01: 2_000
+  2031-01-01: 0
+JOINT:
+  2000-01-01: 0
+  2026-01-01: 4_000
+  2031-01-01: 0

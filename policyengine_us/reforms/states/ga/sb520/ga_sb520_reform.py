@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.states.ga.tax.income.deductions.ga_deductions import (
+    ga_itemized_deductions,
+)
 
 
 def create_ga_sb520() -> Reform:
@@ -63,11 +66,11 @@ def create_ga_sb520() -> Reform:
             # SB 520 Section 4 eliminates the option to itemize - standard deduction only
             sb520_deduction = tax_unit("ga_standard_deduction", period)
 
-            # Baseline: itemize if federal itemizes
+            # Baseline: itemize if federal itemizes, with the same Georgia
+            # itemized deductions as the baseline ga_deductions.
             itemizes = tax_unit("tax_unit_itemizes", period)
             sd = tax_unit("ga_standard_deduction", period)
-            p = parameters(period).gov.irs.deductions
-            itemized = add(tax_unit, period, p.itemized_deductions)
+            itemized = ga_itemized_deductions(tax_unit, period, parameters)
             baseline_deduction = where(itemizes, itemized, sd)
 
             return where(sb520_active, sb520_deduction, baseline_deduction)

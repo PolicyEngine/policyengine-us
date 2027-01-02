@@ -22,6 +22,13 @@ class ga_s_corp_income_without_material_participation(Variable):
         "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=24",
         # PDF pages 24, 48
         "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=24",
+        # Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1 counts S corporation income
+        # as earned only with material participation by the taxpayer or spouse.
+        "https://rules.sos.ga.gov/gac/560-7-4-.02",
+        # 2026 Schedule 1, page 2, line 13: "Rental, Royalty, Partnership, S
+        # Corp, etc." The 2026 instructions drop the line 2 sentence; the rule
+        # above still applies.
+        "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=50",
     )
 
 
@@ -33,7 +40,6 @@ class ga_retirement_exclusion_line_13_s_corp_income(Variable):
     definition_period = YEAR
     defined_for = StateCode.GA
     reference = ga_s_corp_income_without_material_participation.reference
-    end = "2025-12-31"
 
     def formula_2021(person, period, parameters):
         amount = person("ga_s_corp_income_without_material_participation", period)

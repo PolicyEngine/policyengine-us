@@ -16,9 +16,17 @@ metadata:
     href: https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download#page=24
   - title: 2025 IT-511 Individual Income Tax Booklet, Page 24
     href: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=24
-  - title: Georgia Rule 560-7-4-.02(3), (4)(b) and (6), Retirement Income Exclusion
-    href: https://www.law.cornell.edu/regulations/georgia/Ga-Comp-R-Regs-R-560-7-4-.02
+  - title: Ga. Comp. R. & Regs. 560-7-4-.02(3), (4)(b) and (6), Procedures Governing Retirement Income Exclusion
+    href: https://rules.sos.ga.gov/gac/560-7-4-.02
+  - title: 2026 IT-511 Individual Income Tax Booklet, Schedule 1, Page 2, Lines 6-13
+    href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=50
 values:
+  # O.C.G.A. § 48-7-27(a)(5)(E)(ii) excludes income a surviving family member
+  # receives based on a deceased veteran's service record at any age, so
+  # military_retirement_pay_survivors is subtracted in full through
+  # ga_veteran_survivor_income_exclusion and is not retirement income here.
+  # S corporation income on line 13 is added in
+  # ga_retirement_income_exclusion_retirement_income.
   # Under Rule 560-7-4-.02(3) and (6), only income included for Georgia
   # tax qualifies from 2011, before the first cited worksheet. The federal
   # repeal first affects alimony receipts in 2019.
@@ -36,7 +44,7 @@ values:
   - taxable_sep_distributions
   - keogh_distributions
   - taxable_roth_conversions
-  - military_retirement_pay_survivors
+  - ga_retirement_exclusion_countable_partnership_income
   2019-01-01:
   - taxable_interest_income
   - ga_non_georgia_municipal_bond_interest
@@ -52,4 +60,5 @@ values:
   - taxable_sep_distributions
   - keogh_distributions
   - taxable_roth_conversions
-  - military_retirement_pay_survivors
+  # Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1, Schedule 1, page 2, line 13.
+  - ga_retirement_exclusion_countable_partnership_income

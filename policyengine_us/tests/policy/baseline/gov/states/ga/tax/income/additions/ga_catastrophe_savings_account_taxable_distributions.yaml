@@ -1,0 +1,33 @@
+- name: Case 1, taxable catastrophe savings account distributions increase Georgia AGI in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    employment_income: 50_000
+    ga_catastrophe_savings_account_taxable_distributions: 1_500
+  output:
+    # Georgia AGI = 50,000 + 1,500 = 51,500
+    ga_additions: 1_500
+    ga_agi: 51_500
+
+- name: Case 2, catastrophe savings account distributions are not added in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    employment_income: 50_000
+    ga_catastrophe_savings_account_taxable_distributions: 1_500
+  output:
+    ga_additions: 0
+    ga_agi: 50_000
+
+- name: Case 3, contributions and a taxable distribution in the same year.
+  period: 2026
+  input:
+    state_code: GA
+    employment_income: 50_000
+    ga_catastrophe_savings_account_contributions: 2_000
+    ga_catastrophe_savings_account_taxable_distributions: 1_500
+  output:
+    # Georgia AGI = 50,000 + 1,500 - 2,000 = 49,500
+    ga_additions: 1_500
+    ga_subtractions: 2_000
+    ga_agi: 49_500

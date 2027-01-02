@@ -1,0 +1,81 @@
+# O.C.G.A. § 48-7-27(a)(5)(E)(ii) excludes income a surviving family member
+# receives based on a deceased veteran's service record, at any age.
+- name: A 40-year-old survivor subtracts the full survivor annuity.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 50_000
+        military_retirement_pay_survivors: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    ga_veteran_survivor_income_exclusion: 20_000
+    ga_retirement_exclusion: 0
+    adjusted_gross_income: 70_000
+    ga_subtractions: 20_000
+    # 70,000 - 20,000 = 50,000
+    ga_agi: 50_000
+    # 50,000 - 15,000 standard deduction = 35,000
+    ga_taxable_income: 35_000
+    # 35,000 * 4.99% = 1,746.50
+    ga_income_tax_before_non_refundable_credits: 1_746.5
+
+- name: A 66-year-old survivor subtracts the annuity apart from the retirement exclusion.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 66
+        taxable_pension_income: 10_000
+        military_retirement_pay_survivors: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: GA
+  output:
+    ga_veteran_survivor_income_exclusion: 20_000
+    # The pension alone counts toward the retirement exclusion.
+    ga_retirement_exclusion: 10_000
+    ga_subtractions: 30_000
+    ga_agi: 0
+
+- name: The survivor annuity is subtracted from 2021.
+  period: 2021
+  input:
+    state_code: GA
+    age: 40
+    military_retirement_pay_survivors: 20_000
+  output:
+    ga_veteran_survivor_income_exclusion: 20_000
+
+- name: A dependent's survivor annuity is not subtracted on the filer's return.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        is_tax_unit_head: true
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        military_retirement_pay_survivors: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: GA
+  output:
+    ga_veteran_survivor_income_exclusion: 0
