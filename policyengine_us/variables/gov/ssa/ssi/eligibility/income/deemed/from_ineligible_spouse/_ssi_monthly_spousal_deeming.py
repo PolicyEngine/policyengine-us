@@ -29,7 +29,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
 
 
 def ssi_spouse_deemed_earned_income(
-    person, period, parameters, earned_income=None, allocations=None
+    person, period, parameters, earned_income=None, allocations=None, *, unearned_income=None
 ):
     """The spouse's earnings after support paid, the student exclusion and allocations.
 
@@ -41,7 +41,7 @@ def ssi_spouse_deemed_earned_income(
     # First, (a) determine the ineligible spouse's income, less the support
     # the spouse pays (416.1161(a)(10)).
     unearned, earned = ineligible_spouse_income_after_support(
-        person, period, earned=earned_income
+        person, period, earned=earned_income, unearned=unearned_income
     )
     if earned_income is None and has_input_for_period(
         person.simulation, "monthly_employment_income", period
@@ -270,12 +270,45 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
 
 def _wage_budget(person, period, parameters, spouse, budget):
     wages = _monthly_earned_income(person, period, spouse, budget)
-    earned = ssi_spouse_deemed_earned_income(person, period, parameters, wages)
+    year = budget.this_year
+    unearned = spouse_unearned = None
+    if year != period.this_year:
+        # The annual sources include totals that can be supplied in parts.
+        sources = parameters(year).gov.ssa.ssi.income.sources.unearned
+        inputs = (
+            "ssi_unearned_income",
+            *sources,
+            "taxable_pension_income",
+            "tax_exempt_pension_income",
+            "taxable_private_pension_income",
+            "taxable_public_pension_income",
+            "tax_exempt_private_pension_income",
+            "tax_exempt_public_pension_income",
+            "social_security_retirement",
+            "social_security_disability",
+            "social_security_dependents",
+            "social_security_survivors",
+            "taxable_retirement_distributions",
+            "tax_exempt_retirement_distributions",
+            "unemployment_compensation",
+            "rental_income",
+        )
+        if any(has_input_for_period(person.simulation, name, year) for name in inputs):
+            unearned = person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR
+            after_support, _ = ineligible_spouse_income_after_support(
+                person, period, unearned=unearned, earned=wages
+            )
+            allocations = person("ssi_spousal_deeming_child_allocations", period)
+            spouse_unearned = max_(0, after_support - allocations)
+    earned = ssi_spouse_deemed_earned_income(
+        person, period, parameters, wages, unearned_income=unearned
+    )
     applies = ssi_spouse_deeming_applies(
-        person, period, parameters, spouse_earned=earned
+        person, period, parameters, spouse_earned=earned, spouse_unearned=spouse_unearned
     )
     payment = ssi_spouse_deemed_income(
-        person, period, parameters, spouse_earned=earned, deeming_applies=applies
+        person, period, parameters, spouse_earned=earned,
+        spouse_unearned=spouse_unearned, deeming_applies=applies
     )
     return payment, applies
 
