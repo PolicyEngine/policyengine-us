@@ -914,3 +914,35 @@
       one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
       two: {<<: *reported_pair, members: [c, d]}
   output: {ca_ala_general_assistance: [4140.0000, 3952.5000]}
+
+- name: Dated aid for two separate adults splitting an odd cent
+  period: 2025
+  input:
+    <<: *wages_and_unit
+    people: {a: *senior, b: *senior}
+    spm_units:
+      one: &odd {members: [a, b], ca_ala_general_assistance_countable_income: {2025-01: 200.25}}
+  # 20,025 cents split as $100.12 and $100.13. 2 x $336 - $200.25.
+  output:
+    ca_ala_general_assistance_case_income: {2025-01: [100.1200, 100.1300]}
+    ca_ala_general_assistance: {2025-01: 471.7500}
+
+- name: Dated aid for adults splitting an odd cent beside an even split
+  period: 2025
+  input: &cent_pairs
+    <<: *income_pairs
+    people: {a: *senior, b: *senior, c: *senior, d: *senior}
+    spm_units:
+      one: *odd
+      two: &even {members: [c, d], ca_ala_general_assistance_countable_income: {2025-01: 200.24}}
+  # The even split leaves 2 x ($336 - $100.12).
+  output: {ca_ala_general_assistance: {2025-01: [471.7500, 471.7600]}}
+
+- name: Dated aid for adults splitting an even number of cents first
+  period: 2025
+  input:
+    <<: *cent_pairs
+    spm_units:
+      one: {<<: *even, members: [a, b]}
+      two: {<<: *odd, members: [c, d]}
+  output: {ca_ala_general_assistance: {2025-01: [471.7600, 471.7500]}}
