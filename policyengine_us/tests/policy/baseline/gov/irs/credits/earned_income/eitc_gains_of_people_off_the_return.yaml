@@ -217,3 +217,46 @@
   output:
     eitc_relevant_investment_income: [0, 12_008.0000]
     eitc: [4_328.0000, 0]
+
+- name: A carried release keeps the older child's wages off the return
+  period: 2025
+  input:
+    <<: *two_children
+    people:
+      parent: {age: {2024: 35}, employment_income: {2025: 10_800}}
+      child: {age: {2024: 8}, is_tax_unit_dependent: true}
+      older:
+        age: {2024: 16}
+        employment_income: {2025: 7_200}
+        is_tax_unit_dependent: {2024: false}
+        is_tax_unit_spouse: {2024: false}
+        eitc_dependency_claim_released: {2024: true}
+  # IRC 32(c)(3)(A) disregards the 152(e) transfer for both resident
+  # children. Under 73(a) only the parent's wages count. The two-child
+  # phase-in gives 40% x $10,800 = $4,320.
+  output:
+    eitc_child_count: 2
+    adjusted_gross_income: 10_800.0000
+    eitc: 4_320.0000
+
+- name: A carried release keeps a seventeen-year-old's gain off the return
+  period: 2025
+  input:
+    <<: *two_children
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older:
+        age: 17
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: {2024: true}
+        capital_gains: 13_000
+  # IRC 32(i) counts only the parent's $0 investment income. Both
+  # children qualify under 32(c)(3)(A). min(40% x $18,000, $7,152)
+  # is $7,152, with no phase-out at $18,000.
+  output:
+    eitc_relevant_investment_income: 0.0000
+    eitc_child_count: 2
+    adjusted_gross_income: 18_000.0000
+    eitc: 7_152.0000

@@ -190,7 +190,8 @@ def has_input_or_carry_over(simulation, variable, period):
     period = to_period(period)
     system = simulation.tax_benefit_system
     definition = system.get_variable(variable)
-    if definition.is_neutralized:
+    # Small test systems may omit an optional input entirely.
+    if definition is None or definition.is_neutralized:
         return False
     inputs = simulation.get_holder(variable).get_input_periods(simulation.branch_name)
     if (
@@ -475,12 +476,10 @@ def earliest_input_year(simulation):
 
 
 def _released_children(person, period):
-    """Read a release only when supplied for this period."""
+    """Include releases carried forward just as the EITC child test does."""
     simulation = getattr(person, "simulation", None)
     name = "eitc_dependency_claim_released"
-    if simulation is None or name not in simulation.tax_benefit_system.get_variables():
-        return None
-    if not has_input_for_period(simulation, name, period):
+    if simulation is None or not has_input_or_carry_over(simulation, name, period):
         return None
     return person(name, period)
 
