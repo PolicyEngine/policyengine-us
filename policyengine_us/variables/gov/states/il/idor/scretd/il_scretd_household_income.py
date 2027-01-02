@@ -38,6 +38,7 @@ class il_scretd_household_income(Variable):
         # above_the_line_deductions. Losses and above-the-line deductions
         # reduce income, as on IL-1017 Worksheet A lines 9 to 13.
         agi = tax_unit("adjusted_gross_income", period)
+        agi = agi + tax_unit("net_operating_loss_deduction", period)
         additions = tax_unit_non_dep_add(
             tax_unit,
             period,

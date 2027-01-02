@@ -1,0 +1,84 @@
+# EP-300.02 A, .09 B.4.a and .12 B. The 45-year-old's SSI ended in
+# December 2025. A housemate turning 60 in August cannot open December.
+# Regular size-two thresholds: 21,150 x 1.30 / 12 rounds to $2,291,
+# half the unrounded limit rounds to $1,146. With no December deduction:
+# 33,120 / 12 = $2,760 exceeds $2,291 and 17,400 / 12 = $1,450
+# falls in the $300 band. Even allowing one $85 deduction and the
+# special thresholds ($2,644 and $1,322) gives the same two awards.
+- name: Two adults with a late birthday and high pension beside a smaller pension and a December senior
+  period: 2026
+  input:
+    people:
+      high: {age: 60, monthly_age: {2025-12: 59, 2026-07: 59, 2026-08: 60}, taxable_private_pension_income: 33_120, ssi: 0}
+      first: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+      low: {age: 60, taxable_private_pension_income: 17_400, ssi: 0}
+      second: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+      senior: {age: 61, ssi: 0, taxable_private_pension_income: 17_400}
+      third: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+    spm_units:
+      high: {members: [high, first], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      low: {members: [low, second], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      senior: {members: [senior, third], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      high: {members: [high, first], state_code: NC}
+      low: {members: [low, second], state_code: NC}
+      senior: {members: [senior, third], state_code: NC}
+  output:
+    # December senior: 1,450 - 2 x 85 = 1,280 <= 1,322.
+    nc_lieap: [0, 300, 400]
+
+- name: December senior first beside two younger households with December SSI and different pensions
+  period: 2026
+  input:
+    people:
+      senior: {age: 61, ssi: 0, taxable_private_pension_income: 17_400}
+      third: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+      low: {age: 60, taxable_private_pension_income: 17_400, ssi: 0}
+      second: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+      high: {age: 60, monthly_age: {2025-12: 59, 2026-07: 59, 2026-08: 60}, taxable_private_pension_income: 33_120, ssi: 0}
+      first: {age: 45, ssi: {2025-12: 45, 2026: 0}}
+    spm_units:
+      senior: {members: [senior, third], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      low: {members: [low, second], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      high: {members: [high, first], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      senior: {members: [senior, third], state_code: NC}
+      low: {members: [low, second], state_code: NC}
+      high: {members: [high, first], state_code: NC}
+  output:
+    # Same awards in reverse order.
+    nc_lieap: [400, 300, 0]
+
+- name: A December senior reporting only monthly age beside a younger adult with the same December SSI
+  period: 2026
+  input:
+    people:
+      senior: {monthly_age: {2025-12: 60}, taxable_private_pension_income: 10_800, ssi: {2025-12: 45, 2026: 0}}
+      younger: {age: 50, taxable_private_pension_income: 10_800, ssi: {2025-12: 45, 2026: 0}}
+    spm_units:
+      senior: {members: [senior], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      younger: {members: [younger], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      senior: {members: [senior], state_code: NC}
+      younger: {members: [younger], state_code: NC}
+  output:
+    # 10,800 / 12 - 85 = $815 <= $978. Without December access $900 > $848.
+    nc_lieap_income: [9_780.0000, 10_800.0000]
+    nc_lieap: [400, 300]
+
+- name: Younger adult first beside a December senior reporting only monthly age
+  period: 2026
+  input:
+    people:
+      younger: {age: 50, taxable_private_pension_income: 10_800, ssi: {2025-12: 45, 2026: 0}}
+      senior: {monthly_age: {2025-12: 60}, taxable_private_pension_income: 10_800, ssi: {2025-12: 45, 2026: 0}}
+    spm_units:
+      younger: {members: [younger], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      senior: {members: [senior], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      younger: {members: [younger], state_code: NC}
+      senior: {members: [senior], state_code: NC}
+  output:
+    # $900 > $848 for the younger person, $900 - $85 = $815 for the senior.
+    nc_lieap_income: [10_800.0000, 9_780.0000]
+    nc_lieap: [300, 400]

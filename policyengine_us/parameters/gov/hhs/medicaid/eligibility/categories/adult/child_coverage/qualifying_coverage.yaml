@@ -7,8 +7,7 @@ values:
     - basic_health_program_enrolled
     # Reported coverage.
     - receives_medicaid
-    - has_medicaid_health_coverage_at_interview
-    - has_chip_health_coverage_at_interview
+    - receives_chip
     - has_marketplace_health_coverage_at_interview
     - has_esi
     - has_health_coverage_other_than_chip

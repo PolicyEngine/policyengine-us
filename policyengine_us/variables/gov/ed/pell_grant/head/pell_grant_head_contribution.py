@@ -66,6 +66,15 @@ class pell_grant_head_contribution(Variable):
             # them so that a floating-point 0.49999 still rounds up.
             total = np.floor(np.round(total, 2) + 0.5)
             dependents = person.tax_unit("pell_grant_dependents_in_college", period)
+            # A joint return already counts both spouses' dependents. Only
+            # combine separate returns for the independent student's divisor.
+            filer = person("is_tax_unit_head_or_spouse", period)
+            separate = filer & (person.tax_unit.sum(filer) == 1)
+            dependents = where(
+                separate,
+                person.marital_unit.sum(separate * dependents),
+                dependents,
+            )
             # Formula A leaves the parents out of the number in college (20
             # U.S.C. 1087oo(b)(3)). Formula B counts the student and a spouse
             # in college (1087pp(a)(2)). Formula C also counts the dependents

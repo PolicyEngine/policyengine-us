@@ -43,7 +43,7 @@ pytest policyengine_us/tests/microsimulation/test_microsim.py
 # `test-yaml-no-structural` target — see the Makefile for all shards)
 make test-yaml-structural            # contrib reforms, non-states
 make test-yaml-no-structural-states  # baseline state YAML tests
-make test-yaml-no-structural-other-irs   # e.g. IRS shard; other shards: household, ssa-usda, rest-a, rest-b, hhs, ...
+make test-yaml-no-structural-other-irs   # Other baseline groups include household, ssa-usda and rest.
 
 # Generate documentation
 make documentation

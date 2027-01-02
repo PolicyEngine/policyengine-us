@@ -1,0 +1,589 @@
+# Conn. Gen. Stat. § 31-234 pays $15 weekly per qualifying dependent.
+# ($13,000 + $13,000) / 2 / 26 = $500 weekly, or $13,000 for 26 weeks.
+- name: No support figures
+  period: 2026
+  input: &home
+    people:
+      claimant: &claimant
+        age: 40
+        person_id: 1
+        is_tax_unit_dependent: false
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 30_000
+        weeks_unemployed: 26
+      child: &child
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [claimant, child]}
+    households:
+      home: {members: [claimant, child], state_code: CT}
+  # Dependency stands in for support. 26 x ($500 + $15) = $13,390.
+  output: &one
+    people:
+      claimant:
+        ct_ui_dependent_allowance: 15.0000
+        ct_ui: 13_390.0000
+
+- name: Zero costs and payments mean blank
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *child
+        care_and_support_costs: 0
+        care_and_support_payments_from_tax_filer: 0
+  # No figures. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Payment alone leaves the share unknown
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *child
+        care_and_support_payments_from_tax_filer: 2_000
+  # No actual costs to compare. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Multiple support agreement alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *child
+        is_claimed_under_multiple_support_agreement: true
+  # No figures. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Claimant pays a fifth of support
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: &minority
+        <<: *child
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 2_000
+  # $2,000 / $10,000 = 20%. 26 x ($500 + $0) = $13,000.
+  output: &none
+    people:
+      claimant:
+        ct_ui_dependent_allowance: 0.0000
+        ct_ui: 13_000.0000
+
+- name: One dollar over half
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *minority
+        care_and_support_payments_from_tax_filer: 5_001
+  # $5,001 > $10,000 / 2. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Exactly half
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *minority
+        care_and_support_payments_from_tax_filer: 5_000
+  # $5,000 = $10,000 / 2. 26 x ($500 + $0) = $13,000.
+  output: *none
+
+- name: Direct share below half
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: &low
+        <<: *child
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.2
+  # 20% < 50%. 26 x ($500 + $0) = $13,000.
+  output: *none
+
+- name: Direct share above half
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: &high
+        <<: *child
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.6
+  # 60% > 50%. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Costs with no payment
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *child
+        care_and_support_costs: 10_000
+  # Without care_and_support_payments_from_tax_filer, main uses dependency.
+  # § 31-234 for one qualifying child gives 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: All five children mainly supported elsewhere
+  period: 2026
+  input: &five
+    people:
+      claimant: *claimant
+      a: {<<: *minority, age: 3}
+      b: {<<: *minority, person_id: 3, age: 6}
+      c: {<<: *minority, person_id: 4, age: 9}
+      d: &fourth {<<: *minority, person_id: 5, age: 12}
+      e: &fifth {<<: *minority, person_id: 6, age: 15}
+    tax_units:
+      unit: {members: [claimant, a, b, c, d, e]}
+    households:
+      home: {members: [claimant, a, b, c, d, e], state_code: CT}
+  # Each share is 20%. 26 x ($500 + 0 x $15) = $13,000.
+  output: *none
+
+- name: Only the oldest two mainly supported elsewhere
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *claimant
+      a: {<<: *child, age: 3}
+      b: {<<: *child, person_id: 3, age: 6}
+      c: {<<: *child, person_id: 4, age: 9}
+      d: *fourth
+      e: *fifth
+  # Three remain. 26 x ($500 + 3 x $15) = $14,170.
+  output:
+    people:
+      claimant:
+        ct_ui_dependent_allowance: 45.0000
+        ct_ui: 14_170.0000
+
+- name: Disabled adult child mainly supported elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: {<<: *minority, age: 25, is_disabled: true}
+  # Disability satisfies age eligibility but 20% fails. 26 x $500 = $13,000.
+  output: *none
+
+- name: Disabled adult child without figures
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: {<<: *child, age: 25, is_disabled: true}
+  # Disability qualifies. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Designated niece without figures
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child: &niece
+        <<: *child
+        age: 10
+        parent_1_id: 201
+        parent_2_id: 202
+        ct_ui_in_loco_parentis_claimant_id: 1
+  # Guardian counts the niece. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Designated niece mainly supported elsewhere
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *niece
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 2_000
+  # Guardian pays 20%. 26 x ($500 + $0) = $13,000.
+  output: *none
+
+- name: Nonworking spouse still qualifies
+  period: 2026
+  input:
+    people:
+      claimant: *claimant
+      spouse: {age: 38, person_id: 3, is_tax_unit_dependent: false, employment_income: 0}
+      child: *minority
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      single: {members: [child]}
+    tax_units:
+      unit: {members: [claimant, spouse, child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: CT}
+  # Only the spouse counts. 26 x ($500 + $15) = $13,390.
+  output: *one
+
+- name: Latest dollar figures carry forward
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *claimant
+      child:
+        <<: *child
+        care_and_support_costs: {2025: 10_000}
+        care_and_support_payments_from_tax_filer: {2025: 2_000}
+  # The 2025 share is 20%. 26 x ($500 + $0) = $13,000.
+  output: *none
+
+- name: Four unrelated families in one calculation
+  period: 2026
+  input: &families
+    people:
+      first: *claimant
+      a: *child
+      second: &second {<<: *claimant, person_id: 3}
+      b: &b {<<: *minority, person_id: 4, parent_1_id: 3}
+      third: &third {<<: *claimant, person_id: 5}
+      c: &c {<<: *low, person_id: 6, parent_1_id: 5}
+      fourth: &last {<<: *claimant, person_id: 7}
+      d: &d {<<: *high, person_id: 8, parent_1_id: 7}
+    tax_units:
+      u1: &u1 {members: [first, a]}
+      u2: &u2 {members: [second, b]}
+      u3: &u3 {members: [third, c]}
+      u4: &u4 {members: [fourth, d]}
+    households:
+      h1: &h1 {<<: *u1, state_code: CT}
+      h2: &h2 {<<: *u2, state_code: CT}
+      h3: &h3 {<<: *u3, state_code: CT}
+      h4: &h4 {<<: *u4, state_code: CT}
+  # Blank and 60% get 26 x $515 = $13,390. Both 20% get 26 x $500 = $13,000.
+  output: &results
+    people:
+      first: &paid {ct_ui_dependent_allowance: 15.0000, ct_ui: 13_390.0000}
+      second: &base {ct_ui_dependent_allowance: 0.0000, ct_ui: 13_000.0000}
+      third: *base
+      fourth: *paid
+
+- name: Four unrelated families in reverse order
+  period: 2026
+  input:
+    people:
+      fourth: *last
+      d: *d
+      third: *third
+      c: *c
+      second: *second
+      b: *b
+      first: *claimant
+      a: *child
+    tax_units: {u4: *u4, u3: *u3, u2: *u2, u1: *u1}
+    households: {h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  # 60% and blank get 26 x $515 = $13,390. Both 20% get 26 x $500 = $13,000.
+  output: *results
+
+- name: Support records - old payment alone for a disabled adult child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: &older
+        <<: &worker
+          age: 40
+          person_id: 1
+          is_tax_unit_dependent: false
+          ct_ui_high_quarter_wages: 10_400
+          ct_ui_second_high_quarter_wages: 10_400
+          ct_ui_base_period_wages: 30_000
+          weeks_unemployed: 26
+        age: 72
+      child: &adult
+        <<: *child
+        age: 40
+        is_disabled: true
+        care_and_support_payments_from_tax_filer: {1991: 2_400}
+  # The 1991 payment lacks care_and_support_costs, so dependency stands
+  # in for support as on main. If the claimant wholly or mainly supports
+  # the child in 2026, § 31-234 gives 26 x ($400 + $15) = $10,790.
+  output: &supported
+    people:
+      claimant: &with_child {ct_ui: 10_790.0000}
+
+- name: Support records - old payment before another family's complete figures
+  period: 2026
+  input:
+    people:
+      first: *older
+      a: *adult
+      second: &other_worker {<<: *worker, person_id: 3}
+      b: &other_child
+        <<: *b
+        care_and_support_payments_from_tax_filer: 2_400
+        care_and_support_costs: 12_000
+    tax_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  # 26 x $415 = $10,790 for the first. At 20%, 26 x $400 = $10,400.
+  output: &mixed
+    people:
+      first: *with_child
+      second: &without_child {ct_ui: 10_400.0000}
+
+- name: Support records - old payment after another family's complete figures
+  period: 2026
+  input:
+    people:
+      second: *other_worker
+      b: *other_child
+      first: *older
+      a: *adult
+    tax_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  # Reversing the order leaves 26 x $400 and 26 x $415 unchanged.
+  output: *mixed
+
+- name: Support records - one child with costs alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &cost_only {<<: *child, care_and_support_costs: 12_000}
+  # Without care_and_support_payments_from_tax_filer, main uses dependency.
+  # § 31-234 for one qualifying child gives 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: Support records - one child with the current payment included
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &current
+        <<: *cost_only
+        care_and_support_payments_from_tax_filer: 8_400
+  # $8,400 / $12,000 = 70%. 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: Support records - five children with costs alone
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: *cost_only
+      b: {<<: *cost_only, person_id: 3}
+      c: {<<: *cost_only, person_id: 4}
+      d: {<<: *cost_only, person_id: 5}
+      e: {<<: *cost_only, person_id: 6}
+  # Without care_and_support_payments_from_tax_filer for each child, main
+  # uses dependency. § 31-234 gives 26 x ($400 + 5 x $15) = $12,350.
+  output: &five_supported
+    people:
+      claimant: {ct_ui: 12_350.0000}
+
+- name: Support records - five children with only last year's minority payments
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: &prior
+        <<: *child
+        care_and_support_costs: {2025: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 2_400}
+      b: {<<: *prior, person_id: 3}
+      c: {<<: *prior, person_id: 4}
+      d: {<<: *prior, person_id: 5}
+      e: {<<: *prior, person_id: 6}
+  # The last recorded share is 20% for each. 26 x $400 = $10,400.
+  output: &no_children
+    people:
+      claimant: *without_child
+
+- name: Support records - current figures replace five old minority payments
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: &updated
+        <<: *child
+        care_and_support_costs: {2025: 12_000, 2026: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 2_400, 2026: 8_400}
+      b: {<<: *updated, person_id: 3}
+      c: {<<: *updated, person_id: 4}
+      d: {<<: *updated, person_id: 5}
+      e: {<<: *updated, person_id: 6}
+  # Each current share is 70%. 26 x ($400 + 5 x $15) = $12,350.
+  output:
+    people:
+      claimant: {ct_ui: 12_350.0000}
+
+- name: Support records - one cent below the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 5_999.99}
+  # Below $6,000. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - exactly at the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 6_000}
+  # The model requires more than $12,000 / 2. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Support records - one cent above the model's half threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: {<<: *cost_only, care_and_support_payments_from_tax_filer: 6_000.01}
+  # Above $6,000. 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: Payment entry - one child with zero paid
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &zero_paid
+        <<: *cost_only
+        care_and_support_payments_from_tax_filer: 0
+  # § 31-234: $0 / $12,000 is no support. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Payment entry - five children with zero paid
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: *zero_paid
+      b: {<<: *zero_paid, person_id: 3}
+      c: {<<: *zero_paid, person_id: 4}
+      d: {<<: *zero_paid, person_id: 5}
+      e: {<<: *zero_paid, person_id: 6}
+  # § 31-234: none receives support from the claimant. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Payment entry - five children with 70 percent paid
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: *current
+      b: {<<: *current, person_id: 3}
+      c: {<<: *current, person_id: 4}
+      d: {<<: *current, person_id: 5}
+      e: {<<: *current, person_id: 6}
+  # § 31-234: $8,400 / $12,000 = 70% each. 26 x ($400 + 5 x $15) = $12,350.
+  output: *five_supported
+
+- name: Payment entry - five children with 20 percent paid
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *worker
+      a: &low_paid {<<: *cost_only, care_and_support_payments_from_tax_filer: 2_400}
+      b: {<<: *low_paid, person_id: 3}
+      c: {<<: *low_paid, person_id: 4}
+      d: {<<: *low_paid, person_id: 5}
+      e: {<<: *low_paid, person_id: 6}
+  # § 31-234: $2,400 / $12,000 = 20% each. 26 x $400 = $10,400.
+  output: *no_children
+
+- name: Payment entry - blank before another family's zero
+  period: 2026
+  input:
+    people:
+      first: *worker
+      a: *cost_only
+      second: *other_worker
+      b: &other_zero {<<: *zero_paid, person_id: 4, parent_1_id: 3}
+    tax_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  # § 31-234: without care_and_support_payments_from_tax_filer, main uses
+  # dependency for 26 x ($400 + $15) = $10,790. Zero gives 26 x $400 = $10,400.
+  output: *mixed
+
+- name: Payment entry - blank after another family's zero
+  period: 2026
+  input:
+    people:
+      second: *other_worker
+      b: *other_zero
+      first: *worker
+      a: *cost_only
+    tax_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  # § 31-234: zero gives 26 x $400 = $10,400. Without care_and_support_payments_from_tax_filer,
+  # main uses dependency for 26 x ($400 + $15) = $10,790.
+  output: *mixed
+
+- name: Payment entry - zero for one sibling and blank for the other
+  period: 2026
+  input:
+    people:
+      claimant: *worker
+      a: *zero_paid
+      b: {<<: *cost_only, person_id: 3}
+    tax_units:
+      unit: {members: [claimant, a, b]}
+    households:
+      home: {members: [claimant, a, b], state_code: CT}
+  # § 31-234: only b lacks care_and_support_payments_from_tax_filer.
+  # Main's dependency fallback for b gives 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: Payment entry - only the zero in the year of the costs counts
+  period: 2026
+  input:
+    people:
+      first: *worker
+      a:
+        <<: *child
+        care_and_support_costs: {2026: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 0, 2027: 0}
+      second: *other_worker
+      b:
+        <<: *other_zero
+        care_and_support_costs: {2025: 12_000}
+        care_and_support_payments_from_tax_filer: {2025: 0}
+    tax_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  # Without 2026 care_and_support_payments_from_tax_filer for a, main uses
+  # dependency. § 31-234 gives 26 x ($400 + $15) = $10,790. The last record
+  # for b shows zero paid against costs, giving 26 x $400 = $10,400.
+  output: *mixed

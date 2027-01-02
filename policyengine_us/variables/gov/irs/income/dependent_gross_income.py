@@ -93,6 +93,27 @@ def dependent_uc_exclusion(person, period, parameters):
     return eligible * min_(received, exemption.amount)
 
 
+def relative_unemployment_compensation(person, period, parameters, received):
+    # The relative test subtracts the exclusion in whole cents. Match that
+    # precision only for the excluded part so it cancels exactly. IRC 86
+    # and the exclusion's own AGI calculation still use full compensation.
+    excluded = dependent_uc_exclusion(person, period, parameters)
+    fully_excluded = (excluded > 0) & (
+        excluded == person("total_unemployment_compensation", period)
+    )
+    if not fully_excluded.any():
+        return received
+    # Only the federal near-limit calculation subtracts the rounded
+    # exclusion. When federal income is safely below the limit, New York
+    # can still be at the limit and needs the full payment (Tax Law 607).
+    limit = parameters(period).gov.irs.income.exemption.amount
+    federal = person("dependent_gross_income", period)
+    near_federal_limit = np.abs(federal - limit) < 0.05
+    return where(
+        fully_excluded & near_federal_limit, np.round(np.float64(excluded), 2), received
+    )
+
+
 def dependent_gross_income_amount(person, period, parameters, taxable_social_security):
     """A dependent's gross income with this much taxable Social Security."""
     sources = parameters(period).gov.irs.gross_income.sources

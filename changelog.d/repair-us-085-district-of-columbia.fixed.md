@@ -1,1 +1,0 @@
-DC Schedule I now adds back the loss entered in `dc_d30_deducted_loss` for unincorporated businesses that have to file Form D-30, up to the federal limit on business losses. Without an entry for each filer with a net self-employment loss, the earlier estimate stays.

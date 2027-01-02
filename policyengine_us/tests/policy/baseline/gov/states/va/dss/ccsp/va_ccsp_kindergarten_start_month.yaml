@@ -206,3 +206,119 @@
     va_ccsp_income_eligible:
       2024-01: [false, false]
     va_ccsp: [0, 0]
+
+- name: An August start changes only that child’s center rate and income route.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: &start {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 46_000}
+      blank0: &start_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 5}
+      zero: {<<: *start, employment_income: 46_000}
+      zero0: {<<: *start_care, va_ccsp_kindergarten_start_month: 0}
+      initial: {<<: *start, employment_income: 46_000}
+      initial0: {<<: *start_care, va_ccsp_kindergarten_start_month: 202508}
+      renewal: {<<: *start, employment_income: 46_000}
+      renewal0: {<<: *start_care, va_ccsp_kindergarten_start_month: 202508}
+    tax_units:
+      blank_unit: {members: [blank, blank0]}
+      zero_unit: {members: [zero, zero0]}
+      initial_unit: {members: [initial, initial0]}
+      renewal_unit: {members: [renewal, renewal0]}
+    spm_units:
+      blank_unit: {members: [blank, blank0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      zero_unit: {members: [zero, zero0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      initial_unit: {members: [initial, initial0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      renewal_unit: {members: [renewal, renewal0], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_enrolled: {2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}}
+    households:
+      blank_unit: {members: [blank, blank0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      zero_unit: {members: [zero, zero0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      initial_unit: {members: [initial, initial0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      renewal_unit: {members: [renewal, renewal0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 6 x (840 - 120) + (840 - 46,000 x 5% / 12).
+    # Enrollment adds 5 x (600 - 46,000 x 5% / 12).
+    va_ccsp: [0, 0, 4_968.33, 7_010]
+
+- name: A September starter keeps the young-child income limit in August at the school-age rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *start}
+      child: {<<: *start_care, va_ccsp_provider_type: CENTER, va_ccsp_kindergarten_start_month: 202509}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 6 x ($840 - $120) + $840 + $600 - 2 x ($46,000 x 5% / 12).
+    va_ccsp: 5_376.67
+    va_ccsp_income_eligible:
+      2025-07: true
+      2025-08: true
+      2025-09: false
+    va_ccsp_daily_mrr:
+      2025-07: [30, 42]
+      2025-08: [30, 30]
+
+- name: July through the following June share an August rate change across center localities.
+  period: 2025
+  input:
+    people:
+      a: &working25 {<<: *start, employment_income: 0}
+      july: &center25 {<<: *start_care, va_ccsp_provider_type: CENTER, va_ccsp_kindergarten_start_month: 202507}
+      b: *working25
+      august: {<<: *center25, va_ccsp_kindergarten_start_month: 202508}
+      c: *working25
+      december: {<<: *center25, va_ccsp_kindergarten_start_month: 202512}
+      d: *working25
+      january: {<<: *center25, va_ccsp_kindergarten_start_month: 202601}
+      e: *working25
+      june: {<<: *center25, va_ccsp_kindergarten_start_month: 202606}
+      f: *working25
+      september: {<<: *center25, va_ccsp_kindergarten_start_month: 202509}
+    tax_units:
+      a: {members: [a, july]}
+      b: {members: [b, august]}
+      c: {members: [c, december]}
+      d: {members: [d, january]}
+      e: {members: [e, june]}
+      f: {members: [f, september]}
+    spm_units:
+      a: &bill25 {members: [a, july], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      b: {<<: *bill25, members: [b, august]}
+      c: {<<: *bill25, members: [c, december]}
+      d: {<<: *bill25, members: [d, january]}
+      e: {<<: *bill25, members: [e, june]}
+      f: {<<: *bill25, members: [f, september]}
+    households:
+      a: &home25 {members: [a, july], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      b: {<<: *home25, members: [b, august]}
+      c: {<<: *home25, members: [c, december]}
+      d: {<<: *home25, members: [d, january]}
+      e: {<<: *home25, members: [e, june]}
+      f: {members: [f, september], state_code: VA, county: ARLINGTON_COUNTY_VA}
+  output:
+    va_ccsp_daily_mrr:
+      2025-07: [30, 42, 30, 42, 30, 42, 30, 42, 30, 42, 59, 70]
+      2025-08: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 59, 59]
+      2025-09: [30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 59, 59]
+
+- name: A January kindergarten start uses the previous August even in the new calendar year.
+  period: 2026
+  input:
+    people:
+      parent: *working25
+      child: {<<: *center25, age: 5.5, va_ccsp_kindergarten_start_month: 202601}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp_daily_mrr:
+      2026-01: [30, 30]

@@ -1,19 +1,26 @@
 description: Georgia provides this Level II heating payment by primary fuel under the Low Income Home Energy Assistance Program.
 # Through FY2023 one schedule pays the same amount for all fuel types.
+# Federal LIHEAP heating benefit tables, Georgia, FY2015-19: $310 to $350.
+# Retain the FY2021 schedule as the existing estimate for FY2020.
 electricity:
-  2020-10-01: 350
+  2014-10-01: 310
+  2019-10-01: 350
   2023-10-01: 400
 natural_gas:
-  2020-10-01: 350
+  2014-10-01: 310
+  2019-10-01: 350
   2023-10-01: 560
 fuel_oil:
-  2020-10-01: 350
+  2014-10-01: 310
+  2019-10-01: 350
   2023-10-01: 710
 propane:
-  2020-10-01: 350
+  2014-10-01: 310
+  2019-10-01: 350
   2023-10-01: 580
 wood:
-  2020-10-01: 350
+  2014-10-01: 310
+  2019-10-01: 350
   2023-10-01: 400
 metadata:
   unit: currency-USD

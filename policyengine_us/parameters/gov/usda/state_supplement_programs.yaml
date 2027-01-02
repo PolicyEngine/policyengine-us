@@ -1,0 +1,109 @@
+description: State supplements that qualify blind or disabled recipients under the Supplemental Nutrition Assistance Program.
+
+values:
+  # Until June 2019 people on California's supplement couldn't get SNAP, so it
+  # is left out here. The comments of the second list hold for both.
+  2015-01-01:
+    - ak_ssp
+    - al_ssp
+    # Connecticut SSP and Nebraska AABD count only when entered. Both
+    # calculate rent after housing assistance, which depends on TANF,
+    # Minnesota MFIP and the SNAP disability exemption for noncitizens.
+    - ct_ssp_person
+    - dc_ossp
+    - de_ssp
+    - fl_oss
+    - ga_ssp_person
+    - hi_oss
+    - ia_ssa_countable_for_snap
+    - id_aabd
+    - ky_ssp
+    - la_oss
+    - ma_state_supplement
+    - md_paa
+    - me_ssp
+    - mi_ssp_person
+    - mn_msa_person
+    - mo_ssp
+    - mt_ssp
+    - nc_sa
+    - ne_aabd
+    - nh_ssp
+    - nj_ssp
+    - nm_ssi_state_supplement
+    - nv_oss
+    - ny_ssp
+    - ok_ssp
+    - pa_ssp
+    - ri_ssp
+    - sc_ssi_state_supplement
+    - sd_ssp
+    - tx_ssi_state_supplement
+    - va_ag
+    - vt_aabd
+    - wa_ssp
+    - wi_ssp_regular
+    - wy_ssp
+  # The list includes California's supplement from June 1, 2019. The disability
+  # status covers a whole year, so the supplement first counts in 2020.
+  2019-06-01:
+    - ak_ssp
+    - al_ssp
+    - ca_state_supplement_person
+    # Colorado OAP is age-based. AND-CS requires SSI and its Medicaid
+    # deeming exemption can depend on SNAP receipt.
+    # As above, ct_ssp_person and ne_aabd require entered payments.
+    - ct_ssp_person
+    - dc_ossp
+    - de_ssp
+    - fl_oss
+    - ga_ssp_person
+    - hi_oss
+    - ia_ssa_countable_for_snap
+    - id_aabd
+    # Indiana's and Kansas's supplements and Utah's payment in medical
+    # facilities test Medicaid enrollment, which can depend on SNAP. Kansas
+    # and Utah's facilities pay only SSI recipients, who qualify already.
+    # Indiana also pays people without SSI. So does Utah's Department of
+    # Workforce Services (ut_dws_ssp), without testing Medicaid enrollment.
+    # These two don't count here yet.
+    - ky_ssp
+    - la_oss
+    - ma_state_supplement
+    - md_paa
+    - me_ssp
+    - mi_ssp_person
+    - mn_msa_person
+    - mo_ssp
+    - mt_ssp
+    - nc_sa
+    - ne_aabd
+    - nh_ssp
+    - nj_ssp
+    - nm_ssi_state_supplement
+    - nv_oss
+    - ny_ssp
+    # Ohio RSS tests Medicaid eligibility, which can depend on SNAP.
+    - ok_ssp
+    - pa_ssp
+    - ri_ssp
+    - sc_ssi_state_supplement
+    - sd_ssp
+    - tx_ssi_state_supplement
+    - va_ag
+    - vt_aabd
+    - wa_ssp
+    # The SNAP income aggregate also includes the caretaker supplement.
+    - wi_ssp_regular
+    - wy_ssp
+
+metadata:
+  reference:
+    - title: 7 CFR 271.2, Elderly or disabled member, paragraph (3)
+      href: https://www.ecfr.gov/current/title-7/section-271.2
+    - title: Social Security Act section 1616(a), 42 USC 1382e(a)
+      href: https://www.ssa.gov/OP_Home/ssact/title16b/1616.htm
+    - title: 7 USC 2015(g), no SNAP for people whose state supplement includes its value
+      href: https://www.law.cornell.edu/uscode/text/7/2015#g
+    - title: California Department of Social Services, All County Letter 18-92, SSI and supplement recipients from June 1, 2019
+      href: https://www.cdss.ca.gov/Portals/9/ACL/2018/18-92R.pdf

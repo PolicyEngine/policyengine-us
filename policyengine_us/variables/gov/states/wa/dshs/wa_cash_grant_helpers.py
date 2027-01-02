@@ -136,6 +136,11 @@ def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
     is_missing, missing, from_support = get_wa_missing_deduction(
         spm_unit, period, parameters
     )
+    # A complete approval-month deduction leaves no care uncertainty.
+    # Keep the separate safeguard for losses and unresolved membership.
+    keeps_grant = get_wa_loss_keeps_grant(spm_unit, period, parameters)
+    if not np.any(is_missing):
+        return where(keeps_grant, grant, issued)
     most = get_wa_issued_grant(spm_unit, period, parameters, countable_income - missing)
     below_minimum = where(most > 0, max_(grant - from_support, 0), 0)
     # The lists of income sources start in July 2010. Before that everything counts.
@@ -145,7 +150,6 @@ def get_wa_tanf_or_rca_grant(spm_unit, period, parameters, countable_income):
         below_minimum = min_(
             below_minimum, _get_grant_for_everybody(spm_unit, period, parameters)
         )
-    keeps_grant = get_wa_loss_keeps_grant(spm_unit, period, parameters)
     return select(
         [keeps_grant, ~is_missing, issued > 0],
         [grant, issued, grant],

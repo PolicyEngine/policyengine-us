@@ -346,3 +346,95 @@
     <<: *reverse
     people: {b: *adult, younger: *young, a: *adult, older: *old}
   output: *backward
+
+- name: Maryland dependent income - wages first and another family's supplied total second
+  # IRC 152(d)(1)(B). $16,000 >= $5,200 leaves the parent alone.
+  # The other total of $4,000 keeps both, so $15,650 + $5,500 = $21,150.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: *parent
+      older: *child
+      b: *parent
+      younger: &reported_child {<<: *child, dependent_gross_income: 4_000}
+  output: *forward
+
+- name: Maryland dependent income - supplied total first and another family's wages second
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *parent, younger: *reported_child, a: *parent, older: *child}
+  output: *backward
+
+- name: Maryland dependent income - 26 year old earning 16000 alone
+  # § 10-211. $20,000 - $3,350 - $3,200 = $13,450 taxable.
+  # State $90 + 4.75% x $10,450 = $586.375. City 3.2% x $13,450 = $430.40.
+  period: 2025
+  input: *home
+  output:
+    md_personal_exemptions_count: 1
+    md_income_tax: 586.3750
+    md_local_income_tax_before_refundable_credits: 430.4000
+
+- name: Maryland dependent income - computed gross and reported gross on separate returns
+  # The $4,000 reported total keeps the second guideline at $21,150,
+  # so the poverty credits cover both taxes on $20,000 of wages.
+  period: 2025
+  input:
+    <<: *pair
+    people: {a: *parent, older: *child, b: *parent, younger: *reported_child}
+  output:
+    md_personal_exemptions_count: [1, 2]
+    md_income_tax: [586.3750, 0.0000]
+    md_local_income_tax_before_refundable_credits: [430.4000, 0.0000]
+
+- name: Maryland dependent income - reported gross before computed gross
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *parent, younger: *reported_child, a: *parent, older: *child}
+  output:
+    md_personal_exemptions_count: [2, 1]
+    md_income_tax: [0.0000, 586.3750]
+    md_local_income_tax_before_refundable_credits: [0.0000, 430.4000]
+
+- name: Maryland dependent income - 26 year old earning 8000 alone
+  # $8,000 >= $5,300. $21,640 - $3,400 - $3,200 = $15,040 taxable.
+  # State $90 + 4.75% x $12,040 = $661.90. City 3.2% x $15,040 = $481.28.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &parent26 {<<: *parent, employment_income: 21_640}
+      child: &over26 {<<: *child, employment_income: 8_000}
+  output:
+    md_personal_exemptions_count: 1
+    md_income_tax: 661.9000
+    md_local_income_tax_before_refundable_credits: 481.2800
+
+- name: Maryland dependent income - adult above the limit before adult just below
+  # $5,299 < $5,300. The second parent's $21,640 equals the two-person
+  # guideline, so both taxes are covered.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *parent26
+      older: *over26
+      b: *parent26
+      younger: &under26 {<<: *child, employment_income: 5_299}
+  output:
+    md_personal_exemptions_count: [1, 2]
+    md_income_tax: [661.9000, 0.0000]
+    md_local_income_tax_before_refundable_credits: [481.2800, 0.0000]
+
+- name: Maryland dependent income - adult just below the limit before adult above
+  period: 2026
+  input:
+    <<: *reverse
+    people: {b: *parent26, younger: *under26, a: *parent26, older: *over26}
+  output:
+    md_personal_exemptions_count: [2, 1]
+    md_income_tax: [0.0000, 661.9000]
+    md_local_income_tax_before_refundable_credits: [0.0000, 481.2800]

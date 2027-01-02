@@ -1,0 +1,112 @@
+- name: NJ CCAP, pooled prices and reduced hours before the first sourced rate chart.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &worker {age: 35, employment_income: 18_000, weekly_hours_worked_before_lsr: 10}
+      a1: &high {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_child_in_active_authorization: true, pre_subsidy_childcare_expenses: 53_988}
+      b1: &place {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, nj_ccap_child_in_active_authorization: true}
+      c1: *place
+      p2: {<<: *worker, weekly_hours_worked_before_lsr: 30}
+      a2: *high
+      b2: *place
+      c2: *place
+    tax_units:
+      a: {members: &first [p1, a1, b1, c1]}
+      b: {members: &second [p2, a2, b2, c2]}
+    spm_units:
+      a: &bill {members: *first, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 54_000}
+      b: {<<: *bill, members: *second}
+    households:
+      a: {members: *first, state_code: NJ}
+      b: {members: *second, state_code: NJ}
+  output:
+    # Earlier estimate only: ten hours fails and 30 hours gives
+    # min(54_000 / 12, 3 * 287.27 * 52 / 12). From March, CC-230
+    # gives 287.27 * 52 / 12 + (54_000 - 53_988) / 12, no copay.
+    nj_ccap:
+      2024-01: [0.0000, 3_734.5100]
+      2024-02: [0.0000, 3_734.5100]
+      2024-03: [1_245.8367, 1_245.8367]
+      2024-04: [1_245.8367, 1_245.8367]
+
+- name: NJ CCAP, omitted authorization beside a renewal and both explicit alternatives.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &part {<<: *worker, weekly_hours_worked_before_lsr: 22}
+      a1: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 10_200}
+      b1: &renewal {<<: *place, nj_ccap_child_in_active_authorization: false, pre_subsidy_childcare_expenses: 0}
+      p2: *part
+      a2: {<<: *place, pre_subsidy_childcare_expenses: 10_200}
+      b2: *renewal
+      p3: *part
+      a3: {<<: *renewal, pre_subsidy_childcare_expenses: 10_200}
+      b3: *renewal
+    tax_units:
+      a: {members: &a [p1, a1, b1]}
+      b: {members: &b [p2, a2, b2]}
+      c: {members: &c [p3, a3, b3]}
+    spm_units:
+      a: &small {<<: *bill, members: *a, spm_unit_pre_subsidy_childcare_expenses: 10_200}
+      b: {<<: *small, members: *b}
+      c: {<<: *small, members: *c}
+    households:
+      a: {members: *a, state_code: NJ}
+      b: {members: *b, state_code: NJ}
+      c: {members: *c, state_code: NJ}
+  output:
+    # 22 < 25 until October, then 22 >= 20. Absent protection the
+    # renewal pays 3 * (10_200 / 12). An active place pays 12 * 850.
+    nj_ccap: [2_550.0000, 10_200.0000, 2_550.0000]
+
+- name: NJ CCAP, retain the earlier renewal estimate in the years without schedules.
+  period: 2023
+  input: &hours
+    state_code: NJ
+    age: 35
+    is_tax_unit_head_or_spouse: true
+    weekly_hours_worked_before_lsr: 22
+    nj_ccap_enrolled: true
+  output:
+    # Earlier estimate only, 22 >= 20.
+    nj_ccap_activity_eligible: {2023-12: true}
+
+- name: NJ CCAP, earlier activity estimate in 2015.
+  period: 2015
+  input: *hours
+  output:
+    # 22 >= 20.
+    nj_ccap_activity_eligible: {2015-01: true}
+
+- name: NJ CCAP, earlier activity estimate in 2016.
+  period: 2016
+  input: *hours
+  output:
+    # 22 >= 20.
+    nj_ccap_activity_eligible: {2016-01: true}
+
+- name: NJ CCAP, earlier activity estimate in 2017.
+  period: 2017
+  input: *hours
+  output:
+    # 22 >= 20.
+    nj_ccap_activity_eligible: {2017-01: true}
+
+- name: NJ CCAP, incomplete entries under the earlier estimate in 2022.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *part
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35}
+    tax_units:
+      unit: {members: &pair [parent, child]}
+    spm_units:
+      unit: {members: *pair, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      unit: {members: *pair, state_code: NJ}
+  output:
+    # Earlier estimate only. 22 >= 20 and 12 * 700 below the backdated rate.
+    nj_ccap: 8_400.0000

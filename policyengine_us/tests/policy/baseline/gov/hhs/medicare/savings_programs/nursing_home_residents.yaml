@@ -1,0 +1,370 @@
+# 2026: 12 x $202.90 = $2,434.80. The spouse under 65 has no Medicare.
+# 42 USC 1396r-5(b)(1), (h)(1): $12,000 / 12 - $20 = $980 < $1,330.
+- name: Texas resident with a working spouse at home qualifies for QMB
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      resident: &resident
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_000
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse: &worker {age: 60, employment_income: 40_000}
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      pair: {members: [resident, spouse], state_code: TX}
+  output: &qmb
+    msp_category: {2026-02: [QMB, NONE]}
+    msp: {2026-02: [202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# The payer does not affect the $980 individual income test.
+- name: Self-paying resident also qualifies for QMB
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &private
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_000
+        ssi_lives_in_medical_treatment_facility: true
+      spouse: *worker
+  output: *qmb
+
+# $11,760 + ($40,000 - $780) / 2 = $31,370 > $29,214.
+- name: Spouses living at home retain ordinary deeming
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &home {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 12_000}
+      spouse: *worker
+  output: &none
+    msp_category: {2026-02: [NONE, NONE]}
+    msp: {2026-02: [0.0000, 0.0000]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000]
+    medicare_part_b_premium: [2434.8000, 0.0000]
+
+# A reported temporary stay retains $31,370 against $29,214.
+- name: Temporary institutionalization retains ordinary deeming
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *resident, ssi_temporary_institutionalization_applies: true}
+      spouse: *worker
+  output: *none
+
+# Neither is a community spouse, so $31,370 still exceeds $29,214.
+- name: Both spouses live in facilities
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: *resident
+      spouse:
+        <<: *worker
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+  output: *none
+
+# $31,370 as a couple through June, then $11,760 alone. Each half costs 6 x $202.90.
+# msp_category and msp show QMB from July, the month of the determination. 42 USC
+# 1396a(e)(8) starts it after that month, so the premium is paid from August,
+# 5 x $202.90 = $1,014.50.
+- name: Community spouse wages stop counting in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        <<: *home
+        ssi_lives_in_medical_treatment_facility: &july
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_medicaid_pays_majority_of_care: *july
+      spouse: *worker
+  output:
+    msp_category: {2026-06: [NONE, NONE], 2026-07: [QMB, NONE]}
+    msp: {2026-06: [0.0000, 0.0000], 2026-07: [202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [1014.5000, 0.0000]
+    medicare_part_b_premium: [1420.3000, 0.0000]
+
+# $11,760 + ($35,686 - $780) / 2 = $29,213 with wages, $11,760 alone.
+- name: Resident qualifies below the former couple cutoff
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: *resident
+      spouse: {age: 60, employment_income: 35_686}
+  output: *qmb
+
+# Two extra wage dollars reach $29,214 with deeming, still $11,760 alone.
+- name: Resident qualifies at the former couple cutoff
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: *resident
+      spouse: {age: 60, employment_income: 35_688}
+  output: *qmb
+
+# $20,280 - $240 = $20,040 in the QI band. Other Medicaid bars QI
+# under 42 USC 1396a(a)(10)(E)(iv), leaving 12 x $202.90 due in Texas.
+- name: Medicaid pays for a Texas resident's care
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &paid {<<: *resident, taxable_pension_income: 20_280, state_code: TX}
+  output: &uncovered
+    msp_category: {2026-02: NONE}
+    msp: {2026-02: 0.0000}
+    msp_part_b_premium_coverage: 0.0000
+    medicare_part_b_premium: 2434.8000
+
+# $19,152 <= $20,040 < $21,546, with no other Medicaid.
+- name: Single person at home qualifies for QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &single {<<: *home, taxable_pension_income: 20_280, state_code: TX}
+  output: &qi
+    msp_category: {2026-02: QI}
+    msp: {2026-02: 202.9000}
+    msp_part_b_premium_coverage: 2434.8000
+    medicare_part_b_premium: 0.0000
+
+# $20,040 stays in QI without Medicaid payment.
+- name: Facility residence alone leaves QI open
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *single, ssi_lives_in_medical_treatment_facility: true}
+  output: *qi
+
+# $20,040 stays in QI without facility residence.
+- name: Majority payment alone leaves QI open
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *single, ssi_medicaid_pays_majority_of_care: true}
+  output: *qi
+
+# QI pays January through June, then the resident pays 6 x $202.90.
+- name: Medicaid facility care closes QI starting in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    ssi_lives_in_medical_treatment_facility: *july
+    ssi_medicaid_pays_majority_of_care: *july
+  output:
+    msp_category: {2026-06: QI, 2026-07: NONE}
+    msp: {2026-06: 202.9000, 2026-07: 0.0000}
+    msp_part_b_premium_coverage: 1217.4000
+    medicare_part_b_premium: 1217.4000
+
+# $19,391 - $240 = $19,151 < $19,152. Other Medicaid allows SLMB.
+- name: SLMB remains open one dollar below QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, taxable_pension_income: 19_391}
+  output:
+    <<: *qi
+    msp_category: {2026-02: SLMB}
+
+# $19,392 - $240 = $19,152, the first dollar excluded by other Medicaid.
+- name: Medicaid closes QI at its lower limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, taxable_pension_income: 19_392}
+  output: *uncovered
+
+# $21,785 - $240 = $21,545, the last dollar excluded by other Medicaid.
+- name: Medicaid closes QI just below its upper limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, taxable_pension_income: 21_785}
+  output: *uncovered
+
+# $21,786 - $240 = $21,546, already outside QI.
+- name: Income at the upper limit rules out QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, taxable_pension_income: 21_786}
+  output: *uncovered
+
+# At $20,040 Florida pays 12 x $202.90 through all-group Medicaid buy-in.
+- name: Florida pays Part B even when Medicaid closes QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, state_code: FL}
+  output:
+    <<: *uncovered
+    msp_part_b_premium_coverage: 2434.8000
+    medicare_part_b_premium: 0.0000
+
+# $20,280 - 12 x $25 = $19,980 lies in the QI band. Other Medicaid bars QI in
+# every state. 89 Ill. Adm. Code 120.70(b)(1) lists AABD and TANF cash, a group
+# protected since 1972, SSI, QMB, SLIB and QI-1, and none of them fits here.
+- name: Medicaid closes QI for an Illinois resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *paid, state_code: IL}
+  output: *uncovered
+
+# Only $20,040 counts, but Medicaid bars QI.
+- name: Community spouse income excluded and facility care closes QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &qi_resident {<<: *resident, taxable_pension_income: 20_280}
+      spouse: *worker
+  output: *none
+
+# Only $20,040 counts and $19,152 <= $20,040 < $21,546.
+- name: Self-paying resident qualifies for QI despite spouse wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 20_280}
+      spouse: *worker
+  output:
+    <<: *qmb
+    msp_category: {2026-02: [QI, NONE]}
+
+# $15,960 < $17,000 - $240 = $16,760 < $19,152, so SLMB pays.
+- name: Medicaid and SLMB coexist for a resident with a working spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *resident, taxable_pension_income: 17_000}
+      spouse: *worker
+  output:
+    <<: *qmb
+    msp_category: {2026-02: [SLMB, NONE]}
+
+# 42 CFR 423.773(c)(1): full Medicaid replaces Maine QI for Extra Help.
+- name: Maine resident retains Extra Help after losing QI
+  period: 2026
+  input:
+    state_code: ME
+    age: 70
+    medicare_quarters_of_coverage: 40
+    social_security_retirement: 36_000
+    bank_account_assets: 1_000
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    msp_category: {2026-02: NONE}
+    part_d_lis_deemed_eligible: true
+
+# $30,000 - $240 > $21,546. Full Medicaid alone confers Extra Help.
+- name: Texas facility Medicaid confers Extra Help above QI
+  period: 2026
+  input: {<<: *paid, taxable_pension_income: 30_000}
+  output:
+    part_d_lis_deemed_eligible: true
+
+# The same $29,760 without Medicaid provides no basis for deeming.
+- name: Texas person at home above QI has no deemed Extra Help
+  period: 2026
+  input: {<<: *single, taxable_pension_income: 30_000}
+  output:
+    part_d_lis_deemed_eligible: false
+
+# $11,760 alone qualifies for QMB, $31,370 together exceeds $29,214.
+# At $20,040 only the single person without facility Medicaid gets QI.
+- name: Facility entries affect only the relevant Texas household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *resident
+      spouse: *worker
+      home: *home
+      partner: *worker
+      paid: *qi_resident
+      single: &qi_home {<<: *home, taxable_pension_income: 20_280}
+    marital_units: &units
+      a: {members: [resident, spouse]}
+      b: {members: [home, partner]}
+      c: {members: [paid]}
+      d: {members: [single]}
+    tax_units: *units
+    spm_units: *units
+    families: *units
+    households:
+      a: &a {members: [resident, spouse], state_code: TX}
+      b: &b {members: [home, partner], state_code: TX}
+      c: &c {members: [paid], state_code: TX}
+      d: &d {members: [single], state_code: TX}
+  output:
+    msp_category: {2026-02: [QMB, NONE, NONE, NONE, NONE, QI]}
+    msp: {2026-02: [202.9000, 0.0000, 0.0000, 0.0000, 0.0000, 202.9000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000, 0.0000, 0.0000, 0.0000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 0.0000, 2434.8000, 0.0000, 2434.8000, 0.0000]
+
+# Reverse the households. Only QI and QMB pay 12 x $202.90 as above.
+- name: Texas household results are independent of order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      single: *qi_home
+      paid: *qi_resident
+      home: *home
+      partner: *worker
+      resident: *resident
+      spouse: *worker
+    marital_units: &reverse
+      d: {members: [single]}
+      c: {members: [paid]}
+      b: {members: [home, partner]}
+      a: {members: [resident, spouse]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {d: *d, c: *c, b: *b, a: *a}
+  output:
+    msp_category: {2026-02: [QI, NONE, NONE, NONE, QMB, NONE]}
+    msp: {2026-02: [202.9000, 0.0000, 0.0000, 0.0000, 202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000, 0.0000, 0.0000, 2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 2434.8000, 2434.8000, 0.0000, 0.0000, 0.0000]
+
+# $46,280 - $240 exceeds $29,214 together. Separately $25,760 exceeds
+# $21,546 and Medicaid bars QI for the resident at $20,040.
+- name: Neither Pennsylvania Medicare spouse qualifies for an MSP
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *qi_resident, age: 68}
+      spouse: {age: 71, medicare_quarters_of_coverage: 40, taxable_pension_income: 26_000}
+    households:
+      pair: {members: [resident, spouse], state_code: PA}
+  output:
+    <<: *none
+    medicare_part_b_premium: [2434.8000, 2434.8000]

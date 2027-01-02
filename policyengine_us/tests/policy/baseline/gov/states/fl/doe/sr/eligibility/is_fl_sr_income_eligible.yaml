@@ -750,3 +750,31 @@
       "2025-11": true
       "2025-12": true
       "2026-01": true
+
+- name: Florida farm income from operations counts at the 55% SMI application limit
+  period: 2026-01
+  input:
+    people:
+      parent: &earner {age: 35, employment_income: 43_888.42}
+      partner: {age: 34, farm_operations_income: 12_796.23}
+      child: &young {age: 4}
+      sibling: &older {age: 8}
+      parent2: *earner
+      partner2: {age: 34, farm_operations_income: 12_796.24}
+      child2: *young
+      sibling2: *older
+      parent3: *earner
+      partner3: {age: 34, farm_operations_income: 12_796.22}
+      child3: *young
+      sibling3: *older
+    spm_units:
+      at_limit: {members: *couple}
+      above_limit: {members: *other_couple}
+      below_limit: {members: &third_couple [parent3, partner3, child3, sibling3]}
+    households:
+      home1: {members: *couple, state_code: FL}
+      home2: {members: *other_couple, state_code: FL}
+      home3: {members: *third_couple, state_code: FL}
+  output:
+    # 43,888.42 + 12,796.23 = 103,063 × 55% = 56,684.65. Only a cent over fails.
+    is_fl_sr_income_eligible: [true, false, true]

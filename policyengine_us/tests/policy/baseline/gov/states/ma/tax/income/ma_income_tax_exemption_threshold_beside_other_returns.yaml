@@ -1,0 +1,52 @@
+- name: Couple with a claimable spouse and one child alone
+  period: 2025
+  input:
+    people:
+      head: {age: 42, employment_income: 8_000}
+      spouse: {age: 40, employment_income: 8_000, claimable_as_dependent_on_another_return: true, dependent_claimant_filing_exception: false}
+      child: {age: 8}
+    tax_units:
+      family: {members: [head, spouse, child]}
+    households:
+      home: {members: [head, spouse, child], state_code: MA}
+  output:
+    # Joint limit = $7,600 + $8,800 without a dependent addition.
+    ma_income_tax_exemption_threshold: 16400
+
+- name: Couple with a claimable spouse and one child before a return entering tax_unit_married
+  period: 2025
+  input:
+    people:
+      head: {age: 42, employment_income: 8_000}
+      spouse: {age: 40, employment_income: 8_000, claimable_as_dependent_on_another_return: true, dependent_claimant_filing_exception: false}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [head, spouse, child]}
+      other: {members: [neighbor], tax_unit_married: false}
+    households:
+      home: {members: [head, spouse, child], state_code: MA}
+      other_home: {members: [neighbor], state_code: MA}
+  output:
+    # The hidden marriage leaves the head of household limit on main,
+    # $7,600 + $6,800 + $1,000. The single neighbor has $8,000.
+    ma_income_tax_exemption_threshold: [15400, 8000]
+
+- name: Couple with a claimable spouse and one child after a return entering tax_unit_married
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      head: {age: 42, employment_income: 8_000}
+      spouse: {age: 40, employment_income: 8_000, claimable_as_dependent_on_another_return: true, dependent_claimant_filing_exception: false}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], tax_unit_married: false}
+      family: {members: [head, spouse, child]}
+    households:
+      other_home: {members: [neighbor], state_code: MA}
+      home: {members: [head, spouse, child], state_code: MA}
+  output:
+    # The hidden marriage leaves the head of household limit on main,
+    # $7,600 + $6,800 + $1,000. The single neighbor has $8,000.
+    ma_income_tax_exemption_threshold: [8000, 15400]

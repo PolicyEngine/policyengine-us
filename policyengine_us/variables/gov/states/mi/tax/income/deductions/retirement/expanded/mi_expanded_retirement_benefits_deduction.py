@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.deductions.retirement.mi_pension_benefit import (
+    missing_pension,
+)
 
 
 class mi_expanded_retirement_benefits_deduction(Variable):
@@ -65,7 +68,11 @@ class mi_expanded_retirement_benefits_deduction(Variable):
         # Line 3
         reduced_tier_one_cap = max_(tier_one_cap - total_military_retirement_pay, 0)
         # Line 4
-        applicable_tier_one_cap = reduced_tier_one_cap * p.expanded.rate
+        # A pension missing from the income below uses up the cap first.
+        missing = missing_pension(tax_unit, period)
+        applicable_tier_one_cap = max_(
+            0, reduced_tier_one_cap * p.expanded.rate - missing
+        )
         # Line 6
         capped_benefit_amount = min_(
             applicable_tier_one_cap, uncapped_head_or_spouse_pension
@@ -73,7 +80,8 @@ class mi_expanded_retirement_benefits_deduction(Variable):
 
         # Expanded deduction amount
         capped_head_or_spouse_pension_income = min_(
-            uncapped_head_or_spouse_pension, tier_one_cap * p.expanded.rate
+            uncapped_head_or_spouse_pension,
+            max_(0, tier_one_cap * p.expanded.rate - missing),
         )
 
         # Line 19

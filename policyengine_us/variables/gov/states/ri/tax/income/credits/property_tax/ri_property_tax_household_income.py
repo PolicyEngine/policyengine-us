@@ -36,6 +36,10 @@ class ri_property_tax_household_income(Variable):
         head = person("is_tax_unit_head", period)
         unit_income = person.tax_unit("ri_property_tax_income", period)
         income = unit_income * head + unrelated_gross_income(person, period, parameters)
+        # Section 44-33-3(6) includes every dependent's wages. Neither
+        # the filer's AGI nor unrelated_gross_income includes dependents.
+        dependent = person("is_tax_unit_dependent", period)
+        income = income + dependent * person("employment_income", period)
         # Section 44-33-3(5) excludes tenants, roomers and boarders on contract.
         on_contract = tax_unit("ri_property_tax_credit_rents_on_contract", period)
         shared = person.household.sum(income * ~tax_unit.project(on_contract))

@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_
     fanf_amount,
     fanf_outside_case,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_gross_earned_income import (
+    monthly_profit,
+)
 
 
 class nh_fanf_child_care_deduction(Variable):
@@ -22,7 +25,10 @@ class nh_fanf_child_care_deduction(Variable):
         person = spm_unit.members
 
         # Determine if any earner is full-time (≥$377/month)
-        earned_income = person("tanf_gross_earned_income", period)
+        # A pupil's farm profit doesn't show that a parent works.
+        earned_income = person("tanf_gross_earned_income", period) + monthly_profit(
+            person, period
+        ) * person("is_tax_unit_head_or_spouse", period.this_year)
         if period.start >= (2017, 7, 1):
             # A relative outside the grant does not set the parent's limit.
             outside = fanf_outside_case(person, period)

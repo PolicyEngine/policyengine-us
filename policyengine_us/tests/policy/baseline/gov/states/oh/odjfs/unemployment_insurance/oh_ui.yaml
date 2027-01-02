@@ -110,3 +110,76 @@
     weeks_unemployed: 28
   output:
     oh_ui: 0
+
+- name: Continuing and undated claims use their own wage tests
+  period: 2027
+  input:
+    people:
+      continuing:
+        unemployment_insurance_benefit_year_start_day: -12
+        oh_ui_base_period_wages: 7_200
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 30
+      undated:
+        oh_ui_base_period_wages: 7_200
+        oh_ui_qualifying_weeks: 20
+        weeks_unemployed: 30
+    households:
+      first: {members: [continuing], state_code: OH}
+      second: {members: [undated], state_code: OH}
+  output:
+    # $360 meets $352 on December 20 but misses $365.75 in January.
+    # 20 qualifying weeks times $180.
+    oh_ui: [3_600, 0]
+
+- name: December 27 and 28 of 2025 straddle the increase to $352
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-5, -5, -5, -4, -4]
+    oh_ui_average_weekly_wage: [338, 339, 351, 351, 352]
+    oh_ui_qualifying_weeks: [20, 20, 20, 20, 20]
+  output:
+    # 27.5% of 1,230 and 1,280 gives $338.25 and $352.
+    oh_ui_monetarily_eligible: [false, true, true, false, true]
+
+- name: December 26 and 27 of 2026 straddle the increase to $365.75
+  period: 2027
+  input:
+    state_code: [OH, OH, OH, OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-6, -5, -5, -12, -12]
+    oh_ui_average_weekly_wage: [365, 365, 366, 1_400, 1_000]
+    oh_ui_qualifying_weeks: [26, 26, 26, 26, 26]
+    weeks_unemployed: [30, 30, 30, 30, 30]
+    oh_ui_dependents_count: [0, 0, 0, 0, 0]
+  output:
+    # 26 times floor(half the wage), capped at $624 before December 27.
+    oh_ui: [4_732, 0, 4_758, 16_224, 13_000]
+
+- name: Claim week fixes all three caps and partial earnings disregards
+  period: 2026
+  input:
+    state_code: [OH, OH, OH, OH, OH, OH, OH, OH, OH]
+    unemployment_insurance_benefit_year_start_day: [-5, -5, -5, -4, -4, -4, 361, 361, 361]
+    oh_ui_average_weekly_wage: [2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000]
+    oh_ui_qualifying_weeks: [26, 26, 26, 26, 26, 26, 26, 26, 26]
+    oh_ui_dependents_count: [0, 1, 3, 0, 1, 3, 0, 1, 3]
+    oh_ui_gross_weekly_earnings: [200, 200, 200, 200, 200, 200, 200, 200, 200]
+  output:
+    # $1,000 exceeds every cap. Partial payment = floor(1.2 * cap - 200).
+    oh_ui_weekly_benefit_amount: [600, 728, 810, 624, 757, 842, 648, 786, 874]
+    oh_ui_weekly_payable: [520, 673, 772, 548, 708, 810, 577, 743, 848]
+
+# test_state_ui_invariants.py takes its claimant from this case, because a claim
+# with earlier payments can't be paid its whole maximum this year.
+- name: A new claim in 2027 has a waiting week and its whole maximum
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    weeks_unemployed: 10
+  output:
+    # $1,000 x 50% = $500 a week: (10 - 1) x $500.
+    oh_ui_maximum_benefit_amount: 13_000
+    oh_ui: 4_500

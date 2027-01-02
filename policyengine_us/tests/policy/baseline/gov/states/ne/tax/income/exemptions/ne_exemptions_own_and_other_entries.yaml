@@ -1,0 +1,305 @@
+# One return's entry of a fact that decides another return's federal credit.
+# 2025: $171 a credit. A dependent who is no student passes the income test for a
+# relative below $5,200.
+
+- name: A couple with a student of 20 who earns $6,000, alone
+  period: 2025
+  input:
+    people:
+      head: {age: 48, employment_income: 50_000}
+      spouse: {age: 47}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true}
+    tax_units:
+      family: {members: [head, spouse, student]}
+    households:
+      home: {members: [head, spouse, student], state_code: NE}
+  output:
+    # A student under 24 is a qualifying child whatever they earn. The tax on
+    # $50,000 - $31,500 covers the $500 credit: 2 filers + 1 dependent = 3 × $171.
+    ne_exemptions: 513
+
+- name: A couple with a student of 20 who earns $6,000, before a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      head: {age: 48, employment_income: 50_000}
+      spouse: {age: 47}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true}
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true}
+    tax_units:
+      family: {members: [head, spouse, student]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, student], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # As alone, 3 × $171. The neighbor files alone, 1 × $171.
+    ne_exemptions: [513, 171]
+
+- name: A couple with a student of 20 who earns $6,000, after a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true}
+      head: {age: 48, employment_income: 50_000}
+      spouse: {age: 47}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [head, spouse, student]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [head, spouse, student], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 513]
+
+- name: A parent whose student of 20 is entered as a dependent, beside a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      parent: {age: 48, employment_income: 50_000, is_tax_unit_dependent: false}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true, is_tax_unit_dependent: true}
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, student]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [parent, student], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 1 filer + 1 dependent = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A student of 20 who studies part-time by their own entry, beside a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      parent: {age: 48, employment_income: 50_000, is_tax_unit_dependent: false}
+      student: {age: 20, employment_income: 5_200, is_full_time_college_student: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, student]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [parent, student], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Not a student, and $5,200 isn't below $5,200, so no federal credit:
+    # 1 filer = 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: A part-time student of 20 who earns a dollar less than the limit for a relative
+  period: 2025
+  input:
+    people:
+      parent: {age: 48, employment_income: 50_000, is_tax_unit_dependent: false}
+      student: {age: 20, employment_income: 5_199, is_full_time_college_student: true, is_full_time_student: false, is_tax_unit_dependent: true}
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, student]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [parent, student], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # $5,199 < $5,200, so a qualifying relative: 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A filer who supports a mother of 70, before a return that enters is_qualifying_relative_dependent
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36, is_qualifying_relative_dependent: false}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Both count, 2 × $171, as without the neighbor.
+    ne_exemptions: [342, 171]
+
+- name: A filer who supports a mother of 70, after a return that enters is_qualifying_relative_dependent
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, is_qualifying_relative_dependent: false}
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, mother]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: A dependent of 17 without a taxpayer number, beside a return that enters is_qualifying_relative_dependent
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 38}
+      teenager: {age: 17, has_tin: false}
+      neighbor: {age: 36, is_qualifying_relative_dependent: false}
+    tax_units:
+      family: {members: [head, spouse, teenager]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # No number, no federal credit: 2 filers = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A filer who supports a mother of 70, beside a return that enters its taxable income
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor], taxable_income: 20_000}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core stores a taxable income of 0 for the filer, which hides the tax that the
+    # credit is taken against. All dependents count: 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Two filers whom somebody can claim, one of them with a taxpayer number that came too late
+  period: 2025
+  input:
+    people:
+      late: {age: 20, employment_income: 20_000, claimed_as_dependent_on_another_return: true, ne_claimable_for_federal_child_or_dependent_credit: false}
+      in_time: {age: 20, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      late_return: {members: [late]}
+      in_time_return: {members: [in_time]}
+    households:
+      late_home: {members: [late], state_code: NE}
+      in_time_home: {members: [in_time], state_code: NE}
+  output:
+    # The entry gives the first filer their credit, 1 × $171. It says nothing about
+    # the second, for whom the parents can take the federal credit: $0.
+    ne_exemptions: [171, 0]
+
+- name: Two filers whom somebody can claim, the late taxpayer number second
+  period: 2025
+  input:
+    people:
+      in_time: {age: 20, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      late: {age: 20, employment_income: 20_000, claimed_as_dependent_on_another_return: true, ne_claimable_for_federal_child_or_dependent_credit: false}
+    tax_units:
+      in_time_return: {members: [in_time]}
+      late_return: {members: [late]}
+    households:
+      in_time_home: {members: [in_time], state_code: NE}
+      late_home: {members: [late], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [0, 171]
+
+- name: Nebraska isolation when only the older child has a maximum and tax is due
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 85_000}
+      older: &older_max {age: 8, ctc_individual_maximum: 2_200}
+      younger: &younger_child {age: 5}
+    tax_units: &three_return
+      family: {members: [parent, older, younger]}
+    households: &three_home
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    # § 77-2716.01. The return takes the credit. (1 filer + 2 children) × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the older child has a maximum and the credit is refundable
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 3_000}
+      older: *older_max
+      younger: *younger_child
+    tax_units: *three_return
+    households: *three_home
+  output:
+    # 15% × ($3,000 − $2,500) = $75 taken. Both children count, 3 × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the parent reports a work SSN
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000, has_ssn_valid_for_work: true}
+      child: {age: 8}
+    tax_units: &two_return
+      family: {members: [parent, child]}
+    households: &two_home
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # Parent and child with refundable credit, 2 × $171.
+    ne_exemptions: 342
+
+- name: Nebraska isolation when only the parent reports child identification
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000, meets_ctc_child_identification_requirements: true}
+      child: {age: 8}
+    tax_units: *two_return
+    households: *two_home
+  output:
+    # Parent and child with refundable credit, 2 × $171.
+    ne_exemptions: 342
+
+- name: Nebraska isolation when only the head reports no work SSN
+  period: 2025
+  input:
+    people:
+      head: {age: 35, employment_income: 22_000, has_ssn_valid_for_work: false}
+      spouse: {age: 33}
+      child: {age: 8}
+    tax_units:
+      family: {members: [head, spouse, child]}
+    households:
+      home: {members: [head, spouse, child], state_code: NE}
+  output:
+    # IRC § 24(h)(7)(A)(i) requires one spouse with a work SSN.
+    # Two filers and one child with refundable credit, 3 × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when only the older child has a child credit maximum
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 85_000}
+      older: {age: 8, ctc_child_individual_maximum: 2_200}
+      younger: *younger_child
+    tax_units: *three_return
+    households: *three_home
+  output:
+    # Both children qualify and tax covers the credit, (1 + 2) × $171.
+    ne_exemptions: 513
+
+- name: Nebraska isolation when the child explicitly fails identification
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000}
+      child: {age: 8, meets_ctc_child_identification_requirements: false}
+    tax_units: *two_return
+    households: *two_home
+  output:
+    # No refundable child credit and no tax to offset. Only the filer gets $171.
+    ne_exemptions: 171

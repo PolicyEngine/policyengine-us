@@ -440,6 +440,18 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
         two_families = (several & ~one_family) | home.any(pregnant)
+        # When a parent lives here and files separately, claiming the child
+        # does not put a relative in the parent's unit (§ 4-205.15(a), (d)).
+        # Keep the caretaker when neither parent lives here. Use the actual
+        # unit size so a grant below the minimum still counts as withheld.
+        outside_relative = (
+            relative
+            & home.any(parent)
+            & ~person.tax_unit.any(parent)
+            & ~two_families
+            & ~home.any(receives_ssi)
+            & ~person("is_pregnant", year)
+        )
         # A separate filer may be the second parent when the child names
         # only the parent on SSI. A sanction alone cannot put both in the unit.
         other_filer = (
@@ -480,4 +492,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         # At 18 only a full-time secondary student is a qualifying sibling.
         outside = outside_unit_by_student_age(person, period, parameters)
-        return (~receives_ssi & ~stranger | unsettled) & ~unrelated & ~outside
+        return (
+            (~receives_ssi & ~stranger | unsettled)
+            & ~unrelated
+            & ~outside
+            & ~outside_relative
+        )
