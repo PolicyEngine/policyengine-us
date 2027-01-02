@@ -508,3 +508,107 @@
   output:
     # Section 1205 excludes the friend's $1,000. Caretaker and child get 12 x $235.
     ga_tanf: 2_820.0000
+
+- name: Own entries, SSI stepparent before another unit reporting enrollment
+  period: 2026
+  input: &ssi_pair
+    people:
+      mother: &earning_mother {<<: *mom, employment_income_before_lsr: 4_800}
+      father: &ssi_step {<<: *unpaid, receives_ssi: true}
+      child: *one_parent
+      neighbor: &neighbor {person_id: 4, age: 35}
+    marital_units:
+      spouses: &spouses {members: [mother, father]}
+      minor: &minor {members: [child]}
+      other: &single {members: [neighbor]}
+    tax_units:
+      family: *trio
+      other: *single
+    spm_units:
+      family: &recipient {<<: *trio, receives_tanf: true}
+      other: &reported {<<: *single, is_tanf_enrolled: true}
+    households:
+      home: &ga_trio {<<: *trio, state_code: GA}
+      other: &ga_single {<<: *single, state_code: GA}
+  output:
+    # Sections 1205, 1605 Step 7, 1615 and Appendix A. No applicant trial
+    # or SSI spouse allocation. 12 x ($356 - ($400 - $250)) = $2,472.
+    ga_tanf: [2_472.0000, 0.0000]
+
+- name: Own entries, SSI stepparent after another unit reporting enrollment
+  period: 2026
+  input: &ssi_reverse
+    people:
+      neighbor: *neighbor
+      mother: *earning_mother
+      father: *ssi_step
+      child: *one_parent
+    marital_units: {other: *single, spouses: *spouses, minor: *minor}
+    tax_units: {other: *single, family: *trio}
+    spm_units: {other: *reported, family: *recipient}
+    households: {other: *ga_single, home: *ga_trio}
+  output:
+    # Same enrolled budget, 12 x ($356 - $150).
+    ga_tanf: [0.0000, 2_472.0000]
+
+- name: Own entries, unpaid stepparent before another unit reporting enrollment
+  period: 2026
+  input:
+    <<: *ssi_pair
+    people:
+      mother: &higher_pay {<<: *mom, employment_income_before_lsr: 7_092}
+      father: *unpaid
+      child: *one_parent
+      neighbor: *neighbor
+  output:
+    # Sections 1605, 1622, 1635 and Appendix A. No trial for a recipient.
+    # $591 - $250 - $235 = $106. Pay 12 x min($356 - $106, $235).
+    ga_tanf: [2_820.0000, 0.0000]
+
+- name: Own entries, unpaid stepparent after another unit reporting enrollment
+  period: 2026
+  input:
+    <<: *ssi_reverse
+    people:
+      neighbor: *neighbor
+      mother: *higher_pay
+      father: *unpaid
+      child: *one_parent
+  output:
+    # Same enrolled budget, capped at 12 x $235.
+    ga_tanf: [0.0000, 2_820.0000]
+
+- name: Own entries, pregnant mother before another household reporting a pregnancy count
+  period: 2026
+  input:
+    <<: *ssi_pair
+    people:
+      mother: &pregnant_mother {<<: *mom, is_pregnant: true}
+      father: *unpaid
+      child: *one_parent
+      neighbor: &pregnant_neighbor {<<: *neighbor, current_pregnancies: 1}
+    spm_units: {family: *trio, other: *single}
+    households: {home: *ga_trio, other: &fl_single {<<: *single, state_code: FL}}
+  output:
+    # Section 1205 keeps the couple together. With zero unborn children
+    # counted here, Appendix A pays three members 12 x $280 = $3,360.
+    ga_tanf_is_deprivation_excluded: {2026-01: [false, false, false, false]}
+    ga_tanf_unborn_children_in_unit: {2026-01: [0, 0]}
+    ga_tanf: [3_360.0000, 0.0000]
+
+- name: Own entries, pregnant mother after another household reporting a pregnancy count
+  period: 2026
+  input:
+    <<: *ssi_reverse
+    people:
+      neighbor: *pregnant_neighbor
+      mother: *pregnant_mother
+      father: *unpaid
+      child: *one_parent
+    spm_units: {other: *single, family: *trio}
+    households: {other: *fl_single, home: *ga_trio}
+  output:
+    # Same three members under Section 1205, 12 x $280.
+    ga_tanf_is_deprivation_excluded: {2026-01: [false, false, false, false]}
+    ga_tanf_unborn_children_in_unit: {2026-01: [0, 0]}
+    ga_tanf: [0.0000, 3_360.0000]
