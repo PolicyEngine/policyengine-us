@@ -42,6 +42,8 @@ def capi_in_month(person, month, parameters, status_allowed, has_monthly_age):
         ((person("age_in_month", month) >= aged_threshold) & ~before_birthday)
         | person("is_blind", month.this_year)
         | person("is_ssi_disabled", month.this_year)
+        # Under 65 the award can't rest on age, so no birthday limits it
+        | (person("age", month.this_year) < aged_threshold)
     )
     can_receive = entered | (status_allowed & aged_blind_disabled)
     return where(can_receive, amount, 0), entered, can_receive

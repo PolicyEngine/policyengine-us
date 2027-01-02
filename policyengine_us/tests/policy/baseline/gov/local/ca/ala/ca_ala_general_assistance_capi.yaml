@@ -266,3 +266,159 @@
     # GA 9-4-3.1 separates the cases. Full CAPI leaves the parent $0.
     # Under 9-2-4.1 and 9-5-0.11 the child gets 3 x $336 = $1,008.
     ca_ala_general_assistance: 1_008.0000
+
+- name: Alameda CAPI inpatient alone
+  period: 2026
+  input:
+    <<: *single
+    people:
+      elder: &resident
+        <<: *elder
+        age: 71
+        ssi_qualifying_quarters_earnings: 31
+        ca_in_medical_care_facility: true
+  output:
+    # GA 9-3-5.5 excludes the inpatient in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI inpatient with an exempt spouse at home
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      elder: *resident
+      spouse: &exempt {age: 43, ca_ala_general_assistance_unable_to_work: {2026: true}}
+  output:
+    # GA 9-3-5.5 and 9-4-1.1 leave the spouse alone with 12 x 336.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: Alameda CAPI recipient living with an exempt spouse
+  period: 2026
+  input:
+    <<: *couple
+    people: {elder: {<<: *resident, ca_in_medical_care_facility: false}, spouse: *exempt}
+  output:
+    # GA 9-4-1.1 pools full CAPI above 548 every month.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI eligibility entered directly below age 65
+  period: 2026
+  input:
+    <<: *single
+    people:
+      elder:
+        <<: *elder
+        age: 50
+        is_ssi_aged_blind_disabled: true
+        ca_ala_general_assistance_unable_to_work: {2026: true}
+  output:
+    # GA 9-5-1.14 counts full CAPI above 336 in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI annual payment one cent per month below the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people: {elder: {<<: *elder, ca_capi_person: 6_575.88}, spouse: *exempt}
+  output:
+    # GA 9-4-1.1 and 9-5-1.6 give 12 x (548 - 6,575.88 / 12).
+    ca_ala_general_assistance: 0.1200
+
+- name: Alameda CAPI annual payment at the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people: {elder: {<<: *elder, ca_capi_person: 6_576.00}, spouse: *exempt}
+  output:
+    # GA 9-5-1.6 leaves 548 - 6,576 / 12 = 0 each month.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI annual payment one cent per month above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people: {elder: {<<: *elder, ca_capi_person: 6_576.12}, spouse: *exempt}
+  output:
+    # GA 9-5-1.6 bars payment because 6,576.12 / 12 exceeds 548.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI family total with only the nonrecipient's monthly ages
+  period: 2026
+  input: &annual_only
+    <<: *couple
+    people:
+      elder: &older {<<: *elder, age: 66}
+      spouse: &dated_spouse
+        <<: *unable
+        age: 40
+        monthly_age: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+    spm_units: {family: {members: [elder, spouse], ca_capi: 7_200}}
+  output:
+    # GA 9-5-1.2 needs receipt months. Preserve the spouse's 12 x 336
+    # when the total could mean 12 x 600 or 6 x 1,200.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: Alameda CAPI family total accounted for by six personal payments
+  period: 2026
+  input:
+    <<: *annual_only
+    people:
+      elder:
+        <<: *older
+        ca_capi_person: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200}
+      spouse: *dated_spouse
+  output:
+    # GA 9-5-1.2 leaves 6 x 548 after June since 6 x 1,200 = 7,200.
+    ca_ala_general_assistance: 3_288.0000
+
+- name: Alameda CAPI monthly payments one cent below the couple limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person:
+          2026-01: 547.99
+          2026-02: 547.99
+          2026-03: 547.99
+          2026-04: 547.99
+          2026-05: 547.99
+          2026-06: 547.99
+          2026-07: 547.99
+          2026-08: 547.99
+          2026-09: 547.99
+          2026-10: 547.99
+          2026-11: 547.99
+          2026-12: 547.99
+      spouse: *exempt
+  output:
+    # GA 9-5-1.6 leaves 12 x (548 - 547.99).
+    ca_ala_general_assistance: 0.1200
+
+- name: Alameda CAPI monthly payments at the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person: {2026-01: 548, 2026-02: 548, 2026-03: 548, 2026-04: 548, 2026-05: 548, 2026-06: 548, 2026-07: 548, 2026-08: 548, 2026-09: 548, 2026-10: 548, 2026-11: 548, 2026-12: 548}
+      spouse: *exempt
+  output:
+    # GA 9-5-1.6 leaves 12 x (548 - 548).
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI monthly payments one cent above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person: {2026-01: 548.01, 2026-02: 548.01, 2026-03: 548.01, 2026-04: 548.01, 2026-05: 548.01, 2026-06: 548.01, 2026-07: 548.01, 2026-08: 548.01, 2026-09: 548.01, 2026-10: 548.01, 2026-11: 548.01, 2026-12: 548.01}
+      spouse: *exempt
+  output:
+    # GA 9-5-1.6 bars payment because 548.01 exceeds 548.
+    ca_ala_general_assistance: 0.0000
