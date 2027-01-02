@@ -694,8 +694,9 @@
       <<: *mother_family
       sibling: {age: 8, person_id: 4, parent_1_id: 1}
   output:
-    # A guest needs a second distinct absent ID and a matching positive
-    # child count for every adult on the return to get the higher standard.
+    # Without an entry that the guest lives in another person's household,
+    # a guest needs a second distinct absent ID and a matching positive
+    # child count for every adult on the return.
     # With one ID, C gives $755.33 < $974.
     mn_msa: 0
 

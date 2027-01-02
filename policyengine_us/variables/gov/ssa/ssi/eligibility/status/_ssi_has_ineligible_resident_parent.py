@@ -30,6 +30,14 @@ def _ssi_resident_parent_status(person, period):
     home = person.household
     linked = has_parent_ids(person, year)
     only_away = away & (home.sum(away) == 1)
+    # The support entries cannot identify which of two unlinked children
+    # belongs to the parent. Keep the return's arrangement and income sharing.
+    competing = (
+        away
+        & ~linked
+        & (person.tax_unit.sum(child & ~linked) == 2)
+        & (person.tax_unit.sum(counts * ~child) == 1)
+    )
     # An extra child on another return doesn't use this return's count.
     if not np.any(linked):
         extra_on_return = person.tax_unit.sum(child) > person.tax_unit.sum(
@@ -38,9 +46,11 @@ def _ssi_resident_parent_status(person, period):
         guest = (
             only_away
             & extra_on_return
+            & (home.sum(counts * ~child) > 0)
+            & ~competing
             & (home.sum(child) == home.sum(counts * ~child) + 1)
         )
-        return fallback & ~guest, np.zeros_like(child)
+        return fallback & ~guest, competing
 
     spouse = _ssi_spouse_index(person, year)
     qualifying = ineligible | ((spouse >= 0) & ineligible[np.maximum(spouse, 0)])
@@ -65,9 +75,12 @@ def _ssi_resident_parent_status(person, period):
     # A single absent ID still leaves an open slot. Use it as evidence
     # of a guest only when the other children exhaust the counts.
     exhausted = ~unaccounted & home.any(child & has_parent)
+    competing &= person.tax_unit.any(remaining > 0)
     guest = (
         only_away
         & unmatched
+        & ((home.sum(counts * ~child) > 0) | home.any(child & has_parent))
+        & ~competing
         & one_extra
         & (~linked | exhausted)
         & (person.tax_unit.sum(unmatched) > person.tax_unit.sum(remaining))
@@ -87,5 +100,13 @@ def _ssi_resident_parent_status(person, period):
         & home.any(open_slot)
         & ~person.tax_unit.any(open_slot)
     )
+    spare = home.sum(open_slot) - linked_child_count(person, year, open_slot)
+    undecided = (
+        away
+        & both
+        & unmatched
+        & ~guest
+        & home.any(~child & (remaining > 0) & (remaining <= spare))
+    )
     settled = both & ~person.tax_unit.any(open_count) & ~unaccounted
-    return resident | (fallback & ~settled & ~guest), uncertain
+    return resident | (fallback & ~settled & ~guest), uncertain | undecided | competing

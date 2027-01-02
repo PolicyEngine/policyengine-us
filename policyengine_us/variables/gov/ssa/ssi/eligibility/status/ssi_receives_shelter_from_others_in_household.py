@@ -7,7 +7,7 @@ class ssi_receives_shelter_from_others_in_household(Variable):
     label = "Receives shelter from others in the household for SSI purposes"
     documentation = (
         "Whether others in the household give this person shelter in the "
-        "month. "
+        "month. Leave out shelter from a parent the child lives with. "
         "For someone who already got SSI last year, enter last November and "
         "December too: January and February count them (see "
         "ssi_in_kind_support_month)."

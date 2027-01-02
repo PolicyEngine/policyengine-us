@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parent_supplement import (
     _ssi_parent_supplement_level,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligible_resident_parent import (
+    _ssi_resident_parent_status,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
@@ -211,6 +214,15 @@ class ssi_in_kind_support_restart_schedule(Variable):
         return _calculate_stops(person, period, parameters, explicit=True)
 
 
+def _parental_inside_counts(person, period):
+    uncertain = _ssi_resident_parent_status(person, period)[1]
+    away = person("ssi_lives_in_another_persons_household", period)
+    unit_without_parent = ~person.tax_unit.any(
+        person("is_ssi_ineligible_parent", period.this_year)
+    )
+    return (away & ~uncertain) | unit_without_parent
+
+
 def _calculate_stops(person, period, parameters, *, explicit):
     """Keep the explicit lookback independent of automatic month selection."""
     simulation = person.simulation
@@ -230,9 +242,28 @@ def _calculate_stops(person, period, parameters, *, explicit):
             has_input_for_period(simulation, name, month) for month in months_before
         )
 
-    def helped(month):
+    def helped(month, *, check_food_date=False):
         counted = [name for name in inputs if name != FOOD or food_counts(month.start)]
-        return add(person, month, counted) > 0
+        if check_food_date:
+            received = (add(person, month, SHELTER) > 0) | _counted_food(
+                person, month, food_counts
+            )
+        else:
+            received = add(person, month, counted) > 0
+        if not np.any(received):
+            return received
+        # In C the parent's own help cannot cause an income stop.
+        parental = (
+            person("ssi_federal_living_arrangement", month)
+            == SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD
+        )
+        if np.any(parental & received):
+            received &= (
+                ~parental
+                | person(SHELTER[0], month)
+                | _parental_inside_counts(person, month)
+            )
+        return received
 
     entered = {name: is_entered(name) for name in [*inputs, VALUE]}
     if (
@@ -259,7 +290,13 @@ def _calculate_stops(person, period, parameters, *, explicit):
             arrangement = person("ssi_federal_living_arrangement", month)
             result = (
                 result
-                & (arrangement == SSIFederalLivingArrangement.OWN_HOUSEHOLD)
+                & (
+                    (arrangement == SSIFederalLivingArrangement.OWN_HOUSEHOLD)
+                    | (
+                        arrangement
+                        == SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD
+                    )
+                )
                 & ~person("is_ssi_spousal_deeming_applies_monthly", month)
             )
         return result
@@ -321,9 +358,7 @@ def _calculate_stops(person, period, parameters, *, explicit):
         # Only food before the exclusion can cause a stop in September.
         for i, month in enumerate(months):
             if food_counts(month.start) and not food_counts(month.stop):
-                received = (add(person, month, SHELTER) > 0) | _counted_food(
-                    person, month, food_counts
-                )
+                received = helped(month, check_food_date=True)
                 supports[i] = support_in(month, presumed, received)
                 stops[i] = countable_in(month, supports[i]) > limit
         # January can be the third payment after an October stop.

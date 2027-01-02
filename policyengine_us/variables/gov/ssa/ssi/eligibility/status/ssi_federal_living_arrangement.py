@@ -25,11 +25,6 @@ def household_arrangements(person, period):
     # applies the one-third reduction or the presumed value.
     in_another_household = person("ssi_lives_in_another_persons_household", period)
     resident_parent, uncertain = _ssi_resident_parent_status(person, period)
-    child_in_parental = (
-        (~in_another_household | uncertain)
-        & _ssi_parental_deeming_child(person, period)
-        & resident_parent
-    )
 
     # 20 CFR § 416.1131–1133: In another person's household
     # AND receives shelter AND others pay all meals (the
@@ -38,6 +33,11 @@ def household_arrangements(person, period):
         in_another_household
         & person("ssi_receives_shelter_from_others_in_household", period)
         & person("ssi_others_pay_all_meals", period)
+    )
+    child_in_parental = (
+        (~another_household | uncertain)
+        & _ssi_parental_deeming_child(person, period)
+        & resident_parent
     )
     return child_in_parental, another_household
 

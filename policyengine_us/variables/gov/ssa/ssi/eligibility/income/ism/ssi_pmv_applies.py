@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
     SSIInKindSupportMonth,
     _counted_food,
+    _parental_inside_counts,
     _support_periods,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -100,8 +101,17 @@ def ssi_own_support_counts(person, period, parameters):
                 person("ssi_receives_shelter_from_others_in_household", month),
                 inside,
             )
-    # 416.1148(b)(1) counts shelter from outside the parental household.
+    # 416.1148(b)(1) counts shelter from any source other than the parent.
+    # In C, use the away entry or a return without a parent to identify it.
     parental = arrangement == SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD
-    return (parental & outside) | (
-        is_own_household & (outside | inside | receives_counted_food)
-    )
+    if not np.any(parental):
+        return is_own_household & (outside | inside | receives_counted_food)
+    inside_counts = _parental_inside_counts(person, period)
+    if np.any(parental & second_month):
+        for month, selected in _support_periods(person, period, second_month):
+            inside_counts = where(
+                selected, _parental_inside_counts(person, month), inside_counts
+            )
+    return (
+        parental & (outside | (inside_counts & (inside | receives_counted_food)))
+    ) | (is_own_household & (outside | inside | receives_counted_food))

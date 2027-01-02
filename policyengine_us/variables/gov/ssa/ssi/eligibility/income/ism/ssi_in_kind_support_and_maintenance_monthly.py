@@ -33,9 +33,12 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
     )
 
     def formula(person, period, parameters):
-        supplied = annual_input(person, period, "ssi_in_kind_support_and_maintenance")
+        name = "ssi_in_kind_support_and_maintenance"
+        supplied = annual_input(person, period, name)
         if supplied is not None:
-            return supplied / MONTHS_IN_YEAR
+            entered = reported(person, name, period.this_year)
+            if np.all(entered):
+                return supplied / MONTHS_IN_YEAR
 
         # Own-household recipients count shelter support as unearned income.
         # Under 416.420(a), ssi_pmv_applies dates support to the income month.
@@ -43,7 +46,8 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         # If the recipient provides an actual shelter value (rebuttal),
         # ISM is the lesser of the actual value and the PMV.
         # Another person's household: VTR FBR adjustment, not here.
-        # Child in parental household: deeming replaces ISM.
+        # Child in parental household: outside shelter counts at the
+        # presumed value, together with deemed income.
         # Medical treatment facility: ISM not countable ($30 rate).
         pmv_applies = person("ssi_pmv_applies", period)
         pmv_amount = person("ssi_pmv_amount_monthly", period)
@@ -54,7 +58,10 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         actual_value = _ssi_couple_larger(person, period, where(pmv_applies, actual, 0))
         has_actual = actual_value > 0
         ism_value = where(has_actual, min_(pmv_amount, actual_value), pmv_amount)
-        return pmv_applies * ism_value
+        ism = pmv_applies * ism_value
+        if supplied is not None:
+            ism = where(entered, supplied / MONTHS_IN_YEAR, ism)
+        return ism
 
 
 def ssi_own_shelter_support_value(person, period):
