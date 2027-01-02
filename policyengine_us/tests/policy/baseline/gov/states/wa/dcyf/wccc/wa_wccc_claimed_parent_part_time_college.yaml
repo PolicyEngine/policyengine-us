@@ -266,3 +266,135 @@
     <<: *training
     people: {<<: *trainees, mother: {<<: *filer, age: 20}}
   output: {wa_child_care_subsidies: 7200.0000}
+
+# WAC 110-15-0015(1)(a) and 0020(2)(a). A grandmother can count her
+# grown daughter. $12,000 is below 20% of SMI for two or three, so
+# the working mother receives 12 × $600. An idle co-parent means 12 × $0.
+- name: Grandmother counts her grown daughter without a link
+  keywords: [closing_counts]
+  period: 2026
+  input: &generations
+    <<: *farm
+    people: &generations_people
+      worker: &daughter {person_id: 1, age: 30, employment_income: 12_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      parent: &elder {<<: *idle, age: 63}
+      kid: &only_child {<<: *toddler, parent_2_id: 0}
+    marital_units:
+      a: {members: [worker]}
+      b: {members: [parent]}
+      c: {members: [kid]}
+  output: &full_bill {wa_child_care_subsidies: 7200.0000}
+
+- name: Mother names her own mother who counts her
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, worker: {<<: *daughter, parent_1_id: 2}}
+  output: *full_bill
+
+- name: Age gaps of 14, 15 and 16 years with one missing link
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *generations
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 3, min: 44, max: 46}
+  # At 15 years the safeguard stops inferring an idle co-parent.
+  output: {wa_child_care_subsidies: [0.0000, 7200.0000, 7200.0000]}
+
+- name: Idle adult aged 31 counts the same child as the working mother
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, parent: *idle}
+  output: *no_aid
+
+- name: Grandmother counts her grown daughter who farms
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, worker: {<<: *farmer, age: 30, farm_operations_income: 12_000, own_children_in_household: 1}}
+  output: *full_bill
+
+# WAC 110-15-0020(2)(a). An idle co-parent prevents payment, 12 × $0.
+# With only a working parent or a qualifying student beside the farmer,
+# income of at most $15,000 is under 20% of SMI, so 12 × $400.
+- name: Both adults count one child without links on a farm
+  keywords: [closing_counts]
+  period: 2026
+  input: &unlinked_farm
+    <<: *generations
+    people: &unlinked_people
+      worker: &grower {<<: *farmer, age: 32, own_children_in_household: 1}
+      parent: &partner {<<: *idle, age: 30}
+      kid: &unlinked_kid {<<: *only_child, age: 3, parent_1_id: 0}
+    spm_units:
+      couple: &small_bill {<<: *farm_unit, spm_unit_pre_subsidy_childcare_expenses: 4_800}
+  output: *no_aid
+
+- name: Both adults count two children who name only the farmer
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    people:
+      worker: {<<: *farmer, farm_operations_income: 12_000, own_children_in_household: 2}
+      parent: {<<: *partner, own_children_in_household: 2}
+      kid: *only_child
+      sibling: {person_id: 4, age: 7, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    tax_units: {a: {members: &four_farm [worker, parent, kid, sibling]}}
+    spm_units: {a: {<<: *small_bill, members: *four_farm}}
+    households: {a: {<<: *farm_house, members: *four_farm}}
+  output: *no_aid
+
+- name: Farmer and grandmother count one child each without links
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *unlinked_farm
+    people: {<<: *unlinked_people, parent: *elder}
+  output: {wa_child_care_subsidies: 4800.0000}
+
+- name: Only the second farm has a grandmother beside the farmer
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    people:
+      <<: *unlinked_people
+      grower_b: {<<: *grower, person_id: 11}
+      elder_b: {<<: *elder, person_id: 12}
+      child_b: {<<: *unlinked_kid, person_id: 13}
+    tax_units: {a: {members: *three}, b: {members: &other_farm [grower_b, elder_b, child_b]}}
+    spm_units: {a: *small_bill, b: {<<: *small_bill, members: *other_farm}}
+    households: {a: *farm_house, b: {<<: *farm_house, members: *other_farm}}
+  output: {wa_child_care_subsidies: [0.0000, 4800.0000]}
+
+- name: Claimed farm parent in equivalency training aged 20 through 23
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *unlinked_farm
+    people:
+      worker: {<<: *farmer, age: 26, farm_operations_income: 11_000}
+      parent: &school_leaver {person_id: 2, age: 22, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: false}
+      kid: &baby {<<: *toddler, age: 1}
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 4, min: 20, max: 23}
+  # WAC 110-15-0045 allows equivalency alone only under 22.
+  output: {wa_child_care_subsidies: [4800.0000, 4800.0000, 0.0000, 0.0000]}
+
+- name: Claimed farm parent aged 16 through 19 left school
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *unlinked_farm
+    people:
+      worker: {<<: *farmer, age: 19, farm_operations_income: 11_900}
+      parent: {<<: *school_leaver, age: 17, is_in_secondary_school: false}
+      kid: *baby
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 4, min: 16, max: 19}
+  # Neither minors nor adults report an approved activity, 12 × $0.
+  output: {wa_child_care_subsidies: [0.0000, 0.0000, 0.0000, 0.0000]}

@@ -1,11 +1,15 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_is_outside_family import (
     named_parents,
     outside_family,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -67,8 +71,9 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         needs_activity[own[required]] = True
         pair = required & paired & asked[other]
         named[own[pair]] = True
-    # WAC 110-15-0020(2)(a). With one child and one link, both adults'
-    # counts must refer to that child. Keep the student-parent exemption.
+    # With one child and one link, two counts of one usually refer to that
+    # child. A count can also mean a grown child, so leave out an adult who
+    # is the other's parent or at least 15 years older.
     minor = person("is_child", year)
     counted = ~minor & (person("own_children_in_household", year) == 1)
     one_link = (person("parent_1_id", year) == 0) ^ (person("parent_2_id", year) == 0)
@@ -79,7 +84,49 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         & person.spm_unit.any(counted & needs_activity)
         & person.spm_unit.any(counted & asked & ~waived_student)
     )
-    named |= shared & counted
+    counted_ages = person.spm_unit.sum(where(counted, age, 0))
+    grandparent = (
+        counted
+        & ~needs_activity
+        & (
+            (linked_child_count(person, year, ~minor) > 0)
+            | (2 * age - counted_ages >= PARENT_AGE_GAP)
+        )
+    )
+    named |= shared & counted & ~grandparent
+    # For farm work alone, matching counts can also identify both parents
+    # when no minor has two links, including homes with several children.
+    farm_only = person.spm_unit.any(
+        asked
+        & ~waived_student
+        & (person("farm_operations_income", year) != 0)
+        & (person("employment_income", year) <= 0)
+        & (person("self_employment_income", year) == 0)
+    )
+    minors = person.household.sum(minor)
+    all_counted = (
+        ~minor & (minors > 0) & (person("own_children_in_household", year) == minors)
+    )
+    both_linked = (person("parent_1_id", year) != 0) & (
+        person("parent_2_id", year) != 0
+    )
+    farm_shared = (
+        farm_only
+        & person.spm_unit.any(child & minor)
+        & ~person.household.any(minor & both_linked)
+        & (person.spm_unit.sum(all_counted) == 2)
+        & person.spm_unit.any(all_counted & asked & ~waived_student)
+    )
+    all_counted_ages = person.spm_unit.sum(where(all_counted, age, 0))
+    elder = (
+        all_counted
+        & ~needs_activity
+        & (
+            (linked_child_count(person, year, ~minor) > 0)
+            | (2 * age - all_counted_ages >= PARENT_AGE_GAP)
+        )
+    )
+    named |= farm_shared & all_counted & ~elder
     second_parent = named & ~asked & ~minor
     # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
     # outside the family can't stand in for a parent whom the relative claims.
@@ -88,9 +135,14 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     # needs_activity already requires a link from an eligible child.
     # named_parents identifies adults only.
     minor_parent = (age < 18) & ~waived_student
+    farm_home = person.spm_unit.any(
+        asked & (person("farm_operations_income", year) != 0)
+    )
     second_parent |= (
-        person.spm_unit.any(outside)
-        & (parent | minor_parent)
+        (
+            (person.spm_unit.any(outside) & (parent | minor_parent))
+            | (farm_home & minor_parent)
+        )
         & needs_activity
         & ~asked
         & ~outside
@@ -135,7 +187,11 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         # Full-time status does not extend the equivalency age limit.
         | (
             person("is_full_time_student", year)
-            & (~secondary | (age <= limit) | ~person.spm_unit.any(outside))
+            & (
+                ~secondary
+                | (age <= limit)
+                | (~person.spm_unit.any(outside) & ~farm_home)
+            )
             & (~denied_school | reported(person, "is_full_time_student", year))
         )
         | person("is_full_time_college_student", year)
@@ -145,9 +201,7 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | (
             person("is_part_time_college_student", year)
             & ~person.spm_unit.any(outside)
-            & ~person.spm_unit.any(
-                asked & (person("farm_operations_income", year) != 0)
-            )
+            & ~farm_home
         )
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
@@ -155,9 +209,9 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | person("is_snap_employment_training_student", year)
         | person("is_snap_employment_training_or_work_incentive_student", year)
         | (person("is_in_k12_school", year) & ~denied_school)
-        # RCW 43.216.814(2) limits equivalency training for a parent
-        # claimed by someone outside the family. K-12 qualifies above.
-        | (secondary & ((age <= limit) | ~person.spm_unit.any(outside)))
+        # Apply the RCW 43.216.814(2) limit in farm homes and when
+        # a relative is excluded. K-12 qualifies above.
+        | (secondary & ((age <= limit) | (~person.spm_unit.any(outside) & ~farm_home)))
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
         | person("is_severely_disabled", year)
