@@ -1,0 +1,339 @@
+# ORS 315.264(2), Schedule OR-WFHDC (2025), pp. 1-2 and 6, line 14.
+- name: Adult care with a thirteen-year-old dependent living elsewhere
+  period: 2025
+  input: &adult_home
+    people: &adult_people
+      worker: &worker
+        age: 40
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      adult: &adult
+        age: 30
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 12_000
+      child: &away
+        age: 13
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      first: &first {members: [worker, adult, child]}
+    households:
+      one: &one {members: [worker, adult, child], state_code: OR}
+  # Only the adult sets the column. 20,000 / 21,150 -> row 10, 55% x 12,000.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+    or_working_family_household_and_dependent_care_credit: 6_600.0000
+
+- name: Adult care with a resident thirteen-year-old dependent
+  period: 2025
+  input: &resident_home
+    <<: *adult_home
+    people: &resident_people
+      <<: *adult_people
+      child: &resident {<<: *away, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+  # 20,000 / 26,650 -> row 8, 60% x 12,000.
+  output:
+    or_working_family_household_and_dependent_care_credit: 7_200.0000
+
+- name: Adult care with an eight-year-old dependent living elsewhere
+  period: 2025
+  input:
+    <<: *adult_home
+    people: {<<: *adult_people, child: {<<: *away, age: 8}}
+  # 3 - 1 = 2. 20,000 / 21,150 -> row 10, 55% x 12,000.
+  output:
+    or_wfhdc_household_size: 2
+    or_working_family_household_and_dependent_care_credit: 6_600.0000
+
+- name: Adult care with an eight-year-old dependent living at home
+  period: 2025
+  input:
+    <<: *adult_home
+    people: {<<: *adult_people, child: {<<: *resident, age: 8}}
+  # 20,000 / 26,650 -> row 8, 60% x 12,000.
+  output:
+    or_wfhdc_household_size: 3
+    or_working_family_household_and_dependent_care_credit: 7_200.0000
+
+- name: Four-year-old with a related teen away and an unrelated teen at home
+  period: 2025
+  input: &four_home
+    people: &four_people
+      parent: {<<: *worker, employment_income: 28_000}
+      preschooler: &preschooler {<<: *resident, age: 4}
+      teen: {<<: *away, age: 15}
+      guest: &guest {<<: *resident, age: 14, is_related_to_head_or_spouse: false}
+    tax_units:
+      second: {members: &four [parent, preschooler, teen, guest], tax_unit_childcare_expenses: 12_000}
+    households:
+      two: {members: *four, state_code: OR}
+  # 4 - 2 = 2. 28,000 / 21,150 -> row 14, 59% x 12,000.
+  output:
+    or_wfhdc_household_size: 2
+    or_working_family_household_and_dependent_care_credit: 7_080.0000
+
+- name: Four-year-old with both teens at home
+  period: 2025
+  input:
+    <<: *four_home
+    people: {<<: *four_people, teen: {<<: *resident, age: 15}}
+  # 4 - 1 = 3. 28,000 / 26,650 -> row 11, 73% x 12,000.
+  output:
+    or_wfhdc_household_size: 3
+    or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+# ORS 315.264(1), IRC 21(b)(1)(A) and 152(c)(2).
+- name: A four-year-old in care with a dependent partner and their twelve-year-old
+  period: 2025
+  input: &partner_home
+    people: &partner_people
+      payer: &payer {<<: *worker, employment_income: 22_000}
+      own: *preschooler
+      partner: {<<: *guest, age: 36}
+      partner_child: {<<: *guest, age: 12}
+    tax_units:
+      third: &third {members: &group [payer, own, partner, partner_child], tax_unit_childcare_expenses: 15_000}
+    households:
+      three: &three {members: *group, state_code: OR}
+  # 22,000 / 21,150 -> row 11. 73% x min(15,000, 1 x 12,000).
+  output: &one_child
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+- name: A four-year-old in care with a dependent partner and their thirteen-year-old
+  period: 2025
+  input:
+    <<: *partner_home
+    people: {<<: *partner_people, partner_child: {<<: *guest, age: 13}}
+  # Still one qualifying child, 73% x 12,000.
+  output: *one_child
+
+- name: Related fourteen-year-old and care only for an unrelated ten-year-old
+  period: 2025
+  input: &school_home
+    people: &school_people
+      earner: *payer
+      older: {<<: *resident, age: 14}
+      younger: {<<: *guest, age: 10}
+    tax_units:
+      fourth: &fourth {members: &school [earner, older, younger], tax_unit_childcare_expenses: 9_600}
+    households:
+      four: &school_house {members: *school, state_code: OR}
+  # Neither child qualifies, so the cap is 0 x 12,000.
+  output:
+    or_cdcc_relevant_expenses: 0.0000
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: Related fourteen-year-old and care for a related ten-year-old
+  period: 2025
+  input:
+    <<: *school_home
+    people: {<<: *school_people, younger: {<<: *resident, age: 10}}
+  # 22,000 / 26,650 -> row 9, 65% x 9,600.
+  output:
+    or_working_family_household_and_dependent_care_credit: 6_240.0000
+
+- name: Adult care with a visiting teen beside a family with an unrelated child
+  period: 2025
+  input:
+    people: {<<: [*adult_people, *partner_people]}
+    tax_units: {first: *first, third: *third}
+    households: {one: *one, three: *three}
+  # The two independent caps are both 12,000, at 55% and 73%.
+  output:
+    or_working_family_household_and_dependent_care_credit: [6_600.0000, 8_760.0000]
+
+- name: Family with an unrelated child beside adult care with a visiting teen
+  period: 2025
+  input:
+    people: {<<: [*partner_people, *adult_people]}
+    tax_units: {third: *third, first: *first}
+    households: {three: *three, one: *one}
+  # Same 73% and 55% of 12,000 in reverse order.
+  output:
+    or_working_family_household_and_dependent_care_credit: [8_760.0000, 6_600.0000]
+
+- name: Adult care with a visiting thirteen-year-old in 2024
+  period: 2024
+  input: *adult_home
+  # 2024 Schedule OR-WFHDC line 14 excludes the visitor. Two people,
+  # 20,000 / 20,440 -> row 10, disabled adult column, 55% x 12,000.
+  output:
+    or_wfhdc_household_size: 2
+    or_working_family_household_and_dependent_care_credit: 6_600.0000
+
+# Schedule OR-WFHDC (2025), lines 12 and 14. Two people in each home.
+- name: Custodial parent who released the toddler's exemption
+  period: 2025
+  input: &released_home
+    people: &released_people
+      custodian: &custodian {<<: *worker, employment_income: 25_000}
+      toddler: &released {<<: *resident, age: 2, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      fifth: &fifth {members: &pair [custodian, toddler], tax_unit_childcare_expenses: 12_000}
+    households:
+      five: &five {members: *pair, state_code: OR}
+  # Row K, under three, 71% x 12,000.
+  output: &toddler_result
+    or_wfhdc_household_size: 2
+    or_working_family_household_and_dependent_care_credit: 8_520.0000
+
+- name: Custodial parent with a released toddler and an absent dependent
+  period: 2025
+  input:
+    people: {<<: *released_people, absent: &absent {<<: *away, age: 8}}
+    tax_units:
+      fifth: {<<: *fifth, members: &trio [custodian, toddler, absent]}
+    households:
+      five: {members: *trio, state_code: OR}
+  output: *toddler_result
+
+- name: Custodial parent with a released toddler and a partner's child
+  period: 2025
+  input: &blended
+    <<: *partner_home
+    people: &blended_people {<<: *partner_people, payer: *custodian, own: *released, partner_child: {<<: *guest, age: 10}}
+    tax_units:
+      third: {<<: *third, tax_unit_childcare_expenses: 12_000}
+  output: *toddler_result
+
+- name: Custodial parent paying for two children beside a partner's child
+  period: 2025
+  input:
+    people: {<<: *blended_people, payer: {<<: *worker, employment_income: 39_000}, own: *preschooler, sibling: {<<: *released, age: 6}}
+    tax_units:
+      third: {members: &both [payer, own, sibling, partner, partner_child], tax_unit_childcare_expenses: 20_000}
+    households:
+      three: {members: *both, state_code: OR}
+  # Three people, 53% x min(20,000, 2 x 12,000).
+  output:
+    or_wfhdc_household_size: 3
+    or_working_family_household_and_dependent_care_credit: 10_600.0000
+
+- name: Custodial parent with an absent eight-year-old and one child in care
+  period: 2025
+  input: &absent_home
+    <<: *adult_home
+    people: &absent_people {worker: *worker, adult: *preschooler, child: *absent}
+    tax_units:
+      first: &absent_unit {<<: *first, tax_unit_childcare_expenses: 20_000}
+  # Only one qualifying child, 73% x 12,000.
+  output: *one_child
+
+- name: Custodial parent paying for care before the thirteenth birthday
+  period: 2025
+  input: &birthday_home
+    <<: *partner_home
+    people: &birthday_people {<<: *blended_people, payer: *payer, own: {<<: *resident, monthly_age: {2025-01: 12, 2025-12: 13}}}
+    tax_units:
+      third: {<<: *third, tax_unit_childcare_expenses: 6_000}
+  # January age 12, 70% x 6,000.
+  output:
+    or_working_family_household_and_dependent_care_credit: 4_200.0000
+
+- name: Custodial parent with a child already thirteen in January
+  period: 2025
+  input:
+    <<: *birthday_home
+    people: {<<: *birthday_people, own: *resident}
+  output:
+    or_cdcc_relevant_expenses: 0.0000
+
+- name: Custodial parent with a fourteen-year-old and a partner's child
+  period: 2025
+  input:
+    <<: *birthday_home
+    people: {<<: *birthday_people, own: {<<: *resident, age: 14}}
+  output:
+    or_cdcc_relevant_expenses: 0.0000
+
+- name: Custodial parents in separate households with different exclusions
+  period: 2025
+  input:
+    people: {<<: [*released_people, *absent_people]}
+    tax_units: {fifth: *fifth, first: *absent_unit}
+    households: {five: *five, one: *one}
+  output:
+    or_working_family_household_and_dependent_care_credit: [8_520.0000, 8_760.0000]
+
+# IRC 21(b)(1)(C). The spouses contribute at most one person.
+- name: Spouse care with two disabled spouses and an unrelated child
+  keywords: [Custodial]
+  period: 2025
+  input: &spouses
+    people:
+      head: {<<: *worker, is_disabled: true, pre_subsidy_care_expenses: 20_000}
+      spouse: {<<: *worker, is_disabled: true, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      unrelated: {<<: *guest, age: 10}
+    tax_units:
+      joint: {members: &joint [head, spouse, unrelated], tax_unit_married: true}
+    households:
+      six: {members: *joint, state_code: OR}
+  output:
+    or_cdcc_relevant_expenses: 12_000.0000
+
+- name: Custodial parent one cent below the single-person expense limit
+  period: 2025
+  input:
+    <<: *absent_home
+    tax_units: {first: {<<: *first, tax_unit_childcare_expenses: 11_999.99}}
+  output:
+    or_cdcc_relevant_expenses: 11_999.9900
+
+- name: Custodial parent at the single-person expense limit
+  period: 2025
+  input:
+    <<: *absent_home
+    tax_units: {first: {<<: *first, tax_unit_childcare_expenses: 12_000}}
+  output: *one_child
+
+- name: Custodial parent one cent above the single-person expense limit
+  period: 2025
+  input:
+    <<: *absent_home
+    tax_units: {first: {<<: *first, tax_unit_childcare_expenses: 12_000.01}}
+  output: *one_child
+
+# Schedule OR-WFHDC (2019), line 19.
+- name: Residence boundary in 2018
+  keywords: [Custodial]
+  period: 2018
+  input: *adult_home
+  output:
+    or_wfhdc_household_size: 3
+
+- name: Residence boundary in 2019
+  keywords: [Custodial]
+  period: 2019
+  input: *adult_home
+  output:
+    or_wfhdc_household_size: 2
+
+- name: Residence boundary in 2020
+  keywords: [Custodial]
+  period: 2020
+  input: *adult_home
+  output:
+    or_wfhdc_household_size: 2
+
+- name: Custodial parent paying for pre-birthday care without a partner
+  period: 2025
+  input:
+    <<: *released_home
+    people:
+      custodian: *payer
+      toddler: {<<: *resident, monthly_age: {2025-01: 12, 2025-12: 13}}
+    tax_units:
+      fifth: {<<: *fifth, tax_unit_childcare_expenses: 6_000}
+  # January age 12, 70% x 6,000.
+  output:
+    or_working_family_household_and_dependent_care_credit: 4_200.0000

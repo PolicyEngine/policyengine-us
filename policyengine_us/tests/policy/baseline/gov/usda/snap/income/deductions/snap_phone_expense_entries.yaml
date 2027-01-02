@@ -1,0 +1,212 @@
+- name: A yes for the phone in one home leaves the phone bills of the others
+  period: 2024
+  input:
+    people:
+      yes_no_amount: {age: 35, employment_income: 18_000, rent: 7_200}
+      billed: {age: 35, employment_income: 18_000, rent: 7_200}
+      prepaid: {age: 35, employment_income: 18_000, rent: 7_200}
+      no_phone: {age: 35, employment_income: 18_000, rent: 7_200}
+    spm_units:
+      yes_no_amount:
+        members: [yes_no_amount]
+        has_phone_expense: true
+      billed:
+        members: [billed]
+        phone_expense: 600
+        water_expense: 480
+      prepaid:
+        members: [prepaid]
+        phone_expense: 600
+        phone_expense_is_prepaid_only: true
+      no_phone:
+        members: [no_phone]
+    households:
+      yes_no_amount: {members: [yes_no_amount], state_code: WV}
+      billed: {members: [billed], state_code: WV}
+      prepaid: {members: [prepaid], state_code: WV}
+      no_phone: {members: [no_phone], state_code: WV}
+    tax_units:
+      yes_no_amount: {members: [yes_no_amount]}
+      billed: {members: [billed]}
+      prepaid: {members: [prepaid]}
+      no_phone: {members: [no_phone]}
+    families:
+      yes_no_amount: {members: [yes_no_amount]}
+      billed: {members: [billed]}
+      prepaid: {members: [prepaid]}
+      no_phone: {members: [no_phone]}
+  output:
+    # An entered yes in one home stores no in the others. The bills of $600 and $480 still
+    # count as phone and water: two utilities, $321. A phone alone gives $86, and a prepaid
+    # phone or none gives $0. Net = 996 - (600 + allowance - 498) = 573, 808 or 894.
+    # SNAP = 292 - ceil(net * 0.30) = 120, 49 or 23.
+    snap_utility_allowance_type:
+      2024-10: [IUA, LUA, NONE, NONE]
+    snap_individual_utility_allowance:
+      2024-10: [86, 0, 0, 0]
+    snap_limited_utility_allowance:
+      2024-10: [0, 321, 0, 0]
+    snap:
+      2024-10: [49, 120, 23, 23]
+
+- name: A yes for the phone in one home leaves the phone bills of the others, in the other order
+  period: 2024
+  input:
+    people:
+      no_phone: {age: 35, employment_income: 18_000, rent: 7_200}
+      prepaid: {age: 35, employment_income: 18_000, rent: 7_200}
+      billed: {age: 35, employment_income: 18_000, rent: 7_200}
+      yes_no_amount: {age: 35, employment_income: 18_000, rent: 7_200}
+    spm_units:
+      no_phone:
+        members: [no_phone]
+      prepaid:
+        members: [prepaid]
+        phone_expense: 600
+        phone_expense_is_prepaid_only: true
+      billed:
+        members: [billed]
+        phone_expense: 600
+        water_expense: 480
+      yes_no_amount:
+        members: [yes_no_amount]
+        has_phone_expense: true
+    households:
+      no_phone: {members: [no_phone], state_code: WV}
+      prepaid: {members: [prepaid], state_code: WV}
+      billed: {members: [billed], state_code: WV}
+      yes_no_amount: {members: [yes_no_amount], state_code: WV}
+    tax_units:
+      no_phone: {members: [no_phone]}
+      prepaid: {members: [prepaid]}
+      billed: {members: [billed]}
+      yes_no_amount: {members: [yes_no_amount]}
+    families:
+      no_phone: {members: [no_phone]}
+      prepaid: {members: [prepaid]}
+      billed: {members: [billed]}
+      yes_no_amount: {members: [yes_no_amount]}
+  output:
+    # An entered yes in one home stores no in the others. The bills of $600 and $480 still
+    # count as phone and water: two utilities, $321. A phone alone gives $86, and a prepaid
+    # phone or none gives $0. Net = 996 - (600 + allowance - 498) = 573, 808 or 894.
+    # SNAP = 292 - ceil(net * 0.30) = 120, 49 or 23.
+    snap_utility_allowance_type:
+      2024-10: [NONE, NONE, LUA, IUA]
+    snap_individual_utility_allowance:
+      2024-10: [0, 0, 0, 86]
+    snap_limited_utility_allowance:
+      2024-10: [0, 0, 321, 0]
+    snap:
+      2024-10: [23, 23, 120, 49]
+
+- name: A prepaid phone from last year stays prepaid beside another home's new answer
+  period: 2026
+  input:
+    people:
+      stays: {age: 40, employment_income: 16_800, rent: 7_200}
+      changes: {age: 40, employment_income: 16_800, rent: 7_200}
+    spm_units:
+      stays:
+        members: [stays]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true}
+      changes:
+        members: [changes]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true, 2026: false}
+    households:
+      stays: {members: [stays], state_code: WV}
+      changes: {members: [changes], state_code: WV}
+    tax_units:
+      stays: {members: [stays]}
+      changes: {members: [changes]}
+    families:
+      stays: {members: [stays]}
+      changes: {members: [changes]}
+  output:
+    # January: net = 911 - (600 + phone - 455.50), so 767 without a phone and 679 with
+    # its $88. SNAP = 298 - ceil(net * 0.30) = 67 or 94.
+    # October: net = 903 - (600 + phone - 451.50), so 755 without a phone and 664 with
+    # its $91. SNAP = 306 - ceil(net * 0.30) = 79 or 106.
+    snap:
+      2026-01: [67, 94]
+      2026-10: [79, 106]
+
+- name: A prepaid phone from last year stays prepaid beside another home's new answer, in the other order
+  period: 2026
+  input:
+    people:
+      changes: {age: 40, employment_income: 16_800, rent: 7_200}
+      stays: {age: 40, employment_income: 16_800, rent: 7_200}
+    spm_units:
+      changes:
+        members: [changes]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true, 2026: false}
+      stays:
+        members: [stays]
+        has_phone_expense: true
+        phone_expense_is_prepaid_only: {2025: true}
+    households:
+      changes: {members: [changes], state_code: WV}
+      stays: {members: [stays], state_code: WV}
+    tax_units:
+      changes: {members: [changes]}
+      stays: {members: [stays]}
+    families:
+      changes: {members: [changes]}
+      stays: {members: [stays]}
+  output:
+    # January: net = 911 - (600 + phone - 455.50), so 767 without a phone and 679 with
+    # its $88. SNAP = 298 - ceil(net * 0.30) = 67 or 94.
+    # October: net = 903 - (600 + phone - 451.50), so 755 without a phone and 664 with
+    # its $91. SNAP = 306 - ceil(net * 0.30) = 79 or 106.
+    snap:
+      2026-01: [94, 67]
+      2026-10: [106, 79]
+
+- name: An entered no for the phone goes before last year's bill
+  period: 2024
+  input:
+    state_code: WV
+    age: 35
+    employment_income: 18_000
+    rent: 7_200
+    phone_cost: {2023: 600}
+    has_phone_expense: {2024: false}
+  output:
+    # Net = 996 - (600 - 498) = 894. SNAP = 292 - ceil(894 * 0.30) = 23.
+    snap:
+      2024-10: 23
+
+- name: An entered no for the phone leaves last year's bill of another home
+  period: 2024
+  input:
+    people:
+      says_no: {age: 35, employment_income: 18_000, rent: 7_200}
+      says_nothing: {age: 35, employment_income: 18_000, rent: 7_200}
+    spm_units:
+      says_no:
+        members: [says_no]
+        phone_cost: {2023: 600}
+        has_phone_expense: {2024: false}
+      says_nothing:
+        members: [says_nothing]
+        phone_cost: {2023: 600}
+    households:
+      says_no: {members: [says_no], state_code: WV}
+      says_nothing: {members: [says_nothing], state_code: WV}
+    tax_units:
+      says_no: {members: [says_no]}
+      says_nothing: {members: [says_nothing]}
+    families:
+      says_no: {members: [says_no]}
+      says_nothing: {members: [says_nothing]}
+  output:
+    # The bill from 2023 still counts for the home without an answer: $86.
+    # Net = 894 without it and 808 with it. SNAP = 292 - ceil(net * 0.30) = 23 or 49.
+    snap_individual_utility_allowance:
+      2024-10: [0, 86]
+    snap:
+      2024-10: [23, 49]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.rates.va_ccsp_care_age_group import (
+    first_school_age_year,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.rates.va_ccsp_ready_region import (
     ready_region_for_county,
 )
@@ -33,6 +36,8 @@ class va_ccsp_daily_mrr(Variable):
         year = period.this_year
         region, county, payable = _provider_location(person, period, p.ready_region)
         is_center, age_group = _care_type(person, year)
+        if period.start >= (2023, 8, 1):
+            age_group = _monthly_group(person, period, age_group, p.care_age_group)
         center_full_day_rate = _center_rate(
             p.center[region][age_group], p.center_full_day_locality, county, age_group
         )
@@ -56,6 +61,27 @@ def _care_type(person, year):
     provider_type = person("va_ccsp_provider_type", year)
     age_group = person("va_ccsp_care_age_group", year)
     return provider_type == provider_type.possible_values.CENTER, age_group
+
+
+def _monthly_group(person, period, annual, age_groups):
+    # Guidance Manual p. 81. Leave the cached yearly group unchanged.
+    year = period.this_year
+    age_months = person("age", year) * MONTHS_IN_YEAR
+    start = person("va_ccsp_kindergarten_start_month", year)
+    current = period.start.year * 100 + period.start.month
+    in_range = first_school_age_year(age_months, age_groups)
+    use_date = in_range & (start != 0)
+    # January through June belong to the school year that began last August.
+    school_year = start // 100 - (start % 100 <= 6)
+    school_rate = use_date & (current >= school_year * 100 + 8)
+    if period.start.month >= 8:
+        # Without a date, leave exact age five at its annual classification.
+        past_fifth = age_months > next(reversed(age_groups.thresholds), np.inf)
+        school_rate |= in_range & (start == 0) & past_fifth
+    group = annual.copy()
+    group[use_date & ~school_rate] = annual.possible_values.PRESCHOOL.index
+    group[school_rate] = annual.possible_values.SCHOOL_AGE.index
+    return group
 
 
 def _provider_location(person, period, ready_regions):

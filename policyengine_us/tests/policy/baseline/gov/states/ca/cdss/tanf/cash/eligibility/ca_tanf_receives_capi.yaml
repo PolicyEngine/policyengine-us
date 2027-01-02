@@ -451,7 +451,7 @@
     people:
       parent: &barred {age: 66, immigration_status: UNDOCUMENTED}
       child: *child
-  output: {<<: *full, ca_tanf: 5_605.5000}  # 11,211 / 2 pending mixed-status fix.
+  output: {<<: *full, ca_tanf: 8_847}  # MPP 44-315.35-.38. The child alone gets aid, 9 x 734 + 3 x 747.
 
 - name: 16. Pension of an undocumented parent still counts
   period: 2026
@@ -461,7 +461,7 @@
     people:
       parent: {<<: *barred, pension_income: 7_680}
       child: *child
-  output: {<<: *full, ca_tanf: 1_765.5000}  # (11,211 - 7,680) / 2
+  output: {<<: *full, ca_tanf: 3_531}  # MPP 44-133.54. Maximum for two less the pension, 11,211 - 7,680, below 8,847.
 
 - name: 17. Family total alone identifies no recipient
   period: 2026
@@ -520,7 +520,7 @@
       fourth: &hd {<<: [*d, *la]}
   output:
     ca_tanf_receives_capi: [true, false, false, false, true, false, false, false, false]
-    ca_tanf: [8_847, 11_211, 5_605.5000, 11_211]  # One, two, half of two, two.
+    ca_tanf: [8_847, 11_211, 8_847, 11_211]  # One, two, one, two.
 
 - name: 19. Entering a family zero affects only the first household
   period: 2026
@@ -552,7 +552,7 @@
     households: {fourth: *hd, third: *hc, second: *hb, first: *ha}
   output:
     ca_tanf_receives_capi: [false, false, false, false, false, false, true, true, false]
-    ca_tanf: [11_211, 5_605.5000, 11_211, 8_847]  # Two, half of two, two, one.
+    ca_tanf: [11_211, 8_847, 11_211, 8_847]  # Two, one, two, one.
 
 - name: 20. Only the second parent reports January CAPI
   period: 2026

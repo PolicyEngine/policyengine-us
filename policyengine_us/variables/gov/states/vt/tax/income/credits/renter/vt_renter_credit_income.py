@@ -11,6 +11,7 @@ INCOME_SOURCES = [
     # net, so a loss offset by other income on the same line adds nothing
     # there.
     "limited_business_loss",
+    "net_operating_loss_deduction",
     # (18)(A) "capital loss": each loss from a sale or exchange
     # (26 U.S.C. 1222(2), (4)) that adjusted gross income deducted,
     # including a loss netted against the same person's gains. RCC-146

@@ -110,7 +110,7 @@ def less_share(amount, rate, as_entered=False):
 def nonexempt_income(person, period, p, as_entered=False, exemption=0):
     """Monthly gross earnings, earnings after the 20% deduction, unearned income.
 
-    ``as_entered`` leaves support whole with the person it is entered on, and cuts
+    ``as_entered`` respects reported beneficiaries without further allocation and cuts
     nothing to cents. ``exemption`` is what comes off current child support.
     """
     gross = person("ia_fip_nonexempt_earned_income_person", period)
@@ -153,7 +153,7 @@ def support_by_recipient(person, period):
     group, such as a parent on SSI, goes to the children in the group. What is
     entered on anyone else stays with that person.
     """
-    support = monthly_amount(person, "child_support_received", period)
+    support = drop_third_digit(person("tanf_child_support_income", period))
     child = person("ia_fip_child_has_caretaker", period)
     grouped = person("ia_fip_group_member", period)
     in_grant = child & grouped
@@ -182,7 +182,7 @@ def support_may_be_for_others(spm_unit, period):
     caretaker, because the grant as entered covers other people than the group.
     """
     person = spm_unit.members
-    support = monthly_amount(person, "child_support_received", period)
+    support = drop_third_digit(person("tanf_child_support_income", period))
     child = person("ia_fip_child_has_caretaker", period)
     grouped = person("ia_fip_group_member", period)
     caretaker = cares_for_child(person, period)
@@ -333,7 +333,9 @@ def second_parent_is_presumed(spm_unit, period):
         & (reported == r.NOT_REPORTED)
         & (sum_of_own_children(person, period, child) == 0)
     )
-    support = add(person, period, ["child_support_received", "child_support_expense"])
+    support = add(
+        person, period, ["tanf_child_support_income", "child_support_expense"]
+    )
     return (
         spm_unit.any(presumed)
         & (spm_unit.sum(role != r.NONE) > 1)
