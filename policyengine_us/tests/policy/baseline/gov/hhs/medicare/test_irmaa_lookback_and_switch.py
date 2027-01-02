@@ -801,3 +801,35 @@ def test_undated_wages_beside_another_workers_2024_wages_without_defaults():
     np.testing.assert_allclose(solo, [3_583.2000, 8_790.0000], rtol=0, atol=0.001)
     for step in (1, -1):
         np.testing.assert_array_equal(charges(list(workers)[::step]), solo[::step])
+
+
+def test_household_head_with_undated_wage_axis_beside_dated_worker():
+    workers = {
+        "dated": {"employment_income": {2024: 125_000}},
+        "varied": {"is_household_head": True},
+    }
+
+    def charges(order):
+        axis = {
+            "name": "employment_income",
+            "index": order.index("varied"),
+            "min": 0,
+            "max": 250_000,
+            "count": 2,
+        }
+        sim = history_simulation(order, workers, axes=[[axis]])
+        sim.default_input_period = sim._ltss_builder_default_period = None
+        return history_results(sim)[:, 1:].sum(axis=1).reshape(2, len(order))
+
+    # The all-time head flag supplies no year. CMS 2026 single, zero wages
+    # give 12 * 202.90, and $250,000 deflated to tier four gives
+    # 12 * (202.90 + 446.30 + 83.30). The neighbor stays in tier one,
+    # 12 * (202.90 + 81.20 + 14.50), at both chart points.
+    solo = charges(["varied"])[:, 0]
+    np.testing.assert_allclose(solo, [2_434.8000, 8_790.0000], rtol=0, atol=0.001)
+    for order in (list(workers), list(workers)[::-1]):
+        together = charges(order)
+        np.testing.assert_array_equal(together[:, order.index("varied")], solo)
+        np.testing.assert_allclose(
+            together[:, order.index("dated")], 3_583.2000, rtol=0, atol=0.001
+        )

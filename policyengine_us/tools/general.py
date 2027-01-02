@@ -545,7 +545,11 @@ def earliest_input_year_by_household(simulation):
         for name, values in record.items()
     ]
     inputs += [
-        (axis.get("index") or 0, axis["name"], {axis.get("period") or default: True})
+        (
+            axis.get("index") or 0,
+            axis["name"],
+            {axis["period"]: True} if axis.get("period") else True,
+        )
         for group in situation.get("axes") or ()
         for axis in group
     ]
