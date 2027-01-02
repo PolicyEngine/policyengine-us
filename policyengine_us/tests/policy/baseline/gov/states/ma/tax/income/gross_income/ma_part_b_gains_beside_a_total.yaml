@@ -1,0 +1,38 @@
+# M.G.L. c. 62 § 2(b)(2) excludes Part C gains from Part B.
+# $18,000 + $13,000 - $13,000 = $18,000. The neighbor reports a total
+# and has no wages, so $2,100 - $2,100 = $0 in either order.
+- name: Massachusetts Part B excludes the filer's gain before the neighbor
+  period: 2025
+  input:
+    people:
+      filer: &filer {age: 70, employment_income: 18_000, long_term_capital_gains: 13_000}
+      neighbor: &neighbor {age: 70, capital_gains: 2_100}
+    tax_units: &forward
+      a: {members: [filer]}
+      b: {members: [neighbor]}
+    families: *forward
+    marital_units: *forward
+    spm_units: *forward
+    households:
+      a: &home {members: [filer], state_code: MA}
+      b: &next {members: [neighbor], state_code: MA}
+  output:
+    ma_part_b_gross_income: [18_000.0000, 0.0000]
+
+- name: Massachusetts Part B excludes the filer's gain after the neighbor
+  period: 2025
+  input:
+    people:
+      neighbor: *neighbor
+      filer: *filer
+    tax_units: &reverse
+      a: {members: [neighbor]}
+      b: {members: [filer]}
+    families: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households:
+      a: *next
+      b: *home
+  output:
+    ma_part_b_gross_income: [0.0000, 18_000.0000]

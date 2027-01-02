@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class ma_part_b_gross_income(Variable):
@@ -26,7 +29,7 @@ class ma_part_b_gross_income(Variable):
         person = tax_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
         dividends = max_(0, person("dividend_income", period))
-        capital_gains = max_(0, person("capital_gains", period))
+        capital_gains = max_(0, person_schedule_d_gains(person, period))
         # Capital gain distributions reported without a federal Schedule D
         # go on Massachusetts Schedule D, line 6, and Form 4797, Part II
         # gains on line 7. other_net_gain_gross_income is already the
