@@ -151,7 +151,7 @@ def follows_tanf_work_rule(person, period, parameters):
     # 20 CAR 502-524(c) exempts a caretaker who opts out of the TEA unit.
     state = person.household("state_code_str", period)
     unit = person.spm_unit.reference_entity
-    covered = tanf_cash_this_month(unit, period, parameters)
+    covered = tanf_cash_this_month(unit, period, parameters, for_work_rule=True)
     covered = covered & ~reported_aid_end(unit, period)
     member = unit.project(covered) & (
         (state != "AR") | person("ar_tea_unit_member", period)

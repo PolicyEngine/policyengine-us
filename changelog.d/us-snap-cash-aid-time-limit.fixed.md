@@ -1,1 +1,3 @@
 Fixed SNAP time limits for parents on cash aid. Covered months do not count for parents presumed to comply unless a refusal or applicable sanction shows otherwise. Parents exempt from the cash aid work rule by age get no SNAP exemption for that reason. D.C. starts a new three-month allowance in June 2026 and counts months from July. In the 2026 example with a D.C. work sanction entered every month, annual SNAP falls from $5,226 to $3,218. Reporting the end of Arkansas aid every month after January reduces annual SNAP by $2,752, and calculating a blank time-limit answer restores $3,000.
+
+An Arizona child-only application gives no adult a work exemption. In 2026 the aunt and niece receive $4,344 in SNAP whether the grant is paid, withheld or denied.

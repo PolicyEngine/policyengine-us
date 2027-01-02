@@ -937,3 +937,136 @@
     people:
       parent:
         meets_snap_work_requirements_person: {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: true}
+
+# Arizona R6-12-705(C): $204.30 less monthly support of $194.29,
+# $194.30 or $194.31 leaves $10, $10 or $9 after rounding down.
+# Below $10 the payment is withheld. At $204.30 support no grant remains.
+# Under 7 CFR 273.24 the aunt has no work exemption in any of these cases.
+# January-March use her three months. SNAP = 3 x 546 + 6 x 298 + 3 x 306.
+# The Arkansas parent complies throughout: 9 x 546 + 3 x 562 = 6,600.
+- name: Arizona niece receives a paid grant
+  period: 2026
+  input: &az_only
+    people: &az_paid
+      aunt: &aunt {age: 47, pre_subsidy_rent: 7200, snap_abawd_countable_months_used: 0}
+      niece: &niece {age: 16, az_tanf_child_only_applicant: true, child_support_received: 2331.48}
+    tax_units: &az_unit {az: &relatives {members: [aunt, niece]}}
+    spm_units: *az_unit
+    households: {az: &az_house {<<: *relatives, state_code: AZ}}
+  output: {snap: 4344}
+
+- name: Arizona niece at the payment minimum
+  period: 2026
+  input:
+    <<: *az_only
+    people: {aunt: *aunt, niece: {<<: *niece, child_support_received: 2331.60}}
+  output: {snap: 4344}
+
+- name: Arizona niece one cent above the support allowing payment
+  period: 2026
+  input:
+    <<: *az_only
+    people: {aunt: *aunt, niece: {<<: *niece, child_support_received: 2331.72}}
+  output: {snap: 4344}
+
+- name: Arizona niece has a withheld grant
+  period: 2026
+  input:
+    <<: *az_only
+    # floor(204.30 - 2388 / 12) = 5.
+    people: &az_withheld {aunt: *aunt, niece: {<<: *niece, child_support_received: 2388}}
+  output: {snap: 4344}
+
+- name: Arizona niece one cent below the standard
+  period: 2026
+  input:
+    <<: *az_only
+    people: {aunt: *aunt, niece: {<<: *niece, child_support_received: 2451.48}}
+  output: {snap: 4344}
+
+- name: Arizona niece at the standard has no grant
+  period: 2026
+  input:
+    <<: *az_only
+    people: &az_none {aunt: *aunt, niece: {<<: *niece, child_support_received: 2451.60}}
+  output: {snap: 4344}
+
+- name: Arizona niece one cent above the standard
+  period: 2026
+  input:
+    <<: *az_only
+    people: {aunt: *aunt, niece: {<<: *niece, child_support_received: 2451.72}}
+  output: {snap: 4344}
+
+- name: Arizona niece with a withheld grant and zero personal shares
+  period: 2026
+  input:
+    <<: *az_only
+    people:
+      aunt: &no_share {<<: *aunt, tanf_person: 0}
+      niece: {<<: *niece, child_support_received: 2388, tanf_person: 0}
+  output: {snap: 4344}
+
+- name: Arizona niece alone receives twelve payments of ten dollars
+  period: 2026
+  input:
+    <<: *az_only
+    people:
+      aunt: *no_share
+      niece: {<<: *niece, child_support_received: 2331.60, tanf_person: 120}
+  output: {snap: 4344}
+
+- name: Arizona niece with payment before Arkansas
+  period: 2026
+  input: &az_first
+    people: {<<: [*ar_pair, *az_paid]}
+    tax_units: &az_ar {az: *relatives, ar: &pair {members: [parent, child]}}
+    spm_units: *az_ar
+    households: {az: *az_house, ar: &ar_house {<<: *pair, state_code: AR}}
+  output: {snap: [4344, 6600]}
+
+- name: Arizona niece with withheld grant before Arkansas
+  period: 2026
+  input: {<<: *az_first, people: {<<: [*ar_pair, *az_withheld]}}
+  output: {snap: [4344, 6600]}
+
+- name: Arizona niece without grant before Arkansas
+  period: 2026
+  input: {<<: *az_first, people: {<<: [*ar_pair, *az_none]}}
+  output: {snap: [4344, 6600]}
+
+- name: Arizona niece with payment after Arkansas
+  period: 2026
+  input: &az_last
+    people: {<<: [*az_paid, *ar_pair]}
+    tax_units: &ar_az {ar: *pair, az: *relatives}
+    spm_units: *ar_az
+    households: {ar: *ar_house, az: *az_house}
+  output: {snap: [6600, 4344]}
+
+- name: Arizona niece with withheld grant after Arkansas
+  period: 2026
+  input: {<<: *az_last, people: {<<: [*az_withheld, *ar_pair]}}
+  output: {snap: [6600, 4344]}
+
+- name: Arizona niece without grant after Arkansas
+  period: 2026
+  input: {<<: *az_last, people: {<<: [*az_none, *ar_pair]}}
+  output: {snap: [6600, 4344]}
+
+- name: Arkansas refusal reported in July with January start supplied
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 41
+        snap_abawd_countable_months_used: 0
+        is_tanf_work_requirement_noncompliant: {2026-01: true, 2026-07: true}
+      child: {age: 16}
+    tax_units: *ar_return
+    spm_units: *ar_return
+    marital_units: *ar_singles
+    households: *ar_home
+  output:
+    # January-March count under 7 CFR 273.24(b): 3 x 546 + 6 x 298 + 3 x 306.
+    snap: 4344
