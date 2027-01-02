@@ -1,3 +1,10 @@
+## [2.306.76] - 2027-01-02
+
+### Fixed
+
+- Self-employed people who are legally separated under a decree and file their own return can deduct their health insurance premiums again when only the other spouse could join a subsidized employer plan. With $50,000 of profit and $6,000 of premiums in 2025, the deduction rises from $0 to $6,000, which lowers federal income tax by $576.
+
+
 ## [2.306.75] - 2027-01-02
 
 ### Fixed
