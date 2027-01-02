@@ -438,6 +438,22 @@
     # in January ($23,400 limit). An explicit false leaves November SNAP.
     lifeline_first_month: [1, 1, 11, 1, 1, 11, 1, 11]
 
+- name: Covered months when every household answers the income test
+  period: 2025
+  input:
+    people:
+      a: {age: 39, medicaid_enrolled: false, employment_income: 12000}
+      b: {age: 39, medicaid_enrolled: false, employment_income: 12000}
+    households:
+      a: {members: [a], state_code: OH}
+      b: {members: [b], state_code: OH}
+    spm_units:
+      a: {<<: *low, is_lifeline_income_eligible: false}
+      b: {<<: *low, members: [b], is_lifeline_income_eligible: true}
+  output:
+    # A false answer leaves November SNAP. A true one counts from January.
+    lifeline_first_month: [11, 1]
+
 - name: Covered bills for January and July starts together in 2024
   period: 2024
   input: &two_starts
