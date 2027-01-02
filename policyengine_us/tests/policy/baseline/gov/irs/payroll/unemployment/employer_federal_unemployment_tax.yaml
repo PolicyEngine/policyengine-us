@@ -131,3 +131,32 @@
     # 2022 credit reduction 0.003 on top of the 0.006 net FUTA rate.
     employer_federal_unemployment_tax_rate: 0.009
     employer_federal_unemployment_tax: 63
+
+- name: California is the only credit-reduction state in 2026, at 0.015.
+  period: 2026
+  input:
+    state_code: CA
+    payroll_tax_gross_wages: 10_000
+  output:
+    # 2026 credit reduction 0.015 on top of the 0.006 net FUTA rate.
+    employer_federal_unemployment_tax_rate: 0.021
+    employer_federal_unemployment_tax: 147
+
+- name: The U.S. Virgin Islands are not a credit-reduction jurisdiction in 2026.
+  period: 2026
+  input:
+    state_code: VI
+    payroll_tax_gross_wages: 10_000
+  output:
+    employer_federal_unemployment_tax_rate: 0.006
+    employer_federal_unemployment_tax: 42
+
+- name: The U.S. Virgin Islands are still reduced in 2025, the year before they exit.
+  period: 2025
+  input:
+    state_code: VI
+    payroll_tax_gross_wages: 10_000
+  output:
+    # 2025 credit reduction 0.045 on top of the 0.006 net FUTA rate.
+    employer_federal_unemployment_tax_rate: 0.051
+    employer_federal_unemployment_tax: 357
