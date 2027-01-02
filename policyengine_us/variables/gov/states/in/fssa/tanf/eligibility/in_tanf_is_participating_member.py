@@ -57,8 +57,9 @@ def five_year_barred(person, period, parameters):
         | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
         | military
     )
-    # FSSA 2402.20.05.05: an exempt status goes on after the change to permanent
-    # residence. A year entered only for other homes reads as CITIZEN here.
+    # FSSA 2402.20.05 and 2402.20.15 keep refugees eligible for TANF after they
+    # become permanent residents. 2402.20.05.05 lists exempt statuses for SNAP. A
+    # year entered only for other homes reads as CITIZEN here.
     resident = status == statuses.LEGAL_PERMANENT_RESIDENT
     # Pub. L. 118-42, div. G, § 209(f)(3) removed the Medicaid-only
     # limit. Check coverage in the benefit month, not the year of entry.

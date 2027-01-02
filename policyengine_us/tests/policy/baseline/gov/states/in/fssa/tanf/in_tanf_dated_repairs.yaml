@@ -82,7 +82,7 @@
       a: {<<: *exempt, state_code: IN}
       d: {<<: *waiting, state_code: IN}
   output:
-    # FSSA 2402.20.05.05. Former refugees keep the exemption ($513 x 12
+    # FSSA 2402.20.05 and 2402.20.15. Former refugees keep the exemption ($513 x 12
     # = $6,156). One-year parole leaves the five-year wait in place.
     in_tanf: [513.0000, 0.0000]
 
@@ -98,7 +98,7 @@
       d: {<<: *waiting, state_code: IN}
       a: {<<: *exempt, state_code: IN}
   output:
-    # FSSA 2402.20.05.05: after 2 < 5 years, prior parole leaves
+    # FSSA 2402.20.05 and 2402.20.15: after 2 < 5 years, prior parole leaves
     # zero eligible members ($0). Former refugees get $513 - $0 = $513.
     in_tanf: [0.0000, 513.0000]
 
@@ -183,7 +183,7 @@
   period: 2024-04
   input: *compact_transition
   output:
-    # Pub. L. 118-42, div. G, § 209(f)(3) and FSSA 2402.20.05.05.
+    # Pub. L. 118-42, div. G, § 209(f)(3). FSSA 2402.20.05.05 covers SNAP only.
     # For each family of three, FSSA 3050.10.00 gives $320 - $0 = $320.
     in_tanf: [320.0000, 320.0000]
 
