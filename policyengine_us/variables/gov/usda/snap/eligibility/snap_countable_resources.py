@@ -87,7 +87,8 @@ class snap_countable_resources(Variable):
                     | p.age_threshold.calc(age).astype(bool)
                 )
                 missed = (
-                    exempt
+                    person("is_snap_higher_ed_student", year)
+                    & exempt
                     & ~person("meets_snap_non_parent_student_exception", period)
                     & ~reported(
                         person, "meets_snap_non_parent_student_exception", period

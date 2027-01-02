@@ -1,0 +1,112 @@
+# 7 CFR 273.5(b)(8) and 273.11(d). The parents share one claim.
+# $8,000 x 80% < $14,000, so the earner stays with the four-year-old.
+# The other parent's $6,000 and alimony leave. Monthly contributions
+# are ceil(30% x ($6,400 / 12 - $209 or $217)) = $98 or $95.
+# 9 x ($546 - $98) + 3 x ($562 - $95) = $5,433.
+- name: Two student parents on separate returns share one four-year-old
+  period: 2026
+  input: &parents
+    people: &family
+      earner: &earner {age: 35, person_id: 1, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 15, employment_income_before_lsr: 8000}
+      saver: &saver {age: 32, person_id: 2, is_full_time_college_student: true, alimony_income: 14000, bank_account_assets: 6000}
+      child: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    marital_units: &single {a: {members: [earner]}, b: {members: [saver]}, c: {members: [child]}}
+    tax_units: &returns {a: {members: [earner, child]}, b: {members: [saver]}}
+    spm_units: {family: &unit {members: &members [earner, saver, child]}}
+    households: {home: &home {members: *members, state_code: AR}}
+  output: &benefit
+    snap_countable_resources: {2026-01: 0.0000}
+    snap: 5433
+
+# A truthful no does not give the child a claim. Same $5,433 above.
+- name: The parent with alimony reports no non-parent exception
+  period: 2026
+  input:
+    <<: *parents
+    people: {<<: *family, saver: {<<: *saver, meets_snap_non_parent_student_exception: false}}
+  output: *benefit
+
+- name: The parent with alimony reports no work exception
+  period: 2026
+  input:
+    <<: *parents
+    people: {<<: *family, saver: {<<: *saver, meets_snap_work_exception: false}}
+  output: *benefit
+
+- name: The parent with alimony reports no qualifying program
+  period: 2026
+  input:
+    <<: *parents
+    people: {<<: *family, saver: {<<: *saver, is_snap_employment_training_or_work_incentive_student: false}}
+  output: *benefit
+
+- name: The parent with alimony reports no USDA disability
+  period: 2026
+  input:
+    <<: *parents
+    people: {<<: *family, saver: {<<: *saver, is_usda_disabled: false}}
+  output: *benefit
+
+# A neighbor earning $12,000 contributes ceil(30% x ($800 - $209 or
+# $217)) = $178 or $175. 9 x ($298 - $178) + 3 x ($306 - $175) = $1,473.
+- name: Student parents beside a worker reporting a non-parent exception
+  period: 2026
+  input: &pair
+    people:
+      <<: *family
+      other: &other {age: 40, weekly_hours_worked_before_lsr: 20, employment_income_before_lsr: 12000, meets_snap_non_parent_student_exception: true}
+    marital_units: {<<: *single, n: &neighbor {members: [other]}}
+    tax_units: {<<: *returns, n: *neighbor}
+    spm_units: {family: *unit, n: *neighbor}
+    households: {home: *home, n: &next {members: [other], state_code: AR}}
+  output:
+    snap: [5433, 1473]
+
+- name: Worker reporting a non-parent exception before the student parents
+  period: 2026
+  input: &reversed
+    people: {other: *other, earner: *earner, saver: *saver, child: *child}
+    marital_units: {n: *neighbor, a: {members: [earner]}, b: {members: [saver]}, c: {members: [child]}}
+    tax_units: {n: *neighbor, a: {members: [earner, child]}, b: {members: [saver]}}
+    spm_units: {n: *neighbor, family: *unit}
+    households: {n: *next, home: *home}
+  output:
+    snap: [1473, 5433]
+
+# $12,000 x 80% < $14,000. Only the earner's $1,000 counts.
+# With the same contribution as the neighbor but two members,
+# 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
+- name: Named student parents with savings beside a worker entering a total
+  period: 2026
+  input: &totals
+    <<: *pair
+    people: &savers
+      earner: &working_parent {<<: *earner, employment_income_before_lsr: 12000, bank_account_assets: 1000}
+      saver: *saver
+      child: *child
+      other: *other
+    spm_units: {family: *unit, n: &total {members: [other], snap_assets: 1000}}
+  output:
+    snap_countable_resources: {2026-01: [1000.0000, 1000.0000]}
+    snap: [4473, 1473]
+
+- name: Worker entering a total before the named student parents with savings
+  period: 2026
+  input:
+    <<: *reversed
+    people: {other: *other, earner: *working_parent, saver: *saver, child: *child}
+    spm_units: {n: *total, family: *unit}
+  output:
+    snap_countable_resources: {2026-01: [1000.0000, 1000.0000]}
+    snap: [1473, 4473]
+
+# At 20 hours the earner qualifies independently (7 CFR 273.5(b)(5)).
+# The second parent can claim the child. $1,000 + $6,000 > $5,500.
+- name: Student working twenty hours leaves the care claim for the other parent
+  period: 2026
+  input:
+    <<: *totals
+    people: {<<: *savers, earner: {<<: *working_parent, weekly_hours_worked_before_lsr: 20}}
+  output:
+    snap_countable_resources: {2026-01: [7000.0000, 1000.0000]}
+    snap: [0, 1473]
