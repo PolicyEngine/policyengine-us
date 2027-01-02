@@ -708,7 +708,7 @@
     # $254 with the parent, $418 with the grandmother.
     nv_tanf: [254, 418]
 
-- name: A child whose first SSI payment comes in January, with no SSI entered for December
+- name: A child whose first SSI payment comes in January, with false entered for December
   period: 2026-01
   input:
     <<: *three
