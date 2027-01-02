@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deemed.ma_tafdc_teen_parent_own_unit import (
+    teen_parent_choice,
+)
 
 
 def care_payers(person, period):
@@ -58,9 +61,10 @@ def default_care_payer(person, period):
     # the arrangement changes, the deduction follows the month's unit.
     year = period.this_year
     excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+    units = person.spm_unit.reference_entity
     own_unit_teen_parent = person(
         "ma_tafdc_teen_parent_living_with_parents", year
-    ) & person.spm_unit("ma_tafdc_teen_parent_own_unit", period)
+    ) & units.project(teen_parent_choice(units, period))
     head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     candidate = (head_or_spouse | own_unit_teen_parent) & ~excluded
     earnings = person("ma_tcap_gross_earned_income", period) - person(

@@ -1,4 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def teen_parent_choice(spm_unit, period):
+    name = "ma_tafdc_teen_parent_own_unit"
+    choice = spm_unit(name, period)
+    # Both comparison branches deliberately set the choice for every unit.
+    if spm_unit.simulation.branch_name in (name, "ma_tafdc_teen_parent_parents_unit"):
+        return choice
+    entered = reported(spm_unit, name, period)
+    if entered.any() and not entered.all():
+        default = spm_unit("ma_tafdc_teen_parent_default_unit", period)
+        return where(entered, choice, default)
+    return choice
 
 
 class ma_tafdc_teen_parent_own_unit(Variable):
@@ -12,6 +26,18 @@ class ma_tafdc_teen_parent_own_unit(Variable):
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320",
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-236",
     )
+    defined_for = StateCode.MA
+
+    def formula(spm_unit, period, parameters):
+        return spm_unit("ma_tafdc_teen_parent_default_unit", period)
+
+
+class ma_tafdc_teen_parent_default_unit(Variable):
+    value_type = bool
+    entity = SPMUnit
+    label = "Massachusetts TAFDC teen parent's own unit absent an election"
+    definition_period = MONTH
+    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320"
     defined_for = StateCode.MA
 
     def formula(spm_unit, period, parameters):

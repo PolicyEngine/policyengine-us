@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deemed.ma_tafdc_teen_parent_own_unit import (
+    teen_parent_choice,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -33,17 +33,13 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             (second >= 0) & teen_parent[second]
         )
         in_deeming_tax_unit = person.tax_unit.any(deeming_parent)
-        own_unit = person.spm_unit("ma_tafdc_teen_parent_own_unit", period)
+        units = person.spm_unit.reference_entity
+        own_unit = units.project(teen_parent_choice(units, period))
         teen_or_child = teen_parent | child_of_teen_parent
         outside = own_unit & in_deeming_tax_unit
         # The text of 106 CMR 704.320 and 704.305 read for this rule is in force
         # since January 4, 2022.
         if period.start.year >= 2022:
-            # When another household reports a choice, Core fills missing
-            # choices with False. Keep relatives in those defaulted units.
-            units = person.spm_unit.reference_entity
-            entered = reported(units, "ma_tafdc_teen_parent_own_unit", period)
-            filled = units.project(entered.any() & ~entered)
             child_of_deeming_parent = ((first >= 0) & deeming_parent[first]) | (
                 (second >= 0) & deeming_parent[second]
             )
@@ -78,6 +74,5 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
                 & person.tax_unit.any(relative)
                 & ~person.tax_unit.any(own_case)
                 & ~other_parent
-                & ~filled
             )
         return outside & ~teen_or_child

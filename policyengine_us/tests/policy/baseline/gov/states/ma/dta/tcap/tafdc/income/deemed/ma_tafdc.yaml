@@ -81,3 +81,30 @@
       h: {members: *six, state_code: MA}
   output:
     ma_tafdc: 1_485.0000
+
+- name: Explicit parents' unit beside a teen choosing the larger grant
+  # 704.320(B). G earns 1,450 per month. 1,450 - 600 > 823.
+  # T and B get 688 * 12 + 1,200. With no wages the second family
+  # keeps its three-person standard of 823 * 12 + 1,200.
+  period: 2023
+  input:
+    people:
+      G: *working
+      T: *teen
+      B: &baby {<<: *child, age: 0}
+      R: &earner {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 1800}
+      M: {person_id: 5, age: 45, is_tax_unit_head: true}
+      U: {<<: *teen, person_id: 6, parent_1_id: 5}
+      C: {<<: *baby, person_id: 7, parent_1_id: 6}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      m: {members: &second [M, U, C]}
+    spm_units:
+      s: {members: &first [G, T, B, R]}
+      u: {members: *second, ma_tafdc_teen_parent_own_unit: false}
+    households:
+      h: {members: *first, state_code: MA}
+      j: {members: *second, state_code: MA}
+  output:
+    ma_tafdc: [9_456.0000, 11_076.0000]

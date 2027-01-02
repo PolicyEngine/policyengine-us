@@ -700,12 +700,10 @@
   output:
     ma_tafdc: 9_456.0000
 
-- name: An unreported choice beside an explicit own unit keeps the prior grant.
+- name: An unreported choice beside an explicit own unit keeps the standalone grant.
   keywords: [teen_parent_unit_membership]
-  # The missing choice defaults to the parents' unit. Keeping R gives
-  # 1,600 - 4 * 200 = 800 < 952. After the earnings disregard,
-  # (952 - (1,450 - 200) * 0.25) * 12 + 1,200 = 8,874.
-  # The explicit own unit gets 688 * 12 + 1,200 = 9,456.
+  # 106 CMR 704.320(B), January 4, 2022. Without R the parents fail
+  # (1,450 - 3 * 200 > 823). Both own units get 688 * 12 + 1,200.
   period: 2023
   input: &mixed_choices
     <<: *two_families
@@ -719,11 +717,11 @@
       s: *first_unit
       s2: &explicit_unit {members: [G2, T2, B2, R2], ma_tafdc_teen_parent_own_unit: true}
   output:
-    ma_tafdc: [8_874.0000, 9_456.0000]
+    ma_tafdc: [9_456.0000, 9_456.0000]
 
-- name: An unreported choice after an explicit own unit keeps the prior grant.
+- name: An unreported choice after an explicit own unit keeps the standalone grant.
   keywords: [teen_parent_unit_membership]
-  # Same grants in reverse order, 688 * 12 + 1,200 and 639.50 * 12 + 1,200.
+  # Same 704.320(B) choices in reverse order, each 688 * 12 + 1,200.
   period: 2023
   input:
     <<: *mixed_choices
@@ -734,4 +732,4 @@
       h2: *second_home
       h: *first_home
   output:
-    ma_tafdc: [9_456.0000, 8_874.0000]
+    ma_tafdc: [9_456.0000, 9_456.0000]

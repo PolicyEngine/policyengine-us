@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deemed.ma_tafdc_teen_parent_own_unit import (
+    teen_parent_choice,
+)
 
 
 class ma_tafdc_teen_parent_deemed_income(Variable):
@@ -53,5 +56,5 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         monthly_fpg = fpg(family_size, state_group, period, parameters) / MONTHS_IN_YEAR
         # Per 106 CMR 704.320(B), the income is deemed only in the months the
         # teen parent has their own assistance unit.
-        own_unit = spm_unit("ma_tafdc_teen_parent_own_unit", period)
+        own_unit = teen_parent_choice(spm_unit, period)
         return own_unit * max_(parents_income - monthly_fpg * p.fpg_limit, 0)
