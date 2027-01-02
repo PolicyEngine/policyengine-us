@@ -278,3 +278,30 @@
     # Baseline only, not checked against the rule. Each gets (1,492 - 1,471) / 2
     # = 10.50 per month and 12 x 10.50 = 126 per year.
     nh_ssp: {2026-07: [10.5000, 10.5000], 2026: [126, 126]}
+
+- name: SSI timing for a July 1 exact date without a separate day
+  period: 2027
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    ss_calculator_birth_date: {ETERNITY: "1962-07-01"}
+  output:
+    # He-W 642.02 and 670.04 exclude June. July through December pay
+    # 6 x $1,029 SSI and 6 x ($1,043 - ($1,029 - $13)) SSP = $6,336 together.
+    ssi: 6_174.0000
+    nh_ssp: 162.0000
+
+- name: SSI timing for a July 1 exact date with retirement income
+  period: 2026
+  input:
+    state_code: NH
+    age: 65
+    social_security_birth_month: 7
+    ss_calculator_birth_date: {ETERNITY: "1961-07-01"}
+    social_security_retirement_reported: 9_600
+  output:
+    # No June grant. SSI = $994 - ($800 - $20) = $214 per month.
+    # SSP = $1,008 - ($800 + $214 - $13) = $7. Six months total $1,326.
+    ssi: 1_284.0000
+    nh_ssp: 42.0000
