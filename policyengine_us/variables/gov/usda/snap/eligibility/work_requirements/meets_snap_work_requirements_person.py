@@ -40,27 +40,29 @@ def latest_answer(population, name, period, default):
         simulation, "default_input_period", None
     )
 
-    def answer(row):
+    def entered_periods(row):
         values = row.get(name)
         if not isinstance(values, dict):
             values = {when: values}
-        entries = {
-            str(key): value for key, value in values.items() if value is not None
-        }
-        for month in reversed(supplied):
-            if str(month) in entries:
-                return entries[str(month)]
-        return entries.get(str(period.this_year))
+        return {str(key) for key, value in values.items() if value is not None}
 
-    answers = [answer(row) for row in rows.values()]
-    if all(value is None for value in answers):
-        # Nobody's entry holds an answer, so the stored array counts.
-        return population(name, supplied[-1])
-    # A chart repeats the rows in their original order at every point.
-    return np.tile(
-        [default if value is None else value for value in answers],
-        population.count // len(rows),
-    )
+    entries = [entered_periods(row) for row in rows.values()]
+    year = str(period.this_year)
+    answer = np.bool_(default)
+    for month in supplied:
+        stored = population(name, month)
+        key = str(month)
+        if not any(key in row for row in entries):
+            # A later set_input supplies the entire array, including false.
+            answer = stored
+            continue
+        # Core fills blank rows with the default. Charts repeat the original rows.
+        entered = np.tile(
+            [key in row or year in row for row in entries],
+            population.count // len(entries),
+        )
+        answer = where(entered | (stored != default), stored, answer)
+    return answer
 
 
 def reported_aid_end(unit, period):

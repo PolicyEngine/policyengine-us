@@ -131,3 +131,50 @@ def test_refusal_beside_another_family(states, answers, expected, later):
         for month in MONTHS:
             simulation.set_input(REFUSAL, month, np.array(answers))
     assert snap(simulation) == expected
+
+
+# 7 USC 2015(d), (o): compliant months preserve the three-month allowance.
+# Child alone gets 9 x 298 + 3 x 306 = 3,600. Each covered month through
+# September adds 546 - 298 = 248. Both all year get 9 x 546 + 3 x 562.
+@pytest.mark.parametrize(
+    "age,teen,used,january,later,months,expected",
+    [
+        (40, 16, 3, True, False, MONTHS[1:], 6352),  # 6,600 - 248
+        (41, 16, 3, False, True, MONTHS[1:], 3848),  # 3,600 + 248
+        (47, 15, 0, True, False, MONTHS[1:2], 6600),  # Only January counts.
+        (48, 15, 0, False, True, MONTHS[1:2], 4592),  # 3,600 + 4 x 248
+        (41, 17, 3, None, True, MONTHS[1:], 3848),  # 3,600 + 248
+    ],
+)
+def test_arkansas_update(age, teen, used, january, later, months, expected):
+    parent = {"age": {YEAR: age}, "snap_abawd_countable_months_used": {YEAR: used}}
+    people = {"parent": parent, "child": {"age": {YEAR: teen}}}
+    units = {"home": {"members": ["parent", "child"]}}
+    answers = [later, False]
+    amounts = [expected]
+    if january is None:
+        people["neighbor"] = {"age": {YEAR: 40}, REFUSAL: {MONTHS[0]: False}}
+        people["teen"] = {"age": {YEAR: 16}}
+        units["other"] = {"members": ["neighbor", "teen"]}
+        answers.extend([False, False])
+        amounts.append(6600)
+    else:
+        parent[REFUSAL] = {MONTHS[0]: january}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "tax_units": units,
+            "families": units,
+            "spm_units": units,
+            "marital_units": {name: {"members": [name]} for name in people},
+            "households": {
+                name: {**unit, "state_code": {YEAR: "AR"}}
+                for name, unit in units.items()
+            },
+        }
+    )
+    for month in months:
+        simulation.set_input(REFUSAL, month, np.array(answers))
+    # Arkansas TEA pays 12 x $162.
+    assert simulation.calculate("tanf", 2026).tolist() == [1944] * len(units)
+    assert snap(simulation) == amounts
