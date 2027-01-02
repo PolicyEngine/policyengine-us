@@ -30,7 +30,7 @@ class ut_homeowner_renter_relief_pre_one_claimant_eligible(Variable):
         rent = add(tax_unit, period, ["rent"])
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
         income_eligible = ((rent > 0) & (renter_income <= p.income_limit)) | (
-            (real_estate_taxes > 0) & (homeowner_income <= p.income_limit)
+            (real_estate_taxes > 0) & (homeowner_income <= p.homeowner.income_limit)
         )
         claimants = tax_unit.members("is_tax_unit_head_or_spouse", period)
         claimant_is_tax_unit_dependent = tax_unit.any(
