@@ -168,6 +168,22 @@ def has_input_for_period(simulation, variable, period):
     return False
 
 
+def holds_value(simulation, variable, year):
+    """Whether the simulation holds the variable for this year or a month of it.
+
+    An entered value and one worked out earlier both count, on this branch or
+    on one that it can see.
+    """
+    year = to_period(year).start.year
+    visible = set(simulation._get_visible_branch_names())
+    return any(
+        branch_name in visible and period.start.year == year
+        for branch_name, period in simulation.get_holder(
+            variable
+        ).get_known_branch_periods()
+    )
+
+
 def any_entered(simulation, variables):
     """Whether any of the variables holds an input, for whatever period.
 

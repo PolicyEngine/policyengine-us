@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import any_entered, reform_changed_variable
+from policyengine_us.tools.general import holds_value, reform_changed_variable
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
@@ -15,34 +15,26 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
 
 
 def subsidy_for_new_mexico(spm_unit, year, parameters):
-    """What child_care_subsidies holds for a family in New Mexico.
+    """What child_care_subsidies holds for families in New Mexico.
 
-    Without an entry or a reform, only New Mexico's program can pay one. The
-    total would work out every state's program for every family, a long
-    calculation over a national dataset that needs the total for nothing else.
-    A reform's comparison with current law reads the total anyway.
+    The total works out every listed program for every family in the country.
+    A program defined for another state pays nothing in New Mexico, so it counts
+    here only if the simulation already holds a value for it.
     """
     total = "child_care_subsidies"
-    program = "nm_child_care_subsidies"
     simulation = spm_unit.simulation
-    programs = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
     system = simulation.tax_benefit_system
-    worked_out = simulation.get_holder(total).get_known_periods(
-        branch_name=simulation.branch_name
-    )
-    if (
-        # Read a total that the simulation already holds.
-        year in worked_out
-        or simulation.compares_with_current_law
-        or programs.count(program) != 1
-        or any(
-            reform_changed_variable(system, name, year) for name in [total, *programs]
-        )
-        # An entry can change the total or give another state's payment.
-        or any_entered(simulation, {total, *programs} - {program})
+    if holds_value(simulation, total, year) or reform_changed_variable(
+        system, total, year
     ):
         return spm_unit(total, year)
-    return spm_unit(program, year)
+    subsidy = spm_unit.filled_array(0.0)
+    for program in parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []:
+        state = system.get_variable(program).defined_for
+        elsewhere = state in STATES and state != "NM"
+        if not elsewhere or holds_value(simulation, program, year):
+            subsidy += add(spm_unit, year, [program])
+    return subsidy
 
 
 class nm_works_childcare_deduction(Variable):
