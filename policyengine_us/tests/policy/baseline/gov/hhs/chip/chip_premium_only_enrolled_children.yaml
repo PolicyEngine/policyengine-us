@@ -959,3 +959,96 @@
     # 42 USC 1397jj(c)(1) and 8 USC 1611. Only the citizen under
     # 19 can hold regular child coverage here, at $10 × 12.
     mi_chip_premium: [120.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Wisconsin counts unmarried parents on separate returns for one enrollee.
+  period: 2026
+  input: &separate_returns
+    people: &wi_parents
+      parent: &claimant {age: 35, own_children_in_household: 2, employment_income: 72_000}
+      other: &other_parent {age: 36, own_children_in_household: 2, employment_income: 27_600}
+      a: {<<: *older, chip_enrolled: true}
+      b: {<<: *younger, chip_enrolled: false}
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [other]}
+      three: {members: [a]}
+      four: {members: [b]}
+    tax_units:
+      first: *wi_unit
+      second: {members: [other]}
+    families:
+      family: &four_people {members: [parent, other, a, b]}
+    households:
+      home: {<<: *four_people, state_code: WI}
+  output:
+    # 42 CFR 435.603(f)(2)(ii), (f)(3) counts both parents and both
+    # children. ($72,000 + $27,600) / $33,000 exceeds 301% FPL.
+    # BadgerCare Plus Handbook 48.1 charges 1 × $97.53 × 12.
+    wi_chip_premium: [1170.3600, 0.0000]
+
+- name: Massachusetts counts unmarried parents on separate returns in 2026.
+  period: 2026
+  input: &ma_returns
+    <<: *separate_returns
+    people:
+      <<: *wi_parents
+      parent: {<<: *claimant, employment_income: 48_000}
+      other: {<<: *other_parent, employment_income: 40_000}
+    households:
+      home: {<<: *four_people, state_code: MA}
+  output:
+    # ($48,000 + $40,000) / $33,000 exceeds 250% FPL. Under 130 CMR
+    # 506.011(B)(3) and EOM 25-18, 1 × ($28 × 1.10) × 12 = $369.60.
+    ma_chip_premium: [369.6000, 0.0000]
+
+- name: Massachusetts counts unmarried parents on separate returns in 2025.
+  period: 2025
+  input: *ma_returns
+  output:
+    # $88,000 / $32,150 exceeds 250% FPL. Before EOM 25-18,
+    # 130 CMR 506.011(B)(3) charges 1 × $28 × 12 = $336.
+    ma_chip_premium: [336.0000, 0.0000]
+
+- name: Wisconsin prices children of unmarried parents at and around 301 percent.
+  period: 2026
+  input:
+    people:
+      a: &priced_child
+        <<: *child
+        age: 10
+        chip_enrolled: true
+        medicaid_household_size: 4
+        medicaid_household_income: 99_329.99
+      b: {<<: *priced_child, medicaid_household_income: 99_330}
+      c: {<<: *priced_child, medicaid_household_income: 99_330.01}
+    tax_units: &three_returns
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    families: *three_returns
+    households:
+      first: {members: [a], state_code: WI}
+      second: {members: [b], state_code: WI}
+      third: {members: [c], state_code: WI}
+  output:
+    # Handbook 48.1 includes $33,000 × 3.01 in the $97.53 tier.
+    # $82 × 12 below, $97.53 × 12 at and above.
+    wi_chip_premium: [984.0000, 1170.3600, 1170.3600]
+
+- name: Massachusetts prices children of unmarried parents around 250 percent.
+  period: 2026
+  input:
+    people:
+      a: {<<: *priced_child, medicaid_household_income: 82_499.99}
+      b: {<<: *priced_child, medicaid_household_income: 82_500}
+      c: {<<: *priced_child, medicaid_household_income: 82_500.01}
+    tax_units: *three_returns
+    families: *three_returns
+    households:
+      first: {members: [a], state_code: MA}
+      second: {members: [b], state_code: MA}
+      third: {members: [c], state_code: MA}
+  output:
+    # 130 CMR 506.011(B)(3) and EOM 25-18 charge $22 × 12 through
+    # $33,000 × 2.50 and $30.80 × 12 one cent above.
+    ma_chip_premium: [264.0000, 264.0000, 369.6000]

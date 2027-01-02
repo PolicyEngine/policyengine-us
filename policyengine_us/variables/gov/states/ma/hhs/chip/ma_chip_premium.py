@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    child_premium_income_level,
+    enrolled_in_chip,
+)
 
 
 class ma_chip_premium(Variable):
@@ -11,7 +14,7 @@ class ma_chip_premium(Variable):
         "Annual Massachusetts MassHealth (combination M-CHIP/S-CHIP) "
         "premium paid by the tax unit for CHIP-eligible children. Per-child "
         "monthly premium capped at a three-child family maximum, tiered by "
-        "the tax unit's income as a fraction of the federal poverty line. "
+        "each child's Medicaid household income as a fraction of the poverty line. "
         "American Indian and Alaska Native children owe no premium under "
         "42 CFR 457.535."
     )
@@ -32,11 +35,18 @@ class ma_chip_premium(Variable):
             & enrolled_in_chip(person, period)
             & ~person("is_american_indian_or_alaska_native_for_chip", period)
         )
-        n_chip_children = tax_unit.sum(charged_child)
-        income_level = tax_unit("tax_unit_medicaid_income_level", period)
+        income_level = child_premium_income_level(tax_unit, period, parameters)
         p = parameters(period).gov.states.ma.hhs.chip.premium
         # 130 CMR 506.011(B)(3) sets exclusive lower bounds.
         per_child = p.per_child.calc(income_level, right=True)
-        family_cap = p.family_cap.calc(income_level, right=True)
-        monthly = min_(n_chip_children * per_child, family_cap)
+        caps = p.family_cap.calc(income_level, right=True)
+        family_cap = tax_unit.max(where(charged_child, caps, 0))
+        # Retain the existing family limit when children span different tiers.
+        mixed = tax_unit.any(charged_child & (caps != tax_unit.project(family_cap)))
+        if mixed.any():
+            unit_level = tax_unit("tax_unit_medicaid_income_level", period)
+            family_cap = where(
+                mixed, p.family_cap.calc(unit_level, right=True), family_cap
+            )
+        monthly = min_(tax_unit.sum(charged_child * per_child), family_cap)
         return monthly * MONTHS_IN_YEAR

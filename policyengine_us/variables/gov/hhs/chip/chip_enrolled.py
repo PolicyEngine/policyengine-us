@@ -1,8 +1,29 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+
+
+def child_premium_income_level(tax_unit, period, parameters):
+    """Use each child's Medicaid household under 42 CFR 435.603(f)."""
+    person = tax_unit.members
+    # Preserve explicit premium tier inputs only on the returns that supply them.
+    name = "tax_unit_medicaid_income_level"
+    entered = reported(tax_unit, name, period)
+    if entered.all():
+        return person.tax_unit(name, period)
+
+    # Compare whole cents before a stored float32 ratio can hide a one-cent
+    # difference at a premium threshold.
+    income = person("medicaid_household_income", period).astype(np.float64)
+    size = person("medicaid_household_size", period)
+    group = person.household("state_group_str", period)
+    level = np.rint(income * 100) / (100 * fpg(size, group, period, parameters))
+    if entered.any():
+        level = where(tax_unit.project(entered), person.tax_unit(name, period), level)
+    return level
 
 
 def modeled_enrollment(person, period):
