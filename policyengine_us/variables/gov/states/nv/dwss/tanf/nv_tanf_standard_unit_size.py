@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
     NVTANFSupportStatus,
+    RELATIVE_AGE_GAP,
     nv_tanf_identified_parent,
     nv_tanf_on_ssi,
 )
@@ -14,10 +15,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
 )
-
-# Without an entry, somebody at least this many years older than the youngest child
-# is taken for a grandparent or another relative. An imputation, not a policy rule.
-RELATIVE_AGE_GAP = 45
 
 
 class nv_tanf_meets_immigration_requirement(Variable):

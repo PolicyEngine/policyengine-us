@@ -15,6 +15,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+# Without an entry, somebody at least this many years older than the youngest child
+# is taken for a grandparent or another relative. An imputation, not a policy rule.
+RELATIVE_AGE_GAP = 45
+
+
 class NVTANFSupportStatus(Enum):
     UNSPECIFIED = "Unspecified"
     OUTSIDE_NO_DUTY = "Outside the case with no support duty"
@@ -158,11 +163,22 @@ def nv_tanf_on_ssi(person, period):
     month = period.last_month
     paid_before = person("receives_ssi", month)
     if period.start.month == 1:
-        # Assume prior receipt only when both December entries are missing.
+        # A-332(1b): a presumed relative remains a payee even when
+        # December's SSI amount was zero. An explicit receipt flag wins.
+        age = each_age_in_month(person, period)
+        youngest = person.spm_unit.min(where(age < 18, age, np.inf))
+        status = person("nv_tanf_support_status", period)
+        presumed_relative = (
+            (status == NVTANFSupportStatus.UNSPECIFIED)
+            & ~nv_tanf_identified_parent(person, period)
+            & (age - youngest >= RELATIVE_AGE_GAP)
+        )
         return on_ssi & where(
             reported(person, "receives_ssi", month),
             paid_before,
-            ~reported(person, "ssi", month) | (nv_tanf_ssi_amount(person, month) > 0),
+            ~reported(person, "ssi", month)
+            | (nv_tanf_ssi_amount(person, month) > 0)
+            | presumed_relative,
         )
     return on_ssi & where(
         reported(person, "receives_ssi", month),
