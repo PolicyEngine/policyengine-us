@@ -66,7 +66,8 @@ def family_fees(spm_unit, period, parameters, fees):
     )
     first = person("parent_1_id", year) != 0
     second = person("parent_2_id", year) != 0
-    counted = person("own_children_in_household", year) > 0
+    own_children = person("own_children_in_household", year)
+    counted = own_children > 0
     if head_start.any():
         # Two returns with one child each can describe sisters or the
         # parents of both children. Keep the combined schedule until a
@@ -96,11 +97,22 @@ def family_fees(spm_unit, period, parameters, fees):
     settled, _ = caregiver_matches(person, period, caregiver)
     # Neither parent should be assessed again without the other (§2.5.5).
     shared = shared_only_child(person, period, caregiver)
-    # One different name per child still fits two parents of both children.
-    # Keep their joint schedule and waiver unless further entries distinguish them.
+    # A caregiver counting both children connects the two named parents
+    # even when each child leaves the other parent blank (§2.5.5).
+    both = (
+        (person.household.sum(child) == 2)
+        & (unit.sum(child) == 2)
+        & (unit.sum(caregiver) == 2)
+        & unit.any(
+            caregiver
+            & ~child
+            & (own_children == 2)
+            & (linked_child_count(person, period, ~child) == 0)
+        )
+    )
+    # With no counts or adult links, keep the joint schedule on two returns.
     incomplete = (
-        two_returns
-        & ~unit.any(counted | (~child & (first | second)))
+        (both | (two_returns & ~unit.any(counted | (~child & (first | second)))))
         & (unit.sum(child & (first ^ second)) == 2)
         & (unit.sum(caregiver & (linked_child_count(person, period, child) == 1)) == 2)
     )

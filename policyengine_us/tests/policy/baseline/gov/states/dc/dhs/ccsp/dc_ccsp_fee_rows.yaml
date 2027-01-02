@@ -929,3 +929,46 @@
       father: {<<: *grandparent, employment_income: 24000}
   # Section 2.5.5 excludes $24,000. The student's $18,000 is below $32,460.
   output: {dc_ccsp_copay: 0.0000}
+
+- name: One parent counts both children on separate returns in 2025
+  keywords: &count_fees [fee-count-boundaries]
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &both_counted
+    <<: *partial_links
+    people: &connected
+      <<: *partial_people
+      sister1: {<<: *first_adult, employment_income: 48000}
+      pupil1: {<<: *older, age: 4, parent_2_id: 0}
+      sister2: {<<: *second_adult, employment_income: 26000, own_children_in_household: 2}
+  # (§2.5.5) ($48,000 + $26,000) / $32,150 = 230.17%. 120 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 906.0000}
+
+- name: A count of both children preserves the joint fee throughout 2024
+  keywords: *count_fees
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *both_counted
+  # $74,000 / $31,200 = 237.18%. (90 + 30) × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 906.0000}
+
+- name: Both children move to the lower fee row in 2026
+  keywords: *count_fees
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *both_counted
+  # $74,000 / $33,000 = 224.24%. 120 × ($5.33 + $1.90).
+  output: {dc_ccsp_copay: 867.6000}
+
+- name: The second child still owes a fee when the higher earner counts both
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *partial_links
+    people:
+      <<: *partial_people
+      sister1: {<<: *first_adult, employment_income: 19901}
+      sister2: {<<: *second_adult, employment_income: 50995, own_children_in_household: 2}
+  # ($19,901 + $50,995) / $32,150 = 220.52%. 120 × ($5.33 + $1.90).
+  output: {dc_ccsp_copay: 867.6000}
