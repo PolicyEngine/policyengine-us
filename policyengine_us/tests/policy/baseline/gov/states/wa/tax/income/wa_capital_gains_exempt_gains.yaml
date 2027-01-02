@@ -392,3 +392,123 @@
   output:
     # The sibling's exemption belongs elsewhere. 7% x ($620,000 - $278,000).
     wa_capital_gains_tax: 23_940.0000
+
+- name: Joint filer roles - only the child reports both roles false
+  period: 2025
+  input: &wa_child_home
+    people: &wa_child_people
+      parent: &wa_parent
+        age: 43
+        employment_income: 65_000
+        long_term_capital_gains: 840_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0
+        is_tax_unit_dependent: false
+      partner: &wa_partner
+        age: 39
+        long_term_capital_gains: 840_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0
+        is_tax_unit_dependent: false
+      child: &wa_child
+        age: 10
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    marital_units: &wa_family
+      parents: {members: [parent, partner]}
+      minor: {members: [child]}
+    tax_units:
+      parents: &wa_parents {members: [parent, partner, child], filing_status: JOINT}
+    households:
+      family: &wa_family_home {members: [parent, partner, child], state_code: WA}
+  output: &wa_pair_result
+    # 2 x $840,000 - $278,000 = $1,402,000. 7% x $1M + 9.9% x $402,000.
+    wa_capital_gains_tax: 109_798.0000
+
+- name: Joint filer roles - only the brother reports a false spouse role
+  period: 2025
+  input: &wa_brother_home
+    people: &wa_brother_people
+      head: {<<: *wa_parent, is_tax_unit_head: true}
+      spouse: {<<: *wa_partner, is_tax_unit_head: false}
+      brother: {<<: *wa_child, age: 52, is_tax_unit_dependent: false}
+    marital_units: &wa_siblings
+      couple: {members: [head, spouse]}
+      sibling: {members: [brother]}
+    tax_units:
+      couple: &wa_couple {members: [head, spouse, brother], filing_status: JOINT}
+    households:
+      siblings: &wa_siblings_home {members: [head, spouse, brother], state_code: WA}
+  # $1,680,000 - $278,000 leaves $1M at 7% and $402,000 at 9.9%.
+  output: *wa_pair_result
+
+- name: Joint filer roles - parents report all roles
+  period: 2025
+  input:
+    <<: *wa_child_home
+    people:
+      parent: {<<: *wa_parent, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      partner: {<<: *wa_partner, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      child: *wa_child
+  # $1,680,000 - $278,000 leaves $1M at 7% and $402,000 at 9.9%.
+  output: *wa_pair_result
+
+- name: Joint filer roles - partner personally rules out being the spouse
+  period: 2025
+  input:
+    <<: *wa_brother_home
+    people:
+      <<: *wa_brother_people
+      spouse: {<<: *wa_partner, is_tax_unit_spouse: false}
+  output:
+    # Only the head files. 7% x ($840,000 - $278,000).
+    wa_capital_gains_tax: 39_340.0000
+
+- name: Joint filer roles - both couples before a single filer
+  period: 2025
+  input:
+    people: &wa_three_returns
+      <<: [*wa_child_people, *wa_brother_people]
+      single: {<<: *wa_parent, is_tax_unit_head: true}
+    marital_units: &wa_units
+      <<: [*wa_family, *wa_siblings]
+      single: {members: [single]}
+    tax_units:
+      parents: *wa_parents
+      couple: *wa_couple
+      single: &wa_single {members: [single], filing_status: SINGLE}
+    households:
+      family: *wa_family_home
+      siblings: *wa_siblings_home
+      single: &wa_single_home {members: [single], state_code: WA}
+  output:
+    # Couples pay 7% x $1M + 9.9% x $402,000 each. Single pays 7% x $562,000.
+    wa_capital_gains_tax: [109_798.0000, 109_798.0000, 39_340.0000]
+
+- name: Joint filer roles - single filer before both couples
+  period: 2025
+  input:
+    people: *wa_three_returns
+    marital_units: *wa_units
+    tax_units:
+      single: *wa_single
+      couple: *wa_couple
+      parents: *wa_parents
+    households:
+      single: *wa_single_home
+      siblings: *wa_siblings_home
+      family: *wa_family_home
+  output:
+    # Single pays 7% x $562,000. Couples pay 7% x $1M + 9.9% x $402,000 each.
+    wa_capital_gains_tax: [39_340.0000, 109_798.0000, 109_798.0000]
+
+- name: Joint filer roles - neither partner reports being a filer and both explicitly decline
+  period: 2025
+  input:
+    <<: *wa_child_home
+    people:
+      parent: {<<: *wa_parent, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      partner: {<<: *wa_partner, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      child: *wa_child
+  output:
+    # Both sales belong elsewhere. 7% x max($0 - $278,000, $0).
+    wa_capital_gains_tax: 0.0000

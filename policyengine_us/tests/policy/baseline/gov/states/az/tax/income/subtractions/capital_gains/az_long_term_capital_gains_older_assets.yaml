@@ -563,3 +563,128 @@
   output:
     # Only the younger filer counts. 25% x $40,000 = $10,000.
     az_long_term_capital_gains_subtraction: 10_000.0000
+
+- name: Joint filer roles - only the child reports both roles false
+  period: 2025
+  input: &az_child_home
+    people: &az_child_people
+      parent: &az_parent
+        age: 43
+        employment_income: 65_000
+        long_term_capital_gains: 80_000
+        long_term_capital_gains_on_assets_acquired_before_2012: 0
+        is_tax_unit_dependent: false
+      partner: &az_partner
+        age: 39
+        long_term_capital_gains: 80_000
+        long_term_capital_gains_on_assets_acquired_before_2012: 0
+        is_tax_unit_dependent: false
+      child: &az_child
+        age: 10
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    marital_units: &az_family
+      parents: {members: [parent, partner]}
+      minor: {members: [child]}
+    tax_units:
+      parents: &az_parents {members: [parent, partner, child], filing_status: JOINT}
+    households:
+      family: &az_family_home {members: [parent, partner, child], state_code: AZ}
+  output: &az_pair_result
+    # Both filers sold newer assets. 25% x ($80,000 + $80,000).
+    az_long_term_capital_gains_subtraction: 40_000.0000
+
+- name: Joint filer roles - only the brother reports a false spouse role
+  period: 2025
+  input: &az_brother_home
+    people: &az_brother_people
+      head: {<<: *az_parent, is_tax_unit_head: true}
+      spouse: {<<: *az_partner, is_tax_unit_head: false}
+      brother: {<<: *az_child, age: 52, is_tax_unit_dependent: false}
+    marital_units: &az_siblings
+      couple: {members: [head, spouse]}
+      sibling: {members: [brother]}
+    tax_units:
+      couple: &az_couple {members: [head, spouse, brother], filing_status: JOINT}
+    households:
+      siblings: &az_siblings_home {members: [head, spouse, brother], state_code: AZ}
+  # The brother contributes nothing. 25% x ($80,000 + $80,000).
+  output: *az_pair_result
+
+- name: Joint filer roles - parents report all roles
+  period: 2025
+  input:
+    <<: *az_child_home
+    people:
+      parent: {<<: *az_parent, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      partner: {<<: *az_partner, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      child: *az_child
+  # Same two filers. 25% x ($80,000 + $80,000).
+  output: *az_pair_result
+
+- name: Joint filer roles - partner personally rules out being the spouse
+  period: 2025
+  input:
+    <<: *az_brother_home
+    people:
+      <<: *az_brother_people
+      spouse: {<<: *az_partner, is_tax_unit_spouse: false}
+  output:
+    # Only the head files. 25% x $80,000.
+    az_long_term_capital_gains_subtraction: 20_000.0000
+
+- name: Joint filer roles - both couples before a single filer
+  period: 2025
+  input:
+    people: &az_three_returns
+      <<: [*az_child_people, *az_brother_people]
+      single: {<<: *az_parent, is_tax_unit_head: true}
+    marital_units: &az_units
+      <<: [*az_family, *az_siblings]
+      single: {members: [single]}
+    tax_units:
+      parents: *az_parents
+      couple: *az_couple
+      single: &az_single {members: [single], filing_status: SINGLE}
+    households:
+      family: *az_family_home
+      siblings: *az_siblings_home
+      single: &az_single_home {members: [single], state_code: AZ}
+  output:
+    # Each couple gets 25% x $160,000 and the single filer 25% x $80,000.
+    az_long_term_capital_gains_subtraction: [40_000.0000, 40_000.0000, 20_000.0000]
+
+- name: Joint filer roles - single filer before both couples
+  period: 2025
+  input:
+    people: *az_three_returns
+    marital_units: *az_units
+    tax_units:
+      single: *az_single
+      couple: *az_couple
+      parents: *az_parents
+    households:
+      single: *az_single_home
+      siblings: *az_siblings_home
+      family: *az_family_home
+  output:
+    # 25% x $80,000 for one filer and 25% x $160,000 for each couple.
+    az_long_term_capital_gains_subtraction: [20_000.0000, 40_000.0000, 40_000.0000]
+
+- name: Joint filer roles - two possible couples with no identified head
+  period: 2025
+  input:
+    people:
+      <<: *az_child_people
+      first: {age: 52, is_tax_unit_dependent: false}
+      second: {age: 51, is_tax_unit_dependent: false}
+    marital_units:
+      <<: *az_family
+      other: {members: [first, second]}
+    tax_units:
+      joint: {members: [parent, partner, child, first, second], filing_status: JOINT}
+    household: {state_code: AZ}
+  output:
+    # Neither pair is uniquely identified. 25% x $0 identified gains.
+    az_long_term_capital_gains_subtraction: 0.0000

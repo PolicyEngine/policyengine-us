@@ -5,12 +5,10 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_sc
 )
 
 
-def washington_adjusted_gains(tax_unit, period, line_15):
-    """Remove nonfilers' sales and distributions, then filers' signed exemptions."""
-    person = tax_unit.members
+def capital_gains_filers(person, period, federal):
+    """Identify the Arizona and Washington filers within Schedule D totals."""
     head = person("is_tax_unit_head", period)
     spouse = person("is_tax_unit_spouse", period)
-    federal = on_federal_return(person, period)
     # A sibling's explicit false can fill a missing head flag with false.
     # Keep the federal filer when only one possible head remains.
     missing = ~person.tax_unit.any(head)
@@ -22,6 +20,34 @@ def washington_adjusted_gains(tax_unit, period, line_15):
     filer = federal & (
         head | (spouse & (with_head | person("is_related_to_head_or_spouse", period)))
     )
+    status = person.tax_unit("filing_status", period)
+    joint = status == status.possible_values.JOINT
+    if not joint.any():
+        return filer
+
+    # A marital unit can span separate returns. Count only intact pairs
+    # of nondependents on this return, two members per qualifying pair.
+    couple = person.marital_unit
+    unit = person.tax_unit.reference_entity.members_entity_id
+    pair = (
+        (couple.nb_persons() == 2)
+        & (couple.min(unit) == couple.max(unit))
+        & ~couple.any(person("is_tax_unit_dependent", period))
+    )
+    # A false entered for someone else can mask both roles. With a known
+    # head only the partner's own spouse answer can rule that partner out.
+    blank_spouse = ~reported(person, "is_tax_unit_spouse", period)
+    unique_pair = ~person.tax_unit.any(head) & (person.tax_unit.sum(pair) == 2)
+    blank_head = ~reported(person, "is_tax_unit_head", period)
+    inferred = (with_head & blank_spouse) | (unique_pair & (blank_head | blank_spouse))
+    return filer | (joint & pair & inferred)
+
+
+def washington_adjusted_gains(tax_unit, period, line_15):
+    """Remove nonfilers' sales and distributions, then filers' signed exemptions."""
+    person = tax_unit.members
+    federal = on_federal_return(person, period)
+    filer = capital_gains_filers(person, period, federal)
     # Schedule D can include related nondependents who have neither role.
     sales = person("long_term_capital_gains", period).astype(np.float64)
     distributions = max_(0, person("non_sch_d_capital_gains", period))
