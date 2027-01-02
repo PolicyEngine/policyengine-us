@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import entered_values, reported
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 # A younger child entered alone is presumed to have an omitted caregiver.
 MIN_AGE_LIVING_ALONE = 16
@@ -27,16 +26,12 @@ def qualifying_pregnancy(members, period, parameters):
     # entry only while the same month appears without a break.
     name = "current_pregnancy_month"
     term = 9
-    available = (
-        (period.start.year - FIRST_MODELED_YEAR) * MONTHS_IN_YEAR
-        + period.start.month
-        - 1
-    )
     records = entered_values(members, name, period) is not None
     previous = month = np.zeros(members.count, dtype=int)
     seen = np.zeros(members.count, dtype=bool)
     # Include a tenth observation so a run of ones expires after month nine.
-    for offset in range(min(available, term), -1, -1):
+    # Pregnancy observations can predate the first modeled grant in 2015.
+    for offset in range(term, -1, -1):
         when = period.offset(-offset, "month")
         entry = members(name, when)
         if records:

@@ -78,3 +78,53 @@
     households: {family: *family_home, couple: *couple_home}
   output:
     ne_adc: {2015: [1_172.0000, 1_172.0000]}  # Each gets 4 × $293.
+
+# Neb. Rev. Stat. 43-504(2) and 468 NAC 1-004 cover the expected birth
+# month and the three preceding months.
+- name: November 2014 month one establishes an April through July grant
+  period: 2015
+  input: &alone
+    people:
+      woman: &november
+        age: {2015: 32}
+        is_pregnant: {2015: true}
+        current_pregnancy_month: {2014-11: 1}
+    spm_units:
+      one: &one {members: [woman]}
+    households:
+      one: &home {<<: *one, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # Months 6–9 are April–July, 4 × $293.
+
+- name: January zero ends the pregnancy reported in November
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &ended
+        <<: *november
+        current_pregnancy_month: {2014-11: 1, 2015-01: 0}
+  output:
+    ne_adc: {2015: 0.0000}  # No qualifying months.
+
+- name: November pregnancy first and neighbor with January zero second
+  period: 2015
+  input:
+    people: {woman: *november, neighbor: *ended}
+    spm_units: &pair
+      one: *one
+      two: &two {members: [neighbor]}
+    households: &homes
+      one: *home
+      two: &next {<<: *two, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: [1_172.0000, 0.0000]}  # Only the first receives 4 × $293.
+
+- name: Neighbor with January zero first and November pregnancy second
+  period: 2015
+  input:
+    people: {neighbor: *ended, woman: *november}
+    spm_units: {two: *two, one: *one}
+    households: {two: *next, one: *home}
+  output:
+    ne_adc: {2015: [0.0000, 1_172.0000]}  # Only the second receives 4 × $293.
