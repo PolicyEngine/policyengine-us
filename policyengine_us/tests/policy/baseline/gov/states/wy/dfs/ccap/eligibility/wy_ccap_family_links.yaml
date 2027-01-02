@@ -106,9 +106,9 @@
         pre_subsidy_childcare_expenses: {2025: 600, 2026: 600}
     spm_units:
       a: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2025: 12_600, 2026: 12_600}}
-  # §§505.B, 701.C: $16,702 / 12 - $200 = $1,191.83. Only the infant
-  # qualifies on both sides of September. $36.36 x 20 x (8 + 4) = $8,726.40.
-  output: {wy_ccap: 8726.4000}
+  # §505.B: the worker's missing count leaves the family unresolved.
+  # Keep ($36.36 x 20 + $29 x 1) x 12. Separate links would give $8,726.40.
+  output: {wy_ccap: 9074.4000}
 
 - name: Naming the absent co-parent confirms separate paid care
   period: 2026
@@ -117,8 +117,9 @@
     people:
       <<: *paid_people
       older: {<<: *school, parent_1_id: &absent {2025: 99, 2026: 99}}
-  # §505.B: $36.36 x 20 x 12 + $29 x 0 = $8,726.40.
-  output: {wy_ccap: 8726.4000}
+  # The infant still has an open slot and the worker entered no count.
+  # Keep ($36.36 x 20 + $29 x 1) x 12 until §505.B is settled.
+  output: {wy_ccap: 9074.4000}
 
 - name: A worker reporting two children leaves a shared child possible
   period: 2026
@@ -180,9 +181,9 @@
       <<: *apart
       worker: *blank
       older: {<<: *older, age: *full}
-  # §505.B: $36.36 x 20 x 12 = $8,726.40 for separate families.
+  # Keep ($36.36 x 20 + $29 x 4) x 12. §505.B gives $8,726.40 if separate.
   # If the older child is shared, naming the worker too gives §701.C's $0.
-  output: {wy_ccap: 8726.4000}
+  output: {wy_ccap: 10118.4000}
 
 - name: Naming the worker on the shared older child requires both parents to work
   period: 2026
@@ -220,5 +221,6 @@
     households:
       a: {members: *members, state_code: {2025: WY, 2026: WY}}
       b: {members: *second, state_code: {2025: WY, 2026: WY}}
-  # §8(e)(i)(C)-(D): zero days. §505.B: $36.36 x 20 x 12 = $8,726.40.
-  output: {wy_ccap: [0.0000, 8726.4000]}
+  # §8(e)(i)(C)-(D): zero days. With §505.B unsettled in the other home,
+  # keep ($36.36 x 20 + $29 x 1) x 12 independently of the spouse.
+  output: {wy_ccap: [0.0000, 9074.4000]}

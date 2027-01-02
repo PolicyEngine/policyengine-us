@@ -10,7 +10,36 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
+def _possible_children(person, year, in_care, rows, units):
+    """Count open parent slots for each adult, including children outside care."""
+    first, last = rows
+    p1 = person("parent_1_id", year)
+    p2 = person("parent_2_id", year)
+    full = (p1 != 0) & (p2 != 0) & (p1 != p2)
+    age = person("age", year)
+    minor = person("is_child", year)
+    index = np.arange(person.count)
+    possible = np.zeros(person.count, dtype=int)
+    attending = np.zeros(person.count, dtype=bool)
+    overlaps = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        # One absent parent leaves an open slot. A named child of any
+        # age already uses part of the count and cannot use it twice.
+        candidate = (
+            (member >= 0)
+            & (member != index)
+            & (minor[member] | (age - age[member] >= PARENT_AGE_GAP))
+            & ~full[member]
+            & (first[member] != index)
+            & (last[member] != index)
+        )
+        possible += candidate
+        attending |= candidate & in_care[member] & (units[member] == units)
+        overlaps |= candidate & ((first[member] >= 0) | (last[member] >= 0))
+    return possible, attending, overlaps, full
+
+
+def _idle_second_parents(spm_unit, period, asked, hours):
     """Idle parents identified by a pair of links or an unambiguous count.
 
     Section 505 puts brothers and sisters and their parents in one unit, so a
@@ -33,8 +62,7 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
         pair = pair & (units[own] == units) & (units[other] == units)
         pair = pair & asked[other] & (needs_care[own] | needs_care[other])
         second[own[pair]] = True
-    # A count names no particular child. Use it only if every child at
-    # home could bring this adult into the unit under §§505 and 701.C.
+    # §§505.B and 701.C: the remaining count must cover every possibility.
     count = "own_children_in_household"
     counted = reported(person, count, year) & (person(count, year) > 0)
     if np.any(counted):
@@ -42,42 +70,17 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
         # relationship to the child in care. Named children of any age
         # use up the count, but a direct link to care still counts.
         remaining = person(count, year) - linked_child_count(person, year)
-        minor = person("is_child", year)
-        age = person("age", year)
-        young = age < age_limit
-        alternatives = np.zeros(person.count, dtype=int)
-        first, last = rows
-        both_named = (person("parent_1_id", year) != 0) & (
-            person("parent_2_id", year) != 0
+        possible, attending, _, full = _possible_children(
+            person, year, in_care, rows, units
         )
-        # A child naming only an absent parent still has an open slot
-        # for the idle adult, just like a child with no parent IDs.
-        unlinked = ~in_care & ~both_named & (first < 0) & (last < 0)
-        index = np.arange(person.count)
-        care_at_home = np.zeros(person.count, dtype=bool)
-        for member in household_member_indices(person):
-            # An unlinked child outside care can explain the count, even
-            # after reaching adulthood. Use the usual age-gap assumption
-            # for grown residents, never to override a supplied link.
-            alternatives += (
-                (member >= 0)
-                & (member != index)
-                & unlinked[member]
-                & (minor[member] | (age - age[member] >= PARENT_AGE_GAP))
-            )
-            at_home = (member >= 0) & minor[member]
-            care_at_home |= at_home & in_care[member]
-            other_parents = (
-                both_named[member] & (first[member] != index) & (last[member] != index)
-            )
-            possible = (
-                (units[member] == units)
-                & child[member]
-                & (young[member] | in_care[member])
-                & ~other_parents
-            )
-            counted &= ~at_home | possible
-        second |= counted & care_at_home & (needs_care | (remaining > alternatives))
+        # A link to one child does not join two families when the worker
+        # leaves their count blank and another child could be theirs alone.
+        unit = person.spm_unit
+        unanswered = unit.any(asked & (hours > 0) & ~reported(person, count, year))
+        ambiguous = unanswered & unit.any(in_care & ~full) & (unit.sum(in_care) > 1)
+        second |= counted & (
+            (needs_care & ~ambiguous) | (attending & (remaining >= possible))
+        )
     return second & ~asked & _idle_adults(spm_unit, period, hours)
 
 
@@ -189,10 +192,7 @@ class wy_ccap_activity_eligible(Variable):
         # Manual section 701.C (September 2025) asks both parents who live with
         # the child, whoever claims whom as a dependent.
         if (period.start.year, period.start.month) >= (2025, 9):
-            p = parameters(period).gov.states.wy.dfs.ccap.eligibility
-            idle = idle | _idle_second_parents(
-                spm_unit, period, is_caretaker, hours, p.child_age_limit
-            )
+            idle = idle | _idle_second_parents(spm_unit, period, is_caretaker, hours)
         # Every non-disabled caretaker must work, and at least one caretaker
         # must work, so a unit whose only caretakers are idle and disabled
         # does not qualify through the disability exception.

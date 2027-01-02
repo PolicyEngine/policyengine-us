@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wy.dfs.ccap.eligibility.wy_ccap_activity_eligible import (
     _idle_adults,
+    _possible_children,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -26,7 +27,8 @@ class wy_ccap_separate_idle_parent(Variable):
             return named
         # §505.B: linked children must account for each supplied count.
         # A common child joins the families, even outside care.
-        named &= person(count, year) == linked_child_count(person, year)
+        remaining = person(count, year) - linked_child_count(person, year)
+        named &= remaining == 0
         in_care = (
             person("wy_ccap_eligible_child", period)
             & ~person("is_in_foster_care", period)
@@ -46,11 +48,17 @@ class wy_ccap_separate_idle_parent(Variable):
             & (units[last] == units)
         )
         hours = person("weekly_hours_worked_before_lsr", year)
-        # A child in care can identify the worker without a count. The
-        # idle parent still needs a count exhausted by their own children.
+        # A blank worker count cannot rule out a shared child unless
+        # every child in care already names two parents (§505.B).
+        possible, attending, overlaps, full = _possible_children(
+            person, year, in_care, (first, last), units
+        )
+        settled = parents & (named | (~entered & ~unit.any(in_care & ~full)))
+        # Occupied slots can leave only the worker's child unidentified.
+        # Inferring a link to another resident's child would join the families.
+        inferred = entered & attending & (remaining == possible) & ~overlaps
         worker = (
-            parents
-            & (named | ~entered)
+            (settled | inferred)
             & person("is_tax_unit_head_or_spouse", year)
             & (hours > 0)
         )
