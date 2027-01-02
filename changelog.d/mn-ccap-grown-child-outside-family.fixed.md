@@ -1,1 +1,1 @@
-Exclude adult children linked to a parent at home from Minnesota child care assistance family size and income while retaining supported full-time students.
+Exclude adult children linked to a parent at home from the family size, income and deductions of Minnesota child care assistance. Parents identified by an entry stay in, and so do full-time students unless an entry says that their parents don't provide over half of their support.
