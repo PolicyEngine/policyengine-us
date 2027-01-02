@@ -1,0 +1,1 @@
+North Dakota TANF now gives a never-married minor mother and her baby their own case when parent IDs show that both her able parents live with them, reducing the 2026 grant by $7,668 a year with no income and leaving unchanged cases with no parent IDs for the baby, two minor sisters with babies, a missing or incapacitated grandparent, and the treatment of grandparents’ savings.
