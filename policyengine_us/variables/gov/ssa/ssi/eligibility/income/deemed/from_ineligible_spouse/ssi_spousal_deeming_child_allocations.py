@@ -105,9 +105,8 @@ def ssi_spousal_child_allocation_total(
         # Mississippi Chapter 400.11: a sibling or stepsibling may also
         # be an adopted child. Include candidates whose income leaves
         # no allocation when checking whether the count identifies them.
-        remaining = person(
-            "own_children_in_household", period.this_year
-        ) - linked_child_count(person, period)
+        reported = person("own_children_in_household", period.this_year)
+        remaining = reported - linked_child_count(person, period)
         children = person("is_child", period.this_year) | person(
             "is_ssi_ineligible_child", period
         )
@@ -116,7 +115,6 @@ def ssi_spousal_child_allocation_total(
         candidates = np.zeros(person.count, dtype=int)
         minors = np.zeros(person.count, dtype=int)
         younger_adults = np.zeros(person.count, dtype=int)
-        grown_full = np.zeros(person.count, dtype=int)
         for member in household_member_indices(person):
             safe = np.maximum(member, 0)
             unassigned = (
@@ -137,21 +135,13 @@ def ssi_spousal_child_allocation_total(
                 & (open_slot[safe] | tied)
                 & (age - age[safe] >= PARENT_AGE_GAP)
             )
-            grown_full += (
-                unassigned
-                & ~children[safe]
-                & ~open_slot[safe]
-                & ~tied
-                & (age - age[safe] >= PARENT_AGE_GAP)
-            )
         covers_all = (younger_adults == 0) & (minors > 0) & (remaining >= minors)
         covers_children = (
             (younger_adults == 0) & (candidates > 0) & (remaining >= candidates)
         )
-        unresolved = np.zeros(person.count, dtype=int)
+        counted = np.zeros(person.count, dtype=int)
+        grown = np.zeros(person.count, dtype=int)
         candidate_cents = []
-        common_cents = np.zeros(person.count)
-        equal = np.ones(person.count, dtype=bool)
         annual_cents = np.rint(allocation.astype(np.float64) * MONTHS_IN_YEAR * 100)
     total = np.zeros(person.count)
     for child in household_member_indices(person):
@@ -189,6 +179,16 @@ def ssi_spousal_child_allocation_total(
             sibling = possible & (covers_children | covers_children[safe_spouse])
             # Both birth parents may be recorded for an adopted sibling.
             related = shares_parent | names_parent_spouse
+            related_to_couple = related | (has_spouse & related[safe_spouse])
+            # A grown stepchild or adopted sibling can explain one position.
+            grown += (
+                (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
+                & ~children[safe]
+                & (open_slot[safe] | named | named_spouse | related_to_couple)
+                & (age - age[safe] >= PARENT_AGE_GAP)
+            )
             full = (
                 has_spouse
                 & (child >= 0)
@@ -198,16 +198,9 @@ def ssi_spousal_child_allocation_total(
                 & ~open_slot[safe]
                 & ~named
                 & ~named_spouse
-                & (related | related[safe_spouse])
-                & (candidates == 0)
+                & related_to_couple
             )
-            sibling |= (
-                has_spouse
-                & children[safe]
-                & ~open_slot[safe]
-                & (shares_parent | names_parent_spouse)
-                & (covers_all | covers_all[safe_spouse])
-            )
+            sibling |= full & (covers_all | covers_all[safe_spouse])
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
@@ -220,53 +213,24 @@ def ssi_spousal_child_allocation_total(
             & (child != spouse)
             & where(linked_child[safe], named | named_spouse | sibling, presumed)
         )
-        total += where(counts, allocation[safe], 0)
         if not include_siblings:
+            counted += counts & children[safe]
+            counts &= np.isfinite(allocation[safe])
             # A minor without a sibling link can also fill the reported
             # count. Never allocate again for a child already counted.
-            unknown = (possible | full) & ~counts
-            equal &= ~unknown | (unresolved == 0) | (common_cents == annual_cents[safe])
-            common_cents = where(unknown, annual_cents[safe], common_cents)
-            unresolved += unknown
+            unknown = (possible | full) & ~counts & np.isfinite(annual_cents[safe])
             candidate_cents.append(where(unknown, annual_cents[safe], np.inf))
+        total += where(counts, allocation[safe], 0)
     if not include_siblings:
-        # With one partial count, equal allocations fix the total directly.
-        partial = (
-            (younger_adults == 0)
-            & (remaining > 0)
-            & (
-                ((remaining < candidates) & (candidates == unresolved))
-                | (
-                    (candidates == 0)
-                    & (grown_full == 0)
-                    & (remaining < minors)
-                    & (minors == unresolved)
-                )
-            )
-        )
-        single = partial & (remaining[safe_spouse] <= 0)
-        count = where(single & equal, remaining, 0)
-        distinct = count + count[safe_spouse]
-        deduction = distinct * common_cents
-        # The larger count is guaranteed even if every child of the other
-        # parent is shared. Sum that many smallest allocations per family.
-        overlap = partial & partial[safe_spouse]
-        # A child linked to only one spouse may absorb the other's count.
-        # Only a partial count over unresolved children guarantees more.
-        worker_sure = where(partial, remaining, 0)
-        spouse_sure = where(partial[safe_spouse], remaining[safe_spouse], 0)
-        # Without a spouse, safe_spouse would read the first person in the run.
-        uncertain = has_spouse & (
-            overlap
-            | ((single | single[safe_spouse]) & ~equal)
-            | (partial & ~partial[safe_spouse] & (remaining[safe_spouse] > 0))
-            | (~partial & partial[safe_spouse] & (remaining > 0))
-        )
-        if np.any(uncertain):
-            minimum = np.maximum(worker_sure, spouse_sure)
-            guaranteed = np.zeros(person.count)
-            for rank, cents in enumerate(np.sort(candidate_cents, axis=0)):
-                guaranteed += where(uncertain & (rank < minimum), cents, 0)
-            deduction = where(uncertain, guaranteed, deduction)
-        total += deduction / (100 * MONTHS_IN_YEAR)
+        # Chapter 400.11 covers either spouse's children. The reports may
+        # overlap completely, so only the larger remainder is certain.
+        needed = reported - counted - grown
+        minimum = where(has_spouse, np.maximum(needed, needed[safe_spouse]), 0)
+        if np.any(minimum > 0):
+            ordered = np.sort(candidate_cents, axis=0)
+            guaranteed = np.clip(minimum, 0, np.isfinite(ordered).sum(axis=0))
+            deduction = np.zeros(person.count)
+            for rank, cents in enumerate(ordered):
+                deduction += where(rank < guaranteed, cents, 0)
+            total += deduction / (100 * MONTHS_IN_YEAR)
     return total
