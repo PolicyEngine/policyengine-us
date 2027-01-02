@@ -79,3 +79,47 @@
       pupil: {age: 17, is_in_secondary_school: false, is_in_k12_school: false, employment_income_before_lsr: 15_000}
   # 12 * (484 - 230 rent - (1,250 - 120 - 900)).
   output: {la_fitap: 288.0000}
+
+- name: Closing repair, working senior before a neighbor reporting monthly age
+  period: 2026
+  input:
+    people:
+      <<: *rent_people
+      pupil: &senior {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 15_000}
+      neighbor: &neighbor {age: 45, age_in_month: {2026-01: 45}}
+    marital_units: &singles
+      parent: {members: [parent]}
+      pupil: {members: [pupil]}
+      child: {members: [child]}
+      neighbor: &alone {members: [neighbor]}
+    tax_units: &family_first
+      family: &family {members: [parent, pupil, child]}
+      other: *alone
+    spm_units: *family_first
+    households:
+      family: &family_home {<<: *family, state_code: LA}
+      other: &other_home {<<: *alone, state_code: LA}
+  # LAC 67:III.1229(A)(2), (C). At 18, 15,000 / 12 - 120 - 900 = 230.
+  # B-641-1. 12 * (484 - 2,760 / 12 - 230) = 288. No child next door.
+  output:
+    la_fitap_earned_income_after_disregard:
+      2026-01: [0.0000, 230.0000, 0.0000, 0.0000]
+    la_fitap: [288.0000, 0.0000]
+
+- name: Closing repair, working senior after a neighbor reporting monthly age
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      parent: {age: 40, farm_rent_income: 2_760}
+      pupil: *senior
+      child: {age: 8}
+    marital_units: *singles
+    tax_units: &other_first {other: *alone, family: *family}
+    spm_units: *other_first
+    households: {other: *other_home, family: *family_home}
+  # Same rule in reverse order. 1,250 - 120 - 900 = 230, 12 * (484 - 230 - 230) = 288.
+  output:
+    la_fitap_earned_income_after_disregard:
+      2026-01: [0.0000, 0.0000, 230.0000, 0.0000]
+    la_fitap: [0.0000, 288.0000]

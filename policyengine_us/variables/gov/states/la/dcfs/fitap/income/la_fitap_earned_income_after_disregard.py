@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class la_fitap_earned_income_after_disregard(Variable):
@@ -25,7 +28,7 @@ class la_fitap_earned_income_after_disregard(Variable):
         gross_earned = person("tanf_gross_earned_income", period) + parent * profit
         # LAC 67:III.1229(A)(2) includes a pupil who is a minor parent.
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        pupil = (person("age_in_month", period) < limit.non_student) & person(
+        pupil = (each_age_in_month(person, period) < limit.non_student) & person(
             "is_in_secondary_school", year
         )
         gross_earned = where(pupil, 0, gross_earned)
