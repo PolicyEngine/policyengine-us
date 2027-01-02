@@ -63,8 +63,7 @@ class me_ccap_market_rate(Variable):
     documentation = """
     From December 2019, a child with zero reported hours or days and no other
     sign of care has no rate when somebody else in the home receives care.
-    A child with blank hours and days keeps the part-time default if
-    another member of the unit entered a category, otherwise the lowest rate.
+    A child whose hours and days are all blank keeps the lowest rate.
     If the child receives care but the hours are unknown, enter the child's
     own positive charge in pre_subsidy_childcare_expenses.
     """
@@ -82,18 +81,9 @@ class me_ccap_market_rate(Variable):
             calculated = categories.encode(
                 category_from_hours(person, period, parameters)
             )
-            year = period.this_year
-            has_schedule = np.zeros(person.count, dtype=bool)
-            for name in (
-                "childcare_hours_per_week",
-                "childcare_hours_per_day",
-                "childcare_days_per_week",
-            ):
-                has_schedule |= reported(person, name, year) | (person(name, year) > 0)
-            recover = ~entered_category & (
-                has_schedule | ~person.spm_unit.any(entered_category)
+            time_category = categories.encode(
+                where(entered_category, time_category, calculated)
             )
-            time_category = categories.encode(where(recover, calculated, time_category))
         provider_type = person("me_ccap_provider_type", period)
 
         def rate_for(provider_rates):

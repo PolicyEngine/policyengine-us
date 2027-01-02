@@ -348,12 +348,12 @@
       b: {<<: *county, members: [q, d, e]}
       c: {<<: *county, members: [r, f, g]}
   output:
-    # Zero fee. July uses (263.08 + 135, 180 or 45) x 52/12.
-    # August uses (300 + 160.50, 214 or 53.50) x 52/12.
-    # Only the blank sibling beside an entered category defaults to part time.
+    # A blank schedule keeps the lowest rate. Enter the hours for a higher one.
+    # Chapter 6, zero fee. July uses (263.08 + 45, 180 or 45) x 52/12.
+    # August uses (300 + 53.50, 214 or 53.50) x 52/12.
     me_ccap:
-      2024-07: [1_725.0133, 1_920.0133, 1_335.0133]
-      2024-08: [1_995.5000, 2_227.3333, 1_531.8333]
+      2024-07: [1_335.0133, 1_920.0133, 1_335.0133]
+      2024-08: [1_531.8333, 2_227.3333, 1_531.8333]
 
 - name: Cumberland family with no category before scheduled and blank siblings.
   keywords: [dated_five]
@@ -362,10 +362,11 @@
     <<: *centers
     spm_units: {c: *no_category, b: *scheduled, a: *blank}
   output:
-    # Quarter, full and part-time school rates plus preschool, times 52/12.
+    # Chapter 6, zero fee. (263.08 + 45, 180 or 45) x 52/12 in July,
+    # then (300 + 53.50, 214 or 53.50) x 52/12 in August.
     me_ccap:
-      2024-07: [1_335.0133, 1_920.0133, 1_725.0133]
-      2024-08: [1_531.8333, 2_227.3333, 1_995.5000]
+      2024-07: [1_335.0133, 1_920.0133, 1_335.0133]
+      2024-08: [1_531.8333, 2_227.3333, 1_531.8333]
 
 - name: Cumberland preschoolers with free, paid and partly itemized care beside a thirteen-year-old.
   keywords: [dated_five]
