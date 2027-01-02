@@ -20,13 +20,17 @@ def _raises_child(person, period):
     # FSU §4.1 asks for the parents of the children who need the care.
     eligible = person("is_ar_sra_age_eligible", period)
     days = person("childcare_attending_days_per_month", year)
-    # An individual bill and hours document care when days are blank.
-    # Neither an allocated family bill nor an explicit zero days does so.
-    paid_care = (
-        ~reported(person, "childcare_attending_days_per_month", year)
-        & reported(person, "pre_subsidy_childcare_expenses", year)
-        & (person("pre_subsidy_childcare_expenses", year) > 0)
-        & (person("childcare_hours_per_day", year) > 0)
+    # A personal bill or schedule can establish care when days are blank.
+    # A family bill alone cannot, and explicit zero days rule out care.
+    charge = person("pre_subsidy_childcare_expenses", year)
+    own = reported(person, "pre_subsidy_childcare_expenses", year)
+    schedule = (
+        (person("childcare_hours_per_day", year) > 0)
+        | (person("childcare_days_per_week", year) > 0)
+        | (person("childcare_hours_per_week", year) > 0)
+    )
+    paid_care = ~reported(person, "childcare_attending_days_per_month", year) & (
+        (own & (charge > 0)) | (schedule & ~(own & (charge <= 0)))
     )
     child = eligible & ((days > 0) | paid_care)
     first, second = co_resident_parent_indices(person, year)
