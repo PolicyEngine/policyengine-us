@@ -32,8 +32,9 @@ class ca_medi_cal_already_enrolled(Variable):
 
     Other routes have their own inputs. Former foster youth under 26 qualify
     through was_in_foster_care, with no income test. Pregnant people qualify
-    through is_pregnant, and for 12 months afterwards through
-    ca_medi_cal_pregnancy_coverage.
+    through is_pregnant. For the 12 months afterwards, enter both
+    ca_medi_cal_pregnancy_coverage and when the pregnancy ended, with
+    under_12_months_postpartum or count_days_postpartum.
     """
     reference = (
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14007.8.&lawCode=WIC",
