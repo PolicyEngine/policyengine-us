@@ -18,22 +18,20 @@ def subsidy_for_new_mexico(spm_unit, year, parameters):
     """What child_care_subsidies holds for a family in New Mexico.
 
     Without an entry or a reform, only New Mexico's program can pay one. The
-    total would work out every state's program for every family, which doubles
-    the time of a calculation over a national dataset.
+    total would work out every state's program for every family, a long
+    calculation over a national dataset that needs the total for nothing else.
+    A reform's comparison with current law reads the total anyway.
     """
     total = "child_care_subsidies"
     program = "nm_child_care_subsidies"
     simulation = spm_unit.simulation
     programs = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
-    others = [name for name in programs if name != program]
     if (
-        program not in programs
-        or has_input_for_period(simulation, total, year)
+        simulation.compares_with_current_law
+        or program not in programs
         or reform_changed_variable(simulation.tax_benefit_system, total, year)
-        # An entry can give the family another state's payment.
-        or any_entered(simulation, others)
-        # A reform can list a program that belongs to no single state.
-        or not all(name[2:] == "_child_care_subsidies" for name in others)
+        # An entry can change the total or give another state's payment.
+        or any_entered(simulation, {total, *programs} - {program})
     ):
         return spm_unit(total, year)
     return spm_unit(program, year)

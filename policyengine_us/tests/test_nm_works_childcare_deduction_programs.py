@@ -25,7 +25,7 @@ class no_national_total(Reform):
         self.replace_variable(child_care_subsidies)
 
 
-def two_families(**entries):
+def two_families(neighbor=None, **entries):
     """A family with one bill of $1,200, beside one that enters what it pays.
 
     The neighbor's entries leave the first family's net expenses blank, so the
@@ -50,7 +50,11 @@ def two_families(**entries):
                 "spm_unit_pre_subsidy_childcare_expenses": {YEAR: 1_200},
                 **{name: {YEAR: amount} for name, amount in entries.items()},
             },
-            "b": {"members": second, "childcare_expenses": {YEAR: 1_200}},
+            "b": {
+                "members": second,
+                "childcare_expenses": {YEAR: 1_200},
+                **{name: {YEAR: amount} for name, amount in (neighbor or {}).items()},
+            },
         },
         "households": {
             "a": {"members": first, "state_code": {YEAR: "NM"}},
@@ -81,6 +85,15 @@ def test_only_new_mexicos_program_is_worked_out():
         ({"nm_child_care_subsidies": 0, "tx_child_care_subsidies": 600}, None, 50),
         # A reform whose total pays nothing leaves $1,200 / 12 = $100.
         ({"nm_child_care_subsidies": 600}, no_national_total, 100),
+        # A neighbor's entry leaves a total of zero for this family.
+        (
+            {
+                "nm_child_care_subsidies": 600,
+                "neighbor": {"child_care_subsidies": 0},
+            },
+            None,
+            100,
+        ),
     ],
 )
 def test_the_deduction_matches_the_total(entries, reform, expected):
