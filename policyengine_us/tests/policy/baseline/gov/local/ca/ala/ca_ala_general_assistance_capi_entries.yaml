@@ -113,7 +113,7 @@
     # The child receives 60 / 12 = 5 monthly. 12 x (336 - 5).
     ca_ala_general_assistance: 3_972.0000
 
-- name: Two possible recipients of the balance leave shares unchanged
+- name: Two possible recipients of the balance preserve the child's payment
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -129,9 +129,9 @@
     spm_units: {family: {<<: *pair, members: [parent, child, third]}}
     households: {home: {<<: *home, members: [parent, child, third]}}
   output:
-    # Existing shares count 700 for the child and 500 pension for the parent.
-    # Only the third case gets 12 x 336.
-    ca_ala_general_assistance: 4_032.0000
+    # Sections 9-4-3.1 and 9-5-1.2. With an equal split, (8,400 - 120) / 2 / 12
+    # gives each other adult 345, above 336. The child gets 12 x (336 - 10).
+    ca_ala_general_assistance: 3_912.0000
 
 - name: No other eligible CAPI recipient
   period: 2026

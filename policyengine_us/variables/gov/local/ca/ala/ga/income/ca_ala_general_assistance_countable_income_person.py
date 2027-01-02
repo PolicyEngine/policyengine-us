@@ -66,23 +66,23 @@ def capi_received(person, period, parameters):
         | person("ca_ala_general_assistance_immigration_status_eligible", period)
     )
     in_proportion = amount * unit.project(share)
-    # Core stores zero for everybody without an entry once one person has
-    # one, so the shares would put the family's whole total on that person.
-    # Keep each entered amount. If just one other member can get CAPI, the
-    # rest of the entered family total is theirs.
+    # A reported payment belongs to that person. Share the balance equally
+    # among eligible members with no entries, over each one's eligible months.
     entered = np.any([dated for _, dated, _ in months.values()], axis=0)
     own = unit.sum(
         np.sum([value * dated for value, dated, _ in months.values()], axis=0, dtype=float)
     )
     rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
     other = ~entered & person("ca_capi_eligible_person", year)
+    recipients = unit.sum(other)
+    balance = unit.project(rest / max_(recipients, 1))
     eligible_months = np.sum([can_rec for _, _, can_rec in months.values()], axis=0)
     monthly_rest = where(
         eligible_months == 0,
-        unit.project(rest) / MONTHS_IN_YEAR,
-        can_receive * unit.project(rest) / max_(eligible_months, 1),
+        balance / MONTHS_IN_YEAR,
+        can_receive * balance / max_(eligible_months, 1),
     )
-    settles = (rest == 0) | ((rest > 0) & (unit.sum(other) == 1))
+    settles = (rest == 0) | ((rest > 0) & (recipients > 0))
     splits = family_entry & unit.any(entered) & settles
     by_entry = where(entered, amount * entered_now, other * monthly_rest)
     return where(settled, where(unit.project(splits), by_entry, in_proportion), 0)
