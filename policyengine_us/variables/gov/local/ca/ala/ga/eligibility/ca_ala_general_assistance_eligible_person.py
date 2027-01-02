@@ -172,7 +172,7 @@ class ca_ala_general_assistance_eligible_person(Variable):
             & personal_property_eligible
             & immigration_status_eligible
             # GA Regulations 9-3-2.6 excludes "SSI/SSP recipients".
-            # Applicants must pursue CAPI (9-3-1.14, 9-5-1.56). Count it
+            # Applicants must pursue CAPI (9-1-8.14, 9-5-1.56). Count it
             # for both spouses (9-4-1.1) and deny aid when income exceeds
             # the maximum grant (9-5-1.6).
             & ~receives_ssi_or_ssp
