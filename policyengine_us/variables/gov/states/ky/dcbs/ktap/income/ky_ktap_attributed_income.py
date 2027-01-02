@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_gross_earn
     gross_without_losses,
     stored_cents,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ky_ktap_attributed_income(Variable):
@@ -53,7 +56,7 @@ def wage_surplus(spm_unit, period, parameters):
         supplement = person("ky_ktap_receives_state_supplementation", period)
         # Section 5(2)(w) excludes school attendees' earnings before
         # Section 7 determines any surplus available to the group.
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         student = (age < p.income.deductions.student_earnings_age_limit) & person(
             "ky_ktap_attends_school", period
         )

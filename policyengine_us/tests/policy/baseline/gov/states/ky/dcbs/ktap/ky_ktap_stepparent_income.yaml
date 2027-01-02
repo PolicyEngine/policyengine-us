@@ -337,3 +337,43 @@
   output:
     # January pays ($552 - $100 - $50) x 55%, then 11 x $248.60.
     ky_ktap: 2_955.7000
+
+- name: Married stepparent budget with monthly age 19 beside yearly age 20
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      <<: *students
+      step: &monthly_student {<<: *student_step, age_in_month: 19}
+      step2: *older_step
+  output:
+    # Sections 5 and 9 exclude wages at 19 and pay 12 x ($552 - $100) x 55%.
+    # At 20, Section 7 leaves $1,208 - $175 - $481 = $552 plus $100.
+    ky_ktap: [2_983.2000, 0.0000]
+
+- name: Married stepparent budget with yearly age 20 beside monthly age 19
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      <<: *students
+      step: *older_step
+      step2: *monthly_student
+  output:
+    # $552 + $100 exceeds need at 20. At 19 pay 12 x ($552 - $100) x 55%.
+    ky_ktap: [0.0000, 2_983.2000]
+
+- name: Married stepparent budget with yearly age 21 beside monthly age 19
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      <<: *students
+      step: {<<: *older_step, age: 21}
+      step2: *monthly_student
+  output:
+    # At 21, $1,208 - $175 - $481 + $100 > $552. At 19 pay 12 x $248.60.
+    ky_ktap: [0.0000, 2_983.2000]
