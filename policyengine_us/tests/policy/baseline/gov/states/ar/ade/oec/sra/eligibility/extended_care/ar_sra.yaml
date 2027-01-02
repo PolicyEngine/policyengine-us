@@ -1,0 +1,64 @@
+- &case
+  name: Eligible pupils count with zero own children or two named parents
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &homes
+    people: &people
+      parent: &parent
+        age: 35
+        person_id: 1
+        employment_income: 45_000
+        weekly_hours_worked: 35
+        own_children_in_household: 1
+        immigration_status: CITIZEN
+      pupil: &pupil
+        <<: &care
+          age: 18
+          is_full_time_college_student: true
+          is_tax_unit_dependent: true
+          immigration_status: CITIZEN
+          childcare_hours_per_day: 8
+          childcare_attending_days_per_month: 22
+          pre_subsidy_childcare_expenses: 12_000
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 0
+        is_disabled: true
+      mother: {<<: *parent, person_id: 3, employment_income: 43_000}
+      father: {<<: *parent, person_id: 4, age: 36, employment_income: 16_000, weekly_hours_worked: 30}
+      student: &student
+        <<: *care
+        person_id: 5
+        parent_1_id: 3
+        parent_2_id: 4
+        is_under_court_supervision: true
+    marital_units:
+      single: {members: [parent]}
+      dependent: {members: [pupil]}
+      couple: {members: [mother, father]}
+      child: {members: [student]}
+    tax_units: &units
+      one: {members: [parent, pupil]}
+      two: {members: [mother, father, student]}
+    spm_units: *units
+    households:
+      one: &home {members: [parent, pupil], state_code: AR, county_str: PULASKI_COUNTY_AR}
+      two: {<<: *home, members: [mother, father, student]}
+  # Care through 18 follows FSU §5.6.1 for disability and the 2025–2027
+  # CCDF plan §2.2.1(c) for court supervision. 90,280 x .85 x (.68, .84)
+  # gives limits of 52,181.84 and 64,459.92. Statewide full-time rates
+  # and CCDF §3.1.1 give 28 x 22 x 12 - .04 x (45,000 or 59,000).
+  output: {ar_sra: [5592.0000, 5032.0000]}
+
+- <<: *case
+  name: Court supervision one cent above the single-person cutoff
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 39_903.77}
+      pupil: {<<: *pupil, is_disabled: false, is_under_court_supervision: true}
+      student: {<<: *student, is_under_court_supervision: false, is_disabled: true}
+  # 90,280 x .52 x .85 = 39,903.76, but both pupils still count.
+  # 7,392 - .04 x 39,903.77 = 5,795.8492 and 7,392 - .04 x 59,000 = 5,032.
+  output: {ar_sra: [5795.8492, 5032.0000]}

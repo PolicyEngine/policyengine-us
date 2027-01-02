@@ -1,0 +1,382 @@
+- &case
+  name: Student mother and toddler living with her father on his own return
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      mother: &mother
+        age: 30
+        person_id: 1
+        parent_1_id: 3
+        is_full_time_college_student: true
+        immigration_status: CITIZEN
+      toddler: &child
+        age: 2
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 22
+      grandfather: &earner
+        age: 62
+        person_id: 3
+        employment_income: 90_000
+        weekly_hours_worked: 35
+    tax_units:
+      family: &family {members: [mother, toddler]}
+      other: &other {members: [grandfather]}
+    spm_units:
+      one: &one
+        members: [mother, toddler, grandfather]
+        spm_unit_pre_subsidy_childcare_expenses: 20_000
+    households:
+      one: &house
+        members: [mother, toddler, grandfather]
+        state_code: AR
+        county_str: PULASKI_COUNTY_AR
+  # FSU §4.1. Full-time study qualifies. No income, so $35 x 22 = $770.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: Student mother living with her retired father
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandfather: &retired {age: 62, person_id: 3}
+  # Only the student must meet the activity test. $35 x 22 = $770.
+  output: {is_ar_sra_li_activity_eligible: true, ar_sra: 770.0000}
+
+- <<: *case
+  name: Mother below the three-person fee threshold but above the two-person threshold
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 27_000}
+      grandfather: {<<: *retired, weekly_hours_worked: 35}
+  # 40% x 90,280 x .68 = 24,556.16. $35 x 22 - 4% x 27,000 / 12 = $680.
+  output: {ar_sra: 680.0000}
+
+- <<: *case
+  name: Mother just over the two-person income limit with her father present
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 52_182}
+      grandfather: {<<: *retired, weekly_hours_worked: 35}
+  # 52,182 > 85% x 90,280 x .68 = 52,181.84.
+  output: {is_ar_sra_income_eligible: false, ar_sra: 0.0000}
+
+- <<: *case
+  name: Student and separate filer without parent IDs
+  input:
+    <<: *home
+    people:
+      mother: &student {<<: *mother, parent_1_id: 0}
+      toddler: &unlinked {<<: *child, parent_1_id: 0}
+      grandfather: *earner
+  # Keep both adults. 90,000 / 12 = 7,500. 90,000 > 85% x 75,835.20 = 64,459.92.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: Student with a possible second parent whose child count is missing
+  input:
+    <<: *home
+    people:
+      mother: *student
+      toddler: *child
+      grandfather: *earner
+  # The second parent is unknown. 90,000 > 85% x 75,835.20 = 64,459.92.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: Grandfather and student beside an unrelated family with an unexplained child
+  input:
+    people:
+      <<: *people
+      student: *mother
+      child: *child
+      adult: &possible {<<: *earner, own_children_in_household: 2}
+    tax_units:
+      family: *family
+      other: *other
+      second: &second {members: [student, child]}
+      separate: &separate {members: [adult]}
+    spm_units:
+      one: *one
+      two: &two {<<: *one, members: [student, child, adult]}
+    households:
+      one: *house
+      two: &house2 {<<: *house, members: [student, child, adult]}
+  # $35 x 22 = $770 for the first. Possible parent earns 90,000 > .85 x 75,835.20.
+  output: {ar_sra: [770.0000, 0.0000]}
+
+- <<: *case
+  name: Possible parent with an unexplained child before the grandfather and student
+  input:
+    people:
+      student: *mother
+      child: *child
+      adult: *possible
+      mother: *mother
+      toddler: *child
+      grandfather: *earner
+    tax_units:
+      second: *second
+      separate: *separate
+      family: *family
+      other: *other
+    spm_units: {two: *two, one: *one}
+    households: {two: *house2, one: *house}
+  # 90,000 > .85 x 75,835.20 in the first home. $35 x 22 = $770 in the second.
+  output: {ar_sra: [0.0000, 770.0000]}
+
+- <<: *case
+  name: Separate filer reporting no children beside a filer with no count
+  input:
+    people:
+      mother: *student
+      toddler: *child
+      grandfather: {<<: *earner, own_children_in_household: 0}
+      student: *student
+      child: *child
+      adult: *earner
+    tax_units:
+      family: *family
+      other: *other
+      second: *second
+      separate: *separate
+    spm_units: {one: *one, two: *two}
+    households: {one: *house, two: *house2}
+  # Only the first filer rules out parenthood. $35 x 22 = $770 vs 90,000 > .85 x 75,835.20.
+  output: {ar_sra: [770.0000, 0.0000]}
+
+- <<: *case
+  name: Student mother and spouse reporting no children of his own
+  input:
+    <<: *home
+    people:
+      mother: *student
+      toddler: *child
+      grandfather: {<<: *earner, own_children_in_household: 0}
+    marital_units:
+      couple: {members: [mother, grandfather]}
+      dependent: {members: [toddler]}
+  # A spouse counts. 90,000 / 12 = 7,500 and 90,000 > .85 x 75,835.20 = 64,459.92.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: Mother working 24 hours in her second year after TEA with a working grandfather
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, is_full_time_college_student: false, weekly_hours_worked: 24}
+      grandfather: {<<: *retired, weekly_hours_worked: 35}
+    spm_units:
+      one: {<<: *one, ar_was_tea_recipient: true, ar_months_since_tea_exit: 13, ar_tea: 0}
+  # 24 < 25 for ESS and 24 < 30 for LI. Her father's 35 hours cannot qualify her.
+  output: {is_ar_sra_ess_eligible: false, ar_sra: 0.0000}
+
+- <<: *case
+  name: Filer with a missing child count before the filer reporting zero
+  input:
+    people:
+      student: *student
+      child: *child
+      adult: *earner
+      mother: *student
+      toddler: *child
+      grandfather: {<<: *earner, own_children_in_household: 0}
+    tax_units:
+      second: *second
+      separate: *separate
+      family: *family
+      other: *other
+    spm_units: {two: *two, one: *one}
+    households: {two: *house2, one: *house}
+  # First home only: 90,000 > .85 x 75,835.20. The second receives $35 x 22 = $770.
+  output: {ar_sra: [0.0000, 770.0000]}
+
+- <<: *case
+  name: SRA family size with entered SMI in two unrelated homes
+  input: &paired
+    people:
+      mother: {<<: *mother, employment_income: 59_000, weekly_hours_worked: 35}
+      toddler: *child
+      grandfather: {<<: *earner, employment_income: 80_000}
+      student: {<<: *mother, employment_income: 29_000, weekly_hours_worked: 35}
+      child: *child
+      adult: {<<: *earner, employment_income: 22_000}
+    tax_units: {family: *family, other: *other, second: *second, separate: *separate}
+    spm_units:
+      one: {<<: *one, hhs_smi: 75_835.20}
+      two: {<<: *two, hhs_smi: 75_835.20}
+    households: {one: *house, two: *house2}
+  # 90,280 x .84 x .68 / .84 = 61,390.40. 59,000 > .85 x 61,390.40.
+  # 29,000 > .40 x 61,390.40, so $35 x 22 - .04 x 29,000 / 12.
+  output: {ar_sra: [0.0000, 673.3333]}
+
+- <<: *case
+  name: SRA family size with entered November 2025 SMI
+  period: 2025
+  input: &paired_2025
+    <<: *paired
+    spm_units:
+      one: {<<: *one, hhs_smi: 72_724.68}
+      two: {<<: *two, hhs_smi: 72_724.68}
+  # 86,577 x .68 = 58,872.36. 59,000 exceeds 85%, 29,000 exceeds 40%.
+  # Second home receives $35 x 22 - .04 x 29,000 / 12.
+  output: {ar_sra: {2025-11: [0.0000, 673.3333]}}
+
+- <<: *case
+  name: SRA family size with entered December 2025 SMI
+  period: 2025
+  input: *paired_2025
+  # Same 58,872.36 benchmark and $770 - $1,160 / 12 as November.
+  output: {ar_sra: {2025-12: [0.0000, 673.3333]}}
+
+- <<: *case
+  name: SRA family size includes the parent of a disabled 18-year-old
+  input: &extended
+    people: &extended_people
+      mother: {<<: *mother, age: 35, employment_income: 22_000, weekly_hours_worked: 35, own_children_in_household: 1}
+      toddler: {<<: *child, childcare_hours_per_day: 0, childcare_attending_days_per_month: 0, pre_subsidy_childcare_expenses: 0}
+      grandfather: {<<: *earner, employment_income: 105_000, own_children_in_household: 2, immigration_status: CITIZEN}
+      sibling: &recipient
+        <<: *child
+        person_id: 4
+        parent_1_id: 3
+        age: 18
+        is_disabled: true
+        is_full_time_college_student: true
+        pre_subsidy_childcare_expenses: 12_000
+    tax_units:
+      family: *family
+      other: {members: [grandfather, sibling]}
+    spm_units:
+      one: {members: [mother, toddler, grandfather, sibling]}
+    households:
+      one: {<<: *house, members: [mother, toddler, grandfather, sibling]}
+  # Under 19 per FSU §5.6.1. (105,000 + 22,000) / 12 exceeds .85 x 90,280 / 12.
+  output: &over_limit {ar_sra_countable_income: 10583.3333, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA family size includes the parent of an 18-year-old under court supervision
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      sibling: {<<: *recipient, is_disabled: false, is_under_court_supervision: true}
+  # Court supervision through 18 under the 2025–2027 CCDF plan §2.2.1(c).
+  # 127,000 / 12 exceeds 76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA family size at age 17 with disability
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      sibling: {<<: *recipient, age: 17}
+  # Both parents count. 127,000 / 12 exceeds 76,738 / 12.
+  output: *over_limit
+
+- <<: *case
+  name: SRA family size at age 19 with disability
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      sibling: {<<: *recipient, age: 19}
+  # The extension ends at 19 and the toddler has zero days of care.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA family size with an 18-year-old in care in late 2025
+  period: 2025
+  input: *extended
+  # 105,000 alone exceeds .85 x 86,577 in both months.
+  output: {ar_sra: {2025-11: 0.0000, 2025-12: 0.0000}}
+
+- <<: *case
+  name: SRA family size with entered SMI in 2027
+  period: 2027
+  input:
+    <<: *paired
+    spm_units:
+      one: {<<: *one, hhs_smi: 79_486.68}
+      two: {<<: *two, hhs_smi: 79_486.68}
+  # 94,627 x .68 = 64,346.36. 59,000 exceeds 85%, 29,000 exceeds 40%.
+  # $35 x 22 x 12 - .04 x 29,000 = $8,080.
+  output: {ar_sra: [0.0000, 8080.0000]}
+
+- <<: *case
+  name: SRA former recipient cannot qualify on her father's earnings
+  period: 2026
+  input: &former
+    <<: *home
+    people: &former_people
+      mother: &working_mother {<<: *mother, is_full_time_college_student: false, weekly_hours_worked: 8, employment_income: 5_000}
+      toddler: {<<: *child, pre_subsidy_childcare_expenses: 12_000}
+      grandfather: {<<: *earner, employment_income: 80_000}
+    spm_units:
+      one:
+        <<: *one
+        ar_was_tea_recipient: true
+        ar_months_since_tea_exit: {2026-01: 6, 2026-02: 6, 2026-03: 6, 2026-04: 6, 2026-05: 6, 2026-06: 6, 2026-07: 6, 2026-08: 6, 2026-09: 6, 2026-10: 6, 2026-11: 6, 2026-12: 6}
+        ar_tea: 0
+  # FSU 4.1.5.1: eight hours and .80 x 5,000 / 12 = 333.3333
+  # below the $513 TEA limit leave no qualifying activity.
+  output:
+    is_ar_sra_ess_eligible: {2026-01: false}
+    ar_sra: 0.0000
+
+- <<: *case
+  name: SRA former recipient qualifies on her own earnings
+  period: 2026
+  input:
+    <<: *former
+    people:
+      <<: *former_people
+      mother: {<<: *working_mother, employment_income: 16_000}
+  # FSU 4.1.5.1: .80 x 16,000 / 12 = 1,066.6667 > 513.
+  # Below 40% of 61,390.40, the full statewide rate pays 35 x 264.
+  output:
+    is_ar_sra_ess_eligible: {2026-01: true}
+    ar_sra: 9240.0000
+
+- <<: *case
+  name: SRA former recipient one cent below the monthly earnings boundary
+  input: &boundary
+    <<: *former
+    people: &boundary_people
+      <<: *former_people
+      # Exercise the share even when TEA already omits this relative by default.
+      grandfather: {<<: *earner, employment_income: {2026: 80_000}, ar_tea_gross_earned_income: 6666.6667}
+      mother: {<<: *working_mother, employment_income: {2026: 7694.88}, ar_tea_gross_earned_income: 641.24}
+  # FSU 4.1.5.1 requires more than 513 / .80 = 641.25.
+  output: {is_ar_sra_ess_eligible: false}
+
+- <<: *case
+  name: SRA former recipient exactly at the monthly earnings boundary
+  input:
+    <<: *boundary
+    people:
+      <<: *boundary_people
+      mother: {<<: *working_mother, employment_income: {2026: 7695}, ar_tea_gross_earned_income: 641.25}
+  # .80 x 7,695 / 12 = 513 does not exceed the TEA limit.
+  output: {is_ar_sra_ess_eligible: false}
+
+- <<: *case
+  name: SRA former recipient one cent above the monthly earnings boundary
+  input:
+    <<: *boundary
+    people:
+      <<: *boundary_people
+      mother: {<<: *working_mother, employment_income: {2026: 7695.12}, ar_tea_gross_earned_income: 641.26}
+  # .80 x 641.26 = 513.0080 exceeds the TEA limit.
+  output: {is_ar_sra_ess_eligible: true}
