@@ -24,6 +24,16 @@ def has_eligible_status(person, year, parameters):
     return where(reported(person, name, year), eligible, by_status)
 
 
+def parent_by_count(person, period):
+    # A count identifies a particular child only when there is just one.
+    child = person("nm_works_dependent_child_eligible", period) | (
+        person("age_in_month", period) < 18
+    )
+    return (person.spm_unit.sum(child) == 1) & (
+        person("own_children_in_household", period.this_year) > 0
+    )
+
+
 def case_member(person, period):
     """The roster, also for a person without an entry beside one who has it."""
     name = "nm_works_benefit_group_member"
@@ -47,6 +57,7 @@ def case_member(person, period):
             & (person("ssi_if_takes_up", period) > 0)
         )
     required = child | parents_in_unit(person, period.this_year, child)
+    required |= unit.any(child) & parent_by_count(person, period)
     # A home without any entry keeps everybody in an ordinary group.
     ordinary = ~unit("nm_works_pregnancy_only", period)
     unentered = where(unit.any(entered), required & ~on_ssi, ordinary)
@@ -68,9 +79,7 @@ def keeps_roster_place(person, period, eligible):
     shown = parents_in_unit(person, year, child) | (
         filer & ~child & person.tax_unit.any(child)
     )
-    shown |= (person.spm_unit.sum(child) == 1) & (
-        person("own_children_in_household", year) > 0
-    )
+    shown |= parent_by_count(person, period)
     has_income = (person("nm_works_earned_income_person", period) != 0) | (
         person("tanf_gross_unearned_income", period) != 0
     )
@@ -86,6 +95,9 @@ def ineligible_noncitizen(person, period, parameters):
     # The roster already leaves out some undocumented siblings and parents.
     child = person("nm_works_dependent_child_eligible", period)
     parent = parents_in_unit(person, year, child & (case | ~eligible))
+    parent |= person.spm_unit.any(child & (case | ~eligible)) & parent_by_count(
+        person, period
+    )
     out = ~eligible & ~keeps_roster_place(person, period, eligible)
     return out & (case | child | parent)
 
