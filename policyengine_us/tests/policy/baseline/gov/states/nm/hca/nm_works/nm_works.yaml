@@ -574,3 +574,43 @@
     nm_works_countable_income: {2026-01: [149.9999, 149.9996, 150.0000, 150.0004]}
     # 8.102.620.9(B)(4) drops cents before subtracting from $439.
     nm_works: [3_480, 3_480, 3_468, 3_468]
+
+- name: NM Works 2026 grant when both separate filers report both children
+  period: 2026
+  input:
+    people:
+      a: &both_children {age: 35, person_id: 1, own_children_in_household: 2, nm_works_benefit_group_member: true}
+      b: &earner_of_two {age: 34, own_children_in_household: 2, employment_income_before_lsr: 11_760}
+      c: {age: 5, parent_1_id: 1}
+      d: {age: 8, parent_1_id: 1}
+      e: {<<: *both_children, person_id: 5}
+      f: {<<: *earner_of_two, immigration_status: UNDOCUMENTED}
+      g: {age: 5, parent_1_id: 5}
+      h: {age: 8, parent_1_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      first: {members: [a, c, d]}
+      second: {members: [b]}
+      third: {members: [e, g, h]}
+      fourth: {members: [f]}
+    spm_units:
+      included: {members: [a, b, c, d]}
+      excluded: {members: [e, f, g, h]}
+    households:
+      included: {members: [a, b, c, d], state_code: NM}
+      excluded: {members: [e, f, g, h], state_code: NM}
+  output:
+    # 8.102.400.10 and .520.12-.13 NMAC. $11,760 / 12 = $980.
+    # ($980 - $225) / 2 = $377.50, ($980 - $125) x 3/4 = $641.25.
+    nm_works_countable_income: {2026-01: [377.5000, 641.2500]}
+    # 8.102.620.9(B)(4). 12 x ($663 - $377) = $3,432.
+    # $641 exceeds both $549 (9 months) and $550 (3 months).
+    nm_works: [3_432, 0]

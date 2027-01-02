@@ -25,12 +25,15 @@ def has_eligible_status(person, year, parameters):
 
 
 def parent_by_count(person, period):
-    # A count identifies a particular child only when there is just one.
+    # In a larger family both parents can identify every child by count.
     child = person("nm_works_dependent_child_eligible", period) | (
         person("age_in_month", period) < 18
     )
-    return (person.spm_unit.sum(child) == 1) & (
-        person("own_children_in_household", period.this_year) > 0
+    children = person.spm_unit.sum(child)
+    own = person("own_children_in_household", period.this_year)
+    all_children = ~child & (own == children) & (children > 1)
+    return ((children == 1) & (own > 0)) | (
+        all_children & (person.spm_unit.sum(all_children) == 2)
     )
 
 
