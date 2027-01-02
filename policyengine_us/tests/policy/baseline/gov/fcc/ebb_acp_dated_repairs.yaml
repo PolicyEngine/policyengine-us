@@ -546,3 +546,217 @@
   # 47 CFR 54.1800(j)(3). Approval represents school enrollment for ACP.
   # Both families qualify for 12 x $30 = $360.
   output: {acp: [360.0000, 360.0000]}
+
+# 7 CFR 245.6(c)(1) and 47 USC 1752. The $1,560 / 12 = $130 monthly
+# bill exceeds either non-Tribal cap even after Lifeline. The first
+# qualifying receipt sets the start unless another basis qualifies earlier.
+- name: Dated TANF beside a false meal category
+  period: 2023
+  input: &dated_pair
+    people:
+      a: &dated_parent {age: 35, employment_income: 80000}
+      c: &dated_child {age: 10}
+      b: *dated_parent
+      d: &outside_school {age: 10, is_in_k12_school: false}
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: &dated_dec
+        members: [a, c]
+        broadband_cost: 1560
+        tanf: 180
+        receives_tanf: &dec_only
+          2023-01: false
+          2023-02: false
+          2023-03: false
+          2023-04: false
+          2023-05: false
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: true
+        snap: &snap_dec
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 0
+          2023-11: 0
+          2023-12: 175
+        receives_snap: &snap_yes {2023-12: true}
+      b: &no_category
+        members: [b, d]
+        broadband_cost: 1560
+        tanf: 0
+        snap: *snap_dec
+        receives_snap: *snap_yes
+        meets_school_meal_categorical_eligibility: false
+  # December SNAP for both and December TANF for A give 1 x $30 each.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Dated TANF after a false meal category
+  period: 2023
+  input: &dated_reverse
+    <<: *dated_pair
+    people: {a: *dated_parent, c: *outside_school, b: *dated_parent, d: *dated_child}
+    spm_units:
+      a: {<<: *no_category, members: [a, c]}
+      b: &second_dec {<<: *dated_dec, members: [b, d]}
+  # Both first qualify in December, 1 x $30 each.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Dated TANF beside blank meal category
+  period: 2023
+  input:
+    <<: *dated_pair
+    spm_units:
+      a: *dated_dec
+      b: &snap_only_dec {members: [b, d], broadband_cost: 1560, tanf: 0, snap: *snap_dec, receives_snap: *snap_yes}
+  # December receipt alone gives 1 x $30 each.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Dated TANF after blank meal category
+  period: 2023
+  input:
+    <<: *dated_reverse
+    spm_units:
+      a: {<<: *snap_only_dec, members: [a, c]}
+      b: *second_dec
+  # December receipt alone gives 1 x $30 each.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Dated TANF alone
+  period: 2023
+  input:
+    people: {a: *dated_parent, c: *dated_child}
+    tax_units: {a: {members: [a, c]}}
+    households: {a: {members: [a, c], state_code: FL, is_on_tribal_land: false}}
+    spm_units: {a: *dated_dec}
+  # December is the first month of both benefits, 1 x $30.
+  output: {acp: 30.0000}
+
+- name: Dated TANF beside a false meal category for EBB
+  period: 2021
+  input:
+    <<: *dated_pair
+    spm_units:
+      a: &ebb_dec
+        members: [a, c]
+        broadband_cost: 1560
+        tanf: 180
+        receives_tanf:
+          2021-01: false
+          2021-02: false
+          2021-03: false
+          2021-04: false
+          2021-05: false
+          2021-06: false
+          2021-07: false
+          2021-08: false
+          2021-09: false
+          2021-10: false
+          2021-11: false
+          2021-12: true
+        snap: &ebb_snap_dec
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 0
+          2021-06: 0
+          2021-07: 0
+          2021-08: 0
+          2021-09: 0
+          2021-10: 0
+          2021-11: 0
+          2021-12: 175
+        receives_snap: &ebb_snap_yes {2021-12: true}
+      b: &ebb_no_category
+        <<: *no_category
+        snap: *ebb_snap_dec
+        receives_snap: *ebb_snap_yes
+  # December alone is funded after qualification, 1 x $50 each.
+  output: {ebb: [50.0000, 50.0000]}
+
+- name: Dated TANF after a false meal category for EBB
+  period: 2021
+  input:
+    <<: *dated_reverse
+    spm_units:
+      a: {<<: *ebb_no_category, members: [a, c]}
+      b: &second_ebb_dec {<<: *ebb_dec, members: [b, d]}
+  # December SNAP qualifies both for 1 x $50 each.
+  output: {ebb: [50.0000, 50.0000]}
+
+- name: Dated TANF beside blank meal category for EBB
+  period: 2021
+  input:
+    <<: *dated_pair
+    spm_units:
+      a: *ebb_dec
+      b: &ebb_snap_only_dec {<<: *snap_only_dec, snap: *ebb_snap_dec, receives_snap: *ebb_snap_yes}
+  # Neither qualifies before December, 1 x $50 each.
+  output: {ebb: [50.0000, 50.0000]}
+
+- name: Dated TANF after blank meal category for EBB
+  period: 2021
+  input:
+    <<: *dated_reverse
+    spm_units:
+      a: {<<: *ebb_snap_only_dec, members: [a, c]}
+      b: *second_ebb_dec
+  # Neither qualifies before December, 1 x $50 each.
+  output: {ebb: [50.0000, 50.0000]}
+
+- name: Dated TANF from April
+  period: 2023
+  input:
+    <<: *dated_pair
+    spm_units:
+      a:
+        <<: *dated_dec
+        tanf: 1620
+        receives_tanf: &from_april
+          <<: *dec_only
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+          2023-08: true
+          2023-09: true
+          2023-10: true
+          2023-11: true
+      b: *no_category
+  # April through December give 9 x $30 = $270. SNAP alone gives 1 x $30.
+  output: {acp: [270.0000, 30.0000]}
+
+- name: Dated TANF all year
+  period: 2023
+  input:
+    <<: *dated_pair
+    spm_units:
+      a:
+        <<: *dated_dec
+        tanf: 2160
+        receives_tanf: {<<: *from_april, 2023-01: true, 2023-02: true, 2023-03: true}
+      b: *no_category
+  # January through December give 12 x $30 = $360. SNAP alone gives 1 x $30.
+  output: {acp: [360.0000, 30.0000]}
+
+- name: Dated TANF control with annual amount only
+  period: 2023
+  input:
+    <<: *dated_pair
+    spm_units:
+      a: {members: [a, c], broadband_cost: 1560, tanf: 2160, snap: *snap_dec, receives_snap: *snap_yes}
+      b: *no_category
+  # Assume January without dates, 12 x $30 = $360. SNAP alone gives 1 x $30.
+  output: {acp: [360.0000, 30.0000]}

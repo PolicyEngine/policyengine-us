@@ -265,7 +265,14 @@ def first_month_of_meals(spm_unit, period, parameters):
     own_receipt = first_month(
         spm_unit, period, ["receives_snap", "receives_tanf"], parameters
     )
-    own_start = where(spm_unit("tanf", period) > 0, 1, own_receipt)
+    january = period.get_subperiods(MONTH)[0]
+    tanf_receipt = first_month(spm_unit, period, ["receives_tanf"], parameters)
+    dated_tanf = (
+        (spm_unit("tanf", period) > 0)
+        & reported(spm_unit, "receives_tanf", january)
+        & (tanf_receipt < NO_MONTH)
+    )
+    own_start = where((spm_unit("tanf", period) > 0) & ~dated_tanf, 1, own_receipt)
     household_category = household_category | (hidden_category & (own_start < NO_MONTH))
     qualifies = own | (spm_unit.any(in_school) & household_category)
     masked = (
@@ -282,6 +289,32 @@ def first_month_of_meals(spm_unit, period, parameters):
     covered = spm_unit("school_meal_categorical_eligibility_months", period)
     starts = where(covered > 0, NO_MONTH - covered, 1)
     starts = where(hidden_category & (covered == 0), own_start, starts)
+    # Annual TANF can imply twelve meal months even when receipt began later.
+    yearly = [
+        name
+        for name in parameters(period).gov.usda.school_meals.categorical_eligibility
+        if name
+        not in (
+            "tanf",
+            "snap",
+            "receives_snap",
+            "receives_tanf",
+            "reported_snap_or_tanf_before_december",
+        )
+    ]
+    other_yearly = (
+        add(spm_unit, period, yearly) > 0
+        if yearly
+        else np.zeros(spm_unit.count, dtype=bool)
+    )
+    starts = where(
+        dated_tanf
+        & ~other_yearly
+        & ~reported(spm_unit, "meets_school_meal_categorical_eligibility", period)
+        & ~reported(spm_unit, "school_meal_categorical_eligibility_months", period),
+        own_receipt,
+        starts,
+    )
     receipt = ["snap", "receives_snap", "receives_tanf"]
     starts = min_(starts, first_month(spm_unit, period, receipt, parameters))
     first = where(approved, where(all_year, 1, starts), NO_MONTH)
