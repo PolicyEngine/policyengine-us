@@ -115,6 +115,7 @@ def ssi_spousal_child_allocation_total(
         age = person("age", period.this_year)
         open_slot = (parent_1 == 0) | (parent_2 == 0)
         candidates = np.zeros(person.count, dtype=int)
+        minors = np.zeros(person.count, dtype=int)
         younger_adults = np.zeros(person.count, dtype=int)
         for member in household_member_indices(person):
             safe = np.maximum(member, 0)
@@ -128,6 +129,7 @@ def ssi_spousal_child_allocation_total(
             # A stepchild can explain the count even with both parents recorded.
             tied = has_spouse & ((first[safe] == spouse) | (second[safe] == spouse))
             candidates += unassigned & children[safe] & (open_slot[safe] | tied)
+            minors += unassigned & children[safe]
             # A grown child can explain the count without an allocation.
             younger_adults += (
                 unassigned
@@ -135,6 +137,7 @@ def ssi_spousal_child_allocation_total(
                 & (open_slot[safe] | tied)
                 & (age - age[safe] >= PARENT_AGE_GAP)
             )
+        covers_all = (younger_adults == 0) & (minors > 0) & (remaining >= minors)
         covers_children = (
             (younger_adults == 0) & (candidates > 0) & (remaining >= candidates)
         )
@@ -176,6 +179,14 @@ def ssi_spousal_child_allocation_total(
             )
             # A full count also identifies a child with no sibling link.
             sibling = possible & (covers_children | covers_children[safe_spouse])
+            # Both birth parents may be recorded for an adopted sibling.
+            sibling |= (
+                has_spouse
+                & children[safe]
+                & ~open_slot[safe]
+                & (shares_parent | names_parent_spouse)
+                & (covers_all | covers_all[safe_spouse])
+            )
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
