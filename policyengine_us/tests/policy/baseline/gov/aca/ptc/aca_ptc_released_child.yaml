@@ -1,0 +1,124 @@
+# 26 CFR 1.36B-1(d)(2) and 2025 Form 8962 lines 1-8. After release,
+# $20,000 / $15,060 gives 132% (drop the fraction). The claimed-child
+# control has $30,000 / $20,440 = 146%. Both contribute 0% below 150%.
+# Only the parent needs Marketplace coverage (the claimed child qualifies
+# for public coverage). Texas benchmark at 45 = 12 * $309 * 1.8876
+# = $6,999.2208. Subtracting $0 leaves $6,999.22 in each home.
+- name: A parent who released the claim to a working teenager has a family of one
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      parent: &parent {age: 45, employment_income: 20_000}
+      child: &child
+        age: 17
+        employment_income: 4_200
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output: &released
+    is_aca_tax_family_member: [true, false]
+    aca_ptc: 6_999.2208
+
+- name: The released student's premium stays out of the parent's benchmark
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, age: 23, is_full_time_college_student: true}
+  output: *released
+
+- name: A release entered only in 2024 carries into 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: &prior {<<: *child, eitc_dependency_claim_released: {2024: true}}
+  output: *released
+
+- name: A claimed teenager with no release entry remains in the family
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &other {age: 45, employment_income: 30_000}
+      child: &claimed {age: 17, is_tax_unit_dependent: true, is_tax_unit_spouse: false}
+  output:
+    is_aca_tax_family_member: [true, true]
+    aca_ptc: 6_999.2208
+
+- name: A second home's current no leaves the first home's earlier release intact
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &released_first
+    people:
+      parent: *parent
+      child: *prior
+      other: *other
+      teen: &no {<<: *claimed, eitc_dependency_claim_released: false}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [other]}
+      d: {members: [teen]}
+    tax_units:
+      unit: {members: [parent, child]}
+      second: {members: [other, teen]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+      next: {members: [other, teen], state_code: TX}
+  output: &first_result
+    is_aca_tax_family_member: [true, false, true, true]
+    aca_ptc: [6_999.2208, 6_999.2208]
+
+- name: A first home's current no leaves the second home's earlier release intact
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &released_last
+    people:
+      other: *other
+      teen: *no
+      parent: *parent
+      child: *prior
+    marital_units:
+      c: {members: [other]}
+      d: {members: [teen]}
+      a: {members: [parent]}
+      b: {members: [child]}
+    tax_units:
+      second: {members: [other, teen]}
+      unit: {members: [parent, child]}
+    households:
+      next: {members: [other, teen], state_code: TX}
+      home: {members: [parent, child], state_code: TX}
+  output: &last_result
+    is_aca_tax_family_member: [true, true, true, false]
+    aca_ptc: [6_999.2208, 6_999.2208]
+
+- name: Current release followed by another family's no
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *released_first
+    people: {parent: *parent, child: *child, other: *other, teen: *no}
+  output: *first_result
+
+- name: Current release preceded by another family's no
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *released_last
+    people: {other: *other, teen: *no, parent: *parent, child: *child}
+  output: *last_result
