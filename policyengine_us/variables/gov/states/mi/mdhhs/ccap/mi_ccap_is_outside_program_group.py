@@ -69,7 +69,7 @@ class mi_ccap_is_outside_program_group(Variable):
                 & ((age[index] >= 18) | group_parent[index])
             )
             links.append((index, child & valid))
-            has_parent |= valid
+            has_parent |= valid & (year_end_age[index] >= 18)
             parent[index[child & valid]] = True
         # The other parent of a brother or sister under 18 belongs too.
         sibling = np.any(
