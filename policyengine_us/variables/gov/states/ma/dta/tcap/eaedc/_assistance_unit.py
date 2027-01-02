@@ -136,31 +136,41 @@ def possible_second_parent(person, period, children):
     second = person("parent_2_id", year)
     partial = children & ((first != 0) ^ (second != 0))
     result = np.zeros(person.count, dtype=bool)
-    if not np.any(partial):
+    # The EAEDC standards supporting separate claims start in January 2022.
+    if period.start < (2022, 1, 1) or not np.any(partial):
         return result
 
     one, two = co_resident_parent_indices(person, period)
     named = max_(one, two)
     own = person("own_children_in_household", year)
     missing = ~reported(person, "own_children_in_household", year)
-    claimed = person("is_tax_unit_dependent", year) & missing
+    claimed = person("is_tax_unit_dependent", year)
+    age = person("age_in_month", period)
     tax = person.tax_unit.reference_entity.members_entity_id
     units = person.spm_unit.reference_entity.members_entity_id
     rows = np.arange(person.count)
-    # When both adults report children, the second adult's count must
-    # cover every possible child, including the one with a missing link.
+    # Only the second adult needs to report a count. When the named parent
+    # could also be their child, retain the claimed adult in the family
+    # until a link resolves the ambiguity.
     covers_all = reports_unlinked_child(person, period, partial)
     for child in group_member_indices(person.household):
         parent = named[child]
         grandparent = (parent >= 0) & ((one[parent] == rows) | (two[parent] == rows))
-        both_report = (parent >= 0) & (own[parent] > 0) & covers_all
+        possible = age - age[child] >= PARENT_AGE_GAP
+        ambiguous = (
+            (parent >= 0)
+            & (own > 0)
+            & possible
+            & (age - age[parent] >= PARENT_AGE_GAP)
+        )
+        fallback = claimed & (tax == tax[child]) & (missing | ambiguous)
         result |= (
             (child >= 0)
             & partial[child]
             & (units == units[child])
             & (rows != child)
             & ~grandparent
-            & ((claimed & (tax == tax[child])) | both_report)
+            & (fallback | ((parent >= 0) & possible & covers_all))
         )
     return result
 
@@ -191,15 +201,22 @@ def tafdc_comes_first(person, period):
         | possible_second_parent(person, period, tafdc_child)
         | reports_unlinked_child(person, period, unlinked_child)
     )
-    # Compare whole cents, as the grant does.
+    # 704.260 includes equality even if only September's allowance is
+    # payable. Preserve the existing payment test outside two-parent homes.
     tafdc = person.spm_unit("ma_tafdc_if_claimed", period).astype(np.float64)
-    tafdc_cents = np.rint(tafdc * 100)
+    priority = np.rint(tafdc * 100) > 0
+    if period.start >= (2022, 1, 1):
+        priority = where(
+            person.spm_unit.sum(parent) > 1,
+            person.spm_unit("ma_tafdc_eligible", period),
+            priority,
+        )
     report = person("ma_eaedc_reported_assistance_unit_membership", period)
     included = report == report.possible_values.INCLUDED
     # When a teen parent has their own TAFDC unit, the teen parent's parents
     # are not in it (106 CMR 704.236), so they cannot get TAFDC there.
     left_out = person("ma_tafdc_excluded_from_teen_parent_unit", period)
-    return parent & (tafdc_cents > 0) & ~included & ~left_out
+    return parent & priority & ~included & ~left_out
 
 
 def one_person_applicants(person, period):

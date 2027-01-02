@@ -26,6 +26,9 @@ class ma_eaedc_eligible_elderly_present(Variable):
         age = person("age_in_month", period)
         is_ssi_eligible = person("is_ssi_eligible", period)
         elderly = (age >= p.elderly) & ssi_age_reached(person, period, parameters)
+        # Before the January 2022 standards retain the filer restriction.
+        if period.start < (2022, 1, 1):
+            elderly &= person("is_tax_unit_head_or_spouse", period.this_year)
         # The default unit is the whole home, so a parent who does not apply can
         # still be a member.
         applies = member & ~tafdc_comes_first(person, period)

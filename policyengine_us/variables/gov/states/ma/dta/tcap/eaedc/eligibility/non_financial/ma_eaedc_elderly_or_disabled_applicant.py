@@ -17,7 +17,8 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
     documentation = (
         "An elderly person or a disabled head or spouse who cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance unit. "
-        "When TAFDC would pay, a child's named parents cannot apply unless "
+        "Before the January 2022 standards only heads and spouses apply. "
+        "Parents in a TAFDC-eligible two-parent family cannot apply unless "
         "reported as included. For children without parent IDs, use the tax "
         "unit head and spouse and their separately filing spouses."
     )
@@ -41,5 +42,7 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
         elderly = (age >= p.elderly) & ssi_age_reached(person, period, parameters)
         disabled = person("is_disabled", period.this_year)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        if period.start < (2022, 1, 1):
+            elderly &= head_or_spouse
         ssi_eligible = person("is_ssi_eligible", period)
         return candidate & ~ssi_eligible & (elderly | (disabled & head_or_spouse))
