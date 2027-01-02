@@ -3,7 +3,6 @@ from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
 )
 
@@ -18,11 +17,11 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
     defined_for = StateCode.UT
     documentation = (
         "Parent IDs can identify ancestors of either spouse across returns. "
-        "A complete count identifies children among residents at least "
-        "12 years younger, excluding the parent's own parents and spouse. "
+        "A count covering every potential child overrides the age assumption. "
+        "The parent's own parents and spouse are not potential children. "
         "A flag with no resolved filer link keeps its "
-        "household-wide exclusion for other returns. Without a child count "
-        "or claimant parent ID, retain the flagged parent's exclusion."
+        "household-wide exclusion for other returns. Where siblings remain "
+        "possible, retain the exclusion for flagged parents and grandparents."
     )
 
     def formula(tax_unit, period, parameters):
@@ -62,19 +61,32 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             & ~person.marital_unit.any(paired_with_parent)
         )
         children = person("own_children_in_household", period)
+        known_children = np.zeros(person.count, dtype=int)
+        all_children_known = np.zeros(person.count, dtype=bool)
         if np.any(parent_flag & (children > 0)):
             age = person("age", period)
             possible_children = np.zeros(person.count, dtype=int)
+            younger_children = np.zeros(person.count, dtype=int)
             for member in household_member_indices(person):
-                possible_children += possible_child(
-                    rows, member, age, marriages, couple, parents
+                possible = possible_child(rows, member, marriages, couple, parents)
+                possible_children += possible
+                younger_children += possible & (age - age[member] >= PARENT_AGE_GAP)
+                known_children += (member >= 0) & (
+                    (parents[0][member] == rows) | (parents[1][member] == rows)
                 )
-            all_children_known = parent_flag & (children == possible_children)
+            # An adoptive or step parent may be less than 12 years older.
+            # Use age only when the count leaves other residents over.
+            use_age = children < possible_children
+            all_children_known = parent_flag & (
+                (children == possible_children) | (children == younger_children)
+            )
             # Apply the same restrictions when assigning the children as
             # when counting them, with the parent and child rows reversed.
             for member in household_member_indices(person):
-                inferred = all_children_known[member] & possible_child(
-                    member, rows, age, marriages, couple, parents
+                inferred = (
+                    all_children_known[member]
+                    & possible_child(member, rows, marriages, couple, parents)
+                    & (~use_age[member] | (age[member] - age >= PARENT_AGE_GAP))
                 )
                 if np.any(inferred):
                     ancestors.append(where(inferred, member, -1))
@@ -82,25 +94,36 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
                         ancestors.append(where(inferred, slot[member], -1))
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
         # Another filer's link alone cannot distinguish siblings from
-        # unrelated filers. Keep the original exclusion until a count or
-        # claimant ID supplies more information.
+        # unrelated filers. An absent parent ID leaves a second slot open.
         partial = parent_flag & np.isin(
             rows, np.concatenate([slot[filer] for slot in parents])
         )
-        ambiguous = partial & ~reported(person, "own_children_in_household", period)
-        no_parent_id = ~has_parent_ids(person, period)
+        ambiguous = partial & (
+            ~reported(person, "own_children_in_household", period)
+            | ((children > known_children) & ~all_children_known)
+        )
+        open_slot = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
+        )
+        for member in household_member_indices(person):
+            sibling = (
+                ambiguous[member]
+                & open_slot
+                & possible_child(member, rows, marriages, couple, parents)
+            )
+            if np.any(sibling):
+                ancestors.append(where(sibling, member, -1))
+                for slot in parents:
+                    grandparent = slot[member]
+                    ancestors.append(
+                        where(sibling & flagged[grandparent], grandparent, -1)
+                    )
         units = tax_unit.members_entity_id
         total = np.zeros(person.count)
         for member in household_member_indices(person):
             related = np.zeros(person.count, dtype=bool)
             for ancestor in ancestors:
                 related = related | (ancestor == member)
-            related = related | (
-                ambiguous[member]
-                & no_parent_id
-                & (parents[0][member] != rows)
-                & (parents[1][member] != rows)
-            )
             related = related | (couple & person.marital_unit.any(related))
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
@@ -111,11 +134,11 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
         return claimant_income(tax_unit, period, entered, total)
 
 
-def possible_child(parent, child, age, marriages, couple, parents):
+def possible_child(parent, child, marriages, couple, parents):
     return (
         (parent >= 0)
         & (child >= 0)
-        & (age[parent] - age[child] >= PARENT_AGE_GAP)
+        & (parent != child)
         & ~(couple[parent] & (marriages[parent] == marriages[child]))
         & (parents[0][parent] != child)
         & (parents[1][parent] != child)

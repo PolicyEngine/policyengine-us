@@ -163,14 +163,15 @@
       incomplete: {members: [second, child, father, resident], state_code: *state}
       generations: {members: [third, grandchild, parent, grandparent], state_code: *state}
   output:
-    # Keep the unrelated result where the same entries also fit siblings.
-    # 13,000 + 31,000 or 12,000 + 21,000 + 11,000 plus 3,000 = 47,000
-    # exceeds 44,221. Only the claimants pay rent or tax.
-    # For siblings, 59-2a-101(15)(b) would exclude the 3,000, leaving
-    # 44,000 and min(12,000 x 2.5%, 262) = min(1,500, 262) = 262.
-    ut_homeowner_renter_relief_household_income: [47_000.0000, 47_000.0000, 47_000.0000]
-    ut_renters_credit: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
-    ut_homeowners_credit: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    # Keep the sibling result. Utah Code 59-2a-101(15)(b) excludes
+    # the parent's or grandparent's 3,000 in both income years.
+    # 13,000 + 31,000 = 12,000 + 21,000 + 11,000 = 44,000.
+    # 2025 TC-90CB: min(12,000 x 2.5%, 262) = min(1,500, 262) = 262.
+    # Only a, c and f pay. Unrelated payers with identical entries
+    # would count 44,000 + 3,000 = 47,000, above 44,221, for zero.
+    ut_homeowner_renter_relief_household_income: [44_000.0000, 44_000.0000, 44_000.0000]
+    ut_renters_credit: [262.0000, 0.0000, 262.0000, 0.0000, 0.0000, 262.0000, 0.0000]
+    ut_homeowners_credit: [262.0000, 0.0000, 262.0000, 0.0000, 0.0000, 262.0000, 0.0000]
 
 - name: Residents 11, 12 and 13 years younger and a spouse 13 years younger
   period: 2025
@@ -235,9 +236,67 @@
     # from 12,000 + 21,000 + 3,000 + 11,000 = 47,000, leaving 44,000.
     # Only the second filer names the parent. At 11 years or for a spouse
     # the fourth person cannot fill the second slot, so the first filer
-    # is also a child. At 12 and 13 years the count alone cannot say.
+    # is also a child. At 12 and 13 years either unlinked filer could
+    # be the second child. Keep the sibling result for each candidate
+    # separately. The parent always counts their own 3,000.
     ut_homeowner_renter_relief_candidate_income:
       [44_000.0000, 44_000.0000, 47_000.0000, 47_000.0000,
-       47_000.0000, 44_000.0000, 47_000.0000, 47_000.0000,
-       47_000.0000, 44_000.0000, 47_000.0000, 47_000.0000,
+       44_000.0000, 44_000.0000, 47_000.0000, 44_000.0000,
+       44_000.0000, 44_000.0000, 47_000.0000, 44_000.0000,
        44_000.0000, 44_000.0000, 47_000.0000, 47_000.0000]
+
+- name: Two resident children exhaust the home at age gaps of 11, 12 and 13 beside a one-child home
+  period: 2025
+  input:
+    people:
+      a: &claimant
+        age: {2024: 67, 2025: 68}
+        employment_income: {2024: 18_000, 2025: 18_000}
+        ssi: &no_ssi {2024: 0, 2025: 0}
+        rent: 12_000
+        real_estate_taxes: 1_500
+      b: &sibling
+        age: {2024: 51, 2025: 52}
+        employment_income: {2024: 25_000, 2025: 25_000}
+        parent_1_id: &id {2024: 3, 2025: 3}
+        ssi: *no_ssi
+      c: &shared
+        age: {2024: 78, 2025: 79}
+        employment_income: {2024: 2_300, 2025: 2_300}
+        person_id: *id
+        is_parent_of_filer_or_spouse: &dependent {2024: true, 2025: true}
+        is_tax_unit_dependent: *dependent
+        own_children_in_household: {2024: 2, 2025: 2}
+        ssi: *no_ssi
+      d: *claimant
+      e: *sibling
+      f: {<<: *shared, age: {2024: 79, 2025: 80}}
+      g: *claimant
+      h: *sibling
+      i: {<<: *shared, age: {2024: 80, 2025: 81}}
+      j: *claimant
+      k: *sibling
+      l: {<<: *shared, own_children_in_household: {2024: 1, 2025: 1}}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b, c]}
+      d: {members: [d]}
+      e: {members: [e, f]}
+      g: {members: [g]}
+      h: {members: [h, i]}
+      j: {members: [j]}
+      k: {members: [k, l]}
+    households:
+      eleven: {members: [a, b, c], state_code: &utah {2024: UT, 2025: UT}}
+      twelve: {members: [d, e, f], state_code: *utah}
+      thirteen: {members: [g, h, i], state_code: *utah}
+      unrelated: {members: [j, k, l], state_code: *utah}
+  output:
+    # Utah Code 59-2a-101(15)(b) excludes the shared parent in both
+    # income years. 18,000 + 25,000 = 43,000. TC-90CB for 2025 gives
+    # min(12,000 x 2.5%, 262) = min(1,500, 262) = 262 for each payer.
+    # In the last home k is the only child. 43,000 + 2,300 = 45,300
+    # exceeds 44,221. Nobody on the other returns pays rent or tax.
+    ut_homeowner_renter_relief_household_income: [43_000.0000, 43_000.0000, 43_000.0000, 45_300.0000]
+    ut_renters_credit: [262.0000, 0.0000, 262.0000, 0.0000, 262.0000, 0.0000, 0.0000, 0.0000]
+    ut_homeowners_credit: [262.0000, 0.0000, 262.0000, 0.0000, 262.0000, 0.0000, 0.0000, 0.0000]
