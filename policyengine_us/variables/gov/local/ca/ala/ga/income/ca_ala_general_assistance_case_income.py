@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.ca.ala.ga._case import (
-    case_stands,
     case_total,
     counted_cases,
 )
@@ -36,13 +35,13 @@ class ca_ala_general_assistance_case_income(Variable):
         amount = unit.project(unit(name, period))
         # The members' own incomes stand if the entry is what the unit's formula
         # adds up from them.
-        own = person.spm_unit.sum(counted_cases(person, period, income) * income)
+        counts = counted_cases(person, period, income)
+        own = person.spm_unit.sum(counts * income)
         entered = entered & (np.abs(own - amount) >= 0.005)
         # Keep known case income and share only the excess in proportion
         # to the maximums. A lower reported total still replaces the estimate.
         maximum = person("ca_ala_general_assistance_case_maximum", period)
-        stands = case_stands(person, period)
-        total = person.spm_unit.sum(stands * maximum)
+        total = person.spm_unit.sum(counts * maximum)
         keep = amount > own
         remainder = where(keep, amount - own, amount)
         # Allocate whole cents once per case. Both spouses need the same
@@ -50,8 +49,9 @@ class ca_ala_general_assistance_case_income(Variable):
         cents = np.rint(remainder.astype(np.float64) * 100)
         portion = np.floor(cents * maximum / max_(total, 1))
         row = np.arange(person.count)
-        last = stands & (row == person.spm_unit.max(where(stands, row, -1)))
-        residual = cents - person.spm_unit.sum(stands * portion)
+        last = counts & (row == person.spm_unit.max(where(counts, row, -1)))
+        residual = cents - person.spm_unit.sum(counts * portion)
         portion += case_total(person, period, last * residual)
         share = where(keep, income, 0) + portion / 100
-        return where(entered, share, income)
+        counted = case_total(person, period, counts) > 0
+        return where(entered & counted, share, income)

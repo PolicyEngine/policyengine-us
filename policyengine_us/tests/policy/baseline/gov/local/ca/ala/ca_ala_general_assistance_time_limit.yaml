@@ -946,3 +946,47 @@
       one: {<<: *even, members: [a, b]}
       two: {<<: *odd, members: [c, d]}
   output: {ca_ala_general_assistance: {2025-01: [471.7600, 471.7500]}}
+
+- name: Dated aid for a grown child with pensioner parents and reported January income
+  period: 2025
+  input:
+    people:
+      a: &pensioner {age: 58, taxable_private_pension_income: 24000}
+      b: &partner {age: 56}
+      c: &child {age: 30}
+    households: {one: &trio {<<: *home, members: [a, b, c]}}
+    spm_units:
+      one: &reported_trio {members: [a, b, c], ca_ala_general_assistance_countable_income: {2025-01: 100}}
+    tax_units: *parents_and_child
+    marital_units: *parents_and_child
+  # $24,000 / 12 exceeds $548. Only the child counts under GA 9-4-3.1.
+  # $336 - $100 in January plus 2 x $336 before the time limit.
+  output: {ca_ala_general_assistance: {2025-01: 236.0000, 2025: 908.0000}}
+
+- name: Dated aid for the child with January income beside a child without an entry
+  period: 2025
+  input: &trios
+    people: {a: *pensioner, b: *partner, c: *child, d: *pensioner, e: *partner, f: *child}
+    households:
+      one: *trio
+      two: {<<: *trio, members: [d, e, f]}
+    spm_units:
+      one: *reported_trio
+      two: {members: [d, e, f]}
+    tax_units: &trio_cases
+      <<: *parents_and_child
+      other_parents: {members: [d, e]}
+      other_child: {members: [f]}
+    marital_units: *trio_cases
+    families: *trio_cases
+  # Without an entry the second child gets 3 x $336.
+  output: {ca_ala_general_assistance: {2025: [908.0000, 1008.0000]}}
+
+- name: Dated aid for the child without an entry first
+  period: 2025
+  input:
+    <<: *trios
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {<<: *reported_trio, members: [d, e, f]}
+  output: {ca_ala_general_assistance: {2025: [1008.0000, 908.0000]}}
