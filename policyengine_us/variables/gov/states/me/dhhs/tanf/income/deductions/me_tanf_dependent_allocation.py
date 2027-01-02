@@ -52,12 +52,30 @@ def ordinary_earnings(person, period, parameters):
         "employment_income_before_lsr", period
     )
     rate = 1 - p.percentage_disregard
+    # Match the wage exclusion in me_tanf_earned_income_after_disregard_person.
+    # Withholding from excluded wages cannot reduce self-employment income.
+    year = period.this_year
+    exclusion = p.student_wage_exclusion
+    full_time = person("me_tanf_is_full_time_student", year) & ~person(
+        "me_tanf_part_time_secondary_student", period
+    )
+    part_time = person("is_in_secondary_school", year) | person(
+        "is_part_time_college_student", year
+    )
+    below_limit = (
+        person("weekly_hours_worked_before_lsr", year) < exclusion.full_time_work_hours
+    )
+    excluded = (
+        exclusion.in_effect
+        & person("me_tanf_is_child_in_assistance_unit", period)
+        & (full_time | (part_time & below_limit))
+    )
     # With mixed earnings the same deduction reduces the counted amount
     # by the counted share of the garnishment.
     return where(
         wages_only & (withheld > 0) & (earned > 0),
         max_(net_wages - p.flat_deduction, 0) * rate,
-        max_(earned.astype(float) - withheld * rate, 0),
+        max_(earned.astype(float) - where(excluded, 0, withheld) * rate, 0),
     )
 
 
