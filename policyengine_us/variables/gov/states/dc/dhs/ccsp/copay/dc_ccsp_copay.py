@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligib
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     caregiver_matches,
     child_rule,
+    children_in_care,
     shared_only_child,
     sibling_caregivers,
 )
@@ -114,6 +115,17 @@ def family_fees(spm_unit, period, parameters, fees):
     settled, _ = caregiver_matches(person, period, caregiver)
     # Neither parent should be assessed again without the other (§2.5.5).
     shared = shared_only_child(person, period, caregiver)
+    # With settled relationships and one child in care, every caregiver is
+    # that child's parent or that parent's spouse (§2.5.5).
+    in_care = children_in_care(person, period)
+    shared |= (
+        settled
+        & (unit.sum(in_care) == 1)
+        & (unit.sum(caregiver & ~child) > 1)
+        & unit.any(
+            caregiver & ~child & (linked_child_count(person, period, in_care) == 0)
+        )
+    )
     # A caregiver counting both children connects the two named parents
     # even when each child leaves the other parent blank (§2.5.5).
     both = (
