@@ -18,9 +18,9 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
         "An elderly person or a disabled head or spouse who cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance unit. "
         "Before the January 2022 standards only heads and spouses apply. "
-        "Parents in a TAFDC-eligible two-parent family cannot apply unless "
-        "reported as included. For children without parent IDs, use the tax "
-        "unit head and spouse and their separately filing spouses."
+        "TAFDC takes priority for confirmed parents even when they report "
+        "applying for EAEDC. A claimed elder on the child's return may be "
+        "the other parent when links and own-child counts are incomplete."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2)
