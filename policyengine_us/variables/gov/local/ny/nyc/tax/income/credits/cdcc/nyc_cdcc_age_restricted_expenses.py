@@ -1,10 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
     ny_childcare_allocation,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     annual_charge_cents,
     childcare_charge_allocation,
+    get_childcare_bill,
 )
 
 
@@ -57,7 +59,7 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         paid = annual_charge_cents(tax_unit_childcare_expenses)
         # A ceiling can also reduce line 3a without identifying who
         # received the aid, even when no child under four has a bill.
-        reduced = usable & ~exact & ~net_known & (unassigned == 0) & (net < paid)
+        reduced = usable & ~exact & ~net_known & (net < paid)
         mixed = (net_known & younger & older) | reduced
         if np.any(mixed):
             # Preserve the child-count credit through the line 5 cap
@@ -76,15 +78,29 @@ class nyc_cdcc_age_restricted_expenses(Variable):
             # At most all of the aid went to the younger children.
             bills = annual_charge_cents(charge)
             young = tax_unit.sum(bills * billed * qualifying_child)
+            upper = min_(young, net)
             aid = tax_unit.sum(bills * billed) - net
             if np.any(reduced):
                 spm_unit = tax_unit.spm_unit
                 household_paid = annual_charge_cents(
                     spm_unit("childcare_expenses", period)
                 )
-                aid = where(reduced, spm_unit.sum(bills) - household_paid, aid)
+                gross = get_childcare_bill(spm_unit, period, minors_only=True)
+                aid = where(
+                    reduced, max_(annual_charge_cents(gross) - household_paid, 0), aid
+                )
+                # Only a missing charge on a child sharing the bill can
+                # increase line 23. An explicit zero means free care.
+                entered = reported(person, "shares_childcare_bill", period)
+                shares = ~person.spm_unit.any(entered) | person(
+                    "shares_childcare_bill", period
+                )
+                missing = shares & np.signbit(charge)
+                extra = tax_unit.any(qualifying_child & missing) * annual_charge_cents(
+                    unassigned
+                )
+                upper = min_(young + extra, net)
             lower = max_(young - aid, 0)
-            upper = min_(young, net)
             estimated = where(mixed, np.clip(target, lower, upper) / 100, estimated)
         under_four = where(
             exact,
