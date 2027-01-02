@@ -79,15 +79,17 @@ def missing_second_parent(person, period, child):
     # The count covers the whole household, including grown children and
     # children in other units. Already linked children used up their count.
     for member in household_member_indices(person):
+        # The reported count can require a child in this unit even when
+        # the gap is too small to infer the relationship from age alone.
+        in_unit = partial[member] & (units[member] == units)
         candidate = (
             adult
             & (member >= 0)
-            & (age >= age[member] + PARENT_AGE_GAP)
+            & (in_unit | (age >= age[member] + PARENT_AGE_GAP))
             & (blank_first[member] | blank_second[member])
             & (first[member] != own)
             & (second[member] != own)
         )
-        in_unit = partial[member] & (units[member] == units)
         possible += candidate
         alternatives += candidate & ~in_unit
 

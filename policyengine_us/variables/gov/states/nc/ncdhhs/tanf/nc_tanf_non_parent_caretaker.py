@@ -35,22 +35,17 @@ def established_stepparent(person, period, child):
     )
     alternatives = np.zeros(person.count, dtype=int)
     stepchildren = np.zeros(person.count, dtype=int)
-    # WF-104 includes stepparents. The age gap is only an inference:
-    # when the child is the sole other resident, the count identifies them.
-    sole_child = (person.household.nb_persons() == 2) & (spare == 1)
+    # WF-104 includes stepparents. An inferred age gap cannot rule out
+    # children in the unit needed to meet the reported count.
     for member in household_member_indices(person):
         candidate = (
-            adult
-            & (member >= 0)
-            & ((age - age[member] >= PARENT_AGE_GAP) | (sole_child & child[member]))
-            & (first[member] != own)
-            & (second[member] != own)
+            adult & (member >= 0) & (first[member] != own) & (second[member] != own)
         )
         # Each grown child or child elsewhere can explain only one count.
         # A child already living with a named parent does not establish
         # that an unrelated second adult is a stepparent.
         in_unit = child[member] & (unit[member] == unit)
-        alternatives += candidate & ~in_unit
+        alternatives += candidate & ~in_unit & (age - age[member] >= PARENT_AGE_GAP)
         stepchildren += candidate & in_unit & absent[member]
     remaining = spare - alternatives
     return (remaining > 0) & (remaining <= stepchildren)

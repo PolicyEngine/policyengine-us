@@ -741,3 +741,78 @@
     # WF-114 I excludes the first caretaker, 12 x 472 / 2. Two open slots
     # retain the parent inference, (12 x 544 - 2,400) / 2.
     nc_tanf: [2832.0000, 2064.0000]
+
+- name: Resident parent review - two teenagers must meet the count across the age gap
+  period: 2026
+  input:
+    people:
+      a: {age: 26, own_children_in_household: 2, bank_account_assets: 4000}
+      b: {age: 15, parent_1_id: 81, parent_2_id: 82}
+      c: {age: 14, parent_1_id: 81, parent_2_id: 82}
+      d: {age: 27, own_children_in_household: 2, bank_account_assets: 3000}
+      e: {age: 15, parent_1_id: 83, parent_2_id: 84}
+      f: {age: 14, parent_1_id: 83, parent_2_id: 84}
+      g: {age: 28, own_children_in_household: 2, bank_account_assets: 2999.99}
+      h: {age: 15, parent_1_id: 85, parent_2_id: 86}
+      i: {age: 14, parent_1_id: 85, parent_2_id: 86}
+      j: {age: 26, own_children_in_household: 2, bank_account_assets: 3000.01}
+      k: {age: 15, parent_1_id: 87, parent_2_id: 88}
+      l: {age: 14, parent_1_id: 87, parent_2_id: 88}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+      three: {members: [g, h, i], state_code: NC}
+      four: {members: [j, k, l], state_code: NC}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+      four: {members: [j, k, l]}
+  output:
+    # WF-104 p. 5 includes the stepparent at gaps of 11, 12 and 13 years.
+    # WF-115 I.C counts the full balance. Above $3,000 the payment is zero.
+    # WF-114 III pays three people 12 x $544 / 2 = $3,264 otherwise.
+    nc_tanf_countable_resources: [4000.0000, 3000.0000, 2999.9900, 3000.0100]
+    nc_tanf: [0.0000, 3264.0000, 3264.0000, 0.0000]
+
+- name: Resident parent review - spouse with no count and one open parent ID
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 11}
+      spouse: {age: 36, bank_account_assets: 5100}
+      child: {age: 8, parent_1_id: 11}
+      sibling: {age: 25, parent_1_id: 92}
+      partner: {age: 26, bank_account_assets: 5100, own_children_in_household: 0}
+      younger: {age: 8, parent_2_id: 92}
+    marital_units:
+      parents: {members: [parent, spouse]}
+      first_child: {members: [child]}
+      caretakers: {members: [sibling, partner]}
+      second_child: {members: [younger]}
+    households:
+      first: {members: [parent, spouse, child], state_code: NC}
+      second: {members: [sibling, partner, younger], state_code: NC}
+    spm_units:
+      first: {members: [parent, spouse, child]}
+      second: {members: [sibling, partner, younger]}
+  output:
+    # WF-115 I.C counts the resident parent's spouse's $5,100 > $3,000.
+    # WF-114 I and III exclude the sibling couple, leaving 12 x $362 / 2.
+    nc_tanf_countable_resources: [5100.0000, 0.0000]
+    nc_tanf: [0.0000, 2172.0000]
+
+- name: Resident parent review - two teenagers with open IDs account for both children
+  period: 2026
+  input:
+    people:
+      adult: {age: 26, own_children_in_household: 2, railroad_benefits: 6528}
+      older: {age: 15, parent_1_id: 8}
+      younger: {age: 14, parent_2_id: 8}
+    households:
+      home: {members: [adult, older, younger], state_code: NC}
+  output:
+    # WF-114 I counts the parent's recurring annuity, $6,528 / 12 = $544.
+    # WF-114 III leaves 12 x ($544 - $544) / 2 = $0.
+    nc_tanf_countable_railroad_benefits: [6528.0000, 0.0000, 0.0000]
+    nc_tanf: 0.0000
