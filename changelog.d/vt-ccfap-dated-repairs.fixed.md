@@ -1,2 +1,0 @@
-Vermont child care assistance now counts a reported noncaretaker who is a parent of every child in care, shares a child with a resident parent of a child in care, or is the confirmed spouse of a caretaker.
-Vermont leaves a separate unmarried family out of income and family size when every child names both parents, exactly one parent per child lives in the home, no parent is married, a minor or a dependent, nobody is entered as primary caretaker, and only one family uses care.
