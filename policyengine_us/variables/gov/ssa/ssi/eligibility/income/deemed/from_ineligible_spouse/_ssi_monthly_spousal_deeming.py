@@ -124,14 +124,23 @@ def missing_spouse_schedule(person, period, parameters, candidates):
     return missing
 
 
-def _within_income_limits(person, month, parameters, deemed, active, rate_month=None):
-    """Test current income against both budgets, including state-only payments."""
+def _within_income_limits(
+    person, month, parameters, deemed, active, rate_month=None, *, state_rates=False
+):
+    """Test the federal limits, including supplements only for state payments."""
     p = parameters(rate_month or month).gov
     rates = p.ssa.ssi.amount
     individual = ssi_living_arrangement_amount(
         person, month, parameters, rates.individual
     )
     couple = ssi_living_arrangement_amount(person, month, parameters, rates.couple)
+    # SI 02005.001 C.3 includes equality in the federal test.
+    own = ssi_countable_income(person, month, parameters, spousal_deemed=0)
+    individual_ok = own <= individual
+    couple_ok = own + deemed <= couple
+    if not state_rates:
+        return individual_ok & couple_ok
+
     # The state eligibility flags depend on SSI resources, which in turn
     # read this income. Use only the arrangement here.
     state = person.household("state_code", month)
@@ -144,11 +153,7 @@ def _within_income_limits(person, month, parameters, deemed, active, rate_month=
     dc = state == StateCode.DC
     de &= active
     dc &= active
-    # SI 02005.001 C.3 includes equality in the federal test. The
-    # state-only comparison still requires a positive supplement.
-    own = ssi_countable_income(person, month, parameters, spousal_deemed=0)
-    individual_ok = own <= individual
-    couple_ok = own + deemed <= couple
+    # State-only eligibility requires a positive supplement.
     amount = p.states.de.dhss.ssp.amount
     if de.any() and hasattr(amount, "individual") and hasattr(amount, "couple"):
         individual += de * p.states.de.dhss.ssp.amount.individual
@@ -161,7 +166,7 @@ def _within_income_limits(person, month, parameters, deemed, active, rate_month=
     return (individual_ok | (own < individual)) & (couple_ok | (own + deemed < couple))
 
 
-def payment_spouse_income(person, period, parameters, current):
+def payment_spouse_income(person, period, parameters, current, *, state_rates=False):
     """20 CFR 416.420(a)-(b). Keep current budgets for the eligibility tests."""
     name = "monthly_employment_income"
     if not has_input_for_period(person.simulation, name, period):
@@ -191,7 +196,9 @@ def payment_spouse_income(person, period, parameters, current):
         return current
 
     continuing &= ~missing_spouse_schedule(person, period, parameters, continuing)
-    continuing &= _within_income_limits(person, period, parameters, current, continuing)
+    continuing &= _within_income_limits(
+        person, period, parameters, current, continuing, state_rates=state_rates
+    )
     budget = period.offset(-2)
     restart = np.zeros(person.count, dtype=bool)
     for month in (period.offset(-1), budget):
@@ -203,7 +210,7 @@ def payment_spouse_income(person, period, parameters, current):
         if month.this_year == period.this_year:
             deemed = ssi_spouse_deemed_income(person, month, parameters)
             eligible &= _within_income_limits(
-                person, month, parameters, deemed, continuing
+                person, month, parameters, deemed, continuing, state_rates=state_rates
             )
         else:
             # Prior-year wage entries need no prior-year demographic record.
@@ -212,7 +219,8 @@ def payment_spouse_income(person, period, parameters, current):
             if present.any():
                 prior, _ = _wage_budget(person, period, parameters, spouse, month)
                 eligible &= ~present | _within_income_limits(
-                    person, period, parameters, prior, present, rate_month=month
+                    person, period, parameters, prior, present, rate_month=month,
+                    state_rates=state_rates,
                 )
         if month == budget:
             # 416.420(b). The second payment uses the first eligible month.

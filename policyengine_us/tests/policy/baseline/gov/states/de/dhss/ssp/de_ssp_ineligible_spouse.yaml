@@ -135,3 +135,65 @@
     # April pays 1491 - (1500 - 85)/2 = 783.50 on February's net wages,
     # plus 11 x 994 = 11717.50 (20 CFR 416.420).
     ssi: [11928.0000, 0.0000, 11928.0000, 0.0000, 11928.0000, 0.0000, 9402.0000, 0.0000, 9402.0000, 0.0000, 11717.5000, 0.0000]
+
+- name: Monthly SSI ends in July while Delaware uses earlier wages for its supplement
+  period: 2026
+  input:
+    people:
+      resident: {age: 70}
+      worker:
+        age: 50
+        employment_income: 22200
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 3700, 2026-08: 3700, 2026-09: 3700, 2026-10: 3700, 2026-11: 3700, 2026-12: 3700}
+    marital_units:
+      m: {members: [resident, worker]}
+    households:
+      h: {members: [resident, worker], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # SI 02005.001 C.3 and SI 01320.430 D. (3700 - 85)/2 = 1807.50
+    # exceeds 1491. 6 x 994 + 8 x 140 + 4 x (1939 - 1807.50) = 7610.
+    ssi: [5964.0000, 0.0000]
+    de_ssp: [1646.0000, 0.0000]
+
+- name: Monthly SSI returns after Delaware state-only payments in 2006
+  period: 2007
+  input:
+    people:
+      resident: {age: 70}
+      worker:
+        age: 50
+        employment_income: {2006: 27212, 2007: 19212}
+        monthly_employment_income:
+          2006-01: 2301
+          2006-02: 2301
+          2006-03: 2301
+          2006-04: 2301
+          2006-05: 2301
+          2006-06: 2301
+          2006-07: 2301
+          2006-08: 2301
+          2006-09: 2301
+          2006-10: 2301
+          2006-11: 2301
+          2006-12: 1901
+          2007-01: 1501
+          2007-02: 1501
+          2007-03: 1501
+          2007-04: 1501
+          2007-05: 1501
+          2007-06: 1501
+          2007-07: 1701
+          2007-08: 1701
+          2007-09: 1701
+          2007-10: 1701
+          2007-11: 1701
+          2007-12: 1701
+    marital_units:
+      m: {members: [resident, worker]}
+    households:
+      h: {members: [resident, worker], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # SI 02005.005 A.3. December's 908 exceeds 904. January restarts
+    # both payments. 8 x (934 - 708) + 4 x (934 - 808) + 12 x 140 = 3992.
+    ssi: [2312.0000, 0.0000]
+    de_ssp: [1680.0000, 0.0000]

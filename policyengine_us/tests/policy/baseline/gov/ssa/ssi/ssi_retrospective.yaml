@@ -90,7 +90,7 @@
     ssi:
       2026-03: [994.0000, 0.0000, 994.0000, 0.0000, 0.0000, 0.0000]
 
-- name: State-only months preserve continuity until the combined rate is exhausted
+- name: State-only months continue the state payment, and a return to federal eligibility starts a new cycle
   period: 2026
   input:
     people:
@@ -114,15 +114,19 @@
     # 416.420 and SI 01320.430 D. Limits are 85 + 2 x (1491 + 448)
     # and 85 + 2 x (1491 + 1717). March is one cent below and uses
     # January's zero wages. June and September fail at and above the limit.
-    # April uses February pay. 1939 - (3700 - 85)/2 = 131.50 in DE,
-    # and 3208 - (5200 - 85)/2 = 650.50 in DC, below both individual caps.
+    # March exceeds the federal limit of 3067 for both. SI 02005.005 A.3
+    # restarts both payments on April's zero wages, giving the full
+    # individual rates of 994 federal and 140 in DE or 681 in DC.
+    ssi:
+      2026-03: [0.0000, 0.0000, 0.0000, 0.0000]
+      2026-04: [994.0000, 0.0000, 994.0000, 0.0000]
     de_ssp:
       2026-03: [140.0000, 0.0000, 0.0000, 0.0000]
-      2026-04: [131.5000, 0.0000, 0.0000, 0.0000]
+      2026-04: [140.0000, 0.0000, 0.0000, 0.0000]
       2026-06: [0.0000, 0.0000, 0.0000, 0.0000]
       2026-09: [0.0000, 0.0000, 0.0000, 0.0000]
     dc_ossp:
       2026-03: [0.0000, 0.0000, 681.0000, 0.0000]
-      2026-04: [0.0000, 0.0000, 650.5000, 0.0000]
+      2026-04: [0.0000, 0.0000, 681.0000, 0.0000]
       2026-06: [0.0000, 0.0000, 0.0000, 0.0000]
       2026-09: [0.0000, 0.0000, 0.0000, 0.0000]

@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
     missing_spouse_schedule,
+    payment_spouse_income,
+    ssi_spouse_deemed_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     ssi_payment_deferred,
@@ -47,6 +49,18 @@ class dc_ossp(Variable):
             own_balance = person("uncapped_ssi_without_spousal_deeming", period)
             individual = max_(0, payment_standard - max_(0, -own_balance))
             income = person("ssi_countable_income_monthly", period)
+            # SI 02005.005 A.3. Federal eligibility restarts both payments.
+            # Only state-only months need a separate budget history.
+            if has_input_for_period(person.simulation, "monthly_employment_income", period):
+                current = ssi_spouse_deemed_income(person, period, parameters)
+                state_deemed = payment_spouse_income(
+                    person, period, parameters, current, state_rates=True
+                )
+                income = where(
+                    uncapped_ssi < 0,
+                    income - person("ssi_income_deemed_from_ineligible_spouse_monthly", period) + state_deemed,
+                    income,
+                )
             federal = person("ssi_amount_if_eligible", period)
             couple = max_(0, p.couple[arrangement] - max_(0, income - federal))
             supplement = where(deeming, min_(individual, couple), supplement)
