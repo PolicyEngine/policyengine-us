@@ -21,7 +21,8 @@ class il_aabd_budgeted_income(Variable):
         # PM and WAG 09-02-03-b: support from a relative at home.
         "https://www.dhs.state.il.us/page.aspx?item=15767",
         "https://www.dhs.state.il.us/page.aspx?item=15768",
-        # PM 09-02-04-b: a relative doesn't live with a facility resident.
+        # PM 09-02-04-b: a relative doesn't live with somebody in a hospital
+        # or medical facility. County sheltered care follows its general rule.
         "https://www.dhs.state.il.us/page.aspx?item=15775",
         # 89 Ill. Adm. Code 113.111 protects SSI from diversion.
         "https://www.ilga.gov/commission/jcar/admincode/089/089001130C01110R.html",
