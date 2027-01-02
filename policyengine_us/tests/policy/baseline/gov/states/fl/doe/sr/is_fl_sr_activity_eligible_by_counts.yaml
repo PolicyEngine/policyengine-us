@@ -338,3 +338,125 @@
     # Without the relative's zero, the inferred pair fails at 40 + 0.
     # A true sole parent there would also qualify for $1,480.92.
     fl_sr: [0.0000, 1480.9200, 1480.9200, 0.0000]
+
+- name: Baker parent evidence without marital units or child links in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &zeros
+    people:
+      worker: *baker_worker
+      relative: &zero {<<: *baker_relative, own_children_in_household: 0}
+      preschooler: &nine {<<: *unnamed, childcare_attending_days_per_month: 9}
+      worker2: *sole
+      relative2: *zero
+      preschooler2: *nine
+    tax_units:
+      both_counts: *three
+      zero_only: &other_three {members: [worker2, relative2, preschooler2]}
+    spm_units:
+      both_counts: {<<: [*three, *baker_unit]}
+      zero_only: {<<: [*other_three, *baker_unit]}
+    households:
+      both_counts: {<<: [*three, *baker_home]}
+      zero_only: {<<: [*other_three, *baker_home]}
+  output:
+    # Section 1002.81(14)(a): 40 >= 20. Each pays 12 x 9 x $17.63.
+    fl_sr: [1904.0400, 1904.0400]
+
+- name: Baker parent evidence without marital units or child links in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *zeros
+  output:
+    # October through December, 3 x 9 x $17.63 for each sole parent.
+    fl_sr: [476.0100, 476.0100]
+
+- name: Baker parent evidence with a linked teenager and zero or one preschool link in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &accounted
+    <<: *teens
+    people: &linked_teens
+      worker: *baker_worker
+      relative: *baker_relative
+      preschooler: *nine
+      teen: *teen
+      worker2: *baker_worker
+      relative2: *baker_relative
+      preschooler2: &partial {<<: *nine, parent_1_id: 1}
+      teen2: *teen
+  output:
+    # 1 - 1 = 0 other children. Under (a), 40 >= 20 pays 12 x $158.67.
+    fl_sr: [1904.0400, 1904.0400]
+
+- name: Baker parent evidence with a linked teenager and zero or one preschool link in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *accounted
+  output:
+    # Both sole parents qualify for 3 x 9 x $17.63.
+    fl_sr: [476.0100, 476.0100]
+
+- name: Baker parent evidence from two named parents or a sibling with a teenager in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &siblings_and_absent
+    <<: *teens
+    people:
+      <<: *linked_teens
+      preschooler: {<<: *partial, parent_2_id: 98}
+      teen: {<<: *teen, parent_1_id: 0}
+      worker2: {<<: *baker_worker, parent_1_id: 99}
+      relative2: {<<: *baker_relative, parent_2_id: 99}
+      preschooler2: *nine
+  output:
+    # No third parent, and the sibling's one child is the teen.
+    # Each worker meets (a), so 12 x 9 x $17.63.
+    fl_sr: [1904.0400, 1904.0400]
+
+- name: Baker parent evidence from two named parents or a sibling with a teenager in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *siblings_and_absent
+  output:
+    # Both sole parents qualify for 3 x 9 x $17.63.
+    fl_sr: [476.0100, 476.0100]
+
+- name: Baker parent evidence on separate returns with one or two children reported
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &separate_counts
+    <<: *accounted
+    people:
+      <<: *linked_teens
+      relative2: {<<: *baker_relative, own_children_in_household: 2}
+    tax_units:
+      first: {members: [worker, preschooler]}
+      second: {members: [relative, teen]}
+      third: {members: [worker2, preschooler2]}
+      fourth: {members: [relative2, teen2]}
+  output:
+    # 1 - 1 = 0: sole worker gets 12 x 9 x $17.63. With 2 - 1 = 1
+    # the second adult also parents the preschooler and fails (b) at zero hours.
+    fl_sr: [1904.0400, 0.0000]
+
+- name: Baker parent evidence on separate returns with two counts for one child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *zeros
+    people:
+      worker: *baker_worker
+      relative: *baker_relative
+      preschooler: *nine
+      worker2: *baker_worker
+      relative2: {<<: *baker_relative, weekly_hours_worked_before_lsr: 1}
+      preschooler2: *nine
+    tax_units:
+      first: {members: [worker, preschooler]}
+      second: {members: [relative]}
+      third: {members: [worker2, preschooler2]}
+      fourth: {members: [relative2]}
+  output:
+    # Under (b), 40 + 0 lacks participation. 40 + 1 pays 12 x 9 x $17.63.
+    fl_sr: [0.0000, 1904.0400]

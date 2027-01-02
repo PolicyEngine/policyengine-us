@@ -21,7 +21,7 @@ class is_fl_sr_activity_eligible(Variable):
     reference = "https://www.flsenate.gov/laws/statutes/2025/1002.81"
 
     def formula(spm_unit, period, parameters):
-        # School Readiness activity requirement, modeled exactly as Fla. Stat.
+        # School Readiness activity requirement based on Fla. Stat.
         # 1002.81(14) "working family" (confirmed by the FFY2025-27 CCDF State
         # Plan s. 2.2.2):
         #   (a) single-parent family: the parent works >= 20 hr/wk;
@@ -57,8 +57,12 @@ class is_fl_sr_activity_eligible(Variable):
         linked_single_ok = False
         linked_pair = False
         own = person("own_children_in_household", year)
-        no_children = (own == 0) & reported(person, "own_children_in_household", year)
-        if np.any(has_parent_ids(person, year) | no_children):
+        remaining = own - linked_child_count(person, year)
+        exhausted = (remaining <= 0) & reported(
+            person, "own_children_in_household", year
+        )
+        partial_pair = False
+        if np.any(has_parent_ids(person, year) | exhausted):
             child = person("is_fl_sr_child_eligible", period)
             unit = spm_unit.members_entity_id
             named = np.zeros(person.count, dtype=bool)
@@ -84,18 +88,13 @@ class is_fl_sr_activity_eligible(Variable):
             both_ids = (first_id != 0) & (second_id != 0) & (first_id != second_id)
             all_named = ~spm_unit.any(child & ~(names_filer & both_ids))
             head = person("is_tax_unit_head", year)
-            # A count explained by other children cannot add a third parent
-            # when every eligible child already has two distinct parent IDs.
-            accounted_for = own <= linked_child_count(person, year)
-            other_children = spm_unit.project(all_named) & accounted_for
+            accounted_for = remaining <= 0
             adult = person("is_adult", year)
-            possible = adult & ~no_children
+            possible = adult & ~exhausted
             sole = possible & (person.tax_unit.sum(possible) == 1)
             # A reported zero can rule out the inferred head even when the
             # remaining adult has neither a count nor a parent link.
-            identified = named_filer | (
-                is_parent & ((own > 0) | sole) & ~other_children
-            )
+            identified = named_filer | (is_parent & ((remaining > 0) | sole))
             primary = identified | (head & ~person.tax_unit.any(identified))
             marital = person.marital_unit.reference_entity.members_entity_id
             couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
@@ -107,6 +106,8 @@ class is_fl_sr_activity_eligible(Variable):
                 | person.tax_unit("tax_unit_roles_supplied", year)
             )
             non_parent = np.zeros(person.count, dtype=bool)
+            # A reported count can be exhausted even when no child in
+            # care names a parent. A missing count gives no such evidence.
             outside = named_filer & spm_unit.project(all_named)
             for other in group_member_indices(person.spm_unit):
                 sibling = share_parent(first_id, second_id, other)
@@ -119,15 +120,19 @@ class is_fl_sr_activity_eligible(Variable):
                 separate = marital != marital[other]
                 non_parent |= (
                     (other >= 0)
-                    & primary[other]
-                    & ~primary
-                    & (tax == tax[other])
                     & ~married
                     & adult
                     & (
-                        (outside[other] & accounted_for)
-                        | (separate & sibling & (own == 0))
-                        | (no_children & (separate | named_filer[other]))
+                        outside[other]
+                        | (identified[other] & exhausted & ~identified)
+                        | (
+                            primary[other]
+                            & ~primary
+                            & (tax == tax[other])
+                            & separate
+                            & sibling
+                            & (own == 0)
+                        )
                     )
                 )
 
@@ -148,6 +153,14 @@ class is_fl_sr_activity_eligible(Variable):
                 )
             is_parent = where(spm_unit.project(student), is_parent, linked_parents)
             first, second = parents
+            # With two filers, a count covering every minor must include
+            # the child who names only the other filer. Subtract any
+            # grown children already identified by links.
+            minors = spm_unit.sum(~adult)
+            covers_minors = own - linked_child_count(person, year, adult)
+            partial_pair = spm_unit.any(child & names_filer & ~both_ids) & spm_unit.any(
+                is_parent & ~named & (covers_minors >= spm_unit.project(minors))
+            )
             linked_pair = spm_unit.any(
                 child
                 & (first >= 0)
@@ -163,9 +176,6 @@ class is_fl_sr_activity_eligible(Variable):
         adult = person("is_adult", year)
         dependent = adult & person("is_tax_unit_dependent", year)
         filer = adult & person("is_tax_unit_head_or_spouse", year)
-        remaining = person("own_children_in_household", year) - linked_child_count(
-            person, year
-        )
         unlinked = ~adult & ~has_parent_ids(person, year)
         home = person.household.reference_entity.members_entity_id
         one_home = (spm_unit.min(home) == spm_unit.max(home)) & (
@@ -174,15 +184,21 @@ class is_fl_sr_activity_eligible(Variable):
         # Counts include grown children. Without a partner entry, retain the
         # existing treatment when one adult could be the other's parent.
         age = person("age", year)
-        gap = abs(spm_unit.sum(age * filer) - spm_unit.sum(age * dependent))
+        # For two adults, twice the older age less both ages is their gap.
+        gap = 2 * spm_unit.max(age * adult) - spm_unit.sum(age * adult)
         partner = adult & person("is_unmarried_partner_of_household_head", year)
         shared = (
             one_home
             & (spm_unit.sum(adult) == 2)
-            & spm_unit.any(filer & (remaining > 0))
-            & spm_unit.any(dependent & (remaining > 0))
-            & spm_unit.any(unlinked & person("is_fl_sr_child_eligible", period))
-            & (spm_unit.sum(adult * remaining) > spm_unit.sum(unlinked))
+            & spm_unit.any(filer)
+            & (
+                (
+                    (spm_unit.sum(adult & (remaining > 0)) == 2)
+                    & spm_unit.any(unlinked & person("is_fl_sr_child_eligible", period))
+                    & (spm_unit.sum(adult * remaining) > spm_unit.sum(unlinked))
+                )
+                | (partial_pair & (spm_unit.sum(filer) == 2))
+            )
             & (spm_unit.any(partner) | (gap < PARENT_AGE_GAP))
             & ~spm_unit.any(adult & full_time_student)
         )
