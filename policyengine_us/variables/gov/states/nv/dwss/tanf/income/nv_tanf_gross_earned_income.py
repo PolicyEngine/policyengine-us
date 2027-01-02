@@ -130,6 +130,20 @@ class nv_tanf_exclude_outside_earnings(Variable):
         return adult & ~child & ~parent & (outside | determined)
 
 
+def nv_tanf_ssi_amount(person, period):
+    """Keep each person's SSI entry, including zero, or model their payment."""
+    amount = person("ssi", period)
+    entered = reported(person, "ssi", period)
+    if entered.all() or not entered.any():
+        return amount
+    # With mixed entries Core skips ssi.formula. Apply its take-up condition
+    # and replacement rule to the people who did not enter an amount.
+    takes_up = person("takes_up_ssi_if_eligible", period.this_year)
+    replaced = person("ny_safety_net_assistance_replaces_ssi", period)
+    modeled = where(takes_up & ~replaced, person("ssi_if_takes_up", period), 0)
+    return where(entered, amount, modeled)
+
+
 def nv_tanf_on_ssi(person, period):
     # A-323 and A-332, item 5, edition of November 2024.
     if period.start < (2024, 11, 1):
@@ -137,7 +151,7 @@ def nv_tanf_on_ssi(person, period):
     on_ssi = where(
         reported(person, "receives_ssi", period),
         person("receives_ssi", period),
-        person("ssi", period) > 0,
+        nv_tanf_ssi_amount(person, period) > 0,
     )
     # A-332, item 5: "ineligibility begins the first month following the recipient's
     # actual receipt of the SSI payment", so the month of the first payment counts.
@@ -147,7 +161,9 @@ def nv_tanf_on_ssi(person, period):
         # Entries for one year don't show December. Then SSI counts as paid before.
         return on_ssi & (paid_before | ~reported(person, "receives_ssi", month))
     return on_ssi & where(
-        reported(person, "receives_ssi", month), paid_before, person("ssi", month) > 0
+        reported(person, "receives_ssi", month),
+        paid_before,
+        nv_tanf_ssi_amount(person, month) > 0,
     )
 
 
