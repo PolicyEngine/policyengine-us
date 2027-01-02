@@ -1,11 +1,13 @@
 description: Above-the-line deductions disallowed in Massachusetts income tax.
 values:
   2001-01-01:
+    - net_operating_loss_deduction
     - loss_ald # (c)
     - traditional_ira_deduction # (f)
     - early_withdrawal_penalty # (h)
     - self_employment_tax_ald
   2018-01-01:
+    - net_operating_loss_deduction
     - loss_ald # (c)
     - traditional_ira_deduction # (f)
     - early_withdrawal_penalty # (h)
@@ -15,6 +17,7 @@ values:
     # it does not adopt 62(a)(22) (TIR 20-9, B(6)).
     - charitable_contributions_ald
   2026-01-01:
+    - net_operating_loss_deduction
     - loss_ald # (c)
     - traditional_ira_deduction # (f)
     - early_withdrawal_penalty # (h)

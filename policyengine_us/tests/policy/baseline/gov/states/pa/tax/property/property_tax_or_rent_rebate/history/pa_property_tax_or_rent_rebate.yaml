@@ -538,7 +538,9 @@
   # Annual spouse business income is $4,000 - $4,000 = $0. Removing
   # the $4,000 loss incurred before move-in leaves $4,000 for the
   # claimant, who counts $47,000 + $4,000 = $51,000. The spouse still
-  # counts their own full year and the claimant's $47,000.
+  # counts their own full year and the claimant's $47,000. Section 1303
+  # lets the spouse of someone 65 or older claim, and only this spouse is
+  # within the $50,080 limit: min(380, 2,000) = 380.
   # With only annual amounts and no reported timing, both count $47,000.
   input:
     people:
@@ -578,9 +580,9 @@
       c: {members: [annual_claimant, annual_spouse], state_code: PA}
   output:
     pa_property_tax_or_rent_rebate_income: [51_000, 47_000, 51_000, 47_000, 47_000, 47_000]
-    pa_property_tax_or_rent_rebate_eligible: [false, false, false, false, true, false]
-    pa_property_tax_or_rent_rebate: [0, 0, 0, 0, 380, 0]
-    state_property_tax_refunds: [0, 0, 0, 0, 380, 0]
+    pa_property_tax_or_rent_rebate_eligible: [false, true, false, true, true, false]
+    pa_property_tax_or_rent_rebate: [0, 380, 0, 380, 380, 0]
+    state_property_tax_refunds: [0, 380, 0, 380, 380, 0]
 
 - name: Case 16, joint return excludes the spouse's income before moving in.
   period: 2026

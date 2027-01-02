@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.geographic.county.county_str import (
     household_county_str,
 )
+from policyengine_us.variables.gov.states.pa.tax.property.property_tax_or_rent_rebate.pa_property_tax_or_rent_rebate_countable_rent import (
+    _shared_claim,
+)
 
 
 class pa_property_tax_or_rent_rebate(Variable):
@@ -23,7 +26,7 @@ class pa_property_tax_or_rent_rebate(Variable):
         rent_rebate_base = p.rent_rate * tax_unit(
             "pa_property_tax_or_rent_rebate_countable_rent", period
         )
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
+        _, _, _, property_tax = _shared_claim(tax_unit, period, parameters)
         base = p.amount.calc(income)
         rebate = min_(base, property_tax + rent_rebate_base)
         supplement = p.supplement

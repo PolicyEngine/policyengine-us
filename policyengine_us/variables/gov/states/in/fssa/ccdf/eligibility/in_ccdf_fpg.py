@@ -13,7 +13,7 @@ class in_ccdf_fpg(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.ccdf.income
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("in_ccdf_family_size", period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         annual_fpg = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
         return annual_fpg / MONTHS_IN_YEAR

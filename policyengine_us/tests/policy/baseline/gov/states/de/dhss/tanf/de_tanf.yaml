@@ -256,3 +256,235 @@
     # DSSM 4008.2: a $739 deficit gives a $369 grant.
     # The $1,000 standard is chosen to reach those deficits. Both are below $407.
     de_tanf: [301, 369]
+
+- name: Case 12, DSSM 4010 screens both parents and pays the mother in the due month.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      c: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      d: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 4_956}}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 4_968}}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      h: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_564}}
+      i: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      j: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_576}}
+      k: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      l: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 37_920}}
+    spm_units:
+      zero: {members: [a, b]}
+      below_old_limit: {members: [c, d]}
+      old_limit: {members: [e, f]}
+      below_need: {members: [g, h]}
+      at_need: {members: [i, j]}
+      at_gross: {members: [k, l]}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+      home5: {members: [i, j], state_code: {2026: DE}}
+      home6: {members: [k, l], state_code: {2026: DE}}
+  output:
+    # Annual wages / 12 give $0, $413, $414, $1,797, $1,798 and $3,160.
+    # Less up to $90 gives $0, $323, $324, $1,707, $1,708 and $3,070.
+    # Keep the model's strict comparisons at $3,160 gross and $1,708 net.
+    # Each qualifying mother has $0 income and receives $241.
+    de_tanf_gross_income_eligible: [true, true, true, true, true, false]
+    de_tanf_net_income_eligible: [true, true, true, true, false, false]
+    de_tanf: [241, 241, 241, 241, 0, 0]
+
+- name: Case 13, only the due-month applicant living with the identified father uses her own budget.
+  period: 2026-10
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+        tanf_gross_unearned_income: 50
+      father: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 4_968}}
+      early: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8}
+      partner: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      alone: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      applicant: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      unrelated: {age: {2026: 31}}
+    spm_units:
+      parents: {members: [mother, father]}
+      eighth: {members: [early, partner]}
+      single: {members: [alone]}
+      other: {members: [applicant, unrelated]}
+    households:
+      home1: {members: [mother, father], state_code: {2026: DE}}
+      home2: {members: [early, partner], state_code: {2026: DE}}
+      home3: {members: [alone], state_code: {2026: DE}}
+      home4: {members: [applicant, unrelated], state_code: {2026: DE}}
+  output:
+    # DSSM 4010 example 3. $414 - $90 + $50 = $374 < $1,708.
+    # Only her $50 reduces $241 to $191. Month eight fails the pregnancy
+    # test. The other units retain their ordinary one- and two-person caps.
+    de_tanf_due_month_couple: [true, false, false, false]
+    de_tanf: [191, 0, 241, 324]
+
+- name: Case 14, the grant takes the work expense, $30 and a third off the mother's wages.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_800}}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+      c: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      d: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_972}}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_440}}
+      h: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+    spm_units:
+      both_work: {members: [a, b]}
+      below_limit: {members: [c, d]}
+      at_limit: {members: [e, f]}
+      disregarded: {members: [g, h]}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+  output:
+    # Her wages are $150, $330, $331 and $120 a month. The applicant test
+    # takes $90 off. $60, $240 and $30 are below $241, and $241 is not.
+    # The first pair has $60 + $710 = $770 < $1,708.
+    # Grant: $241 - ($150 - $120) x 2/3 = $221, $241 - ($330 - $120) x 2/3
+    # = $101, and $241 - $0.
+    de_tanf: [221, 101, 0, 241]
+
+- name: Case 15, care for the father doesn't count in the due month.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 2_880}}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}, tanf_gross_unearned_income: 1_650}
+      c: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 2_880}}
+      d: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}, tanf_gross_unearned_income: 1_557}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_600}}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_600}}
+      h: {age: {2026: 31}, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}}
+    tax_units:
+      couple1: {members: [a, b]}
+      couple2: {members: [c, d]}
+      couple3: {members: [e, f]}
+      couple4: {members: [g, h]}
+    spm_units:
+      above_need: {members: [a, b]}
+      below_need: {members: [c, d]}
+      no_income: {members: [e, f]}
+      not_the_father: {members: [g, h]}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+  output:
+    # Each mother pays $175 a month. DSSM 4004.2(4) counts care for somebody
+    # who receives TANF, so only the ordinary couple deducts it.
+    de_tanf_dependent_care_deduction: [0, 0, 0, 175]
+    # $240 - $90 + $1,650 = $1,800 fails $1,708. With $1,557 it is $1,707.
+    # Grant: $241 - ($240 - $120) x 2/3 = $161 and $241 - $120 = $121.
+    # The ordinary couple has $300 - $90 - $175 = $35 < $324 and gets the
+    # full $324.
+    de_tanf: [0, 161, 121, 324]
+
+- name: Case 16, a couple with aid in September keeps the recipient test.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_600}}
+      c: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      d: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 21_600}}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 32_172}}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      h: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 32_184}}
+    spm_units:
+      had_aid: {members: [a, b], is_tanf_enrolled: {2026-09: true, 2026-10: false}}
+      first_application: {members: [c, d]}
+      below_need: {members: [e, f], is_tanf_enrolled: {2026-09: true, 2026-10: false}}
+      at_need: {members: [g, h], is_tanf_enrolled: {2026-09: true, 2026-10: false}}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+  output:
+    # The father earns $1,800, $1,800, $2,681 and $2,682 a month.
+    # Recipients: ($1,800 - $120) x 2/3 = $1,120, $1,707.3333 and $1,708
+    # against $1,708. First application: $1,800 - $90 = $1,710.
+    de_tanf: [241, 0, 241, 0]
+
+- name: Case 17, before October 2011 the father's entry leaves the ordinary standards.
+  period: 2011-09
+  absolute_error_margin: 0.01
+  input:
+    people: &people_2011
+      a: {age: {2011: 30}, is_pregnant: {2011: true}, current_pregnancy_month: 9}
+      b: {age: {2011: 31}, de_tanf_is_unborn_child_father: true}
+      c: {age: {2011: 30}, is_pregnant: {2011: true}, current_pregnancy_month: 9}
+      d: {age: {2011: 31}}
+    spm_units: &units_2011
+      entered: {members: [a, b], childcare_expenses: {2011: 0}}
+      blank: {members: [c, d], childcare_expenses: {2011: 0}}
+    households: &homes_2011
+      home1: {members: [a, b], state_code: {2011: DE}}
+      home2: {members: [c, d], state_code: {2011: DE}}
+  output:
+    # Two people: $270, and 75% of $14,710 / 12.
+    de_tanf_payment_standard: [270, 270]
+    de_tanf_standard_of_need: [919.375, 919.375]
+    de_tanf_gross_income_eligible: [true, true]
+
+- name: Case 18, from October 2011 the entered father leaves the mother's own $201.
+  period: 2011-10
+  input:
+    people: *people_2011
+    spm_units: *units_2011
+    households: *homes_2011
+  output:
+    de_tanf: [201, 270]
+
+- name: Case 19, SSI recipients and another family's total income beside the due-month budget.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, survivor_benefits: {2026: 600}}
+      b: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      c: {age: {2026: 34}, tanf_gross_unearned_income: 100}
+      d: {age: {2026: 8}}
+      e: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, receives_ssi: true}
+      f: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, receives_ssi: true}
+      g: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      h: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, receives_ssi: true, survivor_benefits: {2026: 6_000}}
+      i: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, receives_ssi: true}
+      j: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+    spm_units:
+      own_pension: {members: [a, b]}
+      enters_total: {members: [c, d]}
+      both_on_ssi: {members: [e, f]}
+      father_on_ssi: {members: [g, h]}
+      mother_on_ssi: {members: [i, j]}
+    households:
+      home1: {members: [a, b], state_code: {2026: DE}}
+      home2: {members: [c, d], state_code: {2026: DE}}
+      home3: {members: [e, f], state_code: {2026: DE}}
+      home4: {members: [g, h], state_code: {2026: DE}}
+      home5: {members: [i, j], state_code: {2026: DE}}
+  output:
+    # First: her $50 a month counts although the second family enters its total: $241 - $50.
+    # Second: $100 < $324 for two people, and ($1,353 - $100) / 2 is above $324.
+    # Third: DSSM 3028.1 leaves both out, so nobody is in the unit.
+    # Fourth: his $500 passes the $1,708 for three people, and she has no income: $241.
+    # Fifth: she gets SSI, so she has no budget of her own. With his $800 everybody
+    # counts, and $800 - $90 = $710 is above $324 for two people.
+    de_tanf_due_month_couple: [true, false, false, true, false]
+    de_tanf: [191, 324, 0, 241, 0]

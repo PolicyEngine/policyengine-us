@@ -265,3 +265,152 @@
     mi_fip_countable_income_for_benefit: 0
     mi_fip_resources_eligible: true
     mi_fip: 187
+
+- name: MI annual cash aid with support entered for the parent receiving SSI.
+  period: 2022
+  input:
+    people:
+      spouse: {age: 30}
+      parent: {age: 67, child_support_received: 30_800}
+      child2: {age: 12, child_support_for_beneficiary: 30_800}
+    marital_units:
+      adults: {members: [spouse, parent]}
+      child2: {members: [child2]}
+    tax_units:
+      unit: {members: [spouse, parent, child2]}
+    families:
+      family: {members: [spouse, parent, child2]}
+    spm_units:
+      unit: {members: [spouse, parent, child2]}
+    households:
+      home: {members: [spouse, parent, child2], state_code: MI}
+  output:
+    mi_fip: 0
+
+- name: MI annual cash aid with support entered for the child.
+  period: 2022
+  input:
+    people:
+      spouse: {age: 30}
+      parent: {age: 67}
+      child2: {age: 12, child_support_received: 30_800}
+    marital_units:
+      adults: {members: [spouse, parent]}
+      child2: {members: [child2]}
+    tax_units:
+      unit: {members: [spouse, parent, child2]}
+    families:
+      family: {members: [spouse, parent, child2]}
+    spm_units:
+      unit: {members: [spouse, parent, child2]}
+    households:
+      home: {members: [spouse, parent, child2], state_code: MI}
+  output:
+    mi_fip: 0
+
+- name: Michigan leaves mixed support with the SSI parent when one beneficiary is outside the grant
+  period: 2026
+  input: &mi_support_family
+    people:
+      parent:
+        age: 67
+        child_support_received: 8_640
+        mi_fip_direct_child_support: &mi_monthly_360
+          2026-01: 360
+          2026-02: 360
+          2026-03: 360
+          2026-04: 360
+          2026-05: 360
+          2026-06: 360
+          2026-07: 360
+          2026-08: 360
+          2026-09: 360
+          2026-10: 360
+          2026-11: 360
+          2026-12: 360
+        mi_fip_voluntary_child_support: *mi_monthly_360
+      child: &mi_supported_child {age: 11, child_support_for_beneficiary: 4_320}
+      sibling: &mi_ssi_sibling {age: 5, meets_ssi_disability_criteria: true, child_support_for_beneficiary: 4_320}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: MI}
+  output:
+    # The annual shares do not identify who receives voluntary support.
+    mi_fip: 2_244  # 12 x $187
+
+- name: Michigan excludes all direct support paid to the participating child
+  period: 2026
+  input:
+    <<: *mi_support_family
+    people:
+      parent: &mi_support_parent {age: 67, child_support_received: 8_640}
+      child:
+        <<: *mi_supported_child
+        mi_fip_child_support: *mi_monthly_360
+        mi_fip_direct_child_support: *mi_monthly_360
+      sibling:
+        <<: *mi_ssi_sibling
+        mi_fip_child_support: *mi_monthly_360
+        mi_fip_voluntary_child_support: *mi_monthly_360
+  output:
+    mi_fip: 2_244  # 12 x $187
+
+- name: Michigan counts the participating child's own voluntary support above the disregard
+  period: 2026
+  input:
+    <<: *mi_support_family
+    people:
+      parent: *mi_support_parent
+      child:
+        <<: *mi_supported_child
+        mi_fip_child_support: *mi_monthly_360
+        mi_fip_direct_child_support: &mi_monthly_180
+          2026-01: 180
+          2026-02: 180
+          2026-03: 180
+          2026-04: 180
+          2026-05: 180
+          2026-06: 180
+          2026-07: 180
+          2026-08: 180
+          2026-09: 180
+          2026-10: 180
+          2026-11: 180
+          2026-12: 180
+        mi_fip_voluntary_child_support: *mi_monthly_180
+      sibling:
+        <<: *mi_ssi_sibling
+        mi_fip_child_support: *mi_monthly_360
+        mi_fip_direct_child_support: *mi_monthly_180
+        mi_fip_voluntary_child_support: *mi_monthly_180
+  output:
+    mi_fip: 684  # 12 x ($187 - ($180 - $50))
+
+- name: Michigan counts a share of ordinary support even with a sibling on SSI
+  period: 2026
+  input:
+    <<: *mi_support_family
+    people:
+      parent: *mi_support_parent
+      child: *mi_supported_child
+      sibling: *mi_ssi_sibling
+  output:
+    mi_fip: 0  # $360 exceeds $187.
+
+- name: Michigan moves mixed support when all receipts belong to the participating child
+  period: 2026
+  input:
+    <<: *mi_support_family
+    people:
+      parent:
+        age: 67
+        child_support_received: 4_320
+        mi_fip_direct_child_support: *mi_monthly_180
+        mi_fip_voluntary_child_support: *mi_monthly_180
+      child: *mi_supported_child
+      sibling: {age: 5, meets_ssi_disability_criteria: true}
+  output:
+    mi_fip: 684  # 12 x ($187 - ($180 - $50))

@@ -1,0 +1,312 @@
+# CCFAP II B 1 and CDD.1110 A.1.a.ii and A.5 require a service need
+# for each resident caretaker. At $24,000 the family share is zero.
+- name: The infant names only the worker and the spouse files separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income: 24_000, own_children_in_household: 1}
+      infant: &infant {age: 1, is_tax_unit_dependent: true, parent_1_id: 1, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      spouse: &spouse {age: 33, person_id: 2}
+    tax_units: &returns
+      family: &family {members: [worker, infant]}
+      separate: &separate {members: [spouse]}
+    marital_units: &married
+      couple: {members: [worker, spouse]}
+      baby: {members: [infant]}
+    spm_units:
+      unit: &unit {members: [worker, infant, spouse], spm_unit_assets: 0}
+    households:
+      house: &house {members: [worker, infant, spouse], state_code: VT}
+  output:
+    # The resident spouse lacks a service need, so $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: An absent second parent does not exempt the resident spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant: {<<: *infant, parent_2_id: 99}
+  output:
+    # The spouse still lacks a need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: The worker claims the infant without parent IDs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+  output:
+    # The claimant's spouse lacks a need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: The spouse earns one dollar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, employment_income: 1}
+  output:
+    # Both earn more than zero, $495 x 52 weeks.
+    vt_ccfap_meets_activity_test: {2026-06: true}
+    vt_child_care_subsidies: 25_740.0000
+
+- name: The spouse studies full time
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, is_full_time_college_student: true}
+  output:
+    # Work and study cover both caretakers, $495 x 52 weeks.
+    vt_ccfap_meets_activity_test: {2026-06: true}
+    vt_child_care_subsidies: 25_740.0000
+
+- name: The spouse has a disability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, is_disabled: true}
+  output:
+    # Work and disability cover both caretakers, $495 x 52 weeks.
+    vt_ccfap_meets_activity_test: {2026-06: true}
+    vt_child_care_subsidies: 25_740.0000
+
+- name: The family reports a qualifying activity such as job search
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, meets_ccdf_activity_test: true}
+  output:
+    # The reported need qualifies the unit, $495 x 52 weeks.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: The spouse is explicitly excluded from primary care all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse:
+        <<: *spouse
+        vt_ccfap_primary_caretaker_status:
+          2026-01: NOT_PRIMARY_CARETAKER
+          2026-02: NOT_PRIMARY_CARETAKER
+          2026-03: NOT_PRIMARY_CARETAKER
+          2026-04: NOT_PRIMARY_CARETAKER
+          2026-05: NOT_PRIMARY_CARETAKER
+          2026-06: NOT_PRIMARY_CARETAKER
+          2026-07: NOT_PRIMARY_CARETAKER
+          2026-08: NOT_PRIMARY_CARETAKER
+          2026-09: NOT_PRIMARY_CARETAKER
+          2026-10: NOT_PRIMARY_CARETAKER
+          2026-11: NOT_PRIMARY_CARETAKER
+          2026-12: NOT_PRIMARY_CARETAKER
+  output:
+    # The sole caretaker works, $495 x 52 weeks.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: A sister in a separate marital unit lives with the worker
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units:
+      adult: {members: [worker]}
+      sister: {members: [spouse]}
+      baby: {members: [infant]}
+  output:
+    # The sister is not a caretaker, $495 x 52 weeks.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Neither spouse works
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: 0}
+  output:
+    # Neither caretaker has a need, $495 x 0 weeks.
+    vt_child_care_subsidies: 0.0000
+
+- name: The spouse lives elsewhere
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *family, spm_unit_assets: 0}
+      away: {<<: *separate, spm_unit_assets: 0}
+    households:
+      house: {<<: *family, state_code: VT}
+      elsewhere: {<<: *separate, state_code: VT}
+  output:
+    # The resident worker qualifies for $495 x 52, the spouse has no child.
+    vt_child_care_subsidies: [25_740.0000, 0.0000]
+
+- name: The worker's spouse stays home with a separate child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      spouse: {<<: *spouse, own_children_in_household: 1}
+      older: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 2}
+    tax_units:
+      family: *family
+      separate: {members: [spouse, older]}
+    marital_units:
+      <<: *married
+      student: {members: [older]}
+    spm_units:
+      unit: {members: [worker, infant, spouse, older], spm_unit_assets: 0}
+    households:
+      house: {members: [worker, infant, spouse, older], state_code: VT}
+  output:
+    # The spouse lacks a need and the older child stays home, $0 + $0.
+    vt_child_care_subsidies: 0.0000
+
+- name: January 2009 still requires just one working adult
+  period: 2009-01
+  input: &early
+    people:
+      worker: {age: {2009: 35}, person_id: {2009: 1}, employment_income: {2009: 24_000}, own_children_in_household: {2009: 1}}
+      infant:
+        age: {2009: 1}
+        is_tax_unit_dependent: {2009: true}
+        parent_1_id: {2009: 1}
+        childcare_hours_per_week: {2009: 40}
+        vt_ccfap_provider_type: {2009-01: LICENSED_CENTER, 2009-02: LICENSED_CENTER, 2009-03: LICENSED_CENTER}
+      spouse: {age: {2009: 33}, person_id: {2009: 2}}
+    tax_units: *returns
+    marital_units: *married
+    spm_units:
+      unit: {<<: *unit, spm_unit_assets: {2009: 0}}
+    households:
+      house: {<<: *house, state_code: {2009: VT}}
+  output:
+    # One worker satisfies the pre-February test.
+    vt_ccfap_meets_activity_test: true
+
+- name: February 2009 retains the rule in effect at the start of the month
+  period: 2009-02
+  input: *early
+  output:
+    # February 1 precedes February 9, so one worker still suffices.
+    vt_ccfap_meets_activity_test: true
+
+- name: March 2009 requires both caretakers to have a service need
+  period: 2009-03
+  input: *early
+  output:
+    # In the first full month after February 9, only one of two qualifies.
+    vt_ccfap_meets_activity_test: false
+
+- name: The worker lives alone with the infant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {worker: *worker, infant: *infant}
+    tax_units: {family: *family}
+    marital_units:
+      parent: {members: [worker]}
+      baby: {members: [infant]}
+    spm_units:
+      unit: {<<: *family, spm_unit_assets: 0}
+    households:
+      house: {<<: *family, state_code: VT}
+  output:
+    # The only caretaker works, $495 x 52 weeks.
+    vt_child_care_subsidies: 25_740.0000
+
+- name: Married couple first, siblings second and single parent last
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      sibling: &sibling {<<: *worker, person_id: 3}
+      child: &child {<<: *infant, parent_1_id: 3}
+      sister: &sister {<<: *spouse, person_id: 4}
+      single: &single {<<: *worker, person_id: 5}
+      baby: &baby {<<: *infant, parent_1_id: 5}
+    tax_units:
+      <<: *returns
+      siblings: &siblings {members: [sibling, child]}
+      relative: &relative {members: [sister]}
+      alone: &alone {members: [single, baby]}
+    marital_units:
+      <<: *married
+      sibling: &one {members: [sibling]}
+      child: &two {members: [child]}
+      sister: *relative
+      single: &three {members: [single]}
+      youngest: &four {members: [baby]}
+    spm_units:
+      married: *unit
+      siblings: &second {members: [sibling, child, sister], spm_unit_assets: 0}
+      alone: &third {<<: *alone, spm_unit_assets: 0}
+    households:
+      married: *house
+      siblings: &second_home {members: [sibling, child, sister], state_code: VT}
+      alone: &third_home {<<: *alone, state_code: VT}
+  output:
+    # Only the married home fails, the others each get $495 x 52.
+    vt_child_care_subsidies: [0.0000, 25_740.0000, 25_740.0000]
+
+- name: Single parent first, siblings second and married couple last
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: *single
+      baby: *baby
+      sibling: *sibling
+      child: *child
+      sister: *sister
+      worker: *worker
+      infant: *infant
+      spouse: *spouse
+    tax_units:
+      alone: *alone
+      siblings: *siblings
+      relative: *relative
+      family: *family
+      separate: *separate
+    marital_units:
+      single: *three
+      youngest: *four
+      sibling: *one
+      child: *two
+      sister: *relative
+      couple: {members: [worker, spouse]}
+      baby: {members: [infant]}
+    spm_units:
+      alone: *third
+      siblings: *second
+      married: *unit
+    households:
+      alone: *third_home
+      siblings: *second_home
+      married: *house
+  output:
+    # Two awards of $495 x 52, then zero for the unmet need.
+    vt_child_care_subsidies: [25_740.0000, 25_740.0000, 0.0000]

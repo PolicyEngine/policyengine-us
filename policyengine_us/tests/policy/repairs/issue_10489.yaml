@@ -1,0 +1,291 @@
+- name: A named payer cannot deduct care from the other earner's wages.
+  period: 2025-05
+  input:
+    people:
+      payer:
+        age: {2025: 30}
+        employment_income_before_lsr: {2025: 3_000}
+        weekly_hours_worked_before_lsr: {2025: 20}
+        ma_tafdc_dependent_care_payer: true
+        ma_tafdc_work_related_expense_deduction: 200
+        ma_tafdc_full_disregard_months: {2025: 6}
+      other:
+        age: {2025: 31}
+        employment_income_before_lsr: {2025: 14_400}
+        weekly_hours_worked_before_lsr: {2025: 20}
+        ma_tafdc_work_related_expense_deduction: 200
+        ma_tafdc_full_disregard_months: {2025: 0}
+      baby:
+        age: {2025: 1}
+        ma_tafdc_work_related_expense_deduction: 0
+    tax_units:
+      t: {members: [payer, other, baby]}
+    spm_units:
+      s:
+        members: [payer, other, baby]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 3_600}
+        is_tanf_enrolled: true
+    households:
+      h: {members: [payer, other, baby], state_code: {2025: MA}}
+  output:
+    # 704.275(A): min(300, 100). Only 250 - 200 = 50 is usable.
+    ma_tafdc_dependent_care_deduction: 100
+    # 0 + (1,200 - 200) exceeds the 901 standard.
+    ma_tafdc_earned_income_after_deductions: 1_000
+    ma_tafdc_potential_main_benefit: 0
+    # 704.281: the other earner has exhausted the six months, so
+    # (1,200 - 200) x 50% counts without the payer's unused care.
+    ma_tafdc_countable_earned_income: [0, 500, 0]
+
+- name: Unrelated families at weekly hours boundaries and one with no hours entry.
+  period: 2025-01
+  input:
+    people:
+      p0: {age: 30, weekly_hours_worked_before_lsr: 0, ma_tafdc_dependent_care_payer: true}
+      c0: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+      p1: {age: 30, weekly_hours_worked_before_lsr: 1}
+      c1: {age: 2, pre_subsidy_childcare_expenses: 3_600}
+      p10: {age: 30, weekly_hours_worked_before_lsr: 10}
+      c10: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+      p11: {age: 30, weekly_hours_worked_before_lsr: 11}
+      c11: {age: 2, pre_subsidy_childcare_expenses: 3_600}
+      p20: {age: 30, weekly_hours_worked_before_lsr: 20}
+      c20: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+      p21: {age: 30, weekly_hours_worked_before_lsr: 21}
+      c21: {age: 2, pre_subsidy_childcare_expenses: 3_600}
+      p30: {age: 30, weekly_hours_worked_before_lsr: 30}
+      c30: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+      p31: {age: 30, weekly_hours_worked_before_lsr: 31}
+      c31: {age: 2, pre_subsidy_childcare_expenses: 3_600}
+      parent: {age: 30, roomer_income: 9_600}
+      child: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+    tax_units:
+      t0: {members: [p0, c0]}
+      t1: {members: [p1, c1]}
+      t10: {members: [p10, c10]}
+      t11: {members: [p11, c11]}
+      t20: {members: [p20, c20]}
+      t21: {members: [p21, c21]}
+      t30: {members: [p30, c30]}
+      t31: {members: [p31, c31]}
+      t: {members: [parent, child]}
+    spm_units:
+      s0: {members: [p0, c0]}
+      s1: {members: [p1, c1]}
+      s10: {members: [p10, c10]}
+      s11: {members: [p11, c11]}
+      s20: {members: [p20, c20]}
+      s21: {members: [p21, c21]}
+      s30: {members: [p30, c30]}
+      s31: {members: [p31, c31]}
+      s: {members: [parent, child]}
+    households:
+      h0: {members: [p0, c0], state_code: MA}
+      h1: {members: [p1, c1], state_code: MA}
+      h10: {members: [p10, c10], state_code: MA}
+      h11: {members: [p11, c11], state_code: MA}
+      h20: {members: [p20, c20], state_code: MA}
+      h21: {members: [p21, c21], state_code: MA}
+      h30: {members: [p30, c30], state_code: MA}
+      h31: {members: [p31, c31], state_code: MA}
+      h: {members: [parent, child], state_code: MA}
+  output:
+    # 704.275(A): $300 exceeds each age-specific cap. The table starts
+    # at one hour, so both zero and blank hours use min($300, $50).
+    ma_tafdc_dependent_care_deduction: [50, 44, 50, 88, 100, 132, 150, 175, 50]
+
+- name: Two payers share actual costs with roomer income excluded from available wages.
+  period: 2025-05
+  input:
+    people:
+      first:
+        age: {2025: 30}
+        weekly_hours_worked_before_lsr: {2025: 20}
+        employment_income_before_lsr: {2025: 2_640}
+        roomer_income: {2025: 9_600}
+        ma_tafdc_dependent_care_payer: true
+        ma_tafdc_work_related_expense_deduction: 200
+      second:
+        age: {2025: 31}
+        weekly_hours_worked_before_lsr: {2025: 20}
+        employment_income_before_lsr: {2025: 12_000}
+        ma_tafdc_dependent_care_payer: true
+        ma_tafdc_work_related_expense_deduction: 200
+      child:
+        age: {2025: 1}
+        pre_subsidy_childcare_expenses: {2025: 960}
+        ma_tafdc_work_related_expense_deduction: 0
+    tax_units:
+      t: {members: [first, second, child]}
+    spm_units:
+      s: {members: [first, second, child]}
+    households:
+      h: {members: [first, second, child], state_code: {2025: MA}}
+  output:
+    # 704.275: $80 actual cost is below $100. Of $40 each, only
+    # $20 is usable by the first payer. Net roomer income is $600.
+    ma_tafdc_dependent_care_deduction: 80
+    # 600 + (220 - 200 - 20) + (1,000 - 200 - 40).
+    ma_tafdc_earned_income_after_deductions: 1_360
+
+- name: A payer has three months of full disregard and the other earner has none left.
+  period: 2025-05
+  input:
+    people:
+      payer:
+        age: {2025: 30}
+        employment_income_before_lsr: {2025: 12_000}
+        weekly_hours_worked_before_lsr: {2025: 20}
+        ma_tafdc_dependent_care_payer: true
+        ma_tafdc_full_disregard_months: {2025: 3}
+      other:
+        age: {2025: 32}
+        employment_income_before_lsr: {2025: 12_000}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        ma_tafdc_full_disregard_months: {2025: 0}
+      baby:
+        age: {2025: 1}
+        pre_subsidy_childcare_expenses: {2025: 3_600}
+    tax_units:
+      t: {members: [payer, other, baby]}
+    spm_units:
+      s: {members: [payer, other, baby]}
+    households:
+      h: {members: [payer, other, baby], state_code: {2025: MA}}
+  output:
+    # 704.281 and 704.275: (1,000 - 200) x 50% = 400 each.
+    # Only the payer gets care, so (400 - 100) x 9/12 versus 400.
+    ma_tafdc_countable_earned_income: [225, 400, 0]
+
+- name: Blank and zero hours keep the first care band beside parents working 10 and 20 hours.
+  period: 2025-05
+  input:
+    people:
+      blank: &worker
+        age: {2025: 35}
+        employment_income_before_lsr: {2025: 9_600}
+      baby: &infant
+        age: {2025: 1}
+        pre_subsidy_childcare_expenses: {2025: 3_600}
+      p0: {<<: *worker, weekly_hours_worked_before_lsr: {2025: 0}}
+      c0: {<<: *infant, weekly_hours_worked_before_lsr: {2025: 0}}
+      p10: {<<: *worker, weekly_hours_worked_before_lsr: {2025: 10}}
+      c10: *infant
+      p20: {<<: *worker, weekly_hours_worked_before_lsr: {2025: 20}}
+      c20: *infant
+    tax_units: &four_families
+      t: {members: [blank, baby]}
+      t0: {members: [p0, c0]}
+      t10: {members: [p10, c10]}
+      t20: {members: [p20, c20]}
+    spm_units: *four_families
+    households:
+      h: {members: [blank, baby], state_code: {2025: MA}}
+      h0: {members: [p0, c0], state_code: {2025: MA}}
+      h10: {members: [p10, c10], state_code: {2025: MA}}
+      h20: {members: [p20, c20], state_code: {2025: MA}}
+  output:
+    # 704.275(A): $3,600 / 12 exceeds both the $50 and $100 caps.
+    ma_tafdc_dependent_care_deduction: [50.0000, 50.0000, 50.0000, 100.0000]
+    # 704.281: ((800 - 200) x 50% - care) x 6/12. Children earn zero.
+    ma_tafdc_countable_earned_income: [125.0000, 0.0000, 125.0000, 0.0000, 125.0000, 0.0000, 100.0000, 0.0000]
+    # May standard of $753 less $125 or $100.
+    ma_tafdc_potential_main_benefit: [628.0000, 628.0000, 628.0000, 653.0000]
+
+- name: A working parent with zero hours entered retains the first band all year.
+  period: 2025
+  input:
+    people: &single_parent
+      parent: &zero_hours
+        age: 35
+        employment_income_before_lsr: 9_600
+        weekly_hours_worked_before_lsr: 0
+      baby:
+        age: 1
+        pre_subsidy_childcare_expenses: 3_600
+        weekly_hours_worked_before_lsr: 0
+    tax_units: {t: {members: [parent, baby]}}
+    spm_units: {s: {members: [parent, baby]}}
+    households: {h: {members: [parent, baby], state_code: MA}}
+  output:
+    # 3 x 688 + 9 x 753 + 500 clothing - 6 x (300 - 50).
+    ma_tafdc: 7_841.0000
+
+- name: The higher earner works five hours and is the default payer.
+  period: 2025
+  input: &couple
+    people:
+      first: &first {age: 35, employment_income_before_lsr: 9_600, weekly_hours_worked_before_lsr: 5}
+      second: &second {age: 32, employment_income_before_lsr: 5_640, weekly_hours_worked_before_lsr: 30}
+      child: &child {age: 1, pre_subsidy_childcare_expenses: 2_880}
+    marital_units: {m: {members: [first, second]}}
+    tax_units: {t: {members: [first, second, child]}}
+    spm_units: {s: {members: [first, second, child]}}
+    households: {h: {members: [first, second, child], state_code: MA}}
+  output:
+    # 3 x 823 + 9 x 901 + 500 clothing = 11,078. After work expenses
+    # and 50% disregard, 11,078 - 6 x (300 - 50 + 135).
+    ma_tafdc: 8_768.0000
+
+- name: The named lower earner works thirty hours and can use only $135 of the $150 cap.
+  period: 2025
+  input:
+    <<: *couple
+    people: &named_payer
+      first: {<<: *first, ma_tafdc_dependent_care_payer: false}
+      second: {<<: *second, ma_tafdc_dependent_care_payer: true}
+      child: {<<: *child, ma_tafdc_dependent_care_payer: false}
+  output:
+    # 11,078 - 6 x (300 + max(135 - 150, 0)).
+    ma_tafdc: 9_278.0000
+
+- name: Zero hours for the higher earner leave thirty combined hours for the cap.
+  period: 2025
+  input:
+    <<: *couple
+    people: {first: *zero_hours, second: *second, child: *child}
+  output:
+    # 704.275(A): 30 hours gives $150. 11,078 - 6 x (300 - 150 + 135).
+    ma_tafdc: 9_368.0000
+
+- name: Naming a payer in the couple leaves the single parent's estimate intact.
+  period: 2025
+  input:
+    people:
+      <<: [*single_parent, *named_payer]
+    marital_units: {m: {members: [first, second]}}
+    tax_units: &two_families
+      t1: {members: [parent, baby]}
+      t2: {members: [first, second, child]}
+    spm_units: *two_families
+    households:
+      h1: {members: [parent, baby], state_code: MA}
+      h2: {members: [first, second, child], state_code: MA}
+  output:
+    # As alone, 9,341 - 6 x (300 - 50) and 11,078 - 6 x 300.
+    ma_tafdc: [7_841.0000, 9_278.0000]
+
+- name: The 2000 care deduction does not require a roomer expense rate.
+  period: 2000
+  input: &early_families
+    people:
+      adult: {age: 35}
+      parent: {age: 35, weekly_hours_worked_before_lsr: 15}
+      child: {age: 1, pre_subsidy_childcare_expenses: 3_600}
+    tax_units: &early_units
+      t1: {members: [adult]}
+      t2: {members: [parent, child]}
+    spm_units: *early_units
+    households:
+      h1: {members: [adult], state_code: MA}
+      h2: {members: [parent, child], state_code: MA}
+  output:
+    # No bill gives zero. At 15 hours, 12 x min(3,600 / 12, 100).
+    ma_tafdc_dependent_care_deduction: [0.0000, 1_200.0000]
+
+- name: The 2001 care deduction does not require a roomer expense rate.
+  period: 2001
+  input: *early_families
+  output:
+    # No bill gives zero. At 15 hours, 12 x min(3,600 / 12, 100).
+    ma_tafdc_dependent_care_deduction: [0.0000, 1_200.0000]

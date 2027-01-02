@@ -1,0 +1,94 @@
+- name: Illinois counts the carryforward for both senior programs
+  period: 2025
+  input:
+    state_code: IL
+    age: 67
+    employment_income: 40_000
+    net_operating_loss_carryforward_before_2018: 10_000
+  output:
+    il_scretd_household_income: 40_000.0000
+    il_bap_eligible: false
+
+- name: Illinois leaves a reported person AGI intact for Benefit Access
+  period: 2025
+  input:
+    state_code: IL
+    age: 67
+    adjusted_gross_income_person: 30_000
+    net_operating_loss_carryforward_before_2018: 10_000
+  output:
+    il_bap_eligible: true
+
+- name: Oregon counts the entire loss for retirement and only the excess for Kids Credit
+  period: 2025
+  input:
+    state_code: OR
+    age: 67
+    employment_income: 50_000
+    net_operating_loss_carryforward_before_2018: 25_000
+    or_agi: 25_000
+  output:
+    or_retirement_credit_disallowed_losses: 25_000.0000
+    or_retirement_credit_household_income: 50_000.0000
+    # 25,000 + (25,000 - 20,000).
+    or_ctc_qualifying_income: 30_000.0000
+
+- name: Utah includes operating losses alongside claimed capital carryovers
+  period: 2025
+  input:
+    state_code: UT
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+    total_long_term_capital_loss_carryover: 2_000
+    capital_gains: -2_000
+  output:
+    ut_homeowner_renter_relief_loss_carryforward: 12_000.0000
+
+- name: Vermont restores Schedule 1 line 8a for renters
+  period: 2025
+  input:
+    state_code: VT
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    vt_renter_credit_income: 50_000.0000
+
+- name: Minnesota restores the loss before applying homestead allowances
+  period: 2025
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    mn_homestead_credit_refund_household_income: 50_000.0000
+
+- name: Montana counts income before losses for elderly renters
+  period: 2025
+  input:
+    state_code: MT
+    age: 67
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: 50_000.0000
+
+- name: Wisconsin counts the restored loss once for homestead income
+  period: 2025
+  input:
+    state_code: WI
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    wi_homestead_income: 50_000.0000
+
+- name: Rhode Island keeps property tax income unchanged
+  period: 2025
+  input:
+    state_code: RI
+    age: 40
+    employment_income: 50_000
+    net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    ri_property_tax_household_income: 50_000.0000

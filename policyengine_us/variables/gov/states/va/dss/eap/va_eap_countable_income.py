@@ -24,7 +24,15 @@ class va_eap_countable_income(Variable):
         "prior month's income. If va_eap_last_fall_known is true, last year's income "
         "and twelve times last October's SSI count, and each member's monthly total "
         "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
-        "without that rounding. The weekly and biweekly conversions, roomer and "
+        "with the same C.5.a rounding from fall 2021 (benefit year 2022). "
+        "From benefit year 2017, complete va_eap_fuel_wages entries replace "
+        "benefit-year wages with pay for the month before application. If a "
+        "member's pay fell since, that member's other income and TANF count only "
+        "above the pay that was lost, because C.5.a.3 leaves out anticipated "
+        "income. "
+        "This governs both the 22VAC40-680-20 income test "
+        "and -30 points, without changing the annual cooling proxy. "
+        "The weekly and biweekly conversions, roomer and "
         "boarder profit rules and the other exemptions without an input are not "
         "modeled."
     )
@@ -38,7 +46,29 @@ class va_eap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         disabled = spm_unit.members("va_eap_disabled", period)
-        income = va_eap_income_after_deductions(spm_unit, period, parameters, disabled)
+        # C.5.a is dated June 2016, but the 150 percent income limit is dated
+        # May 2021. Before then the limit was 130 percent of the guideline,
+        # so benefit years up to 2021 keep the yearly sum.
+        income = va_eap_income_after_deductions(
+            spm_unit,
+            period,
+            parameters,
+            disabled,
+            round_monthly=period.last_year.start.year >= 2021,
+        )
+        if period.start.year >= 2017:
+            complete, wages = _fuel_wages(spm_unit, period, parameters)
+            if complete.any():
+                reported_income = va_eap_income_after_deductions(
+                    spm_unit,
+                    period,
+                    parameters,
+                    disabled,
+                    round_monthly=period.last_year.start.year >= 2021,
+                    monthly_wages=wages,
+                    before_benefit_year=True,
+                )
+                income = where(complete, reported_income, income)
         last_fall_known = spm_unit("va_eap_last_fall_known", period)
         if not last_fall_known.any():
             return income
@@ -52,6 +82,22 @@ class va_eap_countable_income(Variable):
         return where(last_fall_known, income_last_fall, income)
 
 
+def _fuel_wages(spm_unit, period, parameters):
+    """Pay reported for the month before the fuel application.
+
+    It counts only if every member with wages in the benefit year who was an
+    adult at the application, a year younger, has it.
+    """
+    person = spm_unit.members
+    wages = person("va_eap_fuel_wages", period)
+    p = parameters(period).gov.states.va.dss.eap.income
+    adult = person("age", period) - 1 >= p.child_earnings_age_limit
+    reported = adult & (wages >= 0)
+    earns = adult & (person("employment_income", period) > 0)
+    complete = spm_unit.any(reported) & ~spm_unit.any(earns & ~reported)
+    return complete, wages
+
+
 def _cents(amount):
     # Amounts are stored in 32 bits. Round each yearly amount to the cent in
     # 64 bits, so that a sum at a limit is exact.
@@ -59,10 +105,19 @@ def _cents(amount):
 
 
 def va_eap_income_after_deductions(
-    spm_unit, period, parameters, disabled, income_month=None, as_stored=False
+    spm_unit,
+    period,
+    parameters,
+    disabled,
+    income_month=None,
+    as_stored=False,
+    round_monthly=False,
+    monthly_wages=None,
+    before_benefit_year=False,
 ):
     # With income_month, that month's SSI and a twelfth of its year's other income
     # count, in whole dollars, times twelve. as_stored skips the rounding to cents.
+    # before_benefit_year: monthly_wages are from the fall before the benefit year.
     cents = np.asarray if as_stored else _cents
     p = parameters(period).gov.states.va.dss.eap
     person = spm_unit.members
@@ -73,6 +128,8 @@ def va_eap_income_after_deductions(
         # Manual C.5.a.1: "count regular income received in the calendar month
         # prior to the month of application". SSI is known by the month, the
         # other sources by the year.
+        if monthly_wages is not None and source == "employment_income":
+            return _cents(max_(monthly_wages, 0)) * MONTHS_IN_YEAR
         if income_month is not None and source == "ssi":
             return cents(person(source, income_month)) * MONTHS_IN_YEAR
         return max_(cents(person(source, year)), 0)
@@ -83,7 +140,9 @@ def va_eap_income_after_deductions(
         earned = earned + received(source)
     # Exemption 20: "Earned income (regardless of amount) of dependent
     # children under 18 years of age".
-    adult_earned = where(age >= p.income.child_earnings_age_limit, earned, 0)
+    age_then = age - 1 if before_benefit_year else age
+    adult = age_then >= p.income.child_earnings_age_limit
+    adult_earned = where(adult, earned, 0)
     # C.5.a.3 counts income received and C.5.a.4.b lists rental property
     # among the self-employment profit determinations, so each unearned
     # source is floored like the earned sources: a rental loss does not
@@ -94,14 +153,26 @@ def va_eap_income_after_deductions(
         # their months.
         unearned = unearned + received(source)
     member_income = adult_earned + unearned
-    if income_month is not None:
+    lost_pay = 0
+    if before_benefit_year:
+        # Manual C.5.a.3: "Anticipated receipt of earned or unearned income will
+        # not be used to determine eligibility." Jobless pay, a pension or TANF
+        # can begin once pay has fallen, and the year's amounts don't say when.
+        # So they count only above the pay that was lost.
+        wages_then = where(adult, received("employment_income"), 0)
+        wages_since = max_(cents(person("employment_income", period)), 0)
+        lost = max_(wages_then - wages_since, 0)
+        replaced = min_(member_income - wages_then, lost)
+        member_income = member_income - replaced
+        lost_pay = spm_unit.sum(lost - replaced)
+    if income_month is not None or round_monthly:
         # Manual C.5.a: "Each household member's total monthly income is
         # rounded to the nearest dollar amount", and fifty cents round up.
         monthly_income = cents(member_income) / MONTHS_IN_YEAR
         member_income = np.floor(monthly_income + 0.5) * MONTHS_IN_YEAR
     # TANF the household receives: the take-up-gated aggregate, which
     # includes va_tanf.
-    tanf = cents(spm_unit("tanf", year))
+    tanf = max_(cents(spm_unit("tanf", year)) - lost_pay, 0)
     gross_income = spm_unit.sum(member_income) + tanf
     # Manual B.6.b exemption 15 (Complete_Manual.pdf#page=30): "Medicare
     # Premiums when deducted from Social Security or Railroad Retirement

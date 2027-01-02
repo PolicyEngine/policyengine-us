@@ -1,0 +1,590 @@
+- name: April payment starts on the sixteenth unless already enrolled
+  period: 2026
+  input:
+    people:
+      applicant: {age: 35}
+      child: {age: 7}
+      enrolled: {age: 35}
+      second: {age: 7}
+      returning: {age: 35}
+      third: {age: 7}
+    spm_units:
+      new:
+        members: [applicant, child]
+        oh_owf_application_date: {2026-04: "2026-04-16"}
+      ongoing:
+        members: [enrolled, second]
+        is_tanf_enrolled: true
+        oh_owf_application_date: {2026-04: "2026-04-16"}
+      prior:
+        members: [returning, third]
+        oh_owf_application_date: {2026-04: "2026-04-16"}
+        oh_owf_cessation_date: {2026-04: "2026-03-01"}
+    households:
+      a: {members: [applicant, child], state_code: OH}
+      b: {members: [enrolled, second], state_code: OH}
+      c: {members: [returning, third], state_code: OH}
+  output:
+    # 8.5, 12 and 10.5 months at $521. Only the third family left in March.
+    oh_owf: [4428.50, 6252, 5470.50]
+
+- name: A March exit permits the continuing test on July 1 but not August 1
+  period: 2026
+  input:
+    people:
+      late:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      child: {age: 7}
+      timely:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      second: {age: 7}
+      new:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 600
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      third: {age: 7}
+    spm_units:
+      august:
+        members: [late, child]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-08: "2026-08-01"}
+        oh_owf_cessation_date: {2026-01: "2025-10-01", 2026-08: "2026-03-01"}
+      july:
+        members: [timely, second]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-01"}
+        oh_owf_cessation_date: {2026-01: "2025-10-01", 2026-07: "2026-03-01"}
+      february_exit:
+        members: [new, third]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-01"}
+        oh_owf_cessation_date: {2026-07: "2026-02-01"}
+    households:
+      a: {members: [late, child], state_code: OH}
+      b: {members: [timely, second], state_code: OH}
+      c: {members: [new, third], state_code: OH}
+  output:
+    # 2 or 8 months at $521 - $375. February exit leaves only $521 - $175.
+    oh_owf: [292, 1168, 346]
+
+- name: Four missed months preserve the January admission but five or seven do not
+  period: 2026
+  input:
+    people:
+      seven:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 800
+          2026-02: 1400
+          2026-03: 1400
+          2026-04: 1400
+          2026-05: 1400
+          2026-06: 1400
+          2026-07: 1400
+          2026-08: 1400
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      child: {age: 7}
+      four:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 800
+          2026-02: 1400
+          2026-03: 1400
+          2026-04: 1400
+          2026-05: 1400
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      second: {age: 7}
+      five:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 800
+          2026-02: 1400
+          2026-03: 1400
+          2026-04: 1400
+          2026-05: 1400
+          2026-06: 1400
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      third: {age: 7}
+    spm_units:
+      september:
+        members: [seven, child]
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+      june:
+        members: [four, second]
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+      july:
+        members: [five, third]
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+    households:
+      a: {members: [seven, child], state_code: OH}
+      b: {members: [four, second], state_code: OH}
+      c: {members: [five, third], state_code: OH}
+  output:
+    # January pays $521 - $275. Only June's return adds 7 x $146.
+    oh_owf: [246, 1268, 246]
+
+- name: An April application leaves a January return in another home unchanged
+  period: 2026
+  input:
+    people:
+      april: {age: 35}
+      child: {age: 7}
+      january:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      second: {age: 7}
+    spm_units:
+      new:
+        members: [april, child]
+        oh_owf_application_date: {2026-04: "2026-04-16"}
+      prior:
+        members: [january, second]
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+        oh_owf_cessation_date: {2026-01: "2025-10-01"}
+    households:
+      a: {members: [april, child], state_code: OH}
+      b: {members: [january, second], state_code: OH}
+  output:
+    oh_owf: [4428.50, 1752]
+
+- name: A January return listed first leaves another home's April start unchanged
+  period: 2026
+  input:
+    people:
+      january:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+      second: {age: 7}
+      april: {age: 35}
+      child: {age: 7}
+    spm_units:
+      prior:
+        members: [january, second]
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+        oh_owf_cessation_date: {2026-01: "2025-10-01"}
+      new:
+        members: [april, child]
+        oh_owf_application_date: {2026-04: "2026-04-16"}
+    households:
+      b: {members: [january, second], state_code: OH}
+      a: {members: [april, child], state_code: OH}
+  output:
+    oh_owf: [1752, 4428.50]
+
+- name: In 2026 a child count alone does not add a third member
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 54, person_id: 1}
+      parent: {age: 28, person_id: 2, parent_1_id: 1, own_children_in_household: 1}
+      child: {age: 6, person_id: 3, parent_1_id: 99}
+    household: {state_code: OH}
+  output:
+    # Two members and no wages, 12 x $521.
+    oh_owf: 6252.0000
+
+- name: In 2026 a grown child on SSI can account for the worker's child count
+  period: 2026
+  input:
+    people:
+      relative: {age: 64, person_id: 1}
+      worker: {age: 43, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income: 21600}
+      adult: {age: 22, person_id: 3, parent_1_id: 97, receives_ssi: true}
+      child: {age: 8, person_id: 4, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      family: {members: [relative, child]}
+      worker_unit: {members: [worker]}
+      adult_unit: {members: [adult]}
+    household: {state_code: OH}
+  output:
+    # Relative and minor only, 12 x $521.
+    oh_owf: 6252.0000
+
+- name: In 2026 only the minor remains when the caring relative also receives SSI
+  period: 2026
+  input:
+    people:
+      relative: {age: 64, person_id: 1, receives_ssi: true}
+      worker: {age: 43, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income: 21600}
+      adult: {age: 22, person_id: 3, parent_1_id: 97, receives_ssi: true}
+      child: {age: 8, person_id: 4, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      family: {members: [relative, child]}
+      worker_unit: {members: [worker]}
+      adult_unit: {members: [adult]}
+    household: {state_code: OH}
+  output:
+    # Minor alone, 12 x $382.
+    oh_owf: 4584.0000
+
+- name: In 2026 a reported April exit preserves January through March before a June return
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 5400}
+      child: {age: 7}
+    spm_unit:
+      oh_owf_application_date: {2026-06: "2026-06-01"}
+      oh_owf_cessation_date: {2026-06: "2026-04-01"}
+    household: {state_code: OH}
+  output:
+    # ($450 - $250) / 2 = $100 counts. (3 + 7) x ($521 - $100).
+    oh_owf: 4210.0000
+
+- name: In 2026 a June application without an exit pays only June through December
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 5400}
+      child: {age: 7}
+    spm_unit:
+      oh_owf_application_date: {2026-06: "2026-06-01"}
+    household: {state_code: OH}
+  output:
+    # First application: 7 x ($521 - ($450 - $250) / 2) = $2,947.
+    # A returning family omitting its April 1 exit looks identical but is due
+    # 10 x $421 = $4,210, including January through March.
+    oh_owf: 2947.0000
+
+- name: In 2026 a March 1 exit preserves the continuing test through July 1
+  period: 2026
+  input:
+    people:
+      early: {age: 35, employment_income: 11520}
+      first: {age: 7}
+      timely: {age: 35, employment_income: 11520}
+      second: {age: 7}
+      late: {age: 35, employment_income: 11520}
+      third: {age: 7}
+    spm_units:
+      june:
+        members: [early, first]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-06: "2026-06-30"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-06: "2026-03-01"}
+      july_first:
+        members: [timely, second]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-01"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-07: "2026-03-01"}
+      july_second:
+        members: [late, third]
+        oh_owf_application_date: {2026-01: "2026-01-01", 2026-07: "2026-07-02"}
+        oh_owf_cessation_date: {2026-01: "2025-11-01", 2026-07: "2026-03-01"}
+    households:
+      a: {members: [early, first], state_code: OH}
+      b: {members: [timely, second], state_code: OH}
+      c: {members: [late, third], state_code: OH}
+  output:
+    # $521 - ($960 - $250) / 2 = $166. June 30 adds $166 / 30 to
+    # July 1's 8 x $166. On July 2, $960 exceeds the initial limit, leaving 2 x $166.
+    oh_owf: [1333.5333, 1328.0000, 332.0000]
+
+- name: In 2026 private care lets a working parent return in July after five months out
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 400, 2026-02: 2000, 2026-03: 2000, 2026-04: 2000, 2026-05: 2000, 2026-06: 2000, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_application_date: {2026-01: "2026-01-16", 2026-07: "2026-07-01"}
+        oh_owf_cessation_date: {2026-07: "2026-02-01"}
+        oh_owf_verified_private_child_care: {2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # January: ($521 - ($400 - $250) / 2) / 2 = $223.
+    # July: $1,000 - $300 = $700 <= $901.67, then 6 x ($521 - ($375 - $300)).
+    oh_owf: 2899.0000
+
+- name: In 2026 a working grandparent stays out of a group with the child's parent
+  period: 2026
+  input: &generations
+    people: &linked
+      grandparent: &grandparent {age: 54, person_id: 1, employment_income: 11064}
+      parent: {age: 28, person_id: 2, parent_1_id: 1}
+      child: &child {age: 6, person_id: 3, parent_1_id: 2}
+    tax_units: &returns
+      older: {members: [grandparent]}
+      younger: {members: [parent, child]}
+    spm_units: &june
+      family: {members: [grandparent, parent, child], oh_owf_application_date: {2026-06: "2026-06-01"}}
+    households:
+      home: {members: [grandparent, parent, child], state_code: OH}
+  output:
+    # Parent and child without income, June to December. 7 x $521.
+    oh_owf: 3647.0000
+
+- name: In 2026 a grandparent whom the parent doesn't name stays in the group
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *linked
+      parent: {age: 28, person_id: 2}
+  output:
+    # 7 x ($640 - ($922 - $250) / 2) = 7 x $304.
+    oh_owf: 2128.0000
+
+- name: In 2026 a grandparent who also raises a child without parents stays in the group
+  period: 2026
+  input:
+    people:
+      <<: *linked
+      cousin: {age: 9, person_id: 4, parent_1_id: 99}
+    tax_units:
+      older: {members: [grandparent, cousin]}
+      younger: {members: [parent, child]}
+    spm_units:
+      family: {members: [grandparent, parent, child, cousin], oh_owf_application_date: {2026-06: "2026-06-01"}}
+    households:
+      home: {members: [grandparent, parent, child, cousin], state_code: OH}
+  output:
+    # 7 x ($790 - ($922 - $250) / 2) = 7 x $454.
+    oh_owf: 3178.0000
+
+- name: In 2026 grandparents who file together both stay out
+  period: 2026
+  input:
+    people:
+      <<: *linked
+      spouse: {age: 56, person_id: 4}
+    tax_units:
+      older: {members: [grandparent, spouse]}
+      younger: {members: [parent, child]}
+    spm_units:
+      family: {members: [grandparent, parent, child, spouse], oh_owf_application_date: {2026-06: "2026-06-01"}}
+    households:
+      home: {members: [grandparent, parent, child, spouse], state_code: OH}
+  output:
+    # Parent and child without income, June to December. 7 x $521.
+    oh_owf: 3647.0000
+
+- name: In 2026 an application turned down in April starts nothing, beside one that was accepted
+  period: 2026
+  input:
+    people:
+      denied: &denied
+        age: 35
+        tanf_gross_earned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 1800, 2026-05: 400, 2026-06: 400, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}
+      child: {age: 8}
+      accepted: &accepted
+        age: 35
+        tanf_gross_earned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 400, 2026-11: 400, 2026-12: 400}
+      second: {age: 8}
+    spm_units:
+      a: &twice
+        members: [denied, child]
+        oh_owf_application_date: {2026-04: "2026-04-01", 2026-09: "2026-09-01"}
+      b: &again {<<: *twice, members: [accepted, second]}
+    households:
+      a: &first_home {members: [denied, child], state_code: OH}
+      b: &second_home {members: [accepted, second], state_code: OH}
+  output:
+    # $521 - ($400 - $250) / 2 = $446 from September, or from April. 4 and 9 months.
+    oh_owf: [1784.0000, 4014.0000]
+
+- name: In 2026 an accepted April application listed first leaves the denied one unpaid until September
+  period: 2026
+  input:
+    people:
+      accepted: *accepted
+      second: {age: 8}
+      denied: *denied
+      child: {age: 8}
+    spm_units: {b: *again, a: *twice}
+    households: {b: *second_home, a: *first_home}
+  output:
+    # 9 x $446 and 4 x $446.
+    oh_owf: [4014.0000, 1784.0000]
+
+- name: In 2026 a family turned down in January gets nothing when private care starts in February
+  period: 2026
+  input: &refused
+    people:
+      parent: {age: 35, employment_income: 12000}
+      child: {age: 7}
+    spm_unit: &care
+      oh_owf_application_date: {2026-01: "2026-01-01"}
+      oh_owf_verified_private_child_care: {2026-01: 0, 2026-02: 375, 2026-03: 375, 2026-04: 375, 2026-05: 375, 2026-06: 375, 2026-07: 375, 2026-08: 375, 2026-09: 375, 2026-10: 375, 2026-11: 375, 2026-12: 375}
+    household: {state_code: OH}
+  output:
+    # $1,000 > $881.25 in January. No later application.
+    oh_owf: 0
+
+- name: In 2026 the same family gets eleven months after a new application on February 1
+  period: 2026
+  input:
+    <<: *refused
+    spm_unit:
+      <<: *care
+      oh_owf_application_date: {2026-01: "2026-01-01", 2026-02: "2026-02-01"}
+  output:
+    # $1,000 - $375 = $625 <= $881.25. ($1,000 - $250) / 2 - $375 = $0. 11 x $521.
+    oh_owf: 5731
+
+- name: In 2026 a family turned down in April that never applies again gets nothing
+  period: 2026
+  input:
+    people:
+      denied: *denied
+      child: {age: 8}
+      accepted: *accepted
+      second: {age: 8}
+    spm_units:
+      a: &never_again {members: [denied, child], oh_owf_application_date: {2026-04: "2026-04-01"}}
+      b: &once {members: [accepted, second], oh_owf_application_date: {2026-04: "2026-04-01"}}
+    households: {a: *first_home, b: *second_home}
+  output:
+    # April's $1,800 is over the limit. The other family gets 9 x $446.
+    oh_owf: [0, 4014]
+
+- name: In 2026 the same two families in reverse order
+  period: 2026
+  input:
+    people:
+      accepted: *accepted
+      second: {age: 8}
+      denied: *denied
+      child: {age: 8}
+    spm_units: {b: *once, a: *never_again}
+    households: {b: *second_home, a: *first_home}
+  output:
+    oh_owf: [4014, 0]
+
+- name: In 2026 a worker laid off in April who applies on April 16 is paid from May
+  period: 2026
+  input: &laid_off
+    people:
+      worker: {age: 35, tanf_gross_earned_income: {2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child: {age: 8}
+    spm_unit:
+      oh_owf_application_date: {2026-04: "2026-04-16"}
+    household: {state_code: OH}
+  output:
+    # April's $1,800 is over the limit. The county has until May 16. 8 x $521.
+    oh_owf: 4168
+
+- name: In 2026 a second application in September shows that the one in April was turned down
+  period: 2026
+  input:
+    <<: *laid_off
+    spm_unit:
+      oh_owf_application_date: {2026-04: "2026-04-16", 2026-09: "2026-09-01"}
+  output:
+    # 4 x $521.
+    oh_owf: 2084
+
+- name: In 2026 a grandparent's link leaves the spouse's other home unchanged
+  period: 2026-01
+  input:
+    people:
+      a: &first_spouse {age: {2026: 60}, person_id: {2026: 1}}
+      daughter: &daughter {age: {2026: 35}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child: &grandchild {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      b: &second_spouse {age: {2026: 60}, person_id: {2026: 4}}
+      on_ssi: &on_ssi {age: {2026: 33}, person_id: {2026: 5}, parent_1_id: {2026: 4}, receives_ssi: {2026: true}}
+      second: &other_grandchild {age: {2026: 7}, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &three_returns
+      couple: {members: [a, b]}
+      first: {members: [daughter, child]}
+      other: {members: [on_ssi, second]}
+    spm_units:
+      home_a: &unit_a {members: [a, daughter, child]}
+      home_b: &unit_b {members: [b, on_ssi, second]}
+    households:
+      home_a: &home_a {members: [a, daughter, child], state_code: {2026: OH}}
+      home_b: &home_b {members: [b, on_ssi, second], state_code: {2026: OH}}
+  output:
+    # Mother and child in the first home, grandparent and child in the second.
+    oh_owf: [521, 521]
+
+- name: In 2026 the spouse's home comes first
+  period: 2026-01
+  input:
+    people:
+      b: *second_spouse
+      on_ssi: *on_ssi
+      second: *other_grandchild
+      a: *first_spouse
+      daughter: *daughter
+      child: *grandchild
+    tax_units: *three_returns
+    spm_units: {home_b: *unit_b, home_a: *unit_a}
+    households: {home_b: *home_b, home_a: *home_a}
+  output:
+    oh_owf: [521, 521]
