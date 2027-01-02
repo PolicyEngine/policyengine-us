@@ -46,66 +46,70 @@ class nm_works_benefit_group_member(Variable):
     )
 
     def formula(person, period):
-        return pregnancy_roster(person, period)
+        return default_roster(person, period)
 
     def formula_2024_07_01(person, period):
-        year = period.this_year
-        child = person("nm_works_dependent_child_eligible", period)
-        adult = person("age_in_month", period) >= 18
-        parent = parents_in_unit(person, year, child)
-        counted_child = child & only_child_at_home(person, period)
-        parent |= ~counted_child & person.spm_unit.any(counted_child)
-        grandparent = parents_in_unit(person, year, parent & adult)
-        # A second generation link does not displace another child's parent.
-        unlinked = person("own_children_in_household", year) > linked_child_count(
-            person, year
-        )
-        first, second = co_resident_parent_indices(person, year)
-        unit = person.spm_unit
-        units = unit.reference_entity.members_entity_id
-        linked = ((first >= 0) & (units[first] == units)) | (
-            (second >= 0) & (units[second] == units)
-        )
-        # 27-2B-3(K) NMSA. The spouse of an eligible child's parent is a parent.
-        couple = person.marital_unit
-        pair = (couple.nb_persons() == 2) & (couple.min(units) == couple.max(units))
-        stepparent = pair & couple.any(parent)
-        relative = adult & ~parent & ~child & ~unlinked & ~stepparent
-        # 8.102.400.11(B) applies to the relative and their spouse together.
-        spouse = pair & couple.any(grandparent & relative)
-        outside = relative & (grandparent | spouse)
-        unresolved = unit.any(
-            (child & ~linked & ~counted_child) | (adult & ~parent & ~child & ~outside)
-        )
+        return default_roster(person, period)
 
-        # 8.102.400.8 NMAC excludes undocumented participants.
-        status = person("immigration_status", year)
-        no_status = status == status.possible_values.UNDOCUMENTED
-        qualifying_child = unit.any(child & ~no_status)
-        sibling = child & no_status & qualifying_child
-        undocumented = sibling | (parent & adult & no_status)
-        if np.any(outside | undocumented):
-            cash = add(
-                person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
-            )
-            unit_cash = unit("spm_unit_cash_assets", year).astype(np.float64)
-            known_cash = np.rint(unit_cash * 100) == unit.sum(
-                np.rint(cash.astype(np.float64) * 100)
-            )
-            # 8.102.510.11(C) and (E) govern nonmembers' savings separately
-            # from the income deemed under 8.102.520.13 NMAC.
-            no_savings = (cash == 0) & (
-                unit("nm_works_available_real_estate_equity", period) == 0
-            )
-            # Without a child who can be a member nobody can form a group, so
-            # savings keep the existing result there.
-            leaves = undocumented & (
-                qualifying_child | ~unit.any(undocumented & ~no_savings)
-            )
-            outside = ~unresolved & known_cash & (outside | leaves)
-        pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
-        return where(
-            pregnancy_only,
-            pregnancy_roster(person, period),
-            ~outside,
+
+def default_roster(person, period):
+    if period.start < (2024, 7, 1):
+        return pregnancy_roster(person, period)
+    year = period.this_year
+    child = person("nm_works_dependent_child_eligible", period)
+    adult = person("age_in_month", period) >= 18
+    parent = parents_in_unit(person, year, child)
+    counted_child = child & only_child_at_home(person, period)
+    parent |= ~counted_child & person.spm_unit.any(counted_child)
+    grandparent = parents_in_unit(person, year, parent & adult)
+    # A second generation link does not displace another child's parent.
+    unlinked = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit
+    units = unit.reference_entity.members_entity_id
+    linked = ((first >= 0) & (units[first] == units)) | (
+        (second >= 0) & (units[second] == units)
+    )
+    # 27-2B-3(K) NMSA. The spouse of an eligible child's parent is a parent.
+    couple = person.marital_unit
+    pair = (couple.nb_persons() == 2) & (couple.min(units) == couple.max(units))
+    stepparent = pair & couple.any(parent)
+    relative = adult & ~parent & ~child & ~unlinked & ~stepparent
+    # 8.102.400.11(B) applies to the relative and their spouse together.
+    spouse = pair & couple.any(grandparent & relative)
+    outside = relative & (grandparent | spouse)
+    unresolved = unit.any(
+        (child & ~linked & ~counted_child) | (adult & ~parent & ~child & ~outside)
+    )
+
+    # 8.102.400.8 NMAC excludes undocumented participants.
+    status = person("immigration_status", year)
+    no_status = status == status.possible_values.UNDOCUMENTED
+    qualifying_child = unit.any(child & ~no_status)
+    sibling = child & no_status & qualifying_child
+    undocumented = sibling | (parent & adult & no_status)
+    if np.any(outside | undocumented):
+        cash = add(person, year, ["bank_account_assets", "stock_assets", "bond_assets"])
+        unit_cash = unit("spm_unit_cash_assets", year).astype(np.float64)
+        known_cash = np.rint(unit_cash * 100) == unit.sum(
+            np.rint(cash.astype(np.float64) * 100)
         )
+        # 8.102.510.11(C) and (E) govern nonmembers' savings separately
+        # from the income deemed under 8.102.520.13 NMAC.
+        no_savings = (cash == 0) & (
+            unit("nm_works_available_real_estate_equity", period) == 0
+        )
+        # Without a child who can be a member nobody can form a group, so
+        # savings keep the existing result there.
+        leaves = undocumented & (
+            qualifying_child | ~unit.any(undocumented & ~no_savings)
+        )
+        outside = ~unresolved & known_cash & (outside | leaves)
+    pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
+    return where(
+        pregnancy_only,
+        pregnancy_roster(person, period),
+        ~outside,
+    )

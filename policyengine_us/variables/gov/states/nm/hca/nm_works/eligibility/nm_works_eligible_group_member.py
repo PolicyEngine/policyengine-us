@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
+    default_roster,
     parents_in_unit,
 )
 
@@ -85,8 +86,8 @@ def case_member(person, period):
         & (person("own_children_in_household", year) == 0)
     )
     incomplete = unit.any(member & ~child) & unit.any(unknown)
-    # A home without any entry keeps everybody in an ordinary group.
-    ordinary = ~unit("nm_works_pregnancy_only", period)
+    # A home without any entry keeps its own roster.
+    ordinary = default_roster(person, period)
     unentered = where(unit.any(entered), required & ~on_ssi & ~incomplete, ordinary)
     return member | (~entered & unentered)
 
