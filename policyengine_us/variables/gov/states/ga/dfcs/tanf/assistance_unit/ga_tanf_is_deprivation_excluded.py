@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation 
     is_parent_of,
     is_second_parent_of,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -57,7 +58,9 @@ def _beside_named_parents(person, period, parameters, child):
 
     # A pregnant woman can have a case of her own. A stepparent beside a
     # parent who fails the citizenship rule keeps the previous treatment.
-    pregnant = person("current_pregnancies", year) > 0
+    pregnant = (person("current_pregnancies", year) > 0) | (
+        ~has_entry(person, "current_pregnancies", year) & person("is_pregnant", year)
+    )
     status = person("ga_tanf_immigration_status_eligible_person", period)
     couple = person.marital_unit
     open_case = couple.any(pregnant) | couple.any(parent & ~status)
