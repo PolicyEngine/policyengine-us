@@ -1,10 +1,10 @@
 """Medicare IRMAA's income lookback fallback and same-year income switch.
 
 The law sets IRMAA on MAGI from two years before the benefit year. When a
-household has no entry for that year or earlier, its first input year's MAGI
+tax unit has no entry for that year or earlier, its first input year's MAGI
 stands in, deflated to the lookback year (no source before 2015). With no
 entries the estimate uses the benefit year. Zero and non-income entries
-count, and an array supplied later counts for every household. The switch
+count, and an array supplied later counts for every tax unit. The switch
 gov.simulation.medicare_irmaa_uses_current_year_income sets the charges
 from the benefit year's own MAGI instead.
 
