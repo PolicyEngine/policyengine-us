@@ -3,9 +3,6 @@ from importlib import import_module
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
-from policyengine_us.variables.gov.states.va.dss.tanf.eligibility.va_tanf_child_immigration_eligible import (
-    _entered_zero_children,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -258,9 +255,8 @@ class in_tanf_unearned_income(Variable):
         # An entered count that the ids explain, grown children included, leaves
         # no other child.
         everyone = np.ones(person.count, dtype=bool)
-        counted = (own_count <= 0) | (
-            own_count > linked_child_count(person, year, everyone)
-        )
+        all_linked = linked_child_count(person, year, everyone)
+        counted = (own_count <= 0) | (own_count > all_linked)
         presumed = (
             (presumed | middle)
             & counted
@@ -269,14 +265,13 @@ class in_tanf_unearned_income(Variable):
             & (linked == 0)
             & ~elsewhere
         )
-        # A declining caretaker can confirm nonparent status with a zero
-        # child count. Websites also store false and zero for people who
-        # never declined aid, so those defaults alone cannot settle it.
+        # A declining caretaker's explicit denial needs no second answer
+        # unless a child count or a parent ID contradicts it.
         presumed &= ~(
             reported_false(person, "is_parent", year)
             & (
                 person.spm_unit.any(person("is_parent", year))
-                | (nonrecipient(person, period) & _entered_zero_children(person, year))
+                | (nonrecipient(person, period) & (own_count == 0) & (all_linked == 0))
             )
         )
         grandparent_home &= presumed

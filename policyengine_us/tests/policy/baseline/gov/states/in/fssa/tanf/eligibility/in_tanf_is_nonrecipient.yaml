@@ -71,3 +71,38 @@
     # is excluded all year, giving 12 x $248. The second adult opts out
     # only in February, so that family gets 11 x $409 + $248.
     in_tanf: [2976.0000, 4747.0000]
+
+- name: A declining aunt reports nonparent status without a child count beside three presumed or identified parents
+  period: 2026
+  input:
+    people:
+      aunt: &nonparent {age: 39, in_tanf_is_nonrecipient: true, tanf_gross_earned_income: 7_728, is_parent: false}
+      niece: *niece
+      unspecified: {age: 39, in_tanf_is_nonrecipient: true, tanf_gross_earned_income: 7_200}
+      child: *niece
+      counted: {<<: *nonparent, own_children_in_household: 1}
+      own: *niece
+      named: {<<: *nonparent, person_id: 99}
+      linked: {<<: *niece, parent_2_id: 99}
+    tax_units:
+      a: &explicit {members: [aunt, niece]}
+      b: &unknown {members: [unspecified, child]}
+      c: &count {members: [counted, own]}
+      d: &id {members: [named, linked]}
+    spm_units:
+      a: {<<: *explicit, is_tanf_enrolled: true}
+      b: {<<: *unknown, is_tanf_enrolled: true}
+      c: {<<: *count, is_tanf_enrolled: true}
+      d: {<<: *id, is_tanf_enrolled: true}
+    households:
+      a: {<<: *explicit, state_code: IN}
+      b: {<<: *unknown, state_code: IN}
+      c: {<<: *count, state_code: IN}
+      d: {<<: *id, state_code: IN}
+  output:
+    # FSSA 3450.45.05, 3450.45.10.05 and 3050.10.00. Exclude the aunt's
+    # $7,728 / 12 = $644 per month. Her niece gets 12 x $248 = $2,976.
+    # With no answer, assume a parent. $7,200 / 12 - $90 - $248 = $262.
+    # The count and ID each establish parenthood despite the denial.
+    # $644 - $90 - $248 = $306. Both $262 and $306 exceed $248, so $0.
+    in_tanf: [2976.0000, 0.0000, 0.0000, 0.0000]
