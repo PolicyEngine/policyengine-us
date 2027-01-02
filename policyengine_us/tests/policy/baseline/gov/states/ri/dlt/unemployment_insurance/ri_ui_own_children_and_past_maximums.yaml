@@ -976,7 +976,7 @@
       family: *six
       neighbor: &neighbor {members: [other, child]}
     households:
-      family: &family_home {<<: *six, state_code: RI}
+      family: &six_home {<<: *six, state_code: RI}
       neighbor: &neighbor_home {<<: *neighbor, state_code: RI}
   output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 21_190, 0]}
 
@@ -994,7 +994,7 @@
       d: *fourth_step
       e: *fifth_step
     tax_units: {neighbor: *neighbor, family: *six}
-    households: {neighbor: *neighbor_home, family: *family_home}
+    households: {neighbor: *neighbor_home, family: *six_home}
   output: {ri_ui: [21_190, 0, 25_246, 0, 0, 0, 0, 0]}
 
 # 26 * 777 = 20,202 and 26 * (777 + 38) = 21,190.
