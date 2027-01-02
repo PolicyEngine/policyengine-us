@@ -1030,7 +1030,7 @@
     # min(300, 280) * 52 = $14,560 and min(300, 216.78) * 52 = $11,272.56.
     nh_child_care_subsidies: [14_560, 11_272.56]
 
-- name: A grandparent entered as raising a grandchild keeps the smaller cost share
+- name: A grandparent entered as raising a grandchild owes no share on her wages
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1060,13 +1060,12 @@
       household_4: {members: [grandmother_4, child_4], state_code: NH}
   output:
     # He-C 6910.06(c)(5) leaves out her income, so the lawful payment is $250 * 52 =
-    # $13,000 for all four. The model still counts the income. The 2026 guideline for
-    # two people is $21,640, and 138% is $29,863.20: $0 and $5 a week all year, or
-    # $13,000 and (250 - 5) * 52 = $12,740.
+    # $13,000 for all four. Only the first two identify the caretaker.
+    # The 2026 guideline for two people is $21,640, and 138% is $29,863.20.
     # Without the entry she counts as a parent. The 2025 guideline, $21,150 and
     # $29,187.00 at 138%, applies until June: 26 * 245 + 26 * 250 = $12,870, and
-    # 7% * 29,500 / 12 / 4.33 = $39.74 gives 26 * 210.26 + 26 * 245 = $11,836.71.
-    nh_child_care_subsidies: [13_000, 12_740, 12_870, 11_836.71]
+    # 26 * (250 - 0.07 * 29,500 / 12 / 4.33) + 26 * 245 = $11,836.71.
+    nh_child_care_subsidies: [13_000, 13_000, 12_870, 11_836.71]
 
 - name: A second filer whom the child's ids don't name keeps the family at the smaller cost share
   period: 2026
@@ -1184,7 +1183,7 @@
     # 7% * 37,000 / 12 / 4.33 = $49.85 gives 26 * 200.15 + 26 * 245 = $11,574.00.
     nh_child_care_subsidies: [12_870, 11_574]
 
-- name: Three generations on one return keep the smaller cost share and the parent's service level
+- name: Three linked generations count the parent's income and hours and exclude the grandmother's wages
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1213,10 +1212,9 @@
   output:
     # Each child's id names the filer's grown daughter. He-C 6910.06(c)(1) leaves out
     # the grandmother's income: $13,000, $13,000 and 182.90 * 52 = $9,510.80, as the
-    # third daughter works 20 hours. The model still counts the income: $27,000 and
-    # $24,000 are below the 2026 guideline of $27,320 for three people, and $37,000 is
-    # below 138%, $37,701.60. $250 * 52, (250 - 5) * 52 and 182.90 * 52.
-    nh_child_care_subsidies: [13_000, 12_740, 9_510.80]
+    # third daughter works 20 hours. The mothers earn $10,000, $12,000 and $5,000,
+    # all below both guidelines. With no share the first two get $250 * 52 each.
+    nh_child_care_subsidies: [13_000, 13_000, 9_510.80]
 
 - name: Without ids, a dependent who may be the parent gives the same result
   period: 2026
@@ -1714,7 +1712,7 @@
     # (6 * 177.90 + 2 * 236.25 + 4 * 182.90) * 52 / 12 = $9,843.17.
     nh_child_care_subsidies: [9_843.17]
 
-- name: A father on the mother's return keeps the family at its earlier service level
+- name: A father identified on the mother's return sets the service level with his lower hours
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1736,11 +1734,10 @@
       household_2: {members: [mother_2, father_2, child_2], state_code: NH}
   output:
     # He-C 6910.07(q) uses the lowest hours of either parent, so the father's 10 hours
-    # make service part-time: 108.39 * 52 = $5,636.28. The model reads only the
-    # mother's 30.5 hours. They do not round up here: 216.78 * 52 = $11,272.56, not
-    # 280 * 52 = $14,560. The first child's ids name both parents. In the second family
-    # the father is 29 years older than the child.
-    nh_child_care_subsidies: [11_272.56, 11_272.56]
+    # make service part-time: 108.39 * 52 = $5,636.28. Both families earn $23,000
+    # and owe no share. Without ids only the mother's unrounded 30.5 hours count
+    # in the second family: 216.78 * 52 = $11,272.56.
+    nh_child_care_subsidies: [5_636.28, 11_272.56]
 
 - name: A dependent who is older than the filer may be the child's parent
   period: 2026

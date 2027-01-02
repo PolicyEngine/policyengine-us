@@ -1,5 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activity_eligible import (
+    activity_parents,
+    children_in_care,
+    reliable_ids,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_hours_apply import (
     _self_employment,
 )
@@ -7,40 +12,48 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level imp
     NHCCAPServiceLevel,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_member,
     assistance_group_size,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
     annual_countable_income,
+    excluded_relatives,
     monthly_income_and_override,
 )
 
 
-def _has_excluded_income(spm_unit, period, parameters):
-    """Whether countable income includes amounts that the rule may leave out.
-
-    He-C 6910.06(c)(1), (5) and (7) leave out the income of a grandparent, a
-    caretaker relative or a guardian, and a dependent student's earnings.
-    """
+def _keeps_earlier_steps(spm_unit, period, parameters):
+    """Preserve the earlier steps only for unresolved families."""
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     year = period.this_year
     person = spm_unit.members
-    earnings = person("employment_income", year) + add(
-        person, year, p.self_employment_sources
-    )
-    is_working_student = (
-        person("is_tax_unit_dependent", year)
-        & person("is_in_k12_school", year)
-        & (earnings != 0)
-    )
     age = person("age", year)
     is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    # He-C 6910.06(c) and 6910.07(j), (q): use the assistance group and
+    # countable income when the links or exclusions settle who counts.
+    care = children_in_care(person, period)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    named = (
+        reliable_ids(person, year) & (first != 0) & (second != 0) & (first != second)
+    )
+    resolved = (spm_unit.any(care) & ~spm_unit.any(care & ~named)) | spm_unit.any(
+        ~assistance_group_member(person, year)
+        | excluded_relatives(person, period)
+        | (activity_parents(spm_unit, period) != is_head_or_spouse)
+    )
     youngest_parent = spm_unit.min(where(is_head_or_spouse, age, np.inf))
     is_older_member = ~is_head_or_spouse & (age >= spm_unit.project(youngest_parent))
     has_income = add(person, year, p.earned_sources + p.sources) != 0
-    has_dependent_income = spm_unit.any(
-        is_working_student | (is_older_member & has_income)
+    # The student earnings rule handles unresolved pupils separately.
+    return (
+        ~resolved
+        & spm_unit.any(person("is_adult", year))
+        & (
+            spm_unit.any(is_older_member & has_income)
+            | _may_have_more_hours(spm_unit, period, parameters)
+        )
     )
-    return has_dependent_income | ~spm_unit("nh_ccap_filers_are_parents", period)
 
 
 def _may_have_more_hours(spm_unit, period, parameters):
@@ -112,9 +125,8 @@ class nh_ccap_cost_share(Variable):
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)
         annual_fpg = fpg(size, state_group, guideline_date, parameters)
-        keeps_earlier_steps = ~supplied & (
-            _has_excluded_income(spm_unit, period, parameters)
-            | _may_have_more_hours(spm_unit, period, parameters)
+        keeps_earlier_steps = ~supplied & _keeps_earlier_steps(
+            spm_unit, period, parameters
         )
         annual_fpg = where(
             keeps_earlier_steps, spm_unit("spm_unit_fpg", period.this_year), annual_fpg

@@ -775,3 +775,34 @@
   output:
     # $27,320 * 1.38 / 12 = $3,141.80 is still Step 2.
     nh_ccap_cost_share: 5
+
+- name: An excluded adult settles only their own family's January cost share
+  period: 2026-01
+  input:
+    people:
+      parent: &working_parent
+        age: {2026: 31}
+        employment_income: {2026: 21_400}
+        weekly_hours_worked_before_lsr: {2026: 28}
+      child: &young_child
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      outsider:
+        age: {2026: 27}
+        nh_ccap_assistance_group_member: {2026: false}
+      other_parent: *working_parent
+      other_child: *young_child
+    tax_units:
+      first: {members: [parent, child]}
+      separate: {members: [outsider]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child, outsider]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child, outsider], state_code: {2026: NH}}
+      second: {members: [other_parent, other_child], state_code: {2026: NH}}
+  output:
+    # He-C 6910.07(j) and 6910.18(a), (e). $21,150 < $21,400 < $29,187.
+    # Only the second family keeps the $21,640 guideline for uncertain hours.
+    nh_ccap_cost_share: [5.0000, 0.0000]
