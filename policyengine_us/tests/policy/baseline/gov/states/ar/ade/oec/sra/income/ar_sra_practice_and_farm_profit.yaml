@@ -879,3 +879,57 @@
   output:
     ar_sra_countable_income: [10134.7500, 0.0000]
     ar_sra: [0.0000, 770.0000]
+
+- <<: *case
+  name: SRA marked grandparent whose only child is the adult parent
+  input: &flagged_home
+    <<: *grown_daughter
+    people: &flagged_people
+      parent: &flagged_parent {<<: *daughter, is_parent: true}
+      child: &flagged_child {<<: *grandchild, is_parent: false}
+      relative: &flagged_farmer {<<: *grandfather, is_parent: true}
+  # FSU §§4.1, 4.3.6. The daughter accounts for 1 of 1 children.
+  # Only her $0 counts. $35 x 22 = $770, or $1,540 for Nov-Dec 2025
+  # and $770 x 12 = $9,240 in each of 2026 and 2027.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA marked grandparent with zero reported children and a linked daughter
+  input:
+    <<: *flagged_home
+    people:
+      <<: *flagged_people
+      relative: {<<: *flagged_farmer, own_children_in_household: 0}
+  # No unexplained child (0 < 1). Only the daughter's $0 counts, 22 x $35.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA marked grandparent with a second own child
+  input:
+    <<: *flagged_home
+    people:
+      <<: *flagged_people
+      relative: {<<: *flagged_farmer, own_children_in_household: 2}
+  # 2 - 1 = 1 unexplained child. $90,000 / 12 = $7,500 > $64,459.92 / 12.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA marked grandparent alongside a marked father without a count
+  input:
+    people:
+      <<: *flagged_people
+      mother: {<<: *marked_a, person_id: 4}
+      toddler: {<<: *flagged_child, person_id: 5, parent_1_id: 4}
+      father: {<<: *farmer, person_id: 6, is_parent: true, farm_operations_income: 90_000}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+      second: {members: [mother, toddler]}
+      fourth: {members: [father]}
+    spm_units: {family: *three_budget, second: *second_budget}
+    households: {home: *first_home, second: *second_home}
+  # First family, $0 income gives 22 x $35. The second family's only
+  # child is in care, so the father's $90,000 / 12 exceeds $64,459.92 / 12.
+  output:
+    ar_sra_countable_income: [0.0000, 7500.0000]
+    ar_sra: [770.0000, 0.0000]

@@ -50,7 +50,15 @@ def _raises_child(person, period):
     )
     # A parent flag identifies the missing parent only if there is just
     # one possible child. The attendee can be an adult at age 18.
-    possible_parent = ~minor & ~raises_child & ~child & person.spm_unit.any(open_slot)
+    # A reported count exceeding the links already established parenthood
+    # above. Otherwise a parent flag cannot add another child to that count.
+    possible_parent = (
+        ~minor
+        & ~raises_child
+        & ~child
+        & person.spm_unit.any(open_slot)
+        & ~reported(person, "own_children_in_household", year)
+    )
     parent_answer = reported(person, "is_parent", year)
     is_parent = person("is_parent", year)
     marked = (
@@ -60,10 +68,7 @@ def _raises_child(person, period):
         & is_parent
     )
     unresolved = (
-        possible_parent
-        & ~person.spm_unit.any(marked)
-        & (~parent_answer | is_parent)
-        & ~reported(person, "own_children_in_household", year)
+        possible_parent & ~person.spm_unit.any(marked) & (~parent_answer | is_parent)
     )
     # Keep profits that counted through another age-eligible minor when
     # the owner may also be a parent of the child in care (FSU §4.3.6).
