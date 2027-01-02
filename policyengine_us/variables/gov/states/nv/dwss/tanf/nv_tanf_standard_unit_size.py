@@ -102,7 +102,7 @@ class nv_tanf_standard_unit_size(Variable):
         excluded = ~meets_requirement | (outside & spm_unit.project(other_adult))
         # A-630.1.1 leaves out a child who isn't in the case, for example on SSI.
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        minor = person("age_in_month", period) < limit
+        minor = each_age_in_month(person, period) < limit
         excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
         on_ssi = nv_tanf_on_ssi(person, period)
         if period.start >= (2024, 11, 1):
@@ -210,8 +210,10 @@ def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):
     adult = each_age_in_month(person, period) >= adult_age
     child = person("nv_tanf_is_dependent_child", period)
     parent = person("nv_tanf_is_obligated_parent", period)
-    # A-332: a nonmember who meets the citizenship requirement is another payee.
-    # One who doesn't meet it may be the child's parent.
+    # A-332: a relative on SSI reporting no own children is also a payee.
+    # An identified parent still rules out the caregiver ceiling.
     member = person("nv_tanf_is_assistance_unit_member", period)
-    payee = ~member & person("nv_tanf_meets_immigration_requirement", period)
+    payee = (~member & person("nv_tanf_meets_immigration_requirement", period)) | (
+        nv_tanf_on_ssi(person, period) & nv_tanf_reports_no_children(person, period)
+    )
     return spm_unit.any(~outside & ((adult & ~child & ~payee) | parent))
