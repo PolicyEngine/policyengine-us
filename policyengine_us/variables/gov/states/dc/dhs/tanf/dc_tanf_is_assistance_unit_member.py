@@ -224,6 +224,25 @@ def dc_tanf_parent_entries(person, period, child):
     parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0))
     parent = parent_of_all | linked
     named = (children > 0) & ~home.any(parent_unknown)
+    # With one child and one resident parent named, an explicit parent
+    # entry can fill the remaining slot if only that child fits the age
+    # gap. This evidence is independent of who reports a contribution.
+    entered = (
+        person("is_parent", year)
+        & (own_children == 0)
+        & (linked_child_count(person, year) == 0)
+        & ~unrelated
+        & (younger == 1)
+        & (younger_children == 1)
+    )
+    pair = (
+        (children == 1)
+        & home.any(parent_unknown)
+        & home.any(linked)
+        & (home.sum(entered) == 1)
+    )
+    parent |= pair & entered
+    named |= pair
     others_named = named & ~child & ~parent
     return younger_children > 0, parent, others_named, one_family
 

@@ -17,8 +17,8 @@ class dc_tanf_household_member_contribution(Variable):
         "in kind don't count. Blank means that nobody has reported a contribution. "
         "If the model includes a possible giver in the unit, only the contribution "
         "above that adult's countable income after the child support disregard "
-        "and before child care costs counts. An identified parent or that "
-        "parent's spouse cannot be the giver."
+        "and before child care costs counts. Income of an identified parent "
+        "or of a spouse whom the model recognizes cannot offset the gift."
     )
     # An entry counts in its own month only.
     calculate_output = calculate_output_add

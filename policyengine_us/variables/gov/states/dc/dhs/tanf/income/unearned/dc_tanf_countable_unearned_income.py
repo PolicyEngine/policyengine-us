@@ -78,6 +78,15 @@ class dc_tanf_countable_unearned_income(Variable):
             related = children & ~dc_tanf_unrelated_child(person, period)
             _, shown, _, _ = dc_tanf_parent_entries(person, period, related)
             year = period.this_year
+            # A count can mean a grown daughter even when she is less than
+            # 15 years younger. If every child names both parents, use those
+            # links before deciding whose wages could cover the contribution.
+            open_slot = (person("parent_1_id", year) == 0) | (
+                person("parent_2_id", year) == 0
+            )
+            shown &= person.spm_unit.any(related & open_slot) | (
+                linked_child_count(person, year, related) > 0
+            )
             young = within_child_age_limit(person, period, parameters)
             # A minor filing separately can also identify a parent in the unit.
             shown |= linked_child_count(person, year, young & member) > 0

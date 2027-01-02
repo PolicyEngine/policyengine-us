@@ -320,3 +320,51 @@
       second: {members: [unrelated]}
       third: {members: [brother]}
   output: {dc_tanf: 6_036.0000}  # 12 x (803 - (360 - 160) - 100)
+
+- name: Grandmother of 49 counts her grown daughter without the daughter's parent ID
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, mother: *mother}
+  # Both IDs rule her out as the child's parent. Sections 4-205.15(d) and
+  # 4-205.22(b)(1) leave only her contribution, 12 x ($629 - $200).
+  output: {dc_tanf: 5_148.0000}
+
+# The only child names the mother and the father reports being a parent.
+# Sections 4-205.15(a), (d) and 4-205.22(b)(1) count the father's wages and
+# the brother's contribution separately, 12 x ($803 - ($360 - $160) - $100).
+- name: Entered father, mother reports the brother's contribution
+  period: 2026
+  input: &both_parents
+    people: &parents_people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 1_200}
+      child: *child
+      father: &entered_father {age: 36, person_id: 3, employment_income: 4_320, is_parent: true}
+      brother: {age: 34, person_id: 4}
+    tax_units:
+      family: {members: [mother, child]}
+      his: {members: [father]}
+      separate: {members: [brother]}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [child]}
+      third: {members: [father]}
+      fourth: {members: [brother]}
+    spm_units: {unit: &parents_home {members: [mother, child, father, brother]}}
+    households: {home: {<<: *parents_home, state_code: DC}}
+  output: {dc_tanf: 6_036.0000}
+
+- name: Entered father, father reports the brother's contribution
+  period: 2026
+  input:
+    <<: *both_parents
+    people:
+      <<: *parents_people
+      mother: &no_gift {<<: *mother, dc_tanf_household_member_contribution: 0}
+      father: {<<: *entered_father, dc_tanf_household_member_contribution: 1_200}
+  output: {dc_tanf: 6_036.0000}
+
+- name: Entered father, both parents are known even without a contribution
+  period: 2026
+  input: {<<: *both_parents, people: {<<: *parents_people, mother: *no_gift}}
+  output: {dc_tanf: 7_236.0000}  # 12 x ($803 - ($360 - $160)).
