@@ -141,3 +141,42 @@
     households: {three: *third, four: *extended_home}
   # Two and three members. 12 * (316, 403).
   output: {tanf: [3792.0000, 4836.0000]}
+
+- name: Family membership at eighteen with no school entry
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: {<<: *older, age: 18}}
+  # Possible student under § 171.21(a)(1)(i)(C)(I). Keep three, 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Family membership at eighteen after leaving secondary school
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: {<<: *older, age: 18, is_in_secondary_school: false}}
+  # No student exception under § 171.21(a)(1)(i)(C)(I). Two, 12 * 316 = 3,792.
+  output: {tanf: 3792.0000}
+
+- name: Family membership for a pregnant sixteen-year-old mother and her parent
+  period: 2026
+  input: &young_family
+    people: &young_people
+      mother: {age: 16, person_id: 1, parent_1_id: 3, is_pregnant: true}
+      baby: {age: 1, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 40, person_id: 3, employment_income: 30_000}
+    tax_units: {family: {members: [mother, baby]}, grand: {members: [grandmother]}}
+    spm_units: {one: &young_unit {members: [mother, baby, grandmother]}}
+    households: {one: {<<: [*young_unit, *philly]}}
+  # § 171.21(a)(1)(i)(B) includes the minor's parent. 30,000 / 12 - 90
+  # = 2,410 exceeds need of 587, so 2,500 exceeds the 403 grant. 12 * 0 = 0.
+  output: {tanf: 0.0000}
+
+- name: Family membership for an eighteen-year-old mother with no school entry
+  period: 2026
+  input:
+    <<: *young_family
+    people: {<<: *young_people, mother: {age: 18, person_id: 1, parent_1_id: 3}}
+  # Keep the possible student's parent under § 171.21(a)(1)(i)(B).
+  # 30,000 / 12 - 90 = 2,410 exceeds 587, so 2,500 exceeds 403. 12 * 0 = 0.
+  output: {tanf: 0.0000}

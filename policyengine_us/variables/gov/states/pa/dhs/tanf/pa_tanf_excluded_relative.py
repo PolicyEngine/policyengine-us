@@ -25,7 +25,17 @@ class pa_tanf_excluded_relative(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         eligible = person("is_person_demographic_tanf_eligible", period)
-        child = eligible & ~person("is_pregnant", period)
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        age = person("age", year)
+        in_school = person("is_in_secondary_school", period)
+        school_unknown = (
+            (age >= limit.non_student)
+            & (age < limit.student)
+            & ~reported(person, "is_in_secondary_school", year)
+        )
+        child = (
+            age < where(in_school, limit.student, limit.non_student)
+        ) | school_unknown
         parent = is_parent_of_child_in_spm_unit(
             person, year, child & has_parent_ids(person, year)
         )
@@ -53,5 +63,12 @@ class pa_tanf_excluded_relative(Variable):
             person("pa_tanf_gross_unearned_income", period) > 0
         )
         excluded = (sibling & childless) | (grandparent & has_income & ~extra_children)
+        # A blank school entry at 18 does not show that the sibling left secondary school.
         # The existing SSI exclusion already removes recipients from size.
-        return excluded & ~eligible & ~parent & ~receives_ssi(person, period)
+        return (
+            excluded
+            & ~eligible
+            & ~school_unknown
+            & ~parent
+            & ~receives_ssi(person, period)
+        )
