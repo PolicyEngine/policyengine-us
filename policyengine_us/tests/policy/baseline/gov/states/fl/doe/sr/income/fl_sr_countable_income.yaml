@@ -189,7 +189,7 @@
         members: [parent, child, student]
         state_code: FL
   output:
-    # Tips are included in wages. Exclude student earnings and ignore the 500 election.
+    # Tips are included in wages. Exclude 9_000 + 2_000 + 1_500 + 500.
     # Countable income is (35_000 + 600) / 12 = 2_966.67.
     fl_sr_countable_income: 2_966.67
 

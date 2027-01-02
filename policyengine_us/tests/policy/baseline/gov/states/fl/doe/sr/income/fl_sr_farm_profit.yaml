@@ -29,9 +29,9 @@
       fifth: &he {members: [e, ce], state_code: FL}
       sixth: &hf {members: [f, cf], state_code: FL}
   output:
-    # Fla. Stat. 1002.81(7): divide 20,000, 20,000, 0, 30,000 (gross wages)
+    # Fla. Stat. 1002.81(7): divide 20,000, 20,000, 5,000, 30,000 (gross wages)
     # and 38,545.56 ± 0.01 by 12. Entry limit = 70,082.84 × 55% = 38,545.562.
-    fl_sr_countable_income: [1_666.6667, 1_666.6667, 0.0000, 2_500.0000, 3_212.1292, 3_212.1308]
+    fl_sr_countable_income: [1_666.6667, 1_666.6667, 416.6667, 2_500.0000, 3_212.1292, 3_212.1308]
     is_fl_sr_income_eligible: [true, true, true, true, true, false]
 
 - name: Florida farm households retain their results in reverse order.
@@ -53,5 +53,51 @@
     spm_units: {above: *f, below: *e, loss: *d, election: *c, both: *b, profit: *a}
     households: {sixth: *hf, fifth: *he, fourth: *hd, third: *hc, second: *hb, first: *ha}
   output:
-    fl_sr_countable_income: [3_212.1308, 3_212.1292, 2_500.0000, 0.0000, 1_666.6667, 1_666.6667]
+    # The election alone establishes 5,000 of farm income (26 USC 1301), or 5,000 / 12.
+    fl_sr_countable_income: [3_212.1308, 3_212.1292, 2_500.0000, 416.6667, 1_666.6667, 1_666.6667]
     is_fl_sr_income_eligible: [false, true, true, true, true, true]
+
+- name: Florida counts only the election above family farm profit
+  period: 2026-01
+  input:
+    people:
+      a: &wages {age: 35, employment_income: 38_000, farm_income: 6_000}
+      b: &with_loss {<<: *wages, farm_operations_income: -3_000}
+      c: *profit
+      partner: &partner {age: 34, farm_income: 5_000}
+      ca: *child
+      cb: *child
+      cc: *child
+    spm_units:
+      election: *a
+      loss: *b
+      couple: &couple {members: &family [c, partner, cc], fl_sr_enrolled: false}
+    households:
+      first: *ha
+      second: *hb
+      third: &home {members: *family, state_code: FL}
+  output:
+    # Fla. Stat. 1002.81(7) and 26 USC 1301: missing profit and a loss both
+    # leave (38,000 + 6,000) / 12, above 38,545.562 / 12. The couple has
+    # max(20,000, 5,000) / 12 because the election covers family income.
+    fl_sr_countable_income: [3_666.6667, 3_666.6667, 1_666.6667]
+    is_fl_sr_income_eligible: [false, false, true]
+
+- name: Florida counts only the election above family farm profit in reverse order
+  period: 2026-01
+  input:
+    people:
+      partner: *partner
+      c: *profit
+      b: *with_loss
+      a: *wages
+      cc: *child
+      cb: *child
+      ca: *child
+    spm_units: {couple: *couple, loss: *b, election: *a}
+    households: {third: *home, second: *hb, first: *ha}
+  output:
+    # Family profit covers the election in the first home only: 20,000 / 12,
+    # then (38,000 + 6,000) / 12 twice.
+    fl_sr_countable_income: [1_666.6667, 3_666.6667, 3_666.6667]
+    is_fl_sr_income_eligible: [true, false, false]

@@ -611,9 +611,8 @@
       home1: {members: *couple, state_code: FL}
       home2: {members: *other_couple, state_code: FL}
   output:
-    # Fla. Stat. 1002.81(7) and 26 USC 1301(b): neither election adds income.
-    # Both families have 43,888.42, below 103,063 × 55% = 56,684.65.
-    is_fl_sr_income_eligible: [true, true]
+    # 43_888.42 + 12_796.23 = 56_684.65 = 103_063 * 0.55. A cent more exceeds it.
+    is_fl_sr_income_eligible: [true, false]
 
 - name: Two enrolled earners in a family of three on each side of the 85% SMI limit
   period: 2026-01
