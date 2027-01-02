@@ -135,7 +135,16 @@ def nv_tanf_childcare_after_reimbursement(
             general, spm_unit("child_care_subsidies", period), reimbursement
         )
     can_reimburse = covered | spm_unit.project(general)
-    gaps = settled * can_reimburse * max_(childcare - reported, 0)
+    aid = spm_unit.project(reimbursement)
+    bill_total = where(
+        covered,
+        spm_unit.project(spm_unit.sum(childcare * covered)),
+        spm_unit.project(spm_unit.sum(childcare)),
+    )
+    fair = aid * childcare / where(bill_total > 0, bill_total, 1)
+    gap = max_(childcare - reported, 0)
+    exact = np.abs(gap - aid) < 0.005
+    gaps = settled * can_reimburse * where(exact, gap, min_(gap, fair))
     shown = spm_unit.sum(gaps)
     if (general & nevada).any():
         # The general total includes CCDP. Match its restricted part to

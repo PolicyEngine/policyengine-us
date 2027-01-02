@@ -498,8 +498,9 @@
   input:
     <<: *half
     people: {a: *wage, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 0.01}, c: *young_bill}
-  # 150 - 149.99 leaves 0.01 for the younger bill. 0.01 + 149.99 = 150.
-  output: {nv_tanf_dependent_care_deduction: 150.0000}
+  # A-660.2 allows necessary unreimbursed care. Estimate 150 / 2
+  # per bill because 149.99 differs from 150. Deduct 150 - 75 + 0.01.
+  output: {nv_tanf_dependent_care_deduction: 75.0100}
 
 - name: Net bill - separate subsidies with positive and zero costs
   period: 2026-04
@@ -851,19 +852,21 @@
       first: &nv120 {members: *abc, nv_child_care_subsidies: {2026: 1440}}
       second: &other120 {<<: *nv120, members: *def}
   # MS 210 excludes age 14. All 120 pays the younger bill. Floor
-  # 386 - (390 - 90) + 0.01 to 86 ($1032 yearly). At 12, a net
-  # cent could also reflect unnecessary care. The estimate assigns
-  # 119.99 of aid to that bill, leaving 119.99 + 0.01 deductible.
+  # 386 - (390 - 90) + 0.01 to 86 ($1032 yearly). At 12, MS 316
+  # splits 120 equally. A-660.2 leaves 120 - 60 + 0.01 = 60.01.
+  # A-660.12 floors 86 + 60.01 to 146.
   output:
-    nv_tanf_dependent_care_deduction: [0.0100, 120.0000]
-    nv_tanf: [86, 206]
+    nv_tanf_dependent_care_deduction: [0.0100, 60.0100]
+    nv_tanf: [86, 146]
 
 - name: Care review - covered child before one cent outside coverage
   period: 2026-04
   input: {<<: *penny, spm_units: {second: *other120, first: *nv120}}
+  # MS 316 leaves 120 - 60 + 0.01 at age 12 and MS 210 leaves
+  # only 0.01 at age 14. A-660.12 floors 86 plus each to 146 and 86.
   output:
-    nv_tanf_dependent_care_deduction: [120.0000, 0.0100]
-    nv_tanf: [206, 86]
+    nv_tanf_dependent_care_deduction: [60.0100, 0.0100]
+    nv_tanf: [146, 86]
 
 - name: Care review - coverage ends at thirteen with zero or two cents necessary
   period: 2026-04
@@ -1263,3 +1266,68 @@
   # A-660.2 allows 1800 / 12 without a training entry. C-140 gives
   # 386 - (4860 / 12 - 90) + 150 = 221. 12 x 221 = 2652.
   output: {nv_tanf: 2652.0000}
+
+# A-660.2 allows necessary unreimbursed care. C-140 and A-660.12
+# give floor(386 - (monthly wages - 90) + deduction).
+- name: Care share F - only part of the older child's care is necessary
+  period: 2026-04
+  input: &share_f
+    <<: *home
+    people: &share_people
+      a: &pay400 {<<: *worker, age: {2026: 35}}
+      b: &younger120 {<<: *care120, age: {2026: 4}}
+      c: &older120 {<<: *care120, age: {2026: 12}, nv_tanf_qualified_dependent_care_expenses: 30}
+    spm_units: {unit: *nv120}
+  # MS 316 applies one percentage. Each bill and total aid are
+  # 1440 / 12 = 120. Deduct 120 - 60 + 30 = 90. Grant 76 + 90 = 166.
+  output: {nv_tanf_dependent_care_deduction: 90.0000, nv_tanf: 166}
+
+- name: Care share B - general aid with a teenager reporting one cent
+  period: 2026-04
+  input:
+    <<: *home
+    people:
+      a: {<<: *pay400, employment_income_before_lsr: {2026: 5076}}
+      b: &bill142 {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 1704}}
+      c: {<<: *bill142, age: {2026: 13}, nv_tanf_qualified_dependent_care_expenses: 0.01}
+    spm_units: {unit: {members: *abc, child_care_subsidies: {2026: 1704}}}
+  # This keeps an estimate. The younger child's net cost settles it.
+  # 1704 / 12 = 142. Deduct 142 - 71 + 0.01 = 71.01.
+  # Floor 386 - (5076 / 12 - 90) + 71.01 to 124. If aid paid
+  # the younger bill, only 0.01 qualifies and floor(53.01) = 53.
+  output: {nv_tanf_dependent_care_deduction: 71.0100, nv_tanf: 124}
+
+- name: Care share C - one cent necessary with two covered bills
+  period: 2026-04
+  input:
+    <<: *share_f
+    people: {<<: *share_people, c: {<<: *older120, nv_tanf_qualified_dependent_care_expenses: 0.01}}
+  # MS 316 splits 120 equally. Deduct 120 - 60 + 0.01 = 60.01.
+  # Floor 386 - (4800 / 12 - 90) + 60.01 to 136.
+  output: {nv_tanf_dependent_care_deduction: 60.0100, nv_tanf: 136}
+
+- name: Care share - the older child's gap matches all general aid
+  period: 2026-04
+  input: &exact_share
+    <<: *share_f
+    people: {<<: *share_people, c: &teen60 {<<: *older120, age: {2026: 14}, nv_tanf_qualified_dependent_care_expenses: 60}}
+    spm_units: {unit: {members: *abc, child_care_subsidies: {2026: 720}}}
+  # If 720 / 12 = 60 paid the older bill, its gap is exactly 120 - 60.
+  # Deduct 120 + 60 = 180. Grant 76 + 180 = 256.
+  output: {nv_tanf_dependent_care_deduction: 180.0000, nv_tanf: 256}
+
+- name: Care share - gap one cent above all general aid
+  period: 2026-04
+  input:
+    <<: *exact_share
+    people: {<<: *share_people, c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 59.99}}
+  # Estimate 60 / 2 per bill. Deduct 90 + 59.99. Floor 225.99 to 225.
+  output: {nv_tanf_dependent_care_deduction: 149.9900, nv_tanf: 225}
+
+- name: Care share - gap one cent below all general aid
+  period: 2026-04
+  input:
+    <<: *exact_share
+    people: {<<: *share_people, c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 60.01}}
+  # Estimate 60 / 2 per bill. Deduct 90 + 60.01. Floor 226.01 to 226.
+  output: {nv_tanf_dependent_care_deduction: 150.0100, nv_tanf: 226}
