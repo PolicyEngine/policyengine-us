@@ -126,6 +126,32 @@ class medicaid_household_income_member(Variable):
                 return (parent >= 0) & (non_filer[parent] | (files[parent] & claims))
 
             in_parents_household &= ~without_resident_parent(person, period)
+            # 42 CFR 435.603(d)(2)(i) requires membership in a parent's
+            # household. An independent spouse without a resident parent
+            # counts even below the married-filing-separately threshold.
+            status = person.tax_unit("filing_status", period)
+            independent = (
+                in_parents_household
+                & ~person("medicaid_is_tax_dependent", period)
+                & person("is_tax_unit_head", period)
+                & (status == status.possible_values.SEPARATE)
+                & (first < 0)
+                & (second < 0)
+            )
+            if independent.any():
+                independent &= person.tax_unit(
+                    "files_apart_from_resident_spouse", period
+                )
+                # Keep the proxy if another adult could be an unnamed parent.
+                marriage = person.marital_unit.reference_entity.members_entity_id
+                age = person("age", period)
+                for member in household_member_indices(person):
+                    independent &= ~(
+                        (member >= 0)
+                        & (marriage[member] != marriage)
+                        & (age[member] >= age + PARENT_AGE_GAP)
+                    )
+                in_parents_household &= ~independent
             in_parents_household |= person(
                 "medicaid_non_filer_child_age_eligible", period
             ) & (counts_the_student(first) | counts_the_student(second))

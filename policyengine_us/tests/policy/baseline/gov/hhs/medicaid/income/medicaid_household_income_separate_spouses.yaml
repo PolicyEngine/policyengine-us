@@ -119,3 +119,63 @@
     people: {c: *alone, a: *a, b: *b}
   # 12,000 alone, then 2 x 18,000.
   output: *first_result
+
+- name: NJ spouse aged 18 filing separately without a resident parent
+  period: 2025
+  input: &young_couple
+    <<: *couple
+    people: &young_pair
+      a: &older {age: 20, employment_income: 23_000}
+      b: &younger {age: 18, employment_income: 8_000}
+  output: &young_result
+    # 42 CFR 435.603(d)(1)-(2), (f)(4): two spouses, no parent or
+    # dependent. 8,000 exceeds the $5 separate filing threshold.
+    # (23,000 + 8,000) / 12 = 2,583.3333 > ceil(21,150 x 1.38 / 12)
+    # = 2,433, so the 20-year-old receives no adult Medicaid.
+    people: &young_outputs
+      a:
+        medicaid_household_size: 2
+        medicaid_household_income: 31_000.0000
+        is_adult_for_medicaid_fc: false
+        medicaid: 0.0000
+      b: {medicaid_household_size: 2, medicaid_household_income: 31_000.0000}
+
+- name: NJ spouse aged 18 whose partner flags cohabitation
+  period: 2025
+  input:
+    <<: *young_couple
+    tax_units:
+      <<: *returns
+      first: {<<: *first, cohabitating_spouses: true}
+  # Both count 23,000 + 8,000 once.
+  output: *young_result
+
+- name: NJ spouse aged 18 living apart all year
+  period: 2025
+  input:
+    <<: *young_couple
+    marital_units:
+      spouses: {members: [a, b], marital_unit_lived_apart: true}
+  output:
+    # Section (f)(4) does not join the homes. Each keeps only own wages.
+    medicaid_household_size: [1, 1]
+    medicaid_household_income: [23_000.0000, 8_000.0000]
+
+- name: NJ spouse aged 18 before an unrelated adult naming a parent
+  period: 2025
+  input:
+    <<: *last
+    people: {a: *older, b: *younger, c: *linked}
+  output: &young_mixed
+    # 23,000 + 8,000 for the spouses and 12,000 alone.
+    people:
+      <<: *young_outputs
+      c: {medicaid_household_size: 1, medicaid_household_income: 12_000.0000}
+
+- name: NJ spouse aged 18 after an unrelated adult naming a parent
+  period: 2025
+  input:
+    <<: *before
+    people: {c: *linked, a: *older, b: *younger}
+  # 12,000 alone and 23,000 + 8,000 for the spouses.
+  output: *young_mixed
