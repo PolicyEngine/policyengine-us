@@ -233,3 +233,24 @@
     # $20,000 - $11,432 + $3,000.
     pa_property_tax_or_rent_rebate_income: 11_568
     pa_property_tax_or_rent_rebate: 770
+
+- name: Shared rebate income counts the pension once on either side of zero AGI.
+  period: 2017
+  input:
+    people:
+      below: &pension_owner {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 8_000, csrs_retirement_pay: 8_000, alimony_expense: 8_000.01, real_estate_taxes: 1_300}
+      zero: {<<: *pension_owner, alimony_expense: 8_000}
+      above: {<<: *pension_owner, alimony_expense: 7_999.99}
+    tax_units:
+      below: {members: [below]}
+      zero: {members: [zero]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA, county_str: YORK_COUNTY_PA}
+      zero: {members: [zero], state_code: PA, county_str: YORK_COUNTY_PA}
+      above: {members: [above], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # Section 1303 counts $8,000 before alimony. Under section 1304,
+    # $1,300 > $1,200 and covers the $650 base plus $325 supplement.
+    pa_property_tax_or_rent_rebate_income: [8_000.0000, 8_000.0000, 8_000.0000]
+    pa_property_tax_or_rent_rebate: [975.0000, 975.0000, 975.0000]

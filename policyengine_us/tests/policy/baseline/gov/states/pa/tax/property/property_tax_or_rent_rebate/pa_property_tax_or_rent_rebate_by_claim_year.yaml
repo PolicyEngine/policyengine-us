@@ -530,3 +530,92 @@
   output:
     # Both cities get $380 under section 704(c). York still gets $380 + $190.
     pa_property_tax_or_rent_rebate: [380.0000, 380.0000, 570.0000]
+
+- name: Shared rebate for owners is the same on separate and joint returns.
+  period: 2025
+  input:
+    people:
+      first: &owner_half {age: 70, ssi: 0, pa_ssp: 0, employment_income: 10_000, real_estate_taxes: 1_800}
+      second: *owner_half
+      joint_head: *owner_half
+      joint_spouse: *owner_half
+    tax_units:
+      first: {members: [first], filing_status: SEPARATE}
+      second: {members: [second], filing_status: SEPARATE}
+      joint: {members: [joint_head, joint_spouse], filing_status: JOINT}
+    marital_units:
+      separate: {members: [first, second]}
+      joint: {members: [joint_head, joint_spouse]}
+    households:
+      separate: {members: [first, second], state_code: PA, county_str: YORK_COUNTY_PA}
+      joint: {members: [joint_head, joint_spouse], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # $3,600 > 15% of $20,000. Each home gets $380 + $190 once.
+    pa_property_tax_or_rent_rebate: [570.0000, 0.0000, 570.0000]
+
+- name: Shared rebate applies the 2022 rent limit to both spouses together.
+  period: 2022
+  input:
+    people:
+      a: &renter_half {age: 70, ssi: 0, pa_ssp: 0, employment_income: 7_500, rent: 4_800}
+      b: {<<: *renter_half, employment_income: 7_499.99}
+      c: *renter_half
+      d: *renter_half
+      e: *renter_half
+      f: {<<: *renter_half, employment_income: 7_500.01}
+      g: {<<: *renter_half, employment_income: 8_000}
+      h: {<<: *renter_half, employment_income: 8_000}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+      f: {members: [f], filing_status: SEPARATE}
+      g: {members: [g], filing_status: SEPARATE}
+      h: {members: [h], filing_status: SEPARATE}
+    marital_units:
+      below: {members: [a, b]}
+      limit: {members: [c, d]}
+      above: {members: [e, f]}
+      over: {members: [g, h]}
+    households:
+      below: {members: [a, b], state_code: PA}
+      limit: {members: [c, d], state_code: PA}
+      above: {members: [e, f], state_code: PA}
+      over: {members: [g, h], state_code: PA}
+  output:
+    # 20% of $9,600 is capped at $500 through $15,000, then rent is excluded.
+    pa_property_tax_or_rent_rebate: [500.0000, 0.0000, 500.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Shared rebate rules at exactly 15 percent depend on city residence.
+  period: 2022
+  input:
+    people:
+      outside: &at_share {age: 70, ssi: 0, pa_ssp: 0, employment_income: 7_800, real_estate_taxes: 1_170}
+      city: *at_share
+    tax_units:
+      outside: {members: [outside]}
+      city: {members: [city]}
+    households:
+      outside: {members: [outside], state_code: PA, county_str: ALLEGHENY_COUNTY_PA}
+      city: {members: [city], state_code: PA, county_str: ALLEGHENY_COUNTY_PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true}
+  output:
+    # $1,170 equals 15% of $7,800. Only the city adds $325 to $650.
+    pa_property_tax_or_rent_rebate: [650.0000, 975.0000]
+
+- name: Shared rebate rules exclude a city supplement when rent counts.
+  period: 2025
+  input:
+    people:
+      outside: &mixed_owner {age: 70, ssi: 0, pa_ssp: 0, employment_income: 7_200, real_estate_taxes: 4_300, rent: 2_800}
+      city: *mixed_owner
+    tax_units:
+      outside: {members: [outside]}
+      city: {members: [city]}
+    households:
+      outside: {members: [outside], state_code: PA, county_str: LACKAWANNA_COUNTY_PA}
+      city: {members: [city], state_code: PA, county_str: LACKAWANNA_COUNTY_PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true}
+  output:
+    # $4,300 exceeds $1,080. Section 704(c) bars the $500 extra in the city.
+    pa_property_tax_or_rent_rebate: [1_500.0000, 1_000.0000]
