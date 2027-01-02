@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 # These costs are entered on the payer. Mortgage payments cover the whole
@@ -18,6 +21,7 @@ class head_start_housing_cost(Variable):
         p = parameters(period).gov.hhs.head_start.housing_cost_adjustment
         person = spm_unit.members
         outside = person("is_outside_head_start_family", period)
+        elder = spm_unit.any(outside & (linked_child_count(person, period) > 0))
         cost = 0
         for source in p.housing_cost_sources:
             if source in PERSON_HOUSING_COSTS:
@@ -26,8 +30,15 @@ class head_start_housing_cost(Variable):
                 outside_interest = spm_unit.sum(
                     where(outside, person("home_mortgage_interest", period), 0)
                 )
-                cost += max_(spm_unit(source, period) - outside_interest, 0)
+                inside_interest = spm_unit.sum(
+                    where(outside, 0, person("home_mortgage_interest", period))
+                )
+                cost += where(
+                    elder & (inside_interest == 0),
+                    0,
+                    max_(spm_unit(source, period) - outside_interest, 0),
+                )
             else:
-                # An SPM unit total has no payer to exclude.
-                cost += spm_unit(source, period)
+                # An excluded grandparent may own the home.
+                cost += where(elder, 0, spm_unit(source, period))
         return cost

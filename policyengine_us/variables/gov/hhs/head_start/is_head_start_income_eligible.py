@@ -50,6 +50,22 @@ class is_head_start_income_eligible(Variable):
                 entered, spm_unit("head_start_gross_income", period), spm_unit.sum(income)
             )
             full_cost = add(spm_unit, period, housing.housing_cost_sources)
+            elder = spm_unit.any(outside_mask & (linked_child_count(person, period) > 0))
+            unassigned = add(
+                spm_unit,
+                period,
+                [
+                    source
+                    for source in housing.housing_cost_sources
+                    if source not in PERSON_HOUSING_COSTS and source != "mortgage_payments"
+                ],
+            )
+            if "mortgage_payments" in housing.housing_cost_sources:
+                unassigned = unassigned + max_(
+                    spm_unit("mortgage_payments", period)
+                    - spm_unit.sum(person("home_mortgage_interest", period)),
+                    0,
+                )
             full_income = full_gross - where(
                 applies,
                 max_(full_cost - housing.income_share_threshold * full_gross, 0),
@@ -120,8 +136,22 @@ class is_head_start_income_eligible(Variable):
         )
         under_statutory_limit = countable_income <= guideline * p.statutory
         under_discretionary_limit = countable_income < guideline * p.discretionary
-        return where(
+        result = where(
             uses_discretionary_limit,
             under_discretionary_limit,
             under_statutory_limit,
+        )
+        if period.start.year < 2021:
+            return result
+        # Preserve a qualifying full-unit test when the payer is unknown.
+        full_eligible = where(
+            uses_discretionary_limit,
+            full_income < full_guideline * p.discretionary,
+            full_income <= full_guideline * p.statutory,
+        )
+        return result | (
+            applies
+            & (unassigned > 0.005)
+            & ((elder & ~outside_mask) | applicant)
+            & full_eligible
         )
