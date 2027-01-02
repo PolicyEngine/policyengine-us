@@ -638,3 +638,54 @@
     # WF-115 I.C counts an excluded parent's resources. $5,000 exceeds $3,000.
     nc_tanf_countable_resources: 5000.0000
     nc_tanf: 0.0000
+
+- name: Closing review - a sole stepchild across the inferred age gap
+  period: 2026
+  input:
+    people:
+      a: {age: 26, own_children_in_household: 1, bank_account_assets: 5200}
+      b: {age: 15, parent_1_id: 8, parent_2_id: 9}
+      c: {age: 27, own_children_in_household: 1, bank_account_assets: 5200}
+      d: {age: 15, parent_1_id: 18, parent_2_id: 19}
+      e: {age: 28, own_children_in_household: 1, bank_account_assets: 5200}
+      f: {age: 15, parent_1_id: 28, parent_2_id: 29}
+      g: {age: 26, own_children_in_household: 0, bank_account_assets: 5200}
+      h: {age: 15, parent_1_id: 38, parent_2_id: 39}
+    households:
+      one: {members: [a, b], state_code: NC}
+      two: {members: [c, d], state_code: NC}
+      three: {members: [e, f], state_code: NC}
+      four: {members: [g, h], state_code: NC}
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+  output:
+    # WF-104 and WF-115 I.C count $5,200 > $3,000 for all three stepparents.
+    # WF-114 I excludes the fourth caretaker. One child gets 12 x 362 / 2.
+    nc_tanf_countable_resources: [5200.0000, 5200.0000, 5200.0000, 0.0000]
+    nc_tanf: [0.0000, 0.0000, 0.0000, 2172.0000]
+
+- name: Closing review - stepparent eleven years older at the savings limit
+  period: 2026
+  input:
+    people:
+      a: {age: 26, own_children_in_household: 1, bank_account_assets: 2999.99}
+      b: {age: 15, parent_1_id: 8, parent_2_id: 9}
+      c: {age: 26, own_children_in_household: 1, bank_account_assets: 3000}
+      d: {age: 15, parent_1_id: 18, parent_2_id: 19}
+      e: {age: 26, own_children_in_household: 1, bank_account_assets: 3000.01}
+      f: {age: 15, parent_1_id: 28, parent_2_id: 29}
+    households:
+      one: {members: [a, b], state_code: NC}
+      two: {members: [c, d], state_code: NC}
+      three: {members: [e, f], state_code: NC}
+    spm_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+  output:
+    # WF-104 includes both people. WF-115 permits up to $3,000.
+    # WF-114 pays 12 x 472 / 2 below and at the limit, zero above.
+    nc_tanf: [2832.0000, 2832.0000, 0.0000]
