@@ -1,3 +1,10 @@
+## [2.306.100] - 2027-01-02
+
+### Fixed
+
+- Raise a Michigan homestead taxable value entered for an earlier year by the state's capped inflation multiplier, at most 5 percent a year, instead of the growth in national income. In 2025, an owner with a taxable value of $159,000 for 2024 receives up to $1,900 more a year; in 2023, an owner whose value grows past the ceiling no longer receives up to $1,700. Two owners' shares with cents that add up to exactly the ceiling no longer lose the credit to rounding. Enter the year's own taxable value after a purchase or new construction; the model can't see those and would otherwise pay up to $1,900 a year too much.
+
+
 ## [2.306.99] - 2027-01-02
 
 ### Fixed
