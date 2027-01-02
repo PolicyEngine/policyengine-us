@@ -14,8 +14,10 @@ class medicaid_working_disabled_buy_in_premium(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        monthly_premiums = tax_unit.members(
+        # Each month's earnings and eligibility determine its own charge.
+        annual_premiums = tax_unit.members(
             "medicaid_working_disabled_buy_in_premium_person",
-            period.first_month,
+            period,
+            options=[ADD],
         )
-        return tax_unit.sum(monthly_premiums) * MONTHS_IN_YEAR
+        return tax_unit.sum(annual_premiums)

@@ -11,3 +11,95 @@
         members: [person1, person2]
   output:
     medicaid_working_disabled_buy_in_premium: 420
+
+- name: Dated repair Illinois worker changes bands in July beside a steady worker in 2015
+  # 89 Ill. Adm. Code 120.510(n)(3), $600 unearned each month.
+  # Six months at $79 and six at $50 give $774. Steady $50 x 12 = $600.
+  period: 2015
+  input: &il15
+    people:
+      changing: &changing15
+        age: 35
+        medicaid_category: WORKING_DISABLED_BUY_IN
+        il_hbwd_eligible: true
+        il_hbwd_countable_unearned_income: 7200
+        il_hbwd_countable_earned_income:
+          2015-01: 1350
+          2015-02: 1350
+          2015-03: 1350
+          2015-04: 1350
+          2015-05: 1350
+          2015-06: 1350
+          2015-07: 600
+          2015-08: 600
+          2015-09: 600
+          2015-10: 600
+          2015-11: 600
+          2015-12: 600
+      steady: &steady {<<: *changing15, il_hbwd_countable_earned_income: 7200}
+    tax_units:
+      changing: &one {members: [changing]}
+      steady: &two {members: [steady]}
+    households:
+      changing: &home1 {<<: *one, state_code: IL}
+      steady: &home2 {<<: *two, state_code: IL}
+  output:
+    medicaid_working_disabled_buy_in_premium: [774, 600]
+
+- name: Dated repair Illinois steady worker first and July change second in 2015
+  period: 2015
+  input: &reverse15
+    people: {steady: *steady, changing: *changing15}
+    tax_units: {steady: *two, changing: *one}
+    households: {steady: *home2, changing: *home1}
+  output:
+    medicaid_working_disabled_buy_in_premium: [600, 774]
+
+- name: Dated repair Illinois worker rises through three premium bands in 2026
+  # $600 unearned. Eight months at $50, one at $56 and three at $76 = $684.
+  period: 2026
+  input:
+    <<: *il15
+    people:
+      changing: &changing26
+        <<: *changing15
+        il_hbwd_countable_earned_income:
+          2026-01: 600
+          2026-02: 550
+          2026-03: 575
+          2026-04: 625
+          2026-05: 650
+          2026-06: 675
+          2026-07: 700
+          2026-08: 725
+          2026-09: 900
+          2026-10: 1550
+          2026-11: 1600
+          2026-12: 1650
+      steady: *steady
+  output:
+    medicaid_working_disabled_buy_in_premium: [684, 600]
+
+- name: Dated repair Illinois steady worker before worker with rising earnings in 2026
+  period: 2026
+  input:
+    <<: *reverse15
+    people: {steady: *steady, changing: *changing26}
+  output:
+    medicaid_working_disabled_buy_in_premium: [600, 684]
+
+- name: Dated repair California zero charge and Mississippi steady premium in 2026
+  # CA eliminated premiums. MS $3,000 per month above 150% FPL x 5% x 12.
+  period: 2026
+  input:
+    people:
+      cal: {age: 35, ca_wdp_eligible: true}
+      miss: {age: 35, ms_wd_eligible: true, ms_wd_countable_earned_income: 36000}
+    tax_units:
+      cal: {members: [cal]}
+      miss: {members: [miss]}
+    households:
+      cal: {members: [cal], state_code: CA}
+      miss: {members: [miss], state_code: MS}
+  output:
+    medicaid_working_disabled_buy_in_premium: [0, 1800]
