@@ -14,9 +14,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-nonrecipient = import_module(
+participation = import_module(
     "policyengine_us.variables.gov.states.in.fssa.tanf.eligibility.in_tanf_is_participating_member"
-).nonrecipient
+)
+nonrecipient = participation.nonrecipient
+five_year_barred = participation.five_year_barred
 
 
 # Imputations for a family in which nothing names a child's parent. Few mothers
@@ -137,7 +139,18 @@ class in_tanf_unearned_income(Variable):
         # even when the first ID points outside the home. A grown child
         # could account for the count instead.
         open_count = person.spm_unit.sum(in_unit & free_slot)
-        declining = nonrecipient(person, period)
+        own_count = person("own_children_in_household", year)
+        # FSSA 3215.05.15: a noncitizen without the needed status can't receive
+        # TANF, parent or not. Nonreceipt shows a choice only for somebody who
+        # could be on the grant, or who says they have no child here.
+        can_receive = person("is_citizen_or_legal_immigrant", year) & ~five_year_barred(
+            person, period, parameters
+        )
+        no_child = (own_count <= 0) & (
+            reported(person, "own_children_in_household", year)
+            | (reported(person, "is_parent", year) & ~person("is_parent", year))
+        )
+        declining = nonrecipient(person, period) & (can_receive | no_child)
         row = np.arange(person.count)
         without_ids = ~has_parent_ids(person, year)
         possible_grown = np.zeros(person.count, dtype=int)
@@ -146,16 +159,27 @@ class in_tanf_unearned_income(Variable):
             names_parent = (first[member] == row) | (second[member] == row)
             possible_grown += (
                 (member >= 0)
-                & ~minor[member]
+                & (~minor[member] | (declining & on_ssi[member]))
                 & where(
-                    declining, names_parent | (without_ids[member] & younger), younger
+                    declining,
+                    names_parent
+                    | (
+                        free_slot[member]
+                        & (first[member] < 0)
+                        & (second[member] < 0)
+                        & younger
+                    ),
+                    younger,
                 )
             )
-        own_count = person("own_children_in_household", year)
         # FSSA 3215.05.05 and 3215.05.10. A nonparent may decline.
         # A grown child can explain the count without making the caretaker
         # a parent of a child on the grant. Keep direct minor links above.
-        entered_parent = reported(person, "is_parent", year) & person("is_parent", year)
+        entered_parent = (
+            reported(person, "is_parent", year)
+            & person("is_parent", year)
+            & (possible_grown == 0)
+        )
         infer_parent = ~declining | (own_count > possible_grown) | entered_parent
         parent |= (
             ~minor
@@ -357,8 +381,20 @@ class in_tanf_unearned_income(Variable):
         paid = person("child_support_expense", year).astype(np.float64) + person(
             "alimony_expense", year
         ).astype(np.float64)
+        # FSSA 3215.05.05: a legal parent cannot opt out. A named
+        # stepparent can deduct outside support under 3450.45.05.
+        named_step = (
+            outside
+            & nonrecipient(person, period)
+            & can_receive
+            & parent
+            & married
+            & (participating & parent)[partner]
+        )
         deemed = max_(
-            income - allowance - where(stepparent, paid / MONTHS_IN_YEAR, 0),
+            income
+            - allowance
+            - where(stepparent | named_step, paid / MONTHS_IN_YEAR, 0),
             0,
         )
         counts = (outside & parent) | presumed | stepparent

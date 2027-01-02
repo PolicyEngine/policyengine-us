@@ -219,8 +219,9 @@
       b: {<<: *high, state_code: IN}
   output:
     # FSSA 3450.45.05: for siblings, $1,000 - $90 - $248 = $662.
-    # The named adoptive parent's stepfather is a grandparent to the
-    # 11-year-old, so none of his earnings are deemed to that child.
+    # The model deems nothing here, as main does. FSSA 3450.45.05
+    # would deem $662, because he is the stepfather of the 15-year-old
+    # and the husband of the participating caretaker.
     # With an adopted child and a stepchild, the $409 x 12 = $4,908
     # estimate follows main's treatment of the earnings. The manual does
     # not settle whether the children share a grant. This checks only
