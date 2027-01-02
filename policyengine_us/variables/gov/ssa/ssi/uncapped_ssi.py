@@ -15,6 +15,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_
     ssi_income_in_month,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_attainment_month,
     ssi_age_reached,
     ssi_payment_deferred,
 )
@@ -77,8 +78,16 @@ def payment_income(person, period, parameters, current, amount):
     declined = reported(person, "takes_up_ssi_if_eligible", prior) & ~person(
         "takes_up_ssi_if_eligible", prior
     )
+    # 20 CFR 416.120(c)(4): a January 1 birthday attains age in
+    # December. With payment deferred, January starts a new budget.
+    january_start = (
+        (ssi_age_attainment_month(person, year, parameters) == 0)
+        & ~reported(person, "age", prior)
+        & parameters(december).gov.ssa.ssi.payment_starts_month_after_eligibility
+    )
     dated |= monthly & (
         declined
+        | january_start
         | ~ssi_age_reached(person, year.first_month, parameters)
         | ssi_payment_deferred(person, year.first_month, parameters)
     )
@@ -119,10 +128,21 @@ def payment_income(person, period, parameters, current, amount):
                 income < person("ssi_amount_if_eligible", month)
             )
             return income, eligible & ~ssi_payment_deferred(person, month, parameters)
-        income = winter_income(month)
-        # A missing prior age defaults to 40 and does not establish a gap.
-        eligible = ~declined & (
-            income < parameters(month).gov.ssa.ssi.amount.individual
+        if month.start.month == 10:
+            # Only known October receipts can prove a stop. A missing
+            # source cannot reduce the income already established.
+            income = winter_income(
+                month,
+                ~reported(person, wages, month),
+                ~reported(person, benefits, month),
+            )
+        else:
+            income = winter_income(month)
+        # Missing age alone does not establish a gap.
+        eligible = (
+            ~declined
+            & ~january_start
+            & (income < parameters(month).gov.ssa.ssi.amount.individual)
         )
         if np.any(reported(person, "age", prior)):
             eligible &= ~reported(person, "age", prior) | (
@@ -139,7 +159,18 @@ def payment_income(person, period, parameters, current, amount):
         following = month.offset(1)
 
         def ended(entry):
-            return first & (person(entry, month) > 0) & (person(entry, following) == 0)
+            final = first & (person(entry, month) > 0)
+            stopped = person(entry, following) == 0
+            if month == december and np.any(final & ~stopped):
+                # A household with only the other source next year need
+                # not supply twelve monthly zeros for the one that ended.
+                absent = person(PAY[entry][0], year) == 0
+                for receipt in year.get_subperiods(MONTH):
+                    absent &= ~(
+                        reported(person, entry, receipt) & (person(entry, receipt) > 0)
+                    )
+                stopped |= absent
+            return final & stopped
 
         omit_wages = ended(wages)
         omit_benefits = ended(benefits)
@@ -164,8 +195,8 @@ def payment_income(person, period, parameters, current, amount):
     earlier, continuous = budget(period.offset(-2))
     previous, continuing = budget(period.offset(-1))
     previous = recurring(previous, period.offset(-1), dated & continuing & ~continuous)
-    # November's preceding October is outside the supplied winter.
-    if period.start.month > 1:
+    # In January an October stop or age deferral makes November first.
+    if np.any(dated & continuing & continuous):
         _, before = budget(period.offset(-3))
         earlier = recurring(
             earlier, period.offset(-2), dated & continuing & continuous & ~before

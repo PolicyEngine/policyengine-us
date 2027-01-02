@@ -1,0 +1,116 @@
+# 42 USC 1382(c)(9), 20 CFR 416.420. A final check in the first
+# payable month counts once. November's new income budgets next January.
+- name: Final December unemployment followed only by wages
+  period: 2024
+  input:
+    people:
+      a:
+        age: {2023: 70, 2024: 71}
+        unemployment_compensation: {2023: 2320, 2024: 0}
+        monthly_unemployment_compensation: {2023-11: 1500, 2023-12: 820}
+        employment_income: {2023: 0, 2024: 685}
+        monthly_employment_income: &late {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 685, 2024-12: 0}
+    households: &ks {home: {members: [a], state_code: KS}}
+  output:
+    ssi: 11316.0000 # 12 x 943, no repeat of 820 - 20
+
+- name: Final December wages followed only by unemployment
+  period: 2024
+  input:
+    people:
+      a:
+        age: {2023: 70, 2024: 71}
+        employment_income: {2023: 4285, 2024: 0}
+        monthly_employment_income: {2023-11: 3000, 2023-12: 1285}
+        unemployment_compensation: {2023: 0, 2024: 685}
+        monthly_unemployment_compensation: *late
+    households: *ks
+  output:
+    ssi: 11316.0000 # 12 x 943, no repeat of (1285 - 85)/2
+
+- name: October birthday makes November the first payment without October wages
+  period: 2024
+  input:
+    people:
+      a:
+        age: {2023: 65, 2024: 66}
+        social_security_birth_month: {2023: 10, 2024: 10}
+        social_security_birth_day: {2023: 4, 2024: 4}
+        employment_income: {2023: 1685, 2024: 685}
+        monthly_employment_income: {<<: *late, 2023-11: 1685, 2023-12: 0}
+    households: *ks
+  output:
+    # Section 1382(c)(7) defers October. November alone counts (1685 - 85)/2.
+    ssi: 11316.0000 # 12 x 943
+
+- name: October unemployment stops SSI before a final November check
+  period: 2024
+  input:
+    people:
+      a:
+        age: {2023: 70, 2024: 71}
+        unemployment_compensation: {2023: 2320, 2024: 685}
+        monthly_unemployment_compensation: {<<: *late, 2023-10: 1500, 2023-11: 820, 2023-12: 0}
+    households: *ks
+  output:
+    ssi: 11316.0000 # 1500 - 20 > 914, no repeat of 820 - 20, 12 x 943
+
+- name: October wages one cent below, at and above the stop in separate homes
+  period: 2024
+  input:
+    people:
+      a: &threshold
+        age: {2023: 70, 2024: 71}
+        employment_income: {2023: 3197.99, 2024: 685}
+        monthly_employment_income: &checks {<<: *late, 2023-10: 1912.99, 2023-11: 1285, 2023-12: 0}
+      b:
+        <<: *threshold
+        employment_income: {2023: 3198, 2024: 685}
+        monthly_employment_income: {<<: *checks, 2023-10: 1913}
+      c:
+        <<: *threshold
+        employment_income: {2023: 3198.01, 2024: 685}
+        monthly_employment_income: {<<: *checks, 2023-10: 1913.01}
+    marital_units: &units {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}}
+    families: *units
+    spm_units: *units
+    tax_units: *units
+    households: &homes
+      one: {members: [a], state_code: KS}
+      two: {members: [b], state_code: KS}
+      three: {members: [c], state_code: KS}
+  output:
+    # (1913 - 85)/2 = 914. Only a continuous claim counts (1285 - 85)/2 in January.
+    ssi: [10716.0000, 11316.0000, 11316.0000] # 12 x 943 less 600 only for a
+
+- name: December 31 control and January 1 and 2 birthdays without prior age
+  period: 2024
+  input:
+    people:
+      a: &birthday
+        age: {2023: 65, 2024: 66}
+        social_security_birth_month: {2023: 12, 2024: 12}
+        social_security_birth_day: {2023: 31, 2024: 31}
+        employment_income: {2023: 1970, 2024: 1170}
+        monthly_employment_income: {<<: *late, 2023-11: 885, 2023-12: 1085, 2024-01: 485, 2024-02: 685, 2024-11: 0}
+      b:
+        <<: *birthday
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 1
+      c:
+        <<: *birthday
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 2
+    marital_units: *units
+    families: *units
+    spm_units: *units
+    tax_units: *units
+    households: *homes
+  output:
+    # 416.120(c)(4): December 31 and January 1 attain in December,
+    # January 2 in January.
+    # January start: 12 x 943 - 3 x (485 - 85)/2 - (685 - 85)/2.
+    # February start: 11 x 943 - (685 - 85)/2 (final wages).
+    ssi: [10416.0000, 10416.0000, 10073.0000]
