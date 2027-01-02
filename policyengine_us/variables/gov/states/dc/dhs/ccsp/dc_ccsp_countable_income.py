@@ -144,7 +144,7 @@ def _may_be_the_unnamed_parent(person, period, members):
     return result
 
 
-def annual_family_cents(spm_unit, period, members, sources):
+def annual_family_cents(spm_unit, period, members, sources, split=False):
     # Restore cents before summing. A float32 monthly total can put the
     # family on the wrong side of a limit even when each entry is exact.
     person = spm_unit.members
@@ -158,14 +158,32 @@ def annual_family_cents(spm_unit, period, members, sources):
             amount = where(monthly != 0, np.rint(monthly * 100) * 12, amount)
         cents += amount
     family = spm_unit.sum(where(members, cents, 0))
-    # An entered month describes this family unless someone outside it
-    # has income of their own (§2.5.5). Annual pay can mask a change.
+    # Compare the supplied months together so a change in pay need not
+    # match the annual average in any one month.
     if has_input_for_period(spm_unit.simulation, "dc_ccsp_countable_income", period):
+        home = spm_unit.sum(cents)
+        entered = np.zeros_like(home, dtype=np.float64)
+        months = np.zeros_like(home, dtype=int)
+        for month in period.this_year.get_subperiods(MONTH):
+            if not has_input_for_period(
+                spm_unit.simulation, "dc_ccsp_countable_income", month
+            ):
+                continue
+            value = spm_unit("dc_ccsp_countable_income", month).astype(np.float64)
+            present = np.isfinite(value) & ((value != 0) | ~np.signbit(value))
+            entered += where(present, np.rint(value * 100), 0)
+            months += present
+        # Within one cent per month and closer to the home than the family.
+        difference = abs(entered * 12 - home * months)
+        pooled = (difference <= 12 * months) & (
+            difference < abs(entered * 12 - family * months)
+        )
         monthly = spm_unit("dc_ccsp_countable_income", period).astype(np.float64)
         # Core pads missing entries with negative zero.
         supplied = np.isfinite(monthly) & ((monthly != 0) | ~np.signbit(monthly))
         outside = spm_unit.any(~members & (cents != 0))
-        return where(supplied & ~outside, np.rint(monthly * 100) * 12, family)
+        drop = outside if split else outside & pooled
+        return where(supplied & ~drop, np.rint(monthly * 100) * 12, family)
     return family
 
 
@@ -196,6 +214,7 @@ def fee_ratio(person, period, parameters, members=None):
         return unit.project(income / unit("spm_unit_fpg", period))
 
     year = period.this_year
+    split = members is not None
     if members is None:
         members = family_members(unit, period)
     guideline = unit("spm_unit_fpg", year)
@@ -206,7 +225,7 @@ def fee_ratio(person, period, parameters, members=None):
         guideline = where(changed, adjusted, guideline)
 
     sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
-    cents = annual_family_cents(unit, period, members, sources)
+    cents = annual_family_cents(unit, period, members, sources, split=split)
 
     # The scale prints the top income of each row, 150% of the guideline for
     # the last row without a fee. A cent more belongs to the next row, so
