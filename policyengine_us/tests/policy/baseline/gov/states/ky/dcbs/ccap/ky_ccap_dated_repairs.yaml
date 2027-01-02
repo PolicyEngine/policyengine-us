@@ -571,3 +571,57 @@
       home: {<<: *pair_home, members: [filer, parent, child, spouse]}
   output:
     ky_ccap_is_caretaker: {2018-01: [false, true, false, false]}
+
+- name: Annual wages four cents over the three, four and thirteen person guidelines beside a wage fifty-one cents over.
+  keywords: [dated_five]
+  period: 2020
+  input: &wage_limits
+    people:
+      parent: {<<: *working, employment_income: 43_440.04}
+      child: &thirty {<<: *child, pre_subsidy_childcare_expenses: 7_200}
+      other: {<<: *working, employment_income: 52_400.04}
+      second: *thirty
+      third: {<<: *working, employment_income: 133_040.04}
+      small: *child
+      last: {<<: *working, employment_income: 52_400.51}
+      young: *thirty
+    tax_units:
+      <<: *pairs
+      c: &third_pair {members: [third, small]}
+      d: &last_pair {members: [last, young]}
+    spm_units:
+      a: &three_wages {<<: *a, spm_unit_size: 3}
+      b: &four_wages {<<: *b, spm_unit_size: 4}
+      c: &large_wages {<<: *third_pair, spm_unit_size: 13}
+      d: &high_wages {<<: *last_pair, spm_unit_size: 4}
+    households:
+      <<: *homes
+      c: {<<: *home_a, members: [third, small]}
+      d: {<<: *home_a, members: [last, young]}
+  output:
+    # Section 8(6)(b)1.b rounds to 43,440, 52,400, 133,040 and 52,401.
+    # Twice (12,760 + 4,480 per extra person) admits the first three.
+    # 240 days x (30 - 13), (30 - 15), (41 - 25) under Section 11.
+    ky_ccap: [4_080.0000, 3_600.0000, 3_840.0000, 0.0000]
+
+- name: The four-person family above the rounded wage limit comes first.
+  keywords: [dated_five]
+  period: 2020
+  input:
+    <<: *wage_limits
+    spm_units: {d: *high_wages, c: *large_wages, b: *four_wages, a: *three_wages}
+  output:
+    # Same 240-day awards in reverse order.
+    ky_ccap: [0.0000, 3_840.0000, 3_600.0000, 4_080.0000]
+
+- name: Four and thirteen people reporting monthly totals four annual cents over the limit.
+  keywords: [dated_five]
+  period: 2020-01
+  input:
+    <<: *monthly
+    spm_units:
+      a: {<<: *a, spm_unit_size: 4, ky_ccap_countable_income: 4_366.67}
+      b: {<<: *b, spm_unit_size: 13, ky_ccap_countable_income: 11_086.67}
+  output:
+    # Monthly totals x 12 are 52,400.04 and 133,040.04, above both caps.
+    ky_ccap: [0.0000, 0.0000]

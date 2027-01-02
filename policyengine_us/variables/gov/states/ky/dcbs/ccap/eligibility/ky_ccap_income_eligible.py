@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
     family_total,
     protection_marks,
@@ -47,9 +48,22 @@ class ky_ccap_income_eligible(Variable):
         eligibility_income = where(exclusion_applies, 0, countable_income)
         limit_cents = cents(income_limit(spm_unit, period, parameters))
         if parameters(period).gov.states.ky.dcbs.ccap.income.continuing_fpg_rate:
-            # Section 8(1)(b): allow two annual cents for rounding when
-            # two float32 monthly wages are added at the guideline.
+            # Section 8(6)(b)1.b rounds annual wages, not a reported monthly
+            # total or the family's other income. Keep the copay base intact.
             eligibility_income = eligibility_income.astype(np.float64) * MONTHS_IN_YEAR
+            direct = reported(spm_unit, "ky_ccap_countable_income", period)
+            person = spm_unit.members
+            counted = person("ky_ccap_is_caretaker", period) | person(
+                "ky_ccap_may_be_caretaker", period
+            )
+            wages = family_total(
+                spm_unit,
+                period,
+                counted * person("employment_income", period.this_year),
+            )
+            rounded = (cents(wages) + 50) // 100
+            eligibility_income += where(direct | exclusion_applies, 0, rounded - wages)
+            # Two float32 monthly wages can drift by two annual cents.
             limit_cents = limit_cents + 2
         within_limit = cents(eligibility_income) <= limit_cents
         is_tanf = spm_unit("is_tanf_enrolled", period)
