@@ -13,9 +13,14 @@ class ca_sf_caap_income_in_kind(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.ca.sf.caap.income_in_kind
         # Use the same claimants as the separate-case ceiling.
-        person = spm_unit.members
-        eligible = person("ca_sf_caap_eligible_person", period)
-        size = spm_unit.sum(eligible & ~studies_full_time(person, period)).astype(int)
+        if period.start.year >= 2025:
+            person = spm_unit.members
+            eligible = person("ca_sf_caap_eligible_person", period)
+            size = spm_unit.sum(eligible & ~studies_full_time(person, period)).astype(
+                int
+            )
+        else:
+            size = spm_unit("ca_sf_caap_budget_unit_size", period)
         # The Title 22 Section 50511 in-kind chart only prints values for
         # family sizes 1 and 2. For sizes 3-10 there is no published value, so
         # we apply the size-2 value (the largest charted amount) as a
