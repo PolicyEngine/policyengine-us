@@ -1,0 +1,145 @@
+Source: https://www.govinfo.gov/content/pkg/USCODE-1994-title42/pdf/USCODE-1994-title42-chap6-subchapIV_2-partA-sec607.pdf#page=1
+1994 edition, PDF page 1 in full, then excerpts of PDF pages 3 and 4 (1-indexed); text extracted with pdftotext (poppler), reading order, captured December 18, 2026.
+
+Page 1215
+
+TITLE 42—THE PUBLIC HEALTH AND WELFARE
+
+tion by section 104(a) of Pub. L. 87–543, see section
+104(b) of Pub. L. 87–543, set out as a note under section
+601 of this title.
+SECTION REFERRED TO IN OTHER SECTIONS
+This section is referred to in sections 602, 603, 605, 607,
+610, 672, 673, 682, 1396a, 1396d, 1396v of this title.
+
+§ 607. Dependent children of unemployed parents
+(a) ‘‘Dependent child’’ defined
+The term ‘‘dependent child’’ shall, notwithstanding section 606(a) of this title, include a
+needy child who meets the requirements of section 606(a)(2) of this title, who has been deprived
+of parental support or care by reason of the unemployment (as determined in accordance with
+standards prescribed by the Secretary) of the
+parent who is the principal earner, and who is
+living with any of the relatives specified in section 606(a)(1) of this title in a place of residence
+maintained by one or more of such relatives as
+his (or their) own home.
+(b) Requirements of State plan
+(1) In providing for the provision of aid to families with dependent children under the State’s
+plan approved under section 602 of this title, in
+the case of families that include dependent children within the meaning of subsection (a) of this
+section, as required by section 602(a)(41) of this
+title, the State’s plan—
+(A) subject to paragraph (2), shall require
+the payment of aid to families with dependent
+children with respect to a dependent child as
+defined in subsection (a) of this section when—
+(i) whichever of such child’s parents is the
+principal earner has not been employed (as
+determined in accordance with standards
+prescribed by the Secretary) for at least 30
+days prior to the receipt of such aid,
+(ii) such parent has not without good
+cause, within such period (of not less than 30
+days) as may be prescribed by the Secretary,
+refused a bona fide offer of employment or
+training for employment, and
+(iii)(I) such parent has 6 or more quarters
+of work (as defined in subsection (d)(1) of
+this section), no more than 4 of which may
+be quarters of work defined in subsection
+(d)(1)(B) of this section, in any 13-calendarquarter period ending within one year prior
+to the application for such aid or (II) such
+parent received unemployment compensation under an unemployment compensation
+law of a State or of the United States, or
+such parent was qualified (within the meaning of subsection (d)(3) of this section) for
+unemployment compensation under the unemployment compensation law of the State,
+within one year prior to the application for
+such aid; and
+(B) shall provide—
+(i) for such assurances as will satisfy the
+Secretary that unemployed parents of dependent children as defined in subsection (a)
+of this section will participate or apply for
+participation in a program under part F of
+this subchapter (unless the program is not
+available in the area where the parent is living) within 30 days after receipt of aid with
+respect to such children;
+
+§ 607
+
+(ii) for entering into cooperative arrangements with the State agency responsible for
+administering or supervising the administration of vocational education in the State,
+designed to assure maximum utilization of
+available public vocational education services and facilities in the State in order to
+encourage the retraining of individuals capable of being retrained;
+(iii) for the denial of aid to families with
+dependent children to any child or relative
+specified in subsection (a) of this section
+with respect to any week for which such
+child’s parent described in subparagraph
+(A)(i) qualifies for unemployment compensation under an unemployment compensation
+law of a State or of the United States, but
+refuses to apply for or accept such unemployment compensation;
+(iv) for the reduction of the aid to families
+with dependent children otherwise payable
+to any child or relative specified in subsection (a) of this section by the amount of
+any unemployment compensation that such
+child’s parent described in subparagraph
+(A)(i) receives under an unemployment compensation law of a State or of the United
+States; and
+(v) that, if and for so long as the child’s
+parent described in subparagraph (A)(i), unless meeting a condition of section
+602(a)(19)(C) of this title, is, without good
+cause, not participating (or available for
+participation) in a program under part F of
+this subchapter, or if exempt under such section by reason of clause (vii) thereof or because there has not been established or provided under part F of this subchapter a program in which such parent can effectively
+participate, is not registered with the public
+employment offices in the State, the needs
+of such parent shall not be taken into account in determining the need of such parent’s family under section 602(a)(7) of this
+title, and the needs of such parent’s spouse
+shall not be so taken into account unless
+such spouse is participating in such a program, or if not participating solely by reason of section 602(a)(19)(C)(vii) of this title or
+because there has not been established or
+provided under part F of this subchapter a
+program in which such spouse can effectively participate, is registered with the
+public employment offices of the State; and
+if neither parents’ 1 needs are so taken into
+account, the payment provisions of section
+602(a)(19)(G)(i)(I) of this title shall apply.
+(2)(A) In carrying out the program under this
+section, a State may design its program to reflect the individual needs of the State and to
+emphasize education, training, and employment
+services for unemployed parents and their
+spouses who are eligible for aid to families with
+dependent children by reason of this section, to
+the extent provided under this paragraph.
+(B)(i) Subject to clauses (ii) and (iii), with respect to the requirement under section 602(a)(41)
+of this title, a State may, at its option, limit
+1 So in original. Probably should be ‘‘parent’s’’.
+
+Excerpt, PDF page 3: the section's source credits.
+
+(Aug. 14, 1935, ch. 531, title IV, § 407, as added
+May 8, 1961, Pub. L. 87–31, § 1, 75 Stat. 75; amended July 25, 1962, Pub. L. 87–543, title I,
+§§ 104(a)(3)(E), 131(a), 134, 76 Stat. 185, 193, 196;
+Oct. 13, 1964, Pub. L. 88–641, § 2(b), 78 Stat. 1042;
+June 29, 1967, Pub. L. 90–36, § 2, 81 Stat. 94; Jan.
+2, 1968, Pub. L. 90–248, title II, § 203(a), 81 Stat.
+882; June 28, 1968, Pub. L. 90–364, title III, § 302, 82
+Stat. 273; Dec. 28, 1971, Pub. L. 92–223, § 3(a)(10),
+(11), 85 Stat. 805; Oct. 20, 1976, Pub. L. 94–566,
+title V, § 507(a), (b), (d), 90 Stat. 2688; Aug. 13,
+1981, Pub. L. 97–35, title XXIII, §§ 2313(a), (c)(2),
+2353(q), 95 Stat. 853, 854, 874; July 18, 1984, Pub. L.
+98–369, div. B, title VI, § 2663(c)(4), (j)(3)(B)(ii), 98
+Stat. 1166, 1171; Oct. 13, 1988, Pub. L. 100–485, title
+II, § 202(b)(7)–(11), title IV, § 401(a)(2)(B), (C),
+(b)(1), (3), (c), (h), 102 Stat. 2377, 2378, 2394–2396;
+Nov. 10, 1988, Pub. L. 100–647, title VIII,
+§ 8105(1)–(3), (5), 102 Stat. 3797; Dec. 19, 1989, Pub.
+L. 101–239, title X, § 10403(a)(1)(A)(i), (2), 103 Stat.
+2487, 2488; Nov. 5, 1990, Pub. L. 101–508, title V,
+§§ 5061(a), 5062(a), 104 Stat. 1388–231, 1388–232.)
+
+Excerpt, PDF page 4: the amendment note for subsection (a).
+
+1981—Subsec. (a). Pub. L. 97–35, § 2313(a)(2), substituted ‘‘the parent who is the principal earner’’ for
+‘‘his father’’.

@@ -145,7 +145,14 @@ class is_parent_for_medicaid_nfc(Variable):
         is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
         requires_deprivation = p.requires_deprivation[state].astype(bool)
         is_single_parent = person("is_single_parent_household", period)
-        qualifies = is_caretaker & (~requires_deprivation | is_single_parent)
+        # Georgia's plan also counts a two-parent family as deprived through a
+        # parent's unemployment or incapacity, so its own rule applies there.
+        has_deprived_child = where(
+            state == "GA",
+            person("ga_medicaid_has_deprived_child", period),
+            is_single_parent,
+        )
+        qualifies = is_caretaker & (~requires_deprivation | has_deprived_child)
         # NH-13-0017-MM1 S25 retains deprivation from January 2014.
         # The single-parent proxy cannot establish monthly unemployment.
         nh = (state == "NH") & qualifies

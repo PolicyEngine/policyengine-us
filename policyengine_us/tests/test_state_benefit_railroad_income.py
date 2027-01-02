@@ -565,6 +565,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py": SIGNAL,
     _STATE_CODE + "dc/dhs/ccsp/eligibility/qualified_activity_or_need/"
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
+    # 45 CFR 233.90(c)(1)(iv) takes a finding of eligibility for Social Security or
+    # SSI benefits based on disability or blindness as proof of incapacity.
+    _STATE_CODE + "ga/dch/medicaid/ga_medicaid_has_deprived_child.py": SIGNAL,
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,
