@@ -430,8 +430,8 @@
     # Section 5.2 also waives 120 × $1.92 = $230.40 for the older child.
     dc_ccsp_copay: {2026-01: 0.0000}
 
-- name: A dependent aunt outside the caregiving family cannot waive its fee
-  keywords: *waiver
+- name: A dependent aunt counts in the family size
+  keywords: [fee-family-review, family-waiver]
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -446,8 +446,9 @@
     households:
       home: {members: *relatives, state_code: DC}
   output:
-    # $55,000 / $27,320 = 201.3%. 10 × ($4.87 + $1.74) = $66.10.
-    dc_ccsp_copay: {2026-01: 66.1000}
+    # §2.5.5 counts dependent adults. $55,000 / $33,000 = 166.7%.
+    # §5.1 charges 10 × ($1.97 + $2.04) = $40.10.
+    dc_ccsp_copay: {2026-01: 40.1000}
 
 - name: The higher earning sister pays her own first child rate
   keywords: *waiver
@@ -1306,3 +1307,281 @@
   # §§2.5.5 and 5.2. $55,500 / $26,650 = 208.3%. The other parent's
   # domestic violence waiver removes 120 × $4.87 = $584.40.
   output: {dc_ccsp_copay: 0.0000}
+
+- name: A dependent aged 19 counts alongside the child in care
+  keywords: &review_cases [fee-family-review]
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &adult_home
+    <<: *two_children
+    people: &adult_people
+      mother: &sole_parent {<<: *mother, age: 42, employment_income: 54000}
+      baby: {<<: *baby, age: 3}
+      older: &adult_relative {age: 19, person_id: 4, is_tax_unit_dependent: true}
+  # §§2.5.5 and 5.1. $54,000 / $27,320 = 197.7%. 120 × $3.48.
+  output: {dc_ccsp_copay: 417.6000}
+
+- name: A dependent aged 68 counts without a parent link
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult_home
+    people: {<<: *adult_people, older: {<<: *adult_relative, age: 68}}
+  # §2.5.5 still gives three people at 197.7%. 120 × $3.48.
+  output: {dc_ccsp_copay: 417.6000}
+
+- name: A count without parent IDs includes the dependent adult
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      mother: {<<: *sole_parent, own_children_in_household: 2}
+      baby: {<<: *unnamed, age: 3}
+  # §2.5.5 still gives three people at 197.7%. 120 × $3.48.
+  output: {dc_ccsp_copay: 417.6000}
+
+- name: The older father claims the child outside care without links
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &joint_home
+    people: &joint_people
+      mother: &joint_mother {<<: *mother, employment_income: 30000}
+      father: &joint_father {age: 34, person_id: 4, employment_income: 30000}
+      baby: {<<: *baby, parent_2_id: 4}
+      older: {age: 8, person_id: 3, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [mother, baby]}
+      second: {members: [father, older]}
+    spm_units:
+      family: {<<: *family, members: &joint_members [mother, father, baby, older]}
+    households:
+      home: {members: *joint_members, state_code: DC}
+  # §§2.5.5 and 5.1. $60,000 / $33,000 = 181.8%. 120 × $3.30.
+  output: {dc_ccsp_copay: 396.0000}
+
+- name: The younger father claims the child outside care without links
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *joint_home
+    people: {<<: *joint_people, father: {<<: *joint_father, age: 28}}
+  # §2.5.5 includes all four in either age order. 120 × $3.30.
+  output: {dc_ccsp_copay: 396.0000}
+
+- name: Parents count both children and claim one each with only one in care
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &joint_counts
+    <<: *joint_home
+    people: &counted_people
+      <<: *joint_people
+      mother: {<<: *joint_mother, own_children_in_household: 2}
+      father: &counted_father {<<: *joint_father, own_children_in_household: 2}
+      baby: *unnamed
+  # §§2.5.5 and 5.1. $60,000 / $33,000 = 181.8%. 120 × $3.30.
+  output: {dc_ccsp_copay: 396.0000}
+
+- name: Both parents count two children and the mother claims both
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *joint_counts
+    people: {<<: *counted_people, father: {<<: *counted_father, age: 28}}
+    tax_units:
+      first: {members: [mother, baby, older]}
+      second: {members: [father]}
+  # §2.5.5 keeps the same four people at 181.8%. 120 × $3.30.
+  output: {dc_ccsp_copay: 396.0000}
+
+- name: The counted father's domestic violence waiver covers the toddler
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *joint_counts
+    people:
+      <<: *counted_people
+      father: {<<: *counted_father, is_experiencing_domestic_violence: true}
+  # §5.2 waives all 120 × $3.30.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: A student without wages enters family income apart from grandparent pay
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &own_months
+    <<: *student_total
+    people: &own_people
+      <<: *generations
+      father: {<<: *grandparent, employment_income: 24000}
+    spm_units:
+      family:
+        <<: *family
+        members: *trio
+        dc_ccsp_countable_income:
+          2026-01: 4000
+          2026-02: 4000
+          2026-03: 4000
+          2026-04: 4000
+          2026-05: 4000
+          2026-06: 4000
+          2026-07: 4000
+          2026-08: 4000
+          2026-09: 4000
+          2026-10: 4000
+          2026-11: 4000
+          2026-12: 4000
+  # §§2.5.5 and 5.1. $48,000 / $21,640 = 221.8%. 120 × $5.33.
+  output: {dc_ccsp_copay: 639.6000}
+
+- name: The student's own income falls in July despite grandparent pay
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *own_months
+    people:
+      <<: *own_people
+      mother: {<<: *student_mother, employment_income: 61200}
+    spm_units:
+      family:
+        <<: *family
+        members: *trio
+        dc_ccsp_countable_income:
+          2026-01: 6100
+          2026-02: 6100
+          2026-03: 6100
+          2026-04: 6100
+          2026-05: 6100
+          2026-06: 6100
+          2026-07: 4100
+          2026-08: 4100
+          2026-09: 4100
+          2026-10: 4100
+          2026-11: 4100
+          2026-12: 4100
+  # §§2.5, 5.1 and 12. $73,200 exceeds 3 × $21,640. Then $49,200
+  # is 227.4% of $21,640. July–December pay 60 × ($98.65 − $5.33).
+  output: {dc_ccsp: 5599.2000}
+
+- name: A cent of grandparent earnings leaves the student's monthly entries intact
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_total
+    people:
+      <<: *generations
+      mother: {<<: *student_mother, employment_income: 48000}
+      father: {<<: *grandparent, self_employment_income: 0.01}
+    spm_units:
+      family:
+        <<: *family
+        members: *trio
+        dc_ccsp_countable_income:
+          2026-01: 5000
+          2026-02: 5000
+          2026-03: 5000
+          2026-04: 5000
+          2026-05: 5000
+          2026-06: 5000
+          2026-07: 3000
+          2026-08: 3000
+          2026-09: 3000
+          2026-10: 3000
+          2026-11: 3000
+          2026-12: 3000
+  # §5.1. $60,000 and $36,000 are 277.3% and 166.4% of $21,640.
+  # 60 × ($9.73 + $1.97) = $702.
+  output: {dc_ccsp_copay: 702.0000}
+
+- name: Two student sisters enter one total without individual earnings
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      sister1: {age: 30, person_id: 1, parent_1_id: 7, own_children_in_household: 1, is_full_time_student: true}
+      sister2: {age: 34, person_id: 4, parent_1_id: 7, own_children_in_household: 1, is_full_time_student: true}
+      pupil1: *baby
+      baby2: &second_child_link {<<: *other_baby, age: 4, parent_2_id: 8}
+    spm_units:
+      unit:
+        <<: *family
+        members: *sisters
+        dc_ccsp_countable_income:
+          2026-01: 5000
+          2026-02: 5000
+          2026-03: 5000
+          2026-04: 5000
+          2026-05: 5000
+          2026-06: 5000
+          2026-07: 5000
+          2026-08: 5000
+          2026-09: 5000
+          2026-10: 5000
+          2026-11: 5000
+          2026-12: 5000
+  # Unknown shares. Combined fallback at $60,000 / $33,000 = 181.8%
+  # charges 120 × ($3.30 + $1.18), not a legal allocation.
+  output: {dc_ccsp_copay: 537.6000}
+
+- name: Unmarried partners with different absent co-parents share a fee
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      sister1: *joint_mother
+      sister2: {<<: *joint_father, employment_income: 45000, is_unmarried_partner_of_household_head: true}
+      pupil1: *baby
+      baby2: *second_child_link
+  # §2.5.5 domestic partners. $75,000 / $33,000 = 227.3%.
+  # §5.1 charges 120 × ($5.33 + $1.90).
+  output: {dc_ccsp_copay: 867.6000}
+
+- name: A single month matches the whole home exactly
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pooled_home
+    <<: *own_months
+    people:
+      <<: *own_people
+      mother: {<<: *student_mother, employment_income: 18000}
+    spm_units:
+      family: &pooled_unit {<<: *family, members: *trio, dc_ccsp_countable_income: {2026-01: 3500}}
+  # §2.5.5 excludes $24,000 from $42,000. $18,000 < 150% × $21,640.
+  output: {dc_ccsp_copay: {2026-01: 0.0000}}
+
+- name: One cent above the home average still matches the pooled amount
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pooled_home
+    spm_units:
+      family: {<<: *pooled_unit, dc_ccsp_countable_income: {2026-01: 3500.01}}
+  # The model still uses the student's $18,000 below $32,460.
+  output: {dc_ccsp_copay: {2026-01: 0.0000}}
+
+- name: Two cents above the home average leaves the family's entry intact
+  keywords: *review_cases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pooled_home
+    spm_units:
+      family: {<<: *pooled_unit, dc_ccsp_countable_income: {2026-01: 3500.02}}
+  # §5.1. $42,000.24 / $21,640 = 194.1%. 10 × $3.48.
+  output: {dc_ccsp_copay: {2026-01: 34.8000}}
