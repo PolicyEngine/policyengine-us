@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.ca.cdss.state_supplement._ca_state_supplement_rates import (
+    ca_in_title_xix_facility,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
@@ -142,6 +145,7 @@ class ca_ala_general_assistance_eligible_person(Variable):
     defined_for = "in_ala"
     reference = (
         "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=19",
+        "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=22",
         "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=29",
         "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=30",
     )
@@ -167,6 +171,9 @@ class ca_ala_general_assistance_eligible_person(Variable):
             person("is_tax_unit_spouse", year) & (spouse_in_case(person, period) >= 0)
         )
         can_apply = person("is_tax_unit_head_or_spouse", year) | ~is_filer
+        capi_resident = ca_in_title_xix_facility(person, period) & person(
+            "ca_capi_eligible_person", year
+        )
         return (
             age_eligible
             & personal_property_eligible
@@ -176,6 +183,8 @@ class ca_ala_general_assistance_eligible_person(Variable):
             # for both spouses (9-4-1.1) and deny aid when income exceeds
             # the maximum grant (9-5-1.6).
             & ~receives_ssi_or_ssp
+            # GA Regulations 9-3-5.5 excludes inpatients of medical institutions
+            & ~capi_resident
             & ~capi_spouse_without_schedule(person, period)
             & ~supported_by_calworks(person, period, parameters)
             & can_apply

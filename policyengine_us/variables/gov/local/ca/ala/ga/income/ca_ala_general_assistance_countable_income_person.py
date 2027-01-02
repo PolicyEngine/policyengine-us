@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.local.ca.ala.ga.eligibility.ca_ala_general_as
 from policyengine_us.variables.gov.states.ca.cdss.capi.ca_capi_person import (
     capi_amount,
 )
+from policyengine_us.variables.gov.states.ca.cdss.state_supplement._ca_state_supplement_rates import (
+    ca_in_title_xix_facility,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -137,9 +140,12 @@ class ca_ala_general_assistance_countable_income_person(Variable):
         income = add(person, period, p.sources)
         # Remove each rental loss before combining the income of a couple.
         income = income - min_(person("rental_income", period), 0)
-        # The annual-only fallback already excludes the recipient from GA.
+        # GA 9-4-1.1 pools income only for spouses residing together.
+        capi_resident = ca_in_title_xix_facility(person, period) & person(
+            "ca_capi_eligible_person", period.this_year
+        )
         income = income + where(
-            capi_spouse_without_schedule(person, period),
+            capi_spouse_without_schedule(person, period) | capi_resident,
             0,
             capi_received(person, period, parameters),
         )
