@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 
 
@@ -39,7 +40,16 @@ class id_household_and_dependent_care_expense_deduction(Variable):
         exclusion = credit_exclusion(tax_unit, period, parameters)
         limit = max_(limit - exclusion, 0)
         # Worksheet line 1 also excludes employer-paid or untaxed amounts.
-        eligible_capped_expenses = min_(max_(expenses - exclusion, 0), limit)
+        # Form 2441 line 16 can include employer-paid care outside the bill.
+        # Only the part of the exclusion in the bill reduces line 1.
+        name = "dependent_care_assistance_qualified_expenses"
+        outside = where(
+            reported(tax_unit, name, period),
+            max_(0, max_(0, tax_unit(name, period)) - expenses),
+            0,
+        )
+        overlap = max_(0, exclusion - outside)
+        eligible_capped_expenses = min_(max_(expenses - overlap, 0), limit)
         # The deduction needs a household member who is an IRC 21(b)(1)
         # qualifying individual. A child under 13 is not one when the filer
         # (or, if joint, either spouse) can be claimed as a dependent; a

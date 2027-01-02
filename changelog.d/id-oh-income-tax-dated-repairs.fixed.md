@@ -1,0 +1,3 @@
+Idaho no longer subtracts employer-paid care twice when a family reports separate care costs.
+Idaho itemizers who report a medical exclusion now account for health premiums already deducted on Schedule 1 when calculating the long-term care subtraction. If the entered medical subtotal still contains those premiums, the medical deduction stays too high and the subtraction too low by amounts that bring the total nearer to the law.
+From 2025, Ohio counts qualifying adult relatives for personal exemptions even when another person reports a dependent flag or another household enters its own dependent test result. Ohio now works out the dependent tests itself, so a person's own entry of the test result no longer changes the exemption from 2025.

@@ -350,3 +350,57 @@
   output:
     # Line 12 = 4,000 - 2,000. Line 15 = 4,000 - 2,000.
     id_long_term_care_premiums_subtraction: 2_000.0000
+
+- name: Joint itemizers with a zero exclusion and all health premiums on Schedule 1
+  period: 2025
+  input:
+    people: &business_couple
+      business: &business
+        age: 50
+        is_self_employed: true
+        self_employment_income: 100_000
+        health_insurance_premiums: 5_000
+      partner: &partner {age: 62, long_term_health_insurance_premiums: 4_000}
+    tax_units:
+      couple: &zero_exclusion
+        members: &pair [business, partner]
+        filing_status: JOINT
+        adjusted_gross_income: 80_000
+        id_itemizes: true
+        itemized_medical_expenses: 10_000
+        itemized_medical_expenses_applied_exclusion: 0
+    households:
+      couple: &pair_home {members: *pair, state_code: ID}
+  output:
+    # Form 39R line 1 = 5,000 - 5,000 = 0. The medical deduction is
+    # 10,000 - 7.5% x 80,000 = 4,000, because the model takes the entered
+    # subtotal as given. By law line 6 takes the 5,000 of premiums off first
+    # and is zero, so line 15 is 4,000. The combined 4,000 is right.
+    # Line 15 = 4,000 - min(4,000, 4,000 - 0) = 0.
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Joint itemizers with a zero exclusion before a standard filer
+  period: 2025
+  input:
+    people:
+      <<: *business_couple
+      single: *partner
+    tax_units:
+      couple: *zero_exclusion
+      standard: &standard_filer {members: [single], id_itemizes: false}
+    households:
+      couple: *pair_home
+      single: &single_home {members: [single], state_code: ID}
+  output:
+    # Line 13 is zero for the standard filer, leaving all 4,000.
+    id_long_term_care_premiums_subtraction: [0.0000, 4_000.0000]
+
+- name: Joint itemizers with a zero exclusion after a standard filer
+  period: 2025
+  input:
+    people: {single: *partner, business: *business, partner: *partner}
+    tax_units: {standard: *standard_filer, couple: *zero_exclusion}
+    households: {single: *single_home, couple: *pair_home}
+  output:
+    # Standard 4,000 - 0, then itemized 4,000 - 4,000.
+    id_long_term_care_premiums_subtraction: [4_000.0000, 0.0000]
