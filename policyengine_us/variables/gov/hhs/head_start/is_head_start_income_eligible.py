@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.head_start.is_outside_head_start_family import (
+    head_start_person_income,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -25,6 +28,19 @@ class is_head_start_income_eligible(Variable):
             guideline = where(
                 outside > 0, fpg(size, state_group, period, parameters), guideline
             )
+            # A pregnant applicant outside the children's family applies
+            # with the same tax unit we excluded from that family's test.
+            applicant = outside_mask & person("is_pregnant", period)
+            if applicant.any():
+                tax_unit = person.tax_unit
+                own_income = tax_unit.sum(
+                    head_start_person_income(person, period, parameters)
+                )
+                own_size = tax_unit.sum(person.filled_array(1))
+                countable_income = where(applicant, own_income, countable_income)
+                guideline = where(
+                    applicant, fpg(own_size, state_group, period, parameters), guideline
+                )
         # Income "equal to or below" the poverty line meets the statutory
         # limit (45 CFR 1302.12(c)(1)(i)); a program may also enroll families
         # whose income is "below" 130% of the poverty line (45 CFR 1302.12(d)),
