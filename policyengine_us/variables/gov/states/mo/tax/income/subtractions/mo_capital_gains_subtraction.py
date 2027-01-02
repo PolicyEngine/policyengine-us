@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class mo_capital_gains_subtraction(Variable):
@@ -32,8 +35,8 @@ class mo_capital_gains_subtraction(Variable):
         # aggregate can lose a filer's smaller gain. The person-level
         # source also respects capital_gains supplied directly to AGI.
         person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
-        own_gains = person("capital_gains", period)
+        on_return = on_federal_return(person, period)
+        own_gains = person_schedule_d_gains(person, period)
         if not above_the_line(parameters, period, ["loss_ald"]):
             # A reform repealed the loss deduction, so federal AGI includes
             # each filer's gains with no loss taken off (irs_gross_income).
@@ -41,8 +44,6 @@ class mo_capital_gains_subtraction(Variable):
         own_gains = own_gains + max_(0, person("non_sch_d_capital_gains", period))
         # A federal net capital loss stays negative after the loss limit,
         # so that limit cannot affect Missouri's positive-gain subtraction.
-        federally_reported_capital_gains = max_(
-            0, tax_unit.sum(not_dependent * own_gains)
-        )
+        federally_reported_capital_gains = max_(0, tax_unit.sum(on_return * own_gains))
         p = parameters(period).gov.states.mo.tax.income.subtractions.net_capital_gain
         return federally_reported_capital_gains * p.rate

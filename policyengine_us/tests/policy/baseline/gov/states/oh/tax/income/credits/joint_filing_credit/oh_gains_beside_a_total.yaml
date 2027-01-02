@@ -1,0 +1,51 @@
+# R.C. 5747.05(E)(1) excludes capital gains included in Ohio AGI.
+# Single and joint filers each have $31,000 - $13,000 = $18,000.
+# The spouse keeps $30,000 of wages. Both spouses exceed $500.
+# The neighbor enters only a total, leaving $2,100 - $2,100 = $0.
+- name: Ohio excludes gains for single and joint filers before the neighbor
+  period: 2025
+  input:
+    people:
+      single: &filer {age: 70, employment_income: 18_000, long_term_capital_gains: 13_000}
+      head: *filer
+      spouse: &spouse {age: 65, employment_income: 30_000}
+      neighbor: &neighbor {age: 70, capital_gains: 2_100}
+    tax_units: &forward
+      a: {members: [single]}
+      b: {members: [head, spouse]}
+      c: {members: [neighbor]}
+    families: *forward
+    marital_units: *forward
+    spm_units: *forward
+    households:
+      a: &one {members: [single], state_code: OH}
+      b: &two {members: [head, spouse], state_code: OH}
+      c: &next {members: [neighbor], state_code: OH}
+  output:
+    oh_joint_filing_credit_agi_subtractions: [13_000.0000, 13_000.0000, 0.0000, 2_100.0000]
+    oh_joint_filing_credit_qualifying_income: [18_000.0000, 18_000.0000, 30_000.0000, 0.0000]
+    oh_joint_filing_credit_eligible: [false, true, false]
+
+- name: Ohio excludes gains for joint and single filers after the neighbor
+  period: 2025
+  input:
+    people:
+      neighbor: *neighbor
+      head: *filer
+      spouse: *spouse
+      single: *filer
+    tax_units: &reverse
+      a: {members: [neighbor]}
+      b: {members: [head, spouse]}
+      c: {members: [single]}
+    families: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households:
+      a: *next
+      b: *two
+      c: *one
+  output:
+    oh_joint_filing_credit_agi_subtractions: [2_100.0000, 13_000.0000, 0.0000, 13_000.0000]
+    oh_joint_filing_credit_qualifying_income: [0.0000, 18_000.0000, 30_000.0000, 18_000.0000]
+    oh_joint_filing_credit_eligible: [false, true, false]

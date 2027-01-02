@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class mo_capital_gains_subtraction_person(Variable):
@@ -23,14 +26,14 @@ class mo_capital_gains_subtraction_person(Variable):
         # distributions included, so a spouse's capital loss does not
         # over-allocate the unit total. A tax unit dependent's gains are on
         # the dependent's own return and get no share.
-        not_dependent = ~person("is_tax_unit_dependent", period)
-        own_gains = person("capital_gains", period)
+        on_return = on_federal_return(person, period)
+        own_gains = person_schedule_d_gains(person, period)
         if not above_the_line(parameters, period, ["loss_ald"]):
             # As in mo_capital_gains_subtraction, a loss offsets no gain when a
             # reform repeals the loss deduction.
             own_gains = max_(0, own_gains)
         own_gains = own_gains + max_(0, person("non_sch_d_capital_gains", period))
-        person_positive_cg = not_dependent * max_(0, own_gains)
+        person_positive_cg = on_return * max_(0, own_gains)
         tax_unit_positive_cg = tax_unit.sum(person_positive_cg)
         # Without a filer's positive gain included in federal AGI, there is
         # no amount to allocate, even if a tax-unit subtraction is supplied.

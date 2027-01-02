@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     dependent_uc_exclusion,
 )
@@ -242,7 +245,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
                 max_(0, long_term_capital_gains) + short_term_gains,
                 capital_gains,
             ),
-            max_(0, capital_gains),
+            max_(0, person_schedule_d_gains(person, period)),
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)

@@ -51,3 +51,42 @@
     ssn_card_type: OTHER_NON_CITIZEN
   output:
     co_ctc_qualifying_child: false
+
+- name: An unrelated dependent cannot qualify for the 2022 federal match
+  period: 2022
+  input:
+    people:
+      head: {age: 35, employment_income: 24000}
+      child: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    households:
+      home: {members: [head, child], state_code: CO}
+  output:
+    # No qualifying children, so 60% of zero.
+    co_ctc_qualifying_child: [false, false]
+    co_ctc: 0
+
+- name: In 2023 only the related placed child under six qualifies, including with an ITIN
+  period: 2023
+  input:
+    people:
+      head: {age: 35}
+      placed: {age: 5, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true, ssn_card_type: OTHER_NON_CITIZEN}
+      unrelated: {age: 5, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      older: {age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+    households:
+      home: {members: [head, placed, unrelated, older], state_code: CO}
+  output:
+    # Age < 6 and qualifying relationship, without the federal SSN test.
+    co_ctc_qualifying_child: [false, true, false, false]
+
+- name: The 2024 Colorado credit also excludes an unrelated dependent
+  period: 2024
+  input:
+    people:
+      head: {age: 35, employment_income: 24000}
+      child: {age: 2, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    households:
+      home: {members: [head, child], state_code: CO}
+  output:
+    # Zero eligible children under the post-2023 rule.
+    co_ctc: 0

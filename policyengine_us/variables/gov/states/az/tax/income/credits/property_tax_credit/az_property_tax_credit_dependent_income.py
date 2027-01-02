@@ -4,13 +4,12 @@ from policyengine_us.model_api import *
 class az_property_tax_credit_dependent_income(Variable):
     value_type = float
     entity = TaxUnit
-    label = "Arizona property tax credit income of dependents"
+    label = "Arizona property tax credit income of members off the federal return"
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Income of the tax unit's dependents for the Arizona property tax credit. "
-        "Federal AGI, which az_property_tax_credit_agi starts from, holds only the "
-        "income of members who are not dependents; Arizona combines the income of "
+        "Income of dependents and other members off the federal return, including "
+        "children whose claims the parent released. Arizona combines the income of "
         "every member of the household, whether or not the member is a dependent. "
         "A dependent's capital gains and losses are the dependent's Form 140PTC "
         "line D amount, so a net loss counts up to the per-member limit; other "
@@ -32,11 +31,10 @@ class az_property_tax_credit_dependent_income(Variable):
         # A.A.C. R15-2C-502(A)(2) and (B): household income combines the
         # separately determined income of each member, "whether or not the
         # person is related to, or a dependent of, the claimant". irs_gross_income
-        # counts the same federal sources for members who are not dependents.
-        # A dependent's losses are not in federal AGI (loss_ald and
-        # limited_capital_loss cover members who are not dependents), so each
+        # counts the same federal sources for members on the return.
+        # Other members' losses are absent from federal AGI, so each
         # source is added with its sign: a business, farm, rental, partnership
-        # or estate loss offsets the dependent's other income, as ITR 12-1
+        # or estate loss offsets the member's other income, as ITR 12-1
         # items (3) to (5) use the year's loss. The federal list is not
         # Arizona's: unemployment compensation is skipped below, and strike
         # benefits and alimony that federal gross income leaves out are added
@@ -61,5 +59,5 @@ class az_property_tax_credit_dependent_income(Variable):
         # other, so a net capital loss counts, limited to $1,500 for the
         # dependent (A.A.C. R15-2C-502(C)(3)), as it is for the claimant.
         income += person("az_property_tax_credit_capital_gains", period)
-        is_dependent = person("is_tax_unit_dependent", period)
-        return tax_unit.sum(is_dependent * income)
+        off_return = ~on_federal_return(person, period)
+        return tax_unit.sum(off_return * income)

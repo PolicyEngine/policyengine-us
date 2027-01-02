@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 from policyengine_us.variables.gov.states.oh.tax.income.credits.joint_filing_credit.oh_joint_filing_credit_agi_subtractions import (
     _exclusions_are_known,
 )
@@ -26,7 +29,7 @@ class oh_joint_filing_credit_qualifying_income(Variable):
         # deduction cannot cancel the other exclusions.
         deducted_gain = min_(
             person("oh_qualifying_capital_gain_deduction", period),
-            max_(person("capital_gains", period), 0),
+            max_(person_schedule_d_gains(person, period), 0),
         )
         excluded = person("oh_joint_filing_credit_agi_subtractions", period)
         subtractions = excluded - deducted_gain

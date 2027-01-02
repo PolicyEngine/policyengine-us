@@ -190,7 +190,8 @@ def has_input_or_carry_over(simulation, variable, period):
     period = to_period(period)
     system = simulation.tax_benefit_system
     definition = system.get_variable(variable)
-    if definition.is_neutralized:
+    # Small test systems may omit an optional input entirely.
+    if definition is None or definition.is_neutralized:
         return False
     inputs = simulation.get_holder(variable).get_input_periods(simulation.branch_name)
     if (
@@ -582,16 +583,33 @@ def earliest_input_year_by_household(simulation):
     return np.tile(first, cells)[households.members_entity_id]
 
 
+def _released_children(person, period):
+    """Include releases carried forward just as the EITC child test does."""
+    simulation = getattr(person, "simulation", None)
+    name = "eitc_dependency_claim_released"
+    if simulation is None or not has_input_or_carry_over(simulation, name, period):
+        return None
+    # Import here because newest_entry itself imports model_api.
+    from policyengine_us.variables.gov.states._newest_entry import newest_entry
+
+    return newest_entry(person, name, period)
+
+
 def on_federal_return(person, period):
     """Count related nondependents even when spouse roles are incomplete."""
+    # Releasing the claim leaves the child's wages (IRC 73(a)) and other
+    # income outside the custodial parent's return.
+    related = person("is_related_to_head_or_spouse", period)
+    released = _released_children(person, period)
+    if released is not None:
+        related = related & ~released
     return ~person("is_tax_unit_dependent", period) & (
-        person("is_related_to_head_or_spouse", period)
-        | person("is_tax_unit_head_or_spouse", period)
+        related | person("is_tax_unit_head_or_spouse", period)
     )
 
 
 def unrelated_nonfiler(person, period):
-    """An unrelated member who is neither a filer nor a dependent."""
+    """An unrelated member or released child who is neither filer nor dependent."""
     return ~on_federal_return(person, period) & ~person("is_tax_unit_dependent", period)
 
 

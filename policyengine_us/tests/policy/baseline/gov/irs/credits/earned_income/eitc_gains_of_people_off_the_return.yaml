@@ -1,0 +1,262 @@
+# IRC 32(i) and Publication 596, Worksheet 1. Only the parent's gains
+# belong on these returns. The unrelated partners file separately.
+- name: An unmarried partner's short-term gain is off the return
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &texas
+    people:
+      parent: &parent {age: 41, employment_income: 14_837}
+      partner: &partner
+        age: 29
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        is_related_to_head_or_spouse: false
+        short_term_capital_gains: 12_008
+      child: &child {age: 5, is_tax_unit_dependent: true}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+    tax_units:
+      unit: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: TX}
+  # No gain. 34% of $14,837 exceeds $4,328 and wages are below $23,350.
+  output:
+    eitc_relevant_investment_income: 0
+    eitc: 4_328.0000
+
+- name: An unmarried partner's capital gain distribution is off the return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: *parent
+      partner:
+        <<: *partner
+        short_term_capital_gains: 0
+        non_sch_d_capital_gains: 12_008
+      child: *child
+  # No distribution for the parent. min(34% x $14,837, $4,328) = $4,328.
+  output:
+    eitc_relevant_investment_income: 0
+    eitc: 4_328.0000
+
+- name: An unmarried partner's total gain above the 2027 limit is off the return
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: &earner {age: 35, employment_income: 15_000}
+      partner:
+        <<: *partner
+        short_term_capital_gains: 0
+        capital_gains: 12_700
+      child: *child
+  # $0 <= $12,600. min(34% x $15,000, $4,573) = $4,573.
+  output:
+    eitc_relevant_investment_income: 0
+    eitc: 4_573.0000
+
+- name: An unmarried partner's loss cannot offset the parent's gain
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: {<<: *earner, long_term_capital_gains: 13_000}
+      partner: {<<: *partner, age: 33, short_term_capital_gains: -2_000}
+      child: *child
+  # The parent's $13,000 alone exceeds $11,950.
+  output:
+    eitc_relevant_investment_income: 13_000.0000
+    eitc: 0
+
+- name: Parent one cent below the investment income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: {<<: *earner, long_term_capital_gains: 11_949.99}
+      partner: &other {<<: *partner, age: 33, short_term_capital_gains: 1_000}
+      child: *child
+  # $4,328 - 0.1598 x ($15,000 + $11,949.99 - $23,350).
+  output:
+    eitc_relevant_investment_income: 11_949.9900
+    eitc: 3_752.7216
+
+- name: Parent exactly at the inclusive investment income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: {<<: *earner, long_term_capital_gains: 11_950}
+      partner: *other
+      child: *child
+  # $4,328 - 0.1598 x ($15,000 + $11,950 - $23,350).
+  output:
+    eitc_relevant_investment_income: 11_950.0000
+    eitc: 3_752.7200
+
+- name: Parent one cent above the investment income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *texas
+    people:
+      parent: {<<: *earner, long_term_capital_gains: 11_950.01}
+      partner: *other
+      child: *child
+  # $11,950.01 > $11,950 even after excluding the partner's $1,000.
+  output:
+    eitc_relevant_investment_income: 11_950.0100
+    eitc: 0
+
+- name: A released child's loss cannot offset the parent's gain
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &two_children
+    people:
+      parent:
+        age: 35
+        employment_income: 18_000
+        capital_gains: 13_000
+        short_term_capital_gains: 13_000
+      child: &young {age: 4, is_tax_unit_dependent: true}
+      older: &released
+        age: 8
+        is_tax_unit_dependent: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+        capital_gains: -2_000
+    tax_units:
+      unit: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: TX}
+  # Count the $13,000 once, without the child's loss. $13,000 > $11,950.
+  output:
+    eitc_relevant_investment_income: 13_000.0000
+    eitc: 0
+
+- name: A released child's gain is off the return and both children qualify
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_children
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: *young
+      older: {<<: *released, capital_gains: 13_000}
+  # Parent has $0 gains. One dependent plus one resident released child.
+  output:
+    eitc_relevant_investment_income: 0
+    eitc_child_count: 2
+
+- name: New Mexico counts a resident child after a release
+  period: 2025
+  input: &new_mexico
+    people:
+      parent: &custodian {age: 35, employment_income: 20_000}
+      child: {<<: *released, capital_gains: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  # 2025 PIT-RC instructions line 25. $20,000 <= $25,000, 1 x $637.
+  output:
+    nm_ctc: 637
+
+- name: New Mexico excludes a claimed child living elsewhere
+  period: 2025
+  input:
+    <<: *new_mexico
+    people:
+      parent: *custodian
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+  # IRC 152(c) residence fails, so 0 x $637.
+  output:
+    nm_ctc: 0
+
+- name: The same gain belongs only to the family whose parent earned it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      partner: *partner
+      child: *child
+      filer: {<<: *parent, short_term_capital_gains: 12_008}
+      dependent: *child
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [filer]}
+      fifth: {members: [dependent]}
+    tax_units:
+      first: {members: [parent, partner, child]}
+      second: {members: [filer, dependent]}
+    families:
+      first: {members: [parent, partner, child]}
+      second: {members: [filer, dependent]}
+    spm_units:
+      first: {members: [parent, partner, child]}
+      second: {members: [filer, dependent]}
+    households:
+      first: {members: [parent, partner, child], state_code: TX}
+      second: {members: [filer, dependent], state_code: TX}
+  # The first parent gets the maximum. The second has $12,008 > $11,950.
+  output:
+    eitc_relevant_investment_income: [0, 12_008.0000]
+    eitc: [4_328.0000, 0]
+
+- name: A carried release keeps the older child's wages off the return
+  period: 2025
+  input:
+    <<: *two_children
+    people:
+      parent: {age: {2024: 35}, employment_income: {2025: 10_800}}
+      child: {age: {2024: 8}, is_tax_unit_dependent: true}
+      older:
+        age: {2024: 16}
+        employment_income: {2025: 7_200}
+        is_tax_unit_dependent: {2024: false}
+        is_tax_unit_spouse: {2024: false}
+        eitc_dependency_claim_released: {2024: true}
+  # IRC 32(c)(3)(A) disregards the 152(e) transfer for both resident
+  # children. Under 73(a) only the parent's wages count. The two-child
+  # phase-in gives 40% x $10,800 = $4,320.
+  output:
+    eitc_child_count: 2
+    adjusted_gross_income: 10_800.0000
+    eitc: 4_320.0000
+
+- name: A carried release keeps a seventeen-year-old's gain off the return
+  period: 2025
+  input:
+    <<: *two_children
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older:
+        age: 17
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: {2024: true}
+        capital_gains: 13_000
+  # IRC 32(i) counts only the parent's $0 investment income. Both
+  # children qualify under 32(c)(3)(A). min(40% x $18,000, $7,152)
+  # is $7,152, with no phase-out at $18,000.
+  output:
+    eitc_relevant_investment_income: 0.0000
+    eitc_child_count: 2
+    adjusted_gross_income: 18_000.0000
+    eitc: 7_152.0000

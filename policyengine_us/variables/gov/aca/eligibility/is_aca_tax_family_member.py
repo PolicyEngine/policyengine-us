@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import
     _sum_by_positive_id,
     medicaid_external_claimed_sum,
 )
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
     meets_qualifying_relative_tests,
     unclaimable_unrelated_person,
@@ -51,6 +52,8 @@ class is_aca_tax_family_member(Variable):
         "needed when ages cannot distinguish filers from dependents. A "
         "dependent on a return with an applicable taxpayer is a member even if "
         "another taxpayer could also claim them: this return claims them. "
+        "A child whose claim the custodial parent released belongs to the "
+        "other parent's tax family for this credit. "
         "A listed relative aged 24 or older with employer coverage or Medicare "
         "who fails the section 152 tests is outside the family. A relative "
         "without such coverage stays in the family because the model cannot "
@@ -66,6 +69,10 @@ class is_aca_tax_family_member(Variable):
         dependent_member = (
             person.tax_unit.reference_entity.project(can_claim) & ~excluded
         )
+        released = newest_entry(
+            person, "eitc_dependency_claim_released", period
+        ) & ~person("is_tax_unit_head_or_spouse", period)
+        dependent_member = dependent_member & ~released
         return where(filer, ~claimable, dependent_member)
 
 

@@ -1,0 +1,147 @@
+# ARS 43-1072(H)(5) counts everyone. Form 140PTC Schedule 2 pays the
+# lesser of $600 paid and $502 below $2,501, $56 from $5,351 to just
+# below $5,501, and nothing from $5,501 (ARS 43-1072(A)(3)(b), (B)(2)).
+- name: A released child's wages bring household income to the cutoff
+  period: 2025
+  input: &home
+    people:
+      owner: &owner {age: 66, employment_income: 2_400, real_estate_taxes: 600}
+      resident:
+        <<: &child
+          age: 16
+          is_tax_unit_dependent: false
+          is_tax_unit_spouse: false
+          eitc_dependency_claim_released: true
+        employment_income: 3_101
+    marital_units:
+      first: {members: [owner]}
+      second: {members: [resident]}
+    tax_units:
+      unit: {members: [owner, resident]}
+    households:
+      home: {members: [owner, resident], state_code: AZ}
+  # $2,400 + $3,101 = $5,501 for each source below.
+  output: &cutoff
+    az_property_tax_credit_household_income: 5_501.0000
+    az_property_tax_credit: 0
+
+- name: A released child's long-term gain counts once on line D
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, long_term_capital_gains: 3_101}
+  output: *cutoff
+
+- name: A released child's distribution outside Schedule D counts once
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, non_sch_d_capital_gains: 3_101}
+  output: *cutoff
+
+- name: A released child with no income leaves the full credit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: *child
+  output:
+    az_property_tax_credit_household_income: 2_400.0000 # $2,400 + $0
+    az_property_tax_credit: 502
+
+- name: A released child's loss is limited separately on line D
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, long_term_capital_gains: -2_000}
+  # A.A.C. R15-2C-502(C)(3) gives $2,400 - min($2,000, $1,500) = $900.
+  output: &limited
+    az_property_tax_credit_household_income: 900.0000
+    az_property_tax_credit: 502
+
+- name: An unrelated adult off the return also contributes wages
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident:
+        age: 35
+        is_related_to_head_or_spouse: false
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        employment_income: 3_101
+  output: *cutoff
+
+- name: A released child's unemployment paid by another state counts once
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident:
+        <<: *child
+        unemployment_compensation: 3_101
+        az_other_state_unemployment_compensation: 3_101
+  output: *cutoff
+
+- name: One cent below the household cutoff
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, employment_income: 3_100.99}
+  output:
+    az_property_tax_credit_household_income: 5_500.9900 # $2,400 + $3,100.99
+    az_property_tax_credit: 56
+
+- name: One cent above the household cutoff
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, employment_income: 3_101.01}
+  output:
+    az_property_tax_credit_household_income: 5_501.0100 # $2,400 + $3,101.01
+    az_property_tax_credit: 0
+
+- name: One cent less loss than the per-member limit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, long_term_capital_gains: -1_499.99}
+  output:
+    az_property_tax_credit_household_income: 900.0100 # $2,400 - $1,499.99
+    az_property_tax_credit: 502
+
+- name: Loss at the per-member limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, long_term_capital_gains: -1_500}
+  output: *limited # $2,400 - $1,500
+
+- name: One cent more loss than the per-member limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      owner: *owner
+      resident: {<<: *child, long_term_capital_gains: -1_500.01}
+  output: *limited # $2,400 - min($1,500.01, $1,500)

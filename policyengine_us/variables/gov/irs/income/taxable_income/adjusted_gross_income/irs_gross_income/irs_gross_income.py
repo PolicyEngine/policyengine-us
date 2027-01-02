@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class irs_gross_income(Variable):
@@ -28,7 +31,12 @@ def own_gross_income(person, period, parameters):
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources:
         # Add positive values only - losses are deducted later.
-        total += max_(0, add(person, period, [source]))
+        amount = (
+            person_schedule_d_gains(person, period)
+            if source == "capital_gains"
+            else add(person, period, [source])
+        )
+        total += max_(0, amount)
     # Live-in Medicaid waiver pay stays in employment income but is
     # excluded as difficulty of care payments (IRS Notice 2014-7, IRC
     # 131; Schedule 1 line 8s).

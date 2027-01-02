@@ -357,3 +357,447 @@
     eitc: 0
     # Former MCA 15-30-2116: 2 x 2,960.
     mt_dependent_exemptions_person: [0, 5_920]
+- name: A dependency release leaves the EITC with the custodial parent
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      custodial: {age: 30, employment_income: 10000}
+      released:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+      noncustodial: {age: 30, employment_income: 10000}
+      away:
+        age: 10
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      other: {age: 30, employment_income: 10000}
+      unclaimed: {age: 10, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [custodial, released]}
+      second: {members: [noncustodial, away]}
+      third: {members: [other, unclaimed]}
+  output:
+    # Continuous credit: 34% x $10,000 (IRS table $3,409).
+    # Without a child: $538 - 7.65% x ($10,000 - $8,790).
+    eitc_child_count: [1, 0, 0]
+    eitc: [3400, 445.44, 445.44]
+
+- name: Release preserves the relationship, residence, age and disability tests
+  period: 2021
+  input:
+    people:
+      head: {age: 55}
+      cousin: {age: 10, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, eitc_dependency_claim_released: true}
+      half:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        # Exactly half the year does not exceed half.
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      adult: {age: 25, is_tax_unit_dependent: false, is_tax_unit_spouse: false, eitc_dependency_claim_released: true}
+      disabled:
+        age: 26
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_dependency_claim_released: true
+    tax_units:
+      unit: {members: [head, cousin, half, adult, disabled]}
+  output:
+    # Only permanent and total disability waives the age limit.
+    is_eitc_qualifying_child: [false, false, false, false, true]
+
+- name: A separated spouse can meet the child test even without accepted child ID
+  period: 2021
+  input:
+    people:
+      head: {age: 35}
+      child:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        eitc_identification_accepted: false
+    tax_units:
+      unit:
+        members: [head, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    # One resident qualifying child for IRC 32(d), zero with accepted ID.
+    is_eitc_qualifying_child: [false, true]
+    eitc_marital_eligible: true
+    eitc_child_count: 0
+
+- name: A release doesn't keep a pupil of 19 who studies part-time
+  period: 2027
+  input:
+    people:
+      parent1: *earner
+      part_time: &released_pupil
+        age: 19
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      parent2: *earner
+      full_time:
+        <<: *released_pupil
+        wa_tanf_attends_school_part_time: false
+      parent3: *earner
+      younger:
+        <<: *released_pupil
+        age: 18
+    tax_units: &released_returns
+      first: {members: [parent1, part_time]}
+      second: {members: [parent2, full_time]}
+      third: {members: [parent3, younger]}
+    families: *released_returns
+    spm_units: *released_returns
+    households:
+      first: {members: [parent1, part_time], state_code: WA}
+      second: {members: [parent2, full_time], state_code: WA}
+      third: {members: [parent3, younger], state_code: WA}
+  output:
+    # IRC 152(c)(3) and (f)(2) limit the age of a released child too.
+    is_eitc_qualifying_child: [false, false, false, true, false, true]
+    eitc: [0, 4_573, 4_573]
+
+# IRC 32(c)(3)(A) disregards the release under 152(e). Under 73(a) and
+# 32(c)(2), only the parent's wages enter the parent's earned income.
+- name: Texas release - a working college student counts as a child
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &tx_student_home
+    people:
+      parent: {age: 40, employment_income: 10_800, is_full_time_student: false}
+      younger: &tx_younger {age: 8, is_tax_unit_dependent: true}
+      older: &tx_student
+        age: 19
+        employment_income: 7_200
+        is_full_time_college_student: true
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+    tax_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output: &tx_two_children
+    # Two children, 40% of the parent's $10,800, below the $7,152 cap.
+    eitc_child_count: 2
+    eitc_earned_income: 10_800.0000
+    adjusted_gross_income: 10_800.0000
+    eitc: 4_320.0000
+
+- name: Texas release - a working child under 19 needs no student entry
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &tx_teen_home
+    <<: *tx_student_home
+    people:
+      parent: &tx_parent {age: 40, employment_income: 10_800}
+      younger: *tx_younger
+      older: &tx_teen
+        age: 17
+        employment_income: 7_200
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        eitc_dependency_claim_released: true
+  output: *tx_two_children
+
+- name: Texas release - a child earns more than the parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *tx_parent, employment_income: 1_000}
+      older: {<<: *tx_teen, age: 16, employment_income: 15_000}
+    tax_units:
+      unit: {members: [parent, older]}
+    households:
+      home: {members: [parent, older], state_code: TX}
+  output:
+    # One child, 34% of $1,000.
+    eitc_child_count: 1
+    eitc: 340.0000
+
+- name: Texas release - the child's pay cannot start the phaseout
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *tx_teen_home
+    people:
+      parent: {<<: *tx_parent, employment_income: 22_000}
+      younger: *tx_younger
+      older: *tx_teen
+  output:
+    # $22,000 is below $23,350 and 40% of $22,000 exceeds the cap.
+    adjusted_gross_income: 22_000.0000
+    eitc: 7_152.0000
+
+- name: Texas release - refundable child credit uses the parent's earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *tx_student_home
+  output:
+    # IRC 24(d), 15% of ($10,800 - $2,500) for the younger child.
+    refundable_ctc: 1_245.0000
+
+- name: Texas release - a child's gain cannot reduce the parent's credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *tx_student_home
+    people:
+      parent: {<<: *tx_parent, employment_income: 18_000}
+      younger: {<<: *tx_younger, age: 4}
+      older: {<<: *tx_teen, age: 8, employment_income: 0, capital_gains: 13_000}
+  output:
+    # No filer gains. 40% of $18,000 exceeds the two-child cap.
+    eitc_relevant_investment_income: 0.0000
+    adjusted_gross_income: 18_000.0000
+    eitc: 7_152.0000
+
+- name: Texas release - a student is not an inferred spouse
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *tx_student_home
+    people: &tx_inferred
+      parent: &tx_inferred_parent {<<: *tx_parent, is_full_time_student: false}
+      younger: *tx_younger
+      older: &tx_inferred_student
+        age: 19
+        employment_income: 7_200
+        is_full_time_college_student: true
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+  output:
+    # IRC 152(c)(3) includes the student under 24 and the younger child.
+    is_tax_unit_spouse: [false, false, false]
+    eitc_child_count: 2
+
+- name: Texas release - an unrelated adult answers after the student's family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *tx_inferred
+      other: &tx_other {age: 40, is_full_time_student: false}
+    tax_units: &tx_pair
+      first: &tx_family {members: [parent, younger, older]}
+      second: &tx_single {members: [other]}
+    families: *tx_pair
+    spm_units: *tx_pair
+    households:
+      first: &tx_family_home {<<: *tx_family, state_code: TX}
+      second: &tx_single_home {<<: *tx_single, state_code: TX}
+  output:
+    # The second adult has no children and cannot change the first count.
+    eitc_child_count: [2, 0]
+
+- name: Texas release - an unrelated adult answers before the student's family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *tx_other
+      parent: *tx_inferred_parent
+      younger: *tx_younger
+      older: *tx_inferred_student
+    tax_units: &tx_reverse
+      first: *tx_single
+      second: *tx_family
+    families: *tx_reverse
+    spm_units: *tx_reverse
+    households:
+      first: *tx_single_home
+      second: *tx_family_home
+  output:
+    eitc_child_count: [0, 2]
+
+- name: Texas release - without a release the related nondependent still counts as a filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *tx_teen_home
+    people:
+      parent: *tx_parent
+      younger: *tx_younger
+      older: {age: 17, employment_income: 7_200, is_tax_unit_dependent: false, is_tax_unit_spouse: false}
+  output:
+    # Under the existing fallback, 34% of $18,000 exceeds the one-child cap.
+    eitc: 4_328.0000
+
+# IRC 32(c)(3)(A) disregards the release under 152(e) but requires
+# residence. In 2025 $22,000 is below $23,350. The one-child credit is
+# min(34% x $22,000, $4,328). The neighbor has no earnings or children.
+- name: Own return - prior release with only the older child at home
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people: &one_resident
+      parent: &tx_earner {age: 40, employment_income: 22_000}
+      younger: &tx_away
+        <<: *tx_younger
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      older: &released_teen
+        age: 17
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: {2024: true}
+  output:
+    is_eitc_qualifying_child: [false, false, true]
+    eitc_child_count: 1
+    eitc: 4_328.0000
+
+- name: Own return - prior release before a neighbor answering no
+  period: 2025
+  input: &family_first
+    people:
+      <<: *one_resident
+      other: &answers
+        age: 40
+        eitc_dependency_claim_released: {2025: false}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2025: true}
+    tax_units: *tx_pair
+    families: *tx_pair
+    spm_units: *tx_pair
+    households:
+      first: *tx_family_home
+      second: *tx_single_home
+  output: &one_first
+    is_eitc_qualifying_child: [false, false, true, false]
+    eitc_child_count: [1, 0]
+    eitc: [4_328.0000, 0.0000]
+
+- name: Own return - prior release after a neighbor answering no
+  period: 2025
+  input: &family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_away
+      older: *released_teen
+    tax_units: *tx_reverse
+    families: *tx_reverse
+    spm_units: *tx_reverse
+    households:
+      first: *tx_single_home
+      second: *tx_family_home
+  output: &one_last
+    is_eitc_qualifying_child: [false, false, false, true]
+    eitc_child_count: [0, 1]
+    eitc: [0.0000, 4_328.0000]
+
+# IRC 73(a): the teen's $7,200 belongs to the teen. Parent AGI is
+# $22,000 + $0. With both children home, min(40% x $22,000, $7,152).
+- name: Own return - prior release keeps the working teen's wages separate
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people: &two_residents
+      parent: *tx_earner
+      younger: *tx_younger
+      older: &worker {<<: *released_teen, employment_income: 7_200}
+  output:
+    adjusted_gross_income: 22_000.0000
+    eitc_child_count: 2
+    eitc: 7_152.0000
+
+- name: Own return - working teen before a neighbor answering no
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      <<: *two_residents
+      other: *answers
+  output:
+    adjusted_gross_income: [22_000.0000, 0.0000]
+    eitc_child_count: [2, 0]
+    eitc: [7_152.0000, 0.0000]
+
+- name: Own return - working teen after a neighbor answering no
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *worker
+  output:
+    adjusted_gross_income: [0.0000, 22_000.0000]
+    eitc_child_count: [0, 2]
+    eitc: [0.0000, 7_152.0000]
+
+- name: Own return - this year's no ends the teen's prior release
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people:
+      parent: *tx_earner
+      younger: *tx_younger
+      older: &ended
+        <<: *released_teen
+        eitc_dependency_claim_released: {2024: true, 2025: false}
+  output:
+    # Only the younger dependent qualifies, giving the one-child cap.
+    is_eitc_qualifying_child: [false, true, false]
+    eitc_child_count: 1
+    eitc: 4_328.0000
+
+- name: Own return - ended release before the neighbor
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *ended
+      other: *answers
+  output:
+    is_eitc_qualifying_child: [false, true, false, false]
+    eitc_child_count: [1, 0]
+    eitc: [4_328.0000, 0.0000]
+
+- name: Own return - ended release after the neighbor
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *ended
+  output:
+    is_eitc_qualifying_child: [false, false, true, false]
+    eitc_child_count: [0, 1]
+    eitc: [0.0000, 4_328.0000]
+
+- name: Own return - prior nonresidence before a neighbor answering yes
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      parent: *tx_earner
+      younger: &still_away
+        <<: *tx_younger
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2024: false}
+      older: &current_release {<<: *released_teen, eitc_dependency_claim_released: true}
+      other: *answers
+  output: *one_first
+
+- name: Own return - prior nonresidence after a neighbor answering yes
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *still_away
+      older: *current_release
+  output: *one_last

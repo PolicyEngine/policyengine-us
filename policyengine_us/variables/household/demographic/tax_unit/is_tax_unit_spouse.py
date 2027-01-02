@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
     head_or_spouse_candidates,
 )
@@ -23,7 +24,9 @@ class is_tax_unit_spouse(Variable):
         # dependents.
         candidate = head_or_spouse_candidates(person, period)
         head = person("is_tax_unit_head", period)
-        eligible = candidate & ~head
+        # A custodial parent's released child cannot be the inferred spouse.
+        released = newest_entry(person, "eitc_dependency_claim_released", period)
+        eligible = candidate & ~head & ~released
         # A marital unit holds a married, cohabiting couple, and
         # is_tax_unit_head takes the head from such a couple when the tax
         # unit has one, so the head's partner in their marital unit is the

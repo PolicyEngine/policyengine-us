@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 def _exclusions_are_known(person, period):
@@ -49,7 +52,6 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 - tax_unit("limited_business_loss", period),
             )
             share = filer_share(person, period, person("capital_losses", period))
-            gains = person("capital_gains", period)
             allowed_loss = capital_part * share
             business_part = max_(0, person("loss_ald_person", period) - allowed_loss)
             rent = person("rental_income", period)
@@ -57,7 +59,11 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
 
         included = 0
         for source in p.agi_subtractions:
-            amount = person(source, period)
+            amount = (
+                person_schedule_d_gains(person, period)
+                if source == "capital_gains"
+                else person(source, period)
+            )
             # Without loss_ald, gross income includes only positive amounts.
             if not deduct_losses:
                 amount = max_(0, amount)
@@ -71,7 +77,7 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                 elif source == "non_sch_d_capital_gains":
                     amount = where(known, max_(0, amount), 0)
                 elif deduct_losses and source == "capital_gains":
-                    amount = where(known, max_(gains, 0) - allowed_loss, amount)
+                    amount = where(known, max_(amount, 0) - allowed_loss, amount)
                 elif deduct_losses and source == "rental_income":
                     # Section 461(l) can limit the loss included in AGI.
                     net_rent = max_(rent, 0) - min_(max_(-rent, 0), business_part)

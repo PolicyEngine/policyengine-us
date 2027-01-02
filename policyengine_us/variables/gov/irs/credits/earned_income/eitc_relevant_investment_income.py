@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class eitc_relevant_investment_income(Variable):
@@ -15,9 +18,11 @@ class eitc_relevant_investment_income(Variable):
         "elected dividends and capital gain distributions reach lines 3 and 5 "
         "through Form 1040 lines 3b and 7a. The election is not modeled, which "
         "can overstate the credit for a parent who makes it. Capital gains "
-        "are the head's and spouse's own long_term_capital_gains and "
-        "short_term_capital_gains; a net_capital_gains amount supplied for "
-        "the tax unit, or a capital_gains amount set directly on a person, "
+        "use each filer's nonzero capital_gains total or their short- and "
+        "long-term components. An unrelated member who is neither head nor "
+        "spouse and a child whose dependency claim was released aren't on this "
+        "return. "
+        "A tax unit net_capital_gains override "
         "is not read. The passive basket (lines 11-13) nets rental income, "
         "farm rental income, passive partnership and S corporation income "
         "and passive estate and trust income (Schedule E line 34a column (d) "
@@ -96,15 +101,13 @@ class eitc_relevant_investment_income(Variable):
         # rounding of the total, and core does not record which tax units
         # supplied that total. So a net_capital_gains amount supplied for the
         # tax unit is not read.
-        filer_gains = tax_unit_non_dep_add(
-            tax_unit, period, ["long_term_capital_gains", "short_term_capital_gains"]
-        )
+        person = tax_unit.members
+        filer = on_federal_return(person, period)
+        filer_gains = tax_unit.sum(filer * person_schedule_d_gains(person, period))
         # Capital gain distributions (Form 1099-DIV box 2a) are not negative,
         # so each filer's input is floored at zero, as in irs_gross_income.
-        person = tax_unit.members
         distributions = tax_unit.sum(
-            ~person("is_tax_unit_dependent", period)
-            * max_(0, person("non_sch_d_capital_gains", period))
+            filer * max_(0, person("non_sch_d_capital_gains", period))
         )
         capital_gains = filer_gains + distributions
         # Worksheet 1 lines 11-13. Rental income defaults to passive unless
