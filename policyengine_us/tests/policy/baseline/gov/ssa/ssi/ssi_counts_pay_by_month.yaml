@@ -657,3 +657,51 @@
     ssi_counts_pay_by_month: [false, false, false, false, true]
     # Ineligible, 6 x (1415 - 834) each, 12 x 109, and 9 x 943.
     ssi: [0, 3486, 3486, 1308, 8487]
+
+- name: Dated SSI for a worker with no wages last winter
+  period: 2024
+  input:
+    people:
+      adult: &winter_worker
+        age: 70
+        employment_income: 1400
+        monthly_employment_income: &winter_pay
+          <<: *june
+          2023-11: 0
+          2023-12: 0
+          2024-06: 0
+          2024-11: 700
+          2024-12: 700
+    households: *ks
+  output:
+    # 416.420(a): 12 x 943. The two (700 - 85)/2 reductions fall next year.
+    ssi: 11316.0000
+
+- name: Dated SSI worker beside a worker without last winter's entries
+  period: 2024
+  input:
+    people:
+      first: *winter_worker
+      second: &no_history
+        <<: *winter_worker
+        monthly_employment_income: {<<: *june, 2024-06: 0, 2024-11: 700, 2024-12: 700}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    # Without history keep 12 x 943 - 2 x (700 - 85)/2.
+    ssi: [11316.0000, 10701.0000]
+
+- name: Dated SSI worker second beside a worker without last winter's entries
+  period: 2024
+  input:
+    people: {first: *no_history, second: *winter_worker}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi: [10701.0000, 11316.0000] # same budgets in reverse order

@@ -1,4 +1,50 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+
+
+def payment_income(person, period, parameters, current, amount):
+    """Keep current eligibility, then date the payment under 416.420(a)-(b)."""
+    year = period.this_year
+    if year.start.year <= FIRST_MODELED_YEAR:
+        return current
+    november = year.first_month.offset(-2)
+    december = year.first_month.offset(-1)
+    wages = "monthly_employment_income"
+    history = reported(person, wages, november) & reported(person, wages, december)
+    if not np.any(history):
+        return current
+
+    # Last winter's wages alone establish the budget only when there is
+    # no other income to allocate. A blank (-1) is not a zero payment.
+    prior = november.this_year
+    history &= (person(wages, november) >= 0) & (person(wages, december) >= 0)
+    history &= person("ssi_unearned_income", prior) == 0
+    history &= person("ssi_earned_income", prior) == person("employment_income", prior)
+    dated = history & person("ssi_counts_pay_by_month", year) & (current < amount)
+    if not np.any(dated):
+        return current
+
+    def budget(month):
+        if month.start.year == year.start.year:
+            income = person("ssi_countable_income_monthly", month)
+            eligible = person("is_ssi_eligible", month) & (
+                income < person("ssi_amount_if_eligible", month)
+            )
+            return income, eligible
+        income = _apply_ssi_exclusions_monthly(
+            person(wages, month), 0, parameters, month
+        )
+        return income, income < parameters(month).gov.ssa.ssi.amount.individual
+
+    earlier, continuous = budget(period.offset(-2))
+    previous, continuing = budget(period.offset(-1))
+    # After a gap the first month counts itself and the second counts
+    # the first. From the third payment on, use the second prior month.
+    return where(dated & continuing, where(continuous, earlier, previous), current)
 
 
 class uncapped_ssi(Variable):
@@ -11,12 +57,16 @@ class uncapped_ssi(Variable):
     defined_for = "is_ssi_eligible"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1382#b",
+        "https://www.ecfr.gov/current/title-20/section-416.420",
         "https://www.ecfr.gov/current/title-20/section-416.1163#p-416.1163(e)(2)",
     )
 
     def formula(person, period, parameters):
         amount = person("ssi_amount_if_eligible", period)
         countable_income = person("ssi_countable_income_monthly", period)
+        countable_income = payment_income(
+            person, period, parameters, countable_income, amount
+        )
         uncapped = amount - countable_income
         # 20 CFR 416.1163(e)(2): 'Your SSI benefit under the deeming rules
         # cannot be higher than it would be if deeming did not apply.

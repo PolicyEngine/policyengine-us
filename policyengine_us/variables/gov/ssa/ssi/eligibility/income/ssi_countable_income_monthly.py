@@ -92,9 +92,8 @@ class ssi_countable_income_monthly(Variable):
         if not np.any(by_month):
             return countable
         # 20 CFR 416.1111(a) and 416.1123(a) count wages and unemployment pay in
-        # the month they are received. NOTE: SSA generally pays on income two
-        # months earlier (416.420(a)). Use current income as in hi_oss. Entries
-        # for last November and December aren't read.
+        # the month they are received. uncapped_ssi dates the payment
+        # separately under 416.420(a)-(b).
         in_month = _countable_income(
             person,
             period,
