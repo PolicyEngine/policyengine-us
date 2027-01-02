@@ -84,7 +84,16 @@ def _recomputed_aime(
     # 42 USC 415(f)(2), (4). Compare both PIAs in the January when each
     # year's earnings first count. A rejected year stays in the next average.
     age = person("ss_claiming_age", period)
-    claim = counted_birth_years(person, period) + age
+    entered = person("social_security_retirement_entitlement_year", period)
+    inferred = counted_birth_years(person, period) + age
+    # RS 00201.001 requires the minimum age throughout the first reduced
+    # month. A January 1 birthday reaches that age on December 31.
+    january_first = (person("social_security_birth_month", period) == 1) & (
+        person("social_security_birth_day", period) == 1
+    )
+    minimum_age = parameters(period).gov.ssa.social_security.minimum_retirement_age
+    inferred = inferred + (january_first & (age == minimum_age))
+    claim = where(entered > 0, entered, inferred)
     applies = (
         claimed
         & (eligible >= FIRST_SUPPORTED_YEAR)

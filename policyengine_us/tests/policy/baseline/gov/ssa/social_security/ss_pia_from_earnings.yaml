@@ -178,3 +178,46 @@
   output:
     ss_aime: [562, 692, 384, 335]
     ss_pia: [505.8000, 677.1000, 345.6000, 327.7000]
+
+- name: Annual recomputation starts with entitlement even across New Year's Day
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      entered:
+        <<: &january
+          age: 62
+          birth_year: 1964
+          social_security_birth_month: 1
+          social_security_birth_day: 1
+          ss_claiming_age: 62
+          employment_income: {<<: *wages, 2022: 0, 2023: 5782}
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 1
+      inferred: *january
+      december:
+        <<: *january
+        age: 63
+        birth_year: 1963
+        social_security_birth_month: 12
+        social_security_birth_day: 31
+        social_security_retirement_entitlement_year: 2026
+      earlier:
+        <<: *january
+        age: 63
+        birth_year: 1963
+        social_security_birth_day: 2
+        social_security_retirement_entitlement_year: 2025
+    households:
+      first: {members: [entered]}
+      second: {members: [inferred]}
+      third: {members: [december]}
+      fourth: {members: [earlier]}
+  output:
+    # RS 00201.001 requires age 62 throughout January. The first three
+    # qualify in December 2025 but first claim in January 2026.
+    # (10 x 66,621.80 + 5,782 + 840) / 420 = 1,602. Under 42 USC 415,
+    # .90 x 1,226 + .32 x 376 gives 1,223.70, then 1,257.90 at +2.8%.
+    # January 2, 1963 permits a January 2025 claim. At 1,600 the same
+    # steps give 1,223.00 and 1,257.20. The extra 0.70 is below 1.
+    ss_pia: [1257.9000, 1257.9000, 1257.9000, 1257.2000]
