@@ -444,3 +444,133 @@
   output:
     # The count can refer to the 35-year-old. Keep 15 + 18 >= 25.
     tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas care days exclude an unlinked child from parent inference
+  period: 2026
+  input: &one_in_care
+    people: &mixed_children
+      worker: &mother {<<: *worker, own_children_in_household: 1}
+      other: &adult_b {<<: *counted_parent, age: 33}
+      child: *absent
+      sibling: &no_care {<<: *child, age: 8, person_id: 5, parent_1_id: 0, childcare_attending_days_per_month: 0}
+    marital_units: &separate
+      a: {members: [worker]}
+      b: {members: [other]}
+      c: {members: [child]}
+      d: {members: [sibling]}
+    tax_units: {a: {members: &group [worker, other, child, sibling]}}
+    spm_units:
+      a: &bill {members: *group, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households: {a: &dallas {<<: *home, members: *group}}
+  output:
+    # §809.50(a)(1): 40 >= 25. With four members, subtract nine
+    # fees at SMI 108,284 and three at 112,239 using the formula above.
+    tx_ccs: 5_713.6453
+
+- name: Dallas care days exclude the linked parent of a child with zero days
+  period: 2026
+  input:
+    <<: *one_in_care
+    people:
+      <<: *mixed_children
+      sibling: &linked_sibling {<<: *no_care, parent_1_id: 2}
+  output:
+    # Same sole resident parent and four-person fee calculation.
+    tx_ccs: 5_713.6453
+
+- name: Dallas care days distinguish zero from one day and preserve the no-days fallback
+  period: 2026
+  input:
+    people:
+      <<: *mixed_children
+      sibling: *linked_sibling
+      mom: *mother
+      adult: *adult_b
+      kid: *absent
+      second: {<<: *linked_sibling, childcare_attending_days_per_month: 1}
+      head: *mother
+      dependent: *adult_b
+      first: {<<: *absent, childcare_attending_days_per_month: 0}
+      last: *linked_sibling
+    marital_units:
+      <<: *separate
+      e: {members: [mom]}
+      f: {members: [adult]}
+      g: {members: [kid]}
+      h: {members: [second]}
+      i: {members: [head]}
+      j: {members: [dependent]}
+      k: {members: [first]}
+      l: {members: [last]}
+    tax_units:
+      a: {members: *group}
+      b: {members: &both_in_care [mom, adult, kid, second]}
+      c: {members: &neither [head, dependent, first, last]}
+    spm_units:
+      a: *bill
+      b: {members: *both_in_care}
+      c: {members: *neither}
+    households:
+      a: *dallas
+      b: {<<: *home, members: *both_in_care}
+      c: {<<: *home, members: *neither}
+  output:
+    # 40 >= 25 for one parent, but 40 < 50 with both parents.
+    tx_ccs_work_requirement_eligible: {2026-01: [true, false, false]}
+
+- name: Dallas care days and an unlinked coparent eleven years older
+  period: 2026
+  input: &notice
+    <<: *unmarried
+    people: &close_ages
+      worker: &working {<<: *mother, weekly_hours_worked: 35}
+      other: &older_adult {<<: *counted_parent, age: 46}
+      child: *child
+    spm_units:
+      a:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+        tx_ccs_fee_set_at_review: {2026-01: 29.72}
+  output:
+    # Same entries as an unlinked adoptive grandmother. For a coparent
+    # §809.50(a)(2) requires 50 hours and 35 + 0 falls short.
+    tx_ccs: 0.0000
+
+- name: Dallas care days and a linked adoptive grandmother eleven years older
+  period: 2026
+  input:
+    <<: *notice
+    people: {<<: *close_ages, worker: {<<: *working, parent_1_id: 2}}
+  output:
+    # §809.50(a)(1): 35 >= 25. §809.19(a)(2)(B): 6,000 - 12 × 29.72.
+    tx_ccs: 5_643.3600
+
+- name: Dallas care days and a possible grandmother twelve years older
+  period: 2026
+  input:
+    <<: *notice
+    people: {<<: *close_ages, other: {<<: *older_adult, age: 47}}
+  output:
+    # The grown child can account for the count. 35 >= 25.
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas care days and a possible grandmother thirteen years older
+  period: 2026
+  input:
+    <<: *notice
+    people: {<<: *close_ages, other: {<<: *older_adult, age: 48}}
+  output:
+    # The grown child can account for the count. 35 >= 25.
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas care days and counted coparents working twenty and thirty hours
+  period: 2026
+  input:
+    <<: *notice
+    people:
+      worker: {<<: *mother, weekly_hours_worked: 20}
+      other: {<<: *adult_b, weekly_hours_worked: 30, self_employment_income: 1_800}
+      child: *child
+  output:
+    # §809.50(a)(2): 20 + 30 = 50. §809.19(a)(2)(B): 6,000 - 12 × 29.72.
+    tx_ccs: 5_643.3600

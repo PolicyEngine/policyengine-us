@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.tx.twc.ccs.copay.tx_ccs_board_copay import (
+    ccs_children_in_care,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_member import (
     ccs_head_or_spouse,
     ccs_teen_family_parents,
@@ -100,8 +103,11 @@ class tx_ccs_work_requirement_eligible(Variable):
         "Enter parent_1_id and parent_2_id for the child and for a parent "
         "living with a grandparent, using each parent's person_id. Without "
         "links ruling them out, grandparents who file still count. "
-        "An own-child count can identify another parent when no other "
-        "children in the home can account for the count. "
+        "The own-child count considers household members at least 12 years "
+        "younger, including grown children and children outside care. "
+        "If an adoptive or step-grandparent is less than 12 years older "
+        "than the grown parent, enter the grandparent's person_id as "
+        "parent_1_id on the grown parent to avoid counting a second parent. "
         "In Dallas in 2026, a working mother in her mother's home and a couple "
         "with is_part_time_college_student can each receive $5,563.10 a year. "
         "Two grandparents' hours no longer qualify their dependent daughter "
@@ -125,16 +131,23 @@ class tx_ccs_work_requirement_eligible(Variable):
         teen_family = person.spm_unit.any(teen_applicant)
         teen_family_parent = ccs_teen_family_parents(person, period)
         first, second = ccs_parent_indices(person, year)
-        child = person("tx_ccs_eligible_child", period)
-        parents = np.concatenate((first[child], second[child]))
+        care_child = ccs_children_in_care(person, period)
+        days = person("childcare_attending_days_per_month", year)
+        # Eligibility inquiries can precede any reported attendance.
+        care_child = where(
+            person.spm_unit.any(care_child & (days > 0)),
+            care_child,
+            person("tx_ccs_eligible_child", period),
+        )
+        parents = np.concatenate((first[care_child], second[care_child]))
         # Siblings can name the same parent. Count their hours only once.
         linked = np.bincount(parents[parents >= 0], minlength=person.count) > 0
         excluded = ruled_out_for_all_children(
-            person, year, child, first, second, linked
+            person, year, care_child, first, second, linked
         )
         filer = ccs_head_or_spouse(person, year) & ~excluded
         known = filer | linked
-        counted = parent_by_count(person, year, child) & ~excluded & ~known
+        counted = parent_by_count(person, year, care_child) & ~excluded & ~known
         # Preserve the fallback if more than one adult could fill the slot.
         second_parent = (
             counted
