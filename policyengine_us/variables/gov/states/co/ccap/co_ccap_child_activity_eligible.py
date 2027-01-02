@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant impo
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -185,7 +188,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     home = person.household.members_entity_id
     row = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
-    age = person("age_in_month", period)
+    age = each_age_in_month(person, period)
     # Without tax units Core puts every household on one return. Its two
     # inferred filers can both live elsewhere. Infer the adults separately
     # in each home in that case, respecting any supplied tax roles.

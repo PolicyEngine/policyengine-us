@@ -327,3 +327,15 @@
   # 3.111(J)(1): the ID also counts $400 monthly wages. The same
   # $18 monthly fee leaves $5,784, with home two unchanged.
   output: *below_limit
+
+- name: Another home reports January age beside a separately filing student spouse
+  period: 2026
+  input:
+    <<: *two_couples
+    people:
+      <<: *six
+      d: {<<: *able, age_in_month: {2026-01: 35}}
+  # 3.111(D): the first claimant is excused and the spouse studies
+  # even in January. With no income, 12 x ($700 - $0) = $8,400.
+  # The second claimant can care for the child, so 0 x $700 = $0.
+  output: {co_ccap_subsidy: [8400.0000, 0.0000]}
