@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
     counted_pay,
+    hours_in_paid_months,
 )
+
+# 7 CFR 273.10(c)(2)(i) multiplies weekly pay by 4.3 for a month's pay.
+WEEKS_PER_MONTH = 4.3
 
 # A full month can contain just four weekly or two biweekly paydays.
 FEWEST_WEEKS_PAID = 4
@@ -26,8 +30,10 @@ class is_snap_work_registration_exempt_employed(Variable):
         "273.7(b)(1)(vii)). The exemption also removes the person from the "
         "ABAWD time limit (7 U.S.C. 2015(o)(3)(D)). Hours and earnings are "
         "annual weekly averages (snap_work_requirement_weekly_hours and "
-        "snap_work_requirement_weekly_earnings) applied to every month, so "
-        "the variable is defined monthly for a later monthly allocation. "
+        "snap_work_requirement_weekly_earnings) applied to every month. In a "
+        "month with wages that SNAP counts by month, weeks worked are divided "
+        "among the paid months in proportion to wages, up to usual weekly "
+        "hours. That month's pay can also qualify at 4.3 weeks a month. "
         "A month with lower wages that SNAP counts by month isn't exempt by "
         "the year's average earnings if two conditions hold: "
         "snap_abawd_countable_months_used is entered for the year, and the "
@@ -52,6 +58,9 @@ class is_snap_work_registration_exempt_employed(Variable):
         weekly_earnings = person(
             "snap_work_requirement_weekly_earnings", period.this_year
         )
+        # A month with wages that SNAP counts by month also qualifies by itself.
+        pay = counted_pay(person, period, "monthly_employment_income", 0)
+        weekly_hours = hours_in_paid_months(person, period.this_year, pay, weekly_hours)
         # 7 U.S.C. 2015(d)(2)(E) uses the same thirty hours in both prongs.
         earnings_threshold = (
             parameters(period).gov.dol.minimum_wage * p.weekly_hours_threshold
@@ -95,6 +104,8 @@ class is_snap_work_registration_exempt_employed(Variable):
             & (business_income <= 0)
             & (usual_hours * WEEKS_IN_YEAR / MONTHS_IN_YEAR < hours_limit)
         )
-        return (weekly_hours >= p.weekly_hours_threshold) | (
-            (weekly_earnings >= earnings_threshold) & ~is_low_pay
+        return (
+            (weekly_hours >= p.weekly_hours_threshold)
+            | ((weekly_earnings >= earnings_threshold) & ~is_low_pay)
+            | (pay >= earnings_threshold * WEEKS_PER_MONTH)
         )

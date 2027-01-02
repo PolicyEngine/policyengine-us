@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    counted_pay,
+    hours_in_paid_months,
+)
 
 
 class is_fulfilling_snap_abawd_work_requirement(Variable):
@@ -20,6 +24,11 @@ class is_fulfilling_snap_abawd_work_requirement(Variable):
         # monthly total at 52 / 12 weeks per month.
         weekly_hours_worked = person(
             "snap_work_requirement_weekly_hours", period.this_year
+        )
+        # Divide weeks worked among the months by the wages that SNAP counts.
+        pay = counted_pay(person, period, "monthly_employment_income", 0)
+        weekly_hours_worked = hours_in_paid_months(
+            person, period.this_year, pay, weekly_hours_worked
         )
         work_program_hours = person("weekly_snap_work_program_hours", period.this_year)
         combined_weekly_hours = weekly_hours_worked + work_program_hours

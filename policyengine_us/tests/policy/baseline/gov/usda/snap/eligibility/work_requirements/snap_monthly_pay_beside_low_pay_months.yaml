@@ -1,0 +1,52 @@
+# In a month with wages that SNAP counts by month, high pay in other months doesn't exempt
+# a worker with low pay, and pay of at least 30 x $7.25 x 4.3 = $935.25 exempts by itself.
+- name: Kansas worker with low-pay months beside one whose monthly pay meets the threshold
+  period: 2026
+  input:
+    people:
+      low_then_high: &low_then_high
+        age: 35
+        employment_income: 21_600
+        snap_abawd_countable_months_used: 3
+        monthly_employment_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 3200, 2026-08: 3200, 2026-09: 3200, 2026-10: 3200, 2026-11: 3200, 2026-12: 3200}
+      ten_hours: &ten_hours
+        age: 35
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 26
+        weeks_unemployed: 26
+        employment_income: 6_000
+        unemployment_compensation: 6_600
+        snap_abawd_countable_months_used: 3
+        monthly_employment_income: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1100, 2026-08: 1100, 2026-09: 1100, 2026-10: 1100, 2026-11: 1100, 2026-12: 1100}
+    tax_units: &two_homes
+      first: {members: [low_then_high]}
+      second: {members: [ten_hours]}
+    spm_units: *two_homes
+    households:
+      first: {members: [low_then_high], state_code: KS}
+      second: {members: [ten_hours], state_code: KS}
+  output:
+    # $400 is below four weeks at $217.50, and $3,200 is over the gross limit. $1,000 meets
+    # the threshold: 6 x (298 - 178) = 720. The months of unemployment pay give
+    # 3 x (298 - 268) + 3 x (306 - 265) = 213.
+    is_snap_work_registration_exempt_employed: {2026-01: [false, true], 2026-07: [true, false]}
+    snap: [0, 933]
+
+- name: Kansas worker whose monthly pay meets the threshold beside one with low-pay months
+  period: 2026
+  input:
+    people:
+      ten_hours: *ten_hours
+      low_then_high: *low_then_high
+    tax_units: &reversed
+      first: {members: [ten_hours]}
+      second: {members: [low_then_high]}
+    spm_units: *reversed
+    households:
+      first: {members: [ten_hours], state_code: KS}
+      second: {members: [low_then_high], state_code: KS}
+  output:
+    # The same amounts in reverse order.
+    is_snap_work_registration_exempt_employed: {2026-01: [true, false], 2026-07: [false, true]}
+    snap: [933, 0]

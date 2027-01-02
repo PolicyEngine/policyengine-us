@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 from policyengine_us.tools.period_branch import drop_inherited_values, released
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
@@ -68,12 +71,37 @@ class Perturbation:
         input_variables: Variables the branch keeps as inputs; it drops the
             rest and recalculates them.
         responses: Behavioral responses to hold at their simulated values.
-        raised_values: The raised value of each raised input variable.
+        raised_values: Raised input values by variable and period.
     """
 
     input_variables: set[str]
     responses: dict[str, np.ndarray]
-    raised_values: dict[str, np.ndarray]
+    raised_values: dict[tuple[str, Period], np.ndarray]
+
+
+def raised_monthly_wages(person, year, increment):
+    """Allocate the wage part of the increase only to accepted paid months."""
+    variable = "monthly_employment_income"
+    selected = entered_pay(person, year, variable) & (increment > 0)
+    if not np.any(selected):
+        return {}
+    selected &= person.spm_unit("snap_counts_pay_by_month", year)
+    months = year.get_subperiods(MONTH)
+    wages = np.array([person(variable, month) for month in months], dtype=np.float64)
+    cents = np.rint(wages * 100)
+    total = cents.sum(axis=0)
+    selected &= total > 0
+    if not np.any(selected):
+        return {}
+    # Round cumulative shares, then difference them. The final share is
+    # the full raise and an unpaid month never absorbs a residual cent.
+    share = cents[:, selected].cumsum(axis=0) / total[selected]
+    increase = np.rint(np.asarray(increment, dtype=np.float64) * 100)
+    cumulative = np.rint(share * np.broadcast_to(increase, total.shape)[selected])
+    wages[:, selected] = (
+        cents[:, selected] + np.diff(cumulative, axis=0, prepend=0)
+    ) / 100
+    return {(variable, month): value for month, value in zip(months, wages)}
 
 
 def prepare_perturbation(simulation, period, increments) -> Perturbation:
@@ -103,13 +131,24 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
     for variable, increment in increments.items():
         if variable not in period_input_variables:
             variable = PRE_RESPONSE_INPUTS.get(variable, variable)
-        raised_values[variable] = simulation.calculate(variable, period) + increment
+        raised_values[variable, make_period(period)] = (
+            simulation.calculate(variable, period) + increment
+        )
     if "capital_gains" in increments and "long_term_capital_gains" in increments:
         # Raising both can turn a missing total into a nonzero amount or
         # bring an entered loss to zero. Keep each person's original choice
         # of total or components while measuring the tax on the rise.
         responses["uses_entered_capital_gains"] = simulation.person(
             "uses_entered_capital_gains", period
+        )
+    if (
+        "monthly_employment_income" in input_variables
+        and "employment_income" in increments
+    ):
+        raised_values.update(
+            raised_monthly_wages(
+                simulation.person, make_period(period), increments["employment_income"]
+            )
         )
     return Perturbation(input_variables, responses, raised_values)
 
@@ -129,7 +168,7 @@ def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
     drop_inherited_values(branch)
     for variable, response in perturbation.responses.items():
         branch.set_input(variable, period, response)
-    for variable, value in perturbation.raised_values.items():
+    for (variable, period), value in perturbation.raised_values.items():
         # The branch still holds the base values cached for the months of
         # the period, which monthly programs such as TANF read.
         branch.delete_arrays(variable, period)

@@ -11,13 +11,20 @@ class monthly_employment_income(Variable):
     default_value = -1
     label = "Wages received in the month"
     documentation = (
-        "SNAP, SSI and Missouri's Supplemental Nursing Care use this entry. "
-        "Enter all twelve months, with zero "
-        "for a month without this pay. An incomplete year counts as missing "
-        "(-1). Enter the year's total in employment_income too, "
-        "because taxes and the other programs use that amount. If you have "
-        "both wages and unemployment pay, enter both by month. Leave this blank "
-        "for steady pay or if the state averages income (7 CFR 273.10(c)(3))."
+        "SNAP, SSI and Missouri's Supplemental Nursing Care can use "
+        "monthly wages. "
+        "Keep actual annual employment_income unchanged. For each person "
+        "with varying pay, enter all twelve months including zeros for both "
+        "wages and unemployment pay if received. SSI averages both sources "
+        "if a positive source has an incomplete year. For SNAP, convert regular "
+        "pay for full months using weekly pay × 4.3 ($480 × 4.3 = $2,064) or fortnightly pay "
+        "× 2.15 instead of counting individual paydays, subject to state "
+        "averaging under 7 CFR 273.10(c)(2)(i) and (3). SNAP checks each "
+        "person's sources separately. Missing months (-1) or a converted "
+        "total more than $1 from the annual amount trigger annual averaging. "
+        "At $480 a week, twelve converted months total $24,768 but 52 weeks "
+        "total $24,960, so SNAP averages the actual annual amount. For steady "
+        "pay or if the state averages income, leave the monthly entries blank."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)",

@@ -1,0 +1,83 @@
+# Two relatives who file with a child whose parents live elsewhere can choose who joins
+# Arkansas's TEA unit, and that choice reads who is in the SNAP household.
+- name: Arkansas grandparents without TEA paid by month
+  period: 2022
+  input:
+    people:
+      grandmother: &grandmother {age: 52, person_id: 1}
+      grandfather:
+        age: 50
+        person_id: 2
+        employment_income: 19800
+        monthly_employment_income: {2022-01: 3000, 2022-02: 3000, 2022-03: 3000, 2022-04: 3000, 2022-05: 3000, 2022-06: 3000, 2022-07: 300, 2022-08: 300, 2022-09: 300, 2022-10: 300, 2022-11: 300, 2022-12: 300}
+      child: &child {age: 6, person_id: 3, parent_1_id: 91, parent_2_id: 92}
+    tax_units: &relatives
+      arkansas: {members: [grandmother, grandfather, child]}
+    marital_units: &couple
+      grandparents: {members: [grandmother, grandfather]}
+      child: {members: [child]}
+    spm_units:
+      arkansas:
+        members: [grandmother, grandfather, child]
+        takes_up_tanf_if_eligible: false
+    households: &arkansas
+      arkansas: {members: [grandmother, grandfather, child], state_code: AR}
+  output:
+    # $3,000 is over the gross limit of $2,379. From July 658 - ceil(0.30 x (300 x
+    # 0.80 - 177)) = 639, and from October 740 - ceil(0.30 x (240 - 193)) = 725.
+    snap_counts_pay_by_month: true
+    snap: {2022-06: 0, 2022-07: 639, 2022-10: 725, 2022: 4092}
+
+- name: Arkansas grandparents with TEA beside a Kansas worker paid by month
+  period: 2022
+  input:
+    people:
+      grandmother: *grandmother
+      grandfather: &grandfather {age: 50, person_id: 2}
+      child: *child
+      worker: &worker
+        age: 40
+        person_id: 4
+        weekly_hours_worked_before_lsr: 25
+        employment_income: 9480
+        monthly_employment_income: {2022-01: 780, 2022-02: 800, 2022-03: 780, 2022-04: 800, 2022-05: 780, 2022-06: 800, 2022-07: 780, 2022-08: 800, 2022-09: 780, 2022-10: 800, 2022-11: 780, 2022-12: 800}
+    tax_units:
+      <<: *relatives
+      kansas: &kansas {members: [worker]}
+    marital_units:
+      <<: *couple
+      worker: *kansas
+    spm_units:
+      arkansas: {members: [grandmother, grandfather, child]}
+      kansas: *kansas
+    households:
+      <<: *arkansas
+      kansas: &kansas_home {members: [worker], state_code: KS}
+  output:
+    # $162 of TEA is below the standard deductions of $177 and $193, so Arkansas pays
+    # 9 x 658 + 3 x 740. Kansas's emergency supplement gives 9 x 250 + 3 x 281.
+    snap: [8142, 3093]
+
+- name: Kansas worker paid by month beside Arkansas grandparents with TEA
+  period: 2022
+  input:
+    people:
+      worker: *worker
+      grandmother: *grandmother
+      grandfather: *grandfather
+      child: *child
+    tax_units:
+      kansas: *kansas
+      <<: *relatives
+    marital_units:
+      worker: *kansas
+      <<: *couple
+    spm_units:
+      kansas: *kansas
+      arkansas: {members: [grandmother, grandfather, child]}
+    households:
+      kansas: *kansas_home
+      <<: *arkansas
+  output:
+    # The same amounts in reverse order.
+    snap: [3093, 8142]

@@ -1,13 +1,18 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.usda.snap.income.wa_rca_for_possible_snap_member import (
     left_out_students,
 )
 
 
+# A month with at least this share of the average paid month's wages can be full.
+FULL_MONTH_SHARE = 0.75
+
+
 def entered_pay(person, year, variable):
-    """Require an explicit nonnegative amount each month, ignoring carryover."""
+    """Check monthly coverage, nonnegative amounts and the annual total."""
     months = year.get_subperiods(MONTH)
     if not all(has_input_for_period(person.simulation, variable, m) for m in months):
         return np.zeros(person.count, dtype=bool)
@@ -21,8 +26,18 @@ def entered_pay(person, year, variable):
     )
     annual = np.asarray(person(annual_variable, year), dtype=np.float64)
     # Allow a dollar for rounding when reconciling each person's total.
-    difference = np.rint(amounts.sum(axis=0) * 100) - np.rint(annual * 100)
-    return np.all(amounts >= 0, axis=0) & (np.abs(difference) <= 100)
+    cents = np.rint(amounts * 100).astype(np.int64)
+    annual_cents = np.rint(annual * 100).astype(np.int64)
+    matches = np.abs(cents.sum(axis=0) - annual_cents) <= 100
+    # SSI reconciles the sum of stored payments. SNAP follows that budget
+    # for a person alone on monthly SSI, even when the two sums differ.
+    ssi_matches = np.abs(np.rint(amounts.sum(axis=0) * 100) - annual_cents) <= 100
+    if np.any(matches != ssi_matches):
+        ssi_adult = person("is_ssi_aged_blind_disabled", year) & ~person(
+            "is_child", year
+        )
+        matches = where(ssi_adult, ssi_matches, matches)
+    return np.all(amounts >= 0, axis=0) & matches
 
 
 def alone_with_ssi_by_month(person, year):
@@ -55,6 +70,64 @@ def counted_pay(person, period, variable, average):
         return average
     entered = entered_pay(person, period.this_year, variable)
     return where(by_month & entered, person(variable, period), average)
+
+
+def hours_in_paid_months(person, year, pay, weekly_hours):
+    """Divide weeks worked among paid months by wages, up to usual hours."""
+    if not np.any(pay > 0):
+        return weekly_hours
+    usual = person("weekly_hours_worked_before_lsr", year)
+    weeks = person("weeks_worked", year)
+    months = year.get_subperiods(MONTH)
+    # Another person's yearly default can carry November into a blank
+    # December. Estimate hours only from the worker's own entries.
+    complete = np.all(
+        [reported(person, "monthly_employment_income", m) for m in months], axis=0
+    )
+    wages = np.array(
+        [person("monthly_employment_income", m) for m in months], dtype=np.float64
+    )
+    total = np.rint(max_(wages, 0) * 100).sum(axis=0)
+    month = np.rint(np.asarray(pay, dtype=np.float64) * 100)
+    # A month in which a job starts or ends has less pay and fewer hours.
+    # As in snap_work_requirement_weekly_hours, zero weeks means unreported.
+    # A raise that can't be split evenly leaves some months a cent short.
+    # Allow that cent, so that exactly 80 hours a month still count.
+    share = (
+        weeks.astype(np.float64)
+        * MONTHS_IN_YEAR
+        * (month + 1)
+        / (max_(total, 1) * WEEKS_IN_YEAR)
+    )
+    # If the weeks fill all paid months, somewhat lower pay in one of them is a
+    # lower wage and not fewer hours. Far lower pay still means a part month.
+    paid = np.count_nonzero(wages > 0, axis=0)
+    filled = weeks >= paid * WEEKS_IN_YEAR / MONTHS_IN_YEAR - 0.01
+    share = where(filled & (month * paid >= FULL_MONTH_SHARE * total), 1, share)
+    hours = usual * where(weeks > 0, min_(share, 1), 1)
+    # Keep usual hours when the annual averaging option is off.
+    hours = where(complete & (pay > 0), max_(weekly_hours, hours), weekly_hours)
+    # In 64 bits a stored average of 80 hours a month would fall just short.
+    return hours.astype(weekly_hours.dtype)
+
+
+def has_countable_tanf(spm_unit, year):
+    """Whether SNAP counts a TANF grant in the year.
+
+    snap_countable_tanf gives the months. In Arkansas it asks who is in the SNAP
+    household, which can depend on the work rules and so on pay by month.
+    """
+    simulation = spm_unit.simulation
+    grant = spm_unit("tanf", year)
+    if not any(
+        has_input_for_period(simulation, name, year)
+        for name in ("tanf", "tanf_if_takes_up")
+    ):
+        # Pennsylvania's modeled work expense reimbursement isn't income.
+        for month in year.get_subperiods(MONTH):
+            if not has_input_for_period(simulation, "pa_tanf", month):
+                grant = grant - spm_unit("pa_tanf_work_expense_reimbursement", month)
+    return grant > 0
 
 
 def pa_grant_rests_on_entered_pay(spm_unit, year, wages):
@@ -130,7 +203,7 @@ class snap_counts_pay_by_month(Variable):
             left_out = left_out_students(person, period, parameters)
             counted = ~(spm_unit.project(grant) & left_out)
 
-        # SSI, cash aid and the three-month time limit still use yearly inputs.
+        # counted_pay handles people alone with monthly SSI separately.
         # Pennsylvania's calculated grants go by the month.
         # For an NJ parent and child in 2024, missing nine $425 grants would
         # give $4,818 instead of $4,203, farther off than the yearly $4,065.
@@ -159,8 +232,7 @@ class snap_counts_pay_by_month(Variable):
             else source
             for source in sources
         ]
-        grant = [source for source in paid if source == "snap_countable_tanf"]
         other = [source for source in paid if source != "snap_countable_tanf"]
-        no_grant = add(spm_unit, period, grant) == 0
+        no_grant = ~has_countable_tanf(spm_unit, period)
         no_other_aid = add(spm_unit, period, other) == 0
         return eligible & no_other_aid & (rests | no_grant)

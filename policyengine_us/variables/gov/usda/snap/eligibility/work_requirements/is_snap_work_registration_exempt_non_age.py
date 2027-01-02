@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.unemployment_compensation_months import (
+    months_of_receipt,
+)
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 
 
 class is_snap_work_registration_exempt_non_age(Variable):
@@ -65,10 +71,19 @@ class is_snap_work_registration_exempt_non_age(Variable):
             )
         is_student = person("is_snap_higher_ed_student", period) | secondary
         # (v) Receiving unemployment compensation, or has applied for it
-        # but not yet begun receiving it — 7 CFR 273.7(b)(1)(v). Receipt is
-        # limited to the months allocated from weeks unemployed (all 12
-        # months when weeks unemployed are not reported).
+        # but not yet begun receiving it — 7 CFR 273.7(b)(1)(v).
         receiving_ui = person("is_receiving_unemployment_compensation", period)
+        # Apply SNAP's monthly entries here. Its cash aid check depends on
+        # Missouri's supplement, which reads the shared receipt calendar.
+        variable = "monthly_unemployment_compensation"
+        entered = entered_pay(person, year, variable)
+        if np.any(entered):
+            accepted = (
+                (months_of_receipt(person, year) < MONTHS_IN_YEAR)
+                & entered
+                & person.spm_unit("snap_counts_pay_by_month", year)
+            )
+            receiving_ui = where(accepted, person(variable, period) > 0, receiving_ui)
         applied_for_ui = person("has_applied_for_unemployment_compensation", period)
         # (vi) Regular participant in a drug addiction or alcoholic
         # treatment and rehabilitation program — 7 CFR 273.7(b)(1)(vi).

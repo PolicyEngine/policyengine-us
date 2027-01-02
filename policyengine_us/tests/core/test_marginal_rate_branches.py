@@ -1092,3 +1092,70 @@ def test_behavioral_response_measurements_match_fresh_simulations():
                 err_msg=f"{name}_{measurement}",
             )
     np.testing.assert_allclose(response, 0, atol=TOLERANCE)
+
+
+def test_kansas_monthly_wages_match_direct_raise():
+    """A raise during eight working months leaves the four SNAP grants intact."""
+
+    def kansas(monthly):
+        inputs = situation(
+            [
+                (
+                    "KS",
+                    {
+                        "parent": {
+                            "age": 34,
+                            "employment_income": 8 * monthly,
+                            "unemployment_compensation": 6000,
+                        }
+                    },
+                    [10],
+                )
+            ]
+        )
+        parent = inputs["people"]["h0_parent"]
+        parent["monthly_employment_income"] = {
+            f"{YEAR}-{m:02}": monthly if m <= 8 else 0 for m in range(1, 13)
+        }
+        parent["monthly_unemployment_compensation"] = {
+            f"{YEAR}-{m:02}": 0 if m <= 8 else 1500 for m in range(1, 13)
+        }
+        return Simulation(situation=inputs)
+
+    base = kansas(2800)
+    direct = kansas(2925)
+    rate = values(base, "marginal_tax_rate")[0]
+    branch = create_perturbed_branch(
+        base,
+        make_period(str(YEAR)),
+        "monthly_raise",
+        {"employment_income": np.array([DELTA, 0])},
+    )
+    for m in range(1, 13):
+        month = f"{YEAR}-{m:02}"
+        np.testing.assert_array_equal(
+            base.calculate("monthly_employment_income", month),
+            [2800 if m <= 8 else 0, -1],
+        )
+        for source in (
+            "monthly_employment_income",
+            "monthly_unemployment_compensation",
+        ):
+            np.testing.assert_array_equal(
+                branch.calculate(source, month), direct.calculate(source, month)
+            )
+
+    # September 158 plus three 177 grants. The old branch also lost $42
+    # in meals, adding (689 + 42) / 1000 to the marginal rate.
+    for sim in (base, branch, direct):
+        assert values(sim, "snap")[0] == 689
+        assert (
+            values(sim, "school_meal_net_subsidy")[0]
+            == values(base, "school_meal_net_subsidy")[0]
+        )
+    net_change = (
+        values(direct, "household_net_income")[0]
+        - values(base, "household_net_income")[0]
+    )
+    assert rate == pytest.approx(1 - net_change / DELTA, abs=TOLERANCE)
+    assert rate == pytest.approx(0.4636, abs=TOLERANCE)
