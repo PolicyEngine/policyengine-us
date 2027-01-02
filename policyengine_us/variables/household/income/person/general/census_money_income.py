@@ -5,6 +5,12 @@ SOURCE_ALIASES = {
     "ny_safety_net_assistance_for_benefits": "ny_safety_net_assistance",
 }
 
+COUNTY_RECIPIENT_TESTS = {
+    "ca_sf_caap": "ca_sf_caap_eligible_person",
+    "ca_scc_general_assistance": "ca_scc_general_assistance_eligible_person",
+    "ca_smc_general_assistance_countable_for_snap": "ca_smc_general_assistance_eligible_person",
+}
+
 
 class census_money_income(Variable):
     value_type = float
@@ -35,7 +41,10 @@ class census_money_income(Variable):
         "to one who is incapable of self-care, if any, and otherwise to the "
         "oldest. Without one, D.C. POWER, like TANF, goes to the oldest "
         "adult sharing a family and SPM unit with a child, when available. "
-        "Other unassigned payments across families go to the oldest member. "
+        "Across families, San Francisco CAAP and Santa Clara and San Mateo "
+        "General Assistance go to the oldest adult who meets the program's "
+        "personal conditions in any month, if there is one. Otherwise, as "
+        "for other unassigned payments, they go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
         "and records SSI paid for a younger child in a parent's or guardian's "
@@ -106,6 +115,19 @@ class census_money_income(Variable):
             )
             for name in group_sources:
                 share = common_share
+                if name in COUNTY_RECIPIENT_TESTS and np.any(
+                    crosses_families & ~has_common_recipient
+                ):
+                    eligible = person("is_adult", period) & any_month(
+                        person, period, [COUNTY_RECIPIENT_TESTS[name]]
+                    )
+                    share = where(
+                        crosses_families
+                        & ~has_common_recipient
+                        & group.project(group.any(eligible)),
+                        person.get_rank(group, -age, eligible) == 0,
+                        share,
+                    )
                 if name in ("tanf", "dc_power") and np.any(
                     crosses_families & ~has_common_recipient
                 ):

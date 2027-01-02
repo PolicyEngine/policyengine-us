@@ -71,12 +71,14 @@ metadata:
 # DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
 # $835.34), and the model uses DHS's. No list was found for the other years.
 #
-# The personal needs allowance is not filled in for 2012 to 2023.
-# DHS 0020.21 (March 2019) lists protected couples at $1,263 - $1,248 = $15
-# above the ordinary standard alone and $1,098.34 - $835.34 = $263 above
-# it with others. Under § 256D.44 subds. 1 and 3(e)-(f), each pair gets
-# the same January SSI adjustment. Apply the differences to the annual
-# amounts above from January 2019. Earlier protected rates are unverified.
+# Under § 256D.44 subds. 1 and 3(e)-(f), protected and ordinary couples
+# get the same January adjustment. Add $15 alone or $263 with others from
+# 2012, consistent with House Research's rounded 2012, 2015 and 2018 tables.
+# Under § 256B.35 subd. 1(a), apply each January's Social Security COLA
+# to the previous whole-dollar personal needs allowance and round again.
+# Starting at $89, the 2012–2023 percentages are 3.6, 1.7, 1.5, 1.7, 0,
+# 0.3, 2.0, 2.8, 1.6, 1.3, 5.9 and 8.7. House Research lists $92 in 2012,
+# $97 in 2015, $99 in 2018 and $105 in 2021.
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
@@ -160,6 +162,13 @@ COUPLE_LIVING_WITH_OTHERS:
 
 COUPLE_LIVING_ALONE_PRE_1994:
   2011-01-01: null
+  2012-01-01: 1_154
+  2013-01-01: 1_172
+  2014-01-01: 1_188
+  2015-01-01: 1_206
+  2016-01-01: 1_206
+  2017-01-01: 1_209
+  2018-01-01: 1_231
   2019-01-01: 1_263
   2020-01-01: 1_281
   2021-01-01: 1_297
@@ -174,6 +183,13 @@ COUPLE_LIVING_ALONE_PRE_1994:
 
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
+  2012-01-01: 1_025.67
+  2013-01-01: 1_037.67
+  2014-01-01: 1_048.33
+  2015-01-01: 1_060.33
+  2016-01-01: 1_060.33
+  2017-01-01: 1_062.33
+  2018-01-01: 1_077
   2019-01-01: 1_098.34
   2020-01-01: 1_110.33
   2021-01-01: 1_121
@@ -188,6 +204,18 @@ COUPLE_LIVING_WITH_OTHERS_PRE_1994:
 
 MEDICAID_FACILITY:
   2011-01-01: 89
+  2012-01-01: 92
+  2013-01-01: 94
+  2014-01-01: 95
+  2015-01-01: 97
+  2016-01-01: 97
+  2017-01-01: 97
+  2018-01-01: 99
+  2019-01-01: 102
+  2020-01-01: 104
+  2021-01-01: 105
+  2022-01-01: 111
+  2023-01-01: 121
   2024-01-01: 125
   2025-01-01: 128
   2026-01-01: 132

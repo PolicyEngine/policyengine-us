@@ -96,10 +96,17 @@ class ct_ui_dependent_allowance(Variable):
     ct_ui_in_loco_parentis_claimant_id names the claimant who failed is counted
     by no one, which is the model's choice.
 
-    Approximations: tax-unit membership stands in for the claimant's support,
-    so a child counts only for the head or spouse of the tax unit that claims
-    it, and a claimant who supports a child but is a dependent in someone
-    else's tax unit gets no child allowance; § 31-234 applies the
+    For shared and designated children the model reads "mainly" as more
+    than half. The statute leaves a largest contribution below a majority
+    unresolved. A positive current share takes priority. Otherwise the
+    latest year with positive costs or a positive payment still counts,
+    even if it is an earlier year. With positive costs, an entered zero
+    excludes the child. A blank payment or missing costs leave tax-unit
+    dependency as the proxy for support. Update both amounts when support
+    changes.
+    Only the head or spouse of the tax unit
+    claiming the child can count it, so a claimant who is a dependent in
+    someone else's tax unit gets no child allowance. § 31-234 applies the
     both-spouses rule weekly. The model takes the claims to start together
     unless both filers enter unemployment_insurance_benefit_year_start_day,
     and assigns shared children during overlap to the head instead of

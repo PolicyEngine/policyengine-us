@@ -1766,6 +1766,168 @@
     # Unknown status keeps the single-payment deduction of $100.
     nd_tanf: [447, 547, 597, 547]
 
+- name: Work care after the worker has exhausted the disregard
+  period: 2026
+  input: &nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800, nd_tanf_disregard_months_used: 12}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: 1_800
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # 3 * ($739 - $657) + 9 * ($739 - $657 + $150).
+    nd_tanf: 2_334
+
+- name: Without participation history the calendar still sets the disregard
+  period: 2026
+  input:
+    <<: *nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800}
+      child: {age: 8}
+  output:
+    # 6 * $410 + 3 * $311 + 3 * $246 + 9 * $150.
+    nd_tanf: 5_481
+
+- name: A yearly default leaves April as the only month without CCAP
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED, 2026-04: PAYS_NOTHING}
+  output:
+    # $739 - $365 + $120 in April only. CCAP covers 11 * $120.
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+    nd_child_care_subsidies: {2026: 1_320}
+
+- name: Yearly CCAP answers and defaults are separate for each family
+  period: 2026-04
+  input: &nd_mixed_year
+    people: *nd_three_families
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+    spm_units:
+      april: &nd_april_only
+        <<: *nd_bill_of_120
+        members: [parent1, child1]
+        nd_tanf_ccap_pays_for_care: {2026-04: PAYS_NOTHING, 2026: NOT_STATED}
+      never: &nd_never
+        <<: *nd_bill_of_120
+        members: [parent2, child2]
+        nd_tanf_ccap_pays_for_care: {2026: PAYS_NOTHING}
+      modeled: &nd_modeled
+        <<: *nd_bill_of_120
+        members: [parent3, child3]
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED}
+  output:
+    nd_child_care_subsidies: {2026: [1_320, 0, 1_440]}
+    nd_tanf:
+      2026-04: [494, 494, 374]
+      2026-05: [374, 494, 374]
+
+- name: Reversing the families leaves each CCAP answer with its family
+  period: 2026-04
+  input:
+    <<: *nd_mixed_year
+    spm_units:
+      modeled: *nd_modeled
+      never: *nd_never
+      april: *nd_april_only
+  output:
+    nd_child_care_subsidies: {2026: [1_440, 0, 1_320]}
+    nd_tanf:
+      2026-04: [374, 494, 494]
+      2026-05: [374, 494, 374]
+
+- name: Yearly disregard counts advance from the months used before January
+  period: 2026
+  input:
+    people:
+      p0: {<<: &worker900 {age: 30, employment_income_before_lsr: 10_800}, nd_tanf_disregard_months_used: 0}
+      c0: &eight_nd {age: 8}
+      p1: {<<: *worker900, nd_tanf_disregard_months_used: 1}
+      c1: *eight_nd
+      p3: {<<: *worker900, nd_tanf_disregard_months_used: 3}
+      c3: *eight_nd
+      p5: {<<: *worker900, nd_tanf_disregard_months_used: 5}
+      c5: *eight_nd
+      p6: {<<: *worker900, nd_tanf_disregard_months_used: 6}
+      c6: *eight_nd
+      p9: {<<: *worker900, nd_tanf_disregard_months_used: 9}
+      c9: *eight_nd
+      p11: {<<: *worker900, nd_tanf_disregard_months_used: 11}
+      c11: *eight_nd
+      p12: {<<: *worker900, nd_tanf_disregard_months_used: 12}
+      c12: *eight_nd
+      p13: {<<: *worker900, nd_tanf_disregard_months_used: 13}
+      c13: *eight_nd
+      unknown: {<<: *worker900, nd_tanf_disregard_months_used: -1}
+      c14: *eight_nd
+      omitted: *worker900
+      c15: *eight_nd
+    spm_units:
+      zero: {members: &m0 [p0, c0]}
+      one: {members: &m1 [p1, c1]}
+      three: {members: &m3 [p3, c3]}
+      five: {members: &m5 [p5, c5]}
+      six: {members: &m6 [p6, c6]}
+      nine: {members: &m9 [p9, c9]}
+      eleven: {members: &m11 [p11, c11]}
+      twelve: {members: &m12 [p12, c12]}
+      thirteen: {members: &m13 [p13, c13]}
+      fallback: {members: &m14 [unknown, c14]}
+      blank: {members: &m15 [omitted, c15]}
+    tax_units:
+      t0: {members: *m0}
+      t1: {members: *m1}
+      t3: {members: *m3}
+      t5: {members: *m5}
+      t6: {members: *m6}
+      t9: {members: *m9}
+      t11: {members: *m11}
+      t12: {members: *m12}
+      t13: {members: *m13}
+      t14: {members: *m14}
+      t15: {members: *m15}
+    households:
+      h0: {members: *m0, state_code: ND}
+      h1: {members: *m1, state_code: ND}
+      h3: {members: *m3, state_code: ND}
+      h5: {members: *m5, state_code: ND}
+      h6: {members: *m6, state_code: ND}
+      h9: {members: *m9, state_code: ND}
+      h11: {members: *m11, state_code: ND}
+      h12: {members: *m12, state_code: ND}
+      h13: {members: *m13, state_code: ND}
+      h14: {members: *m14, state_code: ND}
+      h15: {members: *m15, state_code: ND}
+  output:
+    # $739 less 50%, 65%, 75% or all of $657 gives $410, $311, $246 or $82.
+    nd_tanf: [4_131, 3_803, 3_147, 2_491, 2_163, 1_476, 1_148, 984, 984, 4_131, 4_131]
+
+- name: Yearly disregard counts resume after a single override in either order
+  period: 2026
+  input:
+    people:
+      a: {age: 30, nd_tanf_disregard_months_used: {2026: 5, 2026-02: 0}}
+      b: {age: 30, nd_tanf_disregard_months_used: {2026-02: 0, 2026: 5}}
+      c: {age: 30, nd_tanf_disregard_months_used: -1}
+    households:
+      home: {members: [a, b, c], state_code: ND}
+  output:
+    nd_tanf_disregard_months_used:
+      2026-01: [5, 5, -1]
+      2026-02: [0, 0, -1]
+      2026-03: [7, 7, -1]
+      2026-12: [16, 16, -1]
+
 - name: ND annual cash aid with support entered for the parent receiving SSI.
   period: 2026
   input:

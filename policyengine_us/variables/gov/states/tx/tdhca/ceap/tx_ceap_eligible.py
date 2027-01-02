@@ -1,7 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.hhs_smi import liheap_smi_limit
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
     reported,
+)
+from policyengine_us.variables.gov.states.tx.tdhca.ceap.tx_ceap import (
+    ceap_fpg,
+    ceap_qualified,
 )
 
 
@@ -21,10 +26,18 @@ class tx_ceap_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.TX
     reference = (
+        "https://www.law.cornell.edu/uscode/text/8/1611",
+        "https://www.federalregister.gov/documents/1998/08/04/98-20491/personal-responsibility-and-work-opportunity-reconciliation-act-of-1996-prwora-interpretation-of",
+        # FY 2023 State Plan §1.4, means-tested veterans programs.
+        "https://liheapch.acf.gov/docs/2023/state-plans/TX_Plan_2023.pdf#page=4",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/pdf/USCODE-2024-title42-chap94-subchapII-sec8624.pdf#page=1",
         # FY 2024 State Plan, PDF pages 7 and 9.
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/24-LIHEAP-Plan.pdf#page=7",
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/25-LIHEAP-Plan-DRAFT_0.pdf",
+        # State plans §1.4 and 10 TAC 6.307(b)(2), (g) and 6.309(c)-(d).
+        "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=5",
+        "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-307",
+        "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309",
         "https://liheapch.acf.gov/docs/2026/state-plans/TX_Plan_2026.pdf#page=9",
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=9",
     )
@@ -36,14 +49,31 @@ class tx_ceap_eligible(Variable):
         income = spm_unit("tx_ceap_countable_income", period)
 
         # FPG-based limit (always applies)
-        fpg = spm_unit("spm_unit_fpg", period)
+        qualified = ceap_qualified(spm_unit, period, parameters)
+        fpg = ceap_fpg(spm_unit, period, parameters, qualified)
         fpg_limit = fpg * p.income_limit
 
-        # SMI-based limit (FY 2024 only, removed in FY 2025+)
-        # per FY 2024 State Plan Section 2.1 vs FY 2025 State Plan Section 2.1
+        # uses_smi_threshold is true through 2024. The FY 2025 plan
+        # drops the median income test in Section 2.1.
         uses_smi = p.uses_smi_threshold
-        state_median_income = spm_unit("hhs_smi", period)
-        smi_limit = where(uses_smi, state_median_income * p_hhs.smi_limit, 0)
+        smi_limit = 0
+        if uses_smi:
+            # Match ceap_fpg's full household size through 2023.
+            full_smi_limit = spm_unit("hhs_smi", period) * p_hhs.smi_limit
+            smi_limit = full_smi_limit
+            if period.start.year >= 2024:
+                # 10 TAC 6.309(c)(2) counts only qualified members.
+                size = spm_unit.sum(qualified)
+                mixed = (size > 0) & spm_unit.any(~qualified)
+                if np.any(mixed):
+                    state = spm_unit.household("state_code_str", period)
+                    smi_limit = where(
+                        mixed,
+                        liheap_smi_limit(
+                            size, state, p_hhs.smi_limit, period, parameters
+                        ),
+                        full_smi_limit,
+                    )
 
         income_limit = max_(fpg_limit, smi_limit)
         income_eligible = income <= income_limit
@@ -105,5 +135,15 @@ class tx_ceap_eligible(Variable):
         receives_ssi = (add(person, period, ["ssi"]) > 0) | reported_any_month
         ssi = spm_unit.any(receives_ssi)
         categorically_eligible = tanf | snap | ssi
+        # FY 2023 plan §§1.4 and 1.6 include means-tested veterans
+        # programs a year before the pension exclusion from income.
+        if period.start.year >= 2023:
+            pension = person("receives_veterans_pension", period)
+            categorically_eligible = categorically_eligible | spm_unit.any(
+                qualified & pension
+            )
 
-        return income_eligible | categorically_eligible
+        # 8 USC 1611(a) requires a qualified recipient in every year.
+        # HHS listed LIHEAP as a federal public benefit on August 4, 1998
+        # (63 FR 41658).
+        return spm_unit.any(qualified) & (income_eligible | categorically_eligible)
