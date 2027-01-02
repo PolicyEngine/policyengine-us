@@ -58,12 +58,19 @@ def _beside_named_parents(person, period, parameters, child):
 
     # A pregnant woman can have a case of her own. A stepparent beside a
     # parent who fails the citizenship rule keeps the previous treatment.
-    pregnant = (person("current_pregnancies", year) > 0) | (
-        ~has_entry(person, "current_pregnancies", year) & person("is_pregnant", year)
+    counted = person("current_pregnancies", year) > 0
+    unreported = ~has_entry(person, "current_pregnancies", year) & person(
+        "is_pregnant", year
     )
+    named_step = person.filled_array(False)
+    named_step[second_row[dependent_child & step]] = True
     status = person("ga_tanf_immigration_status_eligible_person", period)
     couple = person.marital_unit
-    open_case = couple.any(pregnant) | couple.any(parent & ~status)
+    open_case = (
+        couple.any(counted)
+        | (couple.any(named_step) & couple.any(unreported))
+        | couple.any(parent & ~status)
+    )
     excluded = settled & ~child & ~minor & ~parent & ~open_case
     return excluded, dependent_child & step & excluded[second_row]
 
