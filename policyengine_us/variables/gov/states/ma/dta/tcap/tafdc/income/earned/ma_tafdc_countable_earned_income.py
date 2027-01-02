@@ -42,7 +42,11 @@ class ma_tafdc_countable_earned_income(Variable):
             )
             if joining.any():
                 elapsed = period.this_year.get_subperiods(MONTH)[: period.start.month]
-                included = [~person(excluded, month) for month in elapsed]
+                included = [
+                    ~person(excluded, month)
+                    & (person("ma_tcap_gross_earned_income", month) > 0)
+                    for month in elapsed
+                ]
                 included_months = np.count_nonzero(included, axis=0)
                 full_disregard_share = where(
                     joining, included_months <= available, full_disregard_share
