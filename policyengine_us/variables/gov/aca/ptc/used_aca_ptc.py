@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    monthly_values,
     used_coverage_month_credit,
 )
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
@@ -8,6 +9,48 @@ from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium impor
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_for_marketplace_months import (
     matched_monthly_credits,
 )
+
+
+def entered_prices(tax_unit, months, name):
+    # Input presence is shared across units. Keep omitted rows and months
+    # distinct from a supplied zero without calculating missing quotes.
+    return np.stack(
+        [
+            tax_unit(name, month)
+            if has_input_for_period(tax_unit.simulation, name, month)
+            else np.full(tax_unit.count, -1.0)
+            for month in months
+        ]
+    )
+
+
+def dated_premium_cap(tax_unit, period, fallback, premium, share):
+    sim = tax_unit.simulation
+    months = period.get_subperiods(MONTH)
+    family = "monthly_enrolled_coverage_family_premium"
+    if not all(has_input_for_period(sim, family, m) for m in months):
+        return fallback
+    selected = entered_prices(
+        tax_unit, months, "monthly_selected_marketplace_plan_premium_proxy"
+    )
+    no_price = (selected < 0).all(axis=0)
+    yearly = "selected_marketplace_plan_premium_proxy"
+    if has_input_for_period(sim, yearly, period):
+        no_price &= tax_unit(yearly, period) < 0
+    limits = entered_prices(tax_unit, months, family)
+    benchmark = monthly_values(tax_unit, months, "aca_ptc_slcsp")
+    use = (
+        (share == 1)
+        & (fallback > 0)
+        & (np.ptp(benchmark, axis=0) > 0)
+        & no_price
+        & (limits >= 0).all(axis=0)
+    )
+    income = max_(0, tax_unit("aca_magi", period))
+    rate = tax_unit("aca_required_contribution_percentage", period)
+    available = max_(0, benchmark - income * rate / MONTHS_IN_YEAR)
+    used = min_(available, limits).sum(axis=0, dtype=np.float64)
+    return where(use, used, fallback)
 
 
 def used_credit_for_marketplace_months(
@@ -36,11 +79,16 @@ def used_credit_for_marketplace_months(
     ):
         return fallback
 
+    share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+    if annual_minimum is None and not has_input_for_period(
+        tax_unit.simulation, "aca_ptc", period
+    ):
+        fallback = dated_premium_cap(tax_unit, period, fallback, premium, share)
     matches, credits = matched_monthly_credits(
         tax_unit,
         period,
         tax_unit("aca_ptc", period),
-        tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
+        share,
         cap_by_month=annual_minimum is None,
     )
     if not credits:

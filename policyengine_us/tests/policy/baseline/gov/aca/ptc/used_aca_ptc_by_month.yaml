@@ -40,3 +40,37 @@
     households: *homes
   output:
     used_aca_ptc: [0.0000, 1800.0000, 2567.1000]
+
+- name: NJ adults with family premiums and zero, low or flat winter benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units:
+      a: &family_a
+        members: [a]
+        slcsp: *summer
+        monthly_enrolled_coverage_family_premium: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      b: &family_b
+        members: [b]
+        slcsp: *varying
+        monthly_enrolled_coverage_family_premium: *prices
+      c: &family_c
+        members: [c]
+        slcsp: &flat {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        monthly_enrolled_coverage_family_premium: *prices
+    households: *homes
+  output:
+    # Both varying benchmarks give 6 x min(427.85, 300).
+    # Flat benchmark retains 12 x 427.85 under the existing annual rule.
+    used_aca_ptc: [1800.0000, 1800.0000, 5134.2000]
+
+- name: NJ adult with flat benchmark before adults with varying family premiums
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *family_c, b: *family_b, a: *family_a}
+    households: *homes
+  output:
+    used_aca_ptc: [5134.2000, 1800.0000, 1800.0000]
