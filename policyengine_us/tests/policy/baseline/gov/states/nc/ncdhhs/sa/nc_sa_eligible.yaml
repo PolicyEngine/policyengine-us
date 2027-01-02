@@ -561,7 +561,8 @@
       b: {members: [composite], state_code: NC}
       c: {members: [disabled], state_code: NC}
   output:
-    # SA-3100 II.A.1. Both annual statuses cover all twelve months.
+    # SA-3100 II.A.1. The disability entry covers all twelve months. The composite
+    # status doesn't say which ground applies, so the full year stays paid.
     # (1,447 + 70 - (14,400 / 12 - 20)) x 12 = 4,044 each.
     nc_sa:
       2027: [4_044, 4_044]
