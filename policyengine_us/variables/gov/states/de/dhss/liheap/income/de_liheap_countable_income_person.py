@@ -9,7 +9,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def student_income_exempt(person, period, age, p):
     # Manual 429.2 covers students listed as dependents of the head of
-    # household and declared on the household's own tax forms.
+    # household. The model accepts any resident taxpayer who claims the student.
     claimed = person("claimed_as_dependent_on_another_return", period)
     dependent = person("is_tax_unit_dependent", period)
     possible_claimant = ~claimed & ~dependent & (age >= p.earned_income_min_age)
@@ -27,7 +27,9 @@ def student_income_exempt(person, period, age, p):
     older_adult = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         present = member >= 0
-        return_at_home |= present & (returns[member] == claimant)
+        return_at_home |= (
+            present & possible_claimant[member] & (returns[member] == claimant)
+        )
         parent = present & ((first == member) | (second == member))
         parent_at_home |= parent
         eligible_parent |= parent & possible_claimant[member]

@@ -2776,3 +2776,49 @@
   # Interest plus farm income less the smaller of farm income and $1.
   output:
     de_liheap_countable_income: [100.0000, 100.0000, 100.0100]
+
+- name: Delaware dependent sibling - claimant lives elsewhere in 2026
+  period: 2026
+  input: &outside_filer
+    people:
+      parent: {person_id: 101, age: 45, employment_income: 18_000}
+      student:
+        person_id: 102
+        age: 20
+        employment_income: 10_200
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+        medicaid_claiming_tax_unit_id: 99888
+        lives_with_claiming_taxpayer: false
+      sibling: {person_id: 103, age: 17, is_tax_unit_dependent: true}
+      filer: {person_id: 104, age: 49, employment_income: 70_000}
+    tax_units:
+      parent: {members: [parent], tax_unit_id: 1}
+      student: {members: [student], tax_unit_id: 2}
+      outside: {members: [filer, sibling], tax_unit_id: 99888}
+    spm_units:
+      home:
+        members: [parent, student, sibling]
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 1_800
+        spm_unit_paycheck_withholdings: 3_000
+      outside:
+        members: [filer]
+        heating_type: FUEL_OIL
+        fuel_oil_expense: 1_800
+        spm_unit_paycheck_withholdings: 13_500
+    households:
+      home: {members: [parent, student, sibling], state_code: DE}
+      outside: {members: [filer], state_code: DE}
+  # Manual 429.2 excludes no student earnings here. Only a dependent
+  # sibling lives at home from the claiming return. 18,000 + 10,200
+  # - 3,000 = 25,200, above 23,991 through 31,935 (oil band 4).
+  # The filer has 70,000 - 13,500 = 56,500, above 39,342.
+  output: {de_liheap: [853, 0]}
+
+- name: Delaware dependent sibling - claimant lives elsewhere in 2027
+  period: 2027
+  input: *outside_filer
+  # The same 25,200 exceeds 24,623 through 32,777 (oil band 4).
+  # The filer's 56,500 still exceeds the single limit of 40,380.
+  output: {de_liheap: [649, 0]}
