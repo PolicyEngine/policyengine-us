@@ -176,9 +176,9 @@ jobs:
   Microsimulation:
     name: Full Suite - Microsimulation
     runs-on: ubuntu-latest
-    # 43 to 56 minutes on GitHub's faster machines in December 2026, more than
-    # 60 on the slower ones (issue 13694). That was with test_microsim.py, about
-    # 25 minutes, which runs in the SPM job now.
+    # 26 to 31 minutes in three release runs on 31 December 2026. GitHub's slower
+    # machines can take much longer (issue 13694). test_microsim.py runs in the
+    # SPM job.
     timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1
@@ -221,11 +221,10 @@ jobs:
             simulation-*-resources.txt
   SPM:
     # Independent of Microsimulation. Run the full-population file serially here.
-    if: ${{ !cancelled() }}
     name: Full Suite - SPM
     runs-on: ubuntu-latest
-    # SPM took about 15 minutes and the dataset file at least 25 in December.
-    # The file comes from the Microsimulation job, so its limit applies here too.
+    # 55 minutes in release run 53051331847: the SPM tests 14, test_microsim.py 38.
+    # 70 and 71 in release runs 53046066490 and 52979288030, before #14669.
     timeout-minutes: 90
     env:
       PYTHONUNBUFFERED: 1

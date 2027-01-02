@@ -872,6 +872,12 @@ FEDERAL_GAPS = {
     # Florida reads the list itself to round each source's monthly average.
     "gov.hhs.tanf.cash.income.sources.unearned": "TANF baseline list: Florida TCA",
     "gov.usda.snap.income.sources.unearned": "SNAP unearned list: Nebraska LIHEAP",
+    # SNAP's savings test asks whether a student gets a disability benefit. The list
+    # gov.usda.disabled_programs omits the railroad disability annuity that
+    # 7 CFR 271.2 names.
+    "is_snap_eligible_before_allotment_requirement": (
+        "SNAP eligibility before the allotment: Texas CEAP asks who gets SNAP"
+    ),
     # Under IRC 86(d)(1)(B) and (d)(4), taxpayers treat the Social Security-equivalent
     # share of tier 1 as a Social Security benefit and include its taxable part in
     # gross income. On main, the list names taxable_social_security and omits
@@ -997,6 +1003,9 @@ FEDERAL_GAPS = {
     ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
+    "is_medicaid_ineligible_due_to_work_requirement": (
+        "Medicaid work requirement: Colorado OmniSalud"
+    ),
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",

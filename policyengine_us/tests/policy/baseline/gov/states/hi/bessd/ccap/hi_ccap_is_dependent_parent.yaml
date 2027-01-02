@@ -1861,12 +1861,11 @@
     spm_units: {<<: [*pupil_spm_units, *minor_spm_units, *father_spm_units]}
     households: {<<: [*pupil_households, *minor_households, *father_households]}
   output:
-    # The others' school entries leave the pupil's own at false, so her wages
-    # count: $3,650 is in the 6% band (3,579 to 3,885), 12 x (600 - 219) =
-    # 4,572. By law she gets 5,760, as alone. Nobody else moves.
+    # HAR 17-798.3-11(8) excludes the pupil's wages. $36,000 / 12 = $3,000
+    # a month, so the fee is 4% x $3,000 = $120. 12 x ($600 - $120) = $5,760.
     spm_units: &amounts_together
       <<: [*minor_amounts, *father_amounts]
-      s11: {hi_child_care_subsidies: 4_572}
+      s11: {hi_child_care_subsidies: 5_760}
 
 - name: Homes that enter full-time study stand behind the others
   period: 2025

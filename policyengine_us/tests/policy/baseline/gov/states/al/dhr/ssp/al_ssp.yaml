@@ -1839,3 +1839,209 @@
       2026-03: [60, 0]
       2026-04: [0, 0]
       "2026": [180, 180]  # 3 x $60 each.
+
+- name: March member whose spouse alone receives shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input: &spouse_shelter
+    people:
+      member: &march_member
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8400
+      spouse: &helped_spouse
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units: &march_unit
+      a: &march_pair {members: [member, spouse]}
+    tax_units: *march_unit
+    households:
+      a: &march_home {members: [member, spouse], state_code: AL}
+  output:
+    # DHR 12125(A)(2)(f) excludes the spouse's shelter. $557 = $497 + $60,
+    # so nothing is deemed. $700 - $20 < $994, leaving 12 x $60.
+    al_ssp: [720.0000, 0.0000]
+
+- name: March member with spouse-only shelter beside a member receiving shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *march_member
+      spouse: *helped_spouse
+      helped: &helped_member
+        <<: *march_member
+        ssi_receives_outside_shelter_support: true
+      partner: *helped_spouse
+    marital_units: &march_units
+      a: *march_pair
+      b: &helped_pair {members: [helped, partner]}
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: &helped_home {members: [helped, partner], state_code: AL}
+  output:
+    # The second member has $700 + $994/3 + $20 - $20 - $994 = $37.33
+    # excess, leaving 12 x ($60 - $37). The first keeps 12 x $60.
+    al_ssp: [720.0000, 0.0000, 276.0000, 0.0000]
+
+- name: March member receiving shelter first and spouse-only shelter second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *helped_member
+      partner: *helped_spouse
+      member: *march_member
+      spouse: *helped_spouse
+    marital_units: &reversed_march_units
+      b: *helped_pair
+      a: *march_pair
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $23 and 12 x $60.
+    al_ssp: [276.0000, 0.0000, 720.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly bank interest
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: &saver
+        <<: *helped_member
+        social_security_retirement: 8568
+        interest_income: 96
+      spouse: *helped_spouse
+  output:
+    # $714 + $96/12 + $994/3 + $20 - $20 - $994 = $59.33 excess.
+    # One general exclusion for the budget leaves 12 x ($60 - $59).
+    al_ssp: [12.0000, 0.0000]
+
+- name: March member with interest beside a member without investment income
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *saver
+      spouse: *helped_spouse
+      helped: &no_interest
+        <<: *helped_member
+        social_security_retirement: 8568
+      partner: *helped_spouse
+    marital_units: *march_units
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: *helped_home
+  output:
+    # Without interest the excess falls from $59.33 to $51.33.
+    # Annual payments are 12 x $1 and 12 x ($60 - $51).
+    al_ssp: [12.0000, 0.0000, 108.0000, 0.0000]
+
+- name: March member without investment income first and bank interest second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *no_interest
+      partner: *helped_spouse
+      member: *saver
+      spouse: *helped_spouse
+    marital_units: *reversed_march_units
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $9 and 12 x $1.
+    al_ssp: [108.0000, 0.0000, 12.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly dividends
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member:
+        <<: *no_interest
+        dividend_income: 96
+      spouse: *helped_spouse
+  output:
+    # Dividends also add $96/12 to $51.33 excess, leaving 12 x $1.
+    al_ssp: [12.0000, 0.0000]
+
+- name: Alabama SSP excludes small interest and quarterly dividends through $80
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: &alone
+        <<: *march_member
+        social_security_retirement: 12408
+      b: &small_interest
+        <<: *alone
+        interest_income: 6
+      c: &small_dividend
+        <<: *alone
+        dividend_income: 60
+      d: &at_limit
+        <<: *alone
+        dividend_income: 80
+      e: &over_limit
+        <<: *alone
+        dividend_income: 80.04
+    marital_units: &single_units
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units: *single_units
+    households: &single_homes
+      a: {members: [a], state_code: AL}
+      b: {members: [b], state_code: AL}
+      c: {members: [c], state_code: AL}
+      d: {members: [d], state_code: AL}
+      e: {members: [e], state_code: AL}
+  output:
+    # $1,034 - $20 - $994 = $20 excess, 12 x $40 = $480.
+    # For e, $20 + $80.04 / 12 = $26.67, rounded to $27, 12 x $33 = $396.
+    al_ssp: [480.0000, 480.0000, 480.0000, 480.0000, 396.0000]
+
+- name: Alabama SSP quarterly dividends and small interest in reverse order
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: *over_limit
+      b: *at_limit
+      c: *small_dividend
+      d: *small_interest
+      e: *alone
+    marital_units: *single_units
+    tax_units: *single_units
+    households: *single_homes
+  output:
+    # The first member gets 12 x $33 and the others get 12 x $40.
+    al_ssp: [396.0000, 480.0000, 480.0000, 480.0000, 480.0000]
+
+- name: Alabama SSP excludes an ineligible spouse's infrequent dividends
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: *helped_member
+      spouse:
+        <<: *helped_spouse
+        dividend_income: 60
+  output:
+    # 12125(A)(2)(g) does not deem the spouse's infrequent income, so
+    # $557 = $497 + $60 leaves nothing to deem. 12 x ($60 - $37) = $276.
+    al_ssp: [276.0000, 0.0000]

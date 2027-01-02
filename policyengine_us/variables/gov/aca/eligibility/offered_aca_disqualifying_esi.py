@@ -43,12 +43,20 @@ class offered_aca_disqualifying_esi(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.aca
-        threshold = p.esi_affordability_percentage * person.tax_unit("aca_magi", period)
+
+        # Recover whole cents before comparing. Cross-multiply by the rate's
+        # basis-point denominator so equality survives binary rounding.
+        def cents(amount):
+            return np.rint(amount.astype(np.float64) * 100)
+
+        income = cents(person.tax_unit("aca_magi", period))
+        basis_points = np.rint(np.float64(p.esi_affordability_percentage) * 10_000)
+        threshold = income * basis_points
         offered = person("offered_esi", period) & person(
             "esi_provides_minimum_value", period
         )
         self_only_contribution = person("esi_self_only_required_contribution", period)
-        own_offer_bars = offered & (self_only_contribution <= threshold)
+        own_offer_bars = offered & (cents(self_only_contribution) * 10_000 <= threshold)
         if p.esi_family_contribution_applies_to_related_individuals:
             related_contribution = person("esi_family_required_contribution", period)
         else:
@@ -57,7 +65,7 @@ class offered_aca_disqualifying_esi(Variable):
             offered
             & person("esi_family_coverage_offered", period)
             & person("is_tax_unit_head_or_spouse", period)
-            & (related_contribution <= threshold)
+            & (cents(related_contribution) * 10_000 <= threshold)
         )
         # The employee is not a related individual under their own offer.
         other_family_offers = person.tax_unit.sum(family_offer_bars) - family_offer_bars

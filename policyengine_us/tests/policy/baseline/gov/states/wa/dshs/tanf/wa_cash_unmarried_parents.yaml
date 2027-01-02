@@ -1,0 +1,379 @@
+- name: Care before approval comes off for unmarried parents whom the child's ids name
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      named_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      named_father: {person_id: 2, age: 32}
+      named_child: {person_id: 3, age: 6, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      unnamed_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      unnamed_father: {person_id: 2, age: 32}
+      unnamed_child: {person_id: 3, age: 6, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      partner_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      partner_other: {person_id: 2, age: 32}
+      partner_child: {person_id: 3, age: 6, parent_1_id: 1, parent_2_id: 99, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      no_bill_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      no_bill_father: {person_id: 2, age: 32}
+      no_bill_child: {person_id: 3, age: 6, pre_subsidy_childcare_expenses: 3_600}
+      half_mother: {person_id: 1, age: 30}
+      half_father: {person_id: 2, age: 32, employment_income_before_lsr: 16_800}
+      half_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, wa_cash_verified_care: {2026-01: 250}}
+      half_older: {person_id: 4, age: 7, parent_1_id: 1, parent_2_id: 99, wa_cash_verified_care: {2026-01: 250}}
+      other_child_mother: {person_id: 1, age: 30}
+      other_child_father: {person_id: 2, age: 32, employment_income_before_lsr: 25_200}
+      other_child_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      other_child_older: {person_id: 4, age: 7}
+      grandmother: {person_id: 4, age: 57}
+      grandmother_mother: {person_id: 1, age: 30, parent_1_id: 4}
+      grandmother_father: {person_id: 2, age: 32, employment_income_before_lsr: 25_200}
+      grandmother_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+    spm_units:
+      named_unit:
+        members: [named_mother, named_father, named_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      unnamed_unit:
+        members: [unnamed_mother, unnamed_father, unnamed_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      partner_unit:
+        members: [partner_mother, partner_other, partner_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      no_bill_unit:
+        members: [no_bill_mother, no_bill_father, no_bill_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      half_unit:
+        members: [half_mother, half_father, half_baby, half_older]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      other_child_unit:
+        members: [other_child_mother, other_child_father, other_child_baby, other_child_older]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      grandmother_unit:
+        members: [grandmother, grandmother_mother, grandmother_father, grandmother_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+    households:
+      named_home: {members: [named_mother, named_father, named_child], state_code: WA}
+      unnamed_home: {members: [unnamed_mother, unnamed_father, unnamed_child], state_code: WA}
+      partner_home: {members: [partner_mother, partner_other, partner_child], state_code: WA}
+      no_bill_home: {members: [no_bill_mother, no_bill_father, no_bill_child], state_code: WA}
+      half_home: {members: [half_mother, half_father, half_baby, half_older], state_code: WA}
+      other_child_home: {members: [other_child_mother, other_child_father, other_child_baby, other_child_older], state_code: WA}
+      grandmother_home: {members: [grandmother, grandmother_mother, grandmother_father, grandmother_baby], state_code: WA}
+  output:
+    # Both unmarried parents are in the child's unit (WAC 388-408-0015(1)(b)).
+    # named: $706 - ($1,893 - $500) / 2 = $9.50. January takes off $175 of the $180
+    # (WAC 388-450-0170(4)) and pays $184. Later months pay nothing below $10.
+    # unnamed has no ids, and partner isn't the child's parent. The model can't tell
+    # the unit, so no care comes off and all grants stay: 12 x $9.50 = $114.
+    # no_bill: no care is entered as paid before, so only January stays open: $9.50.
+    # half: the baby names both, the older child its mother. $833 - ($1,400 - $500) / 2
+    # = $383, and $200 + $175 more in January: $758 + 11 x $383 = $4,971.
+    # other_child: one child names nobody. grandmother: a third adult. Both stay at
+    # $833 - ($2,100 - $500) / 2 = $33, and 12 x $33 = $396.
+    wa_tanf: [184, 114, 114, 9.50, 4_971, 396, 396]
+
+- name: Care before approval comes off for unmarried parents whom the child's ids name, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 4, age: 57}
+      grandmother_mother: {person_id: 1, age: 30, parent_1_id: 4}
+      grandmother_father: {person_id: 2, age: 32, employment_income_before_lsr: 25_200}
+      grandmother_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      other_child_mother: {person_id: 1, age: 30}
+      other_child_father: {person_id: 2, age: 32, employment_income_before_lsr: 25_200}
+      other_child_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      other_child_older: {person_id: 4, age: 7}
+      half_mother: {person_id: 1, age: 30}
+      half_father: {person_id: 2, age: 32, employment_income_before_lsr: 16_800}
+      half_baby: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, wa_cash_verified_care: {2026-01: 250}}
+      half_older: {person_id: 4, age: 7, parent_1_id: 1, parent_2_id: 99, wa_cash_verified_care: {2026-01: 250}}
+      no_bill_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      no_bill_father: {person_id: 2, age: 32}
+      no_bill_child: {person_id: 3, age: 6, pre_subsidy_childcare_expenses: 3_600}
+      partner_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      partner_other: {person_id: 2, age: 32}
+      partner_child: {person_id: 3, age: 6, parent_1_id: 1, parent_2_id: 99, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      unnamed_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      unnamed_father: {person_id: 2, age: 32}
+      unnamed_child: {person_id: 3, age: 6, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      named_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      named_father: {person_id: 2, age: 32}
+      named_child: {person_id: 3, age: 6, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+    spm_units:
+      grandmother_unit:
+        members: [grandmother, grandmother_mother, grandmother_father, grandmother_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      other_child_unit:
+        members: [other_child_mother, other_child_father, other_child_baby, other_child_older]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      half_unit:
+        members: [half_mother, half_father, half_baby, half_older]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      no_bill_unit:
+        members: [no_bill_mother, no_bill_father, no_bill_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      partner_unit:
+        members: [partner_mother, partner_other, partner_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      unnamed_unit:
+        members: [unnamed_mother, unnamed_father, unnamed_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      named_unit:
+        members: [named_mother, named_father, named_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+    households:
+      grandmother_home: {members: [grandmother, grandmother_mother, grandmother_father, grandmother_baby], state_code: WA}
+      other_child_home: {members: [other_child_mother, other_child_father, other_child_baby, other_child_older], state_code: WA}
+      half_home: {members: [half_mother, half_father, half_baby, half_older], state_code: WA}
+      no_bill_home: {members: [no_bill_mother, no_bill_father, no_bill_child], state_code: WA}
+      partner_home: {members: [partner_mother, partner_other, partner_child], state_code: WA}
+      unnamed_home: {members: [unnamed_mother, unnamed_father, unnamed_child], state_code: WA}
+      named_home: {members: [named_mother, named_father, named_child], state_code: WA}
+  output:
+    # The homes of the case above from the last to the first.
+    wa_tanf: [396, 396, 4_971, 9.50, 114, 114, 184]
+
+- name: The months of two unmarried parents with and without ids
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      named_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      named_father: {person_id: 2, age: 32}
+      named_child: {person_id: 3, age: 6, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+      unnamed_mother: {person_id: 1, age: 36, employment_income_before_lsr: 22_716}
+      unnamed_father: {person_id: 2, age: 32}
+      unnamed_child: {person_id: 3, age: 6, pre_subsidy_childcare_expenses: 3_600, wa_cash_verified_care: {2026-01: 180}}
+    spm_units:
+      named_unit:
+        members: [named_mother, named_father, named_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+      unnamed_unit:
+        members: [unnamed_mother, unnamed_father, unnamed_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 149}
+    households:
+      named_home: {members: [named_mother, named_father, named_child], state_code: WA}
+      unnamed_home: {members: [unnamed_mother, unnamed_father, unnamed_child], state_code: WA}
+  output:
+    # With ids January pays $9.50 + $175 as $184 and later months pay nothing below $10.
+    # Without ids every month keeps its $9.50.
+    wa_tanf:
+      2026-01: [184, 9.50]
+      2026-02: [0, 9.50]
+      2026-12: [0, 9.50]
+
+- name: Unmarried parents with a business loss or support paid in the month of approval
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss_father: {person_id: 1, age: 32, employment_income_before_lsr: 16_800, self_employment_income_before_lsr: -1_200}
+      loss_mother: {person_id: 2, age: 30}
+      loss_child: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      support_father: {person_id: 1, age: 32, employment_income_before_lsr: 16_800, child_support_expense: 1_200}
+      support_mother: {person_id: 2, age: 30}
+      support_child: {person_id: 3, age: 1, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+    spm_units:
+      loss_unit:
+        members: [loss_father, loss_mother, loss_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      support_unit:
+        members: [support_father, support_mother, support_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+    households:
+      loss_home: {members: [loss_father, loss_mother, loss_child], state_code: WA}
+      support_home: {members: [support_father, support_mother, support_child], state_code: WA}
+  output:
+    # $706 - ($1,400 - $500) / 2 = $256. The loss lowers no wages (WAC
+    # 388-450-0085(4)), and $200 of care makes $456. Support of $100 comes off as well
+    # (WAC 388-450-0105(4)-(5)): $556.
+    wa_tanf:
+      2026-01: [456, 556]
+
+- name: Care that doesn't come off leaves the grants of the year as they were
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ssi_parent: {age: 35, employment_income_before_lsr: 19_452}
+      ssi_sibling: {age: 7, is_tax_unit_dependent: true, receives_ssi: true, ssi: 11_928}
+      ssi_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      no_status_parent: {age: 35, employment_income_before_lsr: 19_452}
+      no_status_sibling: {age: 7, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+      no_status_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      no_hours_parent: {age: 35, employment_income_before_lsr: 19_452}
+      no_hours_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      after_parent: {age: 35, employment_income_before_lsr: 19_452}
+      after_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+    spm_units:
+      ssi_unit:
+        members: [ssi_parent, ssi_sibling, ssi_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+      no_status_unit:
+        members: [no_status_parent, no_status_sibling, no_status_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+      no_hours_unit:
+        members: [no_hours_parent, no_hours_baby]
+        wa_cash_approval_month: {2026-01: true}
+      after_unit:
+        members: [after_parent, after_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+        wa_cash_care_after_approval: {2026-01: true}
+    households:
+      ssi_home: {members: [ssi_parent, ssi_sibling, ssi_baby], state_code: WA}
+      no_status_home: {members: [no_status_parent, no_status_sibling, no_status_baby], state_code: WA}
+      no_hours_home: {members: [no_hours_parent, no_hours_baby], state_code: WA}
+      after_home: {members: [after_parent, after_baby], state_code: WA}
+  output:
+    # ssi and no_status: $706 - $570 = $136 comes off ($1,621 - $500) / 2 = $560.50 (WAC
+    # 388-450-0130 and 388-450-0106). $570 - $424.50 = $145.50, and 12 x $145.50 = $1,746.
+    # The model doesn't take the care off here yet. By the rules January pays $245 and
+    # the other months $145, $1,840 in all. Without the cents it would be still less.
+    # no_hours: $570 - $560.50 = $9.50. How much comes off in January is open, so every
+    # month stays as it was: 12 x $9.50 = $114.
+    # after: all care came after approval, so nothing comes off and $9.50 isn't paid.
+    wa_tanf: [1_746, 1_746, 114, 0]
+
+- name: Care that doesn't come off leaves the grants of the year as they were, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      after_parent: {age: 35, employment_income_before_lsr: 19_452}
+      after_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      no_hours_parent: {age: 35, employment_income_before_lsr: 19_452}
+      no_hours_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      no_status_parent: {age: 35, employment_income_before_lsr: 19_452}
+      no_status_sibling: {age: 7, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+      no_status_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+      ssi_parent: {age: 35, employment_income_before_lsr: 19_452}
+      ssi_sibling: {age: 7, is_tax_unit_dependent: true, receives_ssi: true, ssi: 11_928}
+      ssi_baby: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2_400, wa_cash_verified_care: {2026-01: 200}}
+    spm_units:
+      after_unit:
+        members: [after_parent, after_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+        wa_cash_care_after_approval: {2026-01: true}
+      no_hours_unit:
+        members: [no_hours_parent, no_hours_baby]
+        wa_cash_approval_month: {2026-01: true}
+      no_status_unit:
+        members: [no_status_parent, no_status_sibling, no_status_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+      ssi_unit:
+        members: [ssi_parent, ssi_sibling, ssi_baby]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 65}
+    households:
+      after_home: {members: [after_parent, after_baby], state_code: WA}
+      no_hours_home: {members: [no_hours_parent, no_hours_baby], state_code: WA}
+      no_status_home: {members: [no_status_parent, no_status_sibling, no_status_baby], state_code: WA}
+      ssi_home: {members: [ssi_parent, ssi_sibling, ssi_baby], state_code: WA}
+  output:
+    # The homes of the case above from the last to the first.
+    wa_tanf: [0, 114, 1_746, 1_746]
+
+- name: A monthly age in another home leaves a child of eight its own care limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eight_parent: {age: 30, employment_income_before_lsr: 19_200}
+      eight_child: {age: 8, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      turns_two_parent: {age: 30, employment_income_before_lsr: 19_200}
+      turns_two_child: {age: 2, age_in_month: {2026-10: 1}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      by_monthly_age_parent: {age: 30, employment_income_before_lsr: 19_200}
+      by_monthly_age_child: {age: 2, monthly_age: {2026-10: 1.5}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      newborn_parent: {age: 30, employment_income_before_lsr: 19_200}
+      newborn_child: {age: 0, age_in_month: {2026-10: 0}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+    spm_units:
+      eight_unit:
+        members: [eight_parent, eight_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      turns_two_unit:
+        members: [turns_two_parent, turns_two_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      by_monthly_age_unit:
+        members: [by_monthly_age_parent, by_monthly_age_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      newborn_unit:
+        members: [newborn_parent, newborn_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+    households:
+      eight_home: {members: [eight_parent, eight_child], state_code: WA}
+      turns_two_home: {members: [turns_two_parent, turns_two_child], state_code: WA}
+      by_monthly_age_home: {members: [by_monthly_age_parent, by_monthly_age_child], state_code: WA}
+      newborn_home: {members: [newborn_parent, newborn_child], state_code: WA}
+  output:
+    # $570 - ($1,600 - $500) / 2 = $20. Care takes off up to $175 for the child of eight
+    # and $200 for the three who are under two in October (WAC 388-450-0170(4)(a)(iii)).
+    wa_tanf:
+      2026-10: [195, 220, 220, 220]
+
+- name: A monthly age in another home leaves a child of eight its own care limit, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      newborn_parent: {age: 30, employment_income_before_lsr: 19_200}
+      newborn_child: {age: 0, age_in_month: {2026-10: 0}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      by_monthly_age_parent: {age: 30, employment_income_before_lsr: 19_200}
+      by_monthly_age_child: {age: 2, monthly_age: {2026-10: 1.5}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      turns_two_parent: {age: 30, employment_income_before_lsr: 19_200}
+      turns_two_child: {age: 2, age_in_month: {2026-10: 1}, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+      eight_parent: {age: 30, employment_income_before_lsr: 19_200}
+      eight_child: {age: 8, is_tax_unit_dependent: true, wa_cash_verified_care: {2026-10: 200}}
+    spm_units:
+      newborn_unit:
+        members: [newborn_parent, newborn_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      by_monthly_age_unit:
+        members: [by_monthly_age_parent, by_monthly_age_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      turns_two_unit:
+        members: [turns_two_parent, turns_two_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+      eight_unit:
+        members: [eight_parent, eight_child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+    households:
+      newborn_home: {members: [newborn_parent, newborn_child], state_code: WA}
+      by_monthly_age_home: {members: [by_monthly_age_parent, by_monthly_age_child], state_code: WA}
+      turns_two_home: {members: [turns_two_parent, turns_two_child], state_code: WA}
+      eight_home: {members: [eight_parent, eight_child], state_code: WA}
+  output:
+    # $570 - ($1,600 - $500) / 2 = $20. Care takes off up to $175 for the child of eight
+    # and $200 for the three who are under two in October (WAC 388-450-0170(4)(a)(iii)).
+    wa_tanf:
+      2026-10: [220, 220, 220, 195]
