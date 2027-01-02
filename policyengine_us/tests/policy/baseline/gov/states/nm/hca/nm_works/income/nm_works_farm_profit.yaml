@@ -161,13 +161,15 @@
   output:
     nm_works: [6_591, 1_347]  # 9 * [549, 112] + 3 * [550, 113].
 
-- name: Texas keeps its existing treatment
+- name: Texas counts farm profit too
   period: 2026
   input:
     <<: *home
     households: {home: {members: *members, state_code: TX}}
   output:
-    tx_tanf: 4_602  # 9 * 382 + 3 * 388.
+    # 12,000 / 12 = 1,000 exceeds an applicant's budgetary needs of 751
+    # (1 TAC 372.408(a)(1)).
+    tx_tanf: 0
 
 - name: Illinois already counts farm profit
   period: 2026
