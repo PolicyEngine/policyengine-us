@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_outside_case,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -55,13 +58,15 @@ class nh_fanf_ssi_counts(Variable):
 
         # A smaller count could refer only to a grown child in the home.
         counted = (own >= 1) & (own >= younger)
+        deferred = np.zeros(person.count, dtype=bool)
         if period.start >= (2017, 7, 1):
             # A named grown parent can explain the grandparent's count
             # even below the age-gap proxy. Keep it for unlinked minors.
             grown = person("is_adult", year) & ~child
             unlinked = ~grown & (first < 0) & (second < 0)
             grown_children = linked_child_count(person, year, grown & linked)
-            counted &= home.any(unlinked) | (own > grown_children)
+            deferred = counted & ~home.any(unlinked) & (own <= grown_children)
+            counted &= ~deferred
         unknown = ~home.any(child & has_parent_ids(person, year)) & ~home.any(own > 0)
         spouse = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
             "is_couple_inferred_from_ages", year
@@ -98,4 +103,10 @@ class nh_fanf_ssi_counts(Variable):
             linked | counted | resident_spouse | inferred,
             person("is_pregnant", year),
         )
-        return ~child & where(adult, adult_parent, minor_parent)
+        counts = ~child & where(adult, adult_parent, minor_parent)
+        if np.any(deferred):
+            # Pass provisional SSI membership to avoid a circular lookup.
+            # Keep the earlier SSI count if the standard still includes them.
+            outside = fanf_outside_case(person, period, counts)
+            counts |= deferred & adult & ~child & ~outside
+        return counts

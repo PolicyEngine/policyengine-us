@@ -561,3 +561,115 @@
     nh_fanf:
       2017-06: 510.0000 # 24600 * 0.60 / 12 - 5040 / 24 - 510
       2017-07: 602.0000 # 16240 * 0.60 / 12 - 5040 / 24
+
+# RSA 167:79 II and He-W 652.03(a). A missing link leaves four people
+# in the modeled standard, so retain the grandmother's SSI as well.
+- name: Grandmother on SSI with an unlinked unmarried grandfather
+  period: 2026
+  input: &four_single
+    people: &unlinked_four
+      parent: &one_link {age: 35, person_id: 1, parent_1_id: 3, employment_income_before_lsr: 6000}
+      child: *linked_seven
+      grandmother: &ssi_gran
+        age: 46
+        person_id: 3
+        own_children_in_household: 1
+        ssi: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      relative: &single_grandfather {age: 65, person_id: 4, own_children_in_household: 1}
+    marital_units: &four_singles
+      <<: *singles
+      fourth: {members: [relative]}
+    tax_units: &ssi_returns
+      <<: *tax
+      fourth: {members: [relative]}
+    spm_units: {unit: &first_four {members: &first_people [parent, child, grandmother, relative]}}
+    households: {home: &ssi_home {members: *first_people, state_code: NH}}
+  output: &unresolved_grant
+    nh_fanf: 13200.0000 # 12 * (33000 * .60 / 12 - 6000 / 24 - 300).
+
+- name: Grandmother on SSI with a linked unmarried grandfather
+  period: 2026
+  input:
+    <<: *four_single
+    people: {<<: *unlinked_four, parent: *linked_mother}
+  output: &resolved_grant
+    nh_fanf: 9984.0000 # 12 * (21640 * .60 / 12 - 6000 / 24).
+
+- name: Grandmother on SSI with an unlinked aunt
+  period: 2026
+  input:
+    <<: *four_single
+    people: {<<: *unlinked_four, relative: &aunt {age: 43, person_id: 4}}
+  output: *unresolved_grant # 12 * (1650 - 250 - 300).
+
+- name: Grandmother on SSI with an aunt naming her second parent
+  period: 2026
+  input:
+    <<: *four_single
+    people: {<<: *unlinked_four, relative: &named_aunt {<<: *aunt, parent_2_id: 3}}
+  output: *resolved_grant # 12 * (1082 - 250).
+
+- name: Grandmother on SSI with unlinked grandfather then unlinked and linked aunts
+  period: 2026
+  input:
+    people:
+      <<: *unlinked_four
+      p2: *one_link
+      c2: *linked_seven
+      g2: *ssi_gran
+      r2: *aunt
+      p3: *one_link
+      c3: *linked_seven
+      g3: *ssi_gran
+      r3: *named_aunt
+    marital_units: &all_singles
+      <<: *four_singles
+      p2: {members: [p2]}
+      c2: {members: [c2]}
+      g2: {members: [g2]}
+      r2: {members: [r2]}
+      p3: {members: [p3]}
+      c3: {members: [c3]}
+      g3: {members: [g3]}
+      r3: {members: [r3]}
+    tax_units: &all_returns
+      <<: *ssi_returns
+      f2: {members: [p2, c2]}
+      g2: {members: [g2]}
+      r2: {members: [r2]}
+      f3: {members: [p3, c3]}
+      g3: {members: [g3]}
+      r3: {members: [r3]}
+    spm_units:
+      one: *first_four
+      two: &second_four {members: &second_people [p2, c2, g2, r2]}
+      three: &third_four {members: &third_people [p3, c3, g3, r3]}
+    households:
+      one: *ssi_home
+      two: &aunt_home {members: *second_people, state_code: NH}
+      three: &third_home {members: *third_people, state_code: NH}
+  output:
+    nh_fanf: [13200.0000, 13200.0000, 9984.0000] # 12 * (1100, 1100, 832).
+
+- name: Grandmother on SSI with linked and unlinked aunts then unlinked grandfather
+  period: 2026
+  input:
+    people:
+      p3: *one_link
+      c3: *linked_seven
+      g3: *ssi_gran
+      r3: *named_aunt
+      p2: *one_link
+      c2: *linked_seven
+      g2: *ssi_gran
+      r2: *aunt
+      parent: *one_link
+      child: *linked_seven
+      grandmother: *ssi_gran
+      relative: *single_grandfather
+    marital_units: *all_singles
+    tax_units: *all_returns
+    spm_units: {three: *third_four, two: *second_four, one: *first_four}
+    households: {three: *third_home, two: *aunt_home, one: *ssi_home}
+  output:
+    nh_fanf: [9984.0000, 13200.0000, 13200.0000] # 12 * (832, 1100, 1100).

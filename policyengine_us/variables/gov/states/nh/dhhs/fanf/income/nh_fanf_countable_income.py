@@ -14,7 +14,7 @@ def fanf_amount(values):
     return where(cents.astype(values.dtype) == values, cents, wide)
 
 
-def fanf_outside_case(person, period):
+def fanf_outside_case(person, period, ssi_counts=None):
     from policyengine_us.variables.household.demographic.person._parent_links import (
         linked_child_count,
     )
@@ -38,14 +38,15 @@ def fanf_outside_case(person, period):
         parent |= dependent & named
         common &= ~dependent | named
 
-    # Only a grandparent or an adult sibling of the children can be
-    # removed. A missing second parent ID says nothing about membership.
+    # A missing second parent ID says nothing about membership.
     relative = np.zeros(person.count, dtype=bool)
+    grandparents = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(home):
         resident = (member >= 0) & common[member] & adult[member]
         grandparent = (first[member] == index) | (second[member] == index)
         sibling = (first == member) | (second == member)
         relative |= resident & (grandparent | sibling)
+        grandparents |= resident & grandparent
 
     if not np.any(relative):
         return relative
@@ -55,7 +56,9 @@ def fanf_outside_case(person, period):
     uncertain = person("is_pregnant", year) | (~adult & ~child) | (parent & ~common)
     for month in year.get_subperiods(MONTH):
         uncertain |= ~child & (person("age_in_month", month) < 18)
-    included = child | parent | person("nh_fanf_ssi_counts", period)
+    if ssi_counts is None:
+        ssi_counts = person("nh_fanf_ssi_counts", period)
+    included = child | parent | ssi_counts
     marriage = person.marital_unit
     unit = home.reference_entity.members_entity_id
     couple = (
@@ -67,6 +70,11 @@ def fanf_outside_case(person, period):
     # one parent ID was entered. Keep the couple together in either case.
     linked = linked_child_count(person, year)
     own = person("own_children_in_household", year)
+    if period.start >= (2017, 7, 1):
+        # An adult sibling of the common parent names the same grandparent.
+        shares_parent = (first >= 0) & grandparents[first] & (unit == unit[first])
+        shares_parent |= (second >= 0) & grandparents[second] & (unit == unit[second])
+        relative |= adult & ~parent & shares_parent & (own <= linked)
     single = (marriage.nb_persons() == 1) & relative & ~included & (own <= linked)
     pair = (
         couple
