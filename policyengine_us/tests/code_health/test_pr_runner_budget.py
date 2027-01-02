@@ -203,6 +203,7 @@ def test_formatting_and_the_certificate_guard_fail_releases_separately():
         assert needs(PUSH_JOBS[job]) == ["ReleaseLock"]
         checkout, uv, install, last = PUSH_JOBS[job]["steps"]
         assert checkout == {"uses": "actions/checkout@v6"}
+        assert set(uv) == {"name", "uses", "with"}
         assert uv == pr["Install uv"]
         assert install == {
             "name": "Install dependencies",
