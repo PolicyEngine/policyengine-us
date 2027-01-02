@@ -91,15 +91,28 @@ def _recomputed_aime(
     birth_month = person("social_security_birth_month", period)
     birth_day = person("social_security_birth_day", period)
     january_first = (birth_month == 1) & (birth_day == 1)
-    december_after_second = (birth_month == 12) & (birth_day > 2)
     minimum_age = parameters(period).gov.ssa.social_security.minimum_retirement_age
-    # RS 00201.001 requires the minimum age throughout the first reduced
-    # month. December 3-31 and January 1 birthdays must wait until January.
-    # Later ages start on December 31 for January 1 births (GN 00302.400),
-    # so only a December claim uses the preceding year.
+    # RS 00201.001 requires the minimum age throughout the month. At
+    # later ages attainment is the day before the birthday (GN 00302.400).
+    first_month = where(
+        age == minimum_age,
+        birth_month + (birth_day > 2),
+        birth_month - (birth_day == 1),
+    )
+    # January 1 already counts in the preceding year. December 3-31
+    # at minimum age must roll over even without an entered month.
+    month_entered = reported(
+        person, "social_security_retirement_entitlement_month", period
+    )
     inferred = inferred + (
-        (december_after_second & (age == minimum_age))
+        (first_month > 12)
         | (january_first & ((age == minimum_age) | (entitlement_month != 12)))
+        | (
+            month_entered
+            & (entitlement_month > 0)
+            & (birth_day > 0)
+            & (entitlement_month < first_month)
+        )
     )
     claim = where(entered > 0, entered, inferred)
     applies = (

@@ -353,3 +353,96 @@
     # .90 through 1,226 and .32 above gives 1,229.40 and 1,230.10 after
     # truncation, then 1,263.80 and 1,264.50 at +2.8%. 0.70 is below $1.
     ss_pia: [1263.8000, 1263.8000, 1264.5000]
+
+- name: Claim timing at 62 requires a full month and an entered month belongs to its worker
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      january: &june
+        <<: *december_worker
+        social_security_birth_month: 6
+        social_security_birth_day: 15
+        social_security_retirement_entitlement_month: 1
+        employment_income: &june_wages {<<: *indexed_wages, 2023: 23002, 2025: 1260}
+      child: {age: 3}
+      may: {<<: *june, social_security_retirement_entitlement_month: 5}
+      june: {<<: *june, social_security_retirement_entitlement_month: 6}
+      july: {<<: *june, social_security_retirement_entitlement_month: 7}
+      august: {<<: *june, social_security_retirement_entitlement_month: 8}
+      omitted:
+        <<: *december_worker
+        social_security_birth_month: 6
+        social_security_birth_day: 15
+        employment_income: *june_wages
+    households:
+      a: {members: [january, child]}
+      b: {members: [may]}
+      c: {members: [june]}
+      d: {members: [july]}
+      e: {members: [august]}
+      f: {members: [omitted]}
+  output:
+    # RS 00201.001: July 2025 is the first full month at 62. January
+    # through June imply 2026. A blank leaves the 2025 inference alone.
+    # 42 USC 415: floor((666218 + 23002) / 420) = 1641, or 1644 with
+    # 1260 more. Truncate 1103.40 + .32 x (415 or 418) to 1236.20 or
+    # 1237.10, then x 1.028 to 1270.80 or 1271.70. The 0.90 increase
+    # fails recomputation for 2025 claims. The child has no earnings.
+    ss_pia: [1271.7000, 0.0000, 1271.7000, 1271.7000, 1270.8000, 1270.8000, 1270.8000]
+
+- name: Claim timing at 63 starts the day before the October birthday
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      april: &october
+        age: 64
+        birth_year: 1962
+        ss_claiming_age: 63
+        social_security_birth_month: 10
+        social_security_birth_day: 2
+        social_security_retirement_entitlement_month: 4
+        employment_income: {<<: *indexed_wages, 2023: 9982, 2025: 420}
+      september: &september {<<: *october, social_security_retirement_entitlement_month: 9}
+      first: {<<: *september, social_security_birth_day: 1}
+      third: {<<: *september, social_security_birth_day: 3}
+      october: {<<: *october, social_security_retirement_entitlement_month: 10}
+      november: {<<: *october, social_security_retirement_entitlement_month: 11}
+    households:
+      a: {members: [april]}
+      b: {members: [september]}
+      c: {members: [first]}
+      d: {members: [third]}
+      e: {members: [october]}
+      f: {members: [november]}
+  output:
+    # GN 00302.400: only October 1 permits September 2025 at 63.
+    # 42 USC 415: floor((637951.30 + 9982) / 420) = 1542, or 1543
+    # with 420 more. Truncate 1174 x .90 + (368 or 369) x .32 to
+    # 1174.30 or 1174.60, x 1.025 to 1203.60 or 1203.90, x 1.028
+    # to 1237.30 or 1237.60. Only initial awards include the 0.30.
+    ss_pia: [1237.6000, 1237.6000, 1237.3000, 1237.6000, 1237.3000, 1237.3000]
+
+- name: Claim timing before the minimum age table preserves the historical fallback
+  period: 1955
+  input:
+    age: 66
+    ss_claiming_age: 65
+    employment_income:
+      1944: 2400
+      1945: 2400
+      1946: 2400
+      1947: 2400
+      1948: 2400
+      1949: 2400
+      1950: 2400
+      1951: 2400
+      1952: 2400
+      1953: 2400
+      1954: 0
+      1955: 0
+  output:
+    # No minimum age table until 1956. Zero is the model fallback
+    # for this unsupported cohort, not a statutory benefit estimate.
+    ss_pia: 0.0000

@@ -1,5 +1,7 @@
 Apply the $1 monthly minimum increase when recomputing Social Security retirement benefits for earnings from the year of claiming onward.
 Count earnings through the year before the entered or inferred entitlement year in the initial benefit. At age 62, December 3–31 birthdays must wait until January. For January 1 birthdays, use the calendar birthday year at 62 and for later claims unless a later claim explicitly starts in December of the preceding year.
+When the year is missing, move an entered month to the next year if it precedes the first eligible month at the claimed age. Preserve the historical fallback for 1950–55.
 Keep the original average earnings and Windfall Elimination Provision reduction when a recomputation falls short of the minimum increase.
 Use each worker's reported Social Security covered earnings, including zero, for the years they entered.
-Add tests for these rules and for unrelated households. Missing dates can still shift the annual total by $8.40 in the 2026 examples. Enter the entitlement year for a late December birthday with no birth date, or the December entitlement month for a January 1 birthday claiming after 62.
+Changes to the benefit can also change earnings-test withholding when the benefit caps it. Add 17 cases, including unrelated households. Missing dates can still shift annual PIA by $8.40 in 2026. Enter the entitlement year for a late December birthday with no birth date, or the December entitlement month for a January 1 birthday claiming after 62.
+For a worker first eligible in 1981 with noncovered wages in 1980, excluding those wages leaves the unsupported 1982 calculation at $3,067.20 a year, down from $3,220.80 and below the historical $3,387.00.
