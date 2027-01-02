@@ -1,0 +1,75 @@
+- name: Georgia newer loss below the limit
+  period: 2025
+  input:
+    state_code: GA
+    age: 40
+    employment_income: 50_000
+    ga_net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    ga_net_operating_loss_deduction: 10_000.0000
+    ga_income_tax: 1_453.2000
+
+- name: Georgia caps newer losses at 80 percent of 38,000
+  period: 2025
+  input:
+    state_code: GA
+    age: 40
+    employment_income: 50_000
+    ga_net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    ga_net_operating_loss_deduction: 30_400.0000
+    ga_income_tax: 394.4400
+
+- name: Georgia deducts older losses before applying the limit to 28,000
+  period: 2025
+  input:
+    state_code: GA
+    age: 40
+    employment_income: 50_000
+    ga_net_operating_loss_carryforward_before_2018: 10_000
+    ga_net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    ga_net_operating_loss_deduction: 32_400.0000
+    ga_income_tax: 290.6400
+
+- name: Georgia isolates unrelated returns on both sides of the cap and a return without a loss
+  period: 2025
+  input:
+    people:
+      below:
+        age: 40
+        employment_income: 50_000
+        ga_net_operating_loss_carryforward_after_2017: 30_399.99
+      none:
+        age: 40
+        employment_income: 50_000
+      exact:
+        age: 40
+        employment_income: 50_000
+        ga_net_operating_loss_carryforward_after_2017: 30_400
+      above:
+        age: 40
+        employment_income: 50_000
+        ga_net_operating_loss_carryforward_after_2017: 30_400.01
+    tax_units:
+      a: {members: [below]}
+      b: {members: [none]}
+      c: {members: [exact]}
+      d: {members: [above]}
+    households:
+      a: {members: [below], state_code: GA}
+      b: {members: [none], state_code: GA}
+      c: {members: [exact], state_code: GA}
+      d: {members: [above], state_code: GA}
+  output:
+    ga_net_operating_loss_deduction: [30_399.9900, 0.0000, 30_400.0000, 30_400.0000]
+    ga_income_tax: [394.4405, 1_972.2000, 394.4400, 394.4400]
+
+- name: Georgia applies no percentage cap before 2021
+  period: 2020
+  input:
+    state_code: GA
+    ga_taxable_income: 20_000
+    ga_net_operating_loss_carryforward_after_2017: 22_000
+  output:
+    ga_net_operating_loss_deduction: 20_000.0000
