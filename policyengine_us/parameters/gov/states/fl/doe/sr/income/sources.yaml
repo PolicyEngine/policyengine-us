@@ -9,7 +9,7 @@ values:
     - employment_income
     - self_employment_income
     - sstb_self_employment_income
-    - farm_income
+    - farm_operations_income
     - social_security_retirement
     - railroad_benefits_excluding_lump_sums
     - social_security_disability

@@ -214,8 +214,8 @@ def care_schedule(person, period, parameters):
         whole_days_a_week(monthly_days, average_weeks),
     )
     # Seven times 30 / 7 hours are 30, and not 29.999999.
-    hours_per_week = np.round(
-        first_known(weekly_hours, daily_hours * days_per_week), decimals=4
+    hours_per_week = first_known(
+        weekly_hours, np.round(daily_hours * days_per_week, decimals=4)
     )
     hours_per_day = first_known(daily_hours, divide(hours_per_week, days_per_week))
     # Monthly care known only by the month averages its hours over 4.33 weeks

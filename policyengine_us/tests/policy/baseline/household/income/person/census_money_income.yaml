@@ -1,0 +1,76 @@
+- name: County assistance for a younger citizen sharing an SPM unit with an undocumented partner
+  period: 2025
+  input:
+    people:
+      a: &citizen {age: 30, immigration_status: CITIZEN}
+      b: &partner {age: 40, immigration_status: UNDOCUMENTED}
+      c: *citizen
+      d: *partner
+      e: *citizen
+      f: *partner
+    families: &separate
+      a: &a {members: [a]}
+      b: &b {members: [b]}
+      c: &c {members: [c]}
+      d: &d {members: [d]}
+      e: &e {members: [e]}
+      f: &f {members: [f]}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units:
+      smc: &smc {members: [a, b]}
+      scc: &scc {members: [c, d]}
+      sf: &sf {members: [e, f]}
+    households:
+      smc: {<<: *smc, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+      scc: {<<: *scc, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      sf: {<<: *sf, state_code: CA, county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # Only the citizen qualifies. San Mateo independent living 732 * 12,
+    # Santa Clara single 343 * 12, San Francisco one-person GA 578 * 12.
+    census_money_income: [8784.0000, 0.0000, 4116.0000, 0.0000, 6936.0000, 0.0000]
+
+- name: Older undocumented partners first in reverse county order
+  period: 2025
+  input:
+    people: {f: *partner, e: *citizen, d: *partner, c: *citizen, b: *partner, a: *citizen}
+    families: &reverse {f: *f, e: *e, d: *d, c: *c, b: *b, a: *a}
+    tax_units: *reverse
+    marital_units: *reverse
+    spm_units:
+      sf: &fs {members: [f, e]}
+      scc: &cs {members: [d, c]}
+      smc: &ms {members: [b, a]}
+    households:
+      sf: {<<: *fs, state_code: CA, county_str: SAN_FRANCISCO_COUNTY_CA}
+      scc: {<<: *cs, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      smc: {<<: *ms, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # 12 months at 578, 343 and 732, still paid to the citizens.
+    census_money_income: [0.0000, 6936.0000, 0.0000, 4116.0000, 0.0000, 8784.0000]
+
+- name: San Mateo partners in one family still share an unassigned grant
+  period: 2025
+  input: &one_family
+    people: {a: *citizen, b: *partner}
+    families: {both: *smc}
+    tax_units: &returns {a: *a, b: *b}
+    marital_units: *returns
+    spm_units: {smc: *smc}
+    households:
+      smc: {<<: *smc, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # 732 * 12 / 2 within one Census family.
+    census_money_income: [4392.0000, 4392.0000]
+
+- name: San Mateo partners in separate families with a reported payee
+  period: 2025
+  input:
+    <<: *one_family
+    families: *returns
+    people:
+      a: *citizen
+      b: {<<: *partner, census_group_income_sources_received: ca_smc_general_assistance}
+  output:
+    # A reported payee takes precedence for all 12 * 732.
+    census_money_income: [0.0000, 8784.0000]

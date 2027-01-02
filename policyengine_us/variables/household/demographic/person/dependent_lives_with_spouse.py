@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 
 
-def married_dependent(person, period):
+def paired_dependent(person, period):
     """Infer marriage independently of an entry about sharing a home."""
     in_couple = person.marital_unit.nb_persons() == 2
     partner_is_head_or_spouse = spouse(person, period, "is_tax_unit_head_or_spouse")
@@ -12,15 +12,32 @@ def married_dependent(person, period):
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     partner_tax_unit = person.marital_unit.sum(tax_unit) - tax_unit
     paired_with_own_filer = partner_is_head_or_spouse & (partner_tax_unit == tax_unit)
-    # An individual legally separated under a decree of divorce or of
-    # separate maintenance is not married (IRC 7703(a)(2)).
-    is_separated = person("is_separated", period)
-    return in_couple & ~paired_with_own_filer & ~is_separated
+    return in_couple & ~paired_with_own_filer
+
+
+def married_dependent(person, period):
+    """A decree, unlike living apart, ends marriage under IRC 7703(a)(2)."""
+    status = person("dependent_marital_status", period)
+    values = status.possible_values
+    inferred = paired_dependent(person, period) & ~person("is_separated", period)
+    return where(status == values.UNSPECIFIED, inferred, status == values.MARRIED)
+
+
+def inferred_shared_home(person, period):
+    """Whether a dependent without an answer of their own lives with their spouse."""
+    status = person("dependent_marital_status", period)
+    return (
+        (status != status.possible_values.UNMARRIED)
+        & paired_dependent(person, period)
+        & ~person("is_separated", period)
+    )
 
 
 def dependent_uses_separate_loss_limit(person, period):
     """IRC 1211(b) applies even if the spouses live apart all year."""
-    return person("dependent_lives_with_spouse", period) | (
+    status = person("dependent_marital_status", period)
+    reported_together = person("dependent_lives_with_spouse", period)
+    return (reported_together & (status == status.possible_values.UNSPECIFIED)) | (
         person("is_tax_unit_dependent", period) & married_dependent(person, period)
     )
 
@@ -48,4 +65,4 @@ class dependent_lives_with_spouse(Variable):
     )
 
     def formula(person, period, parameters):
-        return married_dependent(person, period)
+        return inferred_shared_home(person, period)

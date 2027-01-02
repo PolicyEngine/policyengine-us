@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
+    both_parents_home,
     child_parents,
     unnamed_second_parent,
 )
@@ -103,7 +104,7 @@ class ga_tanf_is_deprived_child(Variable):
         parent_qualifies = parent_qualifies | (
             found & qualifies[second] & ~child[second]
         )
-        both_home = person("ga_tanf_lives_with_both_parents", year)
+        both_home = both_parents_home(person, year)
 
         # Sections 1710 and 1740 require reassessment at renewal and when
         # an absent parent returns, even for an enrolled family.

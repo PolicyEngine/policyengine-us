@@ -6,40 +6,76 @@ metadata:
   period: year
   label: Utah homeowner's/renter's relief renter rate
   reference:
+    - title: Utah Property Tax Relief Amendments, draft heard November 19, 2025, renter rates
+      href: https://le.utah.gov/interim/2025/pdf/00004341.pdf#page=24
+    - title: Utah State Tax Commission Renter Refund Workshop, May 6, 2025, renter rate example
+      href: https://files.tax.utah.gov/tax/train/webinars/2025-05-06-circuit-breaker-renter-refund-workshop.pdf#page=6
     - title: 2025 Utah TC-90CB Renter Refund Application
       href: https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf#page=4
-    - title: Utah Code Section 59-2a-205
+    - title: Utah Code Section 59-2a-205(1)(a)
       href: https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=11
 brackets:
   - threshold:
+      2023-01-01: 0
+      2024-01-01: 0
       2025-01-01: 0
     amount:
+      2023-01-01: 0.095
+      2024-01-01: 0.095
       2025-01-01: 0.095
   - threshold:
+      2023-01-01: 13_885
+      2024-01-01: 14_491
       2025-01-01: 15_034
     amount:
+      2023-01-01: 0.085
+      2024-01-01: 0.085
       2025-01-01: 0.085
   - threshold:
+      2023-01-01: 18_516
+      2024-01-01: 19_325
       2025-01-01: 20_049
     amount:
+      2023-01-01: 0.07
+      2024-01-01: 0.07
       2025-01-01: 0.07
   - threshold:
+      2023-01-01: 23_142
+      2024-01-01: 24_153
       2025-01-01: 25_058
     amount:
+      2023-01-01: 0.055
+      2024-01-01: 0.055
       2025-01-01: 0.055
   - threshold:
+      2023-01-01: 27_771
+      2024-01-01: 28_984
       2025-01-01: 30_070
     amount:
+      2023-01-01: 0.04
+      2024-01-01: 0.04
       2025-01-01: 0.04
   - threshold:
+      2023-01-01: 32_402
+      2024-01-01: 33_817
       2025-01-01: 35_084
     amount:
+      2023-01-01: 0.03
+      2024-01-01: 0.03
       2025-01-01: 0.03
   - threshold:
+      2023-01-01: 36_755
+      2024-01-01: 38_361
       2025-01-01: 39_797
     amount:
+      2023-01-01: 0.025
+      2024-01-01: 0.025
       2025-01-01: 0.025
   - threshold:
+      2023-01-01: 40_841
+      2024-01-01: 42_624
       2025-01-01: 44_222
     amount:
+      2023-01-01: 0
+      2024-01-01: 0
       2025-01-01: 0

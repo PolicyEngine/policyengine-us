@@ -342,6 +342,23 @@ job = "RestPython"
 invocation = "rest_python_shards.py run"
 
 [[rule]]
+id = "us.formulas.survey-coverage-answers-unread"
+category = "formulas"
+statement = "No variable or parameter file names has_medicaid_health_coverage_at_interview or has_chip_health_coverage_at_interview, apart from the file that defines each. A rule reads modeled enrollment, or receives_medicaid or receives_chip."
+rationale = "policyengine_us/tests/code_health/test_survey_coverage_answers_unread.py"
+scope = ["policyengine_us/variables/**/*.py", "policyengine_us/parameters/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_us/tests/code_health/test_survey_coverage_answers_unread.py"]
+[[rule.ci]]
+workflow = ".github/workflows/python-tests.yaml"
+job = "RestPython"
+invocation = "rest_python_shards.py run"
+
+[[rule]]
 id = "us.formulas.tin-inputs"
 category = "formulas"
 statement = "A formula reads has_taxpayer_number, not has_tin, so that the deprecated input has_itin counts too."
@@ -1200,6 +1217,22 @@ path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/fi
 finding = "policyengine_us.system.system"
 reason = "It asks whether the reform changed a variable's definition, and reads current law's parameter values."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.in_base_exemptions.formula"
+finding = "indiana.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.ma_income_tax_exemption_threshold.formula"
+finding = "massachusetts.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
 
 [[include.exception]]
 rule = "core.formulas.formula-functions"

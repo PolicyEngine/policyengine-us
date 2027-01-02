@@ -22,8 +22,9 @@ def _payment_covers_month(person, period):
         last = np.full(person.count, -1)
         elapsed = np.zeros(person.count, dtype=int)
         for entry in entries[: index + 1]:
-            # As in WIC, identical entries advance the same pregnancy.
-            changed = (entry >= 0) & (entry != last)
+            # Identical entries advance through month nine. Beyond that,
+            # each positive report covers its own month without extrapolation.
+            changed = ((entry >= 0) & (entry != last)) | (entry > LAST_MONTH)
             last = where(changed, entry, last)
             elapsed = where(changed, 0, elapsed + 1)
         active = (last > 0) & ((elapsed == 0) | (last + elapsed <= LAST_MONTH))

@@ -6,6 +6,7 @@ values:
     - us_govt_interest
     - salt_refund_income
     - ca_other_subtractions
+    - ca_net_operating_loss_deduction
   2025-01-01:
     - taxable_social_security
     - taxable_unemployment_compensation
@@ -13,9 +14,12 @@ values:
     - salt_refund_income
     - ca_military_retirement_exclusion
     - ca_other_subtractions
+    - ca_net_operating_loss_deduction
 
 metadata:
   reference:
+    - title: 2025 FTB 3805V instructions, Part III
+      href: https://www.ftb.ca.gov/forms/2025/2025-3805v-instructions.html
     - title: 2021 California Form 540 Schedule CA instructions
       href: https://www.ftb.ca.gov/forms/2021/2021-540-ca-instructions.html
     - title: 2022 California Form 540 Schedule CA instructions

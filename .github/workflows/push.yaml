@@ -63,10 +63,27 @@ jobs:
           version: "0.13.4"
       - name: Install dependencies
         run: uv sync --locked --extra dev
-      - name: Test system certificate trust guard
-        run: uv run --no-sync python -m unittest discover -s .github/tests -p test_system_ca.py -v
       - name: Check formatting
         run: uv run --no-sync ruff format --check .
+  SystemCA:
+    # A job of its own, so a failed guard can't be taken for a formatting fault.
+    needs: ReleaseLock
+    name: System certificate guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: |
+      (github.repository == 'PolicyEngine/policyengine-us')
+      && (github.event.head_commit.message == 'Update PolicyEngine US')
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "0.13.4"
+      - name: Install dependencies
+        run: uv sync --locked --extra dev
+      - name: Test system certificate trust guard
+        run: uv run --no-sync python -m unittest discover -s .github/tests -p test_system_ca.py -v
   versioning:
     # Needs no other job: each one that it needs is another wait for a runner.
     name: Update versioning
@@ -122,28 +139,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # One state per batch subprocess, over four runners. The job's
+          # Balance state batches by time across five runners. The job's
           # POLICYENGINE_BATCH_WORKERS overrides --workers 1, and runner memory
           # decides whether two run at once. The former NY/OH/OK process peaked
           # at 15.1 GB (run 36930199045).
           - group: states-shard-1
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 1/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 1/5
           - group: states-shard-2
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 2/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 2/5
           - group: states-shard-3
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 3/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 3/5
           - group: states-shard-4
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 4/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 4/5
+          - group: states-shard-5
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 5/5
           - group: irs
             cmd: make test-yaml-no-structural-other-irs
           - group: household
             cmd: make test-yaml-no-structural-other-household
           - group: ssa-usda
             cmd: make test-yaml-no-structural-other-ssa-usda
-          - group: rest-a
-            cmd: make test-yaml-no-structural-other-rest-a
-          - group: rest-b
-            cmd: make test-yaml-no-structural-other-rest-b
+          - group: rest
+            cmd: make test-yaml-no-structural-other-rest
           - group: contrib-hhs
             cmd: make test-yaml-contrib-hhs
           - group: reform
@@ -545,7 +562,7 @@ jobs:
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')
-    needs: [ReleaseLock, ReleaseLockTests, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
+    needs: [ReleaseLock, ReleaseLockTests, Lint, SystemCA, Baseline, HouseholdAPIPartners, Contrib, RestPlan, RestPython, Rest, Microsimulation, SPM]
     # PyPI trusted publishing: PyPI accepts uploads only from this workflow in
     # the pypi environment, which is limited to main. No stored PyPI token.
     environment: pypi

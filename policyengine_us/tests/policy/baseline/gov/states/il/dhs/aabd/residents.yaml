@@ -1,0 +1,305 @@
+# 89 Ill. Adm. Code 113.247(c): $30 for a resident. 113.253(b): no grant
+# adjustment. 113.120(a): no $25 exemption. WAG 15-06-03-b: from the first
+# full month.
+- name: A nursing home resident on SSI has no unmet need
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    is_in_medicaid_facility: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # SSI pays 30 a month, which is the whole allowance.
+    ssi: 360
+    il_aabd_need_standard_person: {2026-01: 30}
+    il_aabd_countable_income: {2026-01: 30}
+    il_aabd: 0
+    household_state_benefits: 0
+
+- name: Each entry for a facility gives the resident's allowance and minimum
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      medicaid: &resident
+        age: 70
+        ssi: 0
+        uncapped_ssi: 0
+        taxable_private_pension_income: 354
+        is_in_medicaid_facility: true
+      ssi_entry:
+        <<: *resident
+        is_in_medicaid_facility: false
+        ssi_lives_in_medical_treatment_facility: true
+      ltss:
+        <<: *resident
+        is_in_medicaid_facility: false
+        medicaid_ltss_setting: INSTITUTIONAL
+      arrangement:
+        <<: *resident
+        is_in_medicaid_facility: false
+        ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY
+      at_home:
+        <<: *resident
+        is_in_medicaid_facility: false
+        medicaid_ltss_setting: HCBS
+    marital_units: &apart
+      a: {members: [medicaid]}
+      b: {members: [ssi_entry]}
+      c: {members: [ltss]}
+      d: {members: [arrangement]}
+      e: {members: [at_home]}
+    tax_units: *apart
+    spm_units: *apart
+    households:
+      a: {members: [medicaid], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [ssi_entry], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [ltss], state_code: IL, county_str: COOK_COUNTY_IL}
+      d: {members: [arrangement], state_code: IL, county_str: COOK_COUNTY_IL}
+      e: {members: [at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # A resident: 30 - 29.50 = 0.50, below the community minimum of 1.
+    # At home: 816.90 + 62.43 - (29.50 - 25) = 874.83.
+    il_aabd_need_standard_person: [30, 30, 30, 30, 879.33]
+    il_aabd_countable_income: [29.50, 29.50, 29.50, 29.50, 4.50]
+    il_aabd_person: [0.50, 0.50, 0.50, 0.50, 874.83]
+
+- name: A resident's earnings get the work exemption without the 25 dollars
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      at_home: &worker
+        age: 70
+        ssi: 0
+        uncapped_ssi: 0
+        employment_income: 600
+        il_aabd_expense_exemption_person: 0
+      resident:
+        <<: *worker
+        is_in_medicaid_facility: true
+    marital_units: &two
+      a: {members: [at_home]}
+      b: {members: [resident]}
+    tax_units: *two
+    spm_units: *two
+    households:
+      a: {members: [at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [resident], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 50 - 20 - 30 / 2 = 15 counts for the resident. At home 25 covers it.
+    il_aabd_countable_income: [0, 15]
+    il_aabd_person: [879.33, 15]
+
+- name: The resident's allowance starts with the first full month
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 0
+    uncapped_ssi: 0
+    is_in_medicaid_facility:
+      2026-01: false
+      2026-07: true
+  output:
+    # 6 x (816.90 + 62.43) + 6 x 30 = 5,455.98.
+    il_aabd: {2026-06: 879.33, 2026-07: 30, 2026: 5_455.98}
+    household_state_benefits: 5_455.98
+
+- name: A certified temporary stay keeps the home's allowances unless family is there
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: &temporary
+        age: 70
+        ssi: 0
+        uncapped_ssi: 0
+        rent: 7_200
+        is_in_medicaid_facility: true
+        ssi_temporary_institutionalization_applies: true
+      long_stay: {<<: *temporary, ssi_temporary_institutionalization_applies: false}
+      married: *temporary
+      spouse: {age: 50}
+      parent: *temporary
+      child: {age: 10}
+    marital_units:
+      a: {members: [single]}
+      b: {members: [long_stay]}
+      c: {members: [married, spouse]}
+      d: {members: [parent]}
+      e: {members: [child]}
+    tax_units: &homes
+      a: {members: [single]}
+      b: {members: [long_stay]}
+      c: {members: [married, spouse]}
+      d: {members: [parent, child]}
+    spm_units: *homes
+    households:
+      a: {members: [single], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [long_stay], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [married, spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+      d: {members: [parent, child], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 113.261: 30 + 816.90 + 97 of rent = 943.90 for up to six months.
+    il_aabd_need_standard_person: [943.90, 30, 30, 0, 30, 0]
+    il_aabd_person: [943.90, 30, 30, 0, 30, 0]
+
+- name: A resident's income doesn't reach the spouse, at home or in the same facility
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      resident: &pensioner
+        age: 70
+        ssi: 0
+        uncapped_ssi: 0
+        social_security: 18_000
+        is_in_medicaid_facility: true
+      spouse: &at_home
+        <<: *pensioner
+        social_security: 6_000
+        is_in_medicaid_facility: false
+      second_spouse: *at_home
+      second_resident: *pensioner
+      first_roommate: *pensioner
+      second_roommate: {<<: *pensioner, social_security: 240}
+    marital_units: &couples
+      a: {members: [resident, spouse]}
+      b: {members: [second_spouse, second_resident]}
+      c: {members: [first_roommate, second_roommate]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      a: {members: [resident, spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [second_spouse, second_resident], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [first_roommate, second_roommate], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # PM 09-02-04-b: a relative doesn't live with a resident, not even in one
+    # room. At home: 816.90 + 57.25 - (500 - 25) = 399.15. In the facility:
+    # 30 - 20 = 10.
+    il_aabd_budgeted_income: [1_500, 475, 475, 1_500, 1_500, 20]
+    il_aabd_person: [0, 399.15, 399.15, 0, 0, 10]
+
+- name: Sheltered care in a county facility keeps its needs when Medicaid pays there
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 0
+    uncapped_ssi: 0
+    is_in_medicaid_facility: true
+    il_aabd_county_sheltered_care: true
+  output:
+    # PM 11-03-01 gives sheltered care a higher standard than 30. The model
+    # lacks the state's rates, so 816.90 + 62.43 stays.
+    il_aabd_long_term_care_resident: false
+    il_aabd_need_standard_person: 879.33
+
+- name: SSI that the model still counts for both spouses together isn't a need
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input: &facility_couples
+    people:
+      resident: &long_stay
+        age: 70
+        social_security_retirement: 18_000
+        is_in_medicaid_facility: true
+      at_home: {age: 70, social_security_retirement: 6_000}
+      first_roommate: &medicaid_pays
+        age: 70
+        social_security_retirement: 21_600
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      second_roommate: {<<: *medicaid_pays, social_security_retirement: 0}
+      ssi_resident: {age: 70, is_in_medicaid_facility: true}
+      ssi_at_home: {age: 70}
+      young_resident:
+        age: 60
+        taxable_private_pension_income: 14_400
+        is_in_medicaid_facility: true
+      older_at_home: {age: 70, social_security_retirement: 3_600}
+      short_stay:
+        <<: *long_stay
+        ssi_temporary_institutionalization_applies: true
+      waiting_at_home: {age: 70, social_security_retirement: 6_000}
+    marital_units: &five_couples
+      a: {members: [resident, at_home]}
+      b: {members: [first_roommate, second_roommate]}
+      c: {members: [ssi_resident, ssi_at_home]}
+      d: {members: [young_resident, older_at_home]}
+      e: {members: [short_stay, waiting_at_home]}
+    tax_units: *five_couples
+    spm_units: *five_couples
+    households:
+      a: {members: [resident, at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [first_roommate, second_roommate], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [ssi_resident, ssi_at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+      d: {members: [young_resident, older_at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+      e: {members: [short_stay, waiting_at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # The model's SSI. Couple d: 1,491 - (1,200 + 300 - 20) = 11.
+    ssi: [0, 0, 0, 0, 745.50, 745.50, 0, 11, 0, 0]
+    # 20 CFR 416.414(b) gives the spouse at home 994 - (500 - 20) = 514 and
+    # 994 - (300 - 20) = 714, and a resident 30. At home 500 + 514 - 25 = 989,
+    # 994 - 25 = 969 and 300 + 714 - 25 = 989 exceed the 874.15 of needs.
+    # During a temporary stay SSI goes on counting both, so 500 - 25 = 475.
+    il_aabd_countable_income: [1_500, 989, 1_800, 30, 994, 969, 0, 989, 1_500, 475]
+    il_aabd_person: [0, 0, 0, 0, 0, 0, 0, 0, 0, 399.15]
+
+- name: Without SSI in a reform the spouse at home keeps the whole need
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    gov.ssa.ssi.abolish_ssi: true
+    <<: *facility_couples
+  output:
+    # 874.15 - 475 twice, 874.15 - 0, 874.15 - 275 and 30 for each resident
+    # without income.
+    il_aabd_person: [0, 399.15, 0, 30, 30, 874.15, 0, 599.15, 0, 399.15]
+
+- name: SSI entered in another home leaves the couple's budgets alone
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      renter: &reports_ssi {age: 70, ssi: 500}
+      resident: *long_stay
+      at_home: &home_spouse {age: 70, social_security_retirement: 6_000}
+    marital_units: &renter_first
+      a: {members: [renter]}
+      b: {members: [resident, at_home]}
+    tax_units: *renter_first
+    spm_units: *renter_first
+    households:
+      a: {members: [renter], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [resident, at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # The renter: 816.90 + 62.43 - (500 - 25) = 404.33.
+    il_aabd_person: [404.33, 0, 0]
+
+- name: The couple comes first and SSI is entered in the second home
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      resident: *long_stay
+      at_home: *home_spouse
+      renter: *reports_ssi
+    marital_units: &renter_last
+      a: {members: [resident, at_home]}
+      b: {members: [renter]}
+    tax_units: *renter_last
+    spm_units: *renter_last
+    households:
+      a: {members: [resident, at_home], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [renter], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_person: [0, 0, 404.33]

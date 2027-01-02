@@ -33,3 +33,79 @@
       2023: 1_800 * 12
   output:
     ca_calworks_child_care_payment: 0
+
+- name: Dated care - Los Angeles three-year-old just below 25 weekly hours
+  period: 2026-01
+  input:
+    people:
+      a: &parent {age: 30, earned_income: 12000}
+      b: &below {age: 3, ca_calworks_child_care_time_category: WEEKLY, childcare_hours_per_week: 24.99996, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 24000}
+    spm_units:
+      one: &one {members: [a, b], ca_tanf: 100}
+    households:
+      one: &la {members: [a, b], state_code: CA, county: LOS_ANGELES_COUNTY_CA}
+  output:
+    # CCB 24-04 sets full time at 25 hours. Part time pays 227.58 * 52 / 12.
+    ca_calworks_child_care_payment: [0.0000, 986.1800]
+
+- name: Dated care - weekly hours just below and exactly at 25
+  period: 2026-01
+  input: &weekly
+    people: {a: *parent, b: *below, c: *parent, d: &at {<<: *below, childcare_hours_per_week: 25}}
+    spm_units: &units {one: *one, two: {members: [c, d], ca_tanf: 100}}
+    households: &homes {one: *la, two: {<<: *la, members: [c, d]}}
+  output:
+    # At 25 hours the full-time center ceiling is 309.93 * 52 / 12.
+    ca_calworks_child_care_payment: [0.0000, 986.1800, 0.0000, 1343.0300]
+
+- name: Dated care - weekly hours exactly at and just below 25
+  period: 2026-01
+  input:
+    <<: *weekly
+    people: {a: *parent, b: *at, c: *parent, d: *below}
+  output:
+    ca_calworks_child_care_payment: [0.0000, 1343.0300, 0.0000, 986.1800]
+
+- name: Dated care - two five-hour visits a month in Los Angeles
+  period: 2024-04
+  input:
+    people:
+      a: &adult24 {age: {2024: 30}, earned_income: {2024: 12000}}
+      b: &visits {age: {2024: 3}, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: {2024: 5}, childcare_attending_days_per_month: {2024: 2}, pre_subsidy_childcare_expenses: {2024: 24000}}
+    spm_units: {one: *one}
+    households: {one: &la24 {members: [a, b], state_code: {2024: CA}, county: {2024: LOS_ANGELES_COUNTY_CA}}}
+  output:
+    # Five hours falls between the hourly and daily cutoffs. At most
+    # two weeks of part-time center care cost 2 * 227.58.
+    ca_calworks_child_care_payment: [0.0000, 455.1600]
+
+- name: Dated care - two visits in separate weeks and two in one week
+  period: 2024-04
+  input:
+    <<: *weekly
+    people: {a: *adult24, b: *visits, c: *adult24, d: &together {<<: *visits, childcare_days_per_week: {2024: 2}, ca_calworks_child_care_time_category: HOURLY}}
+    households: &both24 {one: *la24, two: {<<: *la24, members: [c, d]}}
+  output:
+    # Two days at two days per week use one weekly ceiling of 227.58.
+    ca_calworks_child_care_payment: [0.0000, 455.1600, 0.0000, 227.5800]
+
+- name: Dated care - two visits in one week and two in separate weeks
+  period: 2024-04
+  input:
+    <<: *weekly
+    people: {a: *adult24, b: *together, c: *adult24, d: *visits}
+    households: *both24
+  output:
+    ca_calworks_child_care_payment: [0.0000, 227.5800, 0.0000, 455.1600]
+
+- name: Dated care - two five-hour visits after daily care starts at five hours
+  period: 2025-07
+  input:
+    people:
+      a: {age: {2025: 30}, earned_income: {2025: 12000}}
+      b: {age: {2025: 3}, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: {2025: 5}, childcare_attending_days_per_month: {2025: 2}, pre_subsidy_childcare_expenses: {2025: 24000}}
+    spm_units: {one: *one}
+    households: {one: {members: [a, b], state_code: {2025: CA}, county: {2025: LOS_ANGELES_COUNTY_CA}}}
+  output:
+    # Two daily ceilings of 73.99.
+    ca_calworks_child_care_payment: [0.0000, 147.9800]

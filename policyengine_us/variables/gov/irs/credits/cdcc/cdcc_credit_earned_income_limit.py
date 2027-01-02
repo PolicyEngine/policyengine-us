@@ -22,7 +22,7 @@ class cdcc_credit_earned_income_limit(Variable):
             return entry[1]
         head, spouse = credit_earnings_by_role(tax_unit, period)
         credit_limit = lesser_head_spouse_earned(
-            tax_unit, period, parameters, head, spouse
+            tax_unit, period, parameters, head, spouse, federal_credit=True
         )
         return (
             credit_limit if entry is None else where(entry[0], entry[1], credit_limit)

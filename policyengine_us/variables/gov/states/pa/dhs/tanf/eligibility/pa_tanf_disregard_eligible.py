@@ -27,9 +27,12 @@ class pa_tanf_disregard_eligible(Variable):
             person("pa_tanf_gross_earned_income", period),
         )
         preliminary_earned_per_person = max_(gross_earned - p.work_expense.initial, 0)
-        preliminary_earned = spm_unit.sum(preliminary_earned_per_person)
+        included = ~person("pa_tanf_excluded_relative", period)
+        preliminary_earned = spm_unit.sum(included * preliminary_earned_per_person)
 
-        preliminary_unearned = add(spm_unit, period, ["pa_tanf_gross_unearned_income"])
+        preliminary_unearned = spm_unit.sum(
+            included * person("pa_tanf_gross_unearned_income", period)
+        )
 
         preliminary_income = preliminary_earned + preliminary_unearned
         standard_of_need = spm_unit("pa_tanf_standard_of_need", period)

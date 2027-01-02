@@ -24,6 +24,9 @@ class farm_gross_income_reported(Variable):
         "entry for a calendar year applies only to that year, and one keyed "
         "by a period of several years or by a year that starts after January, "
         "such as year:2024:3 or year:2025-07, applies to no year."
+        " Maryland Child Care Scholarships count 70% of this amount. Without "
+        "it they count the whole farm profit, which is too high for a farm "
+        "whose expenses are under 30% of gross."
     )
     reference = (
         # Chart A: "Gross income from a business means, for example, the

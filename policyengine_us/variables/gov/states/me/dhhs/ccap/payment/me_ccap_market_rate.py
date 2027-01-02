@@ -1,12 +1,50 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_provider_type import (
     MECCAPProviderType,
 )
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region import (
     MECCAPRegion,
 )
+from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_category import (
+    category_from_hours,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
+
+
+def _outside_care(person, period, entered_category):
+    """Eligible children entered with zero care hours beside a sibling in care.
+
+    Blank hours, a charge of the child's own, an after-school bill, days of
+    attendance or a yes to shares_childcare_bill leave the child's place open.
+    """
+    year = period.this_year
+    child = person("me_ccap_eligible_child", period)
+    entered_zero = np.zeros(person.count, dtype=bool)
+    shows_care = entered_category | (
+        person("childcare_attending_days_per_month", year) > 0
+    )
+    shows_care |= person("after_school_expenses", year) > 0
+    for name in (
+        "childcare_hours_per_week",
+        "childcare_hours_per_day",
+        "childcare_days_per_week",
+    ):
+        amount = person(name, year)
+        entered_zero |= reported(person, name, year) & (amount == 0)
+        shows_care |= amount > 0
+    charge = person("pre_subsidy_childcare_expenses", year)
+    shows_care |= reports_childcare_charge(person, year) & (charge > 0)
+    shares = "shares_childcare_bill"
+    shows_care |= reported(person, shares, year) & person(shares, year)
+    # A sibling can receive care even if too old for assistance.
+    return child & entered_zero & ~shows_care & person.spm_unit.any(shows_care)
 
 
 class me_ccap_market_rate(Variable):
@@ -16,13 +54,36 @@ class me_ccap_market_rate(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = "me_ccap_eligible_child"
-    reference = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=25"
+    reference = (
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=25",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=26",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=28",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=26",
+    )
+    documentation = """
+    From December 2019, a child with zero reported hours or days and no other
+    sign of care has no rate when somebody else in the home receives care.
+    A child whose hours and days are all blank keeps the lowest rate.
+    If the child receives care but the hours are unknown, enter the child's
+    own positive charge in pre_subsidy_childcare_expenses.
+    """
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dhhs.ccap.market_rate
         region = person.household("me_ccap_region", period)
         age_group = person("me_ccap_age_group", period)
         time_category = person("me_ccap_time_category", period)
+        entered_category = reported(person, "me_ccap_time_category", period)
+        if entered_category.any() and not entered_category.all():
+            # One entered category replaces the formula for every row.
+            # Recover the hours-based categories for people without an entry.
+            categories = time_category.possible_values
+            calculated = categories.encode(
+                category_from_hours(person, period, parameters)
+            )
+            time_category = categories.encode(
+                where(entered_category, time_category, calculated)
+            )
         provider_type = person("me_ccap_provider_type", period)
 
         def rate_for(provider_rates):
@@ -73,7 +134,7 @@ class me_ccap_market_rate(Variable):
         family_rate = rate_for(p.licensed_family)
         exempt_rate = rate_for(p.license_exempt)
 
-        return select(
+        rate = select(
             [
                 provider_type == MECCAPProviderType.LICENSED_CENTER,
                 provider_type == MECCAPProviderType.LICENSED_FAMILY,
@@ -86,3 +147,8 @@ class me_ccap_market_rate(Variable):
             ],
             default=center_rate,
         )
+        # 10-148 C.M.R. ch. 6 of November 26, 2019, section 5.A, pays a rate for a
+        # child in care. December 2019 is its first full month.
+        if period.start.date < date(2019, 12, 1):
+            return rate
+        return where(_outside_care(person, period, entered_category), 0, rate)

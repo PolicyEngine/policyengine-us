@@ -54,7 +54,12 @@ class mt_dependent_exemptions_person(Variable):
                 & (percentage >= p.disability_threshold)
             )
             proxy = qualifying_child & person("is_disabled", period)
-            additional = where(percentage < 0, proxy, certified)
+            # The child's residence test applies to the additional exemption
+            # even when the dependent qualifies under the income limit.
+            resident = person(
+                "eitc_child_lived_with_taxpayer_more_than_half_year", period
+            )
+            additional = resident & where(percentage < 0, proxy, certified)
             return eligible * p.amount + additional * p.amount
 
         return 0

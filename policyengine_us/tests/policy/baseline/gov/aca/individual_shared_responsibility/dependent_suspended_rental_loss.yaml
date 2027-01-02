@@ -1,0 +1,23 @@
+- name: A dependent's suspended rental loss stays in household income in 2014
+  # IRC 469(a)(1) disallows a passive loss for the year. $40,000 + $20,000 less
+  # $5,000, $3,000 and $0 of the $5,000 loss.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 40, employment_income: 40_000}
+      teen1: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000, rental_income: -5_000}
+      parent2: {age: 40, employment_income: 40_000}
+      teen2: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000, rental_income: -5_000, dependent_suspended_rental_loss: 2_000}
+      parent3: {age: 40, employment_income: 40_000}
+      teen3: {age: 17, is_tax_unit_dependent: true, employment_income: 20_000, rental_income: -5_000, dependent_suspended_rental_loss: 5_000}
+    tax_units:
+      unit1: {members: [parent1, teen1]}
+      unit2: {members: [parent2, teen2]}
+      unit3: {members: [parent3, teen3]}
+    households:
+      home1: {members: [parent1, teen1], state_code: TX}
+      home2: {members: [parent2, teen2], state_code: TX}
+      home3: {members: [parent3, teen3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [55_000, 57_000, 60_000]

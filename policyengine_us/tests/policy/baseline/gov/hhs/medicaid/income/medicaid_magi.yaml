@@ -1002,6 +1002,175 @@
     medicaid_household_income: 21_000
     aca_magi: 21_000
 
+- name: An explicitly identified minor head counts their own wages
+  period: 2025
+  input:
+    people:
+      head: {age: 17, employment_income: 20_000, tax_unit_role_input: HEAD}
+      child: {age: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [head, child]}
+    households:
+      home: {members: [head, child], state_code: TX}
+  output:
+    # The head contributes 20,000 and the child contributes zero.
+    aca_magi: 20_000
+    medicaid_magi: 20_000
+
+- name: Both children marked dependent and neither required to file
+  period: 2025
+  input:
+    people:
+      parent: &income_parent {age: 40, employment_income: 40_000}
+      teen: {age: 17, employment_income: 15_000, is_tax_unit_dependent: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, teen, child]}
+    households:
+      home: {members: [parent, teen, child], state_code: TX}
+  output:
+    # 15,000 in wages is below 15,750. Only the parent's 40,000 counts.
+    aca_magi: 40_000
+    medicaid_magi: 40_000
+
+- name: A suspended rental loss in one family leaves the other family's allowed loss intact
+  period: 2025
+  input:
+    people:
+      p1: *income_parent
+      t1: {age: 17, employment_income: 20_000, rental_income: -5_000, dependent_suspended_rental_loss: 5_000}
+      p2: *income_parent
+      t2: {age: 17, employment_income: 20_000, rental_income: -5_000}
+    tax_units:
+      one: {members: [p1, t1]}
+      two: {members: [p2, t2]}
+    households:
+      one: {members: [p1, t1], state_code: TX}
+      two: {members: [p2, t2], state_code: TX}
+    families:
+      one: {members: [p1, t1]}
+      two: {members: [p2, t2]}
+    spm_units:
+      one: {members: [p1, t1]}
+      two: {members: [p2, t2]}
+    marital_units:
+      p1: {members: [p1]}
+      t1: {members: [t1]}
+      p2: {members: [p2]}
+      t2: {members: [t2]}
+  output:
+    # 40,000 + 20,000 less respectively 0 and 5,000 allowable loss.
+    aca_magi: [60_000, 55_000]
+    medicaid_magi: [60_000, 55_000]
+
+- name: Informal separation retains the married separate capital loss limit
+  period: 2025
+  input: &loss_unit
+    people: &loss_people
+      parent: *income_parent
+      teen: &married_teen
+        age: 17
+        employment_income: 20_000
+        is_tax_unit_dependent: true
+        is_separated: true
+        dependent_marital_status: MARRIED
+        short_term_capital_gains: -5_000
+      partner: {age: 17, is_tax_unit_dependent: true}
+    marital_units:
+      single: {members: [parent]}
+      couple: {members: [teen, partner]}
+    tax_units:
+      unit: {members: [parent, teen, partner]}
+    households:
+      home: {members: [parent, teen, partner], state_code: TX}
+  output: &separate_cap
+    # IRC 1211(b): 60,000 - min(5,000, 1,500).
+    aca_magi: 58_500
+    medicaid_magi: 58_500
+
+- name: Legal separation under a decree allows the unmarried capital loss limit
+  period: 2025
+  input:
+    <<: *loss_unit
+    people:
+      <<: *loss_people
+      teen: &unmarried_teen {<<: *married_teen, dependent_marital_status: UNMARRIED}
+  output: &single_cap
+    # IRC 7703(a)(2) and 1211(b): 60,000 - min(5,000, 3,000).
+    aca_magi: 57_000
+    medicaid_magi: 57_000
+
+- name: Married dependent at the separate cap
+  # 60,000 - 1,500 = 58,500.
+  period: 2025
+  input:
+    <<: *loss_unit
+    people:
+      <<: *loss_people
+      teen: {<<: *married_teen, short_term_capital_gains: -1_500}
+  output: *separate_cap
+
+- name: Married dependent one cent over the separate cap
+  # 60,000 - min(1,500.01, 1,500) = 58,500.
+  period: 2025
+  input:
+    <<: *loss_unit
+    people:
+      <<: *loss_people
+      teen: {<<: *married_teen, short_term_capital_gains: -1_500.01}
+  output: *separate_cap
+
+- name: Unmarried dependent at the single cap
+  # 60,000 - 3,000 = 57,000.
+  period: 2025
+  input:
+    <<: *loss_unit
+    people:
+      <<: *loss_people
+      teen: {<<: *unmarried_teen, short_term_capital_gains: -3_000}
+  output: *single_cap
+
+- name: Unmarried dependent one cent over the single cap
+  # 60,000 - min(3,000.01, 3,000) = 57,000.
+  period: 2025
+  input:
+    <<: *loss_unit
+    people:
+      <<: *loss_people
+      teen: {<<: *unmarried_teen, short_term_capital_gains: -3_000.01}
+  output: *single_cap
+
+- name: Two dependents entered as unmarried each face their own filing limit
+  # 17,000 exceeds the single limit of 15,750 (IRC 7703(a)(2), 6012(a)(1)(C)),
+  # so the teen must file and 40,000 + 17,000 counts.
+  period: 2025
+  input: &filing_unit
+    <<: *loss_unit
+    people: &filing_people
+      parent: *income_parent
+      teen: &filing_teen
+        age: 17
+        employment_income: 17_000
+        is_tax_unit_dependent: true
+        dependent_marital_status: UNMARRIED
+      partner: &filing_partner {age: 17, is_tax_unit_dependent: true, dependent_marital_status: UNMARRIED}
+  output:
+    aca_magi: 57_000
+    medicaid_magi: 57_000
+
+- name: The same two dependents without an entry keep the joint exception
+  # As a couple, 17,000 is below 17,000 + 450 (IRC 6012(f)(2)), so neither files.
+  period: 2025
+  input:
+    <<: *filing_unit
+    people:
+      <<: *filing_people
+      teen: {<<: *filing_teen, dependent_marital_status: UNSPECIFIED}
+      partner: {<<: *filing_partner, dependent_marital_status: UNSPECIFIED}
+  output:
+    aca_magi: 40_000
+    medicaid_magi: 40_000
+
 - name: Ordinary additions include and then exclude the child's interest and benefits.
   period: 2025
   input:

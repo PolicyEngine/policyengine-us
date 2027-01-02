@@ -497,7 +497,11 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         if not supplied or nd_schedule_a:
             nd_base += dependent_premiums
         senior_eligible = case["age"] >= 65 and filer_base >= 28_000
-        senior_exemption_eligible = case["age"] >= 65 and filer_base > 28_000
+        # NMSA 7-2-5.9(A) counts what the senior paid, and nobody entered who paid.
+        # Only the head can be 65 or older (the spouse is 40), so the head may have
+        # paid the whole total except the spouse's own premiums.
+        senior_paid = filer_base - (premiums[1] if joint else 0)
+        senior_exemption_eligible = case["age"] >= 65 and senior_paid > 28_000
         denominator = 2 if case["filing_status"] == "SEPARATE" else 1
 
         for state in ("ND", "NM"):
@@ -571,7 +575,8 @@ def _state_simulation(cases, reference_system, with_se_deduction):
                 if state == "NM" and senior_eligible and not case["dependent_elsewhere"]
                 else 0
             )
-            # NMSA 7-2-5.9 and PIT-ADJ line 18 allow the full exemption.
+            # NMSA 7-2-5.9 and PIT-ADJ line 18 allow the full exemption on a
+            # separate return.
             expectations["nm_medical_expense_exemption"].append(
                 3_000 if state == "NM" and senior_exemption_eligible else 0
             )
@@ -645,6 +650,13 @@ def _assert_state_outputs(cases, reference_system, with_se_deduction):
         ),
         _state_case(premiums=(6_000, 0, 0), other=(21_999, 0, 0)),
         _state_case(premiums=(6_000, 0, 0), other=(22_001, 0, 0)),
+        # The supplied subtotal is the sum of what each spouse paid.
+        _state_case(
+            premiums=(15_000, 15_000, 0),
+            filing_status="JOINT",
+            subtotal_mode="supplied",
+            subtotal=30_000,
+        ),
     ]
 )
 @given(cases=state_units)

@@ -24,6 +24,7 @@ class pa_tanf_standard_of_need(Variable):
         size = spm_unit("spm_unit_size", period) - spm_unit.sum(
             receives_ssi(spm_unit.members, period)
         )
+        size -= spm_unit.sum(spm_unit.members("pa_tanf_excluded_relative", period))
 
         max_size = p.max_family_size_in_table
         capped_size = np.clip(size, 1, max_size).astype(int)

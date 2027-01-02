@@ -182,7 +182,12 @@ class individual_shared_responsibility_household_income(Variable):
             )
             business_losses = np.zeros(person.count, dtype=np.float64)
             for source in BUSINESS_LOSS_SOURCES:
-                business_losses += max_(0, -cents(person(source, period)))
+                loss = max_(0, -cents(person(source, period)))
+                if source == "rental_income":
+                    # IRC 469, as in dependent_income_and_deductions.
+                    suspended = person("dependent_suspended_rental_loss", period)
+                    loss = max_(0, loss - max_(0, cents(suspended)))
+                business_losses += loss
             limits = parameters(period).gov.irs.ald.loss.capital.max
             limit = where(
                 dependent_uses_separate_loss_limit(person, period),

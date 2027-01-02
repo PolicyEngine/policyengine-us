@@ -1,11 +1,32 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
-    full_time_student,
-    in_k12_school,
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+    school_status_for_earnings,
+    unless_total_entered,
+)
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
+    _whole_monthly_dollars,
     whole_dollar_income,
 )
+
+
+def is_clear_member(person, year):
+    """Count profit for minors, the head and spouse when membership is clear.
+
+    Everyone else keeps the earlier result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    # A grown child on the return can be mistaken for the head's spouse.
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    member = (age < 18) | head | spouse
+    return member & ~home.any(maybe_grown_child)
 
 
 class hi_tanf_gross_earned_income_person(Variable):
@@ -34,9 +55,10 @@ class hi_tanf_gross_earned_income_person(Variable):
         part_time = part_time_college | person(
             "hi_tanf_part_time_secondary_student", year
         )
-        full_time = full_time_student(person, period) & ~part_time
+        in_k12, full_time = school_status_for_earnings(person, period)
+        full_time = full_time & ~part_time
         secondary = person("is_in_secondary_school", year)
-        in_school = in_k12_school(person, period) | secondary | part_time
+        in_school = in_k12 | secondary | part_time
         minor = (age < 18) & ~person("hi_tanf_independent_minor_parent", period)
         dependent_at_18 = (
             (age >= 18) & (age < 19) & person("hi_tanf_lives_with_relative", period)
@@ -52,4 +74,10 @@ class hi_tanf_gross_earned_income_person(Variable):
             "hi_tanf_deeming_spouse", period
         )
         earned = whole_dollar_income(person, period, parameters, "earned")
+        profit = farm_and_partnership_profit(person, year)
+        if np.any(profit):
+            profit = where(is_clear_member(person, year), profit, 0)
+            total = "tanf_gross_earned_income"
+            profit = unless_total_entered(person, total, period, profit)
+        earned += _whole_monthly_dollars(profit.astype(np.float64) / MONTHS_IN_YEAR)
         return where(counted & ~exempt, earned, 0)

@@ -286,7 +286,7 @@ test-yaml-variables:
 	$(BATCH) $(TESTS)/variables --batches 1
 test-yaml-no-structural-states:
 	# Release model/parameter caches between states. The former NY/OH/OK
-	# group peaked at 15.1 GB; keep one subprocess at a time here. CI's four
+	# group peaked at 15.1 GB; keep one subprocess at a time here. CI's five
 	# runners run up to two while memory allows (POLICYENGINE_BATCH_WORKERS).
 	# Root-level state tests remain included.
 	$(BATCH) $(TESTS)/policy/baseline/gov/states --mode per-subdir --workers 1
@@ -347,6 +347,9 @@ test-yaml-no-structural-other-usda:
 	# over the planned Rest Python shards.
 	$(BATCH) $(TESTS)/policy/baseline/gov/usda --batches 8 --workers 1
 test-yaml-no-structural-other-ssa-usda: test-yaml-no-structural-other-ssa test-yaml-no-structural-other-usda
+# Share one CI runner and run both suites even if the first fails.
+test-yaml-no-structural-other-rest:
+	$(MAKE) --no-print-directory -k test-yaml-no-structural-other-rest-a test-yaml-no-structural-other-rest-b
 test-yaml-no-structural-other-rest-a:
 	# First half of the old "rest" job: four independent folders, one
 	# single-batch subprocess each (local/aca/fcc/hud measured <= ~5 GB

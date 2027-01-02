@@ -29,6 +29,7 @@ def unearned_by_person(person, period):
         person("nd_tanf_receives_ssi", period)
         | person("nd_tanf_is_left_out_child", period)
         | person("nd_tanf_is_stepparent", period)
+        | person("nd_tanf_is_minor_caretakers_parent", period)
         | person("nd_tanf_is_outside_household", period)
     )
     failed = person("nd_tanf_family_resources_ineligible", period)

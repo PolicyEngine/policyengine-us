@@ -5,4 +5,25 @@
     farm_income: 1_000
     partnership_s_corp_income: 2_000
   output:
-    nipa_proprietors_income: 6_000
+    # farm_income is the averaging election of Schedule J, which is no
+    # production of the year: 3_000 + 2_000.
+    nipa_proprietors_income: 5_000
+
+- name: Farm profit counts in full and the amount elected for averaging adds nothing.
+  period: 2024
+  input:
+    self_employment_income_before_lsr: 3_000
+    farm_operations_income: 10_000
+    farm_income: 5_000
+    partnership_s_corp_income: 2_000
+  output:
+    # 3_000 + 10_000 + 2_000.
+    nipa_proprietors_income: 15_000
+
+- name: A farm loss lowers proprietors' income.
+  period: 2024
+  input:
+    self_employment_income_before_lsr: 3_000
+    farm_operations_income: -1_000
+  output:
+    nipa_proprietors_income: 2_000
