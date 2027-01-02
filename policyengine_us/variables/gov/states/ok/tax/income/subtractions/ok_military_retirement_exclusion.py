@@ -38,11 +38,18 @@ class ok_military_retirement_exclusion(Variable):
         retired_pay = person("military_retirement_income", period)
         # Disability retirement from the armed forces is paid as retired pay too
         # (10 U.S.C. 1201).
-        armed_forces = person("military_retirement_pay_is_armed_forces", period)
-        disability_pay = armed_forces * min_(
-            person("disability_benefits_from_military_plan", period),
-            person("disability_benefits", period),
-        )
+        # Match the taxable component's federal source list, which starts in 2010.
+        disability_pay = 0
+        if (
+            period.start.year >= 2010
+            and "taxable_disability_benefits"
+            in parameters(period).gov.irs.gross_income.sources
+        ):
+            armed_forces = person("military_retirement_pay_is_armed_forces", period)
+            disability_pay = armed_forces * min_(
+                person("disability_benefits_from_military_plan", period),
+                person("disability_benefits", period),
+            )
         taxable_disability_pay = person(
             "taxable_disability_benefits_from_armed_forces", period
         )

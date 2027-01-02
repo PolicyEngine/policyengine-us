@@ -506,3 +506,113 @@
   output:
     # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
     ok_military_retirement_exclusion: 18_000.0000
+
+- name: Dated payments for a 2021 Oklahoma survivor when federal sources omit disability benefits
+  period: 2021
+  input:
+    gov.irs.gross_income.sources: &without_disability [irs_employment_income, taxable_pension_income]
+    people:
+      survivor: &working_survivor
+        <<: &survivor
+          age: 62
+          is_tax_unit_head: true
+          military_retirement_pay_survivors: 24_000
+          disability_benefits: 12_000
+          disability_benefits_from_military_plan: 12_000
+        employment_income: 54_000
+    households: &survivor_home
+      home: {members: [survivor], state_code: OK}
+  output:
+    # Schedule 511-A line 4: only survivor pay enters the base.
+    # min(24,000, max(10,000, 75% × 24,000)) = 18,000.
+    ok_military_retirement_exclusion: 18_000.0000
+
+- name: Dated payments for a 2008 Oklahoma survivor with exempt military disability benefits
+  period: 2008
+  input:
+    people:
+      survivor: &exempt_survivor
+        <<: *survivor
+        tax_exempt_disability_benefits: 12_000
+    households: *survivor_home
+  output:
+    # Before the 2010 source list, 75% × 24,000 = 18,000 exceeds the $10,000 floor.
+    ok_military_retirement_exclusion: 18_000.0000
+
+- name: Dated payments for a 2021 Oklahoma survivor with disability benefits in federal income
+  period: 2021
+  input:
+    people:
+      survivor: *working_survivor
+    households: *survivor_home
+  output:
+    # Both payments count, 75% × (24,000 + 12,000) = 27,000.
+    ok_military_retirement_exclusion: 27_000.0000
+
+- name: Dated payments for a 2021 survivor before a retiree when federal sources omit disability
+  period: 2021
+  input:
+    gov.irs.gross_income.sources: *without_disability
+    people:
+      survivor: *working_survivor
+      retiree: &retiree {age: 65, is_tax_unit_head: true, military_retirement_pay: 12_000}
+    tax_units: &survivor_first
+      first: {members: [survivor]}
+      second: {members: [retiree]}
+    families: *survivor_first
+    marital_units: *survivor_first
+    spm_units: *survivor_first
+    households: &ok_homes
+      home: {members: [survivor], state_code: OK}
+      other: {members: [retiree], state_code: OK}
+  output:
+    # 75% × 24,000 = 18,000. The retiree gets max(10,000, 9,000) = 10,000.
+    ok_military_retirement_exclusion: [18_000.0000, 10_000.0000]
+
+- name: Dated payments for a 2021 survivor after a retiree when federal sources omit disability
+  period: 2021
+  input:
+    gov.irs.gross_income.sources: *without_disability
+    people:
+      retiree: *retiree
+      survivor: *working_survivor
+    tax_units: &retiree_first
+      first: {members: [retiree]}
+      second: {members: [survivor]}
+    families: *retiree_first
+    marital_units: *retiree_first
+    spm_units: *retiree_first
+    households: *ok_homes
+  output:
+    # $10,000 floor followed by 75% × 24,000.
+    ok_military_retirement_exclusion: [10_000.0000, 18_000.0000]
+
+- name: Dated payments for a 2008 survivor with exempt disability before a retiree
+  period: 2008
+  input:
+    people:
+      survivor: *exempt_survivor
+      retiree: *retiree
+    tax_units: *survivor_first
+    families: *survivor_first
+    marital_units: *survivor_first
+    spm_units: *survivor_first
+    households: *ok_homes
+  output:
+    # 75% × 24,000 followed by the $10,000 floor.
+    ok_military_retirement_exclusion: [18_000.0000, 10_000.0000]
+
+- name: Dated payments for a 2008 survivor with exempt disability after a retiree
+  period: 2008
+  input:
+    people:
+      retiree: *retiree
+      survivor: *exempt_survivor
+    tax_units: *retiree_first
+    families: *retiree_first
+    marital_units: *retiree_first
+    spm_units: *retiree_first
+    households: *ok_homes
+  output:
+    # $10,000 floor followed by 75% × 24,000.
+    ok_military_retirement_exclusion: [10_000.0000, 18_000.0000]
