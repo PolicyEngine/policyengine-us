@@ -899,3 +899,99 @@ def test_an_array_read_and_set_again_with_a_date_stays_blank_in_delaware():
     simulation.set_input(SCHOOL, first_day, np.array([False, False]))
     assert who_entered(simulation, SCHOOL) == [True, True]
     np.testing.assert_allclose(countable_income(simulation), [1_000])
+
+
+def hbwd_workers(count, recorded=None):
+    worker = {
+        "age": {YEAR: 47},
+        "is_disabled": {YEAR: True},
+        "il_hbwd_eligible": {YEAR: True},
+        "il_aabd_expense_exemption_person": {YEAR: 200 * 12},
+        "il_hbwd_countable_unearned_income": {YEAR: 0},
+    }
+    if recorded is not None:
+        worker[HBWD_EARNINGS] = {YEAR: recorded}
+    return Simulation(
+        situation=families("IL", *({"worker": worker} for _ in range(count)))
+    )
+
+
+def copy_hbwd_months(simulation, changed=None):
+    for month in MONTHS:
+        pay = simulation.calculate(HBWD_EARNINGS, month).copy()
+        if changed is not None:
+            pay[changed] = 500.999
+        simulation.set_input(HBWD_EARNINGS, month, pay)
+
+
+def test_hbwd_copied_months_keep_annual_cents():
+    # 89 Ill. Adm. Code 120.510(n)(3), zero unearned income. At $251,
+    # $501, $751 and $1,001 times 12, the higher monthly premium starts.
+    earnings = [
+        3_011.95,
+        3_011.99,
+        3_012,
+        3_012.01,
+        6_011.98,
+        6_011.99,
+        6_012,
+        6_012.01,
+        9_011.98,
+        9_011.99,
+        9_012,
+        9_012.01,
+        12_011.98,
+        12_011.99,
+        12_012,
+        12_012.01,
+    ]
+    monthly = [0, 0, 6, 6, 6, 6, 13, 13, 13, 13, 19, 19, 19, 19, 25, 25]
+    for copy in (False, True):
+        simulation = hbwd_workers(len(earnings))
+        simulation.set_input(HBWD_EARNINGS, YEAR, earnings)
+        if copy:
+            copy_hbwd_months(simulation)
+        np.testing.assert_array_equal(
+            simulation.calculate("il_hbwd_premium", YEAR), np.array(monthly) * 12
+        )
+
+
+@pytest.mark.parametrize("changed", [0, 1])
+def test_hbwd_copied_months_change_only_one_family(changed):
+    simulation = hbwd_workers(2)
+    simulation.set_input(HBWD_EARNINGS, YEAR, [6_011.98, 6_011.98])
+    copy_hbwd_months(simulation, changed)
+    # $500.999 rounds to $501 as a monthly entry. The unchanged worker
+    # keeps $6,011.98 a year, below $501 x 12.
+    monthly = [6, 6]
+    monthly[changed] = 13
+    np.testing.assert_array_equal(
+        simulation.calculate("il_hbwd_premium", YEAR), np.array(monthly) * 12
+    )
+
+
+def test_hbwd_copied_months_leave_recorded_year_unchanged():
+    for copy in (False, True):
+        simulation = hbwd_workers(1, recorded=6_011.98)
+        if copy:
+            copy_hbwd_months(simulation)
+        assert simulation.calculate("il_hbwd_premium", YEAR).tolist() == [6 * 12]
+
+
+def test_hbwd_copied_months_after_monthly_entries():
+    simulation = hbwd_workers(1)
+    for month in MONTHS:
+        simulation.set_input(HBWD_EARNINGS, month, [501.00])
+    copy_hbwd_months(simulation)
+    assert simulation.calculate("il_hbwd_premium", YEAR).tolist() == [13 * 12]
+
+
+def test_hbwd_copied_months_after_a_year_fills_remaining_months():
+    simulation = hbwd_workers(1)
+    for month in MONTHS[:2]:
+        simulation.set_input(HBWD_EARNINGS, month, [501.00])
+    simulation.set_input(HBWD_EARNINGS, YEAR, [6_011.98])
+    copy_hbwd_months(simulation)
+    # The first two months keep $501. The other ten get $5,009.98 / 10,
+    # less than $501 even though each share rounds to $501.00.
+    assert simulation.calculate("il_hbwd_premium", YEAR).tolist() == [2 * 13 + 10 * 6]

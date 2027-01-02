@@ -11,9 +11,10 @@ the script has changed.
 ``system.py`` calls these functions where it already wraps ``Holder.set_input``
 and ``Holder.delete_arrays``. It leaves out the arrays that the model sets for
 itself and those that are set for another branch. The notes are a dictionary on
-the variable's holder: for each period that an array filled, the period that the
-script named, the values, who was left as before and the branch. Core copies the
-notes with the holder, so a branch or clone made later starts with them.
+the variable's holder. For each period they keep the values, the branch and
+which rows the script has never changed. For each entered row they remember
+whether its last change covered a longer period. Core copies the notes with
+the holder, so a branch or clone made later starts with them.
 """
 
 import numpy as np
@@ -96,12 +97,15 @@ def note_later_entry(holder, branch_name, period, array, before):
                 # Core stores 32 bits. Keep the script's own numbers.
                 values = values.astype(np.float64)
         left = _left_as_before(kind, array, arrays.get(when), now)
+        longer = np.full_like(left, when != named)
         if when in noted:
-            # Whom an earlier array of the script gave a value keeps an entry.
-            left &= noted[when][2]
+            # Compare with this copy before combining the two entry masks.
+            previous_longer, _, previous_left, _ = noted[when]
+            longer = np.where(left, previous_longer, longer)
+            left &= previous_left
         elif left.all():
             continue
-        noted[when] = period, values, left, branch_name
+        noted[when] = longer, values, left, branch_name
     holder._later_entries = noted
 
 
@@ -116,8 +120,10 @@ def drop_deleted_entries(holder):
 
 
 def later_entry(simulation, name, period):
-    """The period that a script named for this input, its values and who was left
-    as before, or None.
+    """Return (longer, values, left) by row, or None without a later entry.
+
+    Where left is true the script never entered a value. Otherwise longer
+    says whether the last change named a longer period than this one.
 
     An array that the model sets on a branch leaves the note as it is.
     """

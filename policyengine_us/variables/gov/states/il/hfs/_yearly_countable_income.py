@@ -34,8 +34,8 @@ def hbwd_input_cents(population, name, month, calculated, *, project=False):
     else:
         yearly = np.array([value is not None for value in annual])
         if later:
-            # A script set the others after the build, for the month or its year.
-            yearly = np.where(later[2], yearly, later[0] != month)
+            longer, _, left = later
+            yearly = np.where(left, yearly, longer)
     cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
     if project:
         supplied = population.project(supplied)
