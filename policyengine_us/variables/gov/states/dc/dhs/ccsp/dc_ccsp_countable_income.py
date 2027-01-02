@@ -88,6 +88,8 @@ def family_members(spm_unit, period, fee_applicant=None):
         added = np.zeros(person.count, dtype=bool)
         for parent, linked in links:
             added |= linked & adults[parent] & ~child
+        if fee_applicant is not None:
+            added |= joins & person.tax_unit.any(adults & filer) & ~child
         if not added.any():
             return ~settled | child | adults
         child = child | added
