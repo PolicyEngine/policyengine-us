@@ -122,11 +122,6 @@ def capi_spouse_without_schedule(person, period):
     # The annual total cannot distinguish a few large payments from
     # smaller payments throughout the year (GA 9-5-1.2). Retain the
     # full-year recipient exclusion only for this ambiguous couple.
-    for month in year.get_subperiods(MONTH):
-        candidate &= ~person.spm_unit.any(
-            reported(person, "ca_capi_person", month)
-            | reported(person, "monthly_age", month)
-        )
     # A personal payment in a different home can suppress calculated
     # payments for the entire month. Identify the sole possible recipient
     # from eligibility, independently of the other home's payment history.
@@ -134,6 +129,11 @@ def capi_spouse_without_schedule(person, period):
     recipient = person("ca_capi_eligible_person", year) & (
         status != status.possible_values.UNDOCUMENTED
     )
+    for month in year.get_subperiods(MONTH):
+        candidate &= ~person.spm_unit.any(
+            reported(person, "ca_capi_person", month)
+            | (reported(person, "monthly_age", month) & recipient)
+        )
     return candidate & recipient & (person.spm_unit.sum(recipient) == 1)
 
 
