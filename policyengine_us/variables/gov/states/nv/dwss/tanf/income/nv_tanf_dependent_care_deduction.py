@@ -255,8 +255,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     # Explicit nonparent answers block only the shared-return inference.
     outside = person("nv_tanf_exclude_outside_earnings", period)
     nonparent = (has_entry(person, "is_parent", year) & ~person("is_parent", year)) | (
-        ~person("nv_tanf_is_assistance_unit_member", period)
-        & has_entry(person, "own_children_in_household", year)
+        has_entry(person, "own_children_in_household", year)
         & (person("own_children_in_household", year) == 0)
     )
     no_ids = (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)

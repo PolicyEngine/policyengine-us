@@ -1181,3 +1181,63 @@
   output:
     nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
     nv_tanf: [276.0000, 76.0000]
+
+- name: Zero own children - excluded adult before and after August 2025
+  period: 2025
+  input: &zero_own
+    <<: *shared_return
+    households: {home: {members: *abc, state_code: NV}}
+    spm_units: {unit: {members: *abc, nv_child_care_subsidies: 0}}
+    people: &zero_family
+      a: {age: 30, employment_income_before_lsr: 4680, own_children_in_household: 1}
+      b:
+        <<: &no_children {age: 30, weekly_hours_worked_before_lsr: 0, own_children_in_household: 0}
+        is_citizen_or_legal_immigrant: false
+      c: {age: 4, pre_subsidy_childcare_expenses: 2220}
+  # A-660.2 allows 2220 / 12 = 185 even after July. A-630 and C-140
+  # give 320 - (4680 / 12 - 90) + 185 = 205. 7 x 205 + 5 x 205 = 2460.
+  output:
+    nv_tanf_dependent_care_deduction: {2025-07: 185.0000, 2025-08: 185.0000, 2025-09: 185.0000}
+    nv_tanf: 2460.0000
+
+- name: Zero own children - immigration exclusion without membership answer
+  period: 2026
+  input: *zero_own
+  # A-630, A-660.2 and C-140 give (320 - (390 - 90) + 185) x 12.
+  output: {nv_tanf: 2460.0000}
+
+- name: Zero own children - immigration exclusion in 2027
+  period: 2027
+  input: *zero_own
+  # (320 - (390 - 90) + 185) x 12 = 2460.
+  output: {nv_tanf: 2460.0000}
+
+- name: Zero own children - membership and immigration omitted
+  period: 2026
+  input: &zero_blank
+    <<: *zero_own
+    people: {<<: *zero_family, b: *no_children}
+  # A-660.2 allows 2220 / 12 = 185. A-630 and C-140 give 205 x 12
+  # = 2460. The separate standard still counts three, adding 66 x 12.
+  output: {nv_tanf_dependent_care_deduction: 2220.0000}
+
+- name: Zero own children - membership and immigration omitted in 2027
+  period: 2027
+  input: *zero_blank
+  # A-660.2 allows the same 185 x 12 = 2220.
+  output: {nv_tanf_dependent_care_deduction: 2220.0000}
+
+- name: Zero own children - one own child in a separate family
+  period: 2026-04
+  input:
+    <<: *unknown_activity
+    people:
+      a: *worker
+      b: {<<: *parent, own_children_in_household: {2026: 0}, nv_tanf_is_assistance_unit_member: true}
+      c: *child
+      d: *worker
+      e: {<<: *parent, own_children_in_household: {2026: 1}}
+      f: *child
+  # A-660.2 allows 2400 / 12 = 200 only in the first family.
+  output:
+    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
