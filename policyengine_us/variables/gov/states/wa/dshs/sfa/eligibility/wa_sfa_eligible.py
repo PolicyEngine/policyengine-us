@@ -56,7 +56,8 @@ def _filers(person, year, parameters, candidate):
     couple if there is one, and the head's partner, or else the next-oldest
     adult who can't be the head's qualifying child by age or disability.
     If every candidate declines the head role, the oldest can still file.
-    A grown child of the first filer isn't inferred to be the second filer.
+    A grown child can care for the younger child unless the first filer's
+    count identifies another child beyond those linked by ID.
     """
     head = _entries(person, "is_tax_unit_head", year)
     spouse = _entries(person, "is_tax_unit_spouse", year)
@@ -93,8 +94,19 @@ def _filers(person, year, parameters, candidate):
     )
     parent1, parent2 = co_resident_parent_indices(person, year)
     # A co-resident parent may head a different return.
-    child_of_first = ((parent1 >= 0) & first[parent1] & (unit[parent1] == unit)) | (
-        (parent2 >= 0) & first[parent2] & (unit[parent2] == unit)
+    unnamed_child = (
+        person("own_children_in_household", year) - linked_child_count(person, year)
+    ) > 0
+    child_of_first = (
+        (parent1 >= 0)
+        & first[parent1]
+        & (unit[parent1] == unit)
+        & unnamed_child[parent1]
+    ) | (
+        (parent2 >= 0)
+        & first[parent2]
+        & (unit[parent2] == unit)
+        & unnamed_child[parent2]
     )
     others = candidate & ~first & ~child_of_first
     first_marital_unit = tax_unit.max(where(first, marital_unit, -1))
