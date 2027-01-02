@@ -1,0 +1,72 @@
+- name: New Mexico attributes medical payments to the head and spouse
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        health_insurance_premiums: 6_000
+        other_medical_expenses: 1_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        medicare_enrolled: false
+        long_term_health_insurance_premiums: 5_000
+      student:
+        age: 20
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        is_full_time_student: true
+        is_self_employed: true
+        self_employment_income: 2_000
+        health_insurance_premiums: 900
+        other_medical_expenses: 301
+        long_term_health_insurance_premiums: 400
+        self_employed_health_insurance_premiums: 0
+        self_employed_health_insurance_ald_person: 400
+    tax_units:
+      joint:
+        members: [head, spouse, student]
+        self_employed_health_insurance_ald: 6_000
+    households:
+      joint:
+        members: [head, spouse, student]
+        state_code: NM
+  output:
+    # Head: 6,000 of premiums, deducted or not, + 1,000 + 301 / 2 = 7,150.50.
+    # Spouse: long-term care premiums capped at 4,810 at ages 61 to 70 (Rev. Proc.
+    # 2024-40 sec. 3.28, PDF page 15:
+    # https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=15) + 301 / 2 = 4,960.50.
+    # The student's own 900 of premiums does not count. Nor do the 400 of
+    # long-term care premiums that the student deducted on their own return.
+    # The two amounts add up to the federal subtotal and its exclusion:
+    # 7,150.50 + 4,960.50 = 6,111 + 6,000.
+    nm_estimated_medical_expenses_paid: [7_150.50, 4_960.50, 0]
+    itemized_medical_expenses: 6_111
+    itemized_medical_expenses_applied_exclusion: 6_000
+
+- name: New Mexico attributes all of a dependent's care to a single filer
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        is_tax_unit_head: true
+        medicare_enrolled: false
+        other_medical_expenses: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        medicare_enrolled: false
+        other_medical_expenses: 500
+    tax_units:
+      single:
+        members: [head, child]
+    households:
+      single:
+        members: [head, child]
+        state_code: NM
+  output:
+    # 2,000 + 500 = 2,500.
+    nm_estimated_medical_expenses_paid: [2_500, 0]
