@@ -55,19 +55,20 @@ class ca_ala_general_assistance_case_income(Variable):
         # A varying monthly report can replace an annual wage estimate.
         # Do not reinstate cases excluded by pensions or person-level reports.
         excluded = case_stands(person, period) & ~counts & entered
+        restored = np.zeros_like(counts)
         if np.any(excluded):
             wages = person("employment_income", period.this_year).astype(np.float64)
             estimate = np.rint(case_total(person, period, wages) * 100 / MONTHS_IN_YEAR)
-            variable_pay = excluded & (estimate == income) & (amount < income)
+            variable_pay = excluded & (estimate == income)
             variable_pay &= ~person.spm_unit.any(supplied)
             if np.any(variable_pay):
-                counts = counts | (variable_pay & varying_reports(unit, name, period))
-                own = person.spm_unit.sum(counts * income)
+                restored = variable_pay & varying_reports(unit, name, period)
+                counts = counts | restored
 
         # Keep known income unless sharing the excess would disqualify a
         # payable case. Then split the entire report by case maximum instead.
         total = person.spm_unit.sum(counts * maximum)
-        keep = amount > own
+        keep = (amount > own) & ~person.spm_unit.any(restored)
         share = allocate(
             person, period, counts, maximum, total, amount, where(keep, income, 0)
         )
@@ -97,9 +98,10 @@ def varying_reports(unit, name, period):
         entered_values(unit, name, month)
         for month in period.this_year.get_subperiods(MONTH)
     ]
-    if any(values is None for values in reports):
-        return unit.project(np.zeros(unit.count, dtype=bool))
-    cents = np.rint(np.asarray(reports, dtype=np.float64) * 100)
+    rows = [values if values is not None else [None] * unit.count for values in reports]
+    cents = np.rint(np.asarray(rows, dtype=np.float64) * 100)
     low = np.min(where(np.isnan(cents), np.inf, cents), axis=0)
     high = np.max(where(np.isnan(cents), -np.inf, cents), axis=0)
-    return unit.project(low < high)
+    missing = np.isnan(cents)
+    partial = missing.any(axis=0) & ~missing.all(axis=0)
+    return unit.project(partial | (low < high))
