@@ -901,3 +901,41 @@
     households: {unknown: *unknown_home, known: *known_home}
   output:
     co_collegeinvest_subtraction: [40_000.0000, 26_200.0000]
+
+- name: Colorado only child and explicit unmarried partner each match the reported total
+  keywords: [dated_repairs]
+  # Neither payer can claim the sole earner under IRC 152(c)(2).
+  # Each return gets min($40,000, 1 × $26,200).
+  period: 2026
+  input:
+    people:
+      a: *one_child
+      b: *co_payer
+      c: {<<: *pensioner, is_household_head: true}
+      d: *partner33
+    marital_units: *four_individuals
+    tax_units: {family: *single_total, partners: *other_total}
+    households: {family: *known_home, partners: *unknown_home}
+  output:
+    co_collegeinvest_subtraction: [26_200.0000, 26_200.0000]
+
+- name: Colorado grandchild matching the total is linked through both parent slots
+  keywords: [dated_repairs]
+  # b -> c -> a rules out b claiming a under IRC 152(c)(2).
+  # The grandparent's one beneficiary allows min($40,000, $26,200).
+  period: 2026
+  input:
+    people:
+      a: {<<: *pensioner, age: 78, person_id: 1}
+      b: {<<: *co_payer, person_id: 3, parent_2_id: 2}
+      c: {age: 53, person_id: 2, parent_1_id: 1}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units:
+      family: {<<: *single_total, members: [a, b, c]}
+    households:
+      home: *both_home
+  output:
+    co_collegeinvest_subtraction: 26_200.0000

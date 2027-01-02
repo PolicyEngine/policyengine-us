@@ -1,0 +1,1 @@
+Correct Maryland's poverty credits, filing thresholds, standard deduction and aged-dependent exemption from 2025 when claimed relatives fail dependency tests. Correct Colorado's CollegeInvest subtraction when the household's child count or an unmarried partner entry identifies the filer.
