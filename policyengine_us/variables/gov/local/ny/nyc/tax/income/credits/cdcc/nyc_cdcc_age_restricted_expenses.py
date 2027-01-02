@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
+    earnings_before_se_tax_deduction,
+)
 from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
     ny_childcare_allocation,
 )
@@ -62,17 +65,33 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         reduced = usable & ~exact & ~net_known & (net < paid)
         mixed = (net_known & younger & older) | reduced
         if np.any(mixed):
-            # Preserve the child-count credit through the line 5 cap
-            # and Worksheet 2's division by the uncapped line 3a.
+            # Preserve the child-count credit through the state expense
+            # and earnings limits and Worksheet 2's uncapped line 3a.
             ny = parameters(period).gov.states.ny.tax.income.credits.cdcc
-            cap = ny.max.calc(tax_unit("count_cdcc_eligible", period)) * 100
-            capped = min_(net, cap)
+            count = tax_unit("count_cdcc_eligible", period)
+            if ny.decoupled.in_effect:
+                # Tax Law 606(c-2)(2)(C), (D): before the SE tax deduction,
+                # without deemed earnings for a student or disabled spouse.
+                cap = ny.decoupled.expense_cap.calc(count)
+                wages = max_(0, earnings_before_se_tax_deduction(person, period))
+                head = tax_unit.sum(wages * person("is_tax_unit_head", period))
+                spouse = tax_unit.sum(wages * person("is_tax_unit_spouse", period))
+                earned = where(
+                    tax_unit("tax_unit_is_joint", period), min_(head, spouse), head
+                )
+            else:
+                cap = ny.max.calc(count)
+                earned = tax_unit("min_head_spouse_earned", period)
+            limit = annual_charge_cents(min_(cap, earned))
+            adult = annual_charge_cents(add(tax_unit, period, ["care_expenses"]))
+            total = net + adult
+            capped = min_(total, limit)
             target = np.zeros_like(net)
             mask = mixed & (capped > 0)
             target[mask] = (
-                net[mask]
+                total[mask]
                 * qualifying_child_share[mask]
-                * min_(paid, cap)[mask]
+                * min_(paid + adult, limit)[mask]
                 / capped[mask]
             )
             # At most all of the aid went to the younger children.

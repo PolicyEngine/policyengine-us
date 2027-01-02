@@ -506,3 +506,80 @@
   output:
     ny_cdcc: [2046.0000, 647.9000, 2557.5000, 2046.0000]
     nyc_cdcc: [511.5000, 306.9000, 0.0000, 511.5000]
+
+# IT-216 lines 3a, 5, 8 and Worksheet 2. Qualifying child care is
+# 2,000 + 3,500 - 500 = 5,000. The toddler's share is bounded by
+# 1,500 and 2,000. With 4,000 earnings both bases cap at 4,000,
+# so 4,000 x .35 x 1.10 x 1/3 x .75 = 385.
+# Adult care: both bases cap at 7,500. Line 23 cannot exceed 2,000,
+# so 7,500 x .31 x 1.10 x 2,000 / 8,000 x .75 = 479.53125.
+# At 6,000 earnings line 23 stays 5,000 / 3 x 6,000 / 5,000 = 2,000.
+# 5,000 x .35 x 1.10 x 2,000 / 5,000 x .75 = 577.50.
+- name: NYC care allocation with low earnings, an incapable parent and earnings at the cap
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &limited_care
+    people:
+      a: &low_wages {age: 35, employment_income: 4000}
+      a1: *toddler_bill
+      a2: &middle_bill {age: 8, pre_subsidy_childcare_expenses: 3500}
+      a3: &high_bill {age: 14, pre_subsidy_childcare_expenses: 3000}
+      b: *parent
+      b1: *toddler_bill
+      b2: *middle_bill
+      b3: *high_bill
+      b4: &grandparent {age: 69, is_tax_unit_dependent: true, is_incapable_of_self_care: true, care_expenses: 3000}
+      c: &cap_wages {age: 35, employment_income: 6000}
+      c1: *toddler_bill
+      c2: *middle_bill
+      c3: *high_bill
+    families: &care_units
+      a: *a
+      b: &adult_unit {members: [b, b1, b2, b3, b4]}
+      c: *c
+    tax_units: *care_units
+    spm_units:
+      a: &low_aid {<<: *a, child_care_subsidies: 500}
+      b: &adult_aid {<<: *adult_unit, child_care_subsidies: 500}
+      c: &cap_aid {<<: *c, child_care_subsidies: 500}
+    households:
+      a: *city_a
+      b: &adult_home {<<: *adult_unit, state_code: NY, in_nyc: true}
+      c: *city_c
+  output:
+    nyc_cdcc: [385.0000, 479.5313, 577.5000]
+
+- name: NYC care allocation at the cap before an incapable parent and low earnings
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *cap_wages
+      c1: *toddler_bill
+      c2: *middle_bill
+      c3: *high_bill
+      b: *parent
+      b1: *toddler_bill
+      b2: *middle_bill
+      b3: *high_bill
+      b4: *grandparent
+      a: *low_wages
+      a1: *toddler_bill
+      a2: *middle_bill
+      a3: *high_bill
+    families: &care_reverse {c: *c, b: *adult_unit, a: *a}
+    tax_units: *care_reverse
+    spm_units: {c: *cap_aid, b: *adult_aid, a: *low_aid}
+    households: {c: *city_c, b: *adult_home, a: *city_a}
+  output:
+    nyc_cdcc: [577.5000, 479.5313, 385.0000]
+
+# NY Tax Law 606(c-2): .55 x .75 times 4,000 / 3 and 5,000 x 2,000 / 5,000.
+# At 23,000 the rate is .55 - 8,000 x .0000025 = .53, giving
+# 7,500 x .53 x 2,000 / 8,000 x .75 = 745.3125.
+- name: NYC care allocation after decoupling for low wages and adult care
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *limited_care
+  output:
+    nyc_cdcc: [550.0000, 745.3125, 825.0000]
