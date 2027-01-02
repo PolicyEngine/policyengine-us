@@ -134,3 +134,29 @@
     # The same amounts as above. z is a couple without children.
     # c: § 125.01 counts the grown son through June 2026. 60% of $1,500 is $900, above $389.
     id_tafi: [0, 1_068, 0, 3_708, 3_708, 0, 0]
+
+- name: An older husband entered as spouse counts despite the age gap
+  period: 2026
+  input: &older_home
+    people: &older_people
+      mother: {age: 34, person_id: 1}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 88}
+      husband: {age: 51, bank_account_assets: 6_200, is_tax_unit_spouse: true}
+    tax_units: {home: &older_members {members: [mother, child, husband]}}
+    families: {home: *older_members}
+    spm_units: {home: *older_members}
+    households: {home: {<<: *older_members, state_code: ID}}
+  output:
+    # The spouse belongs to the family. $6,200 exceeds $5,000.
+    id_tafi: 0
+
+- name: An older adult with no spouse entry stays outside the grant
+  period: 2026
+  input:
+    <<: *older_home
+    people:
+      <<: *older_people
+      husband: {age: 51, bank_account_assets: 6_200}
+  output:
+    # With both parent slots filled and only ages to go on, 12 x $309.
+    id_tafi: 3_708
