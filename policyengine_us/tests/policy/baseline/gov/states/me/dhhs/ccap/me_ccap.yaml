@@ -388,8 +388,10 @@
       b: &split {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 22_000}
       c: &partial {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 22_000}
   output:
-    # Chapter 6 excludes ordinary care at 13. Complete bills leave 0 or
-    # 5,200/12 for the four-year-old. 5,200 + 10,000 differs from 22,000,
+    # Chapter 6 ends ordinary care at 13, except that a child who turns 13
+    # stays eligible through the current eligibility period.
+    # Complete bills leave 0 or 5,200/12 for the four-year-old.
+    # 5,200 + 10,000 differs from 22,000,
     # so retain the pooled cap of 263.08 then 300 times 52/12, zero fee.
     me_ccap:
       2024-07: [0.0000, 433.3333, 1_140.0133]
@@ -439,3 +441,89 @@
   output:
     # Preschool rate x 52/12 and the family bill divided by 12.
     me_ccap: {2026-01: [975.0000, 1_666.6667]}
+
+- name: Cumberland siblings with 24 weekly hours for the schoolchild.
+  keywords: [closing_ccap]
+  period: 2024
+  input: &part_week
+    people:
+      p: *worker
+      c: *full
+      b: {<<: *school, childcare_hours_per_week: 24}
+    tax_units: {a: *one}
+    spm_units: {a: *blank}
+    households: {a: *county}
+  output:
+    # Chapter 6, 20-29 hours. With no fee, (263.08 + 135) x 52/12
+    # in July and (300 + 160.50) x 52/12 in August.
+    me_ccap: {2024-07: 1_725.0133, 2024-08: 1_995.5000}
+
+- name: Cumberland schoolchildren on either side of each weekly hours threshold.
+  keywords: [closing_ccap]
+  period: 2024
+  input:
+    people:
+      p: *worker
+      c: *full
+      a: {<<: *school, childcare_hours_per_week: 9}
+      b: {<<: *school, childcare_hours_per_week: 10}
+      d: {<<: *school, childcare_hours_per_week: 11}
+      e: {<<: *school, childcare_hours_per_week: 19}
+      f: {<<: *school, childcare_hours_per_week: 20}
+      g: {<<: *school, childcare_hours_per_week: 21}
+      h: {<<: *school, childcare_hours_per_week: 29}
+      i: {<<: *school, childcare_hours_per_week: 30}
+      j: {<<: *school, childcare_hours_per_week: 31}
+    households:
+      home: {<<: *county, members: [p, c, a, b, d, e, f, g, h, i, j]}
+  output:
+    # Chapter 6. At 10, 20 and 30 hours pay 1/2, 3/4 and all of $180.
+    me_ccap_market_rate:
+      2024-07: [0.0000, 263.0800, 45.0000, 90.0000, 90.0000, 90.0000, 135.0000, 135.0000, 135.0000, 180.0000, 180.0000]
+
+- name: A claimed student parent reports the Cumberland family bill.
+  keywords: [closing_ccap]
+  period: 2024
+  input:
+    <<: *part_week
+    people:
+      p: {age: 55, person_id: 1, tax_unit_role_input: HEAD, employment_income: 16_000, weekly_hours_worked_before_lsr: 35}
+      c: {age: 21, person_id: 2, tax_unit_role_input: DEPENDENT, is_full_time_student: true, employment_income: 2_400, weekly_hours_worked_before_lsr: 8, own_children_in_household: 1, pre_subsidy_childcare_expenses: 6_000}
+      b: &preschool {<<: *school, age: 4, person_id: 3, parent_1_id: 2, tax_unit_role_input: DEPENDENT, childcare_hours_per_week: 35}
+    spm_units: &six_bill
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+  output:
+    # Chapter 6. Zero fee and even the lower $263.08 x 52 exceeds $6,000.
+    me_ccap: 6_000.0000
+
+- name: A Cumberland filer unable to care for themselves reports the family bill.
+  keywords: [closing_ccap]
+  period: 2026
+  input:
+    <<: *part_week
+    people:
+      p: {age: 35, person_id: 1, tax_unit_role_input: HEAD, is_disabled: true, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 6_000}
+      c: {<<: *worker, person_id: 2, tax_unit_role_input: SPOUSE, weekly_hours_worked_before_lsr: 35}
+      b: *preschool
+    marital_units:
+      couple: {members: [p, c]}
+      child: {members: [b]}
+    spm_units: *six_bill
+  output:
+    # Chapter 6. Zero fee and $300 x 52 exceeds the $6,000 family bill.
+    me_ccap: 6_000.0000
+
+- name: A Cumberland parent pays for a child with blank hours beside a child with zero hours.
+  keywords: [closing_ccap]
+  period: 2026
+  input:
+    <<: *part_week
+    people:
+      p: {<<: *worker, age: 35, weekly_hours_worked_before_lsr: 35, pre_subsidy_childcare_expenses: 18_000}
+      c: {<<: *school, age: 4, childcare_hours_per_week: 0}
+      b: *school
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 18_000}
+  output:
+    # Chapter 6. Only the schoolchild has care. $171.76 x 52/12, zero fee.
+    me_ccap: {2026-01: 744.2933}

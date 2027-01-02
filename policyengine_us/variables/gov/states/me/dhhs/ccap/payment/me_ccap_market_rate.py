@@ -16,6 +16,9 @@ from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_cate
 from policyengine_us.variables.gov.states.me.dhhs.ccap.me_ccap import (
     reports_own_care,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 
 
 def _outside_care(person, period, entered_category):
@@ -44,7 +47,16 @@ def _outside_care(person, period, entered_category):
     shares = "shares_childcare_bill"
     shows_care |= reported(person, shares, year) & person(shares, year)
     # A sibling can receive care even if too old for assistance.
-    return child & entered_zero & ~shows_care & person.spm_unit.any(shows_care)
+    paid = (
+        reports_childcare_charge(person, year)
+        & ~reports_own_care(person, year)
+        & (charge > 0)
+    )
+    open_child = child & ~entered_zero & ~shows_care
+    in_care = person.spm_unit.any(shows_care) | (
+        person.spm_unit.any(paid) & person.spm_unit.any(open_child)
+    )
+    return child & entered_zero & ~shows_care & in_care
 
 
 class me_ccap_market_rate(Variable):
