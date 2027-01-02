@@ -199,7 +199,7 @@
     # 704.281(B) for an exhausted client gives (2,100 - 200) / 2 = 950 > 901.
     ma_tafdc: 0.0000
 
-- name: Client income test with six months entered uses annual averaging
+- name: Client income test with six months entered applies the monthly disregard
   period: 2026
   input:
     <<: *higher_wages
@@ -207,9 +207,9 @@
       <<: *family
       parent: {<<: *earner, ma_tafdc_full_disregard_months: 6}
   output:
-    # Averaging 704.281(A)-(B) gives 950 * 6 / 12 = 475 per month.
-    # The model pays (901 - 475) * 12 + 2 * 500, including September.
-    ma_tafdc: 6_112.0000
+    # 704.281(A) gives 6 * 901. Under (B), (2,100 - 200) / 2 = 950 > 901
+    # from July onward, so 704.260 excludes September's allowance too.
+    ma_tafdc: 5_406.0000
 
 - name: Client income test with zero months entered counts all partial earnings
   period: 2026
@@ -449,8 +449,9 @@
       older: {age: 20}
       younger: {age: 5}
   output:
-    # At 31 - 20 = 11 the model cannot infer parenthood and keeps three.
-    ma_tafdc_payment_standard: {2026-01: 901.0000}
+    # Two reported children account for everyone else. Under 704.305(A)(1)
+    # the 20-year-old is out, leaving the two-person standard even at gap 11.
+    ma_tafdc_payment_standard: {2026-01: 753.0000}
 
 - name: Monthly TAFDC separate filer twelve years younger without links
   period: 2026
@@ -505,3 +506,162 @@
   output:
     # (Pay - 200) / 2 gives 900.99, 901, 901.01. Equality qualifies.
     ma_tafdc_financial_eligible: {2026-07: true, 2026-08: true, 2026-09: false}
+
+- name: Complete count includes two grown children filing separately
+  keywords: [closing]
+  period: 2026
+  input:
+    people:
+      parent: {<<: *high, age: 48, own_children_in_household: 3}
+      adult: {age: 23}
+      older: {age: 20}
+      younger: {age: 5}
+    tax_units:
+      tax: {members: [parent, younger]}
+      first: {members: [adult]}
+      second: {members: [older]}
+    spm_units:
+      unit: {members: &four [parent, adult, older, younger], is_tanf_enrolled: true}
+    households:
+      home: {members: *four, state_code: MA}
+  output:
+    # 704.305(A)(1) leaves two. (22,800 / 12 - 200) / 2 = 850 > 753.
+    ma_tafdc_assistance_unit_member: {2026-01: [true, false, false, true]}
+    ma_tafdc: 0.0000
+
+- name: Complete count identifies a grown child on the same return
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *client
+    people:
+      parent: {<<: *mother, employment_income_before_lsr: 20_472.24}
+      older: {age: 20, employment_income_before_lsr: 1_200}
+      younger: {age: 5}
+  output:
+    # (20,472.24 / 12 - 200) / 2 = 753.01 > 753 for the two members.
+    ma_tafdc: 0.0000
+
+- name: Complete count identifies an adopted child eleven years younger
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *unlinked
+    people: {<<: *unlinked_people, parent: {<<: *lower, age: 31}}
+  output:
+    # (1,550 - 200) / 2 = 675. Two members get 12 * (753 - 675) + 500.
+    ma_tafdc: 1_436.0000
+
+- name: Parenting only an adult does not keep a grown sibling in the case
+  keywords: [closing]
+  period: 2026
+  input:
+    people:
+      parent: {<<: *high, age: 57}
+      adult: {person_id: 2, age: 37, parent_1_id: 1, own_children_in_household: 1}
+      younger: {person_id: 3, age: 10, parent_1_id: 1}
+      older: {person_id: 4, age: 19, parent_1_id: 2}
+    tax_units:
+      tax: {members: [parent, younger]}
+      first: {members: [adult]}
+      second: {members: [older]}
+    spm_units:
+      unit: {members: *four, is_tanf_enrolled: true}
+    households:
+      home: {members: *four, state_code: MA}
+  output:
+    # At 19 even a student is outside 704.305. (1,900 - 200) / 2 > 753.
+    ma_tafdc_assistance_unit_member: {2026-01: [true, false, true, false]}
+    ma_tafdc: 0.0000
+
+- name: January alone qualifies with one full month for annual and monthly pay
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *family
+      parent: &january {age: 35, employment_income_before_lsr: 24_048, ma_tafdc_full_disregard_months: 1}
+      other:
+        <<: *january
+        ma_tcap_gross_earned_income:
+          2026-01: 2_004
+          2026-02: 2_004
+          2026-03: 2_004
+          2026-04: 2_004
+          2026-05: 2_004
+          2026-06: 2_004
+          2026-07: 2_004
+          2026-08: 2_004
+          2026-09: 2_004
+          2026-10: 2_004
+          2026-11: 2_004
+          2026-12: 2_004
+      big: {age: 8}
+      small: {age: 5}
+    spm_units:
+      first: {members: *members, is_tanf_enrolled: true}
+      second: {members: *others, is_tanf_enrolled: true}
+  output:
+    # 704.281(A) gives 901 - 0 in January. Under (B) each later month
+    # counts (24,048 / 12 - 200) / 2 = 902 > 901. No September allowance.
+    ma_tafdc:
+      2026-01: [901.0000, 901.0000]
+      2026-02: [0.0000, 0.0000]
+      2026-09: [0.0000, 0.0000]
+      2026: [901.0000, 901.0000]
+
+- name: January alone qualifies with annual pay in isolation
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *client
+    people: {<<: *family, parent: *january}
+  output:
+    # 901 in January, then (2,004 - 200) / 2 = 902 > 901 through December.
+    ma_tafdc: {2026-01: 901.0000, 2026-02: 0.0000, 2026-09: 0.0000, 2026: 901.0000}
+
+- name: Separate adult with unknown relationship beside a linked second parent
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: &unknown {age: 45, employment_income_before_lsr: 20_472.24, ma_tafdc_full_disregard_months: 0}
+      older: &adult {age: 20, employment_income_before_lsr: 1_200}
+      younger: {age: 5}
+      other: {<<: *unknown, person_id: 1, own_children_in_household: 1}
+      big: {<<: *adult, person_id: 2, own_children_in_household: 1}
+      small: {age: 5, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      first: {members: [parent, younger]}
+      separate: {members: [older]}
+      second: {members: [other, small]}
+      coparent: {members: [big]}
+    spm_units:
+      first: {members: *members, is_tanf_enrolled: true}
+      second: {members: *others, is_tanf_enrolled: true}
+  output:
+    # A sibling leaves 753.01 > 753. Keep the prior result when unknown.
+    # With two parents the second earns 100 < 200. 12 * (901 - 753.01) + 500.
+    ma_tafdc: [0.0000, 2_275.8800]
+
+- name: Complete count leaves two members at and just below the income limit
+  keywords: [closing]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *mother, employment_income_before_lsr: 20_471.76}
+      older: *adult
+      younger: {age: 5}
+      other: {<<: *mother, employment_income_before_lsr: 20_472}
+      big: *adult
+      small: {age: 5}
+    spm_units:
+      first: {members: *members, is_tanf_enrolled: true}
+      second: {members: *others, is_tanf_enrolled: true}
+  output:
+    # (Annual pay / 12 - 200) / 2 gives 752.99 and 753.00.
+    # September pays 753 less that amount plus one 500 allowance.
+    ma_tafdc: {2026-09: [500.0100, 500.0000]}
