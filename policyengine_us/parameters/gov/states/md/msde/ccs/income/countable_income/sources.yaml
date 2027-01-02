@@ -1,9 +1,24 @@
 description: Maryland counts these income sources under the Child Care Scholarship program.
 values:
-  2022-05-01:
+  2015-01-01:
     - employment_income
-    # The formula deducts 30% from self_employment_income, farm_operations_income
-    # and md_ccs_business_property_sale_proceeds under COMAR 13A.14.06.03F(8)(a)(i).
+    - social_security
+    - railroad_benefits_excluding_lump_sums
+    - pension_income
+    - interest_income
+    - dividend_income
+    - rental_income
+    - alimony_income
+    - child_support_received
+    - total_unemployment_compensation
+    - workers_compensation
+    - veterans_benefits
+    - disability_benefits
+    - farm_income
+    - military_retirement_income
+  2015-04-01:
+    - employment_income
+    # The formula assesses farm and other business income separately.
     - social_security
     - railroad_benefits_excluding_lump_sums
     - pension_income

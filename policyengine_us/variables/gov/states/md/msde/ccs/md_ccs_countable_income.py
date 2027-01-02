@@ -177,12 +177,22 @@ def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
         amount = income_amount(person, name, year).astype(np.float64)
         return where(round_source, np.round(amount, 2), amount)
 
-    business = (
-        annual_source("self_employment_income")
-        + max_(annual_source("farm_operations_income"), 0)
-        + annual_source("md_ccs_business_property_sale_proceeds")
+    business = annual_source("self_employment_income") + annual_source(
+        "md_ccs_business_property_sale_proceeds"
     )
-    income = where(exempt, 0, business * (1 - p.self_employment_deduction_rate))
+    net_profit = 0
+    if p.countable_income.farm_profit_in_effect:
+        # COMAR 13A.14.06.03F(8)(a)(i) deducts expenses from gross income.
+        # MSDE Family Portal guide (Nov 2025), p. 15, uses Schedule F line 9:
+        # https://msde.maryland.gov/media/26128#page=15
+        # Without line 9, profit already reflects expenses.
+        gross = annual_source("farm_gross_income_reported")
+        profit = annual_source("farm_operations_income")
+        business += max_(gross, 0)
+        net_profit = where(gross < 0, max_(profit, 0), 0)
+    income = where(
+        exempt, 0, business * (1 - p.self_employment_deduction_rate) + net_profit
+    )
     for source in p.countable_income.sources:
         amount = annual_source(source)
         income += where(exempt, 0, amount) if source == "employment_income" else amount

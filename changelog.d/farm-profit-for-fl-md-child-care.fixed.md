@@ -1,1 +1,1 @@
-Count farm operating profit, not the Schedule J averaging election, in Florida School Readiness and Maryland Child Care Scholarships. A farm loss takes nothing off other income there. Apply Maryland's 30% business expense deduction to farm profit.
+Florida School Readiness counts positive farm operating profit and ignores the Schedule J averaging election. From April 2015, Maryland Child Care Scholarships count 70% of reported gross farm income or the full positive farm profit if gross income is missing.
