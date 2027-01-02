@@ -1,0 +1,1 @@
+Correct Massachusetts TAFDC teen-parent grants when relatives claim dependents, a parent reports a child count, or another family selects a unit. In 2023, the example with an unreported choice now receives $9,456 a year instead of $8,874. Apply Illinois TANF applicant deductions and payment levels for families of 6 through 18 from October 2025 through September 2026.
