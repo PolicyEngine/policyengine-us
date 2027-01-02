@@ -1,1 +1,0 @@
-Starting with the 2027 projection, round California’s renter credit income limit to the nearest dollar each year for single and separate filers. Double that rounded limit for joint filers, heads of household and surviving spouses. At high incomes, cents can still be lost. For example, a projected 2069 income of $265,234.01 can qualify for $120 instead of $0.

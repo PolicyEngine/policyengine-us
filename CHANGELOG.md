@@ -1,3 +1,11 @@
+## [2.306.79] - 2027-01-02
+
+### Fixed
+
+- Missouri Medicaid's savings limits for older, blind and disabled people now rise with consumer prices after July 2026, rounded to the nearest five cents. Until now the model kept July 2026's limits for every later year. A year's eligibility uses the limit of January 1, so the first projected limits, $6,429.80 for one person and $12,859.60 for a couple, count for 2028. A person of 70 with $9,600 of Social Security and $6,300 of savings gets $8,507.61 of Medicaid for 2028 instead of $0. The separate Medicare Savings Program amount falls from $6,954.80 to $0, because full Medicaid takes its place.
+- Starting with the 2027 projection, round California’s renter credit income limit to the nearest dollar each year for single and separate filers. Double that rounded limit for joint filers, heads of household and surviving spouses. At high incomes, cents can still be lost. For example, a projected 2069 income of $265,234.01 can qualify for $120 instead of $0.
+
+
 ## [2.306.78] - 2027-01-02
 
 ### Fixed
