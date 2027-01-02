@@ -242,7 +242,9 @@ def annual_child_support(spm_unit, period):
                 grants, weights=share_cents[pooled], minlength=spm_unit.count
             )
             outside = np.bincount(
-                grants, weights=(share_cents * ~member)[pooled], minlength=spm_unit.count
+                grants,
+                weights=(share_cents * ~member)[pooled],
+                minlength=spm_unit.count,
             )
             remaining = spm_unit.sum(np.maximum(available - total, 0) * member)
             grant_share = np.where(requested <= remaining, outside / 100, 0)
