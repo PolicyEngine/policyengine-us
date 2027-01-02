@@ -354,7 +354,7 @@
     # Only the listed 6,000 counts here.
     childcare_expenses: [0, 6000.0000]
 
-- name: Georgia keeps its existing treatment
+- name: Georgia keeps its family bill beside a listed charge
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -363,8 +363,9 @@
       family: {members: [parent, child], state_code: GA}
       neighbor: {members: [other, listed], state_code: GA}
   output:
-    # Only the listed 6,000 counts here.
-    childcare_expenses: [0, 6000.0000]
+    # Georgia CAPS assigns the whole bill to the only child. With no aid,
+    # each family pays 6,000 - 0 = 6,000, whether billed together or by child.
+    childcare_expenses: [6000.0000, 6000.0000]
 
 - name: Missouri before the first full year of family billing
   period: 2024
@@ -947,7 +948,9 @@
     # As in the first Nevada case.
     nv_ccdp: [0, 0]
 
-# A family's own answers on shares_childcare_bill come before a schedule.
+# When another family enters weekly hours, a no on shares_childcare_bill
+# prevents a days-times-hours schedule from restoring that child's share.
+# In Nevada and Utah, directly entered or unmasked weekly hours still win.
 - name: Nevada pupil of 13 in paid care beside a sibling who is marked no
   period: 2026-01
   absolute_error_margin: 0.01
