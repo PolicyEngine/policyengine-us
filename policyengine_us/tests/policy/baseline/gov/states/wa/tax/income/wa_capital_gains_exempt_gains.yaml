@@ -217,3 +217,43 @@
   output:
     # ($500,000 - $278,000) x 7% and no taxable gain.
     wa_capital_gains_tax: [15_540, 0]
+
+- name: Annual classification - an exempt gain expires after the sale year
+  period: 2026
+  input: &wa_next_gain
+    state_code: WA
+    long_term_capital_gains: {2025: 100_000, 2026: 600_000}
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: {2025: 100_000}
+  output:
+    # 7% x ($600,000 - $290,000) = $21,700.
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0.0000
+    wa_capital_gains_tax: 21_700.0000
+
+- name: Annual classification - explicit zero after an exempt gain
+  period: 2026
+  input:
+    <<: *wa_next_gain
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: {2025: 100_000, 2026: 0}
+  output:
+    # 7% x ($600,000 - $290,000) = $21,700.
+    wa_capital_gains_tax: 21_700.0000
+
+- name: Annual classification - an exempt loss expires after the sale year
+  period: 2026
+  input: &wa_next_loss
+    state_code: WA
+    long_term_capital_gains: {2025: -500_000, 2026: 400_000}
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: {2025: -500_000}
+  output:
+    # 7% x ($400,000 - $290,000) = $7,700.
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0.0000
+    wa_capital_gains_tax: 7_700.0000
+
+- name: Annual classification - explicit zero after an exempt loss
+  period: 2026
+  input:
+    <<: *wa_next_loss
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: {2025: -500_000, 2026: 0}
+  output:
+    # 7% x ($400,000 - $290,000) = $7,700.
+    wa_capital_gains_tax: 7_700.0000

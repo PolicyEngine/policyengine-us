@@ -187,6 +187,8 @@ DATA_YEAR_AMOUNTS = {
 
 # These amounts classify dispositions reported for a specific tax year.
 ANNUAL_GAIN_CLASSIFICATION_INPUTS = {
+    "long_term_capital_gains_exempt_from_wa_capital_gains_tax",
+    "long_term_capital_gains_on_assets_acquired_before_2012",
     "long_term_noninvestment_capital_gains",
     "short_term_noninvestment_capital_gains",
 }
