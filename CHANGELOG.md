@@ -1,3 +1,11 @@
+## [2.306.72] - 2027-01-02
+
+### Fixed
+
+- Delaware's cash aid now counts net farm profit as earnings of a child's parents and their spouses, and of somebody who files alone with children. For a lone parent with two children and $48,000 of profit, the 2026 grant falls from $4,257 to $0. A farm loss doesn't reduce other earnings. Where the entries fit a parent as well as a grandparent and the grown parent of the children has no parent IDs, the earlier grant stays. Parent IDs for every child, and for a grown parent who lives with their own parents, settle who counts.
+- The percentage of income up to which an employer's plan counts as affordable now rises after 2027 in step with the premium tax credit's own percentages, to a projected 10.33% for 2028 instead of 10.22%. A worker's own offer and a family's offer that cost exactly the limit count as affordable, also for published years. In the 2028 projection an offer of $3,625.83 on $35,100 of income bars the credit, and one of $3,625.84 doesn't. State help with premiums that depends on the federal credit can end with it. With income of $131,072 or more, single cents are lost, so enter whole dollars.
+
+
 ## [2.306.71] - 2027-01-02
 
 ### Fixed
