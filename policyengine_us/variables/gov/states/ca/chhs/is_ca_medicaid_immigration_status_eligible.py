@@ -44,6 +44,7 @@ class is_ca_medicaid_immigration_status_eligible(Variable):
     Starting January 1, 2026, new enrollments for adults 19+ are frozen
     for certain statuses (undocumented residents, visa holders and asylum applicants), but:
     - Existing enrollees retain coverage (continuous coverage)
+      when receives_medicaid or ca_medi_cal_already_enrolled says so
     - DACA/TPS holders are NOT affected by the freeze
     - Refugees and asylees who lose federal eligibility after October 2026
       fail this state-funded immigration test (see the note in
@@ -81,8 +82,13 @@ def _meets_immigration_test(person, period, parameters, pregnancy_eligible):
     # ca_state_funded_immigration_statuses gets false until this formula
     # names it and gives it a schedule.
     statuses = immigration_status.possible_values
-    current_medicaid_coverage = person("receives_medicaid", period) | person(
-        "has_medicaid_health_coverage_at_interview", period
+    # The survey answer stays until a released dataset sets
+    # ca_medi_cal_already_enrolled. Without either, nothing in the data says
+    # who had Medi-Cal before the freeze.
+    current_medicaid_coverage = (
+        person("receives_medicaid", period)
+        | person("ca_medi_cal_already_enrolled", period)
+        | person("has_medicaid_health_coverage_at_interview", period)
     )
     continuing = current_medicaid_coverage & (
         (immigration_status == statuses.NONIMMIGRANT)
