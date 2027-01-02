@@ -394,3 +394,42 @@
     spm_units: {two: *blank_bill, one: *cap_bill}
   output:
     sc_ccap: [14_000.0000, 11_576.0000]
+
+- name: Dated weights, infant shares with one of two ten-hour pupils
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cap_home
+    people:
+      <<: *cap_people
+      pupil: &ten {<<: *pupil, childcare_hours_per_week: 10}
+    spm_units:
+      one: &equal_bill {<<: *cap_bill, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  output:
+    # Only the infant meets 15 hours. Its half is below $213 x 52.
+    sc_ccap: 3_600.0000
+
+- name: Dated weights, ten-hour pupil sharing beside one with no answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &hours_pair
+    <<: *cap_pair
+    people:
+      <<: *cap_pair_people
+      pupil: *ten
+      pupil2: {<<: *blank_pupil, childcare_hours_per_week: 10}
+    spm_units:
+      one: *equal_bill
+      two: &hourly_bill {<<: *blank_bill, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  output:
+    # The second family's infant keeps 7,200 x 40 / (40 + 10).
+    sc_ccap: [3_600.0000, 5_760.0000]
+
+- name: Dated weights, ten-hour pupil with no answer before a sharing pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *hours_pair
+    spm_units: {two: *hourly_bill, one: *equal_bill}
+  output:
+    sc_ccap: [5_760.0000, 3_600.0000]

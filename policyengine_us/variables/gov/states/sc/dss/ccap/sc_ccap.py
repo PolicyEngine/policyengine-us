@@ -64,12 +64,14 @@ class sc_ccap(Variable):
         entered = has_entry(person, sharing, year)
         share_of_bill &= ~entered | person(sharing, year)
         assigned = ~spm_unit.any(share_of_bill & ~entered)
-        # If a child is below the minimum hours, split the bill by weekly hours,
-        # as long as they are known for everyone who shares it. Else split evenly.
+        # Declared shares are equal. Infer shares from known hours only
+        # for incomplete answers when a child falls below the minimum.
         hours = person("sc_ccap_weekly_care_hours", period)
         below_minimum = ~person("sc_ccap_meets_minimum_care_hours", period)
-        split_by_hours = spm_unit.any(share_of_bill & below_minimum) & ~spm_unit.any(
-            share_of_bill & (hours <= 0)
+        split_by_hours = (
+            ~assigned
+            & spm_unit.any(share_of_bill & below_minimum)
+            & ~spm_unit.any(share_of_bill & (hours <= 0))
         )
         weight = share_of_bill * where(spm_unit.project(split_by_hours), hours, 1)
         total_weight = spm_unit.sum(weight)
