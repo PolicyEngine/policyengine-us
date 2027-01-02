@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_eligible import (
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class co_ccap_child_eligible(Variable):
@@ -36,7 +39,7 @@ class co_ccap_child_eligible(Variable):
         age_limit = where(
             disabled | incapable | court_supervision, p.disabled_age_limit, p.age_limit
         )
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         age_eligible = age < age_limit
         custody = person("co_ccap_child_custody_status", period)
         in_custody = where(

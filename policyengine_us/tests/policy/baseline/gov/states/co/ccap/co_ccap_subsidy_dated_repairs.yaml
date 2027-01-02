@@ -339,3 +339,54 @@
   # even in January. With no income, 12 x ($700 - $0) = $8,400.
   # The second claimant can care for the child, so 0 x $700 = $0.
   output: {co_ccap_subsidy: [8400.0000, 0.0000]}
+
+- name: Denver age boundary at 12 beside another home's January age
+  period: 2026
+  input: &school_homes
+    <<: *two_couples
+    people: &school_family
+      <<: *six
+      a: {<<: *excused, age: 38}
+      b: {<<: *student, age: 36}
+      c: &school_child {age: 12, after_school_expenses: 4_800}
+      d: {<<: *able, age: 37, age_in_month: {2026-01: 37}}
+    spm_units: {one: {members: [a, b, c]}, two: *second}
+  # 3.103 and 3.111(D), (F): under 13 with an excused claimant and
+  # student spouse. 12 x ($4,800 / 12 - $0) = $4,800. Home two can provide care.
+  output: {co_ccap_subsidy: [4800.0000, 0.0000]}
+
+- name: Denver age boundary at 13 beside another home's January age
+  period: 2026
+  input:
+    <<: *school_homes
+    people: {<<: *school_family, c: &thirteen {<<: *school_child, age: 13}}
+  # 3.111(F): age 13 fails even in January. 0 x $400 = $0 in home one.
+  output: &no_school_aid {co_ccap_subsidy: [0.0000, 0.0000]}
+
+- name: Denver age boundary above 13 beside another home's January age
+  period: 2026
+  input:
+    <<: *school_homes
+    people: {<<: *school_family, c: {<<: *school_child, age: 14}}
+  # 3.111(F): at 14 there are still zero eligible months, so $0.
+  output: *no_school_aid
+
+- name: Denver age boundary at 13 with a working parent and no supplied tax units
+  period: 2026
+  input: &single_homes
+    people: &single_family
+      a: {age: 35, employment_income: 19_200}
+      c: *thirteen
+      d: {age: 37, age_in_month: {2026-01: 37}}
+    spm_units: {one: {members: [a, c]}, two: {members: [d]}}
+    households: {one: *pair, two: {<<: *denver, members: [d]}}
+  # 3.111(F): no eligible child in either home, so $0 before fees.
+  output: *no_school_aid
+
+- name: Denver age boundary at 13 with eight daily hours and no supplied tax units
+  period: 2026
+  input:
+    <<: *single_homes
+    people: {<<: *single_family, c: {<<: *thirteen, childcare_hours_per_day: 8}}
+  # 3.111(F): hours cannot extend eligibility. 0 x ($400 - $16) = $0.
+  output: *no_school_aid
