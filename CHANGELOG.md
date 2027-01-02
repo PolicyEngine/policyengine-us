@@ -1,3 +1,21 @@
+## [2.308.0] - 2027-01-02
+
+### Added
+
+- Add `ca_medi_cal_already_enrolled`, an input for a dataset to say who had Medi-Cal before California's 2026 enrollment freeze.
+
+### Fixed
+
+- Stop a survey answer of Medicaid from counting as Medi-Cal held before California's 2026 enrollment freeze. To tell the model that someone has Medi-Cal, set `receives_medicaid`.
+- Correct Massachusetts TAFDC teen-parent grants when relatives claim dependents, a parent reports a child count, or another family selects a unit. In 2023, the example with an unreported choice now receives $9,456 a year instead of $8,874. Apply Illinois TANF applicant deductions and payment levels for families of 6 through 18 from October 2025 through September 2026. The published payment levels also apply when income is kept for excluded members and when a parent's disability income is compared, including for enrolled families.
+
+  In Massachusetts, count a child on a sibling's return when the child names the resident parent, meets the age test and is entered as claimed elsewhere, or when the child is entered as claimable. Children under 19 and people with a permanent and total disability need no schooling. Otherwise, full-time students qualify through age 23. The 2026 examples for a nonstudent aged 18 and a disabled adult aged 25 who name the resident parent keep their $10,036. The same nonstudent at 19 now gets $2,356 instead of $10,036.
+
+  Respect absent parents' IDs. A reported child count is explained by another person at home only if that person is at least 12 years younger and has an open parent entry. The resident parent's own count does not yet identify a child without a parent ID. The 2026 example with a working relative whose only child is grown pays $11,812. Months without wages preserve the full earnings disregard. The example with a partner joining in October 2022 pays $9,716 that year, and the partner resuming work in 2026 brings the family grant to $15,343.
+
+  Missing entries can still affect annual grants. Without a parent ID, the 2026 adoption example pays $0 and the student example pays $2,356 instead of $10,036 each. Without a reported choice of the parents' unit, the example with $1,300 in monthly wages pays $9,156 instead of $7,476 in 2023 and $10,036 instead of $8,512 in 2026. The branch adds 35 Massachusetts cases and four Illinois cases.
+
+
 ## [2.307.17] - 2027-01-02
 
 ### Fixed
