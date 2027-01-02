@@ -52,4 +52,17 @@ class ga_caps_is_parent(Variable):
         linked = linked_child_count(person, year) > 0
         reports_a_child = person.spm_unit.any(linked | unlinked)
         stand_in = head_or_spouse & person.tax_unit.any(family_child) & ~reports_a_child
+        # With no reported child counts, the filer can also stand in for
+        # the second parent when the only named parent files separately.
+        # A flag in another home must not decide the disability exception
+        # under 6.8.1.8. A parent on this return needs no such stand-in.
+        one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
+        reported = unlinked | (person("own_children_in_household", year) > 0)
+        stand_in |= (
+            head_or_spouse
+            & person.tax_unit.any(family_child & one_id)
+            & ~person.tax_unit.any(parent)
+            & person.spm_unit.any(parent)
+            & ~person.spm_unit.any(reported)
+        )
         return parent | parent_by_marriage | stand_in
