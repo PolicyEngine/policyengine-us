@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     round_net_income,
     truncate_monthly_amount,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 
 
 class ga_tanf_countable_child_support(Variable):
@@ -55,5 +56,5 @@ class ga_tanf_countable_child_support(Variable):
         # Section 1645 and Chart 1530.1: an applicant's child support counts
         # in full. For an enrolled family, child support up to the Gap is a
         # Gap payment and is excluded; the amount above the Gap counts.
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        return where(is_enrolled, max_(child_support - gap, 0), child_support)
+        enrolled = is_enrolled(spm_unit, period)
+        return where(enrolled, max_(child_support - gap, 0), child_support)

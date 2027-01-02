@@ -458,6 +458,10 @@ FORMULA_READS = {
     ),
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
+    "ga_tanf": (
+        "checks whether the family is enrolled in TANF, to count its child "
+        "support above the gap, and adds no income"
+    ),
     "hi_oss": f"{OFFSET} and {RECEIPT}",
     "ia_fip": f"{INCOME_TEST} and {OFFSET}",
     "ia_ssa_federal": f"{INCOME_TEST} and {RECEIPT}",
@@ -837,6 +841,9 @@ READS_BY_COMPUTED_NAME = {
     # Both cash source lists determine reductions, never additions.
     "la_general_relief_base_amount",
     "ma_state_supplement",
+    # It looks up the two enrollment answers, is_tanf_enrolled and receives_tanf,
+    # by names that a shared function takes as an argument (hi/dhs/tanf/_entries.py).
+    "ga_tanf",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
