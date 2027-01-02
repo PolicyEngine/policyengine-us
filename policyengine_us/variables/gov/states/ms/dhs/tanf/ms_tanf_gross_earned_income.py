@@ -3,7 +3,9 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     under_student_age_limit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
+    PARENT_AGE_GAP,
 )
 
 
@@ -29,17 +31,33 @@ class ms_tanf_gross_earned_income(Variable):
         parent = (person("own_children_in_household", year) > 0) | (
             linked_child_count(person, year, child) > 0
         )
-        # With no identified head, retain the existing payee test for
-        # children who remain minors all year (including a minor parent
-        # in a grandparent's case). Do not extend it to the birthday year.
-        minor_without_head = (
-            person("age", year) < p.student_disregard_age_limit
-        ) & ~person.spm_unit.any(person("is_household_head", year))
+        age = person("age", year)
+        dependent = person("is_tax_unit_dependent", year)
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.spm_unit
+        # A minor parent can herself be a dependent of the caretaker
+        # who heads the case, including a caretaker on SSI (p. 262).
+        head = person("is_household_head", year)
+        raised_by_head = ((first >= 0) & head[first]) | ((second >= 0) & head[second])
+        minor_dependent = (age < p.student_disregard_age_limit) & (
+            ~unit.any(head) | (dependent & raised_by_head)
+        )
+        # In the birthday year, keep counting the possible second
+        # parent's wages when a younger child's parent link is missing.
+        missing_id = (person("parent_1_id", year) == 0) | (
+            person("parent_2_id", year) == 0
+        )
+        young_child = child & (age <= p.student_disregard_age_limit - PARENT_AGE_GAP)
+        parent |= (
+            (age == p.student_disregard_age_limit)
+            & ~dependent
+            & unit.any(young_child & missing_id)
+        )
         # Half-time enrollment qualifies even for a full-time employee.
         dependent_student = (
             under_student_age_limit(person, period, p.student_disregard_age_limit)
             & member
-            & (~parent | minor_without_head)
+            & (~parent | minor_dependent)
             & person("ms_tanf_attends_school_at_least_half_time", period)
             & ~person("ms_tanf_is_payee", period)
         )

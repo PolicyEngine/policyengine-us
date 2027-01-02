@@ -49,7 +49,7 @@ def child_support_is_open(person, period, parameters):
     # Support entered on a person under 21 can be the person's own. So can support
     # entered on somebody's child of 21 or older who isn't a parent.
     first, second = co_resident_parent_indices(person, year)
-    can_be_own = is_under_age_limit(person, period, limit) | (
+    can_be_own = is_under_age_limit(person, period, limit, child_support=True) | (
         ((first >= 0) | (second >= 0)) & ~person("is_parent", year)
     )
     return (
@@ -355,6 +355,22 @@ def split_couple(person, period, parameters):
     # spouse can also be the second parent when a child's id is blank.
     missing_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     incomplete = linked_child_count(person, year, under_18 & missing_id) > 0
+    # A student spouse's own child count can identify the couple's
+    # only child. With no count, retain the same parent budget in the
+    # birthday year unless a second id identifies an absent parent.
+    limit = parameters(period).gov.states.ms.dhs.tanf.child_age_limit
+    age = person("age", year)
+    student_parent = (
+        incomplete[spouse]
+        & (age == limit)
+        & (unit.sum(age < limit) == 1)
+        & person("ms_tanf_attends_school_at_least_half_time", period)
+        & (
+            (person("own_children_in_household", year) > 0)
+            | ~person("is_tax_unit_dependent", year)
+        )
+    )
+    step &= ~student_parent
     child_on_ssi = (
         linked_child_count(
             person, year, under_18 & person("ms_tanf_receives_ssi", period)
