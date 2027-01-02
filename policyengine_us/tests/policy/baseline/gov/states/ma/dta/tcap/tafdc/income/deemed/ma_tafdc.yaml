@@ -1,4 +1,4 @@
-- name: Grandson claims the grandmother on his own return
+- name: Grandmother on the grandson's return, also entered as claimed elsewhere
   # 704.236(A)(1)(a). Only G counts. 38,000 - 2 * 14,580 > 688 * 12.
   period: 2023
   input: &grandmother
@@ -324,3 +324,165 @@
       P: {<<: *october_earner, ma_tafdc_full_disregard_months: 4}
   output:
     ma_tafdc: 9_716.0000
+
+- name: A grown student can account for the working relative's only child
+  keywords: [teen_parent_relatives]
+  # 704.305 and 704.320. S accounts for R's count. G, T and B
+  # receive 12 * 901 + 2 * 500 = 11,812.
+  period: 2026
+  input: &grown_student_home
+    people: &student_people
+      G: {<<: *mother, age: 63}
+      T: *teen
+      B: *child
+      R: &working_relative {person_id: 4, age: 41, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 30000, own_children_in_household: 1}
+      S: &student_dependent {person_id: 5, age: 20, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+    spm_units:
+      s: {members: &student_members [G, T, B, R, S]}
+    households:
+      h: {members: *student_members, state_code: MA}
+  output:
+    ma_tafdc: 11_812.0000
+
+- name: Grandmother reports two grown children including one without a parent ID
+  keywords: [teen_parent_relatives]
+  # 704.236 and 704.305. G and U explain M's count. G earns less
+  # than 31,920. T and B receive 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: {<<: *working, parent_1_id: 4}
+      T: *teen
+      B: *child
+      M: {person_id: 4, age: 70, is_tax_unit_head: true, social_security_retirement: 14400, own_children_in_household: 2}
+      U: {person_id: 5, age: 40, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      m: {members: [M, U]}
+    spm_units:
+      s: {members: &grandmother_members [G, T, B, M, U]}
+    households:
+      h: {members: *grandmother_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Sister's child is on the grandmother's return without a parent ID
+  keywords: [teen_parent_relatives]
+  # 704.236 and 704.305. C explains R's count. 24,000 < 31,920,
+  # so nothing is deemed. T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: {<<: *mother, employment_income_before_lsr: 24000}
+      T: *teen
+      B: *child
+      R: {<<: *working_relative, age: 24}
+      C: {person_id: 5, age: 3, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: &sister_members [G, T, B, R, C]}
+    households:
+      h: {members: *sister_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: The teen and the named student account for the father's two children
+  keywords: [teen_parent_relatives]
+  # 704.305 and 704.320. The joint unit fails because 2,800 - 800
+  # exceeds 1,043. T and B separately get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: *mother
+      T: *teen
+      B: *child
+      P: {<<: *october_earner, employment_income_before_lsr: 33600}
+      R: {<<: *student_dependent, parent_1_id: 1, parent_2_id: 4}
+    tax_units:
+      g: {members: [G, T, B]}
+      p: {members: [P, R]}
+    spm_units:
+      s: {members: &partner_members [G, T, B, P, R]}
+    households:
+      h: {members: *partner_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A grown student cannot explain a father's count in another household
+  keywords: [teen_parent_relatives]
+  # 704.305. The first home gets 12 * 901 + 2 * 500 = 11,812.
+  # In the second, 24,000 / 12 - 3 * 200 = 1,400 > 901, so no grant.
+  period: 2026
+  input:
+    people:
+      <<: *student_people
+      G2: {<<: *working, person_id: 6}
+      T2: {<<: *teen, person_id: 7, parent_1_id: 6}
+      B2: {<<: *child, person_id: 8, parent_1_id: 7}
+      R2: {<<: *brother, person_id: 9, parent_1_id: 6}
+      A2: {<<: *father, person_id: 10}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+      g2: {members: [G2, T2, B2]}
+      a2: {members: [A2, R2]}
+    spm_units:
+      s: {members: *student_members}
+      s2: {members: &father_members [G2, T2, B2, R2, A2]}
+    households:
+      h: {members: *student_members, state_code: MA}
+      h2: {members: *father_members, state_code: MA}
+  output:
+    ma_tafdc: [11_812.0000, 0.0000]
+
+- name: A full-time student claimed elsewhere names the deeming parent
+  keywords: [teen_parent_relatives]
+  # 704.236(A)(1)(a). G can claim S under 26 USC 152(c)(3).
+  # 41,000 < 2 * 21,640. T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *grown_student_home
+    people:
+      G: {<<: *mother, employment_income_before_lsr: 41000}
+      T: *teen
+      B: *child
+      R: {person_id: 4, age: 28, parent_1_id: 1, employment_income_before_lsr: 60000, is_tax_unit_head: true}
+      S: {<<: *student_dependent, parent_1_id: 1, claimed_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A partner who resumes work keeps unused disregard months
+  keywords: [teen_parent_relatives]
+  # 704.281(A). January is separate. February through July use no
+  # disregard months, so all five paid months are fully disregarded.
+  # 753 + 11 * 1,190 + 3 * 500 = 15,343.
+  period: 2026
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      P:
+        person_id: 4
+        age: 45
+        is_tax_unit_head: true
+        ma_tcap_gross_earned_income:
+          2026-01: 2200
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 600
+          2026-09: 600
+          2026-10: 600
+          2026-11: 600
+          2026-12: 600
+      C: {person_id: 6, age: 10, parent_1_id: 1, parent_2_id: 4, is_tax_unit_head: false, is_tax_unit_dependent: true}
+  output:
+    ma_tafdc: 15_343.0000
