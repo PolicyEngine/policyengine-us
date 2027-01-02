@@ -30,6 +30,18 @@ class pa_ccw(Variable):
         year = period.this_year
         charge_name = "pre_subsidy_childcare_expenses"
         person = spm_unit.members
+        add_on = "pa_ccw_daily_add_on"
+        has_awards = has_input_for_period(person.simulation, add_on, period)
+        if period.start.year >= 2024 and has_awards:
+            # A total alone cannot show how much of a child's supplement
+            # the family uses. Keep the pooled base until bills are known.
+            days = person("childcare_attending_days_per_month", year)
+            base = person("pa_ccw_market_rate", period).astype(np.float64) * days
+            capped_expenses = where(
+                spm_unit.any(person(add_on, period) > 0),
+                min_(pre_subsidy_childcare_expenses, spm_unit.sum(base)),
+                capped_expenses,
+            )
         minimum_cents = np.rint(p.min_dept_payment * 100 * WEEKS_IN_YEAR)
         # Manual 305.4.1: the lesser of the provider's rate and the MCCA, for
         # each child. The first whole month under Chapter 3042 is January 2024.
@@ -59,22 +71,14 @@ class pa_ccw(Variable):
             charges = where(inferred, spm_unit.project(remainder), charges)
             maximum = person("pa_ccw_maximum_monthly_payment", period)
             maximum_cents = np.rint(maximum.astype(np.float64) * 100 * MONTHS_IN_YEAR)
-            add_on = "pa_ccw_daily_add_on"
-            reported = has_input_for_period(person.simulation, add_on, period) & (
-                ~np.signbit(person(add_on, period))
-            )
+            reported = has_awards & ~np.signbit(person(add_on, period))
             # A billed sibling outside the age limit contributes zero.
-            # A reported award belongs to its child even if another
-            # child's supplement is unknown.
-            award = (person(add_on, period) > 0) & in_care
+            # One child's award cannot settle a sibling's over-limit bill.
             sibling = person("is_child", year) & ~person("pa_ccw_eligible_child", year)
             known = (
                 (total > 0)
                 & (spm_unit.sum(charges) == total)
-                & (
-                    spm_unit.any(award)
-                    | spm_unit.all((charges <= maximum_cents) | reported | sibling)
-                )
+                & spm_unit.all((charges <= maximum_cents) | reported | sibling)
                 & spm_unit.all(
                     where(
                         in_care,
@@ -84,30 +88,46 @@ class pa_ccw(Variable):
                 )
             )
             child_amount = min_(charges / 100 / MONTHS_IN_YEAR, maximum)
-            # With incomplete bills retain the pooled base, but never lend
-            # another child the unused part of a priced child's award.
-            days = person("childcare_attending_days_per_month", year)
-            base = person("pa_ccw_market_rate", period).astype(np.float64) * days
-            base_cents = np.rint(base * 100 * MONTHS_IN_YEAR)
-            unused = where(
-                award & reports_childcare_charge(person, year),
-                max_(maximum_cents - max_(charges, base_cents), 0),
-                0,
-            )
-            capped_expenses = min_(
-                capped_expenses,
-                maximum_monthly_payment - spm_unit.sum(unused) / 100 / MONTHS_IN_YEAR,
-            )
             covered = spm_unit.sum(child_amount)
             # Section 3042.92(c) applies to each provider. Different types
             # identify separate providers. A positive family copayment has
             # no provider assignment in the inputs.
             provider = person("pa_ccw_provider_type", period)
+            # A combined ceiling equal to two part-time center rates can
+            # represent two different prices. Section 305.4.1 needs both.
+            if has_awards:
+                region = person.household("pa_ccw_region", year)
+                age_group = person("pa_ccw_age_group", period)
+                part_time = select(
+                    [region == r for r in range(1, 20)],
+                    [
+                        getattr(p.rates, f"region_{r}").CENTER[age_group].PART_TIME
+                        for r in range(1, 20)
+                    ],
+                )
+                split_center = (
+                    in_care
+                    & (provider == provider.possible_values.CENTER)
+                    & (person(add_on, period) > 0)
+                    & (
+                        maximum_cents
+                        == np.rint(2 * part_time * days * MONTHS_IN_YEAR * 100)
+                    )
+                )
+                known = known & ~spm_unit.any(split_center)
             payable = np.zeros_like(covered)
             for category in provider.possible_values:
                 amount = spm_unit.sum(child_amount * (provider == category))
                 cents = np.rint(amount * 100 * MONTHS_IN_YEAR)
-                payable += where(cents >= minimum_cents, amount, 0)
+                # With no total, two small bills of the same type do not
+                # establish that any one provider meets the weekly minimum.
+                qualifies = spm_unit.any(
+                    (provider == category)
+                    & (min_(charges, maximum_cents) >= minimum_cents)
+                )
+                payable += where(
+                    (cents >= minimum_cents) & ((total > 0) | qualifies), amount, 0
+                )
             covered = where(copay == 0, payable, covered)
             # A family total of zero is a blank. The charges entered for the
             # children are then the bill, each up to that child's own maximum.
@@ -115,7 +135,7 @@ class pa_ccw(Variable):
             capped_expenses = where(
                 alone,
                 covered,
-                where(known, min_(capped_expenses, covered), capped_expenses),
+                where(known, covered, capped_expenses),
             )
         benefit = max_(capped_expenses - copay, 0)
         # Section 3042.92(c) pays nothing below $5 a week. Compare the year in

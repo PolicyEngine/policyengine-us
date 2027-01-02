@@ -422,9 +422,11 @@
       b: {<<: *tax_b, spm_unit_pre_subsidy_childcare_expenses: 22_400}
     households: {a: *home_a, b: *home_b}
   output:
-    # No second award. A gets 843.60 - 37 * 52 / 12. B's actual bills
-    # are 14,856 and 7,544, both covered, so (22,400 - 37 * 52) / 12.
-    pa_ccw: [683.2667, 1706.3333]
+    # A omits the pupil's award (plan 4.3.3). B omits both prices
+    # (manual 305.4.1). Both keep (11688 + 7723.20 - 37 * 52) / 12.
+    # An explicit zero would give A (2400 + 7723.20 - 37 * 52) / 12.
+    # Entering 14856 and 7544 would give B (22400 - 37 * 52) / 12.
+    pa_ccw: [1457.2667, 1457.2667]
 
 # Manual 305.4.1. With no copayment the annual limits are
 # (48.70 + 13.20) * 240 = 14,856 and 32.18 * 240 = 7,723.20.
@@ -484,3 +486,71 @@
   output:
     # (min(total - 3000, 14856) + 3000) / 12
     pa_ccw: [1487.9992, 1488.0000, 1488.0000]
+
+- name: Care case, two centers share a toddler's bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *residual
+    people:
+      <<: *partial
+      toddler:
+        <<: *toddler
+        pre_subsidy_childcare_expenses: 19_699.20
+        pa_ccw_daily_add_on: {2026-01: 33.37, 2026-02: 33.38, 2026-03: 33.39}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 22_699.20}
+  output:
+    # 48.70 + 33.38 = 2 * 41.04. Manual 305.4.1 gives
+    # (5 + min(77.08, 41.04)) * 240 + 3000 = 14049.60 or
+    # (41.04 + 41.04) * 240 + 3000 = 22699.20. Prices are inseparable.
+    # Either side, (min(19699.20, (48.70 + extra) * 240) + 3000) / 12.
+    # At equality keep (11688 + 7723.20) / 12.
+    pa_ccw: {2026-01: 1891.4000, 2026-02: 1617.6000, 2026-03: 1891.6000}
+
+- name: Care case, a school bill in one home cannot price the other home's care.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *missing_toddler
+      a3: *priced_pupil
+      b1: *mother
+      b2: *missing_toddler
+      b3: {<<: *unpriced, pa_ccw_daily_add_on: 0}
+    tax_units: {a: *tax_a, b: *tax_b}
+    spm_units:
+      a: {<<: *tax_a, spm_unit_pre_subsidy_childcare_expenses: 23_000}
+      b: {<<: *tax_b, spm_unit_pre_subsidy_childcare_expenses: 23_000}
+    households:
+      a: {<<: *home_a, is_homeless: true}
+      b: {<<: *home_b, is_homeless: true}
+  output:
+    # A gets (min(23000 - 3000, 14856) + 3000) / 12. B could have
+    # the same bills or 15000 and 8000, giving 14856 + 7723.20.
+    # With neither price B retains (11688 + 7723.20) / 12.
+    pa_ccw: [1488.0000, 1617.6000]
+
+- name: Care case, school evening award unknown, absent or reported.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *residual
+    people:
+      mother: *mother
+      toddler:
+        <<: *cheap
+        pre_subsidy_childcare_expenses: 2_000
+        pa_ccw_daily_add_on: {2026-01: 13.20, 2026-02: 13.20, 2026-03: 13.20}
+      pupil:
+        <<: *unpriced
+        pre_subsidy_childcare_expenses: 9_500
+        pa_ccw_daily_add_on: {2026-02: 0, 2026-03: 8.045}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 11_500}
+  output:
+    # Plan 4.3.3. January keeps 11500 / 12. February pays
+    # (2000 + min(9500, 7723.20)) / 12. March pays
+    # (2000 + min(9500, 32.18 * 1.25 * 240)) / 12.
+    pa_ccw: {2026-01: 958.3333, 2026-02: 810.2667, 2026-03: 958.3333}

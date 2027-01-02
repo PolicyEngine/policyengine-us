@@ -408,7 +408,9 @@
       toddler: {<<: *center, pre_subsidy_childcare_expenses: 208}
       pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 208}
   output:
-    pa_ccw: 34.6667  # (208 + 208) / 12, one provider above 260.
+    # Section 3042.92(c). One center would get (208 + 208) / 12 = 34.6667.
+    # No provider ID distinguishes two centers, each below 5 * 52 = 260.
+    pa_ccw: 0.0000  # Keep the no-total result for these identical entries.
 
 # Under 3042.33 each parent must work 20 hours absent another activity.
 - name: Erie repair, dependent second parent with no work and no total.
