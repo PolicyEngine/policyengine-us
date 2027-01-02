@@ -1,0 +1,193 @@
+- name: Only child turns 13 in July with employer care benefits in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000, dependent_care_employer_benefits: 2_500}
+      child: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000}
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # Section 129: min(2,500, 6,000, 10,500, 60,000).
+    dependent_care_assistance_exclusion: 2_500.0000
+    cdcc_limit: 5_500.0000  # 8,000 - 2,500.
+    cdcc: 1_750.0000  # 50% x min(5,500, 6,000 - 2,500).
+
+- name: Only child turns 13 in July with employer care benefits in 2026
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000, dependent_care_employer_benefits: 2_500}
+      child: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000}
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # Section 129: min(2,500, 6,000, 7,500, 60,000).
+    dependent_care_assistance_exclusion: 2_500.0000
+    cdcc_limit: 500.0000  # 3,000 - 2,500.
+    cdcc: 175.0000  # 35% x min(500, 6,000 - 2,500).
+
+- name: Noncustodial claimant and cousin each have no qualifying child in 2021
+  period: 2021
+  input:
+    people:
+      a: {age: 36, employment_income: 60_000}
+      child: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      b: {age: 36, employment_income: 60_000}
+      cousin: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000, is_related_to_head_or_spouse: false}
+    families:
+      first: {members: [a, child]}
+      second: {members: [b, cousin]}
+    spm_units:
+      first: {members: [a, child]}
+      second: {members: [b, cousin]}
+    tax_units:
+      first: {members: [a, child], tax_unit_childcare_expenses: 6_000}
+      second: {members: [b, cousin], tax_unit_childcare_expenses: 6_000}
+    households:
+      first: {members: [a, child], state_code: TX}
+      second: {members: [b, cousin], state_code: TX}
+  output:
+    # Sections 21(e)(5) and 152(c)(2): 50% x min(6,000, 0 x 8,000) each.
+    cdcc: [0.0000, 0.0000]
+
+- name: Only the qualifying July child allows a benefit exclusion in 2026
+  period: 2026
+  input:
+    people:
+      a: {age: 36, employment_income: 60_000}
+      child: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      b: {age: 36, employment_income: 60_000}
+      cousin: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000, is_related_to_head_or_spouse: false}
+      c: {age: 36, employment_income: 60_000, dependent_care_employer_benefits: 2_500}
+      resident: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 6_000}
+    families:
+      first: {members: [a, child]}
+      second: {members: [b, cousin]}
+      third: {members: [c, resident]}
+    spm_units:
+      first: {members: [a, child]}
+      second: {members: [b, cousin]}
+      third: {members: [c, resident]}
+    tax_units:
+      first: {members: [a, child], tax_unit_childcare_expenses: 6_000}
+      second: {members: [b, cousin], tax_unit_childcare_expenses: 6_000}
+      third: {members: [c, resident], tax_unit_childcare_expenses: 6_000, dependent_care_assistance_qualified_expenses: 6_000}
+    households:
+      first: {members: [a, child], state_code: TX}
+      second: {members: [b, cousin], state_code: TX}
+      third: {members: [c, resident], state_code: TX}
+  output:
+    # No qualifying person for the first two. Third excludes min(2,500, 6,000, 7,500, 60,000).
+    dependent_care_assistance_exclusion: [0.0000, 0.0000, 2_500.0000]
+    cdcc: [0.0000, 0.0000, 175.0000]  # 35% x 0, 0 and min(3,000, 6,000) less 2,500.
+
+- name: Only the younger child counts beside a nonresident child or a cousin in 2026
+  period: 2026
+  input:
+    people:
+      a: {age: 36, employment_income: 60_000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      child: {age: 13, social_security_birth_month: 7, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      b: {age: 36, employment_income: 60_000}
+      sibling: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      cousin: {age: 13, social_security_birth_month: 7, is_related_to_head_or_spouse: false}
+    families:
+      first: {members: [a, younger, child]}
+      second: {members: [b, sibling, cousin]}
+    spm_units:
+      first: {members: [a, younger, child]}
+      second: {members: [b, sibling, cousin]}
+    tax_units:
+      first: {members: [a, younger, child], tax_unit_childcare_expenses: 6_000}
+      second: {members: [b, sibling, cousin], tax_unit_childcare_expenses: 6_000}
+    households:
+      first: {members: [a, younger, child], state_code: TX}
+      second: {members: [b, sibling, cousin], state_code: TX}
+  output:
+    cdcc_limit: [3_000.0000, 3_000.0000]  # One qualifying child x $3,000 each.
+    cdcc: [1_050.0000, 1_050.0000]  # 35% x min(6,000, 3,000) each.
+
+- name: Only the July birthday at age 13 adds a person to the annual count
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000}
+      younger: {age: 12, social_security_birth_month: 7}
+      turning: {age: 13, social_security_birth_month: 7}
+      older: {age: 14, social_security_birth_month: 7}
+    tax_units:
+      unit: {members: [parent, younger, turning, older]}
+  output:
+    # Section 21(b)(1)(A): age 12 already counts and age 14 was never under 13.
+    cdcc_child_turning_13: [false, false, true, false]
+    cdcc_limit: 6_000.0000  # (1 annual + 1 part-year) x $3,000.
+
+- name: Full-year student spouse and two qualifying children in 2021
+  period: 2021
+  input:
+    people:
+      worker: {age: 36, employment_income: 60_000}
+      student: {age: 35, is_full_time_student: true}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 13, social_security_birth_month: 7}
+    tax_units:
+      unit: {members: [worker, student, younger, older], tax_unit_childcare_expenses: 6_000}
+  output:
+    cdcc: 3_000.0000  # Section 21(d)(2): 50% x min(6,000, 12 x 500).
+
+- name: Five months as a student with the lesser earnings entered in 2021
+  period: 2021
+  input:
+    people:
+      worker: {age: 36, employment_income: 60_000}
+      student: {age: 35, is_full_time_student: true}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 13, social_security_birth_month: 7}
+    tax_units:
+      unit:
+        members: [worker, student, younger, older]
+        tax_unit_childcare_expenses: 6_000
+        min_head_spouse_earned: 2_500  # 5 x $500 under section 21(d)(2).
+  output:
+    cdcc: 1_250.0000  # 50% x min(6,000, 2,500).
+
+- name: Student household reports employer benefits without qualified expenses in 2021
+  period: 2021
+  input:
+    people:
+      worker: {age: 36, employment_income: 60_000, dependent_care_employer_benefits: 2_000}
+      student: {age: 35, is_full_time_student: true}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 13, social_security_birth_month: 7}
+    tax_units:
+      unit: {members: [worker, student, younger, older], tax_unit_childcare_expenses: 6_000}
+  output:
+    # With no exclusion established, 50% x min(6,000, 12 x 500).
+    cdcc: 3_000.0000
+
+- name: Student household reports qualified expenses for the employer benefits in 2021
+  period: 2021
+  input:
+    people:
+      worker: {age: 36, employment_income: 60_000, dependent_care_employer_benefits: 2_000}
+      student: {age: 35, is_full_time_student: true}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      older: {age: 13, social_security_birth_month: 7}
+    tax_units:
+      unit:
+        members: [worker, student, younger, older]
+        tax_unit_childcare_expenses: 6_000
+        dependent_care_assistance_qualified_expenses: 6_000
+  output:
+    dependent_care_assistance_exclusion: 2_000.0000  # min(2,000, 6,000, 10,500, 3,000).
+    cdcc: 2_000.0000  # 50% x min(6,000 - 2,000, 12 x 500).
