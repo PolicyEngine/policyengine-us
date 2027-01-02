@@ -35,8 +35,8 @@ class mn_ccap_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Minnesota CCAP based on income"
     documentation = (
-        "The monthly model applies the October 13, 2025 entry and renewal limits and "
-        "the October 12, 2026 income limits for their full October months."
+        "The monthly model applies the October 13, 2025 and October 12, 2026 "
+        "entry, renewal and continuing limits for their full October months."
     )
     definition_period = MONTH
     defined_for = StateCode.MN
