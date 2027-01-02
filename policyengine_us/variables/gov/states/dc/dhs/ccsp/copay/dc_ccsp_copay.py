@@ -90,7 +90,8 @@ def family_fees(spm_unit, period, parameters, fees):
     result = where(person.spm_unit.any(reported & members), 0, fees)
     settled, _ = caregiver_matches(person, period, caregiver)
     # Neither parent should be assessed again without the other (§2.5.5).
-    remaining = caregiver & separate & settled & ~shared_only_child(person, period)
+    shared = shared_only_child(person, period, caregiver)
+    remaining = caregiver & separate & settled & ~shared
     if not remaining.any():
         return result
 

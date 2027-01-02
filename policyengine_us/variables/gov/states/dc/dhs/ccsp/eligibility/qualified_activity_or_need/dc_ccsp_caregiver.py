@@ -81,12 +81,13 @@ def _spouse_of(person, period, selected):
     )
 
 
-def shared_only_child(person, period):
-    # Both counts identify the same child even if one adult is a dependent.
+def shared_only_child(person, period, caregiver):
+    # A grandparent's count may refer to the adult parent. Only combine
+    # adults already identified as caregivers, including dependent parents.
     year = period.this_year
     child = person("is_child", year)
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
-    parent = ~child & (person("own_children_in_household", year) == 1)
+    parent = caregiver & ~child & (person("own_children_in_household", year) == 1)
     return (
         (person.household.nb_persons() == 3)
         & (person.spm_unit.sum(parent) == 2)
@@ -121,8 +122,6 @@ def _parent_by_count(person, period, child):
         outside_care += (gap >= PARENT_AGE_GAP) & ~named & ~in_care
         possible_children += (gap >= POSSIBLE_CHILD_AGE_GAP) & ~named & ~in_care
     covers_everybody = (own_children >= younger) & (remaining > outside_care)
-    if period.start >= (2024, 10, 1):
-        covers_everybody |= shared_only_child(person, period) & (remaining > 0)
     return person.spm_unit.any(child) & (
         (covers_everybody & has_open_child) | (remaining > possible_children)
     )
