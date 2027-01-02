@@ -117,6 +117,34 @@ def annual_family_income(spm_unit, period, members, sources):
     return annual_family_cents(spm_unit, period, members, sources) / 100
 
 
+def family_countable_income(spm_unit, period, parameters):
+    """Restore income only for families missing a monthly entry."""
+    name = "dc_ccsp_countable_income"
+    income = spm_unit(name, period)
+    if not has_input_for_period(spm_unit.simulation, name, period):
+        return income
+    entered = reported(spm_unit, name, period)
+    if entered.all():
+        return income
+    sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
+    person = spm_unit.members
+    child = children_in_care(person, period)
+    filer = person.tax_unit.any(child) & person("is_tax_unit_head_or_spouse", period)
+    linked = child | _spouse_of(person, period, filer) | filer
+    known = linked.copy()
+    for parent in co_resident_parent_indices(person, period):
+        known[parent[linked & (parent >= 0)]] = True
+        known |= (parent >= 0) & linked[parent]
+    # A separately filing adult could be the applicant's grown child or
+    # the child's other parent. Keep the original income until IDs settle it.
+    unlinked = (
+        person.spm_unit.any(child) & ~known & ~person("is_child", period.this_year)
+    )
+    if unlinked.any():
+        entered |= spm_unit.any(unlinked & (add(person, period, sources) != 0))
+    return where(entered, income, add(spm_unit, period, sources))
+
+
 def adjusted_standards(spm_unit, period, parameters):
     """Annual amounts for smaller families. Keep the original monthly tests elsewhere."""
     members = family_members(spm_unit, period)
@@ -140,7 +168,7 @@ def adjusted_standards(spm_unit, period, parameters):
 def fee_ratio(person, period, parameters):
     unit = person.spm_unit.reference_entity
     if not current_family_rules(period):
-        income = unit("dc_ccsp_countable_income", period)
+        income = family_countable_income(unit, period, parameters)
         return unit.project(income / unit("spm_unit_fpg", period))
 
     year = period.this_year
@@ -155,8 +183,10 @@ def fee_ratio(person, period, parameters):
     sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
     cents = annual_family_cents(unit, period, members, sources)
     if has_input_for_period(unit.simulation, "dc_ccsp_countable_income", period):
-        monthly = unit("dc_ccsp_countable_income", period).astype(np.float64)
-        cents = where(monthly != 0, np.rint(monthly * 100) * 12, cents)
+        monthly = family_countable_income(unit, period, parameters).astype(np.float64)
+        # Keep annual precision for restored income, even at a row boundary.
+        entered = reported(unit, "dc_ccsp_countable_income", period)
+        cents = where(entered | (monthly == 0), np.rint(monthly * 100) * 12, cents)
 
     # The scale prints the top income of each row, 150% of the guideline for
     # the last row without a fee. A cent more belongs to the next row, so
