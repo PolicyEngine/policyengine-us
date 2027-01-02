@@ -1,3 +1,13 @@
+## [2.306.78] - 2027-01-02
+
+### Fixed
+
+- Enter Minnesota Supplemental Aid facility stays by month with `is_in_medicaid_facility` or `mn_msa_living_arrangement: MEDICAID_FACILITY`. On discharge enter false, or the home arrangement if using the latter. In a month of care a couple arrangement counts for neither spouse. It counts again once both are home. In the year of a stay, an arrangement entered in the resident's SPM unit counts until the next one for the same person or couple, even if somebody else's entry comes later. In that year, nobody in the resident's SPM unit needs a separate arrangement entry unless people of another SPM unit share the home. A spouse left at home with somebody else of their SPM unit, such as an adult child, counts as living with others. In 2026 this removes $1,122 in excess aid for a December-only stay after sharing a home and restores up to $1,224 for a resident with a younger spouse at home. During a stay that SSI's own facility entries don't record, in a home whose arrangement is known, each spouse's basic payment counts only their own income. The gross income limit still adds up two spouses who could both get the aid. `ssi_temporary_institutionalization_applies` keeps the home amount in each month for which it is entered. It belongs to certified stays of at most three months.
+
+  Set `mn_msa_received_since_before_1994` for both continuously eligible spouses. For 2012–2018 this adds $180 a year for couples on SSI who live alone, or up to $3,156 for couples who live with others while SSI pays its reduced rate. Corrected 2012–2023 facility allowances add $384 in 2023 for a full year on facility SSI. One question remains for residents without SSI: House Research omits the statutory $20 and $65 exclusions.
+- Apply January home-equity limits for annual Medicaid long-term care in Texas, Delaware and Wyoming from 2026, except for homes on farm land. From 2026, in every state, a spouse or qualifying child entered as living in the home, a granted hardship waiver or unbroken coverage since before 2006 lifts the limit if the exception holds in January. A qualifying child on another person's tax return counts when a parent ID names the owner, or when the owner's reported child count must include a qualifying child at least 12 years younger than the owner. The child's age is the one entered for the year. If an owner on another person's tax return lives with a child who may be theirs, and no entry settles that, the limit stays at the federal maximum, $1,130,000 in 2026. Two parent IDs for the child, a child count of 0 or the family exception itself settle it.
+
+
 ## [2.306.77] - 2027-01-02
 
 ### Changed
