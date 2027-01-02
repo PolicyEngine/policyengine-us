@@ -8,11 +8,12 @@ class vt_ccfap_child_support_paid(Variable):
     definition_period = MONTH
     defined_for = StateCode.VT
     unit = USD
-    label = "Monthly Vermont CCFAP child support paid to another household"
+    label = "Calculated monthly Vermont CCFAP child support paid to another household"
     documentation = (
-        "Regular child support paid to another household. Enter a verified "
-        "monthly amount directly, or use the scheduled or payment history "
-        "inputs under CDD.1110 from February 2026."
+        "For the payer, enter vt_ccfap_child_support_verified_monthly, which "
+        "can count before February 2026. From February 2026, use a payment "
+        "schedule such as vt_ccfap_child_support_paid_weekly or enter both "
+        "vt_ccfap_child_support_history_total and vt_ccfap_child_support_history_months."
     )
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10",
@@ -58,7 +59,8 @@ class vt_ccfap_child_support_verified_monthly(Variable):
     documentation = (
         "Verified monthly amount of regular child support paid to another "
         "household. A nonzero amount replaces schedule or history calculations "
-        "for this person."
+        "for this person. Enter $500 for one month or $6,000 for a year of "
+        "$500 monthly payments. Verified amounts can count before February 2026."
     )
 
 
@@ -69,7 +71,11 @@ class vt_ccfap_child_support_paid_weekly(Variable):
     unit = USD
     quantity_type = STOCK
     label = "Weekly scheduled Vermont CCFAP child support payment"
-    documentation = "Total amount per week of regular support paid to other households."
+    documentation = (
+        "Enter the weekly amount, even for a full year. Schedules count from "
+        "February 2026. For families with different partial-year payment dates, "
+        "calculate separately or enter each month explicitly for each payer."
+    )
 
 
 class vt_ccfap_child_support_paid_biweekly(Variable):
@@ -103,7 +109,8 @@ class vt_ccfap_child_support_paid_monthly(Variable):
     unit = USD
     label = "Monthly scheduled Vermont CCFAP child support payment"
     documentation = (
-        "Total amount per month of regular support paid to other households."
+        "Enter $500 for one month or $6,000 for a year of $500 monthly payments "
+        "to other households. Scheduled payments count from February 2026."
     )
 
 

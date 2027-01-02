@@ -61,6 +61,11 @@ class ct_tfa_member(Variable):
         # A child whose parent nobody entered can be the filer's own.
         unlinked_child = person("ct_tfa_child", period) & ~has_parent_ids(person, year)
         filer = person("is_tax_unit_head_or_spouse", year)
+        # When the grandmother claims the child, a separate filer's link
+        # to her own mother cannot distinguish a mother from an older sister.
+        # Identify the mother with the child's parent_1_id or parent_2_id,
+        # her positive own_children_in_household, or ct_tfa_role set to
+        # PARTICIPATING_CARETAKER for the months she participates.
         # One family's is_parent entry reads as false for all others, so
         # look at the links and the child count, too.
         protected = (
@@ -88,5 +93,9 @@ class ct_tfa_unit_size(Variable):
     reference = "https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-state-plan-2024---2026---41524-amendment.pdf#page=11"
 
     def formula(spm_unit, period, parameters):
+        # The standalone standards predate both federal TANF age limits.
+        return spm_unit("spm_unit_size", period.this_year)
+
+    def formula_2010_07_01(spm_unit, period, parameters):
         excluded = spm_unit.sum(~spm_unit.members("ct_tfa_member", period))
         return max_(0, spm_unit("spm_unit_size", period.this_year) - excluded)

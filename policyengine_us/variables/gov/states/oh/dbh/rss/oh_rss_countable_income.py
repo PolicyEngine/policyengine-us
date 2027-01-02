@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
+    ssi_need_based_pension,
+)
 
 
 class oh_rss_countable_income(Variable):
@@ -52,19 +55,28 @@ class oh_rss_countable_income(Variable):
         # They apply once per couple. SSI is needs-based income and does not
         # receive the general $20 disregard (D)(2)(l), except from August 2016
         # through May 2018, when 5160:1-5-01(E)(6) had no exception for SSI.
+        # (D)(2)(l) also denies the $20 exclusion to federally funded VA
+        # pensions based on need under 20 CFR 416.1124(c)(12).
         covers_ssi = parameters(
             period
         ).gov.states.oh.dbh.rss.general_exclusion_covers_ssi
+        pension = ssi_need_based_pension(person, period)
+        pension = where(
+            couple, _ssi_couple_total(person, period.this_year, pension), pension
+        )
+        # From August 2016 through May 2018 the $20 covered need-based SSI as well.
+        pension = where(covers_ssi, 0, pension)
         ssi_with_exclusion = where(covers_ssi, federal_ssi, 0)
         countable = (
             _apply_ssi_exclusions(
                 earned * MONTHS_IN_YEAR,
-                (unearned + ssi_with_exclusion) * MONTHS_IN_YEAR,
+                (unearned - pension + ssi_with_exclusion) * MONTHS_IN_YEAR,
                 parameters,
                 period,
             )
             / MONTHS_IN_YEAR
             + federal_ssi
+            + pension
             - ssi_with_exclusion
         )
         # NOTE: 5160:1-5-01(E)(2) determines a couple's eligibility

@@ -66,18 +66,18 @@
       tax_unit:
         # 1 child, earnings 20,000, R&TC 17052(o): 0.85 x (6.33% x 12,199 -
         # 3.54% x (20,000 - 12,199)) = 421.64. The 2026 table prints $422.
-        ca_eitc: 421.64
-        # Child age 3, earnings below 28,351.35 -> full 1,229.16.
-        ca_yctc: 1_229.16
-        # Former foster youth head age 24 -> full 1,229.16.
-        ca_foster_youth_tax_credit: 1_229.16
-        # Refundable stack: 421.64 + 1,229.16 + 1,229.16 = 2,879.96.
-        ca_refundable_credits: 2_879.96
+        ca_eitc: 422
+        # Child age 3, earnings below 28,357 -> full 1,229.
+        ca_yctc: 1_229
+        # Former foster youth head age 24 -> full 1,229.
+        ca_foster_youth_tax_credit: 1_229
+        # Refundable stack: 422 + 1,229 + 1,229 = 2,880.
+        ca_refundable_credits: 2_880
         # HOH taxable = 20,000 - 11,800 = 8,200 -> tax 82.00; exemption
         # credits 649.00 cap it to 0.
         ca_income_tax_before_refundable_credits: 0.0
-        # Refundable credits push CA income tax negative: 0 - 2,879.96.
-        ca_income_tax: -2_879.96
+        # Refundable credits push CA income tax negative: 0 - 2,880.
+        ca_income_tax: -2_880
 - name: ca_credits_nonrefundable_capped_renter_family (ca)
   period: 2026
   absolute_error_margin: 0.1
@@ -158,9 +158,9 @@
       tax_unit:
         # 1 child, joint earnings 30,000, R&TC 17052(o): 0.85 x (6.33% x 12,199 -
         # 3.54% x (30,000 - 12,199)) = 120.74. The 2026 table prints $121.
-        ca_eitc: 120.74
-        # Child age 4: 1,229.16 - (30,000 - 28,351.35) / 100 x 21.71 = 871.24.
-        ca_yctc: 871.24
+        ca_eitc: 121
+        # Child age 4. 1,229 - (30,000 - 28,357) / 100 x 21.58 = 874.44 to cents.
+        ca_yctc: 874.44
         # Joint AGI 30,000 under the 111,660 cap with rent -> 120.
         ca_renter_credit: 120.0
         # Federal CDCC is 0 (federal taxable income is 0 -> liability cap),
@@ -173,6 +173,6 @@
         # 927.00 nonrefundable stack caps it at 0 (renter credit partially
         # wasted).
         ca_income_tax_before_refundable_credits: 0.0
-        # Refundable stack still pays out: 120.74 + 871.24 = 991.98.
-        ca_refundable_credits: 991.98
-        ca_income_tax: -991.98
+        # 121 + 874.44 = 995.44 refundable, so tax is 0 - 995.44.
+        ca_refundable_credits: 995.44
+        ca_income_tax: -995.44

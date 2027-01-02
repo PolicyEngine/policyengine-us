@@ -1,3 +1,4 @@
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wv.tax.income.credits.sctc.wv_sctc_eligible import (
@@ -37,6 +38,28 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
     def formula(tax_unit, period, parameters):
         tax_unit_fpg = tax_unit("tax_unit_fpg", period)
         return _qualifies_for_heptc(tax_unit, period, parameters, tax_unit_fpg)
+
+    def formula_2012_01_01(tax_unit, period, parameters):
+        # W. Va. Code 11-21-23(h)(2) counts the family unit residing in the home.
+        family_size = _family_unit_size(tax_unit, period)
+        state_group = tax_unit.household("state_group_str", period)
+        guideline = where(
+            family_size == tax_unit("tax_unit_size", period),
+            tax_unit("tax_unit_fpg", period),
+            fpg(family_size, state_group, period, parameters),
+        )
+        qualifies = _qualifies_for_heptc(tax_unit, period, parameters, guideline)
+        # W. Va. Code 11-21-23(g): from 2012 no credit for a homestead owned
+        # in part by a person who is not a low income person.
+        co_owner_bar = tax_unit("wv_heptc_co_owner_over_income_limit", period)
+        # W. Va. Code 11-21-23(e) bars filers subject to federal AMT.
+        try:
+            amt = tax_unit("alternative_minimum_tax", period)
+        except ParameterNotFoundError:
+            # Early returns can supply AGI but lack federal parameters needed
+            # to compute AMT. Preserve eligibility unless AMT is established.
+            return qualifies & ~co_owner_bar
+        return qualifies & (amt == 0) & ~co_owner_bar
 
     def formula_2025_01_01(tax_unit, period, parameters):
         # W. Va. Code 11-21-23(h)(2) counts the family unit residing in the home.

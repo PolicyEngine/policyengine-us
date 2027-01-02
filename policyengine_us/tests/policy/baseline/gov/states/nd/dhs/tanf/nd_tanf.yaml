@@ -1717,3 +1717,566 @@
     # $1,900 - $513 - $523 - $200 = $664, and $739 - $664 = $75. Without the $200
     # his $864 is above the standard of $739.
     nd_tanf: [75, 0]
+
+- name: Only court-ordered payments reduce grant income when the amount is known.
+  period: 2026-04
+  input:
+    people:
+      # A written separation agreement alone is not a court order.
+      a: &agreement_payer
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        alimony_expense: {2026: 1_200}
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      ac: &child {age: {2026: 3}}
+      b: &mixed
+        <<: *agreement_payer
+        child_support_expense: {2026: 600}
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100,
+           2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      bc: *child
+      c:
+        <<: *mixed
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 150, 2026-02: 150, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150,
+           2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
+      cc: *child
+      d: {age: {2026: 40}, employment_income_before_lsr: {2026: 9_600}, alimony_expense: {2026: 1_200}}
+      dc: *child
+    spm_units:
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+      three: {members: [c, cc]}
+      four: {members: [d, dc]}
+    tax_units:
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+      three: {members: [c, cc]}
+      four: {members: [d, dc]}
+    households:
+      one: {members: [a, ac], state_code: {2026: ND}}
+      two: {members: [b, bc], state_code: {2026: ND}}
+      three: {members: [c, cc], state_code: {2026: ND}}
+      four: {members: [d, dc], state_code: {2026: ND}}
+  output:
+    # $739 - ($800 - $216) / 2 = $447, plus $0, $100 or $150.
+    # Unknown status keeps the single-payment deduction of $100.
+    nd_tanf: [447, 547, 597, 547]
+
+- name: Work care after the worker has exhausted the disregard
+  period: 2026
+  input: &nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800, nd_tanf_disregard_months_used: 12}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: 1_800
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # 3 * ($739 - $657) + 9 * ($739 - $657 + $150).
+    nd_tanf: 2_334
+
+- name: Without participation history the calendar still sets the disregard
+  period: 2026
+  input:
+    <<: *nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800}
+      child: {age: 8}
+  output:
+    # 6 * $410 + 3 * $311 + 3 * $246 + 9 * $150.
+    nd_tanf: 5_481
+
+- name: A yearly default leaves April as the only month without CCAP
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED, 2026-04: PAYS_NOTHING}
+  output:
+    # $739 - $365 + $120 in April only. CCAP covers 11 * $120.
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+    nd_child_care_subsidies: {2026: 1_320}
+
+- name: Yearly CCAP answers and defaults are separate for each family
+  period: 2026-04
+  input: &nd_mixed_year
+    people: *nd_three_families
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+    spm_units:
+      april: &nd_april_only
+        <<: *nd_bill_of_120
+        members: [parent1, child1]
+        nd_tanf_ccap_pays_for_care: {2026-04: PAYS_NOTHING, 2026: NOT_STATED}
+      never: &nd_never
+        <<: *nd_bill_of_120
+        members: [parent2, child2]
+        nd_tanf_ccap_pays_for_care: {2026: PAYS_NOTHING}
+      modeled: &nd_modeled
+        <<: *nd_bill_of_120
+        members: [parent3, child3]
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED}
+  output:
+    nd_child_care_subsidies: {2026: [1_320, 0, 1_440]}
+    nd_tanf:
+      2026-04: [494, 494, 374]
+      2026-05: [374, 494, 374]
+
+- name: Reversing the families leaves each CCAP answer with its family
+  period: 2026-04
+  input:
+    <<: *nd_mixed_year
+    spm_units:
+      modeled: *nd_modeled
+      never: *nd_never
+      april: *nd_april_only
+  output:
+    nd_child_care_subsidies: {2026: [1_440, 0, 1_320]}
+    nd_tanf:
+      2026-04: [374, 494, 494]
+      2026-05: [374, 494, 374]
+
+- name: Yearly disregard counts advance from the months used before January
+  period: 2026
+  input:
+    people:
+      p0: {<<: &worker900 {age: 30, employment_income_before_lsr: 10_800}, nd_tanf_disregard_months_used: 0}
+      c0: &eight_nd {age: 8}
+      p1: {<<: *worker900, nd_tanf_disregard_months_used: 1}
+      c1: *eight_nd
+      p3: {<<: *worker900, nd_tanf_disregard_months_used: 3}
+      c3: *eight_nd
+      p5: {<<: *worker900, nd_tanf_disregard_months_used: 5}
+      c5: *eight_nd
+      p6: {<<: *worker900, nd_tanf_disregard_months_used: 6}
+      c6: *eight_nd
+      p9: {<<: *worker900, nd_tanf_disregard_months_used: 9}
+      c9: *eight_nd
+      p11: {<<: *worker900, nd_tanf_disregard_months_used: 11}
+      c11: *eight_nd
+      p12: {<<: *worker900, nd_tanf_disregard_months_used: 12}
+      c12: *eight_nd
+      p13: {<<: *worker900, nd_tanf_disregard_months_used: 13}
+      c13: *eight_nd
+      unknown: {<<: *worker900, nd_tanf_disregard_months_used: -1}
+      c14: *eight_nd
+      omitted: *worker900
+      c15: *eight_nd
+    spm_units:
+      zero: {members: &m0 [p0, c0]}
+      one: {members: &m1 [p1, c1]}
+      three: {members: &m3 [p3, c3]}
+      five: {members: &m5 [p5, c5]}
+      six: {members: &m6 [p6, c6]}
+      nine: {members: &m9 [p9, c9]}
+      eleven: {members: &m11 [p11, c11]}
+      twelve: {members: &m12 [p12, c12]}
+      thirteen: {members: &m13 [p13, c13]}
+      fallback: {members: &m14 [unknown, c14]}
+      blank: {members: &m15 [omitted, c15]}
+    tax_units:
+      t0: {members: *m0}
+      t1: {members: *m1}
+      t3: {members: *m3}
+      t5: {members: *m5}
+      t6: {members: *m6}
+      t9: {members: *m9}
+      t11: {members: *m11}
+      t12: {members: *m12}
+      t13: {members: *m13}
+      t14: {members: *m14}
+      t15: {members: *m15}
+    households:
+      h0: {members: *m0, state_code: ND}
+      h1: {members: *m1, state_code: ND}
+      h3: {members: *m3, state_code: ND}
+      h5: {members: *m5, state_code: ND}
+      h6: {members: *m6, state_code: ND}
+      h9: {members: *m9, state_code: ND}
+      h11: {members: *m11, state_code: ND}
+      h12: {members: *m12, state_code: ND}
+      h13: {members: *m13, state_code: ND}
+      h14: {members: *m14, state_code: ND}
+      h15: {members: *m15, state_code: ND}
+  output:
+    # $739 less 50%, 65%, 75% or all of $657 gives $410, $311, $246 or $82.
+    nd_tanf: [4_131, 3_803, 3_147, 2_491, 2_163, 1_476, 1_148, 984, 984, 4_131, 4_131]
+
+- name: Yearly disregard counts resume after a single override in either order
+  period: 2026
+  input:
+    people:
+      a: {age: 30, nd_tanf_disregard_months_used: {2026: 5, 2026-02: 0}}
+      b: {age: 30, nd_tanf_disregard_months_used: {2026-02: 0, 2026: 5}}
+      c: {age: 30, nd_tanf_disregard_months_used: -1}
+    households:
+      home: {members: [a, b, c], state_code: ND}
+  output:
+    nd_tanf_disregard_months_used:
+      2026-01: [5, 5, -1]
+      2026-02: [0, 0, -1]
+      2026-03: [7, 7, -1]
+      2026-12: [16, 16, -1]
+
+- name: ND annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75, child_support_received: 15_161}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16, child_support_for_beneficiary: 15_161}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    # $697 × 3 = $2,091. From April, $15,161 / 12 exceeds the grant.
+    nd_tanf: 2_091
+
+- name: ND annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16, child_support_received: 15_161}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    # $697 × 3 = $2,091. From April, $15,161 / 12 exceeds the grant.
+    nd_tanf: 2_091
+
+- name: North Dakota leaves mixed support with the SSI parent when one beneficiary is outside the grant
+  period: 2026
+  input: &nd_support_family
+    people:
+      parent:
+        age: 67
+        child_support_received: 8_640
+        nd_tanf_excluded_child_support: &nd_monthly_360
+          2026-01: 360
+          2026-02: 360
+          2026-03: 360
+          2026-04: 360
+          2026-05: 360
+          2026-06: 360
+          2026-07: 360
+          2026-08: 360
+          2026-09: 360
+          2026-10: 360
+          2026-11: 360
+          2026-12: 360
+      child: &nd_supported_child {age: 11, child_support_for_beneficiary: 4_320}
+      sibling: &nd_ssi_sibling {age: 5, meets_ssi_disability_criteria: true, child_support_for_beneficiary: 4_320}
+    tax_units:
+      unit: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: ND}
+  output:
+    # The annual shares do not identify who receives the excluded amount.
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota excludes all support for the participating child when entered for that child
+  period: 2026
+  input:
+    <<: *nd_support_family
+    people:
+      parent: &nd_support_parent {age: 67, child_support_received: 8_640}
+      child:
+        <<: *nd_supported_child
+        nd_tanf_child_support_received: *nd_monthly_360
+        nd_tanf_excluded_child_support: *nd_monthly_360
+      sibling:
+        <<: *nd_ssi_sibling
+        nd_tanf_child_support_received: *nd_monthly_360
+  output:
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota counts half of the participating child's support from April
+  period: 2026
+  input:
+    <<: *nd_support_family
+    people:
+      parent: *nd_support_parent
+      child:
+        <<: *nd_supported_child
+        nd_tanf_child_support_received: *nd_monthly_360
+        nd_tanf_excluded_child_support: &nd_monthly_180
+          2026-01: 180
+          2026-02: 180
+          2026-03: 180
+          2026-04: 180
+          2026-05: 180
+          2026-06: 180
+          2026-07: 180
+          2026-08: 180
+          2026-09: 180
+          2026-10: 180
+          2026-11: 180
+          2026-12: 180
+      sibling:
+        <<: *nd_ssi_sibling
+        nd_tanf_child_support_received: *nd_monthly_360
+        nd_tanf_excluded_child_support: *nd_monthly_180
+  output:
+    nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+- name: North Dakota counts a share of ordinary support even with a sibling on SSI
+  period: 2026
+  input:
+    <<: *nd_support_family
+    people:
+      parent: {age: 67, child_support_received: 4_320}
+      child: {age: 11, child_support_for_beneficiary: 2_160}
+      sibling: {age: 5, meets_ssi_disability_criteria: true, child_support_for_beneficiary: 2_160}
+  output:
+    nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+- name: North Dakota moves mixed support when all receipts belong to the participating child
+  period: 2026
+  input:
+    <<: *nd_support_family
+    people:
+      parent:
+        age: 67
+        child_support_received: 4_320
+        nd_tanf_excluded_child_support: *nd_monthly_180
+      child: *nd_supported_child
+      sibling: {age: 5, meets_ssi_disability_criteria: true}
+  output:
+    nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+# A parent on SSI gets $480 a month: $240 for the child of 8 at home and $240 for a
+# child who lives elsewhere. The grant is $366 - $240 = $126 from April.
+- name: North Dakota splits support for two homes by the annual entries
+  period: 2026
+  input: &nd_two_homes
+    people:
+      parent: &nd_split_parent {age: 67, child_support_received: 5_760, child_support_retained: 2_880}
+      child: &nd_split_child {age: 8, child_support_for_beneficiary: 2_880}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota leaves support that is entered by month with the person it is entered for
+  period: 2026
+  input:
+    <<: *nd_two_homes
+    people:
+      parent:
+        <<: *nd_split_parent
+        nd_tanf_child_support_received: &nd_monthly_240
+          2026-01: 240
+          2026-02: 240
+          2026-03: 240
+          2026-04: 240
+          2026-05: 240
+          2026-06: 240
+          2026-07: 240
+          2026-08: 240
+          2026-09: 240
+          2026-10: 240
+          2026-11: 240
+          2026-12: 240
+      child:
+        <<: *nd_split_child
+        nd_tanf_child_support_received: *nd_monthly_240
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota does the same when that support is entered for the year
+  period: 2026
+  input:
+    <<: *nd_two_homes
+    people:
+      parent: {<<: *nd_split_parent, nd_tanf_child_support_received: 2_880}
+      child: {<<: *nd_split_child, nd_tanf_child_support_received: 2_880}
+  output:
+    nd_tanf: 2_232  # 3 x $366 + 9 x $126
+
+- name: North Dakota keeps that support apart from a second family in the home
+  period: 2026
+  input:
+    people:
+      parent: {<<: *nd_split_parent, person_id: 1, nd_tanf_child_support_received: *nd_monthly_240}
+      child: {<<: *nd_split_child, person_id: 2, parent_1_id: 1, parent_2_id: 81, nd_tanf_child_support_received: *nd_monthly_240}
+      other_parent: {age: 36, person_id: 3}
+      other_child: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, child, other_parent, other_child]}
+    households:
+      home: {members: [parent, child, other_parent, other_child], state_code: ND}
+  output:
+    # The second family gets $739. 3 x ($366 + $739) + 9 x ($126 + $739).
+    nd_tanf: 11_100
+
+# A parent on SSI holds $360 a month for the child of 8. An agency paid it out, so
+# it doesn't count for the grant of $366, whoever the exclusion is entered for.
+- name: North Dakota leaves out held support when the exclusion is entered for the child
+  period: 2026
+  input: &nd_held
+    people:
+      parent: &nd_holder {age: 67, child_support_received: 4_320}
+      child: &nd_held_child {age: 8, child_support_for_beneficiary: 4_320, nd_tanf_excluded_child_support: *nd_monthly_360}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota leaves out held support when the exclusion is entered for the parent
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: {<<: *nd_holder, nd_tanf_excluded_child_support: *nd_monthly_360}
+      child: {age: 8, child_support_for_beneficiary: 4_320}
+  output:
+    nd_tanf: 4_392  # 12 x $366
+
+- name: North Dakota counts the half of held support that the child's exclusion doesn't cover
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child: {<<: *nd_held_child, nd_tanf_excluded_child_support: *nd_monthly_180}
+  output:
+    nd_tanf: 2_772  # 3 x $366 + 9 x ($366 - $180)
+
+# The state pays no grant under $10.
+- name: North Dakota pays $10 when $356 of held support is left
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child:
+        <<: *nd_held_child
+        nd_tanf_excluded_child_support: {2026-01: 4, 2026-02: 4, 2026-03: 4, 2026-04: 4, 2026-05: 4, 2026-06: 4, 2026-07: 4, 2026-08: 4, 2026-09: 4, 2026-10: 4, 2026-11: 4, 2026-12: 4}
+  output:
+    nd_tanf: 1_188  # 3 x $366 + 9 x ($366 - $356)
+
+- name: North Dakota pays nothing from April when $357 of held support is left
+  period: 2026
+  input:
+    <<: *nd_held
+    people:
+      parent: *nd_holder
+      child:
+        <<: *nd_held_child
+        nd_tanf_excluded_child_support: {2026-01: 3, 2026-02: 3, 2026-03: 3, 2026-04: 3, 2026-05: 3, 2026-06: 3, 2026-07: 3, 2026-08: 3, 2026-09: 3, 2026-10: 3, 2026-11: 3, 2026-12: 3}
+  output:
+    nd_tanf: 1_098  # 3 x $366. $366 - $357 = $9 is under $10.
+
+- name: North Dakota leaves out held support beside a second family in the home
+  period: 2026
+  input:
+    people:
+      parent: {<<: *nd_holder, person_id: 1}
+      child: {<<: *nd_held_child, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      other_parent: {age: 36, person_id: 3}
+      other_child: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      home: {members: [parent, child, other_parent, other_child]}
+    households:
+      home: {members: [parent, child, other_parent, other_child], state_code: ND}
+  output:
+    nd_tanf: 13_260  # 12 x ($366 + $739)
+
+- name: North Dakota keeps an exclusion with its own home, before and after another one
+  period: 2026
+  input:
+    people:
+      parent1: *nd_holder
+      child1: &nd_no_exclusion {age: 8, child_support_for_beneficiary: 4_320}
+      parent2: *nd_holder
+      child2: *nd_held_child
+      parent3: *nd_holder
+      child3: *nd_no_exclusion
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+    households:
+      home1: {members: [parent1, child1], state_code: ND}
+      home2: {members: [parent2, child2], state_code: ND}
+      home3: {members: [parent3, child3], state_code: ND}
+  output:
+    # Without an exclusion 3 x $366: from April $366 - $360 = $6 is under $10.
+    nd_tanf: [1_098, 4_392, 1_098]

@@ -1,0 +1,17 @@
+description: Indiana allows the military retirement deduction for retirees and surviving spouses at or above this age.
+values:
+  # Without a 2017 booklet, we apply the 2016 rule through 2017 because
+  # the 2018 booklet dates the age repeal and cap increase to 2018.
+  2015-01-01: 60
+  2018-01-01: 0
+metadata:
+  unit: year
+  period: year
+  label: Indiana military retirement deduction minimum age
+  reference:
+    - title: 2015 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=12512#page=17
+    - title: "2016 IT-40 Income Tax Form Instruction Booklet #page 16-17"
+      href: https://forms.in.gov/Download.aspx?id=12997#page=16
+    - title: 2018 IT-40 Income Tax Form Instruction Booklet
+      href: https://forms.in.gov/Download.aspx?id=13952#page=21

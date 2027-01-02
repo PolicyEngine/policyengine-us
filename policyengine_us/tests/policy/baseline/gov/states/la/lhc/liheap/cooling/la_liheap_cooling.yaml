@@ -282,3 +282,320 @@
       household3: {members: [grandparent, grandchild], state_code: LA, hud_utility_allowance: 1_560}
   output:
     la_liheap_cooling: [0, 300, 300]
+
+- name: The named applicant controls the exemption in either adult order.
+  period: 2026
+  input:
+    people:
+      a: {age: 59, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b: {age: 60}
+      c: {age: 60, is_la_liheap_applicant: true}
+      d: {age: 59, employment_income_before_lsr: 18_000}
+      e: {age: 35, employment_income_before_lsr: 18_000}
+      f: {age: 65, ssi: 0, is_la_liheap_applicant: true}
+      g: {age: 65, ssi: 0}
+      h: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      i: {age: 35, employment_income_before_lsr: 18_000}
+      j: {age: 65, ssi: 0}
+    spm_units:
+      first: {members: [a, b], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+      second: {members: [c, d], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+      third: {members: [e, f], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: true}
+      fourth: {members: [g, h], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: true}
+      fifth: {members: [i, j], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+    households:
+      first: {members: [a, b], state_code: LA, hud_utility_allowance: 1_800}
+      second: {members: [c, d], state_code: LA, hud_utility_allowance: 1_800}
+      third: {members: [e, f], state_code: LA, hud_utility_allowance: 2_100}
+      fourth: {members: [g, h], state_code: LA, hud_utility_allowance: 2_100}
+      fifth: {members: [i, j], state_code: LA, hud_utility_allowance: 2_100}
+  output:
+    # Under 60 subtract 1,800 or 2,100. Exempt applicants retain the full
+    # bill, 1,800 / 18,000 = 10%, paying 350 + 100. Unknown stays bill-only.
+    la_liheap_energy_cost: [0, 1_800, 1_800, -300, 1_800]
+    la_liheap_cooling: [0, 450, 450, 0, 0]
+
+- name: Application income and current costs override annual estimates independently.
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 24_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 12_000}
+      d: {age: 30, employment_income_before_lsr: 12_000}
+      e: {age: 30, employment_income_before_lsr: 12_000}
+    spm_units:
+      high: {members: [a], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 4_000}
+      low: {members: [b], pre_subsidy_electricity_expense: 3_600, la_liheap_current_monthly_energy_cost: 60}
+      free: {members: [c], pre_subsidy_electricity_expense: 3_600, la_liheap_current_monthly_energy_cost: 0}
+      ordinary: {members: [d], pre_subsidy_electricity_expense: 3_600}
+      unpaid: {members: [e], pre_subsidy_electricity_expense: 600, liheap_recent_monthly_income: 0}
+    households:
+      high: {members: [a], state_code: LA}
+      low: {members: [b], state_code: LA}
+      free: {members: [c], state_code: LA}
+      ordinary: {members: [d], state_code: LA}
+      unpaid: {members: [e], state_code: LA}
+  output:
+    # 48,000 exceeds 30,618. Burdens of 6%, 0%, 30% and no income
+    # respectively select the bottom, bottom, top and top bands.
+    la_liheap_countable_income: [48_000, 12_000, 12_000, 12_000, 0]
+    la_liheap_cooling: [0, 200, 200, 650, 650]
+
+- name: Current cost A, positive net cost despite a larger annual allowance.
+  period: 2026
+  input:
+    <<: &family
+      people:
+        a: &applicant {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+        b: &spouse {age: 60}
+      marital_units:
+        couple: &couple {members: [a, b]}
+    spm_units:
+      unit:
+        <<: &annual_g
+          <<: &small_bill
+            receives_housing_assistance: true
+            pre_subsidy_electricity_expense: 1_200
+            heating_type: ELECTRICITY
+            has_cooling_expense: true
+          members: [a, b]
+        la_liheap_current_monthly_energy_cost: 150
+    households: &homes_ag
+      home: &large_allowance {members: [a, b], state_code: LA, hud_utility_allowance: 1_800}
+  output:
+    # 150 x 12 / 18,000 = 10%. Each season pays 350 + 100 for age 60.
+    la_liheap: 450.0000
+    la_liheap_cooling: 450.0000
+
+- name: Current cost B, declared cooling with equal annual bill and allowance.
+  period: 2026
+  input:
+    <<: *family
+    households: *homes_ag
+    spm_units:
+      unit:
+        members: [a, b]
+        receives_housing_assistance: true
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 1_800
+        heating_type: NONE
+        la_liheap_current_monthly_energy_cost: 150
+  output:
+    # No heat. Cooling at 150 / 1,500 = 10% pays 350 + 100.
+    la_liheap: 0.0000
+    la_liheap_cooling: 450.0000
+
+- name: Current cost C, the electricity bill alone cannot override zero net cost.
+  period: 2026
+  input:
+    <<: &family_cf
+      <<: *family
+      households:
+        home: {members: [a, b], state_code: LA, hud_utility_allowance: 1_200}
+    spm_units:
+      unit:
+        <<: &large_bill
+          members: [a, b]
+          receives_housing_assistance: true
+          pre_subsidy_electricity_expense: 2_400
+        heating_type: NONE
+        has_cooling_expense: false
+        la_liheap_current_monthly_energy_cost: 0
+  output:
+    # No heat. Section 3.6 E.1 requires a positive cost even with a bill.
+    la_liheap: 0.0000
+    la_liheap_cooling: 0.0000
+
+- name: Current cost D, zero net cost with both seasons declared.
+  period: 2026
+  input:
+    <<: *family_cf
+    spm_units:
+      unit:
+        <<: &annual_f
+          <<: *large_bill
+          heating_type: ELECTRICITY
+          has_cooling_expense: true
+        la_liheap_current_monthly_energy_cost: 0
+  output:
+    # Zero after the allowance means no energy burden in either season.
+    la_liheap: 0.0000
+    la_liheap_cooling: 0.0000
+
+- name: Current cost E, one cent remains after the allowance.
+  period: 2026
+  input:
+    <<: *family_cf
+    spm_units:
+      unit: {<<: *annual_f, la_liheap_current_monthly_energy_cost: 0.01}
+  output:
+    # 0.01 / 1,500 is positive and below 10%, paying 200 + 100 each.
+    la_liheap: 300.0000
+    la_liheap_cooling: 300.0000
+
+- name: Current cost F, blank with a positive annual estimate.
+  period: 2026
+  input:
+    <<: *family_cf
+    spm_units:
+      unit: *annual_f
+  output:
+    # (2,400 - 1,200) / 18,000 = 6.67%, paying 200 + 100 each.
+    la_liheap: 300.0000
+    la_liheap_cooling: 300.0000
+
+- name: Current cost G, blank with a negative annual estimate.
+  period: 2026
+  input:
+    <<: *family
+    households: *homes_ag
+    spm_units:
+      unit: *annual_g
+  output:
+    # 1,200 - 1,800 = -600, so neither season qualifies.
+    la_liheap: 0.0000
+    la_liheap_cooling: 0.0000
+
+- name: Current cost H, zero outside subsidized housing.
+  period: 2026
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        members: [a, b]
+        heating_type: ELECTRICITY
+        has_cooling_expense: true
+        pre_subsidy_electricity_expense: 2_400
+        receives_housing_assistance: false
+        la_liheap_current_monthly_energy_cost: 0
+    households:
+      home: {members: [a, b], state_code: LA}
+  output:
+    # No positive-cost test. A 0% burden pays 200 + 100 each.
+    la_liheap: 300.0000
+    la_liheap_cooling: 300.0000
+
+- name: Current cost F with the explicit missing value.
+  period: 2026
+  input:
+    <<: *family_cf
+    spm_units:
+      unit: {<<: *annual_f, la_liheap_current_monthly_energy_cost: -1}
+  output:
+    # -1 uses (2,400 - 1,200) / 18,000 = 6.67%, paying 200 + 100.
+    la_liheap: 300.0000
+    la_liheap_cooling: 300.0000
+
+- name: Current cost G with the explicit missing value.
+  period: 2026
+  input:
+    <<: *family
+    households: *homes_ag
+    spm_units:
+      unit: {<<: *annual_g, la_liheap_current_monthly_energy_cost: -1}
+  output:
+    # -1 uses 1,200 - 1,800 = -600, so both awards are zero.
+    la_liheap: 0.0000
+    la_liheap_cooling: 0.0000
+
+- name: Current cost A followed by G in the same calculation.
+  period: 2026
+  input:
+    <<: &two_homes
+      people:
+        a: *applicant
+        b: *spouse
+        c: *applicant
+        d: *spouse
+      marital_units:
+        first: *couple
+        second: {members: [c, d]}
+      households:
+        first: *large_allowance
+        second: {members: [c, d], state_code: LA, hud_utility_allowance: 1_800}
+    spm_units:
+      first: {<<: *annual_g, la_liheap_current_monthly_energy_cost: 150}
+      second: {<<: *small_bill, members: [c, d]}
+  output:
+    # A pays 350 + 100 at 150 / 1,500 = 10%. G has -600 annually.
+    la_liheap: [450.0000, 0.0000]
+    la_liheap_cooling: [450.0000, 0.0000]
+
+- name: Current cost G followed by A in the same calculation.
+  period: 2026
+  input:
+    <<: *two_homes
+    spm_units:
+      first: *annual_g
+      second: {<<: *small_bill, members: [c, d], la_liheap_current_monthly_energy_cost: 150}
+  output:
+    # G has 1,200 - 1,800 = -600. A pays 350 + 100 at 10%.
+    la_liheap: [0.0000, 450.0000]
+    la_liheap_cooling: [0.0000, 450.0000]
+
+- name: The current cost decides about cooling when only the electric bill speaks for it.
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b1: {age: 60}
+      a2: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b2: {age: 60}
+      a3: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b3: {age: 60}
+      a4: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b4: {age: 60}
+      a5: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b5: {age: 60}
+      a6: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b6: {age: 60}
+    marital_units:
+      cent: {members: [a1, b1]}
+      fifty: {members: [a2, b2]}
+      high: {members: [a3, b3]}
+      zero: {members: [a4, b4]}
+      blank: {members: [a5, b5]}
+      gas: {members: [a6, b6]}
+    spm_units:
+      cent: {members: [a1, b1], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 0.01}
+      fifty: {members: [a2, b2], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 50}
+      high: {members: [a3, b3], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_200, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 150}
+      zero: {members: [a4, b4], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY, la_liheap_current_monthly_energy_cost: 0}
+      blank: {members: [a5, b5], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_800, heating_type: ELECTRICITY}
+      gas: {members: [a6, b6], receives_housing_assistance: true, has_cooling_expense: false, pre_subsidy_electricity_expense: 1_200, gas_expense: 600, heating_type: NATURAL_GAS, la_liheap_current_monthly_energy_cost: 50}
+    households:
+      cent: {members: [a1, b1], state_code: LA, hud_utility_allowance: 1_800}
+      fifty: {members: [a2, b2], state_code: LA, hud_utility_allowance: 1_800}
+      high: {members: [a3, b3], state_code: LA, hud_utility_allowance: 1_800}
+      zero: {members: [a4, b4], state_code: LA, hud_utility_allowance: 1_800}
+      blank: {members: [a5, b5], state_code: LA, hud_utility_allowance: 1_800}
+      gas: {members: [a6, b6], state_code: LA, hud_utility_allowance: 1_800}
+  output:
+    # Guide 4.1 C: the bill must exceed the allowance. $0.01 and $50 of $1,500 a month are
+    # under 10%, paying 200 + 100 each. 150 / 1,500 = 10% pays 350 + 100. Zero and
+    # 1,800 - 1,800 = 0 pay nothing. Beside a gas bill the $50 can be gas, so cooling
+    # keeps comparing 1,200 with 1,800 of allowance.
+    la_liheap: [300, 300, 450, 0, 0, 300]
+    la_liheap_cooling: [300, 300, 450, 0, 0, 0]
+
+- name: Beside heat in the rent the current cost does not show that the electric bill exceeds its allowance.
+  period: 2026
+  input:
+    state_code: [LA, LA, LA, LA, LA, LA]
+    age: [35, 35, 35, 35, 35, 35]
+    employment_income_before_lsr: [18_000, 18_000, 18_000, 18_000, 18_000, 18_000]
+    pre_subsidy_electricity_expense: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    heat_expense_included_in_rent: [true, true, false, true, true, false]
+    la_liheap_energy_cost_included_in_rent: [0, 0, 840, 0, 0, 0]
+    has_cooling_expense: [false, false, false, false, false, false]
+    receives_housing_assistance: [true, true, true, true, true, true]
+    hud_utility_allowance: [1_440, 0, 0, 1_200, 1_199.99, 1_440]
+    la_liheap_current_monthly_energy_cost: [50, 50, 50, 50, 50, 50]
+  output:
+    # First home: 100 of electricity + 70 of heat in the rent - 120 of allowance = 50 a
+    # month, but Section 4.1 C.1 compares the 120 with the 100 of the same utility. With no
+    # allowance entered nothing shows that the bill exceeds it. An allowance of 1,200 equals the
+    # bill, 1,199.99 is below it. The last home has no energy in the rent, so the 50 is
+    # its electric bill. 50 / 1,500 = 3.3% is below 10% and pays 200 for one person.
+    la_liheap_cooling: [0, 0, 0, 0, 200, 200]

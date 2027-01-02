@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.ca_foster_care_minor_dependent import (
+    dependent_status,
+)
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
     effective_placement,
     allows_dependent_payment,
@@ -24,8 +27,8 @@ class ca_la_expectant_parent_payment_eligible(Variable):
         eligible_based_on_pregnancy_month = (
             pregnancy_month >= p.pregnancy_month.min
         ) & (pregnancy_month <= p.pregnancy_month.max)
-        placement = effective_placement(person, period, parameters)
-        dependent = person("ca_foster_care_minor_dependent", period)
+        placement = effective_placement(person, period, parameters, infant=False)
+        dependent = dependent_status(person, period, parameters)
         return (
             p.in_effect
             & dependent

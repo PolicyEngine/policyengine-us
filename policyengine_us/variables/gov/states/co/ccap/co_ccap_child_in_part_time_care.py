@@ -16,10 +16,10 @@ class co_ccap_child_in_part_time_care(Variable):
         "child in grades 1 to 12 (section 3.124(W)). The model also reads a "
         "child in grades 1 to 12 with no reported hours or days of care whose "
         "only care is an after-school expense as in part-time care. It takes "
-        "a child in school aged 6 or older to be in grade 1 or above. Care "
-        "schedules do not change within a "
-        "year here, so the majority-of-months rule in section 3.124(V) gives "
-        "the same answer."
+        "a child in school aged 6 or older to be in grade 1 or above. The fee "
+        "follows each month's care unit. When reported units change within a "
+        "year, the model does not apply the majority-of-months rule in "
+        "section 3.124(V)."
     )
     reference = (
         # PDF pages 10, 85, 119

@@ -13,7 +13,13 @@ class pr_earned_income_credit_eligible_person(Variable):
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
 
         unearned_income = person("pr_earned_income_credit_unearned_income", period)
-        unearned_income_amount_under_limit = unearned_income <= p.unearned_income.limit
+        # Schedule CT, Part II adds both filers’ income. Round each annual
+        # amount to cents before adding so equality qualifies.
+        cents = np.rint(unearned_income.astype(np.float64) * 100)
+        joint_cents = person.tax_unit.sum(cents * head_or_spouse)
+        unearned_income_amount_under_limit = (
+            joint_cents <= p.unearned_income.limit * 100
+        )
 
         age = person("age", period)
         age_within_range = age >= p.eligibility.min

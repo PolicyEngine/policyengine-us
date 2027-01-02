@@ -1,0 +1,187 @@
+# 2026 net daily rates: free = 2.46 - 0.40 + 4.60 - 0.44 = 6.22.
+# Reduced = 6.22 - 0.30 - 0.40 = 5.52. Breakfast alone = 2.06.
+- name: California covers only the public pupil above 185 percent
+  period: 2026
+  input: &mixed
+    people: &people
+      parent: &parent {age: 35, employment_income_before_lsr: 90000}
+      younger: &private {age: 8, is_in_k12_nonpublic_school: true}
+      older: &public {age: 14}
+    spm_units:
+      family: &family {members: &members [parent, younger, older], meets_school_meal_categorical_eligibility: false}
+    households:
+      home: &home {members: *members, state_code: CA}
+  output: &one {free_school_meals: 1119.6000, reduced_price_school_meals: 0.0000}  # 180 * 6.22, private paid.
+
+- name: Colorado covers only the public pupil
+  period: 2026
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: CO}}
+  output: *one  # 180 * 6.22
+
+- name: Arkansas covers breakfast for the public pupil
+  period: 2026
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: AR}}
+  output: {free_school_meals: 370.8000}  # 180 * 2.06
+
+- name: Delaware covers breakfast for the public pupil
+  period: 2026
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: DE}}
+  output: {free_school_meals: 370.8000}  # 180 * 2.06
+
+- name: South Carolina covers breakfast for the public pupil
+  period: 2027
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: SC}}
+  output: {free_school_meals: 381.6000}  # 180 * (2.54 - 0.42)
+
+- name: California private pupil keeps reduced meals
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, parent: {age: 35, employment_income_before_lsr: 45000}}
+  output: &reduced {free_school_meals: 1119.6000, reduced_price_school_meals: 993.6000}  # 180 * 6.22 and 180 * 5.52
+
+- name: California at 130 percent of 27320
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, parent: {age: 35, employment_income_before_lsr: 35516}}
+  output: &both {free_school_meals: 2239.2000, reduced_price_school_meals: 0.0000}  # 2 * 180 * 6.22
+
+- name: California one dollar above 130 percent
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, parent: {age: 35, employment_income_before_lsr: 35517}}
+  output: *reduced  # 180 * 6.22 and 180 * 5.52
+
+- name: California at 185 percent of 27320
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, parent: {age: 35, employment_income_before_lsr: 50542}}
+  output: *reduced  # 180 * 6.22 and 180 * 5.52
+
+- name: California one dollar above 185 percent
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, parent: {age: 35, employment_income_before_lsr: 50543}}
+  output: *one  # 180 * 6.22
+
+- name: Massachusetts covers both pupils
+  period: 2026
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: MA}}
+  output: *both  # 2 * 180 * 6.22
+
+- name: Pennsylvania covers both breakfasts
+  period: 2026
+  input:
+    <<: *mixed
+    households: {home: {members: *members, state_code: PA}}
+  output: {free_school_meals: 741.6000}  # 2 * 180 * 2.06
+
+- name: California two public pupils
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, younger: {age: 8}}
+  output: *both  # 2 * 180 * 6.22
+
+- name: California two private pupils
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, older: {age: 14, is_in_k12_nonpublic_school: true}}
+  output: {free_school_meals: 0.0000}  # 2 * 0
+
+- name: California household category covers both pupils
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: {family: &eligible {members: *members, meets_school_meal_categorical_eligibility: true}}
+  output: *both  # 2 * 180 * 6.22
+
+- name: California private foster pupil keeps free meals
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, younger: {<<: *private, is_in_foster_care: true}}
+  output: *both  # 2 * 180 * 6.22
+
+- name: California household category covers six months
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: {family: {<<: *eligible, school_meal_categorical_eligibility_months: 6}}
+  output: {free_school_meals: 1679.4000}  # (1 + 6/12) * 180 * 6.22
+
+- name: California entered free tier covers both pupils
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: {family: &entered {<<: *family, school_meal_tier: FREE}}
+  output: *both  # 2 * 180 * 6.22
+
+- name: Entered California family first
+  period: 2026
+  input: &pair
+    people: &pair_people {<<: *people, p2: *parent, a2: *private, b2: *public}
+    spm_units:
+      family: *entered
+      other: &other {<<: *family, members: &second [p2, a2, b2]}
+    households:
+      home: *home
+      other_home: &other_home {members: *second, state_code: CA}
+  output: &entered_result
+    spm_units:
+      family: {free_school_meals: 2239.2000}  # 2 * 180 * 6.22
+
+- name: Entered California family last
+  period: 2026
+  input:
+    people: {p2: *parent, a2: *private, b2: *public, parent: *parent, younger: *private, older: *public}
+    spm_units: {other: *other, family: *entered}
+    households: {other_home: *other_home, home: *home}
+  output: *entered_result  # 2 * 180 * 6.22
+
+- name: Mixed California family before public California and mixed Massachusetts families
+  period: 2026
+  input:
+    people: {<<: *pair_people, a2: {age: 8}, p3: *parent, a3: *private, b3: *public}
+    spm_units:
+      family: *family
+      other: *other
+      third: &third {<<: *family, members: &last [p3, a3, b3]}
+    households:
+      home: *home
+      other_home: *other_home
+      third_home: &third_home {members: *last, state_code: MA}
+  output: {free_school_meals: [1119.6000, 2239.2000, 2239.2000]}  # [1, 2, 2] * 180 * 6.22
+
+- name: Mixed Massachusetts family before public California and mixed California families
+  period: 2026
+  input:
+    people: {p3: *parent, a3: *private, b3: *public, p2: *parent, a2: {age: 8}, b2: *public, parent: *parent, younger: *private, older: *public}
+    spm_units: {third: *third, other: *other, family: *family}
+    households: {third_home: *third_home, other_home: *other_home, home: *home}
+  output: {free_school_meals: [2239.2000, 2239.2000, 1119.6000]}  # [2, 2, 1] * 180 * 6.22
+
+- name: Explicit false for California parent and public pupil
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      parent: {<<: *parent, is_in_k12_nonpublic_school: false}
+      younger: *private
+      older: {age: 14, is_in_k12_nonpublic_school: false}
+  output: *one  # 180 * 6.22

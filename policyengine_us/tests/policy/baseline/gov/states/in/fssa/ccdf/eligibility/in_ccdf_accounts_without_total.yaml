@@ -1,0 +1,634 @@
+# Indiana CCDF Manual section 1.8 (October 2026, p. 35 and January 2024,
+# p. 32). Applicants may have up to $1,000,000. For November 2026 the
+# $196.35 weekly center rate gives $196.35 * 52 / 12 = $850.85 per month.
+# Income is below the zero-copay threshold in each voucher example.
+
+- name: 1. Bank savings alone exceed the limit with no total
+  period: 2026-11
+  input:
+    people:
+      mother: &over {age: {2026: 35}, employment_income: {2026: 18_000}, bank_account_assets: {2026: 1_000_001}}
+      child: &child {age: {2026: 4}, employment_income: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+    tax_units: &single {return: {members: [mother, child]}}
+    marital_units: &separate {m: {members: [mother]}, c: {members: [child]}}
+    spm_units: &family
+      family: &bill {members: [mother, child], spm_unit_pre_subsidy_childcare_expenses: &cost {2026: 7_200}}
+    households: &home {home: {members: [mother, child], state_code: &indiana {2026: IN}}}
+  # $1,000,001 > $1,000,000, so none of the $7,200 / 12 bill is covered.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 2a. Bank savings exactly at the limit
+  period: 2026-11
+  input:
+    people:
+      mother: {<<: *over, bank_account_assets: {2026: 1_000_000}}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *family
+    households: *home
+  # Equality qualifies, so min($7,200 / 12, $850.85) - $0 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: 2b. Bank savings one cent over
+  period: 2026-11
+  input:
+    people:
+      mother: {<<: *over, bank_account_assets: {2026: 1_000_000.01}}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *family
+    households: *home
+  # $1,000,000.01 exceeds the limit by $0.01, so the voucher is $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 3a. Three accounts exactly at the limit
+  period: 2026-11
+  input:
+    people:
+      mother: &investor
+        age: {2026: 35}
+        employment_income: {2026: 18_000}
+        stock_assets: {2026: 600_000}
+        bond_assets: {2026: 300_000}
+        bank_account_assets: {2026: 100_000}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *family
+    households: *home
+  # $600,000 + $300,000 + $100,000 = $1,000,000. Pay $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: 3b. Three accounts one cent over
+  period: 2026-11
+  input:
+    people:
+      mother: {<<: *investor, bank_account_assets: {2026: 100_000.01}}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *family
+    households: *home
+  # $600,000 + $300,000 + $100,000.01 = $1,000,000.01, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 4. A nonzero total below the limit controls
+  period: 2026-11
+  input:
+    people: {mother: *over, child: *child}
+    tax_units: *single
+    marital_units: *separate
+    spm_units:
+      family: {<<: *bill, spm_unit_assets: {2026: 900_000}}
+    households: *home
+  # $900,000 < $1,000,000. Pay $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: 5. A total above the limit controls without accounts
+  period: 2026-11
+  input:
+    people:
+      mother: &mother {age: {2026: 35}, employment_income: {2026: 18_000}}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units:
+      family: {<<: *bill, spm_unit_assets: {2026: 1_000_001}}
+    households: *home
+  # $1,000,001 > $1,000,000, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 6. Joint filers exceed the family limit together
+  period: 2026-11
+  input:
+    people:
+      mother: {age: {2026: 35}, employment_income: {2026: 9_000}, bank_account_assets: {2026: 600_000}}
+      father: {age: {2026: 34}, employment_income: {2026: 9_000}, bank_account_assets: {2026: 400_000.01}}
+      child: *child
+    tax_units: {joint: {members: [mother, father, child]}}
+    marital_units: {parents: {members: [mother, father]}, c: {members: [child]}}
+    spm_units: &three
+      family: {members: [mother, father, child], spm_unit_pre_subsidy_childcare_expenses: *cost}
+    households: &together {home: {members: [mother, father, child], state_code: *indiana}}
+  # 45 CFR 98.20(a)(2)(ii). $600,000 + $400,000.01 = $1,000,000.01, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 7. Grandmother files separately and does not claim the child
+  period: 2026-11
+  input:
+    people:
+      mother: *mother
+      child: *child
+      grandmother: &grandmother {age: {2026: 62}, employment_income: {2026: 6_000}, bank_account_assets: {2026: 1_200_000}}
+    tax_units: &two_returns {m: {members: [mother, child]}, g: {members: [grandmother]}}
+    marital_units: &generations
+      m: {members: [mother]}
+      c: {members: [child]}
+      g: {members: [grandmother]}
+    spm_units: &extended
+      family: {members: [mother, child, grandmother], spm_unit_pre_subsidy_childcare_expenses: *cost}
+    households: &shared {home: {members: [mother, child, grandmother], state_code: *indiana}}
+  # Mother has $0. Exclude grandmother's $1,200,000. Pay $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: 8. Both unmarried parents identified
+  period: 2026-11
+  input:
+    people:
+      mother: &first {age: {2026: 35}, employment_income: {2026: 9_000}, person_id: {2026: 1}}
+      father: &second {age: {2026: 34}, employment_income: {2026: 9_000}, bank_account_assets: {2026: 1_200_000}, person_id: {2026: 2}}
+      child: {<<: *child, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units: &unmarried {m: {members: [mother, child]}, f: {members: [father]}}
+    marital_units: &apart {m: {members: [mother]}, f: {members: [father]}, c: {members: [child]}}
+    spm_units: *three
+    households: *together
+  # Both parents apply. $0 + $1,200,000 > $1,000,000, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: 9. Without parent ids only the claimant is identified
+  period: 2026-11
+  input:
+    people: {mother: *first, father: *second, child: *child}
+    tax_units: *unmarried
+    marital_units: *apart
+    spm_units: *three
+    households: *together
+  # Only $0 is attributable to applicants. Pay $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: 10. The claimant lives elsewhere
+  period: 2026-11
+  input:
+    people: {mother: *mother, father: *second, child: *child}
+    tax_units: {m: {members: [mother]}, f: {members: [father, child]}}
+    marital_units: *apart
+    spm_units:
+      family: *bill
+      other: {members: [father]}
+    households:
+      home: {members: [mother, child], state_code: *indiana}
+      other: {members: [father], state_code: *indiana}
+  # $0 at home gives $7,200 / 12 = $600. No child in the other home gives $0.
+  output: {in_ccdf_asset_eligible: [true, true], in_ccdf: [600.0000, 0.0000]}
+
+- name: 11. Only one of two children has an applicant over the limit
+  period: 2026-11
+  input:
+    people:
+      grandmother: {age: {2026: 50}, employment_income: {2026: 12_000}, bank_account_assets: {2026: 1_200_000}}
+      older: {<<: *child, age: {2026: 10}}
+      mother: {age: {2026: 28}, employment_income: {2026: 12_000}}
+      baby: {<<: *child, age: {2026: 1}}
+    tax_units: {g: {members: [grandmother, older]}, m: {members: [mother, baby]}}
+    marital_units:
+      g: {members: [grandmother]}
+      o: {members: [older]}
+      m: {members: [mother]}
+      b: {members: [baby]}
+    spm_units:
+      family:
+        members: [grandmother, older, mother, baby]
+        spm_unit_pre_subsidy_childcare_expenses: *cost
+    households: {home: {members: [grandmother, older, mother, baby], state_code: *indiana}}
+  # The baby's mother has $0, so the family retains $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: Dependent daughter is the identified parent
+  period: 2026-11
+  input:
+    people:
+      grandmother: &head {age: {2026: 50}, employment_income: {2026: 18_000}, bank_account_assets: {2026: 1_200_000}, person_id: {2026: 1}}
+      mother: &daughter {<<: *child, age: {2026: 20}, person_id: {2026: 2}}
+      child: {<<: *child, parent_1_id: {2026: 2}}
+    tax_units: &claimed {g: {members: [grandmother, mother, child]}}
+    marital_units: *generations
+    spm_units: *extended
+    households: *shared
+  # Parent 2 has $0. The claimant's $1,200,000 is excluded.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Dependent daughter could be the parent without ids
+  period: 2026-11
+  input:
+    people: {grandmother: *head, mother: *daughter, child: *child}
+    tax_units: *claimed
+    marital_units: *generations
+    spm_units: *extended
+    households: *shared
+  # 50 - 20 = 30 and 20 - 4 = 16. Both gaps reach 12, so keep eligibility.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: The head is identified as the younger child's parent
+  period: 2026-11
+  input:
+    people:
+      grandmother: *head
+      mother: *daughter
+      child: {<<: *child, parent_1_id: {2026: 1}}
+    tax_units: *claimed
+    marital_units: *generations
+    spm_units: *extended
+    households: *shared
+  # Parent 1 has $1,200,000 > $1,000,000.
+  output: {in_ccdf_asset_eligible: false}
+
+- name: Daughter filing separately could still be the parent
+  period: 2026-11
+  input:
+    people:
+      grandmother: *head
+      mother: {age: {2026: 20}, employment_income: {2026: 0}, person_id: {2026: 2}}
+      child: *child
+    tax_units: {g: {members: [grandmother, child]}, m: {members: [mother]}}
+    marital_units: *generations
+    spm_units: *extended
+    households: *shared
+  # Gaps of 30 and 16 both reach 12, so the claimant's assets are inconclusive.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Aunt claiming a child without a parent id
+  period: 2026-11
+  input:
+    people:
+      aunt: &aunt {<<: *head, age: {2026: 33}}
+      mother: &sister {age: {2026: 30}, employment_income: {2026: 18_000}, person_id: {2026: 2}}
+      child: *child
+    tax_units: &aunt_claims {a: {members: [aunt, child]}, m: {members: [mother]}}
+    marital_units: &sisters {a: {members: [aunt]}, m: {members: [mother]}, c: {members: [child]}}
+    spm_units: &relatives {family: {members: [aunt, mother, child]}}
+    households: &related {home: {members: [aunt, mother, child], state_code: *indiana}}
+  # 33 - 30 = 3 < 12. The claimant proxy counts $1,200,000 > $1,000,000.
+  output: {in_ccdf_asset_eligible: false}
+
+- name: Parent id distinguishes the mother from the aunt
+  period: 2026-11
+  input:
+    people: {aunt: *aunt, mother: *sister, child: {<<: *child, parent_1_id: {2026: 2}}}
+    tax_units: *aunt_claims
+    marital_units: *sisters
+    spm_units: *relatives
+    households: *related
+  # Parent 2 has $0, below $1,000,000.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Sibling eleven years older
+  period: 2026-11
+  input:
+    people:
+      mother: &forty {<<: *head, age: {2026: 40}}
+      teen: {<<: *child, age: {2026: 15}}
+      child: *child
+    tax_units: &siblings {m: {members: [mother, teen, child]}}
+    marital_units: &individuals {m: {members: [mother]}, t: {members: [teen]}, c: {members: [child]}}
+    spm_units: &siblings_unit {family: {members: [mother, teen, child]}}
+    households: &siblings_home {home: {members: [mother, teen, child], state_code: *indiana}}
+  # 15 - 4 = 11 < 12. Count the claimant's $1,200,000 > $1,000,000.
+  output: {in_ccdf_asset_eligible: false}
+
+- name: Sibling twelve years older
+  period: 2026-11
+  input:
+    people:
+      mother: *forty
+      teen: &teen {<<: *child, age: {2026: 16}}
+      child: *child
+    tax_units: *siblings
+    marital_units: *individuals
+    spm_units: *siblings_unit
+    households: *siblings_home
+  # 16 - 4 = 12 and 40 - 16 = 24. Both gaps reach 12, so keep eligibility.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Parent id resolves the twelve-year gap
+  period: 2026-11
+  input:
+    people: {mother: *forty, teen: *teen, child: {<<: *child, parent_1_id: {2026: 1}}}
+    tax_units: *siblings
+    marital_units: *individuals
+    spm_units: *siblings_unit
+    households: *siblings_home
+  # Parent 1 has $1,200,000 > $1,000,000 regardless of the age gap.
+  output: {in_ccdf_asset_eligible: false}
+
+- name: First full month after the January 29 manual took effect
+  period: 2024
+  input:
+    people:
+      mother: {age: 35, employment_income: 18_000, bank_account_assets: 1_000_001}
+      child: {age: 4, employment_income: 0, is_tax_unit_dependent: true}
+    tax_units: *single
+    marital_units: *separate
+    spm_units: {family: {members: [mother, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {home: {members: [mother, child], state_code: IN}}
+  # January tests the blank $0 total. February counts $1,000,001 > $1,000,000.
+  output:
+    in_ccdf_asset_eligible: {2024-01: true, 2024-02: false}
+
+- name: Zero total and zero accounts
+  period: 2026-11
+  input:
+    people:
+      mother: {<<: *mother, bank_account_assets: {2026: 0}, stock_assets: {2026: 0}, bond_assets: {2026: 0}}
+      child: *child
+    tax_units: *single
+    marital_units: *separate
+    spm_units: &zero {family: {<<: *bill, spm_unit_assets: {2026: 0}}}
+    households: *home
+  # $0 + $0 + $0 = $0, below $1,000,000.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Zero total and bank savings above the limit
+  period: 2026-11
+  input:
+    people: {mother: *over, child: *child}
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *zero
+    households: *home
+  # Zero also represents a blank. $1,000,001 exceeds the limit by $1.
+  output: {in_ccdf_asset_eligible: false}
+
+- name: A child's own savings are excluded
+  period: 2026-11
+  input:
+    people: {mother: *mother, child: {<<: *child, bank_account_assets: {2026: 1_200_000}}}
+    tax_units: *single
+    marital_units: *separate
+    spm_units: *family
+    households: *home
+  # Only the mother's $0 counts, below $1,000,000.
+  output: {in_ccdf_asset_eligible: true}
+
+- name: Four unrelated families in one calculation
+  period: 2026-11
+  input:
+    people:
+      a: *over
+      ac: *child
+      b: *mother
+      bc: *child
+      c: *over
+      cc: *child
+      d: *mother
+      dc: *child
+      dg: *grandmother
+    tax_units:
+      a: {members: [a, ac]}
+      b: {members: [b, bc]}
+      c: {members: [c, cc]}
+      d: {members: [d, dc]}
+      dg: {members: [dg]}
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+      dg: {members: [dg]}
+    spm_units:
+      a: &one {members: [a, ac], spm_unit_pre_subsidy_childcare_expenses: *cost}
+      b: &two {members: [b, bc], spm_unit_pre_subsidy_childcare_expenses: *cost}
+      c: &three_unit {members: [c, cc], spm_unit_assets: {2026: 900_000}, spm_unit_pre_subsidy_childcare_expenses: *cost}
+      d: &four {members: [d, dc, dg], spm_unit_pre_subsidy_childcare_expenses: *cost}
+    households:
+      a: {members: [a, ac], state_code: *indiana}
+      b: {members: [b, bc], state_code: *indiana}
+      c: {members: [c, cc], state_code: *indiana}
+      d: {members: [d, dc, dg], state_code: *indiana}
+  # Compare $1,000,001, $0, $900,000 and $0 with $1,000,000 separately.
+  output: {in_ccdf_asset_eligible: [false, true, true, true]}
+
+- name: Four unrelated families in reverse order
+  period: 2026-11
+  input:
+    people:
+      d: *mother
+      dc: *child
+      dg: *grandmother
+      c: *over
+      cc: *child
+      b: *mother
+      bc: *child
+      a: *over
+      ac: *child
+    tax_units:
+      d: {members: [d, dc]}
+      dg: {members: [dg]}
+      c: {members: [c, cc]}
+      b: {members: [b, bc]}
+      a: {members: [a, ac]}
+    marital_units:
+      d: {members: [d]}
+      dc: {members: [dc]}
+      dg: {members: [dg]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      a: {members: [a]}
+      ac: {members: [ac]}
+    spm_units: {d: *four, c: *three_unit, b: *two, a: *one}
+    households:
+      d: {members: [d, dc, dg], state_code: *indiana}
+      c: {members: [c, cc], state_code: *indiana}
+      b: {members: [b, bc], state_code: *indiana}
+      a: {members: [a, ac], state_code: *indiana}
+  # Only the last amount exceeds $1,000,000 among $0, $900,000, $0 and $1,000,001.
+  output: {in_ccdf_asset_eligible: [true, true, true, false]}
+
+# Manual p. 8. Somebody stands in place of a parent only "when a biological
+# parent is not present in the household", so the mother at home applies.
+- name: An aunt claims the child and the mother reports one child
+  period: 2026-11
+  input:
+    people:
+      aunt: &claimant {age: {2026: 34}, employment_income: {2026: 9_000}, bank_account_assets: {2026: 1_100_000}}
+      mother: &custodial {age: {2026: 31}, employment_income: {2026: 9_000}, own_children_in_household: {2026: 1}}
+      child: *child
+    tax_units: *aunt_claims
+    marital_units: *sisters
+    spm_units: &aunt_family
+      family: {members: [aunt, mother, child], spm_unit_pre_subsidy_childcare_expenses: *cost}
+    households: *related
+  # The aunt's $1,100,000 stays out. Pay min($7,200 / 12, $850.85) - $0 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: The claimant reports the child and the other adult none
+  period: 2026-11
+  input:
+    people:
+      aunt: {<<: *claimant, own_children_in_household: {2026: 1}}
+      mother: {<<: *custodial, own_children_in_household: {2026: 0}}
+      child: *child
+    tax_units: *aunt_claims
+    marital_units: *sisters
+    spm_units: *aunt_family
+    households: *related
+  # The claimant is the parent. $1,100,000 > $1,000,000, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: Zero counts for everybody read like blank counts
+  period: 2026-11
+  input:
+    people:
+      aunt: {<<: *claimant, own_children_in_household: {2026: 0}}
+      mother: {<<: *custodial, own_children_in_household: {2026: 0}}
+      child: {<<: *child, own_children_in_household: {2026: 0}}
+    tax_units: *aunt_claims
+    marital_units: *sisters
+    spm_units: *aunt_family
+    households: *related
+  # Nobody reports a child, so the claimant's $1,100,000 > $1,000,000 counts.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+# Manual p. 5. An applicant applies "on behalf of the child(ren)" and is at
+# least 18, or else married, emancipated or a minor parent.
+- name: A child of 12 with a separate return and savings
+  period: 2026-11
+  input:
+    people:
+      parent: &parent39 {age: {2026: 39}, employment_income: {2026: 11_400}, person_id: {2026: 1}}
+      child: &saver {age: {2026: 12}, employment_income: {2026: 600}, bank_account_assets: {2026: 1_200_000}, person_id: {2026: 2}}
+    tax_units: &own_returns {p: {members: [parent]}, c: {members: [child]}}
+    marital_units: *own_returns
+    spm_units: &school_age
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400}}
+    households: &two_at_home {home: {members: [parent, child], state_code: *indiana}}
+  # The school-age rate gives $71.50 * 52 / 12 = $309.83. The child's $1,200,000
+  # stays out, so pay min($2,400 / 12, $309.83) - $0 = $200.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 200.0000}
+
+- name: The parent of the child with a separate return has the savings
+  period: 2026-11
+  input:
+    people:
+      parent: {<<: *parent39, bank_account_assets: {2026: 1_200_000}}
+      child: {<<: *saver, bank_account_assets: {2026: 0}, parent_1_id: {2026: 1}}
+    tax_units: *own_returns
+    marital_units: *own_returns
+    spm_units: *school_age
+    households: *two_at_home
+  # Parent 1 has $1,200,000 > $1,000,000, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}
+
+- name: A family that enters its head age after one that does not
+  period: 2026-11
+  input:
+    people:
+      grandmother: &grandmother50 {age: {2026: 50}, employment_income: {2026: 9_000}, bank_account_assets: {2026: 1_200_000}}
+      mother: &mother28 {age: {2026: 28}, employment_income: {2026: 9_000}}
+      child: *child
+      other: *mother
+      other_child: *child
+    tax_units:
+      g: &g_return {members: [grandmother, child]}
+      m: &m_only {members: [mother]}
+      o: &entered_head {members: [other, other_child], age_head: {2026: 35}}
+    marital_units: &five_single
+      g: {members: [grandmother]}
+      m: *m_only
+      c: {members: [child]}
+      o: {members: [other]}
+      oc: {members: [other_child]}
+    spm_units:
+      family: &g_family {members: [grandmother, mother, child], spm_unit_pre_subsidy_childcare_expenses: *cost}
+      other: &o_family {members: [other, other_child], spm_unit_pre_subsidy_childcare_expenses: *cost}
+    households:
+      home: &g_home {members: [grandmother, mother, child], state_code: *indiana}
+      other: &o_home {members: [other, other_child], state_code: *indiana}
+  # 50 - 28 = 22 and 28 - 4 = 24. Both gaps reach 12, so the mother may apply.
+  # Each family gets min($7,200 / 12, $850.85) - $0 = $600.
+  output: {in_ccdf_asset_eligible: [true, true], in_ccdf: [600.0000, 600.0000]}
+
+- name: A family that enters its head age before one that does not
+  period: 2026-11
+  input:
+    people:
+      other: *mother
+      other_child: *child
+      grandmother: *grandmother50
+      mother: *mother28
+      child: *child
+    tax_units: {o: *entered_head, g: *g_return, m: *m_only}
+    marital_units: *five_single
+    spm_units: {other: *o_family, family: *g_family}
+    households: {other: *o_home, home: *g_home}
+  # Each family gets $600, as in the other order.
+  output: {in_ccdf_asset_eligible: [true, true], in_ccdf: [600.0000, 600.0000]}
+
+- name: Head ages of 40 and 39 beside a family that enters its head age
+  period: 2026-11
+  input:
+    people:
+      g40: {<<: *grandmother50, age: {2026: 40}}
+      m40: *mother28
+      c40: *child
+      g39: {<<: *grandmother50, age: {2026: 39}}
+      m39: *mother28
+      c39: *child
+      other: *mother
+      other_child: *child
+    tax_units:
+      a: {members: [g40, c40]}
+      am: {members: [m40]}
+      b: {members: [g39, c39]}
+      bm: {members: [m39]}
+      o: *entered_head
+    marital_units:
+      a: {members: [g40]}
+      am: {members: [m40]}
+      ac: {members: [c40]}
+      b: {members: [g39]}
+      bm: {members: [m39]}
+      bc: {members: [c39]}
+      o: {members: [other]}
+      oc: {members: [other_child]}
+    spm_units:
+      a: {members: [g40, m40, c40], spm_unit_pre_subsidy_childcare_expenses: *cost}
+      b: {members: [g39, m39, c39], spm_unit_pre_subsidy_childcare_expenses: *cost}
+      o: *o_family
+    households:
+      a: {members: [g40, m40, c40], state_code: *indiana}
+      b: {members: [g39, m39, c39], state_code: *indiana}
+      o: *o_home
+  # 40 - 28 = 12 leaves the parent open and pays $7,200 / 12 = $600.
+  # 39 - 28 = 11 < 12 counts the claimant's $1,200,000 > $1,000,000 and pays $0.
+  output: {in_ccdf_asset_eligible: [true, false, true], in_ccdf: [600.0000, 0.0000, 600.0000]}
+
+- name: The named parent of one of two children is over the limit
+  period: 2026-11
+  input: &both_named
+    people: &two_mothers
+      grandmother: {age: {2026: 50}, employment_income: {2026: 12_000}, bank_account_assets: {2026: 1_200_000}, person_id: {2026: 1}}
+      older: {<<: *child, age: {2026: 10}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      mother: &baby_mother {age: {2026: 28}, employment_income: {2026: 12_000}, person_id: {2026: 2}}
+      baby: {<<: *child, age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 2}}
+    tax_units: {g: {members: [grandmother, older]}, m: {members: [mother, baby]}}
+    marital_units:
+      g: {members: [grandmother]}
+      o: {members: [older]}
+      m: {members: [mother]}
+      b: {members: [baby]}
+    spm_units:
+      family:
+        members: [grandmother, older, mother, baby]
+        spm_unit_pre_subsidy_childcare_expenses: *cost
+    households: {home: {members: [grandmother, older, mother, baby], state_code: *indiana}}
+  # Parent 1 has $1,200,000 and parent 2 has $0. The baby still qualifies, so
+  # the family keeps $7,200 / 12 = $600.
+  output: {in_ccdf_asset_eligible: true, in_ccdf: 600.0000}
+
+- name: The named parents of both children are over the limit
+  period: 2026-11
+  input:
+    <<: *both_named
+    people:
+      <<: *two_mothers
+      mother: {<<: *baby_mother, bank_account_assets: {2026: 1_000_001}}
+  # $1,200,000 and $1,000,001 both exceed $1,000,000, so pay $0.
+  output: {in_ccdf_asset_eligible: false, in_ccdf: 0.0000}

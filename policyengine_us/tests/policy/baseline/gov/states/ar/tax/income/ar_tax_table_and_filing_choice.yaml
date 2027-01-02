@@ -1,0 +1,286 @@
+# Once one tax unit enters a choice, every other one in the same calculation
+# still gets the choice that costs it the least. The amounts come from DFA's
+# tables and instructions, with their PDF pages:
+# 2024: https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf
+# 2025: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf
+# 2026: https://www.dfa.arkansas.gov/wp-content/uploads/2026_AR1000F_and_AR1000NR_Instructions.pdf
+
+- name: A single worker beside a household that says it uses the low income table
+  period: 2025
+  input:
+    people:
+      first: {age: 30, employment_income: 14_000}
+      worker: {age: 40, employment_income: 14_643}
+      neighbor: {age: 40, employment_income: 14_644}
+    tax_units:
+      a: {members: [first], filing_status: SINGLE, ar_uses_low_income_tax_tables: true}
+      b: {members: [worker], filing_status: SINGLE}
+      c: {members: [neighbor], filing_status: SINGLE}
+    households:
+      a: {members: [first], state_code: AR}
+      b: {members: [worker], state_code: AR}
+      c: {members: [neighbor], state_code: AR}
+  output:
+    # Low income table for single filers (2025, p. 28): $0 up to $14,643 and $29
+    # from $14,644, which the credits cover. The regular table would take
+    # $14,643 - $2,470 = $12,173: $141 (p. 30) - $60 - $29 = $52.
+    ar_income_tax_before_non_refundable_credits_unit: [0, 0, 29]
+    ar_income_tax: [0, 0, 0]
+
+- name: A single worker who chooses the regular table, beside one who doesn't say
+  period: 2025
+  input:
+    people:
+      first: {age: 40, employment_income: 14_643}
+      second: {age: 40, employment_income: 14_643}
+      third: {age: 40, employment_income: 14_643}
+    tax_units:
+      a: {members: [first], filing_status: SINGLE, ar_uses_low_income_tax_tables: false}
+      b: {members: [second], filing_status: SINGLE}
+      c: {members: [third], filing_status: SINGLE, ar_uses_low_income_tax_tables: false}
+    households:
+      a: {members: [first], state_code: AR}
+      b: {members: [second], state_code: AR}
+      c: {members: [third], state_code: AR}
+  output:
+    # $141 - $60 - $29 = $52 in the regular table, $0 in the low income table.
+    ar_income_tax: [52, 0, 52]
+
+- name: A couple with two children beside a household that names its table
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 31_000}
+      spouse: {age: 40}
+      child1: {age: 7}
+      child2: {age: 8}
+      other: {age: 40, employment_income: 30_000}
+    tax_units:
+      couple: {members: [head, spouse, child1, child2], filing_status: JOINT}
+      other: {members: [other], filing_status: SINGLE, ar_uses_low_income_tax_tables: false}
+    households:
+      a: {members: [head, spouse, child1, child2], state_code: AR}
+      b: {members: [other], state_code: AR}
+  output:
+    # Low income table with two or more dependents, $31,000: $318. Its net
+    # income of $31,000 leaves no additional credit. $318 - 4 x $29 = $202.
+    # The regular table: $610 - $80 - $116 = $414.
+    ar_net_taxable_income_joint: [31_000, 0, 0, 0, 27_590]
+    ar_income_tax: [202, 636]
+
+- name: A filer of 67 with a small pension beside a household that names its table
+  period: 2024
+  input:
+    people:
+      other: {age: 40, employment_income: 30_000}
+      retiree: {age: 67, employment_income: 16_350, taxable_private_pension_income: 420}
+    tax_units:
+      other: {members: [other], filing_status: SINGLE, ar_uses_low_income_tax_tables: false}
+      retiree: {members: [retiree], filing_status: SINGLE}
+    households:
+      a: {members: [other], state_code: AR}
+      b: {members: [retiree], state_code: AR}
+  output:
+    # $16,350 + $420 = $16,770 in the low income table: $202 - $60 - 3 x $29.
+    # The third $29 is the 65 Special credit of a filer who leaves the pension
+    # exemption out (2024, p. 12).
+    ar_personal_credits_base: [29, 87]
+    ar_income_tax: [636, 55]
+
+- name: Two earners file separately beside a household that says how it files
+  period: 2024
+  input:
+    people:
+      a1: {age: 40, employment_income: 30_000}
+      a2: {age: 40}
+      b1: {age: 40, employment_income: 20_000}
+      b2: {age: 40, employment_income: 20_000}
+      c1: {age: 67, employment_income: 18_000, taxable_private_pension_income: 300}
+      c2: {age: 67, employment_income: 8_500, taxable_private_pension_income: 300}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, ar_files_separately: false}
+      b: {members: [b1, b2], filing_status: JOINT}
+      c: {members: [c1, c2], filing_status: JOINT}
+    households:
+      a: {members: [a1, a2], state_code: AR}
+      b: {members: [b1, b2], state_code: AR}
+      c: {members: [c1, c2], state_code: AR}
+  output:
+    # b: $20,000 - $2,410 = $17,590 each. $315 - $60 - $29 each, twice.
+    # c: $15,590 and $6,090: $248 + $11 less 2 x $60 and 4 x $29 = $23. The low
+    # income table would leave $213, with two more credits of $29 that only a
+    # joint return in that table has.
+    ar_additional_tax_credit_for_qualified_individuals_person: [60, 60, 60, 60, 60, 60]
+    ar_income_tax: [396, 452, 23]
+
+- name: Two earners file separately before a household that says how it files
+  period: 2024
+  input:
+    people:
+      b1: {age: 40, employment_income: 20_000}
+      b2: {age: 40, employment_income: 20_000}
+      a1: {age: 40, employment_income: 30_000}
+      a2: {age: 40}
+    tax_units:
+      b: {members: [b1, b2], filing_status: JOINT}
+      a: {members: [a1, a2], filing_status: JOINT, ar_files_separately: true}
+    households:
+      b: {members: [b1, b2], state_code: AR}
+      a: {members: [a1, a2], state_code: AR}
+  output:
+    ar_income_tax: [452, 547]
+
+- name: The 2022 inflation relief of two high earners beside a household that says how it files
+  period: 2022
+  input:
+    people:
+      a: {age: 40, employment_income: 30_000}
+      b1: {age: 40, employment_income: 100_000}
+      b2: {age: 40, employment_income: 60_000}
+    tax_units:
+      a: {members: [a], filing_status: SINGLE, ar_files_separately: false}
+      b: {members: [b1, b2], filing_status: JOINT}
+    households:
+      a: {members: [a], state_code: AR}
+      b: {members: [b1, b2], state_code: AR}
+  output:
+    # Separately, each spouse has an own credit of up to $150. $100,000 - $2,270
+    # = $97,730 is 11 started steps of $1,000 above $87,000: $150 - $110 = $40
+    # (2022 instructions, PDF p. 25:
+    # https://www.dfa.arkansas.gov/wp-content/uploads/2022_AR1000F_and_AR1000NR_Instructions.pdf#page=25). A joint return would give $300.
+    ar_inflation_relief_credit_person: [150, 40, 150]
+
+- name: A yes has no effect above the last row of the low income table
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 45_000}
+      retiree: {age: 67, employment_income: 20_000, taxable_private_pension_income: 5_000}
+    tax_units:
+      a: {members: [worker], filing_status: SINGLE, ar_uses_low_income_tax_tables: true}
+      b: {members: [retiree], filing_status: SINGLE, ar_uses_low_income_tax_tables: true}
+    households:
+      a: {members: [worker], state_code: AR}
+      b: {members: [retiree], state_code: AR}
+  output:
+    # The table for single filers ends at $18,000: "Above $18,000, use Standard
+    # or Itemized Deductions and Regular Income Tax Table" (2026, p. 30).
+    # $45,000 - $2,540 = $42,460: $1,192 - $29 = $1,163.
+    # $20,000 - $2,540 = $17,460: $296 - $60 - 2 x $29 = $178. The pension
+    # exemption stays in use, so there is no 65 Special credit.
+    ar_personal_credits_base: [29, 58]
+    ar_income_tax: [1_163, 178]
+
+- name: A couple without the additional credit uses the low income table
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 27_000}
+      spouse: {age: 40}
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        ar_additional_tax_credit_for_qualified_individuals_potential: 0
+    households:
+      a: {members: [head, spouse], state_code: AR}
+  output:
+    # Only a return that is filed on time gets the additional credit (2024, p. 25).
+    # Without it, $376 in the low income table is less than $472 in the regular
+    # table. $376 - 2 x $29 = $318.
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax: 318
+
+- name: A couple without any credit uses the low income table
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 27_000}
+      spouse: {age: 40}
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        ar_non_refundable_credits: 0
+    households:
+      a: {members: [head, spouse], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax: 376
+
+- name: A retiree who leaves the exemption out counts the pension once
+  period: 2024
+  input:
+    people:
+      retiree: {age: 62, taxable_private_pension_income: 16_500, ar_exemptions: 0}
+    tax_units:
+      a: {members: [retiree], filing_status: SINGLE}
+    households:
+      a: {members: [retiree], state_code: AR}
+  output:
+    # $16,500 in the low income table: $181 - $60 - $29 = $92. The regular table
+    # takes $16,500 - $2,410 = $14,090: $203 - $89 = $114.
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax: 92
+
+- name: Two small pensions at 65 make a joint return in the low income table cheaper
+  period: 2026
+  input:
+    people:
+      a1: {age: 65, employment_income: 18_600, taxable_private_pension_income: 300}
+      a2: {age: 65, employment_income: 8_000, taxable_private_pension_income: 300}
+      b1: {age: 65, employment_income: 18_700, taxable_private_pension_income: 300}
+      b2: {age: 65, employment_income: 8_000, taxable_private_pension_income: 300}
+      c1: {age: 65, employment_income: 23_500, taxable_private_pension_income: 300}
+      c2: {age: 65, employment_income: 4_000, taxable_private_pension_income: 300}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT}
+      b: {members: [b1, b2], filing_status: JOINT}
+      c: {members: [c1, c2], filing_status: JOINT}
+    households:
+      a: {members: [a1, a2], state_code: AR}
+      b: {members: [b1, b2], state_code: AR}
+      c: {members: [c1, c2], state_code: AR}
+  output:
+    # Joint, low income table (2026, p. 31), with 6 x $29 = $174 because nobody
+    # uses the pension exemption (p. 14): $257 - $120 and $268 - $120 are
+    # covered, and $351 - $40 - $174 = $137.
+    # Separately, with 4 x $29 = $116: $251 - $120 - $116 = $15, $254 - $236 =
+    # $18 and $415 - $236 = $179.
+    ar_files_separately: [false, false, false]
+    ar_income_tax: [0, 0, 137]
+
+- name: Entered personal credits stay the same for a joint and a separate return
+  period: 2026
+  input:
+    people:
+      a1: {age: 65, employment_income: 23_500, taxable_private_pension_income: 300}
+      a2: {age: 65, employment_income: 4_000, taxable_private_pension_income: 300}
+    tax_units:
+      a: {members: [a1, a2], filing_status: JOINT, ar_personal_credits_base: 116}
+    households:
+      a: {members: [a1, a2], state_code: AR}
+  output:
+    # Separate $415 - $120 = $295 is less than joint $351 - $40 = $311.
+    # $295 - $116 = $179.
+    ar_files_separately: true
+    ar_income_tax: 179
+
+- name: A couple without the additional credit keeps the joint return
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000}
+      spouse: {age: 40}
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        ar_additional_tax_credit_for_qualified_individuals_potential: 0
+    households:
+      a: {members: [head, spouse], state_code: AR}
+  output:
+    # Joint $548 in the low income table and $551 in the regular table, separate
+    # $637. $548 - 2 x $29 = $490.
+    ar_files_separately: false
+    ar_income_tax: 490

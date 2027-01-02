@@ -7,6 +7,14 @@ metadata:
   breakdown:
     - ri_ssp_living_arrangement
   reference:
+    - title: Rhode Island DHS, SSI and State Supplemental Payments, Attachment 1 (March 2015)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/8080.pdf#page=17
+    - title: 218-RICR-20-00-5, Section 5.6 (2017 and 2018)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=9095
+    - title: 218-RICR-20-00-5, Section 5.6 (January 2019)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=10697
+    - title: 218-RICR-20-00-5, Section 5.6 (July 2023 Category E increase)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=12996
     - title: R.I. Gen. Laws § 40-6-27(a)(1)(iii), (iv), (v), (a)(3)
       href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-6/40-6-27.htm
     - title: "218-RICR-20-00-5, Sections 5.1.1.A.3, 5.1.1.B.1 and 5.6.A #page 1,13"
@@ -17,10 +25,10 @@ metadata:
       href: https://www.ecfr.gov/current/title-20/section-416.2025#p-416.2025(b)(3)
 
 INDEPENDENT:
-  2026-01-01: 79.38
+  2017-01-01: 79.38
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 97.3
+  2017-01-01: 97.3
 
 # Category D applies to adult individuals only and has no couple rate
 # (POMS SI BOS01415.012 B.1; 218-RICR-20-00-5 Section 5.6.A lists N/A), so
@@ -29,14 +37,15 @@ HOUSEHOLD_OF_ANOTHER:
 # comparison of the higher couple or individual rate (20 CFR 416.2025(b)(3);
 # POMS SI 01320.430 C.7) uses the individual rate.
 RESIDENTIAL_CARE:
-  2026-01-01: 332
+  2017-01-01: 332
 
 # Category E covers an individual or couple in a Title XIX facility
 # (218-RICR-20-00-5 Section 5.1.1.A.3.c) and pays the personal needs
 # allowance to each individual (R.I. Gen. Laws § 40-6-27(a)(3)), so the
 # couple entry is twice the individual rate.
 MEDICAID_INSTITUTION:
-  2026-01-01: 90
+  2017-01-01: 40
+  2023-07-01: 90
 
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0

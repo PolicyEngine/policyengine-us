@@ -1133,3 +1133,360 @@
     az_property_tax_credit_income: 3_751
     # Line 11a: Schedule 1, 3,751 and up -> 0.
     az_property_tax_credit: 0
+
+# The person's own carryover and one from a terminated estate or trust have
+# their own inputs. Entering them gives the same line D as entering the same
+# amount without its origin.
+- name: A terminating trust capital loss entered as its own input remains a carryover
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        # Own gains 4,000 less the trust's 3,000 loss transferred in 2025.
+        long_term_capital_gains: 1_000
+        # Under 26 CFR § 1.642(h)-1(a), the beneficiary takes the final
+        # Form 1041 K-1 box 11 code D loss as a carryover.
+        estate_or_trust_long_term_capital_loss_carryover: 3_000
+        rent: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 1_000
+    total_long_term_capital_loss_carryover: [3_000]
+    az_property_tax_credit_capital_gains: [4_000]
+    az_property_tax_credit_agi: 4_000
+    az_property_tax_credit_income: 4_000
+    az_property_tax_credit: 0
+
+- name: Own and terminating trust long-term carryovers are both added back
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        # The year's long-term gain 4,000, net of a 1,000 own carryover and a
+        # 2,000 carryover from a terminated trust.
+        long_term_capital_gains: 1_000
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 2_000
+        rent: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 1_000
+    # Line D: the year's gain 4,000. Line J: 4,000.
+    az_property_tax_credit_capital_gains: [4_000]
+    az_property_tax_credit_income: 4_000
+    az_property_tax_credit: 0
+
+# ITR 12-1 item (7) bars any prior-year carryover, short-term as well as
+# long-term. short_term_capital_gains is Schedule D line 7, net of the
+# short-term carryover on line 6 (own) or line 5 (Schedule K-1 (Form 1041),
+# box 11, code C), so line D adds the memo back.
+- name: A short-term capital loss carryover does not reduce line D
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        # The year's short-term gain is 4,000; a 3,000 carryover nets it to
+        # 1,000 on Schedule D line 7.
+        short_term_capital_gains: 1_000
+        own_short_term_capital_loss_carryover: 3_000
+        rent: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    # Federal AGI uses the carryover: 1,000.
+    adjusted_gross_income: 1_000
+    # Line D: the year's gain 4,000. Line J: 4,000.
+    total_short_term_capital_loss_carryover: [3_000]
+    az_property_tax_credit_capital_gains: [4_000]
+    az_property_tax_credit_income: 4_000
+    # Line 11a: Schedule 1 pays nothing at 3,751 or more.
+    az_property_tax_credit: 0
+
+- name: A terminating trust short-term loss remains a carryover for line D
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        long_term_capital_gains: 4_000
+        # Final Form 1041 K-1 box 11 code C, on Schedule D line 5: the year's
+        # short-term result is that 3,000 loss alone. Under 26 CFR § 1.642(h)-1(a),
+        # the beneficiary takes the loss as a carryover.
+        short_term_capital_gains: -3_000
+        estate_or_trust_short_term_capital_loss_carryover: 3_000
+        rent: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    # Federal AGI: 4,000 - 3,000 = 1,000.
+    adjusted_gross_income: 1_000
+    # Line D: 4,000 - 3,000 + 3,000 = 4,000. Line J: 4,000.
+    az_property_tax_credit_capital_gains: [4_000]
+    az_property_tax_credit_income: 4_000
+    az_property_tax_credit: 0
+
+- name: A dependent's short-term carryover is not a line D loss
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        long_term_capital_gains: 4_000
+        rent: 5_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -3_000
+        own_short_term_capital_loss_carryover: 3_000
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AZ
+  output:
+    # Line D: column 1 gain 4,000; column 3 the year's net 0. Line J: 4,000.
+    az_property_tax_credit_capital_gains: [4_000, 0]
+    az_property_tax_credit_dependent_income: 0
+    az_property_tax_credit_income: 4_000
+    # Line 11b: Schedule 2, 3,851 - 4,000 -> 279.
+    # Line 13: 750. Line 15: smaller of 279 and 750.
+    az_property_tax_credit: 279
+
+- name: Both carryover terms are added back to Arizona line D
+  period: 2025
+  input:
+    people:
+      head:
+        age: 70
+        rent: 5_000
+        long_term_capital_gains: 1_000
+        short_term_capital_gains: 500
+        estate_or_trust_long_term_capital_loss_carryover: 1_000
+        own_short_term_capital_loss_carryover: 1_500
+    households:
+      household:
+        members: [head]
+        state_code: AZ
+  output:
+    # Federal AGI: 1,000 + 500 = 1,500.
+    adjusted_gross_income: 1_500
+    # Arizona line D and total household income: 1,500 + 1,000 + 1,500 = 4,000.
+    az_property_tax_credit_capital_gains: 4_000
+    az_property_tax_credit_income: 4_000
+    # 4,000 exceeds the 3,750 maximum for a claimant living alone.
+    az_property_tax_credit: 0
+
+# One household's capital_gains entry must not change another's line D. Core
+# fills capital_gains with zeros for everyone who left it blank, so line D
+# takes these people's gains from the short-term and long-term inputs.
+- name: Another household's capital gains total leaves line D alone
+  period: 2025
+  input:
+    people:
+      short_term:
+        age: 70
+        real_estate_taxes: 800
+        # The year's gains and losses are 0; a 4,000 carryover nets them to
+        # -4,000 on Schedule D line 7.
+        short_term_capital_gains: -4_000
+        own_short_term_capital_loss_carryover: 4_000
+      long_term:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: -4_000
+        long_term_capital_loss_carryover: 4_000
+      seller:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: 6_000
+      total_only:
+        age: 70
+        real_estate_taxes: 800
+        capital_gains: 100
+        long_term_capital_loss_carryover: 2_000
+    tax_units:
+      short_term: {members: [short_term]}
+      long_term: {members: [long_term]}
+      seller: {members: [seller]}
+      total_only: {members: [total_only]}
+    households:
+      short_term: {members: [short_term], state_code: AZ}
+      long_term: {members: [long_term], state_code: AZ}
+      seller: {members: [seller], state_code: AZ}
+      total_only: {members: [total_only], state_code: AZ}
+  output:
+    # Line D: -4,000 + 4,000 = 0 twice, 6,000, and 100 + 2,000 = 2,100.
+    az_property_tax_credit_capital_gains: [0, 0, 6_000, 2_100]
+    az_property_tax_credit_household_income: [0, 0, 6_000, 2_100]
+    # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0; 2,051-2,150 -> 412.
+    az_property_tax_credit: [502, 502, 0, 412]
+
+# ITR 12-1 item (7) counts the year's gains. The 2024 gain projects to 2025
+# (6,000 grows to about 7,550), but the claimant enters a total of zero for 2025.
+- name: A total entered as zero counts although an earlier year's gain projects
+  period: 2025
+  input:
+    age: 70
+    real_estate_taxes: 800
+    short_term_capital_gains:
+      2024: 6_000
+    capital_gains:
+      2025: 0
+    state_code: AZ
+  output:
+    az_property_tax_credit_capital_gains: 0
+    az_property_tax_credit_household_income: 0
+    # Schedule 1: 0-1,750 -> 502.
+    az_property_tax_credit: 502
+
+- name: A total entered as zero counts before and after households that leave it blank
+  period: 2025
+  input:
+    people:
+      zero_first:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains:
+          2024: 6_000
+        capital_gains:
+          2025: 0
+      blank:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains:
+          2025: 6_000
+      enters_total:
+        age: 70
+        real_estate_taxes: 800
+        capital_gains:
+          2025: 2_100
+      zero_last:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains:
+          2024: 6_000
+        capital_gains:
+          2025: 0
+    tax_units:
+      zero_first: {members: [zero_first]}
+      blank: {members: [blank]}
+      enters_total: {members: [enters_total]}
+      zero_last: {members: [zero_last]}
+    households:
+      zero_first: {members: [zero_first], state_code: AZ}
+      blank: {members: [blank], state_code: AZ}
+      enters_total: {members: [enters_total], state_code: AZ}
+      zero_last: {members: [zero_last], state_code: AZ}
+  output:
+    # The blank total isn't a zero: the 6,000 gain counts.
+    az_property_tax_credit_capital_gains: [0, 6_000, 2_100, 0]
+    # Schedule 1: 0-1,750 -> 502; 3,751 and up -> 0; 2,051-2,150 -> 412.
+    az_property_tax_credit: [502, 0, 412, 502]
+
+# ARS 43-1072(A)(3)(a): the credit ends at household income of $3,751 for a
+# claimant living alone. The first seven reach exactly $3,751.00 in different
+# ways, and the last has a cent less.
+- name: Carryovers in cents reach the income limit however they are entered
+  period: 2025
+  input:
+    people:
+      as_one:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: 750.91
+        long_term_capital_loss_carryover: 3_000.09
+      own_and_trust:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: 750.91
+        own_long_term_capital_loss_carryover: 2_000.07
+        estate_or_trust_long_term_capital_loss_carryover: 1_000.02
+      short_term:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains: 750.91
+        own_short_term_capital_loss_carryover: 2_000.07
+        estate_or_trust_short_term_capital_loss_carryover: 1_000.02
+      long_and_short:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: 750.91
+        own_long_term_capital_loss_carryover: 2_000.07
+        own_short_term_capital_loss_carryover: 1_000.02
+      large_long_and_short:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: -82_249.02
+        own_long_term_capital_loss_carryover: 66_000
+        own_short_term_capital_loss_carryover: 20_000.02
+      large_gain_and_loss:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains: 50_000.06
+        long_term_capital_gains: -118_999.84
+        long_term_capital_loss_carryover: 72_750.78
+      two_large_losses:
+        age: 70
+        real_estate_taxes: 800
+        short_term_capital_gains: -70_999.84
+        long_term_capital_gains: -54_999.94
+        long_term_capital_loss_carryover: 129_750.78
+      a_cent_less:
+        age: 70
+        real_estate_taxes: 800
+        long_term_capital_gains: 750.90
+        own_long_term_capital_loss_carryover: 2_000.07
+        estate_or_trust_long_term_capital_loss_carryover: 1_000.02
+    tax_units:
+      as_one: {members: [as_one]}
+      own_and_trust: {members: [own_and_trust]}
+      short_term: {members: [short_term]}
+      long_and_short: {members: [long_and_short]}
+      large_long_and_short: {members: [large_long_and_short]}
+      large_gain_and_loss: {members: [large_gain_and_loss]}
+      two_large_losses: {members: [two_large_losses]}
+      a_cent_less: {members: [a_cent_less]}
+    households:
+      as_one: {members: [as_one], state_code: AZ}
+      own_and_trust: {members: [own_and_trust], state_code: AZ}
+      short_term: {members: [short_term], state_code: AZ}
+      long_and_short: {members: [long_and_short], state_code: AZ}
+      large_long_and_short: {members: [large_long_and_short], state_code: AZ}
+      large_gain_and_loss: {members: [large_gain_and_loss], state_code: AZ}
+      two_large_losses: {members: [two_large_losses], state_code: AZ}
+      a_cent_less: {members: [a_cent_less], state_code: AZ}
+  output:
+    # 750.91 + 3,000.09 = 3,751.00, and 750.90 + 3,000.09 = 3,750.99.
+    # -82,249.02 + 66,000 + 20,000.02 = 3,751.00.
+    # 50,000.06 - 118,999.84 + 72,750.78 = 3,751.00.
+    # -70,999.84 - 54,999.94 + 129,750.78 = 3,751.00.
+    az_property_tax_credit_capital_gains: [3_751, 3_751, 3_751, 3_751, 3_751, 3_751, 3_751, 3_750.99]
+    # Schedule 1: 3,751 and up -> 0; 3,651 to under 3,751 -> 56.
+    az_property_tax_credit: [0, 0, 0, 0, 0, 0, 0, 56]

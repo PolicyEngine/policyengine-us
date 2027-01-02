@@ -294,3 +294,204 @@
   output:
     # Fewest need = person2's 50 biweekly -> tier 60 (prior rule)
     mi_ccap_authorized_hours: 60
+
+- name: Missing parent links preserve the higher need across returns.
+  period: 2026-10
+  input: &separate_returns
+    people:
+      parent: &short_hours
+        person_id: {2026: 1}
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        employment_income: {2026: 12_000}
+      adult: &long_hours
+        person_id: {2026: 2}
+        age: {2026: 55}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 12_000}
+      infant: &center_child
+        person_id: {2026: 3}
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_5
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      adult_return: {members: [adult]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      adult_unit: {members: [adult]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, adult, infant]}
+    households:
+      home: {members: [parent, adult, infant], state_code: {2026: MI}}
+  output: &higher_need
+    mi_ccap_is_outside_program_group: [false, false, false]
+    mi_ccap_authorized_hours: 90
+
+- name: The excluded grandmother works longer than the infant's parent.
+  period: 2026-10
+  input:
+    <<: *separate_returns
+    people:
+      parent: {<<: *short_hours, parent_1_id: {2026: 2}}
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+  output:
+    mi_ccap_is_outside_program_group: [false, true, false]
+    # BEM 710 pp. 1-2. Only the parent's 2 x 5 + 10 hours count from April.
+    mi_ccap_authorized_hours: 20
+
+- name: A second resident parent on a separate return supplies the higher need.
+  period: 2026-10
+  input:
+    <<: *separate_returns
+    people:
+      parent: *short_hours
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+  output: *higher_need
+
+- name: Explicit zero parent IDs and child counts preserve the higher need.
+  period: 2026-10
+  input:
+    <<: *separate_returns
+    people:
+      parent:
+        <<: *short_hours
+        parent_1_id: {2026: 0}
+        parent_2_id: {2026: 0}
+        own_children_in_household: {2026: 0}
+      adult:
+        <<: *long_hours
+        parent_1_id: {2026: 0}
+        parent_2_id: {2026: 0}
+        own_children_in_household: {2026: 0}
+      infant:
+        <<: *center_child
+        parent_1_id: {2026: 0}
+        parent_2_id: {2026: 0}
+        own_children_in_household: {2026: 0}
+  output: *higher_need
+
+- name: Preserve the maximum only in the unit with no remaining head or spouse.
+  period: 2026-10
+  input:
+    people:
+      first:
+        <<: *short_hours
+        mi_ccap_is_outside_program_group: true
+      second:
+        <<: *long_hours
+        mi_ccap_is_outside_program_group: true
+      child: *center_child
+      parent: {<<: *short_hours, parent_1_id: {2026: 2}}
+      grandmother:
+        <<: *long_hours
+        mi_ccap_is_outside_program_group: true
+      infant: {<<: *center_child, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+      parent_return: {members: [parent, infant]}
+      grandmother_return: {members: [grandmother]}
+    marital_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+      child_unit: {members: [child]}
+      parent_unit: {members: [parent]}
+      grandmother_unit: {members: [grandmother]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unresolved: {members: [first, second, child]}
+      linked: {members: [parent, grandmother, infant]}
+    households:
+      one: {members: [first, second, child], state_code: {2026: MI}}
+      two: {members: [parent, grandmother, infant], state_code: {2026: MI}}
+  output:
+    mi_ccap_authorized_hours: [90, 20]
+
+# BEM 703 and 710. Work hours alone cannot measure school or treatment.
+# With 30 high school class hours a week, 2 x 30 + 10 = 70 hours,
+# the 80-hour tier. BEM 706 pays the same 90-hour block as the fallback.
+# 90 x $9.60 x 26 / 12 = $1,872 per month, or 12 x $1,872 = $22,464.
+- name: A full-time student without work keeps the unit maximum.
+  period: 2026-10
+  input: &student_home
+    <<: *separate_returns
+    people: &student_people
+      parent: &student
+        person_id: {2026: 1}
+        age: {2026: 24}
+        parent_1_id: {2026: 2}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      adult: &grandmother
+        <<: *long_hours
+        age: {2026: 50}
+        employment_income: {2026: 31_200}
+        is_full_time_student: {2026: false}
+      infant: &linked_infant
+        <<: *center_child
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 91}
+        is_full_time_student: {2026: false}
+  output: &maximum_hours
+    mi_ccap_authorized_hours: 90
+
+- name: Five hours of work do not measure a student's school hours.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &working_student
+        <<: *student
+        weekly_hours_worked_before_lsr: {2026: 5}
+        employment_income: {2026: 3_900}
+  output: *maximum_hours
+
+- name: Five hours of work without school give a 20-hour authorization.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *working_student, is_full_time_student: {2026: false}}
+  output: &short_authorization
+    # 2 x 5 + 10 = 20. The 30-hour block pays 30 x $9.60 x 26 / 12 = $624.
+    mi_ccap_authorized_hours: 20
+
+- name: An approved activity with zero work hours keeps the maximum.
+  period: 2026-10
+  input: &approved_home
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &no_work {<<: *student, is_full_time_student: {2026: false}}
+    spm_units:
+      unit: {members: [parent, adult, infant], meets_ccdf_activity_test: {2026: true}}
+  output: *maximum_hours
+
+- name: Positive work hours count even with the activity test entered.
+  period: 2026-10
+  input:
+    <<: *approved_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, weekly_hours_worked_before_lsr: {2026: 0.01}}
+  # ceil(2 x 0.01 + 10) = 11, the 20-hour tier and the 30-hour block.
+  output: *short_authorization
+
+- name: Protective services without work keep the maximum.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, receives_or_needs_protective_services: {2026: true}}
+  output: *maximum_hours

@@ -1,0 +1,480 @@
+# 55 Pa. Code §§ 183.22, 183.65 and 183.94. Philadelphia is in group 2.
+- name: Farm profit exceeds the grant
+  period: 2026
+  input: &three
+    people: &people
+      parent: &farmer {age: 35, farm_operations_income: 48_000}
+      a: &older {age: 8}
+      b: &younger {age: 6}
+    tax_units: {unit: &members {members: [parent, a, b]}}
+    spm_units: {unit: *members}
+    households:
+      home: &home
+        <<: *members
+        state_code: PA
+        county_str: PHILADELPHIA_COUNTY_PA
+  # 4,000 - 90 exceeds 587 and 4,000 exceeds 403.
+  output: {tanf: 0}
+
+- name: Farm profit gets the earned income deductions
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: &small {age: 35, farm_operations_income: 7_200}}
+  # 600 - 90 < 587. 12 * (403 - 300 + 200) = 3,636.
+  output: {tanf: 3_636}
+
+- name: Farm profit one dollar under the monthly need limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 8_112}}
+  # 676 - 90 = 586. 12 * (403 - 338 + 200) = 3,180.
+  output: {tanf: 3_180}
+
+- name: Farm profit exactly at the monthly need limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 8_124}}
+  # 677 - 90 = 587 fails the strict test. 677 exceeds 403.
+  output: {tanf: 0}
+
+- name: A farm loss counts as zero
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: &loss {age: 35, farm_operations_income: -6_000}}
+  # No profit leaves 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Small farm profit is fully disregarded
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 2_400}}
+  # 200 / 2 < 200. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: A farm loss cannot offset wages
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *loss, employment_income: 4_800}}
+  # 4,800 + max(0, -6,000) = 4,800. 400 / 2 = 200 leaves 12 * 403.
+  output:
+    tanf: 4_836
+    pa_tanf_gross_earned_income: [4800.0000, 0.0000, 0.0000]
+
+- name: Wages and farm profit together fail the need test
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *small, employment_income: 4_800}}
+  # (4,800 + 7,200) / 12 = 1,000. 910 exceeds 587 and 1,000 exceeds 403.
+  output: {tanf: 0}
+
+- name: A farm loss cannot offset partnership profit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *loss, partnership_income: 7_200}}
+  # Only 600 counts monthly. 12 * (403 - 300 + 200) = 3,636.
+  output: {tanf: 3_636}
+
+- name: Farming spouse on a separate return
+  period: 2026
+  input: &four
+    people: &parents {<<: *people, parent: &adult {age: 35}, father: *farmer}
+    tax_units: {mother: *members, father: {members: [father]}}
+    marital_units: {couple: {members: [parent, father]}}
+    spm_units: {unit: &all {members: [parent, a, b, father]}}
+    households: {home: {<<: [*all, *home]}}
+  # The spouse's 48,000 / 12 = 4,000 exceeds the need and grant limits.
+  output: {tanf: 0}
+
+- name: Unmarried farmer reports two children
+  period: 2026
+  input: &unmarried
+    <<: *four
+    marital_units: {mother: {members: [parent]}, father: {members: [father]}}
+    people: {<<: *parents, father: {<<: *farmer, own_children_in_household: 2}}
+  # The count identifies the father. 4,000 a month exceeds 497.
+  output: {tanf: 0}
+
+- name: Children identify their unmarried farming father
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      parent: {age: 35, person_id: 1}
+      father: {<<: *farmer, person_id: 2}
+      a: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      b: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+  # Both children link to the farmer. 4,000 a month exceeds 497.
+  output: {tanf: 0}
+
+- name: Separate filer without a link to either child
+  period: 2026
+  input: {<<: *unmarried, people: *parents}
+  # No parent evidence leaves the existing 12 * 497 = 5,964.
+  output: {tanf: 5_964}
+
+- name: Grandfather files separately
+  period: 2026
+  input: &separate
+    people: &extended {<<: *people, parent: *adult, grandfather: &grand {age: 62, farm_operations_income: 30_000}}
+    tax_units: {mother: *members, grandfather: &alone {members: [grandfather]}}
+    marital_units: {mother: {members: [parent]}, grandfather: *alone}
+    spm_units: {unit: &extended_members {members: [parent, a, b, grandfather]}}
+    households: {home: &extended_home {<<: [*extended_members, *home]}}
+  # Excluding grandfather's profit leaves 12 * 497 = 5,964.
+  output: {tanf: 5_964}
+
+- name: Grandfather claims the adult parent and grandchildren
+  period: 2026
+  input:
+    <<: *separate
+    tax_units: {unit: {members: [grandfather, parent, a, b]}}
+  # The return cannot tell whether the farmer of 62 or the adult of 35
+  # is the parent. Keep main's 12 * 497 = 5,964. Without the grandfather,
+  # the three people in the case would receive 12 * 403 = 4,836.
+  output: {tanf: 5_964}
+
+- name: A sixteen year old farms
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: *adult, a: {age: 16, farm_operations_income: 5_000}}
+  # The child's profit is excluded. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Entered monthly totals already cover farm profit
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent: &entered
+        <<: *farmer
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # Twelve entered zeros leave 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Farm profit before the work expense deduction
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: *small}
+  # 12 * (403 - 300 + 50 reimbursement) = 1,836.
+  output: {tanf: 1_836}
+
+- name: Reimbursement offsets small farm earnings
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 1_200}}
+  # 12 * (403 - 50 + 50) = 4,836.
+  output: {tanf: 4_836}
+
+- name: Entered zero applies only to the reporting family
+  period: 2026
+  input:
+    people: &pair
+      <<: *people
+      parent: *entered
+      other: *farmer
+      c: *older
+      d: *younger
+    tax_units: &units
+      first: *members
+      second: &second {members: [other, c, d]}
+    families: *units
+    spm_units: *units
+    marital_units: &adults
+      first: {members: [parent]}
+      second: {members: [other]}
+    households:
+      first: *home
+      second: &second_home {<<: [*second, *home]}
+  # Entered zero leaves 12 * 403. The other family's 4,000 exceeds 403.
+  output: {tanf: [4_836, 0]}
+
+- name: Farm profits across five unrelated households
+  period: 2026
+  input: &five
+    people:
+      <<: *pair
+      parent: *farmer
+      other: *small
+      third: *adult
+      e: *older
+      f: *younger
+      grandfather: *grand
+      fourth: *adult
+      g: *older
+      h: *younger
+      ohio: *farmer
+      i: *older
+      j: *younger
+    tax_units:
+      <<: *units
+      third: {members: [third, e, f]}
+      grandfather: *alone
+      fourth: &fourth {members: [fourth, g, h]}
+      ohio: &ohio {members: [ohio, i, j]}
+    spm_units: &groups
+      <<: *units
+      third: &third {members: [third, e, f, grandfather]}
+      fourth: *fourth
+      ohio: *ohio
+    families: *groups
+    marital_units:
+      <<: *adults
+      third: {members: [third]}
+      grandfather: *alone
+      fourth: {members: [fourth]}
+      ohio: {members: [ohio]}
+    households:
+      first: *home
+      second: *second_home
+      third: &third_home {<<: [*third, *home]}
+      fourth: &fourth_home {<<: [*fourth, *home]}
+      ohio: &ohio_home {<<: *ohio, state_code: OH}
+  # 12 times [0, 403 - 300 + 200, 497, 403, Ohio's unchanged 640].
+  output: {tanf: [0, 3_636, 5_964, 4_836, 7_680]}
+
+- name: The same five households in reverse order
+  period: 2026
+  input:
+    <<: *five
+    spm_units: &reverse
+      ohio: *ohio
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *members
+    families: *reverse
+    households:
+      ohio: *ohio_home
+      fourth: *fourth_home
+      third: *third_home
+      second: *second_home
+      first: *home
+  # 12 times [640, 403, 497, 403 - 300 + 200, 0].
+  output: {tanf: [7_680, 4_836, 5_964, 3_636, 0]}
+
+- name: Parent evidence - grandfather named only by the adult
+  period: 2026
+  input: &linked
+    people: &links
+      grand: &owner {<<: *grand, person_id: 11}
+      adult: {age: 35, person_id: 12, parent_1_id: 11}
+      x: &x {age: 8, person_id: 13, parent_1_id: 12}
+      y: &y {age: 4, person_id: 14, parent_1_id: 12}
+    tax_units: {grand: &solo {members: [grand]}, adult: &kids {members: [adult, x, y]}}
+    marital_units: &singles {grand: *solo, adult: &single {members: [adult]}}
+    spm_units: {one: &four_members {members: [grand, adult, x, y]}}
+    households: {one: &linked_home {<<: [*four_members, *home]}}
+  # Only an adult names the farmer. Main counts four people, 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - grandfather named only by the adult in 2019
+  period: 2019
+  input: *linked
+  # No farm earnings in the case. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - grandfather counts his linked adult child
+  period: 2026
+  input:
+    <<: *linked
+    people: {<<: *links, grand: {<<: *owner, own_children_in_household: 1}}
+  # The count can mean the adult of 35. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - grandfather reports a count without IDs
+  period: 2026
+  input:
+    <<: *linked
+    people:
+      grand: {<<: *grand, own_children_in_household: 1}
+      adult: *adult
+      x: *older
+      y: &little {age: 4}
+  # 62 - 35 = 27, so the count could mean the adult. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - grandfather claims both generations
+  period: 2026
+  input: &shared {<<: *linked, tax_units: {one: *four_members}}
+  # Both children name the adult of 35. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - children also name the farmer as their father
+  period: 2026
+  input:
+    <<: *shared
+    people: {<<: *links, x: {<<: *x, parent_2_id: 11}, y: {<<: *y, parent_2_id: 11}}
+  # The father's 30,000 / 12 = 2,500 exceeds 497.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - adult sibling and child name the same parent
+  period: 2026
+  input: &siblings
+    <<: *three
+    people:
+      parent: {age: 24, farm_operations_income: 30_000, person_id: 11, parent_1_id: 12}
+      a: {age: 43, person_id: 12}
+      b: *x
+    marital_units: {filer: {members: [parent]}, relative: {members: [a]}}
+  # Exclude the sibling's profit. Main counts three people, 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Parent evidence - adult sibling claims the family without IDs
+  period: 2026
+  input:
+    <<: *siblings
+    people: {parent: {age: 24, farm_operations_income: 30_000}, a: {age: 43}, b: *older}
+  # Either adult could be the parent. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Parent evidence - aunt claims a child with both parents elsewhere
+  period: 2026
+  input: &two
+    people:
+      grand: {age: 50, person_id: 11, farm_operations_income: 31_200}
+      adult: {age: 7, person_id: 12, parent_1_id: 901, parent_2_id: 902}
+    tax_units: &duo {one: &two_members {members: [grand, adult]}}
+    marital_units: {grand: *solo}
+    spm_units: *duo
+    households: {one: {<<: [*two_members, *home]}}
+  # Neither ID identifies the aunt. 12 * 316 = 3,792.
+  output: {tanf: 3792.0000}
+
+- name: Parent evidence - pregnant woman lives with her farming father
+  period: 2026
+  input:
+    <<: *two
+    people: {grand: {age: 50, farm_operations_income: 24_000}, adult: {age: 22, is_pregnant: true}}
+    tax_units: *singles
+    marital_units: *singles
+  # Her father's profit is outside her case. Main pays 12 * 316 = 3,792.
+  output: {tanf: 3792.0000}
+
+- name: Parent evidence - pregnant farmer lives alone
+  period: 2026
+  input:
+    people: {parent: {age: 32, is_pregnant: true, farm_operations_income: 24_000}}
+    tax_units: &one_person {one: &only {members: [parent]}}
+    marital_units: *one_person
+    spm_units: *one_person
+    households: {one: {<<: [*only, *home]}}
+  # Her own 24,000 / 12 = 2,000 exceeds 205.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - children name only the farmer's wife
+  period: 2026
+  input:
+    <<: *linked
+    people:
+      <<: *links
+      grand: {<<: *farmer, age: 36, person_id: 11}
+      adult: {age: 35, person_id: 12}
+    marital_units: *duo
+  # The spouse's 48,000 / 12 = 4,000 exceeds 497.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - grown child is 11 years older than the child
+  period: 2026
+  input: &grown
+    <<: *siblings
+    people: &ages
+      parent: &producer {age: 43, farm_operations_income: 30_000}
+      a: {age: 19}
+      b: *older
+  # 19 - 8 = 11 leaves only the farmer. 30,000 / 12 = 2,500 exceeds 403.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - grown child is 12 years older than the child
+  period: 2026
+  input: {<<: *grown, people: {<<: *ages, a: {age: 20}}}
+  # 20 - 8 = 12 allows another parent. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Parent evidence - grown child is 13 years older than the child
+  period: 2026
+  input: {<<: *grown, people: {<<: *ages, a: {age: 21}}}
+  # 21 - 8 = 13 allows another parent. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Parent evidence - child names the farmer despite a sibling of 20
+  period: 2026
+  input:
+    <<: *grown
+    people: {parent: {<<: *producer, person_id: 12}, a: {age: 20, person_id: 11}, b: *x}
+  # The ID settles parenthood. 30,000 / 12 = 2,500 exceeds 403.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - mother is 11 years younger than the farmer
+  period: 2026
+  input: &counted
+    <<: *unmarried
+    people: &young_family
+      parent: {age: 24}
+      father: {<<: *farmer, own_children_in_household: 2}
+      a: *little
+      b: {age: 2}
+  # 35 - 24 = 11 makes the count clear. 48,000 / 12 = 4,000 exceeds 497.
+  output: {tanf: 0.0000}
+
+- name: Parent evidence - mother is 12 years younger than the farmer
+  period: 2026
+  input: {<<: *counted, people: {<<: *young_family, parent: {age: 23}}}
+  # 35 - 23 = 12 makes the count ambiguous. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - mother is 13 years younger than the farmer
+  period: 2026
+  input: {<<: *counted, people: {<<: *young_family, parent: {age: 22}}}
+  # 35 - 22 = 13 makes the count ambiguous. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Parent evidence - grandfather and unrelated father
+  period: 2026
+  input: &mixed
+    people:
+      <<: *links
+      parent: {age: 35, person_id: 1}
+      father: {<<: *farmer, person_id: 2}
+      a: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      b: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units: {grand: *solo, adult: *kids, mother: *members, father: &dad {members: [father]}}
+    marital_units: {<<: *singles, mother: {members: [parent]}, father: *dad}
+    spm_units: &both_homes {one: *four_members, two: *all}
+    families: *both_homes
+    households: {one: *linked_home, two: &father_home {<<: [*all, *home]}}
+  # 12 * 497 = 5,964 for the first home. The father's 4,000 exceeds 497.
+  output: {tanf: [5964.0000, 0.0000]}
+
+- name: Parent evidence - unrelated father and grandfather in reverse order
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units: &swapped {two: *all, one: *four_members}
+    families: *swapped
+    households: {two: *father_home, one: *linked_home}
+  # The father's 4,000 exceeds 497. The second home gets 12 * 497 = 5,964.
+  output: {tanf: [0.0000, 5964.0000]}

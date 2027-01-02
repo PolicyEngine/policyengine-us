@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
+    holds_dataset_inputs,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wa.dcyf.eceap._applicant_parents import (
@@ -15,12 +19,14 @@ from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_family_income i
 )
 
 
-def eceap_has_prior_income(person, prior_year, parameters):
+def eceap_has_prior_income(person, prior_year, parameters, rules):
     simulation = person.simulation
     p = parameters(prior_year)
     eceap = p.gov.states.wa.dcyf.eceap
+    records = np.zeros(person.count, dtype=bool)
+    itemized = np.zeros(person.count, dtype=bool)
     if "income_sources" not in eceap:
-        return False, False
+        return records, records, itemized
     # Look for income records, so prior-year demographics alone do not turn
     # missing income into zero. Include reported components of aggregate sources.
     income_variables = (
@@ -28,38 +34,107 @@ def eceap_has_prior_income(person, prior_year, parameters):
         *eceap.income_sources,
         "unemployment_compensation",
         "social_security",
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
         "wa_eceap_child_support_paid",
         "wa_eceap_kinship_care_grant",
     )
-    found = False
-    itemized = np.zeros(person.count, dtype=bool)
-    check_totals = has_input_for_period(
-        simulation, "wa_eceap_family_income", prior_year
+    if rules:
+        income_variables += ("employment_income_before_lsr",)
+    else:
+        # Before the program's family rules, use the original public
+        # inputs and a single calendar year for the entire simulation.
+        income_variables += SOCIAL_SECURITY_COMPONENTS
+    # Core fills missing rows with zero. Keep explicit zeros, including
+    # wages entered under the public name before labor supply response.
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
     )
     for name in income_variables:
         # The person-level market-income total excludes this household item.
         if name == "debt_relief":
             continue
-        variable = person.entity.get_variable(name, check_existence=True)
-        if variable.definition_period == YEAR:
-            income_periods = [prior_year]
-        else:
-            income_periods = prior_year.get_subperiods(variable.definition_period)
+        income_periods = (
+            prior_year.get_subperiods(MONTH) if name == "ssi" else [prior_year]
+        )
         for income_period in income_periods:
             if not has_input_for_period(simulation, name, income_period):
                 continue
-            if not check_totals:
-                return True, False
-            found = True
-            if name == "tanf":
-                itemized |= person.spm_unit(name, income_period) != 0
-            else:
-                itemized |= person(name, income_period) != 0
-    return found, person.spm_unit.any(itemized) if found else False
+            if not rules:
+                records[:] = True
+                return records, records, itemized
+            group = name == "tanf"
+            entity = person.spm_unit if group else person
+            nonzero = entity(name, income_period) != 0
+            itemized |= nonzero
+            records |= nonzero
+            rows = situation.get("spm_units" if group else "people", {})
+            names = (
+                (name, "employment_income")
+                if name == "employment_income_before_lsr"
+                else (name,)
+            )
+            entered = [
+                any(
+                    isinstance(row.get(key), dict)
+                    and any(
+                        str(date) == str(income_period) and value is not None
+                        for date, value in row[key].items()
+                    )
+                    for key in names
+                )
+                for row in rows.values()
+            ]
+            if not rows:
+                # An exact-period input belongs to the sole family even
+                # when zero. With several restored units a zero may be
+                # padding for a missing row. Datasets cover every row.
+                records |= (
+                    person.spm_unit.reference_entity.count == 1
+                    or holds_dataset_inputs(simulation)
+                )
+            elif group:
+                units = person.spm_unit.reference_entity.members_entity_id
+                records |= np.asarray(entered)[units % len(entered)]
+            elif person.count % len(entered) == 0:
+                records |= np.tile(entered, person.count // len(entered))
+    if not rules:
+        return records, records, itemized
+
+    # Migrated Social Security inputs are hidden from the public holders.
+    # An exact-year entry, even zero, selects the year for that row only.
+    people = situation.get("people", {})
+    railroad = np.zeros(person.count, dtype=bool)
+    if people and person.count % len(people) == 0:
+        names = set(SOCIAL_SECURITY_COMPONENTS)
+        names.update(f"{name}_reported" for name in SOCIAL_SECURITY_COMPONENTS)
+        names.add("railroad_benefits")
+        for index, row in enumerate(people.values()):
+            for name in names.intersection(row):
+                if not isinstance(row[name], dict):
+                    continue
+                for date, amount in row[name].items():
+                    if str(date) != str(prior_year) or amount is None:
+                        continue
+                    target = railroad if name == "railroad_benefits" else records
+                    target[index :: len(people)] = True
+                    if amount != 0:
+                        itemized[index :: len(people)] = True
+    else:
+        if has_input_for_period(simulation, "railroad_benefits", prior_year):
+            railroad |= person("railroad_benefits", prior_year) != 0
+            itemized |= railroad
+        # The reported holder exposes migrated inputs for their exact
+        # periods. A projected value from an earlier year is not an entry.
+        for name in SOCIAL_SECURITY_COMPONENTS:
+            reported = f"{name}_reported"
+            holder = simulation.get_holder(reported)
+            if prior_year in holder.get_input_periods(simulation.branch_name):
+                nonzero = person(reported, prior_year) != 0
+                records |= nonzero
+                itemized |= nonzero
+    # Only named parents' income includes railroad benefits.
+    return records, records | railroad, person.spm_unit.any(itemized)
 
 
 def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=False):
@@ -67,10 +142,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
     spm_unit = person.spm_unit
     prior_year = year.offset(-1, YEAR)
     # PAO-45(1) permits either the prior calendar year or the 12 months before
-    # application. With no detected prior-year inputs in the simulation, use
-    # the application year's reported annual income as a proxy for the lookback.
-    prior, itemized = eceap_has_prior_income(person, prior_year, parameters)
-    income_year = prior_year if prior else year
+    # application. Select whole years separately for each family.
     p = parameters(period).gov.states.wa.dcyf.eceap
     policy = p.income
     rules = (
@@ -78,6 +150,10 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
         if birth_to_three
         else policy.preschool_family_rules_in_effect
     )
+    records, named_records, itemized = eceap_has_prior_income(
+        person, prior_year, parameters, rules
+    )
+    prior = spm_unit.any(records)
     applicant_verified = np.zeros(person.count, dtype=bool)
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
     # Verification applies to this application only. Core otherwise carries
@@ -89,19 +165,9 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
         applicant_verified = applicant_cents != UNREPORTED_INCOME
         reported_cents = where(applicant_verified, applicant_cents, reported_cents)
     has_exact_income = reported_cents != UNREPORTED_INCOME
-    annual = spm_unit("wa_eceap_family_income", income_year)
-    supplied = has_input_for_period(
-        person.simulation, "wa_eceap_family_income", income_year
-    )
-    verified = supplied & (annual >= 0)
-    if income_year == year and has_input_for_period(
-        person.simulation, "wa_eceap_family_income", prior_year
-    ):
-        # A prior total alone must not switch other families to an empty year.
-        prior_total = spm_unit("wa_eceap_family_income", prior_year)
-        annual = where(prior_total >= 0, prior_total, annual)
-        verified |= prior_total >= 0
-    income = where(has_exact_income, reported_cents / 100, annual)
+    total = "wa_eceap_family_income"
+    if has_input_for_period(person.simulation, total, prior_year):
+        prior |= spm_unit(total, prior_year) >= 0
 
     spm_size = spm_unit("spm_unit_size", year)
     size = spm_size
@@ -129,32 +195,67 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
             unrelated_children = spm_unit.sum(unrelated)
         size = where(family_of_one, 1, max_(1, spm_size - unrelated_children))
 
-    needs_adjusted_income = (
-        ((unrelated_children > 0) | (income_year != year) | supplied)
-        & ~family_of_one
-        & ~has_exact_income
-        & ~verified
-    )
-    if needs_adjusted_income.any():
-        income = where(
-            needs_adjusted_income,
-            eceap_countable_family_income(
+    income = reported_cents / 100
+    verified = np.zeros(person.count, dtype=bool)
+    for income_year, selected in ((prior_year, prior), (year, ~prior)):
+        if not selected.any():
+            continue
+        annual = spm_unit(total, income_year)
+        supplied = has_input_for_period(person.simulation, total, income_year)
+        verified |= selected & supplied & (annual >= 0)
+        adjust = (
+            selected
+            & ~family_of_one
+            & ~has_exact_income
+            & ~verified
+            & (
+                (unrelated_children > 0)
+                | (income_year != year)
+                | supplied
+                | (not rules)
+            )
+        )
+        if adjust.any():
+            adjusted = eceap_countable_family_income(
                 spm_unit,
                 person,
                 income_year,
                 parameters,
                 unrelated if policy.foster_child_family_of_one else False,
-            ),
-            income,
-        )
+                year,
+                family_rules=rules,
+            )
+            annual = where(adjust, adjusted, annual)
+        income = where(selected & ~has_exact_income, annual, income)
 
     if rules:
         entered = person("wa_eceap_applicant_family_size", year)
-        named, amount, linked_size = named_parent_income(
-            person, income_year, year, parameters, unrelated, related_foster, entered
+        income_year = prior_year if named_records.any() else year
+        named, amount, linked_size, complete, named_prior = named_parent_income(
+            person,
+            income_year,
+            year,
+            parameters,
+            unrelated,
+            related_foster,
+            entered,
+            named_records,
         )
-        # Shared verified amounts always travel with the ordinary unit size.
-        use_named = named & ~has_exact_income & (~verified | itemized)
+        # Details can separate a different family within a shared unit,
+        # but cannot displace a verified total for the same people.
+        use_named = named & ~has_exact_income & (~verified | (itemized & ~complete))
+        if income_year == prior_year and (use_named & ~named_prior).any():
+            current = named_parent_income(
+                person,
+                year,
+                year,
+                parameters,
+                unrelated,
+                related_foster,
+                entered,
+                named_records,
+            )[1]
+            amount = where(named_prior, amount, current)
         income = where(use_named, amount, income)
         use_count = ~family_of_one & (use_named | applicant_verified)
         size = where(use_count & named, linked_size, size)
@@ -175,8 +276,12 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
         # income before the family-of-one size rule applies.
         if legacy_kinship.any():
             sources = p.kinship_care_income_sources
-            kinship_income = add(person, income_year, sources) if len(sources) else 0
-            income = where(legacy_kinship, kinship_income, income)
+            for income_year, selected in ((prior_year, prior), (year, ~prior)):
+                if (legacy_kinship & selected).any():
+                    kinship_income = (
+                        add(person, income_year, sources) if len(sources) else 0
+                    )
+                    income = where(legacy_kinship & selected, kinship_income, income)
             has_exact_income &= ~legacy_kinship
 
     if uses_fpg:
@@ -212,19 +317,28 @@ class wa_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
-        "From July 2021, preschool applies care rules first. Verified applicant "
+        "From July 2021 for preschool and July 2024 for children under three, "
+        "care rules apply first. Naming one married parent also includes the "
+        "resident spouse, on a joint or a separate return, unless the pairing "
+        "is inferred from ages alone. Verified applicant "
         "cents use the applicant's family size. Shared cents and annual totals "
         "use the ordinary unit size. Named parents replace shared income only "
         "when family membership is settled and no verified amount applies. "
-        "Itemized prior income in this unit supersedes its prior total for "
-        "named parents. A size alone does not separate a family. "
+        "Prior details can separate a named family from a larger unit, but "
+        "do not replace a verified total for the same family. A size alone "
+        "does not separate a family. "
         "Monthly application income test. Use a verified lookback income if "
-        "provided, otherwise read the previous calendar year when historical "
-        "inputs exist in the simulation. With one year of data, the application "
+        "provided. From those dates, prior calendar year records such as wages "
+        "and Social Security select that year for the family. A railroad "
+        "annuity also selects that year for a named family. Without a named "
+        "parent, the ordinary assessment ignores railroad annuities. Before "
+        "those dates, the income year is selected across families. "
+        "With one year of data, the application "
         "year's income proxies for the lookback. For a prior-year lookback, "
         "children's Social Security is identified by is_child in the income "
-        "year, so supply income-year ages or is_child; absent an is_child "
-        "input, an omitted age defaults to 40. "
+        "year or at application. For somebody who has turned 18 since, supply "
+        "the income-year age or is_child; absent an is_child input, an omitted "
+        "age defaults to 40. "
         "Report verified income for families with incomplete prior-year "
         "records. Apply the care arrangement in the application month. "
         "Verified income and care grants use exact cents, while calculated "

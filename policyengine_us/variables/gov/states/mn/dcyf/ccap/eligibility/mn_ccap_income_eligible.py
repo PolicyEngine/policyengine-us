@@ -1,5 +1,19 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_family_member import (
+    family_size,
+)
+
+
+def _annual_smi(spm_unit, year, parameters):
+    # Keep the annual SMI input for families whose size has not changed.
+    size = family_size(spm_unit, year)
+    state = spm_unit.household("state_code_str", year)
+    return where(
+        size == spm_unit("spm_unit_size", year),
+        spm_unit("hhs_smi", year),
+        smi(size, state, year, parameters),
+    )
 
 
 def _whole_dollars(amount):
@@ -17,9 +31,7 @@ def _smi_rate(spm_unit, period, parameters):
     # program was repealed on March 1, 2026.
     on_mfip_or_dwp = spm_unit("is_tanf_enrolled", period)
     entrance_rate = where(on_mfip_or_dwp, p.entrance_mfip, p.entrance_other)
-    # Before 2026 the annual median still uses the preceding schedule
-    # at December renewal. Keep the continuing limit for enrolled families.
-    if period.start.year < 2026:
+    if period.start.year < 2025:
         return where(enrolled, p.exit_during_period, entrance_rate)
     renewing = spm_unit("mn_ccap_at_redetermination", period)
     enrolled_rate = where(renewing, p.entrance_mfip, p.exit_during_period)
@@ -37,9 +49,8 @@ class mn_ccap_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Minnesota CCAP based on income"
     documentation = (
-        "The October 12, 2026 income limits apply for the full October 2026 "
-        "model month. From then on, the limits use the state median income "
-        "in effect in the month."
+        "The monthly model applies the October 13, 2025 entry and renewal limits and "
+        "the October 12, 2026 income limits for their full October months."
     )
     definition_period = MONTH
     defined_for = StateCode.MN
@@ -53,20 +64,40 @@ class mn_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
-        return countable_income <= annual_smi * _smi_rate(spm_unit, period, parameters)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
+        rate = _smi_rate(spm_unit, period, parameters)
+        limit = annual_smi * rate
+        if period.start.year == 2025:
+            renewing = spm_unit("mn_ccap_enrolled", period) & spm_unit(
+                "mn_ccap_at_redetermination", period
+            )
+            limit = where(renewing, _published_limit(annual_smi, rate), limit)
+        return countable_income <= limit
+
+    def formula_2025_10_01(spm_unit, period, parameters):
+        countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
+        rate = _smi_rate(spm_unit, period, parameters)
+        size = family_size(spm_unit, period.this_year)
+        state = spm_unit.household("state_code_str", period.this_year)
+        current_smi = smi(size, state, period, parameters)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
+        limit = where(
+            spm_unit("mn_ccap_enrolled", period)
+            & ~spm_unit("mn_ccap_at_redetermination", period),
+            annual_smi * rate,
+            _published_limit(current_smi, rate),
+        )
+        return countable_income <= limit
 
     def formula_2026_01_01(spm_unit, period, parameters):
-        # The limits of the October 13, 2025 schedule (DHS-6413N) apply from
-        # January 2026, when hhs_smi moves to the fiscal year 2026 amounts.
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        annual_smi = spm_unit("hhs_smi", period.this_year)
+        annual_smi = _annual_smi(spm_unit, period.this_year, parameters)
         rate = _smi_rate(spm_unit, period, parameters)
         return countable_income <= _published_limit(annual_smi, rate)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = family_size(spm_unit, period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
         current_smi = smi(size, state, period, parameters)
         rate = _smi_rate(spm_unit, period, parameters)

@@ -1,0 +1,220 @@
+# 68 O.S. § 5011(D)(2): no exemption for a person convicted of a felony who
+# was in the custody of the Department of Corrections in any part of the year.
+- name: OK STC - state prison last December and unstated custody in March
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2025-12": true, "2026-03": true}
+        custody_authority: {"2025-12": STATE_CORRECTIONS}
+    tax_units:
+      first_return: {members: [first]}
+    families:
+      first_family: {members: [first]}
+    spm_units:
+      first_unit: {members: [first]}
+    households:
+      first_home: {members: [first], state_code: OK}
+  output:
+    # State prison ended in 2025, and nobody says who held the person in March.
+    # Custody without an authority counts only in December. 1 × $40 = $40.
+    ok_stc_exemptions: 1
+    ok_stc: 40
+
+- name: OK STC - state prison entered for all of last year and unstated custody in March
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2025": true, "2026-03": true}
+        custody_authority: {"2025": STATE_CORRECTIONS}
+    tax_units:
+      first_return: {members: [first]}
+    families:
+      first_family: {members: [first]}
+    spm_units:
+      first_unit: {members: [first]}
+    households:
+      first_home: {members: [first], state_code: OK}
+  output:
+    # State prison ended in 2025, and nobody says who held the person in March.
+    # Custody without an authority counts only in December. 1 × $40 = $40.
+    ok_stc_exemptions: 1
+    ok_stc: 40
+
+- name: OK STC - state prison last December and this January
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2025-12": true, "2026-01": true}
+        custody_authority: {"2025-12": STATE_CORRECTIONS, "2026-01": STATE_CORRECTIONS}
+    tax_units:
+      first_return: {members: [first]}
+    families:
+      first_family: {members: [first]}
+    spm_units:
+      first_unit: {members: [first]}
+    households:
+      first_home: {members: [first], state_code: OK}
+  output:
+    # State prison in January 2026 takes the exemption. 0 × $40 = $0.
+    ok_stc_exemptions: 0
+    ok_stc: 0
+
+- name: OK STC - other custody in January and unstated custody in December
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-01": true, "2026-12": true}
+        custody_authority: {"2026-01": OTHER}
+    tax_units:
+      first_return: {members: [first]}
+    families:
+      first_family: {members: [first]}
+    spm_units:
+      first_unit: {members: [first]}
+    households:
+      first_home: {members: [first], state_code: OK}
+  output:
+    # The January answer covers January only. Custody in December without an
+    # authority takes the exemption. 0 × $40 = $0.
+    ok_stc_exemptions: 0
+    ok_stc: 0
+
+- name: OK STC - last December in state prison beside a home with a February answer
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2025-12": true, "2026-03": true}
+        custody_authority: {"2025-12": STATE_CORRECTIONS}
+      second:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-02": true}
+        custody_authority: {"2026-02": OTHER}
+    tax_units:
+      first_return: {members: [first]}
+      second_return: {members: [second]}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    spm_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: OK}
+      second_home: {members: [second], state_code: OK}
+  output:
+    # State prison ended in 2025, and nobody says who held the person in March.
+    # The other home was in a county jail. 1 × $40 = $40 each.
+    ok_stc_exemptions: [1, 1]
+    ok_stc: [40, 40]
+
+- name: OK STC - a February answer beside a home with last December in state prison
+  period: 2026
+  input:
+    people:
+      second:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-02": true}
+        custody_authority: {"2026-02": OTHER}
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2025-12": true, "2026-03": true}
+        custody_authority: {"2025-12": STATE_CORRECTIONS}
+    tax_units:
+      second_return: {members: [second]}
+      first_return: {members: [first]}
+    families:
+      second_family: {members: [second]}
+      first_family: {members: [first]}
+    spm_units:
+      second_unit: {members: [second]}
+      first_unit: {members: [first]}
+    households:
+      second_home: {members: [second], state_code: OK}
+      first_home: {members: [first], state_code: OK}
+  output:
+    # State prison ended in 2025, and nobody says who held the person in March.
+    # The other home was in a county jail. 1 × $40 = $40 each.
+    ok_stc_exemptions: [1, 1]
+    ok_stc: [40, 40]
+
+- name: OK STC - unstated December custody beside a home with an answer for the year
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-01": true, "2026-12": true}
+        custody_authority: {"2026-01": OTHER}
+      second:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-02": true}
+        custody_authority: OTHER
+    tax_units:
+      first_return: {members: [first]}
+      second_return: {members: [second]}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    spm_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: OK}
+      second_home: {members: [second], state_code: OK}
+  output:
+    # The January answer covers January only. Custody in December without an
+    # authority takes the exemption, and a county jail does not. $0 and $40.
+    ok_stc_exemptions: [0, 1]
+    ok_stc: [0, 40]
+
+- name: OK STC - an answer for the year beside a home with unstated December custody
+  period: 2026
+  input:
+    people:
+      second:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-02": true}
+        custody_authority: OTHER
+      first:
+        age: 35
+        employment_income: 12_500
+        is_incarcerated: {"2026-01": true, "2026-12": true}
+        custody_authority: {"2026-01": OTHER}
+    tax_units:
+      second_return: {members: [second]}
+      first_return: {members: [first]}
+    families:
+      second_family: {members: [second]}
+      first_family: {members: [first]}
+    spm_units:
+      second_unit: {members: [second]}
+      first_unit: {members: [first]}
+    households:
+      second_home: {members: [second], state_code: OK}
+      first_home: {members: [first], state_code: OK}
+  output:
+    # The January answer covers January only. Custody in December without an
+    # authority takes the exemption, and a county jail does not. $40 and $0.
+    ok_stc_exemptions: [1, 0]
+    ok_stc: [40, 0]

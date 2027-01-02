@@ -106,7 +106,7 @@
     # ($18,018 / 12 - $90 - $30) * 2/3 = $921 for the parent.
     de_tanf_countable_earned_income_person: [921, 0]
 
-- name: Only the nonstudent counts wages at age 18
+- name: Neither a student nor a nonstudent of 18 adds wages
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -131,7 +131,39 @@
         members: [parent, student, non_student]
         state_code: DE
   output:
-    # DSSM 3027 exempts the student. The nonstudent counts ($500 - $90 - $30) * 2/3 = $253.33.
+    # DSSM 3027 exempts the student. The nonstudent of 18 isn't a child of the
+    # assistance unit (DSSM 3028.1), so those wages don't count either.
+    de_tanf_countable_earned_income_person: [0, 0, 0]
+
+- name: A nonstudent of 18 who is entered as a member counts wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        de_tanf_is_assistance_unit_member: 1
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 6_000
+        de_tanf_is_assistance_unit_member: 1
+      non_student:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 6_000
+        de_tanf_is_assistance_unit_member: 1
+    spm_units:
+      family:
+        members: [parent, student, non_student]
+    households:
+      home:
+        members: [parent, student, non_student]
+        state_code: DE
+  output:
+    # The nonstudent counts ($500 - $90 - $30) * 2/3 = $253.33.
     de_tanf_countable_earned_income_person: [0, 0, 253.33]
 
 - name: Fifth qualifying month applies only the flat earnings disregard

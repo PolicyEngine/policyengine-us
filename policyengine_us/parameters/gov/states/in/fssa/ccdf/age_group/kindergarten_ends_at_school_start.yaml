@@ -1,0 +1,20 @@
+description: Indiana ends the kindergarten reimbursement rate for a child of six who has started school under the Child Care and Development Fund program.
+
+# Editions of the Policy Manual effective before October 4, 2026 put every child
+# of six in the kindergarten group, "regardless of whether they are attending
+# kindergarten". The Provider Manual of those years limited it to a child who
+# had not started school. See us-in:ccdf-kindergarten-group-at-six in
+# source_conflicts/candidates.yaml.
+values:
+  2024-01-29: false
+  2026-10-04: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Indiana CCDF kindergarten rate ends when school starts
+  reference:
+    - title: Indiana CCDF Policy Manual (effective October 4, 2026), CCDF Reimbursement Rate Age Categories
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=41
+    - title: Indiana CCDF Policy Manual (effective October 14, 2024), CCDF Reimbursement Rate Age Categories
+      href: https://web.archive.org/web/20260119175332/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=38

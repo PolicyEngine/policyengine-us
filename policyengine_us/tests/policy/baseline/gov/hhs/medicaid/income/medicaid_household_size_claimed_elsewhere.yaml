@@ -1,5 +1,8 @@
-# Ohio expansion, 2026: ceil(15,960 x 1.38 / 12) x 12 = 22,032.
-# With two people, ceil(21,640 x 1.38 / 12) x 12 = 29,868.
+# Ohio Medicaid Standards Help Sheet, September 2026, page 1.
+# https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
+# One person: 12 x ($1,769 + $67) = $22,032.
+# Two people: 12 x ($2,399 + $91) = $29,880.
+# Three people: 12 x ($3,028 + $114) = $37,704.
 # Under 42 CFR 435.603(f)(1)-(3), only the child counts both residents.
 - name: Ohio mother one cent below the one-person limit.
   period: 2026
@@ -61,7 +64,8 @@
   output: *child_only
 
 - name: Only the father in the other home claims the child.
-  # Father plus child = 2. Child shares the known claimant's $30,000.
+  # Father claims the child under (f)(1). Under (f)(2)(iii) and (3)
+  # the child counts the resident mother's $25,000 plus $0 of their own.
   period: 2026
   input: &homes
     people: &parents
@@ -85,7 +89,7 @@
       second: {<<: *alone, state_code: OH}
   output:
     medicaid_household_size: [1, 2, 2]
-    medicaid_household_income: [25000, 30000, 30000]
+    medicaid_household_income: [25000, 25000, 30000]
 
 - name: The mother's own unit as claimant overrides the outside flag.
   # Mother plus child = 2, father alone = 1.
@@ -163,7 +167,8 @@
     medicaid_household_income: [25000, 30000, 55000, 55000]
 
 - name: Married adult dependents on one return stay together.
-  # Under (f)(4), retain both spouses with the filer, 1 + 2 = 3.
+  # Under (f)(1) the mother counts herself and her one dependent = 2.
+  # Under (f)(4) that dependent adds the spouse claimed elsewhere = 3.
   period: 2026
   input:
     families:
@@ -182,7 +187,7 @@
       mother: {members: [mother]}
       couple: {members: [in_law, adult_child]}
   output:
-    medicaid_household_size: [3, 2, 3]
+    medicaid_household_size: [2, 2, 3]
 
 - name: An outside claim leaves the unrelated Ohio pair at the two-person limit schedule.
   # Both earn $25,000, between the two limits. Only the first mother loses eligibility.
@@ -245,3 +250,215 @@
   output:
     medicaid_household_size: [4, 4, 4, 4]
     medicaid_household_income: [55000, 55000, 55000, 55000]
+
+- name: The absent father's return lists the child who lives with the mother.
+  # (f)(1) keeps the child with the father. $22,032 < $25,000 <= $29,880.
+  # Under (f)(2)(iii) and (3) the child counts the mother at home.
+  period: 2026
+  input:
+    <<: *homes
+    people:
+      mother: &resident {age: 35, person_id: 1, employment_income: 30000}
+      child: &away {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, medicaid_tax_dependent_exception_non_custodial_parent: true}
+      father: &claimant {age: 35, person_id: 2, employment_income: 25000}
+    tax_units: &returns
+      resident: {members: [mother]}
+      other: {members: [father, child]}
+  output:
+    medicaid_household_size: [1, 2, 2]
+    medicaid_household_income: [30000, 30000, 25000]
+    people:
+      father:
+        is_medicaid_eligible: true
+
+- name: Stored defaults and a separate family leave the two homes unchanged.
+  period: 2026
+  input:
+    people:
+      mother:
+        <<:
+          - *resident
+          - &defaults
+            claimed_as_dependent_on_another_return: false
+            medicaid_claiming_tax_unit_id: 0
+            medicaid_tax_dependent_exception_non_custodial_parent: false
+      child: {<<: [*away, *defaults]}
+      father: {<<: [*claimant, *defaults]}
+      neighbor: {<<: [*worker, *defaults], person_id: 4}
+      other_child: {<<: *defaults, age: 8, person_id: 5}
+    marital_units:
+      <<: *single
+      father: *alone
+      neighbor: {members: [neighbor]}
+      other_child: {members: [other_child]}
+    tax_units:
+      <<: *returns
+      third: *neighbors
+    families:
+      first: *both
+      second: *alone
+      third: *neighbors
+    spm_units:
+      first: *both
+      second: *alone
+      third: *neighbors
+    households:
+      first: *home
+      second: {<<: *alone, state_code: OH}
+      third: {<<: *neighbors, state_code: OH}
+  output:
+    medicaid_household_size: [1, 2, 2, 2, 2]
+    medicaid_household_income: [30000, 30000, 25000, 25000, 25000]
+
+- name: A dependent counts a 17-year-old spouse whom the mother does not claim.
+  # $29,880 < $35,000 <= $37,704. Only the couple adds a spouse under (f)(4).
+  period: 2026
+  input: &young_couple
+    people: &young
+      mother: {age: 49, person_id: 1, employment_income: 35000, tax_unit_role_input: HEAD}
+      in_law: &young_spouse {age: 17, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+      adult_child: {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      mother: {members: [mother]}
+      couple: {members: [in_law, adult_child]}
+    tax_units:
+      unit: *adults
+    families:
+      family: *adults
+    spm_units:
+      unit: *adults
+    households:
+      home: {<<: *adults, state_code: OH}
+  output:
+    people:
+      mother:
+        medicaid_household_size: 2
+        is_medicaid_eligible: false
+      adult_child:
+        medicaid_household_size: 3
+        is_medicaid_eligible: true
+
+- name: The dependent also counts the spouse's expected child once.
+  period: 2026
+  input:
+    <<: *young_couple
+    people:
+      <<: *young
+      in_law: {<<: *young_spouse, current_pregnancies: 1}
+  output:
+    people:
+      mother:
+        medicaid_household_size: 2
+        medicaid_household_pregnancies: 0
+      adult_child:
+        medicaid_household_size: 4
+        medicaid_household_pregnancies: 1
+
+- name: Omitting marital units does not make the parent a dependent's spouse.
+  period: 2026
+  input:
+    people:
+      mother: {<<: *worker, tax_unit_role_input: HEAD}
+      child: {<<: *child, age: 18, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: *both
+    families:
+      family: *both
+    spm_units:
+      unit: *both
+    households:
+      home: *home
+  output:
+    people:
+      mother:
+        medicaid_household_size: 1
+
+- name: Texas resident head and absent spouse jointly claim their child.
+  # 1 TAC 366.1107(b)-(d)(3) requires a claim only by the absent parent
+  # for the exception. Both parents count, with $18,000 + $42,000.
+  period: 2026
+  input: &joint_claim
+    people: &joint_people
+      mother: &resident_head {age: 35, person_id: 1, employment_income: 18_000, tax_unit_role_input: HEAD}
+      father: &away_spouse {age: 36, person_id: 2, employment_income: 42_000, tax_unit_role_input: SPOUSE}
+      child: &joint_child {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      parents: {members: [mother, father]}
+      child: {members: [child]}
+    tax_units:
+      joint: {members: [mother, father, child], tax_unit_id: 10, filing_status: JOINT}
+    families: &split_family
+      resident: *both
+      away: &father_only {members: [father]}
+    spm_units: *split_family
+    households:
+      resident: {<<: *both, state_code: TX}
+      away: {<<: *father_only, state_code: TX}
+  output: &joint_result
+    people:
+      child: &joint_totals
+        medicaid_household_size: 3
+        medicaid_household_income: 60_000
+        medicaid: 0
+        chip: 0
+
+- name: Texas absent head and resident spouse jointly claim their child.
+  period: 2026
+  input:
+    <<: *joint_claim
+    people:
+      <<: *joint_people
+      mother: {<<: *resident_head, employment_income: 42_000, tax_unit_role_input: SPOUSE}
+      father: {<<: *away_spouse, employment_income: 18_000, tax_unit_role_input: HEAD}
+  output: *joint_result
+
+- name: Texas joint claim identified by the return ID counts both parents.
+  period: 2026
+  input:
+    <<: *joint_claim
+    people:
+      mother: {<<: *resident_head, employment_income: 37_000}
+      father: {<<: *away_spouse, employment_income: 24_000}
+      child: {<<: *joint_child, medicaid_claiming_tax_unit_id: 10}
+  output:
+    people:
+      child: {<<: *joint_totals, medicaid_household_income: 61_000}
+
+- name: Ohio retains the joint household when both parents claim the child.
+  period: 2026
+  input:
+    <<: *joint_claim
+    households:
+      resident: *home
+      away: {<<: *father_only, state_code: OH}
+  output: *joint_result
+
+- name: The absent father files with his wife and the resident mother files alone.
+  # 42 CFR 435.603(f)(1)-(3). The couple count their dependent, who
+  # counts only the resident mother and her $52,000 at home.
+  period: 2022
+  input:
+    people:
+      mother: {<<: *resident_head, employment_income: 52_000}
+      father: {age: 37, person_id: 2, employment_income: 16_000, tax_unit_role_input: HEAD}
+      wife: {age: 39, person_id: 4, employment_income: 10_000, tax_unit_role_input: SPOUSE}
+      child: {<<: *joint_child, medicaid_tax_dependent_exception_non_custodial_parent: true}
+    marital_units:
+      mother: {members: [mother]}
+      couple: &remarried {members: [father, wife]}
+      child: {members: [child]}
+    tax_units:
+      single: {members: [mother]}
+      joint: {members: [father, wife, child], filing_status: JOINT}
+    families: &two_homes
+      resident: *both
+      away: *remarried
+    spm_units: *two_homes
+    households:
+      resident: *home
+      away: {<<: *remarried, state_code: OH}
+  output:
+    people:
+      father: &eligible_filer {medicaid_household_size: 3, is_medicaid_eligible: true}
+      wife: *eligible_filer
+      child: {medicaid_household_size: 2, medicaid_household_income: 52_000}

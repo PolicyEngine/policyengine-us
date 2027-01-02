@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -37,30 +38,40 @@ def care_payer_status(person, period, part_time, inferred_part_time, hours_enter
     )
 
 
-def pooled_deduction(spm_unit, period, full_time_cap, recipients):
-    # Before individual limits, the unit shared both costs and limits.
-    costs = spm_unit("childcare_expenses", period) + add(
-        spm_unit, period, ["care_expenses"]
-    )
+def pooled_deduction(spm_unit, costs, full_time_cap, recipients):
     return min_(costs, spm_unit.sum(full_time_cap * recipients))
 
 
-def child_bill_balance(spm_unit, year, child):
+def care_recipients(person, period):
+    incapacitated_adult = person("is_adult", period) & person(
+        "is_incapable_of_self_care", period.this_year
+    )
+    dependent = person("is_tax_unit_dependent", period)
+    eligible = person("va_tanf_is_dependent_child", period) & ~incapacitated_adult
+    # A minor filing with a dependent of their own can be a caretaker.
+    separate = eligible & ~person.tax_unit.any(dependent)
+    child = (eligible & dependent) | separate
+    return child, separate, dependent, incapacitated_adult
+
+
+def child_bill_balance(spm_unit, year):
     # Count missing recipient-months before pooling across the unit. Adult
     # care is separate, and even the part above a cap consumes the total.
     person = spm_unit.members
     blanks = np.zeros(person.count, dtype=int)
     paid = np.zeros(person.count, dtype=np.float64)
     for month in year.get_subperiods(MONTH):
+        child, _, _, _ = care_recipients(person, month)
         bills = person("va_tanf_dependent_care_expenses", month).astype(np.float64)
-        blanks += bills < 0
-        paid += np.rint(max_(bills, 0) * 100)
+        blanks += child & (bills < 0)
+        paid += child * np.rint(max_(bills, 0) * 100)
     total = spm_unit("childcare_expenses", year).astype(np.float64)
-    balance = np.rint(total * 100) - spm_unit.sum(child * paid)
-    missing = spm_unit.sum(child * blanks)
+    spent = spm_unit.sum(paid)
+    balance = np.rint(total * 100) - spent
+    missing = spm_unit.sum(blanks)
     # One blank month takes what is left. If the bills make up the whole total,
     # nothing is left for any blank month.
-    used_up = (balance == 0) & (spm_unit.sum(child * paid) > 0)
+    used_up = (balance == 0) & (spent > 0)
     known = ((missing == 1) & (balance >= 0)) | ((missing > 0) & used_up)
     return spm_unit.project(known), spm_unit.project(balance / 100)
 
@@ -85,14 +96,9 @@ class va_tanf_childcare_deduction(Variable):
         person = spm_unit.members
         year = period.this_year
         age = person("age_in_month", period)
-        incapacitated_adult = person("is_adult", period) & person(
-            "is_incapable_of_self_care", year
+        child, separate, dependent, incapacitated_adult = care_recipients(
+            person, period
         )
-        dependent = person("is_tax_unit_dependent", period)
-        eligible = person("va_tanf_is_dependent_child", period) & ~incapacitated_adult
-        # A minor filing with a dependent of their own can be a caretaker.
-        separate = eligible & ~person.tax_unit.any(dependent)
-        child = (eligible & dependent) | separate
         adult = ~(child | incapacitated_adult)
 
         monthly_hours = person("va_tanf_dependent_care_monthly_hours", period)
@@ -134,6 +140,20 @@ class va_tanf_childcare_deduction(Variable):
         # Use the earliest shared earned-income categories for historical cases.
         sources = parameters.gov.hhs.tanf.cash.income.sources.earned("2010-07-01")
         earnings = add(person, period, sources)
+        # A -1 normally selects weekly hours. For a worker without a
+        # weekly schedule, use only that worker's own annual entry.
+        missing = (monthly_hours == -1) & (weekly_hours == 0) & (earnings > 0)
+        if np.any(missing):
+            annual = entered_values(
+                person, "va_tanf_dependent_care_monthly_hours", year
+            )
+            if annual is not None:
+                schedule = np.asarray(annual, dtype=np.float64)
+                part_time |= (
+                    missing
+                    & (schedule >= 0)
+                    & (schedule < getattr(p, "full_time_monthly_hours", 0))
+                )
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
         works = (hours > 0) | (earnings > 0)
         # Beside a working adult, nothing shows that a dependent parent pays for
@@ -167,19 +187,20 @@ class va_tanf_childcare_deduction(Variable):
         )
 
         costs = person("va_tanf_dependent_care_expenses", period)
-        known, balance = child_bill_balance(spm_unit, year, child)
+        known, balance = child_bill_balance(spm_unit, year)
         costs = where(child & (costs < 0) & known, balance, costs)
         itemized = costs >= 0
         itemized_cost = max_(costs, 0)
         adult_cost = where(
             itemized, itemized_cost, max_(person("care_expenses", period), 0)
         )
+        unit_member = person("va_tanf_unit_member", period)
         adult_deduction = spm_unit.sum(
-            where(incapacitated_adult, min_(adult_cost, cap), 0)
+            where(incapacitated_adult & unit_member, min_(adult_cost, cap), 0)
         )
         itemized_child = child & itemized
         child_deduction = spm_unit.sum(
-            where(itemized_child, min_(itemized_cost, cap), 0)
+            where(itemized_child & unit_member, min_(itemized_cost, cap), 0)
         )
 
         # Apply the pooled childcare input to children with no itemized costs.
@@ -187,7 +208,7 @@ class va_tanf_childcare_deduction(Variable):
         remaining_cost = max_(
             spm_unit("childcare_expenses", period) - reported_child_cost, 0
         )
-        remaining_cap = spm_unit.sum(where(child & ~itemized, cap, 0))
+        remaining_cap = spm_unit.sum(where(child & unit_member & ~itemized, cap, 0))
         individual = (
             adult_deduction + child_deduction + min_(remaining_cost, remaining_cap)
         )
@@ -204,10 +225,28 @@ class va_tanf_childcare_deduction(Variable):
         unresolved = spm_unit.any(separate) & (
             ~costs_known | spm_unit.any(has_cost & ~hours_known)
         )
-        return where(
-            unresolved,
-            pooled_deduction(
-                spm_unit, period, full_time_cap, dependent | incapacitated_adult
-            ),
-            individual,
+        # §305.3 B.5.c. Without individual bills, a separate filer cannot
+        # increase the pooled deduction when a child is excluded.
+        excluded_child = spm_unit.any(child & ~unit_member)
+        # Remove excluded adults' bills. Bound the old pooled limit by
+        # the limits of included recipients, including separate filers.
+        excluded_adult = incapacitated_adult & ~unit_member
+        excluded = excluded_child | spm_unit.any(excluded_adult)
+        pooled_costs = spm_unit("childcare_expenses", period) + spm_unit.sum(
+            where(excluded_adult, 0, person("care_expenses", period))
         )
+        pooled = pooled_deduction(
+            spm_unit,
+            pooled_costs,
+            full_time_cap,
+            dependent | incapacitated_adult,
+        )
+        if np.any(unresolved & excluded):
+            included = pooled_deduction(
+                spm_unit,
+                pooled_costs,
+                full_time_cap,
+                (child | incapacitated_adult) & unit_member,
+            )
+            pooled = where(excluded, min_(pooled, included), pooled)
+        return where(unresolved, pooled, individual)

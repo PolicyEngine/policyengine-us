@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class ne_aabd_essential_person_client_id(Variable):
     value_type = int
+    quantity_type = STOCK
     entity = Person
     definition_period = MONTH
     label = "Nebraska AABD client for whom this essential person is approved"

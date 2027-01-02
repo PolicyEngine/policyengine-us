@@ -22,3 +22,30 @@
     id_ui_high_quarter_wages: 20000
   output:
     id_ui_weekly_benefit_amount: 624
+- name: High-quarter wages with a fraction of a cent at a whole-dollar benefit
+  # $3042 / 26 = $117 exactly. $3041.9976 counts as $3042.00, and $3041.994 as
+  # $3041.99, which gives $116.9996, rounded down to $116.
+  period: 2026
+  input:
+    state_code: [ID, ID]
+    id_ui_high_quarter_wages: [3041.9976, 3041.994]
+  output:
+    id_ui_weekly_benefit_amount: [117, 116]
+- name: High-quarter wages with a fraction of a cent that single precision rounds up
+  # $2027.994995 counts as $2027.99, / 26 = $77.9996, rounded down to $77. In single
+  # precision, 100 times it is 202,799.5, which rounds up to $2028.00, / 26 = $78.
+  period: 2026
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 2027.994995
+  output:
+    id_ui_weekly_benefit_amount: 77
+- name: 2026 high-quarter wages carried to 2027 that reach a whole-dollar benefit
+  # $3277.82 of 2026 wages grows to about $3379.995, stored just above itself and read as
+  # $3380.00. / 26 = $130 exactly.
+  period: 2027
+  input:
+    state_code: ID
+    id_ui_high_quarter_wages: 3379.995
+  output:
+    id_ui_weekly_benefit_amount: 130

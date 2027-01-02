@@ -1,0 +1,15 @@
+description: Delaware lets a claimant with an earlier benefit year keep the wages paid after the earlier base period and before the earlier claim was filed only after being paid at least this multiple of the new weekly benefit amount in new employment since that filing, under the Unemployment Insurance program.
+
+values:
+  # 19 Del. C. § 3315(6)b. applies to new claims filed after August 9, 1961.
+  1961-08-10: 10
+
+metadata:
+  unit: /1
+  period: year
+  label: Delaware UI requalifying wage multiple of the new weekly benefit amount
+  reference:
+    - title: 19 Del. C. § 3315(6)b.
+      href: https://delcode.delaware.gov/title19/c033/sc02/index.html
+    - title: 53 Del. Laws c. 158, § 5
+      href: https://legis.delaware.gov/SessionLaws/Chapter?id=30134

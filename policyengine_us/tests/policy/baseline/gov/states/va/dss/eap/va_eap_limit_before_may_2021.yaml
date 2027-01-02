@@ -1,0 +1,161 @@
+# Manual D, Appendix B (01/03 and 05/21). Fuel estimates use $4.226444
+# per point, including 16 climate points and 43 common points in Fairfax.
+- name: Cases 1 through 4b, Fairfax retiree and unrelated workers around the 2021 limit.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: [VA, VA, VA, VA, VA, VA, VA]
+    county: [FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA, FAIRFAX_COUNTY_VA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [850, 850, 850, 850, 850, 850, 850]
+    tanf: [0, 0, 0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0, 0, 0]
+    age: [62, 40, 40, 40, 40, 40, 40]
+    social_security_retirement: [18_000, 0, 0, 0, 0, 0, 0]
+    employment_income: [0, 19_000, 16_584, 16_585, 16_584.01, 15_000, 8_000]
+  output:
+    # 1 and 2. $18,000 - 12 x $50 = $17,400 and $19,000 exceed $1,382 x 12.
+    # 3a. At $16,584, 9 + 16 + 43 + 1 = 69 points x $4.226444.
+    # 3b. Both $1 and $0.01 over the limit disqualify the worker.
+    # 4a. $15,000 / $16,584 gives 90%, so (68 + 3) x $4.226444.
+    # 4b. $8,000 / $16,584 gives 48%, so (68 + 15) x $4.226444.
+    va_eap_eligible: [false, false, true, false, false, true, true]
+    va_eap: [0, 0, 291.6246, 0, 0, 300.0775, 350.7949]
+
+- name: Cases 5a and 5b, two families of three above and at the 2021 limit.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 30_000, ssi: 0}
+      b: {age: 32, ssi: 0}
+      c: {age: 4, ssi: 0}
+      d: {age: 30, employment_income: 28_236, ssi: 0}
+      e: {age: 32, ssi: 0}
+      f: {age: 4, ssi: 0}
+    tax_units:
+      above: {members: [a, b, c]}
+      at_limit: {members: [d, e, f]}
+    spm_units:
+      above: {members: [a, b, c], heating_type: NATURAL_GAS, gas_expense: 850, tanf: 0}
+      at_limit: {members: [d, e, f], heating_type: NATURAL_GAS, gas_expense: 850, tanf: 0}
+    households:
+      above: {members: [a, b, c], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      at_limit: {members: [d, e, f], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # $30,000 exceeds $2,353 x 12. At $28,236 the family gets
+    # (12 + 1 + 16 + 12 + 43) x $4.226444 = $355.0213.
+    va_eap_eligible: [false, true]
+    va_eap: [0, 355.0213]
+
+- name: Case 6, worker qualifies under the 2022 rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    county: FAIRFAX_COUNTY_VA
+    heating_type: NATURAL_GAS
+    gas_expense: 850
+    tanf: 0
+    ssi: 0
+    age: 40
+    employment_income: 19_000
+  output:
+    # $19,000 / ($1,610 x 12) gives 98%, so (68 + 1) x $4.226444.
+    va_eap_eligible: true
+    va_eap: 291.6246
+
+- name: Case 7, worker exceeds the 2018 limit.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    county: FAIRFAX_COUNTY_VA
+    heating_type: NATURAL_GAS
+    gas_expense: 850
+    tanf: 0
+    ssi: 0
+    age: 40
+    employment_income: 17_000
+  output:
+    # $17,000 exceeds floor($12,060 x 1.3 / 12) x 12 = $15,672.
+    va_eap_eligible: false
+    va_eap: 0
+
+- name: Case 8a, retiree exceeds the summer 2020 cooling limit.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    county: FAIRFAX_COUNTY_VA
+    heating_type: NATURAL_GAS
+    gas_expense: 850
+    tanf: 0
+    ssi: 0
+    age: 62
+    social_security_retirement: 18_000
+    has_cooling_expense: true
+    pre_subsidy_electricity_expense: 1_800
+  output:
+    # $18,000 - $600 = $17,400 exceeds $1,382 x 12 = $16,584.
+    va_eap_cooling: 0
+
+- name: Case 8b, retiree keeps summer 2021 cooling assistance.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    county: FAIRFAX_COUNTY_VA
+    heating_type: NATURAL_GAS
+    gas_expense: 850
+    tanf: 0
+    ssi: 0
+    age: 62
+    social_security_retirement: 18_000
+    has_cooling_expense: true
+    pre_subsidy_electricity_expense: 1_800
+  output:
+    # $17,400 is below $1,610 x 12. The $1,800 bill exceeds the $600 cap.
+    va_eap_cooling: 600
+
+- name: Fuel limits in 2021 include an exact monthly dollar and a member over 20.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: [VA, VA, VA, VA]
+    va_eap_household_size: [1, 3, 4, 21]
+  output:
+    # floor(1.3 x [12,760, 21,720, 26,200] / 12) = 1,382, 2,353, 2,838.
+    # Size 21 adds floor(4,480 x 1.3 / 12) = 485 to the size 20
+    # monthly limit of floor(97,880 x 1.3 / 12) = 10,603. Multiply by 12.
+    va_eap_income_limit: [16_584, 28_236, 34_056, 133_056]
+
+- name: Fuel limit in 2022 uses the May 2021 rate.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    va_eap_household_size: 1
+  output:
+    # $12,880 x 1.5 / 12 = $1,610 monthly.
+    va_eap_income_limit: 19_320
+
+- name: Summer 2020 cooling limit uses 130 percent.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    va_eap_household_size: 1
+  output:
+    # floor($12,760 x 1.3 / 12) = $1,382 monthly.
+    va_eap_cooling_income_limit: 16_584
+
+- name: Summer 2021 cooling limit keeps 150 percent.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    va_eap_household_size: 1
+  output:
+    # $12,880 x 1.5 / 12 = $1,610 monthly.
+    va_eap_cooling_income_limit: 19_320

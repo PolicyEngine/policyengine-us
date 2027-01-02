@@ -2,6 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.tax.income._nj_income_tax_from_schedules import (
     nj_income_tax_from_schedules,
 )
+from policyengine_us.variables.gov.states.nj.tax.income.credits.cdcc.nj_cdcc import (
+    _full_year_eligible,
+    _matched_credit,
+    _qualifying_individuals,
+)
 
 
 class nj_taking_property_tax_deduction(Variable):
@@ -30,16 +35,17 @@ class nj_taking_property_tax_deduction(Variable):
         return np.round(tax_before - tax_after, 2) >= credit
 
     def formula_2018(tax_unit, period, parameters):
+        # The filer may elect either (P.L. 1996, c. 60, section 6(a)). This takes
+        # the lower tax after the care credit. Worksheet H compares before it.
         income_before, income_after, tax_before, tax_after, credit = (
             _property_tax_options(tax_unit, period, parameters)
         )
         p = parameters(period).gov.states.nj.tax.income.credits.cdcc
-        federal_cdcc = tax_unit("cdcc", period)
-        maximum = p.max_amount.calc(tax_unit("count_cdcc_eligible", period))
-        cdcc_before = min_(
-            federal_cdcc * p.rate.calc(income_before, right=True), maximum
+        maximum = p.max_amount.calc(
+            _qualifying_individuals(tax_unit, period, parameters)
         )
-        cdcc_after = min_(federal_cdcc * p.rate.calc(income_after, right=True), maximum)
+        cdcc_before = _matched_credit(tax_unit, period, p.rate, income_before, maximum)
+        cdcc_after = _matched_credit(tax_unit, period, p.rate, income_after, maximum)
         owed_before = tax_before - min_(cdcc_before, tax_before)
         owed_after = tax_after - min_(cdcc_after, tax_after)
         return np.round(owed_before - owed_after, 2) >= credit
@@ -63,11 +69,12 @@ class nj_taking_property_tax_deduction(Variable):
             p_credits.ctc.amount.calc(taxable_income_after_deduction, right=True)
             - p_credits.ctc.amount.calc(taxable_income_before_deduction, right=True)
         )
-        federal_cdcc = tax_unit("cdcc", period)
-        cdcc_gain = federal_cdcc * (
-            p_credits.cdcc.rate.calc(taxable_income_after_deduction, right=True)
-            - p_credits.cdcc.rate.calc(taxable_income_before_deduction, right=True)
-        )
+        rates = p_credits.cdcc.rate
+        cdcc_gain = _matched_credit(
+            tax_unit, period, rates, taxable_income_after_deduction
+        ) - _matched_credit(tax_unit, period, rates, taxable_income_before_deduction)
+        if period.start.year >= 2022:
+            cdcc_gain = cdcc_gain * _full_year_eligible(tax_unit, period, rates)
         deduction_benefit = (
             taxes_without_deduction - taxes_with_deduction + ctc_gain + cdcc_gain
         )

@@ -10,6 +10,7 @@ metadata:
       href: https://www.mass.gov/doc/eligibility-letter-245-updates-to-130-cmr-501000-masshealth-general-policies-130-cmr-505000-masshealth-coverage-types-and-130-cmr-506000-masshealth-financial-requirements-0/download#page=69
     - title: "MassHealth Eligibility Operations Memo 25-18 (December 2025) #page 1-2"
       href: https://www.mass.gov/doc/eom-25-18-increase-in-premium-billing-amounts-for-2026-and-future-annual-premium-billing-amount-changes-beginning-in-2027-0/download#page=1
+# The regulation charges each amount above its bound, for example "Above 200% to 250%".
 # EOM 25-18 increases the premium amounts by 10% beginning in January 2026.
 brackets:
   - threshold:
@@ -17,17 +18,17 @@ brackets:
     amount:
       2021-01-01: 0
   - threshold:
-      2021-01-01: 1.51
+      2021-01-01: 1.5
     amount:
       2021-01-01: 36
       2026-01-01: 39.60
   - threshold:
-      2021-01-01: 2.01
+      2021-01-01: 2
     amount:
       2021-01-01: 60
       2026-01-01: 66
   - threshold:
-      2021-01-01: 2.51
+      2021-01-01: 2.5
     amount:
       2021-01-01: 84
       2026-01-01: 92.40

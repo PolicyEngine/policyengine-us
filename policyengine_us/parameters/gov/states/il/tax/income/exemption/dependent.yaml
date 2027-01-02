@@ -4,6 +4,7 @@ values:
   2022-01-01: 2_425
   2024-01-01: 2_775
   2025-01-01: 2_850
+  2026-01-01: 2_925
 metadata:
   unit: currency-USD
   uprating:
@@ -24,3 +25,5 @@ metadata:
       href: https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-il-e-eic.pdf#page=1
     - title: 2025 Schedule IL-E/EIC - Illinois Exemption and Earned Income Credit
       href: https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf#page=1
+    - title: Illinois Department of Revenue Informational Bulletin FY 2026-15
+      href: https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html

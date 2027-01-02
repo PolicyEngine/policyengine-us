@@ -8,4 +8,16 @@ class head_start_gross_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://www.ecfr.gov/current/title-45/section-1305.2"
-    adds = "gov.hhs.head_start.income.sources"
+
+    def formula(spm_unit, period, parameters):
+        return add(
+            spm_unit, period, parameters(period).gov.hhs.head_start.income.sources
+        )
+
+    def formula_2021(spm_unit, period, parameters):
+        p = parameters(period).gov.hhs.head_start.income
+        person = spm_unit.members
+        income = add(spm_unit, period, p.sources)
+        for source in p.business_sources:
+            income = income + spm_unit.sum(max_(person(source, period), 0))
+        return income

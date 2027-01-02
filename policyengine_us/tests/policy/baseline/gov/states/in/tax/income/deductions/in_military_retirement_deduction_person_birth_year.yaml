@@ -1,0 +1,106 @@
+- name: Retiree born in 1956 reports birth year only in 2015 and reaches 60 in 2016
+  period: 2016
+  input:
+    state_code: IN
+    birth_year: {2015: 1956}
+    employment_income: 24_000
+    military_retirement_pay: 5_000
+  output:
+    # 2016 - 1956 = 60. (24,000 + 5,000 - 5,000 - 1,000) x 3.3% = 759.
+    in_military_retirement_deduction_person: 5_000.0000
+    in_agi_tax: 759.0000
+
+- name: Two retirees with earlier birth years and one with a current age of 59
+  period: 2016
+  input:
+    people:
+      a: &prior {birth_year: {2015: 1956}, employment_income: 24_000, military_retirement_pay: 5_000}
+      b: &younger {birth_year: {2015: 1957}, military_retirement_pay: 5_000}
+      c: &current {age: 59, birth_year: {2015: 1956}, military_retirement_pay: 5_000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+    households:
+      ha: {members: [a], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      hc: {members: [c], state_code: IN}
+  output:
+    # Ages 60, 59, 59. Below 60, (5,000 - 1,000) x 3.3% = 132.
+    in_military_retirement_deduction_person: [5_000.0000, 0.0000, 0.0000]
+    in_agi_tax: [759.0000, 132.0000, 132.0000]
+
+- name: Current age 59 first and retiree turning 60 from an earlier birth year last
+  period: 2016
+  input:
+    people: {c: *current, b: *younger, a: *prior}
+    tax_units:
+      tc: {members: [c]}
+      tb: {members: [b]}
+      ta: {members: [a]}
+    households:
+      hc: {members: [c], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      ha: {members: [a], state_code: IN}
+  output:
+    in_military_retirement_deduction_person: [0.0000, 0.0000, 5_000.0000]
+    in_agi_tax: [132.0000, 132.0000, 759.0000]
+
+- name: Retiree corrects birth year to 1957 before a zero entry in 2016
+  period: 2017
+  input:
+    state_code: IN
+    birth_year: {2014: 1959, 2015: 1957, 2016: 0}
+    military_retirement_pay: 5_000
+  # 2017 - 1957 = 60, so all 5,000 qualifies.
+  output: {in_military_retirement_deduction_person: 5_000.0000}
+
+- name: Retiree born in 1955 reaches 60 in 2015 with pay over the cap
+  period: 2015
+  input: {state_code: IN, birth_year: 1955, military_retirement_pay: 20_000}
+  output:
+    # 2015 - 1955 = 60. (20,000 - 5,000 - 1,000) x 3.3% = 462.
+    in_military_retirement_deduction_person: 5_000.0000
+    in_agi_tax: 462.0000
+
+- name: Retiree born in 1954 receives exactly the cap in 2015
+  period: 2015
+  input: {state_code: IN, birth_year: 1954, military_retirement_pay: 5_000}
+  # 2015 - 1954 = 61, so all 5,000 qualifies and no taxable income remains.
+  output: {in_military_retirement_deduction_person: 5_000.0000, in_agi_tax: 0.0000}
+
+- name: Retirees aged 60 and 61 beside a 59-year-old in 2015
+  period: 2015
+  input:
+    people:
+      a: &sixty {birth_year: 1955, military_retirement_pay: 20_000}
+      b: &older {birth_year: 1954, military_retirement_pay: 5_000}
+      c: &under {birth_year: 1956, military_retirement_pay: 5_000}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+    households:
+      ha: {members: [a], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      hc: {members: [c], state_code: IN}
+  output:
+    # 2015 - 1956 = 59. Without the deduction, (5,000 - 1,000) x 3.3% = 132.
+    in_military_retirement_deduction_person: [5_000.0000, 5_000.0000, 0.0000]
+    in_agi_tax: [462.0000, 0.0000, 132.0000]
+
+- name: Retiree aged 59 before retirees aged 61 and 60 in 2015
+  period: 2015
+  input:
+    people: {c: *under, b: *older, a: *sixty}
+    tax_units:
+      tc: {members: [c]}
+      tb: {members: [b]}
+      ta: {members: [a]}
+    households:
+      hc: {members: [c], state_code: IN}
+      hb: {members: [b], state_code: IN}
+      ha: {members: [a], state_code: IN}
+  output:
+    in_military_retirement_deduction_person: [0.0000, 5_000.0000, 5_000.0000]
+    in_agi_tax: [132.0000, 0.0000, 462.0000]

@@ -1,9 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
 )
@@ -127,7 +124,7 @@ def ccap_family(person, period, parameters):
             co_parent |= shared
             co_parent[other[shared]] = True
 
-    spouse = _ssi_spouse_index(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
     joint = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
         "tax_unit_married", year
     )

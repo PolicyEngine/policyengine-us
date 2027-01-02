@@ -4,7 +4,7 @@ values:
     # Interest from state and municipal securities 
     # Dividends from state and municipal bonds
     # Bonus Depreciation
-    # Net operating loss 
+    - ia_net_operating_loss_addition
     # Schedule 1, line 11, column A
     - ia_other_additions 
 

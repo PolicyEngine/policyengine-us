@@ -8,8 +8,11 @@ values:
   # 1,000 x $15.49 = $15,490 -> $15,500 (2026); 1,000 x $15.92 = $15,920 ->
   # $16,000 (2027).
   # NJDOL's rate information page lists each year from 2015 on.
-  # Keep the fallback for years before 2015.
+  # Keep the fallback for starts before 2014.
   0000-01-01: 15_200
+  # Derived separately from the October 1, 2013 New Jersey minimum wage:
+  # 1,000 x $7.25 = $7,250, rounded up to $7,300.
+  2014-01-01: 7_300
   2015-01-01: 8_300
   2016-01-01: 8_400
   2017-01-01: 8_400
@@ -29,6 +32,8 @@ metadata:
   period: year
   label: New Jersey UI alternative earnings amount
   reference:
+    - title: US Department of Labor, Historical State Minimum Wage Rates, New Jersey (2013)
+      href: https://www.dol.gov/agencies/whd/state/minimum-wage/history
     - title: N.J.S.A. 43:21-4(e)(4)(B)
       href: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41225?f=templates$fn=document-frameset.htm
     - title: NJDOL, Unemployment Compensation Law, N.J.S.A. 43:21-4(e)(4)(B)

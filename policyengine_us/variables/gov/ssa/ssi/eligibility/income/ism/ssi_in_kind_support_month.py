@@ -346,14 +346,11 @@ def _calculate_stops(person, period, parameters, *, explicit):
             )
             if explicit:
                 prior_budget = for_both(ordinary_budget(months_before))
-                uses_values = larger(year_total(VALUE)) > 0
 
                 def prior_stop(month):
-                    # Require monthly income for this claim. Count reported
-                    # help at the presumed amount only if no values are used.
-                    valued = larger(person(VALUE, month)) > 0
+                    # Only this month's value can reduce the presumed
+                    # amount of reported support (20 CFR 416.1140).
                     support = support_in(month, last_presumed)
-                    support = where(valued | ~uses_values, support, 0)
                     return (
                         prior_budget
                         & entered_income(month)

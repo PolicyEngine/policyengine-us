@@ -13,7 +13,6 @@ class is_snap_state_discretion_ineligible_alien(Variable):
         immigration_ineligible = ~person("is_snap_immigration_status_eligible", period)
         status = person("immigration_status", period.this_year).decode_to_str()
         state_discretion_status = np.isin(status, p.pre_prwora_statuses)
-        # Ineligible students are treated as nonhousehold members under
-        # 273.11(d) rather than under the ineligible-alien rules.
-        student = person("is_snap_ineligible_student", period)
-        return ~student & immigration_ineligible & state_discretion_status
+        # Section 273.11(d) takes precedence for nonhousehold members.
+        nonmember = person("is_snap_nonhousehold_member", period)
+        return ~nonmember & immigration_ineligible & state_discretion_status

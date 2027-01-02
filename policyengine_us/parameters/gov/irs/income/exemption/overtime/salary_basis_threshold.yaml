@@ -3,9 +3,9 @@ metadata:
   unit: currency-USD
   period: year
   label: salary basis threshold
-  # Approximation of Secretary of Labor's requirement to update each 3 years
-  # "to reflect current earnings data".
-  uprating: gov.ssa.nawi
+  # Not uprated: the regulation states a fixed amount, which changes only when
+  # the Department of Labor changes the regulation. The three-year automatic
+  # update of 29 CFR 541.607 came with the 2024 rule and went with it.
   reference:
     - title: 29 CFR § 541.600
       href: https://www.ecfr.gov/current/title-29/section-541.600
@@ -17,6 +17,8 @@ metadata:
       href: https://www.dol.gov/agencies/whd/overtime/salary-levels
     - title: Texas v. U.S. Dept. of Labor (E.D. Tex. Nov 15, 2024), vacating the 2024 DOL overtime rule nationwide
       href: https://www.sidley.com/en/insights/newsupdates/2024/12/us-district-court-vacates-dol-final-rule-on-flsa-overtime-exemptions
+    - title: 2026 DOL technical amendment (91 FR 27833) restoring the 2019 levels in 29 CFR part 541 and removing the automatic updates of § 541.607, effective 2026-05-15
+      href: https://www.federalregister.gov/documents/2026/05/15/2026-09839/defining-and-delimiting-the-exemptions-for-executive-administrative-professional-outside-sales-and
 values:
   2004-01-01: 455
   # The 2016 DOL final rule that would have raised this threshold to

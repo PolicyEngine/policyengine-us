@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class ne_child_care_subsidy_authorization_continues(Variable):
@@ -8,9 +9,9 @@ class ne_child_care_subsidy_authorization_continues(Variable):
     definition_period = MONTH
     documentation = (
         "Enter the child's monthly authorization status for the age-13 extension. "
-        "When only a yearly age of 13 is entered and a younger child is there "
-        "too, the model takes the child to have been 13 at the review. For a "
-        "child who turned 13 after the review, enter `monthly_age` or this status."
+        "The review is the family's periodic renewal. Enter monthly_age for "
+        "the review month or a later month in that year before the child "
+        "turns 13. A yearly age of 13 alone cannot date the birthday."
     )
     reference = (
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=9",
@@ -49,9 +50,31 @@ class ne_child_care_subsidy_authorization_continues(Variable):
             if not np.any(reviewed):
                 continue
             review_age = person("age_in_month", month)
+            age_entered = person("medicaid_ltss_monthly_age_explicit_marker", month)
+            # First full month under 392 NAC 2-004(E). A later reported
+            # age below 13 rules out this cutoff, never a prior closure.
+            if month.start >= (2020, 10, 1):
+                # The marker itself can carry forward when nobody supplies
+                # a monthly age. Require an input in the exact month too.
+                explicit = age_entered & has_input_for_period(
+                    person.simulation, "monthly_age", month
+                )
+                uncertain = reviewed & ~explicit & (review_age >= p.base + 1)
+                for later in month.this_year.get_subperiods(MONTH)[month.start.month :]:
+                    if not np.any(uncertain):
+                        break
+                    if not has_input_for_period(
+                        person.simulation, "monthly_age", later
+                    ):
+                        continue
+                    reported = person(
+                        "medicaid_ltss_monthly_age_explicit_marker", later
+                    )
+                    younger = reported & (person("age_in_month", later) < p.base + 1)
+                    reviewed = reviewed & ~(uncertain & younger)
+                    uncertain = uncertain & ~younger
             if month != period:
                 # A reported birthday settles even a lone child's cutoff.
-                age_entered = person("medicaid_ltss_monthly_age_explicit_marker", month)
                 reviewed = reviewed & (can_enroll_without_extension | age_entered)
             closed |= (
                 reviewed & (review_age >= p.base + 1) & (review_age < p.enrolled + 1)

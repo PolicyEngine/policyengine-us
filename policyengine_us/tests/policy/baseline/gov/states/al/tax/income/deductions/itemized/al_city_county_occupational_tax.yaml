@@ -1,0 +1,299 @@
+- name: A single filer deducts W-2 occupational tax on Alabama Schedule A.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 600
+  output:
+    # 60,000 * 7.65% + 600 = 5,190. Federal tax = 1,192.50 + 32,325 * 12%.
+    # 60,000 - 5,190 - 1,500 - 5,071.50 = 48,238.50.
+    # 10 + 100 + 45,238.50 * 5% = 2,371.925.
+    al_itemized_deductions: 5_190.0000
+    al_federal_income_tax_deduction: 5_071.5000
+    al_income_tax: 2_371.9250
+
+- name: Joint filers enter both spouses' W-2 taxes once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38, employment_income: 50_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        al_city_county_occupational_tax: 1_500
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # 150,000 * 7.65% + 1,500 = 12,975. Federal tax = 11,157 + 21,550 * 22%.
+    # 150,000 - 12,975 - 3,000 - 15,898 = 118,127.
+    # 20 + 200 + (118,127 - 6,000) * 5% = 5,826.35.
+    al_itemized_deductions: 12_975.0000
+    al_federal_income_tax_deduction: 15_898.0000
+    al_income_tax: 5_826.3500
+
+- name: A parent with a dependent deducts the parent's W-2 tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16}
+    tax_units:
+      family:
+        members: [parent, child]
+        al_city_county_occupational_tax: 400
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 400 = 3,460.
+    # 110 + (40,000 - 3,460 - 3,000 - 1,000 - 3,000) * 5% = 1,587.
+    al_itemized_deductions: 3_460.0000
+    al_income_tax: 1_587.0000
+
+- name: Without an entry the standard deduction wins.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+  output:
+    # 30,000 * 7.65% = 2,295 below 3,000 - 9 * 25 = 2,775.
+    # 110 + (30,000 - 2,775 - 1,500 - 1,471.50 - 3,000) * 5% = 1,172.675.
+    al_standard_deduction: 2_775.0000
+    al_itemized_deductions: 2_295.0000
+    al_income_tax: 1_172.6750
+
+- name: A 300 entry leaves the standard deduction higher.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+    al_city_county_occupational_tax: 300
+  output:
+    # 2,295 + 300 < 2,775 so tax stays 110 + 21,253.50 * 5%.
+    al_itemized_deductions: 2_595.0000
+    al_income_tax: 1_172.6750
+
+- name: Itemizing falls one dollar short.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+    al_city_county_occupational_tax: 479
+  output:
+    # 2,295 + 479 = 2,774 below 2,775 so tax stays 110 + 21,253.50 * 5%.
+    al_itemized_deductions: 2_774.0000
+    al_income_tax: 1_172.6750
+
+- name: Itemizing ties the standard deduction.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+    al_city_county_occupational_tax: 480
+  output:
+    # 2,295 + 480 = 2,775 so tax stays 110 + 21,253.50 * 5%.
+    al_itemized_deductions: 2_775.0000
+    al_income_tax: 1_172.6750
+
+- name: Itemizing wins by one dollar.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+    al_city_county_occupational_tax: 481
+  output:
+    # 2,295 + 481 = 2,776 so tax falls by 1 * 5% from 1,172.675.
+    al_itemized_deductions: 2_776.0000
+    al_income_tax: 1_172.6250
+
+- name: Only the excess over the standard deduction saves tax.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 30_000
+    al_city_county_occupational_tax: 600
+  output:
+    # 2,295 + 600 = 2,895 so tax falls by 120 * 5% from 1,172.675.
+    al_itemized_deductions: 2_895.0000
+    al_income_tax: 1_166.6750
+
+- name: Explicit zero leaves the single filer's tax unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 0
+  output:
+    # 60,000 * 7.65% + 0 = 4,590. Tax = 110 + 45,838.50 * 5%.
+    al_itemized_deductions: 4_590.0000
+    al_income_tax: 2_401.9250
+
+- name: An entry in the first household leaves the second unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000}
+      b: {age: 35, employment_income: 60_000}
+    tax_units:
+      first: {members: [a], al_city_county_occupational_tax: 600}
+      second: {members: [b]}
+    households:
+      one: {members: [a], state_code: AL}
+      two: {members: [b], state_code: AL}
+  output:
+    # Each has 60,000 * 7.65% = 4,590. Only the first adds 600.
+    al_itemized_deductions: [5_190.0000, 4_590.0000]
+
+- name: An entry in the second household leaves the first unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000}
+      b: {age: 35, employment_income: 60_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b], al_city_county_occupational_tax: 600}
+    households:
+      one: {members: [a], state_code: AL}
+      two: {members: [b], state_code: AL}
+  output:
+    # Each has 60,000 * 7.65% = 4,590. Only the second adds 600.
+    al_itemized_deductions: [4_590.0000, 5_190.0000]
+
+- name: The Alabama deduction does not apply in Tennessee.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 600
+  output:
+    # Outside Alabama both state amounts are zero regardless of the 600.
+    al_itemized_deductions: 0.0000
+    al_income_tax: 0.0000
+
+- name: Alabama's entry alone leaves federal income taxes deducted at zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38, employment_income: 50_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        state_withheld_income_tax: 0
+        state_and_local_tax_election: INCOME_TAX
+        al_city_county_occupational_tax: 1_500
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # Federal 0 + 0. Alabama 150,000 * 7.65% + 1,500.
+    state_and_local_sales_or_income_tax: 0.0000
+    al_itemized_deductions: 12_975.0000
+
+- name: Local income tax alone affects only the federal deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38, employment_income: 50_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        state_withheld_income_tax: 0
+        state_and_local_tax_election: INCOME_TAX
+        local_income_tax: 1_500
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # Federal 0 + 1,500. Alabama 150,000 * 7.65% + 0.
+    state_and_local_sales_or_income_tax: 1_500.0000
+    al_itemized_deductions: 11_475.0000
+
+- name: Each return counts its own entry once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38, employment_income: 50_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      joint:
+        members: [head, spouse]
+        state_withheld_income_tax: 0
+        state_and_local_tax_election: INCOME_TAX
+        local_income_tax: 1_500
+        al_city_county_occupational_tax: 1_500
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    # Federal 0 + 1,500. Alabama 150,000 * 7.65% + 1,500.
+    state_and_local_sales_or_income_tax: 1_500.0000
+    al_itemized_deductions: 12_975.0000
+
+- name: The new input leaves the backdated 2020 deduction unchanged.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 600
+  output:
+    # Before 2021 preserve payroll tax alone, 60,000 * 7.65%.
+    al_itemized_deductions: 4_590.0000
+
+- name: The 2021 Schedule A counts occupational tax.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 600
+  output:
+    # 60,000 * 7.65% + 600 = 5,190.
+    al_itemized_deductions: 5_190.0000
+
+- name: The deduction continues in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    al_city_county_occupational_tax: 600
+  output:
+    # 60,000 * 7.65% + 600 = 5,190.
+    al_itemized_deductions: 5_190.0000

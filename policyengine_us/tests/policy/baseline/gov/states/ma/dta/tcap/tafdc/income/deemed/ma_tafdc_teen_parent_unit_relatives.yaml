@@ -1,0 +1,737 @@
+# G is the teen's mother, T the teen, B her baby and R the other adult.
+# Private housing. In 2026 the two-person standard is 753 * 12 = 9,036.
+# With no deeming, add 2 * 500 for clothing and 300 for B = 10,336.
+- name: A separately filing brother's wages do not count.
+  period: 2026
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 9_036
+    ma_tafdc: 10_336
+
+- name: T and B stay in their own unit even on the brother's return.
+  # Same two people and allowances as above.
+  period: 2026
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G]}
+      r: {members: [R, T, B]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 9_036
+    ma_tafdc: 10_336
+
+- name: The teen's grandmother and her retirement income are excluded.
+  # G names R as her parent. Only T and B count, again 9,036 + 1,300.
+  period: 2026
+  input:
+    people:
+      G: {person_id: 1, age: 45, parent_1_id: 4, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 70, social_security_retirement: 14_400, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 9_036
+    ma_tafdc: 10_336
+
+# In 2023, 688 * 12 = 8,256 for two. Positive grants also get
+# 2 * 450 for clothing and 300 for B, or 1,200 in all.
+- name: A brother with low wages no longer raises the standard.
+  # 17,400 < 29,160 so 8,256 + 1,200 = 9,456.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 1_800, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 9_456
+
+- name: The brother cannot raise the standard above deemed income.
+  # 38,000 - 29,160 = 8,840 > 8,256, so no grant or allowances.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 38_000, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 6_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 0
+
+- name: One dollar of main benefit preserves the allowances.
+  # 8,256 - (37,415 - 29,160) + 1,200 = 1,201.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 37_415, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 6_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 1_201
+
+- name: One dollar over the standard ends eligibility.
+  # 37,417 - 29,160 = 8,257 > 8,256.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 37_417, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 6_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 0
+
+- name: A claimable brother raises the deeming limit to twice poverty for two.
+  # 9,456 - (41,000 - 39,440) = 7,896.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 41_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimable_as_dependent_on_another_return: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 7_896
+
+- name: Nothing is deemed at the two-person limit.
+  # 39,440 - 39,440 = 0, leaving 8,256 + 1,200.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 39_440, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimable_as_dependent_on_another_return: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 9_456
+
+- name: An entered claim elsewhere is read as the parents' claim.
+  # 9,456 - (39,500 - 39,440) = 9,396.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 39_500, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 9_396
+
+- name: An unlinked adult stays in the unit.
+  # Three people, 823 * 12 + 1,200 = 11,076.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, employment_income_before_lsr: 1_800, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, false]
+    ma_tafdc_payment_standard: 9_876
+    ma_tafdc: 11_076
+
+- name: A sister with a child retains the existing single household calculation.
+  # Four people, 952 * 12 + 3 * 450 + 300 = 13,074.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true}
+      C: {person_id: 5, age: 3, parent_1_id: 4, is_tax_unit_head: false}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, C]}
+    spm_units:
+      s: {members: [G, T, B, R, C]}
+    households:
+      h: {members: [G, T, B, R, C], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, false, false]
+    ma_tafdc_payment_standard: 11_424
+    ma_tafdc: 13_074
+
+- name: The parents' unit without the brother pays more when nobody earns wages.
+  # G, T and B in the parents' unit, 823 * 12 + 1,200 = 11,076.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true]
+    ma_tafdc_payment_standard: 9_876
+    ma_tafdc: 11_076
+
+- name: The exclusion does not extend back to 2021.
+  # Six months each at 692 and 753, plus 2 * 350 + 300 = 9,670.
+  period: 2021
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 1_800, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, false]
+    ma_tafdc_payment_standard: 8_670
+    ma_tafdc: 9_670
+
+- name: A brother already on G's return continues to count for deeming.
+  # 9,456 - (41,000 - 39,440) = 7,896.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 41_000, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 7_896
+
+- name: Two unrelated families retain separate exclusions and grants.
+  # Both mothers earn below even the one-person limit. Each gets 9,036 + 1,300.
+  period: 2026
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+      G2: {person_id: 5, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T2: {person_id: 6, age: 17, parent_1_id: 5, is_tax_unit_head: false}
+      B2: {person_id: 7, age: 0, parent_1_id: 6, is_tax_unit_head: false}
+      R2: {person_id: 8, age: 20, parent_1_id: 5, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+      s2: {members: [G2, T2, B2, R2]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+      h2: {members: [G2, T2, B2, R2], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true, true, false, false, true]
+    ma_tafdc_payment_standard: [9_036, 9_036]
+    ma_tafdc: [10_336, 10_336]
+
+- name: Without a claim entry the brother does not increase family size.
+  # 38,000 - 29,160 = 8,840 > 8,256. If claimable, 38,000 < 39,440.
+  period: 2023
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 38_000, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true]
+    ma_tafdc_payment_standard: 8_256
+    ma_tafdc: 0
+
+- name: A claimable entry in one home does not suppress an actual claim in another.
+  # Both homes use 39,440. At 38,000 the full 9,456 is due.
+  # At 39,500 deduct 60, leaving 9,396.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 38_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      R: {person_id: 4, age: 20, parent_1_id: 1, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimable_as_dependent_on_another_return: true}
+      G2: {person_id: 5, age: 45, employment_income_before_lsr: 39_500, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      T2: {person_id: 6, age: 17, parent_1_id: 5, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      B2: {person_id: 7, age: 0, parent_1_id: 6, is_tax_unit_head: false, claimable_as_dependent_on_another_return: false}
+      R2: {person_id: 8, age: 20, parent_1_id: 5, employment_income_before_lsr: 3_600, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+      s2: {members: [G2, T2, B2, R2]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+      h2: {members: [G2, T2, B2, R2], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true, true, false, false, true]
+    ma_tafdc_payment_standard: [8_256, 8_256]
+    ma_tafdc: [9_456, 9_396]
+
+# 106 CMR 704.305(A)(1) puts the dependent children and their parents into a
+# unit. R is neither, so R is outside the parents' unit too. With the six-month
+# full disregard, 0.25 * (earnings - 200) counts in each month.
+- name: Seasonal wages of the mother and the brother.
+  # G's countable pay is 0.25 * (4 * 700 + 8 * 200) = 1,100.
+  # The parents' unit gets 9,876 - 1,100 + 1,200 = 9,976, more than 9,456.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true, ma_tcap_gross_earned_income: {2023-01: 900, 2023-02: 900, 2023-03: 400, 2023-04: 400, 2023-05: 400, 2023-06: 400, 2023-07: 900, 2023-08: 900, 2023-09: 400, 2023-10: 400, 2023-11: 400, 2023-12: 400}}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, ma_tcap_gross_earned_income: {2023-01: 1000, 2023-02: 1000, 2023-03: 450, 2023-04: 450, 2023-05: 450, 2023-06: 450, 2023-07: 1000, 2023-08: 1000, 2023-09: 450, 2023-10: 450, 2023-11: 450, 2023-12: 450}}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_teen_parent_own_unit: false
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true]
+    ma_tafdc_payment_standard: 9_876
+    ma_tafdc: 9_976
+
+- name: The mother and the brother earn the same.
+  # G's countable pay is 12 * 0.25 * (725 - 200) = 1,575.
+  # The parents' unit gets 9,876 - 1,575 + 1,200 = 9,501, more than 9,456.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true, employment_income_before_lsr: 8_700}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 8_700}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true]
+    ma_tafdc_payment_standard: 9_876
+    ma_tafdc: 9_501
+
+- name: Equal wages in the first year of the rule.
+  # The standard for three is 9 * 753 + 3 * 823 = 9,246.
+  # G's countable pay is 12 * 0.25 * (700 - 200) = 1,500.
+  # Clothing and infant amounts are 2 * 400 + 300 = 1,100.
+  # 9,246 - 1,500 + 1,100 = 8,846, more than 9 * 629 + 3 * 688 + 1,100 = 8,825.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true, employment_income_before_lsr: 8_400}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 8_400}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true]
+    ma_tafdc_payment_standard: 9_246
+    ma_tafdc: 8_846
+
+- name: The parents' unit keeps the brother in 2021.
+  # Four people, 6 * 800 + 6 * 869 = 10,014. Add 2 * 350 + 300 = 1,000.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, false]
+    ma_tafdc_payment_standard: 10_014
+    ma_tafdc: 11_014
+
+- name: A brother of 18 out of school is grown.
+  # G, T and B, 9,876 + 1,200 = 11,076.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 18, parent_1_id: 1, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true]
+    ma_tafdc_payment_standard: 9_876
+    ma_tafdc: 11_076
+
+- name: A brother of 17 on the mother's return is a dependent child.
+  # Four people, 952 * 12 + 3 * 450 + 300 = 13,074.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+    tax_units:
+      g: {members: [G, T, B, R]}
+    spm_units:
+      s: {members: [G, T, B, R]}
+    households:
+      h: {members: [G, T, B, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, false]
+    ma_tafdc_payment_standard: 11_424
+    ma_tafdc: 13_074
+
+- name: The baby's father stays although he claims the teen's brother.
+  # T, B and the father F are the unit. F's 2,500 a month less 3 * 200 is
+  # above 901, and with G's pay the parents' unit is above its limit too.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, parent_2_id: 5, is_tax_unit_head: false}
+      R: {person_id: 4, age: 25, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      F: {person_id: 5, age: 20, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      f: {members: [F, R]}
+    spm_units:
+      s: {members: [G, T, B, R, F]}
+    households:
+      h: {members: [G, T, B, R, F], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true, false]
+    ma_tafdc_payment_standard: 10_812
+    ma_tafdc: 0
+
+- name: The baby's father with 200 a month raises the standard to three people.
+  # His 200 less the 200 expense deduction is 0. 901 * 12 + 1,300 = 12,112.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      G: {person_id: 1, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, parent_2_id: 5, is_tax_unit_head: false}
+      R: {person_id: 4, age: 25, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      F: {person_id: 5, age: 20, employment_income_before_lsr: 2_400, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      f: {members: [F, R]}
+    spm_units:
+      s: {members: [G, T, B, R, F]}
+    households:
+      h: {members: [G, T, B, R, F], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [true, false, false, true, false]
+    ma_tafdc_payment_standard: 10_812
+    ma_tafdc: 12_112
+
+- name: A family in the parents' unit beside one with the teen's own unit.
+  # 9,876 + 1,200 = 11,076 and 8,256 + 1,200 = 9,456, as each gets alone.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &two_families
+    people:
+      G: {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false}
+      B: {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false}
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true}
+      G2: {person_id: 5, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T2: {person_id: 6, age: 17, parent_1_id: 5, is_tax_unit_head: false}
+      B2: {person_id: 7, age: 0, parent_1_id: 6, is_tax_unit_head: false}
+      R2: {person_id: 8, age: 24, parent_1_id: 5, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2]}
+    spm_units:
+      s: &first_unit {members: [G, T, B, R]}
+      s2: &second_unit {members: [G2, T2, B2, R2]}
+    households:
+      h: &first_home {members: [G, T, B, R], state_code: MA}
+      h2: &second_home {members: [G2, T2, B2, R2], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true, true, false, false, true]
+    ma_tafdc: [11_076, 9_456]
+
+- name: The same two families in reverse order.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_families
+    spm_units:
+      s2: *second_unit
+      s: *first_unit
+    households:
+      h2: *second_home
+      h: *first_home
+  output:
+    ma_tafdc: [9_456, 11_076]
+
+- name: A shared child keeps both parents in the parents' unit.
+  keywords: [teen_parent_unit_membership]
+  # 106 CMR 704.305(A)(1)(b) includes both parents of C. Only R is out.
+  # (1,085 - 12,000 / 12) * 12 + 3 * 450 + 300 = 2,670.
+  period: 2023
+  input:
+    people:
+      G: &mother {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: &teen {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      B: &baby {person_id: 3, age: 0, parent_1_id: 2, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      P: &partner {person_id: 4, age: 45, is_tax_unit_head: true, taxable_interest_income: 12_000}
+      R: &student {person_id: 5, age: 20, parent_1_id: 1, parent_2_id: 4, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      C: {person_id: 6, age: 10, parent_1_id: 1, parent_2_id: 4, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      p: &partner_return {members: [P, R]}
+    spm_units:
+      s: {members: [G, T, B, P, R, C]}
+    households:
+      h: {members: [G, T, B, P, R, C], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, false, true, false]
+    ma_tafdc: 2_670.0000
+
+- name: Without the shared child only the student and partner are outside.
+  keywords: [teen_parent_unit_membership]
+  # P has no dependent child in the assistance unit. G, T and B get
+  # 823 * 12 + 2 * 450 + 300 = 11,076.
+  period: 2023
+  input:
+    people:
+      G: *mother
+      T: *teen
+      B: *baby
+      P: *partner
+      R: *student
+    tax_units:
+      g: {members: [G, T, B]}
+      p: *partner_return
+    spm_units:
+      s: {members: [G, T, B, P, R]}
+    households:
+      h: {members: [G, T, B, P, R], state_code: MA}
+  output:
+    ma_tafdc_excluded_from_teen_parent_unit: [false, false, false, true, true]
+    ma_tafdc: 11_076.0000
+
+- name: An unreported choice alone lets the teen take the larger grant.
+  keywords: [teen_parent_unit_membership]
+  # 17,400 is below twice poverty (29,160). With R excluded the parents'
+  # unit fails (1,450 - 3 * 200 > 823). T and B get 688 * 12 + 1,200.
+  period: 2023
+  input:
+    people: &low_wages
+      G: {<<: *mother, employment_income_before_lsr: 17_400}
+      T: *teen
+      B: *baby
+      R: {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 1_800}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+    spm_units:
+      s: *first_unit
+    households:
+      h: *first_home
+  output:
+    ma_tafdc: 9_456.0000
+
+- name: An unreported choice beside an explicit own unit keeps the prior grant.
+  keywords: [teen_parent_unit_membership]
+  # The missing choice defaults to the parents' unit. Keeping R gives
+  # 1,600 - 4 * 200 = 800 < 952. After the earnings disregard,
+  # (952 - (1,450 - 200) * 0.25) * 12 + 1,200 = 8,874.
+  # The explicit own unit gets 688 * 12 + 1,200 = 9,456.
+  period: 2023
+  input: &mixed_choices
+    <<: *two_families
+    people:
+      <<: *low_wages
+      G2: {person_id: 5, age: 45, employment_income_before_lsr: 17_400, is_tax_unit_head: true}
+      T2: {person_id: 6, age: 17, parent_1_id: 5, is_tax_unit_head: false}
+      B2: {person_id: 7, age: 0, parent_1_id: 6, is_tax_unit_head: false}
+      R2: {person_id: 8, age: 24, parent_1_id: 5, employment_income_before_lsr: 30_000, is_tax_unit_head: true}
+    spm_units:
+      s: *first_unit
+      s2: &explicit_unit {members: [G2, T2, B2, R2], ma_tafdc_teen_parent_own_unit: true}
+  output:
+    ma_tafdc: [8_874.0000, 9_456.0000]
+
+- name: An unreported choice after an explicit own unit keeps the prior grant.
+  keywords: [teen_parent_unit_membership]
+  # Same grants in reverse order, 688 * 12 + 1,200 and 639.50 * 12 + 1,200.
+  period: 2023
+  input:
+    <<: *mixed_choices
+    spm_units:
+      s2: *explicit_unit
+      s: *first_unit
+    households:
+      h2: *second_home
+      h: *first_home
+  output:
+    ma_tafdc: [9_456.0000, 8_874.0000]

@@ -22,18 +22,18 @@
     households:
       home: {members: [adult], state_code: NE}
   output:
-    # One grant member receives $727 × 55% = $399.85, paid as $399, for four months.
+    # Mother and unborn child get $897 × 55% = $493.35, or 4 × $493 = $1,972.
     ne_adc:
       2026-04: 0
       2026-05: 0
       2026-06: 0
       2026-07: 0
       2026-08: 0
-      2026-09: 399
-      2026-10: 399
-      2026-11: 399
-      2026-12: 399
-      2026: 1_596
+      2026-09: 493
+      2026-10: 493
+      2026-11: 493
+      2026-12: 493
+      2026: 1_972
 
 - name: A missing pregnancy month cannot be supplied by another person
   period: 2026-09
@@ -54,8 +54,9 @@
       single_home: {members: [neighbor], state_code: {2026: NE}}
   output:
     # Only the neighbor has both pregnancy and month six on the same record.
+    # With the unborn child, $897 × 55% = $493.35 pays $493.
     ne_adc_eligible: [false, true]
-    ne_adc: [0, 399]
+    ne_adc: [0, 493]
 
 - name: Month six counts in 2016 and month five does not
   period: 2016-05

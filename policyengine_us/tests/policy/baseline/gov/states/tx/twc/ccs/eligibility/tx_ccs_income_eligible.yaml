@@ -849,3 +849,45 @@
   output:
     # $80,135.88 + 12 × $0.01 = $80,136. November adds another $0.12.
     tx_ccs_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: September 2020 printed monthly limits for one through fifteen and a cent above
+  period: 2020-09
+  input:
+    state_code:
+      2020: [TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX,
+             TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX]
+    tx_ccs_family_size: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8,
+                         9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15]
+    # WD Letter 20-19, attachment 1. Round 85% of adjusted $78,375 / 12.
+    tx_ccs_countable_income: [
+      2887, 2887.01, 3775, 3775.01, 4663, 4663.01, 5552, 5552.01,
+      6440, 6440.01, 7328, 7328.01, 7495, 7495.01, 7661, 7661.01,
+      7828, 7828.01, 7994, 7994.01, 8161, 8161.01, 8327, 8327.01,
+      8494, 8494.01, 8660, 8660.01, 8827, 8827.01]
+  output:
+    tx_ccs_income_eligible: [
+      true, false, true, false, true, false, true, false, true, false,
+      true, false, true, false, true, false, true, false, true, false,
+      true, false, true, false, true, false, true, false, true, false]
+
+- name: Three at $4663.25 lose eligibility and four at $5551.80 gain it under BCY 2020
+  period: 2020-09
+  input:
+    state_code: {2019: [TX, TX], 2020: [TX, TX]}
+    tx_ccs_family_size:
+      2019-09: &sizes34 [3, 4]
+      2019-10: *sizes34
+      2020-09: *sizes34
+      2020-10: *sizes34
+    tx_ccs_countable_income:
+      2019-09: &income34 [4663.25, 5551.80]
+      2019-10: *income34
+      2020-09: *income34
+      2020-10: *income34
+  output:
+    # $4,663.3125 rounds down and $5,551.5625 rounds up for BCY 2020.
+    tx_ccs_income_eligible:
+      2019-09: [false, false]
+      2019-10: [false, true]
+      2020-09: [false, true]
+      2020-10: [true, true]

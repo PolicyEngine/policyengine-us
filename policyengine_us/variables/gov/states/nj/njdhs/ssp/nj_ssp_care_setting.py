@@ -20,6 +20,8 @@ class nj_ssp_care_setting(Variable):
     Certified settings require inclusion in New Jersey's Congregate Care
     Directory. EXCLUDED includes publicly operated community residences,
     emergency shelters and institutional children funded by private insurance.
+    In a month with ssi_temporary_institutionalization_applies, enter the
+    setting of the home that the person will return to.
     Use the SSI claim and marital-unit inputs to represent separate individual
     claims after institutionalization; this input does not change federal SSI.
     """

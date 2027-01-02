@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported as has_entry
 from policyengine_us.variables.gov.states.sc.dss.ccap._reported_person_input import (
     reported_person_input,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
 )
 
 
@@ -24,19 +29,39 @@ class sc_ccap(Variable):
         )
         year = period.this_year
         reported = reported_person_input(person, "pre_subsidy_childcare_expenses", year)
-        child_expenses = where(
-            reported,
-            max_(person("pre_subsidy_childcare_expenses", year), 0) / MONTHS_IN_YEAR,
-            0,
+        expenses = max_(person("pre_subsidy_childcare_expenses", year), 0)
+        in_care = person("sc_ccap_in_care", period)
+        # An unpriced child can name a parent claimed on the other parent's
+        # return. A dependent unable to care for themselves reports own care.
+        linked_parent = is_parent_of_child_in_spm_unit(
+            person, year, in_care & ~reported & has_parent_ids(person, year)
         )
+        payer = (
+            person("is_tax_unit_head_or_spouse", year)
+            | (linked_parent & ~person("is_incapable_of_self_care", year))
+        ) & ~in_care
+        payer_bill = spm_unit.sum(where(payer & reported, expenses, 0))
+        reported = reported & ~payer
+
+        # A payer may have repeated the itemized bills or the family total.
+        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        family_expenses = where(
+            (family_expenses == 0) & ~spm_unit.any(reported),
+            payer_bill / MONTHS_IN_YEAR,
+            family_expenses,
+        )
+        child_expenses = where(reported, expenses / MONTHS_IN_YEAR, 0)
         covered_child_expenses = spm_unit.sum(min_(child_expenses, monthly_cap))
 
         # Allocate unitemized expenses among children in care with no bill
         # reported. The covered share excludes children with no authorization.
-        family_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         unitemized = max_(family_expenses - spm_unit.sum(child_expenses), 0)
         covered = monthly_cap > 0
-        share_of_bill = ~reported & (person("sc_ccap_in_care", period) | covered)
+        share_of_bill = ~reported & (in_care | covered)
+        # A missing flag can be padded with False when another family
+        # answers. Only a child's own exclusion removes them from the split.
+        sharing = "shares_childcare_bill"
+        share_of_bill &= ~has_entry(person, sharing, year) | person(sharing, year)
         # If a child is below the minimum hours, split the bill by weekly hours,
         # as long as they are known for everyone who shares it. Else split evenly.
         hours = person("sc_ccap_weekly_care_hours", period)

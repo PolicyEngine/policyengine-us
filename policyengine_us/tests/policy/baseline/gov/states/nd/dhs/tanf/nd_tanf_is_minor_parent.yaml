@@ -102,3 +102,31 @@
     # Without good cause she gets nothing. The entries leave that open in the second
     # home, so the standard is $536 for two children: $536 - $365 = $171.
     nd_tanf: [474, 171]
+
+- name: A denial of permission to live apart affects only that minor caretaker's family.
+  period: 2026-04
+  input:
+    people:
+      a: &minor {age: {2026: 17}, is_mother: {2026: true}, tanf_gross_earned_income: 1_000}
+      ac: &baby {age: {2026: 0}}
+      b: {<<: *minor, nd_tanf_minor_caretaker_denied_living_apart: true}
+      bc: *baby
+      c: {<<: *minor, nd_tanf_minor_caretaker_may_live_apart: true}
+      cc: *baby
+    spm_units:
+      unknown: {members: [a, ac]}
+      denied: {members: [b, bc]}
+      approved: {members: [c, cc]}
+    tax_units:
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+      three: {members: [c, cc]}
+    households:
+      one: {members: [a, ac], state_code: {2026: ND}}
+      two: {members: [b, bc], state_code: {2026: ND}}
+      three: {members: [c, cc], state_code: {2026: ND}}
+  output:
+    # Countable wages are ($1,000 - $270) / 2 = $365. Unknown keeps
+    # $536 - $365, denial bars aid, and approval gives $739 - $365.
+    nd_tanf_eligible: [true, false, true]
+    nd_tanf: [171, 0, 374]

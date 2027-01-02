@@ -6,38 +6,63 @@ metadata:
   period: year
   label: Pennsylvania Property Tax/Rent Rebate amount
   reference:
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, income parameters
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=11
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, income limits after Act 7 of 2023
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=12
+    - title: Pennsylvania Department of Revenue, 2024 rebate checks, June 30, 2025
+      href: https://www.pa.gov/agencies/revenue/newsroom/governor-shapiro-and-secretary-browne-announce--258-million-headed-to-seniors-and-pennsylvanians-with-disabilities-starting-july-1st-as-2024-property-tax-rent-rebate-checks-go-out.html
     - title: 2025 PA-1000 Pennsylvania Property Tax or Rent Rebate Program Instruction Booklet, Rebate Table
       href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=13
     - title: Department of Revenue notice, Annual Household Income Increase for Property Tax Rent Rebate Claims for 2026, 56 Pa.B. 4456 (July 25, 2026)
       href: https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/56_30_not.pdf#page=63
 brackets:
   - threshold:
+      2006-01-01: 0
       2025-01-01: 0
       2026-01-01: 0
     amount:
+      2006-01-01: 650
+      2023-01-01: 1_000
       2025-01-01: 1_000
       2026-01-01: 1_000
   - threshold:
+      2006-01-01: 8_001
+      2024-01-01: 8_271
       2025-01-01: 8_551
       2026-01-01: 8_901
     amount:
+      2006-01-01: 500
+      2023-01-01: 770
       2025-01-01: 770
       2026-01-01: 770
   - threshold:
+      2006-01-01: 15_001
+      2024-01-01: 15_511
       2025-01-01: 16_041
       2026-01-01: 16_701
     amount:
+      2006-01-01: 300
+      2023-01-01: 460
       2025-01-01: 460
       2026-01-01: 460
   - threshold:
+      2006-01-01: 18_001
+      2024-01-01: 18_611
       2025-01-01: 19_241
       2026-01-01: 20_031
     amount:
+      2006-01-01: 250
+      2023-01-01: 380
       2025-01-01: 380
       2026-01-01: 380
   - threshold:
+      2006-01-01: 35_001
+      2023-01-01: 45_001
+      2024-01-01: 46_521
       2025-01-01: 48_111
       2026-01-01: 50_081
     amount:
+      2006-01-01: 0
       2025-01-01: 0
       2026-01-01: 0

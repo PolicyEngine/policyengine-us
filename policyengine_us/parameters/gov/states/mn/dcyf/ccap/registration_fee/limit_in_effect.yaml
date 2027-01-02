@@ -1,0 +1,10 @@
+description: PolicyEngine applies Minnesota's registration fee limits under the Child Care Assistance Program.
+values:
+  0000-01-01: false
+  2025-01-06: true
+metadata:
+  unit: bool
+  label: Minnesota CCAP registration fee limits in effect
+  reference:
+    - title: "Minnesota Maximum Child Care Registration Fees (DHS-6443D), effective January 6, 2025 #page 5-8"
+      href: https://edocs.dhs.state.mn.us/lfserver/Public/DHS-6443D-ENG#page=5

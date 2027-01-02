@@ -1,0 +1,38 @@
+description: California allows annual household income up to this amount for California LifeLine.
+# Letter 4 took effect June 1, 2024. The model starts it in January 2025.
+one:
+  0000-01-01: 0
+  2025-01-01: 23_400
+  2025-06-01: 24_200
+  2026-06-01: 24_600
+two:
+  0000-01-01: 0
+  2025-01-01: 31_700
+  2025-06-01: 32_600
+  2026-06-01: 33_300
+three:
+  0000-01-01: 0
+  2025-01-01: 40_000
+  2025-06-01: 41_100
+  2026-06-01: 42_100
+four:
+  0000-01-01: 0
+  2025-01-01: 48_400
+  2025-06-01: 49_600
+  2026-06-01: 50_800
+additional_person:
+  0000-01-01: 0
+  2025-01-01: 8_400
+  2025-06-01: 8_500
+  2026-06-01: 8_700
+metadata:
+  unit: currency-USD
+  period: year
+  label: California LifeLine annual income limit by household size
+  reference:
+    - title: CPUC California LifeLine eligibility and income limits
+      href: https://www.cpuc.ca.gov/consumer-support/financial-assistance-savings-and-discounts/lifeline/california-lifeline-eligibility
+    - title: CPUC Administrative Letter 4, California LifeLine household income limits
+      href: https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/communications-division/documents/lifeline/notices-for-carriers/income-limits/notice-to-carriers--ults-household-income-limits-2024-admin-letter-4.pdf
+    - title: CPUC Administrative Letter 8, California LifeLine household income limits
+      href: https://www.cpuc.ca.gov/-/media/cpuc-website/divisions/communications-division/documents/lifeline/notices-for-carriers/income-limits/notice-to-carriers--ults-household-income-limits-2025-admin-letter-8.pdf

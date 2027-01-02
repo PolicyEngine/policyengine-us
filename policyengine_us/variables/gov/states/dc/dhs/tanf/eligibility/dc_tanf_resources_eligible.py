@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_raises_savings_limit,
+)
 
 
 def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
@@ -6,9 +9,7 @@ def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
     usda = parameters(period).gov.usda
     limit = usda.snap.asset_test.limit
     person = spm_unit.members
-    elderly_or_disabled = (
-        person("age_in_month", period) >= usda.elderly_age_threshold
-    ) | person("is_disabled", period)
+    elderly_or_disabled = dc_tanf_raises_savings_limit(person, period, parameters)
     resource_limit = where(
         spm_unit.any(members & elderly_or_disabled),
         limit.elderly_disabled,

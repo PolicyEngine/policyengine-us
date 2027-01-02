@@ -1,0 +1,32 @@
+- name: Both unmarried parents report one child and the second parent lives in another SPM unit.
+  period: 2026
+  input:
+    people:
+      carer: &carer {person_id: 1, age: 40, is_licensed_foster_parent: true, employment_income: 18_000}
+      pupil: &pupil {person_id: 2, age: 17, is_in_foster_care: true, is_in_k12_school: true, is_tax_unit_dependent: true, own_children_in_household: 1}
+      toddler: &toddler {person_id: 3, age: 2, parent_1_id: 2, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+      inactive: &parent {person_id: 4, age: 19, own_children_in_household: 1}
+      other_carer: {<<: *carer, person_id: 11}
+      other_pupil: {<<: *pupil, person_id: 12}
+      other_toddler: {<<: *toddler, person_id: 13, parent_1_id: 12}
+      working: {<<: *parent, person_id: 14, employment_income: 18_000}
+    tax_units: &units
+      first: {members: [carer, pupil, toddler]}
+      first_parent: {members: [inactive]}
+      second: {members: [other_carer, other_pupil, other_toddler]}
+      second_parent: {members: [working]}
+    spm_units: *units
+    families:
+      first: &first {members: [carer, pupil, toddler, inactive]}
+      second: &second {members: [other_carer, other_pupil, other_toddler, working]}
+    households:
+      first: {<<: *first, state_code: NV, county: CLARK_COUNTY_NV}
+      second: {<<: *second, state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Nevada Child Care Manual, July 2024, MS 216.4.3.1, 219 and 450.1.
+    # Each toddler is the only possible match for the second parent's count.
+    # Both carers work and both pupils attend school. The inactive parent
+    # rules out all 12 months in the first home. In the second, both parents
+    # qualify and the foster group pays no fee: 12 x ($7,200 / 12) = $7,200.
+    # Neither second parent's separate unit has a care bill.
+    nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]

@@ -1,0 +1,370 @@
+- name: Eight applicants qualify at the exact twelfth but lose aid at the rounded month.
+  period: 2025-01
+  input:
+    people:
+      a: &adult {age: {2025: 35}}
+      b: *adult
+      c: *adult
+      ca: &child
+        age: {2025: 4}
+        md_ccs_eligible_child: true
+        md_ccs_provider_type: LICENSED_CENTER
+        md_ccs_payment_rate: 300
+        md_ccs_local_market_rate: 300
+      cb: *child
+      cc: *child
+    spm_units:
+      exact: &eight
+        members: [a, ca]
+        spm_unit_size: {2025: 8}
+        md_ccs_enrolled: false
+        md_ccs_activity_eligible: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        md_ccs_weekly_copay: 100
+        md_ccs_countable_income: 12_872.666666666666
+      over: {<<: *eight, members: [b, cb], md_ccs_countable_income: 12_872.6675}
+      rounded: {<<: *eight, members: [c, cc], md_ccs_countable_income: 12_872.67}
+    households:
+      first: &first {members: [a, ca], state_code: {2025: MD}}
+      second: &second {members: [b, cb], state_code: {2025: MD}}
+      third: &third {members: [c, cc], state_code: {2025: MD}}
+  output:
+    # Twelve months give $154,472, $154,472.01 and $154,472.04 against $154,472.
+    # Each eligible home gets min($12,000 / 12, $300 × 21.69 / 5)
+    # − $100 × 21.69 / 5 = $566.20 a month, or $6,794.40 for twelve months.
+    md_ccs_income_eligible: [true, false, false]
+    md_ccs: [566.2000, 0.0000, 0.0000]
+
+- name: Two applicants or renewing members lose aid one annual cent over their limit.
+  period: 2025-01
+  input:
+    people:
+      a: *adult
+      b: *adult
+      c: *adult
+      d: *adult
+      e: *adult
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+    spm_units:
+      over: &two
+        <<: *eight
+        spm_unit_size: {2025: 2}
+        md_ccs_countable_income: 6_343.084166666667
+      exact: {<<: *two, members: [b, cb], md_ccs_countable_income: 6_343.083333333333}
+      below: {<<: *two, members: [c, cc], md_ccs_countable_income: 6_343.0825}
+      renewal_over: {<<: *two, members: [d, cd], md_ccs_enrolled: true, md_ccs_countable_income: 7_188.834166666667}
+      renewal_at: {<<: *two, members: [e, ce], md_ccs_enrolled: true, md_ccs_countable_income: 7_188.833333333333}
+    households:
+      first: *first
+      second: *second
+      third: *third
+      fourth: &fourth {members: [d, cd], state_code: {2025: MD}}
+      fifth: &fifth {members: [e, ce], state_code: {2025: MD}}
+  output:
+    # Months × 12 give $76,117.01, $76,117 and $76,116.99 against $76,117,
+    # then $86,266.01 and $86,266 against $86,266. Aid is $1,000 − $433.80.
+    md_ccs_income_eligible: [false, true, true, false, true]
+    md_ccs: [0.0000, 566.2000, 566.2000, 0.0000, 566.2000]
+
+- name: Large families qualify at each annual ceiling and fail one cent above it.
+  period: 2025-01
+  input:
+    people: {a: *adult, b: *adult, c: *adult, d: *adult, e: *adult, f: *adult}
+    spm_units:
+      eleven: &initial {members: [a], spm_unit_size: {2025: 11}, md_ccs_enrolled: false, md_ccs_countable_income: 13_712.166666666666}
+      eleven_over: {<<: *initial, members: [b], md_ccs_countable_income: 13_712.1675}
+      nine: &renewal {members: [c], spm_unit_size: {2025: 9}, md_ccs_enrolled: true, md_ccs_countable_income: 14_906.166666666666}
+      nine_over: {<<: *renewal, members: [d], md_ccs_countable_income: 14_906.1675}
+      twelve: &twelve {<<: *renewal, members: [e], spm_unit_size: {2025: 12}, md_ccs_countable_income: 15_857.666666666666}
+      twelve_over: {<<: *twelve, members: [f], md_ccs_countable_income: 15_857.6675}
+    households:
+      a: &md {members: [a], state_code: {2025: MD}}
+      b: {<<: *md, members: [b]}
+      c: {<<: *md, members: [c]}
+      d: {<<: *md, members: [d]}
+      e: {<<: *md, members: [e]}
+      f: {<<: *md, members: [f]}
+  output:
+    # Months × 12 give the $164,546 initial and $178,874 and $190,292 renewal
+    # ceilings in each first row. Each second row adds $0.01 / 12 per month.
+    md_ccs_income_eligible: [true, false, true, false, true, false]
+
+- name: Only a different median replaces the printed three-person limit.
+  period: 2025-01
+  input:
+    people:
+      a: &earner {age: {2025: 35}, employment_income: {2025: 94_026.50}}
+      b: *earner
+      c: {age: {2025: 35}, employment_income: {2025: 94_026}}
+      d: *earner
+      e: *earner
+      f: *earner
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+    spm_units:
+      same: &same
+        members: [a, ca]
+        spm_unit_size: {2025: 3}
+        md_ccs_enrolled: false
+        md_ccs_activity_eligible: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        md_ccs_weekly_copay: 100
+        hhs_smi: {2025: 125_369.16}
+      omitted: &wages
+        members: [b, cb]
+        spm_unit_size: {2025: 3}
+        md_ccs_enrolled: false
+        md_ccs_activity_eligible: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+        md_ccs_weekly_copay: 100
+      at: {<<: *same, members: [c, cc]}
+      lower: {<<: *same, members: [d, cd], hhs_smi: {2025: 125_369.15}}
+      higher: {<<: *same, members: [e, ce], hhs_smi: {2025: 125_369.17}}
+      other: {<<: *same, members: [f, cf], hhs_smi: {2025: 125_000}}
+    households:
+      first: *first
+      second: *second
+      third: *third
+      fourth: *fourth
+      fifth: *fifth
+      sixth: {members: [f, cf], state_code: {2025: MD}}
+  output:
+    # $149,249 × 0.84 = $125,369.16 keeps $94,026, excluding $94,026.50.
+    # The other medians × 75% give $94,026.8625, $94,026.8775 and $93,750.
+    # Each eligible home gets $1,000 − $433.80.
+    md_ccs_income_eligible: [false, false, true, true, true, false]
+    md_ccs: [0.0000, 0.0000, 566.2000, 566.2000, 566.2000, 0.0000]
+
+- name: The matching median preserves the September limit before the freeze.
+  period: 2025-09
+  input: &matching
+    people: {a: *earner, ca: *child}
+    spm_units: {same: *same}
+    households: {first: *first}
+  output:
+    # $94,026.50 exceeds $94,026 even with the matching $125,369.16 median.
+    md_ccs_income_eligible: false
+    md_ccs: 0.0000
+
+- name: The October freeze ignores an entered median.
+  period: 2025-10
+  input: *matching
+  output:
+    # $94,026.50 exceeds the frozen $94,026 limit by $0.50.
+    md_ccs_income_eligible: false
+    md_ccs: 0.0000
+
+- name: November applicants keep fractional months before the initial scale starts.
+  period: 2024-11
+  input:
+    people: {a: &older {age: {2024: 35}}, b: *older}
+    spm_units:
+      below: &prior {members: [a], spm_unit_size: {2024: 2}, md_ccs_enrolled: false, md_ccs_countable_income: 5_304.295}
+      above: {<<: *prior, members: [b], md_ccs_countable_income: 5_304.30}
+    households: &prior_homes
+      a: {members: [a], state_code: {2024: MD}}
+      b: {members: [b], state_code: {2024: MD}}
+  output:
+    # $5,304.295 × 12 = $63,651.54 ≤ $124,807 × 0.68 × 0.75 = $63,651.57
+    # while $5,304.30 × 12 = $63,651.60 exceeds it.
+    md_ccs_income_eligible: [true, false]
+
+- name: April renewals retain full precision before the continuation scale starts.
+  period: 2024-04
+  input:
+    people: {a: *older, b: *older}
+    spm_units:
+      below: {<<: *prior, md_ccs_enrolled: true, md_ccs_countable_income: 6_011.537}
+      above: {<<: *prior, members: [b], md_ccs_enrolled: true, md_ccs_countable_income: 6_011.53725}
+    households: *prior_homes
+  output:
+    # $72,138.444 ≤ $124,807 × 0.68 × 0.85 = $72,138.446 < $72,138.447.
+    md_ccs_income_eligible: [true, false]
+
+- name: Thirteen applicants retain the calculated limit beyond the posted sizes.
+  period: 2025-01
+  input:
+    people: {a: *adult, b: *adult}
+    spm_units:
+      below: &large {members: [a], spm_unit_size: {2025: 13}, md_ccs_countable_income: 14_271.9355}
+      above: {<<: *large, members: [b], md_ccs_countable_income: 14_271.936}
+    households:
+      a: *md
+      b: {<<: *md, members: [b]}
+  output:
+    # $171,263.226 ≤ $149,249 × (1.32 + 7 × 0.03) × 0.75 = $171,263.2275
+    # while $14,271.936 × 12 = $171,263.232 exceeds it.
+    md_ccs_income_eligible: [true, false]
+
+- name: Zero monthly income overrides wages only for the reporting applicant.
+  period: 2025-01
+  input:
+    people:
+      a: &high {age: {2025: 35}, employment_income: {2025: 154_473}}
+      b: *high
+    spm_units:
+      zero: {members: [a], spm_unit_size: {2025: 8}, md_ccs_countable_income: 0}
+      omitted: {members: [b], spm_unit_size: {2025: 8}}
+    households:
+      a: *md
+      b: {<<: *md, members: [b]}
+  output:
+    # $0 × 12 ≤ $154,472 but $154,473 in yearly wages exceeds it.
+    md_ccs_income_eligible: [true, false]
+
+- name: Monthly entries and the matching median apply only to their own households.
+  period: 2025-01
+  input:
+    people: &mixed
+      a: *adult
+      b: *high
+      c: *adult
+      d: *earner
+      e: {age: {2025: 35}, employment_income: {2025: 50_000}}
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+    spm_units:
+      exact: *eight
+      annual: &annual {<<: *wages, spm_unit_size: {2025: 8}}
+      over: &over {<<: *two, members: [c, cc]}
+      median: &median {<<: *same, members: [d, cd]}
+      ordinary: &ordinary {members: [e, ce], spm_unit_size: {2025: 4}}
+    households:
+      first: *first
+      second: *second
+      third: *third
+      fourth: *fourth
+      fifth: *fifth
+  output:
+    # $154,472 qualifies, $154,473 exceeds it, $76,117.01 > $76,117,
+    # $94,026.50 > $94,026 and $50,000 < $111,936.
+    md_ccs_income_eligible: [true, false, false, false, true]
+
+- name: Reversing the households preserves each income decision.
+  period: 2025-01
+  input:
+    people: *mixed
+    spm_units:
+      ordinary: *ordinary
+      median: *median
+      over: *over
+      annual: *annual
+      exact: *eight
+    households:
+      fifth: *fifth
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *first
+  output:
+    # $50,000 < $111,936, $94,026.50 > $94,026, $76,117.01 > $76,117,
+    # and only $154,472 of the two eight-person incomes is within $154,472.
+    md_ccs_income_eligible: [true, false, false, false, true]
+
+- name: The 30 percent off business income leaves eight applicants a fraction of a cent over.
+  period: 2025-01
+  input:
+    people:
+      a: *adult
+      b: *adult
+      c: {age: {2025: 35}, employment_income: {2025: 146_071.92}, self_employment_income: {2025: 12_000.12}}
+      d: {age: {2025: 35}, employment_income: {2025: 146_071.92}, self_employment_income: {2025: 12_000.11}}
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+    spm_units:
+      monthly: {<<: *eight, md_ccs_countable_income: 12_872.667}
+      at: {<<: *eight, members: [b, cb]}
+      sources: {<<: *annual, members: [c, cc]}
+      sources_below: {<<: *annual, members: [d, cd]}
+    households:
+      first: *first
+      second: *second
+      third: *third
+      fourth: *fourth
+  output:
+    # Monthly: $12,172.66 of wages + 0.70 × $1,000.01 of business income is
+    # $12,872.667, and × 12 is $154,472.004, over $154,472.
+    # The exact twelfth gives $154,472, at the limit.
+    # Yearly: $146,071.92 + 0.70 × $12,000.12 = $154,472.004 is over,
+    # $146,071.92 + 0.70 × $12,000.11 = $154,471.997 is within.
+    # Each eligible home gets $1,000 − $433.80.
+    md_ccs_income_eligible: [false, true, false, true]
+    md_ccs: [0.0000, 566.2000, 0.0000, 566.2000]
+
+- name: A yearly entry keeps the limit and a twelfth cut to four decimals passes it.
+  period: 2025-01
+  input:
+    people: {a: *adult, b: *adult, c: *adult, ca: *child, cb: *child, cc: *child}
+    spm_units:
+      year: {<<: *eight, md_ccs_countable_income: {2025: 154_472}}
+      five_decimals: {<<: *eight, members: [b, cb], md_ccs_countable_income: 12_872.66667}
+      four_decimals: {<<: *eight, members: [c, cc], md_ccs_countable_income: 12_872.6667}
+    households:
+      first: *first
+      second: *second
+      third: *third
+  output:
+    # Twelve months give $154,472, $154,472.00004 and $154,472.0004 against
+    # $154,472. The comparison is in ten-thousandths of a dollar.
+    md_ccs_income_eligible: [true, true, false]
+    md_ccs: [566.2000, 566.2000, 0.0000]
+
+- name: The whole-dollar median that Maryland prints keeps the printed limits.
+  period: 2025-01
+  input:
+    people:
+      a: *adult
+      b: *adult
+      c: *adult
+      d: *earner
+      e: *earner
+      f: *adult
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+    spm_units:
+      below: &printed_median
+        <<: *two
+        hhs_smi: {2025: 101_489}
+        md_ccs_countable_income: 6_343.063333333333
+      at: {<<: *printed_median, members: [b, cb], md_ccs_countable_income: 6_343.083333333333}
+      over: {<<: *printed_median, members: [c, cc], md_ccs_countable_income: 6_343.084166666667}
+      three: {<<: *same, members: [d, cd], hhs_smi: {2025: 125_369}}
+      three_other: {<<: *same, members: [e, ce], hhs_smi: {2025: 125_370}}
+      renewal: {<<: *printed_median, members: [f, cf], md_ccs_enrolled: true, md_ccs_countable_income: 7_188.833333333333}
+    households:
+      first: *first
+      second: *second
+      third: *third
+      fourth: *fourth
+      fifth: *fifth
+      sixth: {members: [f, cf], state_code: {2025: MD}}
+  output:
+    # $149,249 × 0.68 = $101,489.32, which Maryland prints as $101,489. So
+    # $76,117 stays, not $101,489 × 75% = $76,116.75. Twelve months give
+    # $76,116.76, $76,117 and $76,117.01.
+    # $149,249 × 0.84 = $125,369.16, so $125,369 keeps $94,026, excluding
+    # $94,026.50. $125,370 × 75% = $94,027.50 is another median and includes it.
+    # The renewal's $86,266 is at the printed $86,266, not $101,489 × 85% = $86,265.65.
+    # Each eligible home gets $1,000 − $433.80.
+    md_ccs_income_eligible: [true, true, false, false, true, true]
+    md_ccs: [566.2000, 566.2000, 0.0000, 0.0000, 566.2000, 566.2000]

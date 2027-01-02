@@ -14,4 +14,5 @@ class ca_ala_general_assistance_personal_property_eligible(Variable):
         p = parameters(period).gov.local.ca.ala.general_assistance.personal_property
         personal_property = person("personal_property", period.this_year)
         # GA Regulations 9-3-7.1: one limit for an individual or a family.
-        return case_total(person, period, personal_property) <= p.limit
+        case_property = case_total(person, period, personal_property)
+        return round_to_cents(case_property) <= p.limit

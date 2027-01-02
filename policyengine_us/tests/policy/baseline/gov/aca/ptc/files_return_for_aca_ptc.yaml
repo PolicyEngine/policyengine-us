@@ -72,3 +72,62 @@
     tax_unit_is_required_to_file: false
     tax_unit_is_filer: false
     files_return_for_aca_ptc: true
+
+- name: Only the DC couple reporting a refund-only joint return loses the federal premium credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 16_000
+        is_aca_ptc_eligible: true
+        is_aca_marketplace_enrollee: true
+      spouse:
+        age: 34
+        employment_income: 16_000
+        claimable_as_dependent_on_another_return: true
+        is_aca_ptc_eligible: false
+        is_aca_marketplace_enrollee: false
+      control_head:
+        age: 35
+        employment_income: 16_000
+        is_aca_ptc_eligible: true
+        is_aca_marketplace_enrollee: true
+      control_spouse:
+        age: 34
+        employment_income: 16_000
+        claimable_as_dependent_on_another_return: true
+        is_aca_ptc_eligible: false
+        is_aca_marketplace_enrollee: false
+    tax_units:
+      refund_only:
+        members: [head, spouse]
+        filing_status: JOINT
+        aca_joint_return_refund_only: true
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_ptc_before_filing_gate: 3_295.73
+        aca_ptc_coverage_family_premium: 4_000
+      control:
+        members: [control_head, control_spouse]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        aca_ptc_before_filing_gate: 3_295.73
+        aca_ptc_coverage_family_premium: 4_000
+    households:
+      dc:
+        members: [head, spouse]
+        state_code: DC
+      control_dc:
+        members: [control_head, control_spouse]
+        state_code: DC
+  output:
+    is_aca_tax_family_member: [true, false, true, false]
+    files_return_for_aca_ptc: [false, true]
+    # Publication 501, Joint Return Test, Example 3, and IRC 36B(a).
+    # $3,295.73 times 0 or 1, then capped at $4,000 for each couple.
+    aca_ptc: [0, 3_295.73]
+    assigned_aca_ptc: [0, 3_295.73]
+    used_aca_ptc: [0, 3_295.73]

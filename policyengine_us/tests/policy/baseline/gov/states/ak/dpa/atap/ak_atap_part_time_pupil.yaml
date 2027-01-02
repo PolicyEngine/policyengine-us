@@ -1,0 +1,329 @@
+# AS 47.27.900(9)(A) and 7 AAC 45.335(a) govern eligibility.
+# At zero income, 7 AAC 45.525 applies the two-person payment ratio
+# to need, subject to the 7 AAC 45.523 maximum.
+- name: A part-time pupil of 18 is the only child
+  period: 2026-01
+  input: &home
+    people:
+      parent: &parent
+        age: 35
+        person_id: 1
+        pre_subsidy_rent: 12_000
+        is_tax_unit_head: true
+      pupil: &part_time
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+    tax_units:
+      tax: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      household: {members: [parent, pupil], state_code: AK}
+  output:
+    # No dependent child at 18 without full-time attendance, so $0.
+    ak_atap_eligible: false
+    ak_atap: 0.0000
+
+- name: A full-time pupil of 18 qualifies
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &full_time
+        <<: *part_time
+        is_full_time_student: true
+  output:
+    # Two people qualify, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A pupil of 18 with no attendance intensity reported
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: &unspecified
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+  output:
+    # Assume full-time attendance, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: Only the parent reports full-time attendance
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, is_full_time_student: true}
+      pupil: *unspecified
+  output:
+    # The pupil's blank still means full time, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A part-time pupil of 17 qualifies by age
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *part_time, age: 17}
+  output:
+    # Under 18, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A pupil of 19 is past the student age limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *part_time, age: 19}
+  output:
+    # Neither person is under 19, so $0.
+    ak_atap_eligible: false
+    ak_atap: 0.0000
+
+- name: Neither part-time pupil of 18 qualifies
+  period: 2026-01
+  input: &three
+    people:
+      parent: *parent
+      pupil: *part_time
+      sibling: {<<: *part_time, person_id: 3}
+    tax_units:
+      tax: {members: [parent, pupil, sibling]}
+    spm_units:
+      unit: {members: [parent, pupil, sibling]}
+    households:
+      household: {members: [parent, pupil, sibling], state_code: AK}
+  output:
+    # Two part-time pupils leave zero dependent children, so $0.
+    ak_atap_eligible: false
+    ak_atap: 0.0000
+
+- name: One of two pupils of 18 attends full time
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      pupil: *part_time
+      sibling: {<<: *full_time, person_id: 3}
+  output:
+    # Only the full-time pupil counts (AS 47.27.900(9)(A)(ii)): parent and one child,
+    # 1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A child of 10 qualifies beside a part-time pupil of 18
+  period: 2026-01
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      pupil: *part_time
+      sibling: {age: 10, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+  output:
+    # Parent and the child of 10 only (AS 47.27.900(9)(A)(ii)),
+    # 1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A part-time pupil of 18 cares for their own baby
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 18, is_in_secondary_school: true, is_full_time_student: false}
+      pupil: {age: 0, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+  output:
+    # The baby qualifies, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A pregnant part-time pupil of 18 retains eligibility
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *part_time, is_pregnant: true}
+  output:
+    # Pregnancy preserves the existing two-person result, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: Part-time attendance reported for the payment year
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *unspecified, is_full_time_student: {2026: false}}
+  output:
+    # No qualifying child in 2026, so $0.
+    ak_atap_eligible: false
+    ak_atap: 0.0000
+
+- name: Part-time attendance reported only for the preceding year
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil: {<<: *unspecified, is_full_time_student: {2025: false}}
+  output:
+    # No answer in 2026, $1,908 × 821 / 1,908 = $821.
+    ak_atap_eligible: true
+    ak_atap: 821.0000
+
+- name: A part-time answer affects only the first household
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      pupil: *part_time
+      second: &second {<<: *parent, person_id: 3}
+      student: &student {<<: *unspecified, person_id: 4, parent_1_id: 3}
+      third: &third {<<: *parent, person_id: 5}
+      child: &child {age: 5, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+    tax_units: &units
+      a: {members: [parent, pupil]}
+      b: {members: [second, student]}
+      c: {members: [third, child]}
+    spm_units: *units
+    households:
+      a: {members: [parent, pupil], state_code: AK}
+      b: {members: [second, student], state_code: AK}
+      c: {members: [third, child], state_code: AK}
+  output:
+    # Only the first unit lacks a qualifying child. Each other unit gets 1,908 × 821 / 1,908.
+    ak_atap_eligible: [false, true, true]
+    ak_atap: [0.0000, 821.0000, 821.0000]
+
+- name: A part-time answer affects only the last household in reverse order
+  period: 2026-01
+  input:
+    people:
+      third: *third
+      child: *child
+      second: *second
+      student: *student
+      parent: *parent
+      pupil: *part_time
+    tax_units: &reverse
+      c: {members: [third, child]}
+      b: {members: [second, student]}
+      a: {members: [parent, pupil]}
+    spm_units: *reverse
+    households:
+      c: {members: [third, child], state_code: AK}
+      b: {members: [second, student], state_code: AK}
+      a: {members: [parent, pupil], state_code: AK}
+  output:
+    # The first two units get 1,908 × 821 / 1,908 each. No qualifying child in the last.
+    ak_atap_eligible: [true, true, false]
+    ak_atap: [821.0000, 821.0000, 0.0000]
+
+- name: A part-time pupil of 18 also fails the test in 2025
+  period: 2025-01
+  input: *home
+  output:
+    # No qualifying child, so $0 instead of 1,857 × 821 / 1,857 = $821.
+    ak_atap_eligible: false
+    ak_atap: 0.0000
+
+- name: A chart that varies the pupil's entered part-time answer
+  period: 2026
+  input:
+    <<: *home
+    axes:
+      - - name: is_full_time_student
+          index: 1
+          period: 2026
+          count: 2
+          min: 0
+          max: 1
+  output:
+    # Part time, no dependent child, so $0. Full time, 12 × $821 = $9,852.
+    ak_atap: [0, 9_852]
+
+- name: A part-time pupil who turns 18 in December
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil:
+        <<: *part_time
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+  output:
+    # A child by age for eleven months, 11 × $821 = $9,031. Nobody qualifies in December.
+    ak_atap_eligible: {2026-11: true, 2026-12: false}
+    ak_atap: 9_031
+
+- name: A part-time pupil with a yearly age of 17 who turns 18 in July
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      pupil:
+        <<: *part_time
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  output:
+    # A child by age for six months, 6 × $821 = $4,926. Nobody qualifies from July.
+    ak_atap_eligible: {2026-06: true, 2026-07: false}
+    ak_atap: 4_926
+
+- name: A monthly age counts only for the first family's pupil
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      pupil: &seventeen {<<: *part_time, monthly_age: 17}
+      second: *second
+      eighteen: &eighteen {<<: *part_time, person_id: 4, parent_1_id: 3}
+    tax_units: &two_units
+      a: {members: [parent, pupil]}
+      b: {members: [second, eighteen]}
+    spm_units: *two_units
+    households:
+      a: {members: [parent, pupil], state_code: AK}
+      b: {members: [second, eighteen], state_code: AK}
+  output:
+    # At 17 the first pupil qualifies, 1,908 × 821 / 1,908 = $821. The second pupil's
+    # yearly age of 18 leaves no dependent child, so $0.
+    ak_atap: [821, 0]
+
+- name: A monthly age counts only for the last family's pupil in reverse order
+  period: 2026-01
+  input:
+    people:
+      second: *second
+      eighteen: *eighteen
+      parent: *parent
+      pupil: *seventeen
+    tax_units: &two_reversed
+      b: {members: [second, eighteen]}
+      a: {members: [parent, pupil]}
+    spm_units: *two_reversed
+    households:
+      b: {members: [second, eighteen], state_code: AK}
+      a: {members: [parent, pupil], state_code: AK}
+  output:
+    # No dependent child in the first family, so $0. The last gets 1,908 × 821 / 1,908 = $821.
+    ak_atap: [0, 821]

@@ -1,0 +1,515 @@
+# 22 M.R.S. § 3762. The one-person grant rises from $436 to $448 in October.
+- name: A pregnancy ending after month six never reaches the payment window.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-10: 6, 2026-11: 0}
+  output:
+    me_tanf:
+      # Month six is too early, then the pregnancy has ended.
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+      # No eligible months.
+      2026: 0
+
+- name: A zero after month seven leaves October payable.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-10: 7, 2026-11: 0}
+  output:
+    me_tanf:
+      # Month seven pays one grant before the November zero.
+      2026-10: 448
+      2026-11: 0
+      2026-12: 0
+      # 1 × $448.
+      2026: 448
+
+- name: Without a zero the pregnancy advances from month six.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-10: 6}
+  output:
+    me_tanf:
+      # Months seven and eight each pay the October rate.
+      2026-10: 0
+      2026-11: 448
+      2026-12: 448
+      # 2 × $448.
+      2026: 896
+
+- name: A zero after month nine preserves all three grants.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7, 2026-02: 8, 2026-03: 9, 2026-04: 0}
+  output:
+    me_tanf:
+      # Months seven through nine each pay $436 before the April zero.
+      2026-01: 436
+      2026-02: 436
+      2026-03: 436
+      2026-04: 0
+      # 3 × $436.
+      2026: 1308
+
+- name: A year of zeros establishes no pregnancy month.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026: 0}
+  output:
+    me_tanf:
+      # Neither rate applies without a qualifying month or due date.
+      2026-09: 0
+      2026-10: 0
+      # 12 × $0.
+      2026: 0
+
+- name: A September zero permits a first pregnancy entry in October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-09: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # Only months seven to nine qualify, all at $448.
+      2026-09: 0
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # 3 × $448.
+      2026: 1344
+
+- name: A January default cannot cancel a December pregnancy entry.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2025-12: 8, 2026-01: 0}
+  output:
+    me_tanf:
+      # January is month nine. An inferred tenth month does not qualify.
+      2026-01: 436
+      2026-02: 0
+      # 1 × $436.
+      2026: 436
+
+- name: A later pregnancy starts after the February zero.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 6, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # Month six is too early and the zero holds through September.
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      # The second pregnancy reaches months seven through nine at $448 each.
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # 3 × $448.
+      2026: 1344
+
+- name: The same pregnancy month can start a later pregnancy.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # Month seven pays $436 before the February zero.
+      2026-01: 436
+      2026-02: 0
+      # The new month seven starts three payments at $448.
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # $436 + 3 × $448.
+      2026: 1780
+
+- name: A February zero ends eligibility despite an April due date.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-04-01"
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0}
+  output:
+    me_tanf:
+      # January 1 is 90 days before April 1. The zero ends the pregnancy.
+      2026-01: 436
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      # 1 × $436.
+      2026: 436
+
+- name: The April due date alone qualifies from January through April.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-04-01"
+  output:
+    me_tanf:
+      # First days 90, 59, 31 and 0 days before delivery each pay $436.
+      2026-01: 436
+      2026-02: 436
+      2026-03: 436
+      2026-04: 436
+      # May is past delivery.
+      2026-05: 0
+      # 4 × $436.
+      2026: 1744
+
+- name: A changed due date restores eligibility in March.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-03: "2026-05-15"}
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0}
+  output:
+    me_tanf:
+      # The first due date pays $436 before the February zero.
+      2026-01: 436
+      2026-02: 0
+      # March through May start 75, 44 and 14 days before May 15.
+      2026-03: 436
+      2026-04: 436
+      2026-05: 436
+      # 1 × $436 + 3 × $436.
+      2026: 1744
+
+- name: Only the second household reports an end in November.
+  period: 2026
+  input:
+    people:
+      continuing: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-10: 6}}
+      ended: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-10: 7, 2026-11: 0}}
+    spm_units:
+      first: {members: [continuing]}
+      second: {members: [ended]}
+    households:
+      first: {members: [continuing], state_code: ME}
+      second: {members: [ended], state_code: ME}
+  output:
+    me_tanf:
+      # The first reaches month seven in November when the second stops.
+      2026-10: [0, 448]
+      2026-11: [448, 0]
+      2026-12: [448, 0]
+      # 2 × $448 and 1 × $448.
+      2026: [896, 448]
+
+- name: Only the first household reports an end in November.
+  period: 2026
+  input:
+    people:
+      ended: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-10: 7, 2026-11: 0}}
+      continuing: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-10: 6}}
+    spm_units:
+      first: {members: [ended]}
+      second: {members: [continuing]}
+    households:
+      first: {members: [ended], state_code: ME}
+      second: {members: [continuing], state_code: ME}
+  output:
+    me_tanf:
+      # The first stops in November when the second reaches month seven.
+      2026-10: [448, 0]
+      2026-11: [0, 448]
+      2026-12: [0, 448]
+      # 1 × $448 and 2 × $448.
+      2026: [448, 896]
+
+- name: The due date of the ended pregnancy does not hold back a later one.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-04-01"
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # January 1 is 90 days before April 1. The February zero ends that pregnancy.
+      2026-01: 436
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      # The later pregnancy has no due date, so months seven through nine count.
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # $436 + 3 × $448.
+      2026: 1780
+
+- name: A later due date 90 days after October 1 pays from October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-10: "2026-12-30"}
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # October, November and December start 90, 59 and 29 days before December 30.
+      2026-01: 436
+      2026-02: 0
+      2026-10: 448
+      2026-11: 448
+      2026-12: 448
+      # $436 + 3 × $448.
+      2026: 1780
+
+- name: A later due date 91 days after October 1 pays from November.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: {2026-01: "2026-04-01", 2026-10: "2026-12-31"}
+    current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # October 1 is 91 days before December 31, November 1 is 60 days before it.
+      2026-01: 436
+      2026-02: 0
+      2026-10: 0
+      2026-11: 448
+      2026-12: 448
+      # $436 + 2 × $448.
+      2026: 1332
+
+- name: Another family's due date does not bring back the date of an ended pregnancy.
+  period: 2026
+  input:
+    people:
+      again: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}}
+      other: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-03: "2026-05-15"}}
+    spm_units:
+      first: {members: [again]}
+      second: {members: [other]}
+    households:
+      first: {members: [again], state_code: ME}
+      second: {members: [other], state_code: ME}
+  output:
+    me_tanf:
+      # March 1, April 1 and May 1 are 75, 44 and 14 days before May 15.
+      2026-01: [436, 0]
+      2026-02: [0, 0]
+      2026-03: [0, 436]
+      2026-04: [0, 436]
+      2026-05: [0, 436]
+      2026-10: [448, 0]
+      2026-12: [448, 0]
+      # $436 + 3 × $448, and 3 × $436.
+      2026: [1780, 1308]
+
+- name: The other family's due date comes first in the calculation.
+  period: 2026
+  input:
+    people:
+      other: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-03: "2026-05-15"}}
+      again: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2026-01: "2026-04-01"}, current_pregnancy_month: {2026-01: 7, 2026-02: 0, 2026-10: 7}}
+    spm_units:
+      first: {members: [other]}
+      second: {members: [again]}
+    households:
+      first: {members: [other], state_code: ME}
+      second: {members: [again], state_code: ME}
+  output:
+    me_tanf:
+      # The same dates and months as above, with the families exchanged.
+      2026-01: [0, 436]
+      2026-02: [0, 0]
+      2026-03: [436, 0]
+      2026-04: [436, 0]
+      2026-05: [436, 0]
+      2026-10: [0, 448]
+      2026-12: [0, 448]
+      # 3 × $436, and $436 + 3 × $448.
+      2026: [1308, 1780]
+
+# January is month two, so September is the last possible month (ten).
+- name: A yearly due date in December survives a February loss without another entry.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-12-31"
+    current_pregnancy_month: {2026-01: 2, 2026-02: 0}
+  output:
+    me_tanf:
+      # October 1 is 91 days before delivery. November and December pay 2 × $448.
+      2026-10: 0.0000
+      2026-11: 448.0000
+      2026-12: 448.0000
+      2026: 896.0000
+
+- name: A yearly due date 91 days away overrides month seven in October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-12-31"
+    current_pregnancy_month: {2026-01: 2, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # Only November 1 and December 1 fall within 90 days, giving 2 × $448.
+      2026-10: 0.0000
+      2026-11: 448.0000
+      2026-12: 448.0000
+      2026: 896.0000
+
+- name: A yearly due date exactly 90 days away includes October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-12-30"
+    current_pregnancy_month: {2026-01: 2, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # October through December pay 3 × $448.
+      2026-10: 448.0000
+      2026: 1344.0000
+
+- name: A yearly due date 89 days away includes October.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-12-29"
+    current_pregnancy_month: {2026-01: 2, 2026-02: 0, 2026-10: 7}
+  output:
+    me_tanf:
+      # September 1 is too early. October through December pay 3 × $448.
+      2026-10: 448.0000
+      2026: 1344.0000
+
+- name: A yearly due date one day before the end of month ten is cleared.
+  period: 2026
+  input:
+    state_code: ME
+    age: 32
+    is_pregnant: true
+    me_tanf_expected_delivery_date: "2026-09-29"
+    current_pregnancy_month: {2026-01: 2, 2026-02: 0}
+  output:
+    # The pregnancy ended before the 90-day window opened.
+    me_tanf: 0.0000
+
+- name: A yearly due date through September is cleared while October belongs to a later pregnancy.
+  period: 2026
+  input:
+    people:
+      ended: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: "2026-09-30", current_pregnancy_month: {2026-01: 2, 2026-02: 0}}
+      later: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: "2026-10-01", current_pregnancy_month: {2026-01: 2, 2026-02: 0}}
+    spm_units:
+      first: {members: [ended]}
+      second: {members: [later]}
+    households:
+      first: {members: [ended], state_code: ME}
+      second: {members: [later], state_code: ME}
+  output:
+    me_tanf:
+      # Only the second family qualifies. August, September and October
+      # start 61, 30 and 0 days before October 1, giving 2 × $436 + $448.
+      2026-08: [0.0000, 436.0000]
+      2026-10: [0.0000, 448.0000]
+      2026: [0.0000, 1320.0000]
+
+- name: A yearly due date beyond month ten is retained with the families reversed.
+  period: 2026
+  input:
+    people:
+      later: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: "2026-10-01", current_pregnancy_month: {2026-01: 2, 2026-02: 0}}
+      ended: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: "2026-09-30", current_pregnancy_month: {2026-01: 2, 2026-02: 0}}
+    spm_units:
+      first: {members: [later]}
+      second: {members: [ended]}
+    households:
+      first: {members: [later], state_code: ME}
+      second: {members: [ended], state_code: ME}
+  output:
+    me_tanf:
+      # Only the first family receives 2 × $436 + $448.
+      2026-08: [436.0000, 0.0000]
+      2026-10: [448.0000, 0.0000]
+      2026: [1320.0000, 0.0000]
+
+- name: Plain lists without individual records give everybody's own zero.
+  period: 2026
+  input:
+    age: [32, 32]
+    state_code: [ME, ME]
+    is_pregnant: [true, true]
+    current_pregnancy_month: {2026-10: [7, 6], 2026-11: [0, 7]}
+  output:
+    me_tanf:
+      # The November zero ends the first pregnancy. The second is in month seven.
+      2026-10: [448, 0]
+      2026-11: [0, 448]
+      2026-12: [0, 448]
+      # 1 × $448 and 2 × $448.
+      2026: [448, 896]
+
+- name: A zero for the whole year is no end, and a zero for a later month is.
+  period: 2026
+  input:
+    people:
+      yearly: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 0, 2026-10: 6}}
+      ended: {age: 32, is_pregnant: true, current_pregnancy_month: {2026: 0, 2026-10: 7, 2026-11: 0}}
+    spm_units:
+      first: {members: [yearly]}
+      second: {members: [ended]}
+    households:
+      first: {members: [yearly], state_code: ME}
+      second: {members: [ended], state_code: ME}
+  output:
+    me_tanf:
+      # The first reaches month seven in November. Only the second enters an end.
+      2026-10: [0, 448]
+      2026-11: [448, 0]
+      2026-12: [448, 0]
+      # 2 × $448 and 1 × $448.
+      2026: [896, 448]

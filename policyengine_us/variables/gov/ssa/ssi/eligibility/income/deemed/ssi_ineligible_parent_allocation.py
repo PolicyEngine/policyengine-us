@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
+    _second_parent_elsewhere,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -34,7 +37,10 @@ class ssi_ineligible_parent_allocation(Variable):
 
 
 def _ssi_ineligible_parent_allocation(person, period, parameters, ineligible_parent):
-    ssi = parameters(period).gov.ssa.ssi.amount
+    # Keep annual rates and supplement units. Only the spouse link and
+    # participating parents can change for a monthly federal budget.
+    year = period.this_year
+    ssi = parameters(year).gov.ssa.ssi.amount
     count_ineligible_parents = person.tax_unit.sum(ineligible_parent)
     spouse = _ssi_spouse_index(person, period)
     has_spouse = spouse >= 0
@@ -52,10 +58,17 @@ def _ssi_ineligible_parent_allocation(person, period, parameters, ineligible_par
     # to this parent. A parent whose spouse stays eligible also takes all of
     # it, which gives the result in 416.1166(e)(1): "If you are eligible for
     # SSI benefits after your spouse's income has been deemed to you, we do not
-    # deem any income to your child."
+    # deem any income to your child." An unmarried parent also takes the
+    # full couple rate when the child's other parent files separately.
+    second = _second_parent_elsewhere(person, period, ineligible_parent)
+    second_parent = second >= 0
     federal = (
         select(
-            [pooled_with_spouse, has_spouse, count_ineligible_parents == 2],
+            [
+                pooled_with_spouse,
+                has_spouse | second_parent,
+                count_ineligible_parents == 2,
+            ],
             [ssi.couple / 2, ssi.couple, ssi.couple / 2],
             default=ssi.individual,
         )
@@ -74,11 +87,18 @@ def _ssi_ineligible_parent_allocation(person, period, parameters, ineligible_par
     # us:ssi-parent-allowance-state-supplement): it avoids a jump in deemed
     # income where the parent's income passes the federal rate plus supplement.
     # NOTE: two unmarried flagged parents share the federal couple rate alone.
-    level = _ssi_parent_supplement_level(person, period, parameters)
+    level = _ssi_parent_supplement_level(person, year, parameters)
     couple_level = max_(level, level[safe_spouse] * has_spouse)
+    # That note is about one return. On two returns, unmarried parents keep
+    # the supplement of the parent who has one, the higher if both do.
     supplement = select(
-        [pooled_with_spouse, has_spouse, count_ineligible_parents == 2],
-        [couple_level / 2, couple_level, 0],
+        [
+            pooled_with_spouse,
+            has_spouse,
+            second_parent,
+            count_ineligible_parents == 2,
+        ],
+        [couple_level / 2, couple_level, max_(level, level[second]), 0],
         default=level,
     )
     return (federal + supplement) * ineligible_parent

@@ -1,4 +1,4 @@
-description: New York charges this Child Health Plus monthly premium per CHIP-eligible child, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line.
+description: New York charges this Child Health Plus monthly premium per CHIP-eligible child, based on the child's household income as a fraction of the federal poverty line.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -6,6 +6,8 @@ metadata:
   period: month
   label: New York Child Health Plus monthly premium per child
   reference:
+    - title: New York Public Health Law section 2510(9)(d) and (e), premium payments
+      href: https://www.nysenate.gov/legislation/laws/PBH/2510
     - title: New York State Department of Health - Child Health Plus Eligibility and Cost (current)
       href: https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm
     - title: CHIP State Plan Amendment NY-22-0033, eliminating the 9 dollar tier and extending free coverage to 222 percent FPL, effective October 1, 2022
@@ -20,11 +22,9 @@ metadata:
       href: https://mmcor.phpcoalition.org/docs/Rate%20Setting%20Documents/CY25/NY%20CY25%20CHPlus%20Rate%20Presentation%20-%202024.11.08.pdf#page=14
     - title: New York Child Health Plus CY 2026 Rate Development, CY 2026 Rate Summary
       href: https://mmcor.phpcoalition.org/docs/Rate%20Setting%20Documents/CY26/NY%20CY26%20CHPlus%20Rate%20Presentation%20-%202025.11.10_FINAL.pdf#page=16
-# SPA NY-22-0033 (effective 2022-10-01) eliminated the 9 dollar tier and
-# extended free coverage to 222 percent FPL. The band thresholds have not
-# changed since: the 2026 income-levels chart keeps them at 222/250/300/350
-# percent FPL, and its 223 percent column is the Medicaid pregnant women
-# and children under age 1 limit, not a CHPlus band.
+# Section 2510(9)(e)(i) charges nothing below 223 percent from October 1,
+# 2022. The groups end with a whole percent. The formula therefore keeps an
+# income of exactly 250, 300, 350 or 400 percent in the group below the step.
 brackets:
   - threshold:
       2020-01-01: -.inf
@@ -32,7 +32,7 @@ brackets:
       2020-01-01: 0
   - threshold:
       2020-01-01: 1.60
-      2022-10-01: 2.22
+      2022-10-01: 2.23
     amount:
       2020-01-01: 9
       2022-10-01: 15

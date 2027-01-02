@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ut_ui_weekly_payable(Variable):
@@ -25,11 +26,11 @@ class ut_ui_weekly_payable(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dws.unemployment_insurance.partial
-        wba_cents = np.round(
-            person("ut_ui_weekly_benefit_amount", period) * 100
-        ).astype(int)
-        earnings_cents = np.round(
-            max_(person("ut_ui_gross_weekly_earnings", period), 0) * 100
+        wba_cents = whole_cents(person("ut_ui_weekly_benefit_amount", period)).astype(
+            int
+        )
+        earnings_cents = whole_cents(
+            max_(person("ut_ui_gross_weekly_earnings", period), 0)
         ).astype(int)
         disregard_cents = np.round(wba_cents * p.disregard_rate).astype(int)
         excess_cents = max_(earnings_cents - disregard_cents, 0)

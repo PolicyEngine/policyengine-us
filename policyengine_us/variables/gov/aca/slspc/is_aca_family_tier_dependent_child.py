@@ -1,4 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def keeps_stored_classification(person, period):
+    """Whose stored child classification counts for the month.
+
+    Once somebody enters one, Core stores false for everybody who didn't, also
+    in other homes. Those people take the calculated condition instead.
+    """
+    entered = reported(person, "is_aca_family_tier_dependent_child", period)
+    if entered.any():
+        return entered
+    return np.ones(person.count, dtype=bool)
 
 
 def family_tier_child_condition(person, period, parameters):
@@ -25,7 +40,8 @@ def family_tier_child_condition_for_policy(person, period, parameters):
     make that child an adult.
     """
     return where(
-        person("pays_aca_premium", period.this_year),
+        person("pays_aca_premium", period.this_year)
+        & keeps_stored_classification(person, period),
         person("is_aca_family_tier_dependent_child", period),
         family_tier_child_condition(person, period, parameters),
     )
@@ -35,13 +51,17 @@ def family_tier_child_condition_for_enrollee(person, period, parameters):
     """Preserve supplied child classifications when repricing enrollees.
 
     The public predicate includes premium payment. A supplied predicate
-    takes precedence for every enrollee in that month, including nonpayers.
+    takes precedence for the enrollee who has it in that month, payer or not.
     Otherwise use the calculated predicate for payers and the uncapped child
     condition for enrolled children who add no age-rated premium to the policy.
     """
     name = "is_aca_family_tier_dependent_child"
     if has_input_for_period(person.simulation, name, period):
-        return person(name, period)
+        return where(
+            keeps_stored_classification(person, period),
+            person(name, period),
+            family_tier_child_condition(person, period, parameters),
+        )
     return family_tier_child_condition_for_policy(person, period, parameters)
 
 

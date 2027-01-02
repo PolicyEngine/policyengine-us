@@ -233,3 +233,276 @@
     md_socsec_subtraction_amount: [0, 8_500, 0]
     md_two_income_subtraction: 0
     md_total_subtractions: 18_500
+
+- name: Maryland code yy for single AGI of $74999.99
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 73999.99
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 1_000
+
+- name: Maryland code yy for single AGI of $75000.00
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 74000.00
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 1_000
+
+- name: Maryland code yy for single AGI of $75000.01
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    age: 40
+    employment_income: 74000.01
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 0
+
+- name: Maryland code yy for joint AGI of $99999.99
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: JOINT
+    age: 40
+    employment_income: 98999.99
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 1_000
+
+- name: Maryland code yy for joint AGI of $100000.00
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: JOINT
+    age: 40
+    employment_income: 99000.00
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 1_000
+
+- name: Maryland code yy for joint AGI of $100000.01
+  period: 2021
+  input:
+    state_code: MD
+    filing_status: JOINT
+    age: 40
+    employment_income: 99000.01
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    md_unemployment_subtraction: 0
+
+- name: Maryland code yy is unavailable in 2019
+  period: 2019
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 37_000
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    adjusted_gross_income: 38_000
+    md_unemployment_subtraction: 0
+    md_agi: 38_000
+
+- name: Maryland code yy is unavailable in 2022
+  period: 2022
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 37_000
+    unemployment_compensation: 1_000
+    md_eligible_unemployment_in_fagi: 1_000
+  output:
+    adjusted_gross_income: 38_000
+    md_unemployment_subtraction: 0
+    md_agi: 38_000
+
+- name: Maryland code yy after the 2020 federal exclusion with 1_800 entered
+  period: 2020
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 26_000
+    unemployment_compensation: 12_000
+    md_eligible_unemployment_in_fagi: 1_800
+  output:
+    # Only $12,000 - $10,200 remains in federal AGI.
+    taxable_unemployment_compensation: 1_800
+    adjusted_gross_income: 27_800
+    md_unemployment_subtraction: 1_800
+    md_agi: 26_000
+
+- name: Maryland code yy after the 2020 federal exclusion with 12_000 entered
+  period: 2020
+  input:
+    state_code: MD
+    age: 40
+    employment_income: 26_000
+    unemployment_compensation: 12_000
+    md_eligible_unemployment_in_fagi: 12_000
+  output:
+    # Only $12,000 - $10,200 remains in federal AGI.
+    taxable_unemployment_compensation: 1_800
+    adjusted_gross_income: 27_800
+    md_unemployment_subtraction: 1_800
+    md_agi: 26_000
+
+- name: Maryland code yy depends on the payer and manual total of each return
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      identified:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+        unemployment_compensation: 12_000
+        md_eligible_unemployment_in_fagi: 12_000
+      unknown:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+        unemployment_compensation: 12_000
+      zero:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+        unemployment_compensation: 12_000
+        md_eligible_unemployment_in_fagi: 0
+      manual:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+        unemployment_compensation: 12_000
+        md_eligible_unemployment_in_fagi: 12_000
+    tax_units:
+      a: {members: [identified]}
+      b: {members: [unknown]}
+      c: {members: [zero]}
+      d: {members: [manual], md_other_subtractions: 12_000}
+    spm_units:
+      a: {members: [identified]}
+      b: {members: [unknown]}
+      c: {members: [zero]}
+      d: {members: [manual]}
+    households:
+      a: {members: [identified], state_code: MD}
+      b: {members: [unknown], state_code: MD}
+      c: {members: [zero], state_code: MD}
+      d: {members: [manual], state_code: MD}
+  output:
+    adjusted_gross_income: [38_000, 38_000, 38_000, 38_000]
+    md_unemployment_subtraction: [12_000, 0, 0, 0]
+    md_agi: [26_000, 38_000, 38_000, 26_000]
+    # Subtract $2,350 and $3,200, then tax $3,000 at $90 and the rest at 4.75%.
+    md_taxable_income: [20_450, 32_450, 32_450, 20_450]
+    md_income_tax_before_credits: [918.875, 1_488.875, 1_488.875, 918.875]
+
+- name: Maryland Worksheet 13D charges code yy to the spouse who received the benefits
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        unemployment_compensation: 12_000
+        md_eligible_unemployment_in_fagi: 12_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+    spm_units:
+      unit:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    adjusted_gross_income: 38_000
+    md_unemployment_subtraction_amount: [0, 12_000]
+    # min($1,200, $26,000, $12,000 - $12,000)
+    md_two_income_subtraction: 0
+    md_agi: 26_000
+
+- name: Maryland Worksheet 13D splits a manual total equally
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 26_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        unemployment_compensation: 12_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        md_other_subtractions: 12_000
+    spm_units:
+      unit:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    adjusted_gross_income: 38_000
+    md_unemployment_subtraction_amount: [0, 0]
+    # min($1,200, $26,000 - $6,000, $12,000 - $6,000)
+    md_two_income_subtraction: 1_200
+    md_agi: 24_800
+
+- name: Maryland caps each recipient separately and excludes dependents from code yy
+  period: 2021
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        unemployment_compensation: 1_000.01
+        md_eligible_unemployment_in_fagi: 3_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        unemployment_compensation: 4_000
+        md_eligible_unemployment_in_fagi: 2_000.02
+      child:
+        age: 16
+        unemployment_compensation: 500
+        md_eligible_unemployment_in_fagi: 500
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    spm_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    md_unemployment_subtraction_amount: [1_000.01, 2_000.02, 0]
+    md_unemployment_subtraction: 3_000.03

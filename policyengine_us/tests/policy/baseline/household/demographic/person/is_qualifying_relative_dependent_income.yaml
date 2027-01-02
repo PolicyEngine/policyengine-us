@@ -336,3 +336,79 @@
     # Adding $0.03 gives $5299.99, $5300.00 and $5300.01. Only the first is below $5300.
     is_qualifying_relative_dependent: [false, true, false, false, false, false]
     income_tax_before_credits: [18_591, 22_334, 22_334]
+
+- name: Fractional income and whole cents on separate returns at the 2026 limit
+  period: 2026
+  input:
+    people:
+      first: &ny_filer {age: 50, is_tax_unit_head: true, employment_income: 72_000}
+      below: &ny_parent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income: 5299.996
+      second: *ny_filer
+      combined:
+        <<: *ny_parent
+        employment_income: 5297.994
+        taxable_interest_income: 1.004
+        rental_income: 1.002
+      third: *ny_filer
+      cent_below: {<<: *ny_parent, employment_income: 5299.99}
+      fourth: *ny_filer
+      tie: {<<: *ny_parent, employment_income: 5300.00}
+      fifth: *ny_filer
+      cent_above: {<<: *ny_parent, employment_income: 5300.01}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [below]}
+      c: {members: [second]}
+      d: {members: [combined]}
+      e: {members: [third]}
+      f: {members: [cent_below]}
+      g: {members: [fourth]}
+      h: {members: [tie]}
+      i: {members: [fifth]}
+      j: {members: [cent_above]}
+    tax_units:
+      one: {members: [first, below]}
+      two: {members: [second, combined]}
+      three: {members: [third, cent_below]}
+      four: {members: [fourth, tie]}
+      five: {members: [fifth, cent_above]}
+    households:
+      one: {members: [first, below], state_code: NY}
+      two: {members: [second, combined], state_code: NY}
+      three: {members: [third, cent_below], state_code: NY}
+      four: {members: [fourth, tie], state_code: NY}
+      five: {members: [fifth, cent_above], state_code: NY}
+  output:
+    # IRC 152(d)(1)(B) and Rev. Proc. 2025-32 require less than $5,300.
+    # $5,299.996 is $0.004 below. $5,297.994 + $1.004 + $1.002 ties.
+    is_qualifying_relative_dependent: [false, true, false, false, false, true, false, false, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, HEAD_OF_HOUSEHOLD, SINGLE, SINGLE]
+    # HOH on $72,000 - $24,150: 10% of $17,700 + 12% of $30,150.
+    # Single on $72,000 - $16,100: 10% of $12,400 + 12% of $38,000 + 22% of $5,500.
+    income_tax_before_credits: [5_388, 7_010, 5_388, 7_010, 7_010]
+
+- name: Wages rebuilt from entered parts retain fractions below the 2026 limit
+  period: 2026
+  input:
+    people:
+      filer: {age: 50, is_tax_unit_head: true, employment_income_before_lsr: 72_000}
+      parent:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        employment_income_before_lsr: 5299.996
+    marital_units:
+      one: {members: [filer]}
+      two: {members: [parent]}
+    tax_units:
+      unit: {members: [filer, parent]}
+    households:
+      home: {members: [filer, parent], state_code: NY}
+  output:
+    # IRC 152(d)(1)(B) and Rev. Proc. 2025-32: $5,299.996 < $5,300.
+    is_qualifying_relative_dependent: [false, true]
+    income_tax_before_credits: [5_388]

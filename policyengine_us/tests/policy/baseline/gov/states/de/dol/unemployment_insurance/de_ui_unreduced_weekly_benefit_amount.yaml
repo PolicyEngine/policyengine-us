@@ -4,9 +4,9 @@
 # than $450 (benefit years beginning April 2, 2023 and later). Earlier
 # maximums: $330 from January 1, 2004 (§ 3313(k)) and $400 from June 30, 2019
 # (82 Del. Laws c. 80 as enacted; the codified § 3313(s) reads July 1, 2019).
-# A YEAR run reads the maximum on January 1 and applies each mid-year change
-# to the whole year in which it covers most days: $400 from 2019 and $450
-# from 2023.
+# The model reads the maximum on the day the benefit year began. These cases
+# enter no day, so it uses the one of December 31: $400 in 2019 and $450 in
+# 2023. Cases 62 to 64 of de_ui_meets_requalifying_test.yaml enter the day.
 # Wage chart rows: Delaware Division of Unemployment Insurance, UI Claimant
 # Handbook (April 2020), Weekly Benefit Chart (file pages 28-31). Every row,
 # from $20 through $400 (two-quarter wages up to $18,445.99), still matches

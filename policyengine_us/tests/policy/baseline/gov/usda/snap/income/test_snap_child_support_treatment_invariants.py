@@ -43,7 +43,7 @@ expected for a month is therefore the latest YAML value dated on or before
 that day, so a mid-month date such as Delaware's 2010-06-10 first applies in
 the following month.
 
-policyengine-us backdates parameters only to 2015-01-01 (backdate_parameters
+policyengine-us backdates parameters only to 2015-01-01 (first_parameter_instant
 in system.py), and the SNAP ineligible-member rules read parameters that
 start later (gov.usda.snap.eligibility.eligible_immigration_statuses starts in
 2018). Before 2015 the model cannot compute snap_income_counted_share or SNAP

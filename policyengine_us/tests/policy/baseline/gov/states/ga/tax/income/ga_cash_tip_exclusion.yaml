@@ -103,3 +103,146 @@
         state_code: GA
   output:
     ga_cash_tip_exclusion: 1_750
+
+- name: Federal transition preserves Georgia's separate qualification
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    state_code: GA
+    employment_income: 100_000
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    business_is_sstb: true
+    tip_income: 5_000
+  output:
+    # Federal: min($5,000, $25,000) with no phase-out is $5,000.
+    # Georgia: the SSTB proxy excludes the tips, giving min($0, $1,750).
+    tip_income_deduction: 5_000
+    ga_cash_tip_exclusion: 0
+
+- name: Georgia excludes tips from an SSTB with a loss during the federal transition
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    state_code: GA
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 100_000
+    treasury_tipped_occupation_code: 102
+    sstb_self_employment_income: -10_000
+    tip_income: 5_000
+  output:
+    # The federal transition admits code 102. Georgia still excludes the SSTB.
+    tip_income_deduction_occupation_requirement_met: true
+    ga_cash_tip_exclusion: 0
+
+- name: Georgia excludes a specified service employer even with federal relief
+  period: 2026
+  input: &ga_service_employer
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    state_code: GA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    employment_income: 40_000
+    tip_income: 5_000
+    treasury_tipped_occupation_code: 102
+    tipped_employer_is_sstb: true
+  output:
+    # Federal relief admits $5,000. Georgia allows min($1,750, $5,000 - $5,000).
+    tip_income_deduction: 5_000
+    ga_cash_tip_exclusion: 0
+
+- name: Georgia excludes the same employer without federal relief
+  period: 2026
+  input:
+    <<: *ga_service_employer
+    gov.irs.deductions.tip_income.sstb_transition_relief: false
+  output:
+    # Both exclude every dollar from this employer, leaving $0 of $5,000.
+    tip_income_deduction: 0
+    ga_cash_tip_exclusion: 0
+
+- name: Georgia leaves out a service employer and an own service business
+  period: 2028
+  input:
+    <<: *ga_service_employer
+    sstb_employer_tip_income: 3_200
+    self_employment_tip_income: 1_000
+    sstb_self_employment_income: 100
+  output:
+    # Georgia caps $5,000 - $1,000 - $3,200 = $800 at $1,750.
+    # Federal relief admits $4,000 of wages plus min($1,000, $100).
+    ga_cash_tip_exclusion: 800
+    tip_income_deduction: 4_100
+
+- name: A Georgia waiter's unrelated loss does not identify the employer
+  period: 2026
+  input:
+    <<: *ga_service_employer
+    tipped_employer_is_sstb: false
+    sstb_self_employment_income: -10_000
+  output:
+    # All $5,000 are employee tips, capped at $1,750 in Georgia.
+    ga_cash_tip_exclusion: 1_750
+    tip_income_deduction: 5_000
+
+- name: Dated repair - spouses with ordinary job tips and service profits before Georgia's exclusion
+  period: 2025
+  input: &ordinary_job_tips
+    people:
+      first: &first_worker
+        age: 35
+        is_tax_unit_head: true
+        tip_income: 4_200
+        sstb_self_employment_income: 900
+        self_employment_tip_income: 0
+        tip_income_deduction_occupation_requirement_met: true
+      second: &second_worker
+        age: 35
+        is_tax_unit_spouse: true
+        tip_income: 1_100
+        sstb_self_employment_income: 600
+        self_employment_tip_income: 0
+        tip_income_deduction_occupation_requirement_met: true
+      other: &other_worker {age: 35, tip_income: 0}
+    tax_units:
+      couple: &tip_couple {members: [first, second], filing_status: JOINT}
+      single: &tip_single {members: [other], filing_status: SINGLE}
+    households:
+      one: &tip_home {members: [first, second], state_code: GA}
+      two: &other_home {members: [other], state_code: GA}
+  output:
+    # HB463 § 2-4 applies only to tax years 2026 through 2028.
+    ga_cash_tip_exclusion: [0, 0]
+
+- name: Dated repair - ordinary job tips in the first year beside a worker without tips
+  period: 2026
+  input: *ordinary_job_tips
+  output:
+    # No tips came from either service business. min(4,200, 1,750) + 1,100.
+    ga_cash_tip_exclusion: [2_850, 0]
+
+- name: Dated repair - worker without tips first in the last year of the spouses' exclusion
+  period: 2028
+  input: &ordinary_job_tips_last
+    people:
+      other: *other_worker
+      first: *first_worker
+      second: *second_worker
+    tax_units:
+      single: *tip_single
+      couple: *tip_couple
+    households:
+      two: *other_home
+      one: *tip_home
+  output:
+    ga_cash_tip_exclusion: [0, 2_850]
+
+- name: Dated repair - spouses with ordinary job tips after the Georgia repeal
+  period: 2029
+  input: *ordinary_job_tips_last
+  output:
+    # O.C.G.A. § 48-7-27(a)(17)(E) repeals the exclusion December 31, 2028.
+    ga_cash_tip_exclusion: [0, 0]

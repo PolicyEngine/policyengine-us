@@ -1,0 +1,784 @@
+# Supply monthly income directly to isolate the inclusive family-size limits.
+# Each group of three months puts one family a cent below the limit, at it,
+# then a cent above it. Section 8(1) includes the limit.
+
+- name: Case 1, a nine-person family above twice the guideline of 2021 is over the limit.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        ky_ccap_countable_income:
+          2021-10: 8_744.99
+          2021-11: 8_745
+          2021-12: 8_745.01
+  output:
+    # Section 8(1)(b) gives 2 x ($12,880 + 8 x $4,540) / 12 = $8,200.
+    # All three monthly incomes exceed the renewal limit.
+    ky_ccap_income_eligible:
+      2021-10: false
+      2021-11: false
+      2021-12: false
+
+- name: Case 2, initial limits for 2 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1]}
+    households:
+      household:
+        members: [parent, c1]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1]
+        ky_ccap_countable_income:
+          2022-04: 2_902.99
+          2022-05: 2_903
+          2022-06: 2_903.01
+          2022-07: 3_742.99
+          2022-08: 3_743
+          2022-09: 3_743.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 1 × $4,540) / 12,
+    # or $2,903 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $3,743 for 2.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 3, initial limits for 3 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2]}
+    households:
+      household:
+        members: [parent, c1, c2]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2]
+        ky_ccap_countable_income:
+          2022-04: 3_659.99
+          2022-05: 3_660
+          2022-06: 3_660.01
+          2022-07: 4_622.99
+          2022-08: 4_623
+          2022-09: 4_623.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 2 × $4,540) / 12,
+    # or $3,660 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $4,623 for 3.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 4, initial limits for 4 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3]}
+    households:
+      household:
+        members: [parent, c1, c2, c3]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3]
+        ky_ccap_countable_income:
+          2022-04: 4_416.99
+          2022-05: 4_417
+          2022-06: 4_417.01
+          2022-07: 5_503.99
+          2022-08: 5_504
+          2022-09: 5_504.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 3 × $4,540) / 12,
+    # or $4,417 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $5,504 for 4.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 5, initial limits for 5 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4]
+        ky_ccap_countable_income:
+          2022-04: 5_172.99
+          2022-05: 5_173
+          2022-06: 5_173.01
+          2022-07: 6_383.99
+          2022-08: 6_384
+          2022-09: 6_384.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 4 × $4,540) / 12,
+    # or $5,173 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $6,384 for 5.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 6, initial limits for 6 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5]
+        ky_ccap_countable_income:
+          2022-04: 5_929.99
+          2022-05: 5_930
+          2022-06: 5_930.01
+          2022-07: 7_264.99
+          2022-08: 7_265
+          2022-09: 7_265.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 5 × $4,540) / 12,
+    # or $5,930 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $7,265 for 6.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 7, initial limits for 7 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6]
+        ky_ccap_countable_income:
+          2022-04: 6_686.99
+          2022-05: 6_687
+          2022-06: 6_687.01
+          2022-07: 7_429.99
+          2022-08: 7_430
+          2022-09: 7_430.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 6 × $4,540) / 12,
+    # or $6,687 to the nearest dollar.
+    # From July, HB 7 Table 2 gives $7,430 for 7.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 8, initial limits for 8 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        ky_ccap_countable_income:
+          2022-03: 7_442.99
+          2022-04: 7_443
+          2022-05: 7_443.01
+          2022-06: 7_420
+          2022-07: 7_594.99
+          2022-08: 7_595
+          2022-09: 7_595.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 7 × $4,540) / 12,
+    # or $7,443 to the nearest dollar.
+    # June passes at $7,420 under former section 8(1)(a). The $7,410
+    # printed in HB 7 Table 2 would deny this family.
+    # Candidate: us-ky:ccap-eight-person-intake-limit
+    # From July, HB 7 Table 2 gives $7,595 for 8.
+    ky_ccap_income_eligible:
+      2022-03: true
+      2022-04: true
+      2022-05: false
+      2022-06: true
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 9, initial limits for 9 people before and after July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        ky_ccap_countable_income:
+          2022-04: 8_199.99
+          2022-05: 8_200
+          2022-06: 8_200.01
+          2022-07: 7_760.99
+          2022-08: 7_761
+          2022-09: 7_761.01
+  output:
+    # Intake before July uses 2 × ($12,880 + 8 × $4,540) / 12,
+    # or $8,200 to the nearest dollar.
+    # From July, $7,595 + $166 = $7,761 for nine.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 10, a family of three renews before July 2022.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+        is_enrolled_in_ccdf: true
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2]}
+    households:
+      household:
+        members: [parent, c1, c2]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2]
+        ky_ccap_countable_income:
+          2022-04: 4_622.99
+          2022-05: 4_623
+          2022-06: 4_623.01
+  output:
+    # The renewal limit is $4,623 from HB 7 Table 2, above the $3,660
+    # intake limit. $4,622.99 and $4,623 pass. $4,623.01 fails.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+
+- name: Case 11, October 2023 changes the limit for three people.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2]}
+    households:
+      household:
+        members: [parent, c1, c2]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2]
+        ky_ccap_countable_income:
+          2023-07: 4_622.99
+          2023-08: 4_623
+          2023-09: 4_623.01
+          2023-10: 5_209.99
+          2023-11: 5_210
+          2023-12: 5_210.01
+  output:
+    # HB 7 Table 2 gives $4,623 through September. HHS CCDF Table 14
+    # gives $5,210 from October. Only $4,623.01 and $5,210.01 fail.
+    ky_ccap_income_eligible:
+      2023-07: true
+      2023-08: true
+      2023-09: false
+      2023-10: true
+      2023-11: true
+      2023-12: false
+
+- name: Case 12, October 2023 changes the extra amount above eight people.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        ky_ccap_countable_income:
+          2023-07: 7_760.99
+          2023-08: 7_761
+          2023-09: 7_761.01
+          2023-10: 8_744.99
+          2023-11: 8_745
+          2023-12: 8_745.01
+  output:
+    # Through September, $7,595 + $166 = $7,761. The unverified
+    # October schedule gives $8,559 + $186 = $8,745 for nine.
+    ky_ccap_income_eligible:
+      2023-07: true
+      2023-08: true
+      2023-09: false
+      2023-10: true
+      2023-11: true
+      2023-12: false
+
+- name: Case 13, a parent and one child at the October 2025 change.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1]}
+    households:
+      household:
+        members: [parent, c1]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1]
+        ky_ccap_countable_income:
+          2025-07: 4_216.99
+          2025-08: 4_217
+          2025-09: 4_217.01
+          2025-10: 4_861.99
+          2025-11: 4_862
+          2025-12: 4_862.01
+  output:
+    # The two-person limit rises from $4,217 to $4,862 under DCC-113.
+    # Only $4,217.01 in September and $4,862.01 in December fail.
+    ky_ccap_income_eligible:
+      2025-07: true
+      2025-08: true
+      2025-09: false
+      2025-10: true
+      2025-11: true
+      2025-12: false
+
+- name: Case 14, the October 2026 table change for 8 people.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7]
+        ky_ccap_countable_income:
+          2026-07: 9_865.99
+          2026-08: 9_866
+          2026-09: 9_866.01
+          2026-10: 10_178.99
+          2026-11: 10_179
+          2026-12: 10_179.01
+  output:
+    # Through September, the DCC-113 row for eight gives $9,866.
+    # From October under MS 2505, the row for eight gives $10,179.
+    ky_ccap_income_eligible:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: false
+
+- name: Case 15, the October 2026 table change for 9 people.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit: {members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]}
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8]
+        ky_ccap_countable_income:
+          2026-07: 10_080.99
+          2026-08: 10_081
+          2026-09: 10_081.01
+          2026-10: 10_399.99
+          2026-11: 10_400
+          2026-12: 10_400.01
+  output:
+    # Through September, $9,866 + $215 = $10,081.
+    # From October under MS 2505, the row for nine gives $10,400.
+    ky_ccap_income_eligible:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: false
+
+- name: Case 16, the October 2026 table change for 15 people.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+      c9: {age: 10, tax_unit_role_input: DEPENDENT}
+      c10: {age: 11, tax_unit_role_input: DEPENDENT}
+      c11: {age: 12, tax_unit_role_input: DEPENDENT}
+      c12: {age: 13, tax_unit_role_input: DEPENDENT}
+      c13: {age: 14, tax_unit_role_input: DEPENDENT}
+      c14: {age: 15, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14]
+    households:
+      household:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members: [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14]
+        ky_ccap_countable_income:
+          2026-07: 11_370.99
+          2026-08: 11_371
+          2026-09: 11_371.01
+          2026-10: 11_727.99
+          2026-11: 11_728
+          2026-12: 11_728.01
+  output:
+    # Through September, $9,866 + 7 × $215 = $11,371.
+    # From October under MS 2505, the row for fifteen gives $11,728.
+    ky_ccap_income_eligible:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: false
+
+- name: Case 17, the October 2026 table change for 16 people.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      c1: {age: 2, tax_unit_role_input: DEPENDENT}
+      c2: {age: 3, tax_unit_role_input: DEPENDENT}
+      c3: {age: 4, tax_unit_role_input: DEPENDENT}
+      c4: {age: 5, tax_unit_role_input: DEPENDENT}
+      c5: {age: 6, tax_unit_role_input: DEPENDENT}
+      c6: {age: 7, tax_unit_role_input: DEPENDENT}
+      c7: {age: 8, tax_unit_role_input: DEPENDENT}
+      c8: {age: 9, tax_unit_role_input: DEPENDENT}
+      c9: {age: 10, tax_unit_role_input: DEPENDENT}
+      c10: {age: 11, tax_unit_role_input: DEPENDENT}
+      c11: {age: 12, tax_unit_role_input: DEPENDENT}
+      c12: {age: 13, tax_unit_role_input: DEPENDENT}
+      c13: {age: 14, tax_unit_role_input: DEPENDENT}
+      c14: {age: 15, tax_unit_role_input: DEPENDENT}
+      c15: {age: 16, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit:
+        members:
+          [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15]
+    households:
+      household:
+        members:
+          [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15]
+        state_code: KY
+    spm_units:
+      spm_unit:
+        members:
+          [parent, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15]
+        ky_ccap_countable_income:
+          2026-07: 11_585.99
+          2026-08: 11_586
+          2026-09: 11_586.01
+          2026-10: 11_948.99
+          2026-11: 11_949
+          2026-12: 11_949.01
+  output:
+    # Through September, $9,866 + 8 × $215 = $11,586.
+    # From October under MS 2505, $11,728 + $221 = $11,949.
+    ky_ccap_income_eligible:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+      2026-10: true
+      2026-11: true
+      2026-12: false
+
+# As in the October 2026 tests, supply sizes and incomes directly in
+# separate cases. In each column the first month is a cent under the limit,
+# the second equals the limit, and the third is a cent over.
+
+- name: Case 18, ten people at intake and after July 2022.
+  period: 2022
+  input:
+    state_code: KY
+    spm_unit_size: 10
+    ky_ccap_countable_income:
+      2022-04: 8_956.99
+      2022-05: 8_957
+      2022-06: 8_957.01
+      2022-07: 7_926.99
+      2022-08: 7_927
+      2022-09: 7_927.01
+  output:
+    # 2 × ($12,880 + 9 × $4,540) / 12 gives $8,957 rounded. From July
+    # $7,595 + 2 × $166 = $7,927. Only the last cent in each group fails.
+    ky_ccap_income_eligible:
+      2022-04: true
+      2022-05: true
+      2022-06: false
+      2022-07: true
+      2022-08: true
+      2022-09: false
+
+- name: Case 19, the remaining October 2023 rows.
+  period: 2023
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    spm_unit_size: [4, 5, 6, 7, 8]
+    ky_ccap_countable_income:
+      2023-10: [6_201.99, 7_193.99, 8_185.99, 8_371.99, 8_558.99]
+      2023-11: [6_202, 7_194, 8_186, 8_372, 8_559]
+      2023-12: [6_202.01, 7_194.01, 8_186.01, 8_372.01, 8_559.01]
+  output:
+    # Rows 4–8 give $6,202, $7,194, $8,186, $8,372 and $8,559. The last
+    # three are unverified. Each row plus $0.01 fails in December.
+    ky_ccap_income_eligible:
+      2023-10: [true, true, true, true, true]
+      2023-11: [true, true, true, true, true]
+      2023-12: [false, false, false, false, false]
+
+- name: Case 20, the remaining October 2025 rows.
+  period: 2025
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    spm_unit_size: [3, 4, 5, 6, 7]
+    ky_ccap_countable_income:
+      2025-10: [6_004.99, 7_148.99, 8_292.99, 9_436.99, 9_650.99]
+      2025-11: [6_005, 7_149, 8_293, 9_437, 9_651]
+      2025-12: [6_005.01, 7_149.01, 8_293.01, 9_437.01, 9_651.01]
+  output:
+    # DCC-113 rows 3–7 give $6,005, $7,149, $8,293, $9,437 and $9,651.
+    # Each row plus $0.01 exceeds the limit in December.
+    ky_ccap_income_eligible:
+      2025-10: [true, true, true, true, true]
+      2025-11: [true, true, true, true, true]
+      2025-12: [false, false, false, false, false]
+
+- name: Case 21, sizes two to seven in the October 2026 chart.
+  period: 2026
+  input:
+    state_code: [KY, KY, KY, KY, KY, KY]
+    spm_unit_size: [2, 3, 4, 5, 6, 7]
+    ky_ccap_countable_income:
+      2026-10: [5_015.99, 6_195.99, 7_375.99, 8_555.99, 9_735.99, 9_957.99]
+      2026-11: [5_016, 6_196, 7_376, 8_556, 9_736, 9_958]
+      2026-12: [5_016.01, 6_196.01, 7_376.01, 8_556.01, 9_736.01, 9_958.01]
+  output:
+    # MS 2505 gives $5,016, $6,196, $7,376, $8,556, $9,736 and $9,958.
+    # Each November row qualifies. Adding $0.01 in December fails.
+    ky_ccap_income_eligible:
+      2026-10: [true, true, true, true, true, true]
+      2026-11: [true, true, true, true, true, true]
+      2026-12: [false, false, false, false, false, false]
+
+- name: Case 22, sizes ten to fourteen use published rows from October 2026.
+  period: 2026
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    spm_unit_size: [10, 11, 12, 13, 14]
+    ky_ccap_countable_income:
+      2026-10: [10_620.99, 10_842.99, 11_063.99, 11_284.99, 11_506.99]
+      2026-11: [10_621, 10_843, 11_064, 11_285, 11_507]
+      2026-12: [10_621.01, 10_843.01, 11_064.01, 11_285.01, 11_507.01]
+  output:
+    # MS 2505 gives $10,621, $10,843, $11,064, $11,285 and $11,507.
+    # Each November row qualifies. Adding $0.01 in December fails.
+    ky_ccap_income_eligible:
+      2026-10: [true, true, true, true, true]
+      2026-11: [true, true, true, true, true]
+      2026-12: [false, false, false, false, false]

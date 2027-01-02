@@ -29,3 +29,44 @@
     # Only self-employed farmers' losses offset other income
     # (7 U.S.C. 2014(d)(9), 7 CFR 273.11(a)(2)(ii)).
     snap_rental_income: 0
+
+- name: Case 3, only net rent managed at least 20 hours a week is earned.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NE, NE, NE, NE, NE]
+    age: [45, 45, 45, 45, 45]
+    meets_snap_work_requirements_person: [true, true, true, true, true]
+    rental_income:
+      2027: [12_000, 12_000, 12_000, -600, 12_000]
+    rental_management_hours_per_week:
+      2027: [19.99, 20, 20.01, 20, 20]
+    managed_rental_income:
+      2027: [12_000, 12_000, 4_800, 600, 15_000]
+    tanf: [0, 0, 0, 0, 0]
+  output:
+    # 12,000 / 12 = 1,000. Mixed rent splits into 4,800 / 12 and
+    # 7,200 / 12, with neither a second expense deduction nor a loss.
+    snap_rental_income: [1_000, 0, 600, 0, 0]
+    snap_earned_income: [0, 1_000, 400, 0, 1_000]
+    snap_unearned_income: [1_000, 0, 600, 0, 0]
+    snap_gross_income: [1_000, 1_000, 1_000, 0, 1_000]
+
+- name: Case 4, another household's managed rent of an earlier year leaves a blank answer blank.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [NE, NE]
+    age: [45, 45]
+    meets_snap_work_requirements_person: [true, true]
+    rental_income:
+      2027: [12_000, 12_000]
+    rental_management_hours_per_week:
+      2027: [20, 20]
+    managed_rental_income:
+      2026: [12_000, -1]
+    tanf: [0, 0]
+  output:
+    # The second person didn't answer, so the hours apply to all rent.
+    snap_rental_income: [0, 0]
+    snap_earned_income: [1_000, 1_000]

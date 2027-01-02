@@ -1,0 +1,316 @@
+# SSI counts wages as 42 U.S.C. 403(f)(5)(C) determines them (42 U.S.C.
+# 1382a(a)(1)(A)), and 42 U.S.C. 409(a)(2) leaves out what an employer pays under
+# a plan for its employees' medical expenses.
+
+- name: Case 1, premiums an S corporation pays for a shareholder are not earned income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      shareholder:
+        employment_income: {2026: 24_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+      employee:
+        employment_income: {2026: 24_000}
+    households:
+      household_1:
+        members: [shareholder]
+        state_code: {2026: TX}
+      household_2:
+        members: [employee]
+        state_code: {2026: TX}
+  output:
+    # (24,000 - 6,000) / 12 and 24,000 / 12.
+    medicaid_ltss_gross_earned_income: [1_500, 2_000]
+
+- name: Case 2, the checks that rebuild annual earned income leave out a shareholder's premiums, and Oklahoma's counts health savings account contributions.
+  # Counting the shareholders' premiums would flip each check.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ok_shareholder:
+        employment_income: {2026: 54_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_000
+      ok_employee:
+        employment_income: {2026: 54_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_000
+      ia_shareholder:
+        employment_income: {2026: 144_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      tx_shareholder:
+        employment_income: {2026: 72_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      tx_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      ok_1: {members: [ok_shareholder]}
+      ok_2: {members: [ok_employee]}
+      ia: {members: [ia_shareholder]}
+      tx: {members: [tx_shareholder, tx_spouse]}
+    households:
+      ok_1: {members: [ok_shareholder], state_code: {2026: OK}}
+      ok_2: {members: [ok_employee], state_code: {2026: OK}}
+      ia: {members: [ia_shareholder], state_code: {2026: IA}}
+      tx: {members: [tx_shareholder, tx_spouse], state_code: {2026: TX}}
+  output:
+    # 48,000 / 12, 48,000 / 12, 138,000 / 12 and 66,000 / 12. The list leaves the
+    # health savings account contributions out of this amount in every State.
+    medicaid_ltss_gross_earned_income: [4_000, 4_000, 11_500, 5_500, 0]
+    # A trust needs all of the month's income. OAC 317:35-5-42(b)(9)(A) doesn't
+    # count medical insurance secured through the employer, so 4,000 is all of
+    # the shareholder's. It counts wages before cafeteria plan deductions, so
+    # 4,000 is only part of the employee's 54,000 / 12 = 4,500.
+    ok_medicaid_ltss_income_trust_invalid: [false, true, false, false, false]
+    # The ceiling is 11,713.75. 144,000 / 12 is 12,000.
+    ia_medicaid_ltss_mait_invalid: [false, false, false, false, false]
+    # The couple limit is 2 x 3 x 994 = 5,964. 72,000 / 12 is 6,000. The model
+    # rebuilds a Texas couple's income here only alongside an Oklahoma household.
+    medicaid_ltss_assistance_unit_size: [1, 1, 1, 2, 2]
+
+- name: Case 3, Oklahoma's trust check counts health savings account contributions and dependent care benefits, and leaves out a shareholder's premiums, at the income ceiling too.
+  # OAC 317:35-5-42(b)(9)(A) counts wages "before deductions, such as" cafeteria
+  # plans. Medical insurance secured through the employer isn't countable.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hsa_full_deposit:
+        employment_income: {2026: 54_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_500
+      care_part_deposit:
+        employment_income: {2026: 54_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_000
+      care_full_deposit:
+        employment_income: {2026: 54_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 4_500
+      hsa_at_ceiling:
+        employment_income: {2026: 90_420}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 7_535
+      hsa_below_ceiling:
+        employment_income: {2026: 90_419.88}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 7_534.99
+      shareholder_at_ceiling:
+        employment_income: {2026: 96_420}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 7_535
+      shareholder_below_ceiling:
+        employment_income: {2026: 96_419.88}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+        medicaid_ltss_earned_income_deposited_to_qit: 7_534.99
+    marital_units:
+      hsa_full_deposit: {members: [hsa_full_deposit]}
+      care_part_deposit: {members: [care_part_deposit]}
+      care_full_deposit: {members: [care_full_deposit]}
+      hsa_at_ceiling: {members: [hsa_at_ceiling]}
+      hsa_below_ceiling: {members: [hsa_below_ceiling]}
+      shareholder_at_ceiling: {members: [shareholder_at_ceiling]}
+      shareholder_below_ceiling: {members: [shareholder_below_ceiling]}
+    households:
+      hsa_full_deposit: {members: [hsa_full_deposit], state_code: {2026: OK}}
+      care_part_deposit: {members: [care_part_deposit], state_code: {2026: OK}}
+      care_full_deposit: {members: [care_full_deposit], state_code: {2026: OK}}
+      hsa_at_ceiling: {members: [hsa_at_ceiling], state_code: {2026: OK}}
+      hsa_below_ceiling: {members: [hsa_below_ceiling], state_code: {2026: OK}}
+      shareholder_at_ceiling: {members: [shareholder_at_ceiling], state_code: {2026: OK}}
+      shareholder_below_ceiling: {members: [shareholder_below_ceiling], state_code: {2026: OK}}
+  output:
+    # 54,000 / 12 is 4,500: a deposit of 4,500 is all of it, 4,000 isn't. The
+    # trust's income must be below 7,535: 90,420 / 12 and (96,420 - 6,000) / 12
+    # are 7,535, and 12 cents a year less is 7,534.99.
+    ok_medicaid_ltss_income_trust_invalid: [false, true, false, true, false, true, false]
+
+- name: Case 4, Iowa's trust check leaves out health savings account contributions and dependent care benefits, as SSI does.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hsa:
+        employment_income: {2026: 144_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      care:
+        employment_income: {2026: 144_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      neither:
+        employment_income: {2026: 144_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      hsa_at_ceiling:
+        employment_income: {2026: 146_565}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      hsa_below_ceiling:
+        employment_income: {2026: 146_564.50}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      hsa: {members: [hsa]}
+      care: {members: [care]}
+      neither: {members: [neither]}
+      hsa_at_ceiling: {members: [hsa_at_ceiling]}
+      hsa_below_ceiling: {members: [hsa_below_ceiling]}
+    households:
+      hsa: {members: [hsa], state_code: {2026: IA}}
+      care: {members: [care], state_code: {2026: IA}}
+      neither: {members: [neither], state_code: {2026: IA}}
+      hsa_at_ceiling: {members: [hsa_at_ceiling], state_code: {2026: IA}}
+      hsa_below_ceiling: {members: [hsa_below_ceiling], state_code: {2026: IA}}
+  output:
+    # The ceiling is 11,713.75. 138,000 / 12 is 11,500 and 144,000 / 12 is
+    # 12,000. (146,565 - 6,000) / 12 is 11,713.75, and 50 cents a year less is
+    # below it.
+    ia_medicaid_ltss_mait_invalid: [false, false, true, true, false]
+
+- name: Case 5, Texas couples with amounts outside wages keep a couple budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hsa_worker:
+        employment_income: {2026: 72_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      hsa_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_worker:
+        employment_income: {2026: 72_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_worker:
+        employment_income: {2026: 72_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      hsa: {members: [hsa_worker, hsa_spouse]}
+      care: {members: [care_worker, care_spouse]}
+      premium: {members: [premium_worker, premium_spouse]}
+    households:
+      hsa: {members: [hsa_worker, hsa_spouse], state_code: {2026: TX}}
+      care: {members: [care_worker, care_spouse], state_code: {2026: TX}}
+      premium: {members: [premium_worker, premium_spouse], state_code: {2026: TX}}
+  output:
+    # Each couple has (72,000 - 6,000) / 12 = 5,500, below 2 x 3 x 994 = 5,964.
+    medicaid_ltss_assistance_unit_size: [2, 2, 2, 2, 2, 2]
+
+- name: Case 6, the same Texas couples keep it before an Oklahoma household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hsa_worker:
+        employment_income: {2026: 72_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      hsa_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_worker:
+        employment_income: {2026: 72_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_worker:
+        employment_income: {2026: 72_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      oklahoman:
+        employment_income: {2026: 24_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+    marital_units:
+      hsa: {members: [hsa_worker, hsa_spouse]}
+      care: {members: [care_worker, care_spouse]}
+      premium: {members: [premium_worker, premium_spouse]}
+      ok: {members: [oklahoman]}
+    households:
+      hsa: {members: [hsa_worker, hsa_spouse], state_code: {2026: TX}}
+      care: {members: [care_worker, care_spouse], state_code: {2026: TX}}
+      premium: {members: [premium_worker, premium_spouse], state_code: {2026: TX}}
+      ok: {members: [oklahoman], state_code: {2026: OK}}
+  output:
+    # Each couple has (72,000 - 6,000) / 12 = 5,500, below 2 x 3 x 994 = 5,964.
+    medicaid_ltss_assistance_unit_size: [2, 2, 2, 2, 2, 2, 1]
+
+- name: Case 7, the same Texas couples keep it after an Oklahoma household.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      oklahoman:
+        employment_income: {2026: 24_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 1
+      hsa_worker:
+        employment_income: {2026: 72_000}
+        health_savings_account_payroll_contributions: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      hsa_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_worker:
+        employment_income: {2026: 72_000}
+        dependent_care_employer_benefits: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      care_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_worker:
+        employment_income: {2026: 72_000}
+        s_corp_shareholder_health_insurance_premiums: {2026: 6_000}
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+      premium_spouse:
+        medicaid_ltss_non_delaware_assistance_unit_size: 2
+        medicaid_ltss_individual_countable_resources: 1_000
+    marital_units:
+      ok: {members: [oklahoman]}
+      hsa: {members: [hsa_worker, hsa_spouse]}
+      care: {members: [care_worker, care_spouse]}
+      premium: {members: [premium_worker, premium_spouse]}
+    households:
+      ok: {members: [oklahoman], state_code: {2026: OK}}
+      hsa: {members: [hsa_worker, hsa_spouse], state_code: {2026: TX}}
+      care: {members: [care_worker, care_spouse], state_code: {2026: TX}}
+      premium: {members: [premium_worker, premium_spouse], state_code: {2026: TX}}
+  output:
+    # Each couple has (72,000 - 6,000) / 12 = 5,500, below 2 x 3 x 994 = 5,964.
+    medicaid_ltss_assistance_unit_size: [1, 2, 2, 2, 2, 2, 2]

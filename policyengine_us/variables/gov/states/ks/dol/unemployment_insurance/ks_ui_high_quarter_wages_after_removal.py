@@ -9,8 +9,9 @@ class ks_ui_high_quarter_wages_after_removal(Variable):
     ks_ui says which wages to take out.
 
     Used only for a claimant who falls short of ks_ui_meets_requalifying_test.
-    Left at zero, that claimant gets nothing. If the law takes nothing away,
-    enter the amount in ks_ui_high_quarter_wages here too.
+    Left at zero, it counts as blank. The model then works it out if the other
+    entries settle what the claim pays, as ks_ui explains, and otherwise refuses the
+    claim.
 
     For a claim that continues past January 1, enter the same amount again for
     the new year. Left out, it grows with incomes, and so can the weekly
@@ -20,6 +21,8 @@ class ks_ui_high_quarter_wages_after_removal(Variable):
     """
 
     value_type = float
+    # Keeps every cent: single precision loses some above $131,072.
+    dtype = np.float64
     entity = Person
     label = "Kansas UI highest quarter of the wages left after the law removes some"
     unit = USD

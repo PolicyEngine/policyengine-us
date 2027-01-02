@@ -32,10 +32,9 @@ def unit_income(spm_unit, period, parameters, source):
     # Arkansas, where it is the month's own grant (see tanf_income_this_month). 7 CFR
     # 273.10(c)(2)(i) counts income "only in the month it is expected to be received".
     amount = tanf_income_this_month(spm_unit, period, parameters)
-    # The grants in MONTHLY_GRANTS can change during the year, so count the month's own
-    # grant. Other states keep the twelfth, and so does a year's total that was entered
-    # or that a reform changed. A CalWORKs unit that counts an adult whom the manual
-    # leaves out keeps the twelfth too (see ca_tanf_has_other_adult).
+    # Count each month's payable CalWORKs grant even when the unit includes
+    # another adult. Keep the twelfth for an entered annual total or a reform
+    # that changes the payment. Other states keep their usual treatment.
     year = period.this_year
     simulation = spm_unit.simulation
     if any(
@@ -49,8 +48,9 @@ def unit_income(spm_unit, period, parameters, source):
             continue
         state_grants = add(spm_unit, year, [monthly_grant]) * takes_up
         is_state_total = is_calculated(spm_unit("tanf", year), state_grants)
-        by_month = is_state_total & ~spm_unit("ca_tanf_has_other_adult", year)
-        amount = where(by_month, spm_unit(monthly_grant, period) * takes_up, amount)
+        amount = where(
+            is_state_total, spm_unit(monthly_grant, period) * takes_up, amount
+        )
     return amount
 
 

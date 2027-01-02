@@ -1,0 +1,391 @@
+# He-C 6910.07(j) and 6910.10(g)(3): two adults who share a child are one assistance
+# group, and both need an activity. The mother earns $30,000, under the guideline for
+# four ($32,150, from July $33,000), so there is no fee. $280 x 52 = $14,560.
+
+- name: An idle partner who shares a child without care with the mother fails the activity test
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner: {age: 36, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, partner, younger]}
+    tax_units:
+      first: {members: [mother, child, younger]}
+      second: {members: [partner]}
+    households:
+      home: {members: [mother, child, partner, younger], state_code: NH}
+  output:
+    # The partner has no activity.
+    nh_ccap: 0
+
+- name: An idle partner who shares a child fails the activity test in 2024
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner: {age: 36, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, partner, younger]}
+    tax_units:
+      first: {members: [mother, child, younger]}
+      second: {members: [partner]}
+    households:
+      home: {members: [mother, child, partner, younger], state_code: NH}
+  output:
+    # The partner has no activity.
+    nh_ccap: 0
+
+- name: A partner who shares a child works 12 hours
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner: {age: 36, person_id: 3, employment_income: 8000, weekly_hours_worked_before_lsr: 12}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, partner, younger]}
+    tax_units:
+      first: {members: [mother, child, younger]}
+      second: {members: [partner]}
+    households:
+      home: {members: [mother, child, partner, younger], state_code: NH}
+  output:
+    # $38,000 lies over 100% and under 138% of the guideline, so $5 a week. Form 2533:
+    # ($108.39 - $5) x 52 = $5,376.28.
+    nh_ccap: 5_376.28
+
+- name: A partner who shares a child works 40 hours
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner: {age: 36, person_id: 3, employment_income: 8000, weekly_hours_worked_before_lsr: 40}
+      younger: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      partner: {members: [partner]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, partner, younger]}
+    tax_units:
+      first: {members: [mother, child, younger]}
+      second: {members: [partner]}
+    households:
+      home: {members: [mother, child, partner, younger], state_code: NH}
+  output:
+    # ($280 - $5) x 52 = $14,300.
+    nh_ccap: 14_300
+
+- name: A shared child of 17 makes one assistance group and one of 18 doesn't
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother1: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner1: {age: 36, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger1: {age: 17, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      mother2: {age: 36, person_id: 11, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 12, parent_1_id: 11, parent_2_id: 109, is_tax_unit_dependent: true}
+      partner2: {age: 36, person_id: 13, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger2: {age: 18, person_id: 14, parent_1_id: 11, parent_2_id: 13, is_tax_unit_dependent: true}
+    marital_units:
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      partner1: {members: [partner1]}
+      younger1: {members: [younger1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      partner2: {members: [partner2]}
+      younger2: {members: [younger2]}
+    spm_units:
+      minor: {members: [mother1, child1, partner1, younger1]}
+      adult: {members: [mother2, child2, partner2, younger2]}
+    tax_units:
+      first1: {members: [mother1, child1, younger1]}
+      second1: {members: [partner1]}
+      first2: {members: [mother2, child2, younger2]}
+      second2: {members: [partner2]}
+    households:
+      minor: {members: [mother1, child1, partner1, younger1], state_code: NH}
+      adult: {members: [mother2, child2, partner2, younger2], state_code: NH}
+  output:
+    # He-C 6910.10(g)(1)(a) counts children under 18. $280 x 52 for the second home.
+    nh_ccap: [0, 14_560]
+
+- name: A partner with a shared child beside a partner without one
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother1: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner1: {age: 36, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger1: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      mother2: {age: 36, person_id: 11, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 12, parent_1_id: 11, parent_2_id: 109, is_tax_unit_dependent: true}
+      partner2: {age: 36, person_id: 13, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger2: {age: 2, person_id: 14, parent_1_id: 11, parent_2_id: 108, is_tax_unit_dependent: true}
+    marital_units:
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      partner1: {members: [partner1]}
+      younger1: {members: [younger1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      partner2: {members: [partner2]}
+      younger2: {members: [younger2]}
+    spm_units:
+      shared: {members: [mother1, child1, partner1, younger1]}
+      own: {members: [mother2, child2, partner2, younger2]}
+    tax_units:
+      first1: {members: [mother1, child1, younger1]}
+      second1: {members: [partner1]}
+      first2: {members: [mother2, child2, younger2]}
+      second2: {members: [partner2]}
+    households:
+      shared: {members: [mother1, child1, partner1, younger1], state_code: NH}
+      own: {members: [mother2, child2, partner2, younger2], state_code: NH}
+  output:
+    # The second partner is nobody's parent. $280 x 52 for that home.
+    nh_ccap: [0, 14_560]
+
+- name: A partner without a shared child beside a partner with one
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother2: {age: 36, person_id: 11, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 12, parent_1_id: 11, parent_2_id: 109, is_tax_unit_dependent: true}
+      partner2: {age: 36, person_id: 13, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger2: {age: 2, person_id: 14, parent_1_id: 11, parent_2_id: 108, is_tax_unit_dependent: true}
+      mother1: {age: 36, person_id: 1, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+      partner1: {age: 36, person_id: 3, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      younger1: {age: 2, person_id: 4, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+    marital_units:
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      partner2: {members: [partner2]}
+      younger2: {members: [younger2]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      partner1: {members: [partner1]}
+      younger1: {members: [younger1]}
+    spm_units:
+      own: {members: [mother2, child2, partner2, younger2]}
+      shared: {members: [mother1, child1, partner1, younger1]}
+    tax_units:
+      first2: {members: [mother2, child2, younger2]}
+      second2: {members: [partner2]}
+      first1: {members: [mother1, child1, younger1]}
+      second1: {members: [partner1]}
+    households:
+      own: {members: [mother2, child2, partner2, younger2], state_code: NH}
+      shared: {members: [mother1, child1, partner1, younger1], state_code: NH}
+  output:
+    # The first partner is nobody's parent. $280 x 52 for that home.
+    nh_ccap: [14_560, 0]
+
+# He-C 6910.16(a)(4): hours of class count. The child names both parents, and one is the
+# other's dependent. $36,000 lies over 100% and under 138% of the guideline for three
+# ($26,650, from July $27,320), so $5 a week. ($280 - $5) x 52 = $14,300.
+
+- name: A second parent in full-time college keeps the worker's full-time week
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+    marital_units:
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    spm_units:
+      home: {members: [worker, baby, second]}
+    tax_units:
+      home: {members: [worker, baby, second]}
+    households:
+      home: {members: [worker, baby, second], state_code: NH}
+  output:
+    nh_ccap: 14_300
+
+- name: A second parent with a disability keeps the worker's full-time week
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, is_disabled: true, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+    marital_units:
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    spm_units:
+      home: {members: [worker, baby, second]}
+    tax_units:
+      home: {members: [worker, baby, second]}
+    households:
+      home: {members: [worker, baby, second], state_code: NH}
+  output:
+    nh_ccap: 14_300
+
+- name: A second parent without work or study fails the activity test
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+    marital_units:
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    spm_units:
+      home: {members: [worker, baby, second]}
+    tax_units:
+      home: {members: [worker, baby, second]}
+    households:
+      home: {members: [worker, baby, second], state_code: NH}
+  output:
+    nh_ccap: 0
+
+- name: The worker's 12 hours still set the week beside a parent in college
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 12}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+    marital_units:
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    spm_units:
+      home: {members: [worker, baby, second]}
+    tax_units:
+      home: {members: [worker, baby, second]}
+    households:
+      home: {members: [worker, baby, second], state_code: NH}
+  output:
+    # ($108.39 - $5) x 52 = $5,376.28.
+    nh_ccap: 5_376.28
+
+- name: Another family's school answer comes after the parent in college
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+      solo: {age: 40, person_id: 21, employment_income: 86000, weekly_hours_worked_before_lsr: 40, is_full_time_student: false}
+      solo_child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 22, parent_1_id: 21, parent_2_id: 99, is_tax_unit_dependent: true}
+      pupil: {age: 19, person_id: 23, parent_1_id: 21, parent_2_id: 98, is_full_time_student: true, is_in_secondary_school: true, is_tax_unit_dependent: true}
+    marital_units:
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+      solo: {members: [solo]}
+      solo_child: {members: [solo_child]}
+      pupil: {members: [pupil]}
+    spm_units:
+      college: {members: [worker, baby, second]}
+      school: {members: [solo, solo_child, pupil]}
+    tax_units:
+      college: {members: [worker, baby, second]}
+      school: {members: [solo, solo_child, pupil]}
+    households:
+      college: {members: [worker, baby, second], state_code: NH}
+      school: {members: [solo, solo_child, pupil], state_code: NH}
+  output:
+    # The other home: $14,560 - $86,000 x 7% x 52 / 51.96 = $8,535.37.
+    nh_ccap: [14_300, 8_535.37]
+
+- name: Another family's school answer comes before the parent in college
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      solo: {age: 40, person_id: 21, employment_income: 86000, weekly_hours_worked_before_lsr: 40, is_full_time_student: false}
+      solo_child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 22, parent_1_id: 21, parent_2_id: 99, is_tax_unit_dependent: true}
+      pupil: {age: 19, person_id: 23, parent_1_id: 21, parent_2_id: 98, is_full_time_student: true, is_in_secondary_school: true, is_tax_unit_dependent: true}
+      worker: {age: 31, person_id: 1, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      baby: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true}
+      second: {age: 28, person_id: 3, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+    marital_units:
+      solo: {members: [solo]}
+      solo_child: {members: [solo_child]}
+      pupil: {members: [pupil]}
+      worker: {members: [worker]}
+      baby: {members: [baby]}
+      second: {members: [second]}
+    spm_units:
+      school: {members: [solo, solo_child, pupil]}
+      college: {members: [worker, baby, second]}
+    tax_units:
+      school: {members: [solo, solo_child, pupil]}
+      college: {members: [worker, baby, second]}
+    households:
+      school: {members: [solo, solo_child, pupil], state_code: NH}
+      college: {members: [worker, baby, second], state_code: NH}
+  output:
+    # The other home: $14,560 - $86,000 x 7% x 52 / 51.96 = $8,535.37.
+    nh_ccap: [8_535.37, 14_300]
+
+# A pupil of 17 lives with her own mother, who files the return.
+
+- name: A mother of 17 in school gets full-time care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      grandmother: {age: 45, person_id: 3, employment_income: 36000, weekly_hours_worked_before_lsr: 40}
+      pupil: {age: 17, person_id: 1, parent_1_id: 3, weekly_hours_worked_before_lsr: 0, is_tax_unit_dependent: true}
+      toddler: {age: 2, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560, person_id: 2, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      pupil: {members: [pupil]}
+      toddler: {members: [toddler]}
+    spm_units:
+      home: {members: [grandmother, pupil, toddler]}
+    tax_units:
+      home: {members: [grandmother, pupil, toddler]}
+    households:
+      home: {members: [grandmother, pupil, toddler], state_code: NH}
+  output:
+    # He-C 6910.06(c)(1) leaves out the grandmother's income, so there is no fee. The
+    # charge of $280 is below the toddler rate of $317.26. $280 x 52.
+    nh_ccap: 14_560

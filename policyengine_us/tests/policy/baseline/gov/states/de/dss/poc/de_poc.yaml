@@ -1488,7 +1488,7 @@
     de_poc: {2024-06: 790, 2024-07: 895}
     de_poc_payment_above_bill: {2024-06: 0, 2024-07: 105}
 
-- name: A sibling's charge stops reducing the balance at nineteen.
+- name: A disabled sibling's bill leaves nothing for the four-year-old at eighteen, nineteen or twenty.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1569,8 +1569,8 @@
       family2: {members: [parent_2, child1_2, child2_2, child3_2], state_code: DE}
       family3: {members: [parent_3, child1_3, child2_3, child3_3], state_code: DE}
   output:
-    # No balance at eighteen. At nineteen and twenty the full 13,591.50 applies.
-    de_poc: [0, 13591.50, 13591.50]
+    # At each age the sibling's own care leaves 12,000 - 12,000 = 0.
+    de_poc: [0, 0, 0]
 
 - name: One hour identifies a second bill at the part-time rate.
   period: 2025

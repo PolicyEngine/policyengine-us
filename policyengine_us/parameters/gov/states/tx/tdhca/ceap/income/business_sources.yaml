@@ -1,0 +1,14 @@
+description: Texas counts positive net receipts from each of these businesses under the Comprehensive Energy Assistance Program.
+values:
+  2023-10-01:
+    - sstb_self_employment_income
+
+metadata:
+  unit: list
+  period: year
+  label: Texas CEAP business profit sources
+  reference:
+    - title: "Texas LIHEAP State Plan FY 2026, Sections 1.8-1.9 #page 8-9"
+      href: https://www.tdhca.texas.gov/sites/default/files/community-affairs/docs/26-LIHEAP-Plan-Amend1.pdf#page=8
+    - title: 10 Tex. Admin. Code § 6.4(c)-(d) - Income Determination
+      href: https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-4

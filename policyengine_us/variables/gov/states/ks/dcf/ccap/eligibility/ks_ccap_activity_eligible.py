@@ -1,5 +1,11 @@
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    is_enrolled,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
@@ -131,7 +137,7 @@ class ks_ccap_activity_eligible(Variable):
             (period.start >= instant("2021-07-01"))
             & parent
             & pupil
-            & (person("age_in_month", period) < eligibility.teen_parent_age_limit)
+            & (each_age_in_month(person, period) < eligibility.teen_parent_age_limit)
         )
 
         # KEESM 2835(3) asks no 20 hours of an adult with a documented
@@ -148,6 +154,4 @@ class ks_ccap_activity_eligible(Variable):
         no_ineligible_caretaker = (
             spm_unit.sum(tested & ~working & ~teen_parent & ~excused) == 0
         )
-        return spm_unit("is_tanf_enrolled", period) | (
-            has_caretaker & no_ineligible_caretaker
-        )
+        return is_enrolled(spm_unit, period) | (has_caretaker & no_ineligible_caretaker)

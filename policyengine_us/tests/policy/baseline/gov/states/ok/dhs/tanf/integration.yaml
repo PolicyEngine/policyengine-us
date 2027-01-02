@@ -1,7 +1,7 @@
 # Integration tests for Oklahoma TANF - full pipeline testing
 # Tests realistic family scenarios with complete eligibility and benefit calculations
 # OAC 340:10: https://www.law.cornell.edu/regulations/oklahoma/title-340/chapter-10
-# Note: Work expense based on hours: $120 (<30 hrs), $240 (30+ hrs)
+# The $240 expense starts at 30 hours, or 20 for caretakers of children under six.
 # Note: Minimum benefit is $10 - benefits below this are not issued
 
 - name: Scenario 1 - Single parent with 2 children, no income - full benefit
@@ -41,8 +41,7 @@
     ok_tanf: 292
 
 - name: Scenario 2 - Family of 3 with $700 monthly earnings (part-time)
-  # Standard earned income calculation with $120 work expense (<30 hrs)
-  # Benefits below $10 are not issued
+  # Instructions to Staff 3 includes applicants with a child under six.
   period: 2024-01
   absolute_error_margin: 0.5
   input:
@@ -50,7 +49,7 @@
       person1:
         age: 28
         employment_income_before_lsr: 8_400  # $700/month
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 4
         is_in_k12_school: true
@@ -69,18 +68,14 @@
   output:
     # Family size: 3
     # Monthly gross earned income: $700
-    # Work expense deduction: $120 (<30 hrs)
-    # After work expense: $700 - $120 = $580
-    # 50% disregard: $580 * 0.50 = $290
-    # Countable earned income: $290
+    # Children aged 4 and 2 at 20 hours: ($700 - $240) / 2 = $230.
     # Payment standard (family of 3): $292
-    # Calculated benefit: $292 - $290 = $2
-    # But $2 < $10 minimum, so no payment issued
+    # Benefit: $292 - $230 = $62, above the $10 minimum.
     is_person_demographic_tanf_eligible: [false, true, true]
     ok_tanf_eligible: true
-    ok_tanf_countable_income: 290
+    ok_tanf_countable_income: 230
     ok_tanf_payment_standard: 292
-    ok_tanf: 0
+    ok_tanf: 62
 
 - name: Scenario 3 - Single parent with one child, $500 monthly earnings (part-time)
   # Family of 2, uses $120 work expense (<30 hrs)
@@ -167,7 +162,7 @@
       person1:
         age: 32
         employment_income_before_lsr: 14_280  # $1,190/month - just under $1,193 limit
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 7
         is_in_k12_school: true
@@ -189,16 +184,13 @@
     # Monthly gross income: $1,190
     # Max gross income limit (185% of $645): $1,193
     # Just under the limit, so gross income passes.
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $1,190 - $120 = $1,070
-    # 50% disregard: $1,070 * 0.50 = $535
-    # Countable earned income: $535
+    # Child aged 5 at 20 hours: ($1,190 - $240) / 2 = $475.
     # Payment standard: $292
-    # $535 is above $292, so the applicant is ineligible and receives $0.
+    # $475 is above $292, so the applicant is ineligible and receives $0.
     is_person_demographic_tanf_eligible: [false, true, true]
     ok_tanf_income_eligible: false
     ok_tanf_eligible: false
-    ok_tanf_countable_income: 535
+    ok_tanf_countable_income: 475
     ok_tanf: 0
 
 - name: Scenario 6 - Combined earned and unearned income (part-time)
@@ -211,7 +203,7 @@
         age: 29
         employment_income_before_lsr: 4_800  # $400/month earned
         child_support_received: 1_200  # $100/month unearned
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 4
         is_in_k12_school: true
@@ -229,18 +221,14 @@
     # Family size: 2
     # Monthly gross earned: $400, unearned: $100
     # Total gross: $500 (under $923 limit)
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $400 - $120 = $280
-    # 50% disregard: $280 * 0.50 = $140
-    # Countable earned: $140
-    # Countable income: $140 + $100 = $240
+    # Child aged 4 at 20 hours: ($400 - $240) / 2 + $100 = $180.
     # Payment standard (family of 2): $225
-    # $240 is above $225, so the applicant is ineligible and receives $0.
+    # $180 passes the net test. Benefit: $225 - $180 = $45.
     is_person_demographic_tanf_eligible: [false, true]
-    ok_tanf_eligible: false
-    ok_tanf_countable_income: 240
+    ok_tanf_eligible: true
+    ok_tanf_countable_income: 180
     ok_tanf_payment_standard: 225
-    ok_tanf: 0
+    ok_tanf: 45
 
 - name: Scenario 7 - Large family of 5, partial benefit (part-time)
   # Tests larger family size payment standard
@@ -251,7 +239,7 @@
       person1:
         age: 38
         employment_income_before_lsr: 9_600  # $800/month
-        weekly_hours_worked_before_lsr: 20  # <30 hrs = $120 deduction
+        weekly_hours_worked_before_lsr: 20
       person2:
         age: 36
       person3:
@@ -278,18 +266,15 @@
     # Monthly gross income: $800
     # Max gross income limit (185% of $933): $1,726
     # Under limit, eligible
-    # Work expense: $120 (<30 hrs)
-    # After work expense: $800 - $120 = $680
-    # 50% disregard: $680 * 0.50 = $340
-    # Countable earned: $340
+    # Child aged 5 at 20 hours: ($800 - $240) / 2 = $280.
     # Payment standard (family of 5): $422
-    # Benefit: $422 - $340 = $82 (>= $10 minimum)
+    # Benefit: $422 - $280 = $142 (>= $10 minimum)
     is_person_demographic_tanf_eligible: [false, false, true, true, true]
     ok_tanf_income_eligible: true
     ok_tanf_eligible: true
-    ok_tanf_countable_income: 340
+    ok_tanf_countable_income: 280
     ok_tanf_payment_standard: 422
-    ok_tanf: 82
+    ok_tanf: 142
 
 - name: Full-time dependent student's earnings do not reduce the grant
   period: 2026-07
@@ -664,3 +649,347 @@
     ok_tanf_dependent_care_deduction: 525
     ok_tanf_countable_income: 405
     ok_tanf: 139
+
+- name: A spouse on the return rules out the grandparent on a separate return
+  period: 2026
+  input:
+    people:
+      father_age16: {age: 22, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse_age16: {age: 16, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      baby_age16: {age: 0, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      grandma_age16: {age: 50, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      father_age17: {age: 22, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse_age17: {age: 17, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      baby_age17: {age: 0, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      grandma_age17: {age: 50, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      father_age18: {age: 22, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse_age18: {age: 18, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+      baby_age18: {age: 0, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      grandma_age18: {age: 50, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    tax_units:
+      grandma_age16: {members: [grandma_age16]}
+      age16: {members: [father_age16, spouse_age16, baby_age16]}
+      grandma_age17: {members: [grandma_age17]}
+      age17: {members: [father_age17, spouse_age17, baby_age17]}
+      grandma_age18: {members: [grandma_age18]}
+      age18: {members: [father_age18, spouse_age18, baby_age18]}
+    families:
+      age16: {members: [father_age16, spouse_age16, baby_age16, grandma_age16], is_married: true}
+      age17: {members: [father_age17, spouse_age17, baby_age17, grandma_age17], is_married: true}
+      age18: {members: [father_age18, spouse_age18, baby_age18, grandma_age18], is_married: true}
+    spm_units:
+      age16: {members: [father_age16, spouse_age16, baby_age16, grandma_age16]}
+      age17: {members: [father_age17, spouse_age17, baby_age17, grandma_age17]}
+      age18: {members: [father_age18, spouse_age18, baby_age18, grandma_age18]}
+    households:
+      age16: {members: [father_age16, spouse_age16, baby_age16, grandma_age16], state_code: OK}
+      age17: {members: [father_age17, spouse_age17, baby_age17, grandma_age17], state_code: OK}
+      age18: {members: [father_age18, spouse_age18, baby_age18, grandma_age18], state_code: OK}
+  output:
+    # The grandmother’s ($1,800 - $120) / 2 - $398 = $442 is unrelated. Each couple gets $292 * 12.
+    ok_tanf: [3504, 3504, 3504]
+
+- name: A stepparent contributes income while an excluded spouse cannot qualify by pregnancy
+  period: 2026
+  input:
+    people:
+      parent_married: {age: 35}
+      child_married: {age: 5}
+      step_married: {age: 41, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600}
+      head_pregnancy: {age: 32}
+      spouse_pregnancy: {age: 30, receives_ssi: true, is_pregnant: true}
+      parent_ssi: {age: 35}
+      child_ssi: {age: 8, receives_ssi: true}
+    tax_units:
+      step_married: {members: [step_married]}
+      married: {members: [parent_married, child_married]}
+      pregnancy: {members: [head_pregnancy, spouse_pregnancy]}
+      ssi: {members: [parent_ssi, child_ssi]}
+    families:
+      married: {members: [parent_married, child_married, step_married], is_married: true}
+      pregnancy: {members: [head_pregnancy, spouse_pregnancy], is_married: true}
+      ssi: {members: [parent_ssi, child_ssi], is_married: false}
+    spm_units:
+      married: {members: [parent_married, child_married, step_married]}
+      pregnancy: {members: [head_pregnancy, spouse_pregnancy]}
+      ssi: {members: [parent_ssi, child_ssi]}
+    households:
+      married: {members: [parent_married, child_married, step_married], state_code: OK}
+      pregnancy: {members: [head_pregnancy, spouse_pregnancy], state_code: OK}
+      ssi: {members: [parent_ssi, child_ssi], state_code: OK}
+  output:
+    # The stepparent’s $442 exceeds $225. SSI excludes the pregnant spouse, but a child on SSI qualifies a parent for $180 * 12.
+    ok_tanf: [0, 0, 2160]
+
+- name: Outside income overrides apply only to the reporting family
+  period: 2026
+  input:
+    people:
+      parent_missing: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_missing: {age: 8}
+      step_missing: {age: 41, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600}
+      parent_zero: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_zero: {age: 8}
+      step_zero: {age: 41, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600}
+      parent_entered: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_entered: {age: 8}
+      step_entered: {age: 41, ok_tanf_adult_outside_case: true, employment_income_before_lsr: 21600}
+      parent_lower: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 6000}, weekly_hours_worked_before_lsr: 10}
+      child_lower: {age: 8}
+    tax_units:
+      step_missing: {members: [step_missing]}
+      missing: {members: [parent_missing, child_missing]}
+      step_zero: {members: [step_zero]}
+      zero: {members: [parent_zero, child_zero]}
+      step_entered: {members: [step_entered]}
+      entered: {members: [parent_entered, child_entered]}
+      lower: {members: [parent_lower, child_lower]}
+    families:
+      missing: {members: [parent_missing, child_missing, step_missing], is_married: true}
+      zero: {members: [parent_zero, child_zero, step_zero], is_married: true}
+      entered: {members: [parent_entered, child_entered, step_entered], is_married: true}
+      lower: {members: [parent_lower, child_lower], is_married: false}
+    spm_units:
+      missing: {members: [parent_missing, child_missing, step_missing], receives_tanf: {2025: true, 2026: true}}
+      zero: {members: [parent_zero, child_zero, step_zero], receives_tanf: {2025: true, 2026: true}, ok_tanf_income_from_outside_case: 0}
+      entered: {members: [parent_entered, child_entered, step_entered], receives_tanf: {2025: true, 2026: true}, ok_tanf_income_from_outside_case: 420}
+      lower: {members: [parent_lower, child_lower], receives_tanf: {2025: true, 2026: true}, ok_tanf_income_from_outside_case: 420}
+    households:
+      missing: {members: [parent_missing, child_missing, step_missing], state_code: OK}
+      zero: {members: [parent_zero, child_zero, step_zero], state_code: OK}
+      entered: {members: [parent_entered, child_entered, step_entered], state_code: OK}
+      lower: {members: [parent_lower, child_lower], state_code: OK}
+  output:
+    # $900 + $442 and $900 + $35 exceed $923.15. With $0, ($900 - $120) / 2 = $390 exceeds $225, giving 3 * $225.
+    # ($500 - $120) / 2 + $35 = $225 gives 3 * ($225 - $35).
+    ok_tanf: [0, 675, 0, 570]
+
+- name: Subsidized Employment Program wages omitted after the three months
+  period: 2026
+  input:
+    people:
+      parent_smallordinary: {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25}
+      child1_smallordinary: {age: 3}
+      parent_largeordinary: {age: 40, employment_income_before_lsr: 25200, weekly_hours_worked_before_lsr: 40}
+      child1_largeordinary: {age: 3, pre_subsidy_childcare_expenses: 2100}
+      child2_largeordinary: {age: 4, pre_subsidy_childcare_expenses: 2100}
+      child3_largeordinary: {age: 5, pre_subsidy_childcare_expenses: 2100}
+      child4_largeordinary: {age: 7}
+      child5_largeordinary: {age: 8}
+      child6_largeordinary: {age: 9}
+    tax_units:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary]}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary]}
+    families:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], is_married: false}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], is_married: false}
+    spm_units:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], receives_tanf: true, ok_tanf_temporary_disregard_eligible: false}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], receives_tanf: true,
+  ok_tanf_temporary_disregard_eligible: false, childcare_expenses: 6300}
+    households:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], state_code: OK}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], state_code: OK}
+  output:
+    # $500 - $240 = $260 exceeds $225. Ordinary wages give ($225 - $130) * 12.
+    # $2,100 - $240 = $1,860 exceeds $544. Ordinary wages give ($544 - $930 + $525) * 12.
+    ok_tanf: [1140, 1668]
+
+- name: Subsidized Employment Program wages zero after the three months
+  period: 2026
+  input:
+    people:
+      parent_smallordinary: {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25, ok_tanf_subsidized_employment_wages: 0}
+      child1_smallordinary: {age: 3, ok_tanf_subsidized_employment_wages: 0}
+      parent_largeordinary: {age: 40, employment_income_before_lsr: 25200, weekly_hours_worked_before_lsr: 40, ok_tanf_subsidized_employment_wages: 0}
+      child1_largeordinary: {age: 3, pre_subsidy_childcare_expenses: 2100, ok_tanf_subsidized_employment_wages: 0}
+      child2_largeordinary: {age: 4, pre_subsidy_childcare_expenses: 2100, ok_tanf_subsidized_employment_wages: 0}
+      child3_largeordinary: {age: 5, pre_subsidy_childcare_expenses: 2100, ok_tanf_subsidized_employment_wages: 0}
+      child4_largeordinary: {age: 7, ok_tanf_subsidized_employment_wages: 0}
+      child5_largeordinary: {age: 8, ok_tanf_subsidized_employment_wages: 0}
+      child6_largeordinary: {age: 9, ok_tanf_subsidized_employment_wages: 0}
+    tax_units:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary]}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary]}
+    families:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], is_married: false}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], is_married: false}
+    spm_units:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], receives_tanf: true, ok_tanf_temporary_disregard_eligible: false}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], receives_tanf: true,
+  ok_tanf_temporary_disregard_eligible: false, childcare_expenses: 6300}
+    households:
+      smallordinary: {members: [parent_smallordinary, child1_smallordinary], state_code: OK}
+      largeordinary: {members: [parent_largeordinary, child1_largeordinary, child2_largeordinary, child3_largeordinary, child4_largeordinary, child5_largeordinary, child6_largeordinary], state_code: OK}
+  output:
+    # $500 - $240 = $260 exceeds $225. Ordinary wages give ($225 - $130) * 12.
+    # $2,100 - $240 = $1,860 exceeds $544. Ordinary wages give ($544 - $930 + $525) * 12.
+    ok_tanf: [1140, 1668]
+
+- name: Subsidized Employment Program wages program after the three months
+  period: 2026
+  input:
+    people:
+      parent_smallprogram: {age: 30, employment_income_before_lsr: 6000, weekly_hours_worked_before_lsr: 25, ok_tanf_subsidized_employment_wages: 6000}
+      child1_smallprogram: {age: 3}
+      parent_largeprogram: {age: 40, employment_income_before_lsr: 25200, weekly_hours_worked_before_lsr: 40, ok_tanf_subsidized_employment_wages: 25200}
+      child1_largeprogram: {age: 3, pre_subsidy_childcare_expenses: 2100}
+      child2_largeprogram: {age: 4, pre_subsidy_childcare_expenses: 2100}
+      child3_largeprogram: {age: 5, pre_subsidy_childcare_expenses: 2100}
+      child4_largeprogram: {age: 7}
+      child5_largeprogram: {age: 8}
+      child6_largeprogram: {age: 9}
+    tax_units:
+      smallprogram: {members: [parent_smallprogram, child1_smallprogram]}
+      largeprogram: {members: [parent_largeprogram, child1_largeprogram, child2_largeprogram, child3_largeprogram, child4_largeprogram, child5_largeprogram, child6_largeprogram]}
+    families:
+      smallprogram: {members: [parent_smallprogram, child1_smallprogram], is_married: false}
+      largeprogram: {members: [parent_largeprogram, child1_largeprogram, child2_largeprogram, child3_largeprogram, child4_largeprogram, child5_largeprogram, child6_largeprogram], is_married: false}
+    spm_units:
+      smallprogram: {members: [parent_smallprogram, child1_smallprogram], receives_tanf: true, ok_tanf_temporary_disregard_eligible: false}
+      largeprogram: {members: [parent_largeprogram, child1_largeprogram, child2_largeprogram, child3_largeprogram, child4_largeprogram, child5_largeprogram, child6_largeprogram], receives_tanf: true, ok_tanf_temporary_disregard_eligible: false,
+  childcare_expenses: 6300}
+    households:
+      smallprogram: {members: [parent_smallprogram, child1_smallprogram], state_code: OK}
+      largeprogram: {members: [parent_largeprogram, child1_largeprogram, child2_largeprogram, child3_largeprogram, child4_largeprogram, child5_largeprogram, child6_largeprogram], state_code: OK}
+  output:
+    # $500 - $240 = $260 exceeds $225. Ordinary wages give ($225 - $130) * 12.
+    # $2,100 - $240 = $1,860 exceeds $544. Ordinary wages give ($544 - $930 + $525) * 12.
+    ok_tanf: [0, 0]
+
+- name: Family bills beside another family reporting a net amount
+  period: 2026
+  input:
+    people:
+      parent_paid8: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_paid8: {age: 8}
+      parent_covered8: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_covered8: {age: 8}
+      parent_free8: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_free8: {age: 8}
+      parent_paid3: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_paid3: {age: 3}
+      parent_covered3: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_covered3: {age: 3}
+      parent_free3: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_free3: {age: 3}
+      parent_other: {age: 35}
+      child_other: {age: 8}
+    tax_units:
+      paid8: {members: [parent_paid8, child_paid8]}
+      covered8: {members: [parent_covered8, child_covered8]}
+      free8: {members: [parent_free8, child_free8]}
+      paid3: {members: [parent_paid3, child_paid3]}
+      covered3: {members: [parent_covered3, child_covered3]}
+      free3: {members: [parent_free3, child_free3]}
+      other: {members: [parent_other, child_other]}
+    families:
+      paid8: {members: [parent_paid8, child_paid8], is_married: false}
+      covered8: {members: [parent_covered8, child_covered8], is_married: false}
+      free8: {members: [parent_free8, child_free8], is_married: false}
+      paid3: {members: [parent_paid3, child_paid3], is_married: false}
+      covered3: {members: [parent_covered3, child_covered3], is_married: false}
+      free3: {members: [parent_free3, child_free3], is_married: false}
+      other: {members: [parent_other, child_other], is_married: false}
+    spm_units:
+      paid8: {members: [parent_paid8, child_paid8], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2100, child_care_subsidies: 0}
+      covered8: {members: [parent_covered8, child_covered8], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2100, child_care_subsidies: 2100}
+      free8: {members: [parent_free8, child_free8], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2100, child_care_subsidies: 0, childcare_expenses: 0}
+      paid3: {members: [parent_paid3, child_paid3], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 0}
+      covered3: {members: [parent_covered3, child_covered3], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 2400}
+      free3: {members: [parent_free3, child_free3], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 0, childcare_expenses: 0}
+      other: {members: [parent_other, child_other], childcare_expenses: 600}
+    households:
+      paid8: {members: [parent_paid8, child_paid8], state_code: OK}
+      covered8: {members: [parent_covered8, child_covered8], state_code: OK}
+      free8: {members: [parent_free8, child_free8], state_code: OK}
+      paid3: {members: [parent_paid3, child_paid3], state_code: OK}
+      covered3: {members: [parent_covered3, child_covered3], state_code: OK}
+      free3: {members: [parent_free3, child_free3], state_code: OK}
+      other: {members: [parent_other, child_other], state_code: OK}
+  output:
+    # ($900 - $120) / 2 - $175 = $215 leaves $10 * 12. ($900 - $240) / 2 - $175 = $155 leaves $70 * 12.
+    # A full subsidy or zero net payment leaves no deduction and gives 3 * $225.
+    ok_tanf: [120, 675, 675, 840, 675, 675, 2700]
+
+- name: Family bills beside another family reporting a charge amount
+  period: 2026
+  input:
+    people:
+      parent_paid8: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_paid8: {age: 8}
+      parent_covered8: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_covered8: {age: 8}
+      parent_paid3: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_paid3: {age: 3}
+      parent_covered3: {age: 35, employment_income_before_lsr: {2025: 0, 2026: 10800}, weekly_hours_worked_before_lsr: 20}
+      child_covered3: {age: 3}
+      parent_other: {age: 35}
+      child_other: {age: 8, pre_subsidy_childcare_expenses: 600}
+    tax_units:
+      paid8: {members: [parent_paid8, child_paid8]}
+      covered8: {members: [parent_covered8, child_covered8]}
+      paid3: {members: [parent_paid3, child_paid3]}
+      covered3: {members: [parent_covered3, child_covered3]}
+      other: {members: [parent_other, child_other]}
+    families:
+      paid8: {members: [parent_paid8, child_paid8], is_married: false}
+      covered8: {members: [parent_covered8, child_covered8], is_married: false}
+      paid3: {members: [parent_paid3, child_paid3], is_married: false}
+      covered3: {members: [parent_covered3, child_covered3], is_married: false}
+      other: {members: [parent_other, child_other], is_married: false}
+    spm_units:
+      paid8: {members: [parent_paid8, child_paid8], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2100, child_care_subsidies: 0}
+      covered8: {members: [parent_covered8, child_covered8], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2100, child_care_subsidies: 2100}
+      paid3: {members: [parent_paid3, child_paid3], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 0}
+      covered3: {members: [parent_covered3, child_covered3], receives_tanf: {2025: true, 2026: true}, spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 2400}
+      other: {members: [parent_other, child_other]}
+    households:
+      paid8: {members: [parent_paid8, child_paid8], state_code: OK}
+      covered8: {members: [parent_covered8, child_covered8], state_code: OK}
+      paid3: {members: [parent_paid3, child_paid3], state_code: OK}
+      covered3: {members: [parent_covered3, child_covered3], state_code: OK}
+      other: {members: [parent_other, child_other], state_code: OK}
+  output:
+    # ($900 - $120) / 2 - $175 = $215 leaves $10 * 12. ($900 - $240) / 2 - $175 = $155 leaves $70 * 12.
+    # A full subsidy or zero net payment leaves no deduction and gives 3 * $225.
+    ok_tanf: [120, 675, 840, 675, 2700]
+
+- name: Care can shelter only ordinary wages after one work expense per earner
+  period: 2026
+  input:
+    people:
+      mixed:
+        age: 30
+        employment_income_before_lsr: 6000
+        weekly_hours_worked_before_lsr: 25
+        ok_tanf_subsidized_employment_wages: 1200
+      child_a: {age: 3}
+      program:
+        age: 35
+        employment_income_before_lsr: 3840
+        weekly_hours_worked_before_lsr: 10
+        ok_tanf_subsidized_employment_wages: 3840
+      ordinary:
+        age: 32
+        employment_income_before_lsr: 4800
+        weekly_hours_worked_before_lsr: 10
+      child_b: {age: 8}
+    tax_units:
+      a: {members: [mixed, child_a]}
+      b: {members: [program, ordinary, child_b]}
+    families:
+      a: {members: [mixed, child_a]}
+      b: {members: [program, ordinary, child_b], is_married: true}
+    spm_units:
+      a: {members: [mixed, child_a], receives_tanf: true, childcare_expenses: 2100}
+      b: {members: [program, ordinary, child_b], receives_tanf: true, childcare_expenses: 2100}
+    households:
+      a: {members: [mixed, child_a], state_code: OK}
+      b: {members: [program, ordinary, child_b], state_code: OK}
+  output:
+    # a) Of $500 - $240, $100 is program pay. Care offsets ($260 - $100) / 2 = $80.
+    # b) Care offsets ($400 - $120) / 2 = $140, leaving $320 - $120 = $200.
+    # ($225 - $100) * 12 and ($292 - $200) * 12.
+    ok_tanf_dependent_care_deduction: [960, 1680]
+    ok_tanf: [1500, 1104]

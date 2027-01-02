@@ -88,7 +88,7 @@
         # ($10,157, printed in the 2026 FTB 3514 booklet), so the
         # credit is still phasing in: 10,045 x 0.40 x 0.85 = 3,415.30
         # (maximum 3,453.38); phase-out excess = $0.
-        ca_eitc: 3_415.3
+        ca_eitc: 3_409
         ca_eitc_eligible: true
         adjusted_gross_income: 10_045.0
 - name: ca_eitc_head_age_17_ineligible (ca)
@@ -184,7 +184,7 @@
         # Age 18 passes the minimum-age boundary (contrast with the age-17 case).
         # 0-kid final phase-out, R&TC 17052(o): 0.85 x (5.45% x 5,636 -
         # 1.08% x (15,000 - 5,636)) = 175.13. The 2026 table prints $175.
-        ca_eitc: 175.13
+        ca_eitc: 175
         ca_eitc_eligible: true
         adjusted_gross_income: 15_000.0
 - name: ca_eitc_investment_income_at_limit_4923_eligible (ca)
@@ -368,6 +368,6 @@
       tax_unit:
         # The 2025 limit is no limit for 2026: 0.85 x (5.45% x 5,636 -
         # 1.08% x (32,901 - 5,636)) = 10.79. The 2026 table prints $11.
-        ca_eitc: 10.79
+        ca_eitc: 11
         ca_eitc_eligible: true
         adjusted_gross_income: 32_901.0

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income.ca_tanf_earned_income_person import (
+    earned_in_month,
+)
 
 
 class ca_tanf_countable_income_applicant(Variable):
@@ -17,9 +20,10 @@ class ca_tanf_countable_income_applicant(Variable):
             ["ca_tanf_earned_income_after_disregard_person"],
         )
         gross_earned = spm_unit("ca_tanf_earned_income", period)
-        gross_earned_from_people = add(
-            spm_unit, period, ["ca_tanf_earned_income_person"]
-        )
+        person = spm_unit.members
+        months = period.get_subperiods(MONTH)
+        earned = [earned_in_month(person, month, parameters) for month in months]
+        gross_earned_from_people = spm_unit.sum(np.sum(earned, axis=0))
         monthly_gross_earned = gross_earned / period.size_in_months
         legacy_countable_earned = sum(
             max_(

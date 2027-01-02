@@ -1,0 +1,16 @@
+# An applicant for this aid must also apply for SSI (469 NAC 2-010.01(B)(vi)(3)).
+# This person does. SSI is first paid the month after a person reaches 65
+# (20 CFR 416.501), so Nebraska covers the whole need in July.
+
+- name: A month entered without wages keeps the aid of the month of turning 65
+  period: 2026-07
+  input:
+    state_code: {2026: NE}
+    age: {2026: 65}
+    social_security_birth_month: {2026: 7}
+    social_security_birth_day: {2026: 15}
+    ne_aabd_monthly_earnings: 0
+    ne_aabd_alternate_living_arrangement: ASSISTED_LIVING_FACILITY
+  output:
+    # The need in assisted living is $1,447 and SSI starts in August.
+    ne_aabd: 1_447.0000

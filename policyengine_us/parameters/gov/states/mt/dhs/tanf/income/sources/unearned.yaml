@@ -10,10 +10,12 @@ values:
     - dividend_income
     - interest_income
     - rental_income
+    - mt_tanf_farm_rent_and_survivor_benefits
     - total_unemployment_compensation
     - social_security
     - veterans_benefits
     - workers_compensation
+    - mt_tanf_disability_pay
     # TANF 501-1 (Assistance Programs) and Mont. Admin. r. 37.78.402 count
     # Bureau of Indian Affairs General Assistance; general_assistance is a
     # proxy for BIA General Assistance since Montana has no broad state
@@ -25,7 +27,6 @@ values:
     # Contributions
     # Gifts over $50
     # Incentives
-    # Temporary Disability Insurance
     # Trust Funds
 
 metadata:
@@ -33,7 +34,7 @@ metadata:
   period: year
   label: Montana TANF unearned income sources
   reference:
-    - title: TANF 501-1 Unearned Income, Pension Payments
+    - title: "TANF 501-1 Unearned Income, Pension Payments and Temporary Disability Insurance #page 7,9"
       href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501.12.23.pdf#page=7
     - title: TANF 501-1 Unearned Income
       href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501-1Jan012018.pdf#page=1

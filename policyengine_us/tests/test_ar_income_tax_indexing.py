@@ -256,6 +256,14 @@ def card_bounds(year):
     return [t - 1 if t % 100 == 1 else t for t in finite]
 
 
+def test_ar_indexed_act_1_bounds_match_dfas_2026_card():
+    # https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf
+    main = system.parameters.gov.states.ar.tax.income.rates.main
+    indexed = [b.threshold("2026-01-01") for b in main.rate.brackets[1:5]]
+    indexed.append(main.high_income.threshold("2026-01-01"))
+    assert indexed == card_bounds(2026)[:5] == [5_800, 11_500, 16_500, 27_200, 97_500]
+
+
 @pytest.mark.parametrize("year", (2018, 2019, 2020, 2021, 2025))
 def test_ar_window_reproduces_dfa_cards(year, ar_2025_nsa_parameters):
     """Index all 49 distinguishing bounds to their next published card.

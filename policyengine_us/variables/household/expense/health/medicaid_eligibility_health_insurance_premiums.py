@@ -22,8 +22,11 @@ class medicaid_eligibility_health_insurance_premiums(Variable):
 
     def formula(person, period, parameters):
         direct = person("health_insurance_premiums", period)
-        non_medicare = person(
-            "health_insurance_premiums_without_medicare_part_b", period
+        # The other premiums are a part of the premiums without Medicare Part B,
+        # so the higher of the two counts, once.
+        non_medicare = max_(
+            person("health_insurance_premiums_without_medicare_part_b", period),
+            person("other_health_insurance_premiums", period),
         )
         part_b_enrolled = person("medicare_part_b_enrolled", period)
         medicare_part_b = (

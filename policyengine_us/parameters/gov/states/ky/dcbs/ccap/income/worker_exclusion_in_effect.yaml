@@ -1,0 +1,14 @@
+description: Kentucky allows the funded child care worker income exclusion under the Child Care Assistance Program when this is true.
+values:
+  2015-01-01: false
+  2022-10-24: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Kentucky CCAP funded child care worker exclusion in effect
+  reference:
+    - title: "922 KAR 2:160 Section 4(3), verified child care employment #page 5-6"
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/13685/document.engrossed.pdf#page=5
+    - title: 922 KAR 2:160 Section 4(4), verified child care employment
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=6

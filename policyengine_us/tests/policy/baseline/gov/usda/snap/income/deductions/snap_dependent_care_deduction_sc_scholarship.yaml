@@ -1,0 +1,724 @@
+# 7 CFR 273.10(d)(2)-(3): use the billed month absent an averaging election.
+# Urban center C, age 3: $195 x 52 / 12 = $845 maximum on a $1,000 bill.
+- name: A, the scholarship starts in October.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 57_600
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+      child: &child
+        <<: &care
+          age: 3
+          is_tax_unit_dependent: true
+          immigration_status: CITIZEN
+          childcare_hours_per_week: 40
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit: &members
+        members: [parent, child]
+    spm_units:
+      unit: &unit
+        <<: *members
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      home: &sc
+        <<: *members
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output: &october_start
+    # $4,729 < $4,800 < $4,939. From October, ($195 - $20) x 52 / 12.
+    sc_ccap:
+      2025-01: 0.0000
+      2025-09: 0.0000
+      2025-10: 758.3333
+      2025-12: 758.3333
+    snap_dependent_care_deduction:
+      2025-01: 1_000.0000
+      2025-09: 1_000.0000
+      2025-10: 241.6667
+      2025-12: 241.6667
+
+- name: B, a grandparent qualifies for SNAP only before the scholarship starts.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        age: 61
+        rent: 30_000
+  output:
+    <<: *october_start
+    # $4,800 - $960 - $204 - $1,000 = $2,636. Shelter = $2,500 - $1,318.
+    # Net $1,454 gives $536 - ceil($436.20) = $99. October net $2,584
+    # exceeds $1,763, so 9 x $99 + 3 x $0 = $891.
+    snap: 891
+
+- name: C, the weekly fee falls from $11 to $6 in October.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 36_000}
+  output:
+    # $3,000/month. Subtract ($195 - fee) x 52 / 12 from $1,000.
+    sc_ccap:
+      2025-01: 797.3333
+      2025-09: 797.3333
+      2025-10: 819.0000
+      2025-12: 819.0000
+    snap_dependent_care_deduction:
+      2025-01: 202.6667
+      2025-09: 202.6667
+      2025-10: 181.0000
+      2025-12: 181.0000
+
+- name: D, the $6 weekly fee ends in October 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 24_000}
+  output:
+    # $6 x 52 / 12 = $26. Aid rises from $845 - $26 to $845.
+    sc_ccap:
+      2024-01: 819.0000
+      2024-09: 819.0000
+      2024-10: 845.0000
+      2024-12: 845.0000
+    snap_dependent_care_deduction:
+      2024-01: 181.0000
+      2024-09: 181.0000
+      2024-10: 155.0000
+      2024-12: 155.0000
+    # $535 - ceil(0.30 x ($1,600 - $198 - $181)) = $168.
+    # $536 - ceil(0.30 x ($1,600 - $204 - $155)) = $163.
+    snap: 2_001  # 9 x $168 + 3 x $163
+
+- name: Both fee scales waive the fee at $2,500 per month.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 30_000}
+  output:
+    # $1,000 - $845 = $155 throughout the year.
+    sc_ccap:
+      2025-01: 845.0000
+      2025-09: 845.0000
+      2025-10: 845.0000
+      2025-12: 845.0000
+    snap_dependent_care_deduction:
+      2025-01: 155.0000
+      2025-09: 155.0000
+      2025-10: 155.0000
+      2025-12: 155.0000
+
+- name: Annual aggregate aid supplies no payment schedule.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, child_care_subsidies: 2_275}
+  output: &annual
+    # ($12,000 - $2,275) / 12 = $810.4167.
+    snap_dependent_care_deduction:
+      2025-01: 810.4167
+      2025-09: 810.4167
+      2025-10: 810.4167
+      2025-12: 810.4167
+
+- name: Annual net expenses take precedence.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 9_725}
+  output: *annual  # $9,725 / 12 = $810.4167.
+
+- name: Annual state aid supplies no payment schedule.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, sc_child_care_subsidies: 2_275}
+  output: *annual  # ($12,000 - $2,275) / 12 = $810.4167.
+
+- name: No bill means no deductible payment.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *members, tanf: 0}
+  output: &zero
+    # $0 billed - $0 reimbursed = $0.
+    snap_dependent_care_deduction:
+      2025-01: 0.0000
+      2025-10: 0.0000
+
+- name: A single adult has no child care costs.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: {age: 30, state_code: SC}
+  output: *zero  # No child or other dependent care, so $0.
+
+- name: At $4,725 per month the family stays below both income limits.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 56_700}
+  output:
+    # $1,000 - ($195 - $20) x 52 / 12 = $241.6667 in both periods.
+    sc_ccap:
+      2025-01: 758.3333
+      2025-09: 758.3333
+      2025-10: 758.3333
+      2025-12: 758.3333
+    snap_dependent_care_deduction:
+      2025-01: 241.6667
+      2025-09: 241.6667
+      2025-10: 241.6667
+      2025-12: 241.6667
+
+- name: Monthly scholarship payments stop after June.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        sc_ccap:
+          2025-01: 845
+          2025-02: 845
+          2025-03: 845
+          2025-04: 845
+          2025-05: 845
+          2025-06: 845
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+  output:
+    # $1,000 - $845 in June, $1,000 - $0 in July.
+    snap_dependent_care_deduction:
+      2025-06: 155.0000
+      2025-07: 1_000.0000
+
+- name: South Carolina, Tennessee and Georgia keep separate payments.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: *child
+      tn_parent: *parent
+      tn_child: *care
+      ga_parent: *parent
+      ga_child: *care
+    tax_units:
+      sc: *members
+      tn: &tn_members {members: [tn_parent, tn_child]}
+      ga: &ga_members {members: [ga_parent, ga_child]}
+    spm_units:
+      sc: *unit
+      tn: &tn_unit {<<: *unit, members: [tn_parent, tn_child]}
+      ga: &ga_unit {<<: *unit, members: [ga_parent, ga_child]}
+    households:
+      sc: *sc
+      tn: &tn {<<: *tn_members, state_code: TN}
+      ga: &ga {<<: *ga_members, state_code: GA}
+  output:
+    # October: SC as A. TN copay floor($240 / 4.3) x 4.3 = $236.50.
+    # TN rounds $1,000 - ($208 x 52 / 12 - $236.50) to $335. GA has no aid.
+    snap_dependent_care_deduction:
+      2025-09: [1_000.0000, 1_000, 1_000.0000]
+      2025-10: [241.6667, 335, 1_000.0000]
+
+- name: Reversing the three households preserves each payment.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ga_parent: *parent
+      ga_child: *care
+      tn_parent: *parent
+      tn_child: *care
+      parent: *parent
+      child: *child
+    tax_units: {ga: *ga_members, tn: *tn_members, sc: *members}
+    spm_units: {ga: *ga_unit, tn: *tn_unit, sc: *unit}
+    households: {ga: *ga, tn: *tn, sc: *sc}
+  output:
+    # October: subtract $0, $664.8333 (TN rounds the balance), $758.3333.
+    snap_dependent_care_deduction:
+      2025-09: [1_000.0000, 1_000, 1_000.0000]
+      2025-10: [1_000.0000, 335, 241.6667]
+
+- name: Explicit zero hours and disability defaults preserve A.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, childcare_hours_per_week: 0, is_disabled: false}
+      child: {<<: *child, is_disabled: false}
+  output: *october_start  # $1,000 before October, then $1,000 - $758.3333.
+
+# A bill that isn't level all year. 7 CFR 273.9(d)(4) leaves out care that another
+# source pays, so a fully reimbursed bill gives no deduction in any month.
+- name: Care that starts in July and is fully reimbursed gives no deduction.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &july_start
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 32, employment_income: 10_800}
+    spm_units:
+      unit: &july_unit
+        <<: *unit
+        # 6 x $600. The level bill would be $300 a month.
+        spm_unit_pre_subsidy_childcare_expenses: 3_600
+        sc_ccap: &july_aid
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 600
+          2025-08: 600
+          2025-09: 600
+          2025-10: 600
+          2025-11: 600
+          2025-12: 600
+  output:
+    # $3,600 - $3,600 = $0 for the year.
+    snap_dependent_care_deduction:
+      2025-01: 0.0000
+      2025-06: 0.0000
+      2025-07: 0.0000
+      2025-12: 0.0000
+    # January: $900 - $180 - $204 = $516. $536 - ceil($154.80) = $381.
+    # October: $900 - $180 - $209 = $511. $546 - ceil($153.30) = $392.
+    snap: 4_605  # 9 x $381 + 3 x $392
+
+- name: A payment equal to the level bill keeps its month.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *july_start
+    spm_units:
+      unit: {<<: *july_unit, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  output:
+    # $7,200 / 12 = $600. $600 - $0 through June, $600 - $600 from July.
+    snap_dependent_care_deduction:
+      2025-01: 600.0000
+      2025-06: 600.0000
+      2025-07: 0.0000
+      2025-12: 0.0000
+    # Through June $900 - $180 - $204 - $600 < $0, so $536 a month.
+    snap: 5_535  # 6 x $536 + 3 x $381 + 3 x $392
+
+- name: A payment $1 above the level bill keeps the yearly average.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *july_start
+    spm_units:
+      unit: {<<: *july_unit, spm_unit_pre_subsidy_childcare_expenses: 7_188}
+  output:
+    # $7,188 / 12 = $599 < $600. ($7,188 - $3,600) / 12 = $299.
+    snap_dependent_care_deduction:
+      2025-01: 299.0000
+      2025-06: 299.0000
+      2025-07: 299.0000
+      2025-12: 299.0000
+
+- name: B with only the October payment entered works out the other months.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &grandparent {<<: *parent, age: 61, rent: 30_000}
+    spm_units:
+      unit: &october_unit {<<: *unit, sc_ccap: {2025-10: 758.33}}
+  output:
+    <<: *october_start
+    sc_ccap:
+      2025-09: 0.0000
+      2025-10: 758.3300
+      2025-11: 758.3333
+    snap_dependent_care_deduction:
+      2025-09: 1_000.0000
+      2025-10: 241.6700
+      2025-11: 241.6667
+    snap: 891  # As B: 9 x $99 + 3 x $0.
+
+# The engine stores $0 for a family in each month that only the other family
+# entered. By law each family gets $891, as when calculated alone. The yearly
+# average stays closer to that than a full $1,000 deduction in those months.
+- name: Two families that enter different months keep the yearly average.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *grandparent
+      child: *child
+      late_parent: *grandparent
+      late_child: *child
+    tax_units:
+      first: *members
+      second: &late_members {members: [late_parent, late_child]}
+    spm_units:
+      first: *october_unit
+      second: &late_unit
+        <<: *unit
+        members: [late_parent, late_child]
+        sc_ccap: {2025-11: 758.33, 2025-12: 758.33}
+    households:
+      first: *sc
+      second: &late_home {<<: *late_members, state_code: SC, sc_ccap_geography: URBAN}
+  output:
+    # ($12,000 - $758.33) / 12 and ($12,000 - 2 x $758.33) / 12.
+    snap_dependent_care_deduction:
+      2025-01: [936.8058, 873.6117]
+      2025-10: [936.8058, 873.6117]
+      2025-11: [936.8058, 873.6117]
+    # First: net $1,548.79 and $1,541.29, 9 x ($536 - $465) + 3 x ($546 - $463).
+    # Second: net $1,643.58 and $1,636.08, 9 x ($536 - $494) + 3 x ($546 - $491).
+    snap: [888, 543]
+
+- name: Reversing the two families changes neither.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      late_parent: *grandparent
+      late_child: *child
+      parent: *grandparent
+      child: *child
+    tax_units:
+      second: *late_members
+      first: *members
+    spm_units:
+      second: *late_unit
+      first: *october_unit
+    households:
+      second: *late_home
+      first: *sc
+  output:
+    snap: [543, 888]  # As in the case above.
+
+- name: Entries of two South Carolina families leave Tennessee's calculated payments alone.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: *child
+      tn_parent: *parent
+      tn_child: *care
+      late_parent: {<<: *parent, age: 32, employment_income: 10_800}
+      late_child: *child
+    tax_units: {sc: *members, tn: *tn_members, second: *late_members}
+    spm_units:
+      sc: {<<: *unit, sc_ccap: {2025-09: 0, 2025-10: 758.33}}
+      tn: *tn_unit
+      second: {<<: *late_unit, sc_ccap: *july_aid, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households: {sc: *sc, tn: *tn, second: *late_home}
+  output:
+    # First: the other family entered the ten other months, so ($12,000 - $758.33) / 12.
+    # Tennessee as above. Third: $3,600 - $3,600 = $0.
+    snap_dependent_care_deduction:
+      2025-09: [936.8058, 1_000, 0.0000]
+      2025-10: [936.8058, 335, 0.0000]
+
+- name: Another family's September entry leaves a Tennessee family's months alone.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: *grandparent
+      tn_child: *care
+      late_parent: *grandparent
+      late_child: *care
+    tax_units: {tn: *tn_members, second: *late_members}
+    spm_units:
+      tn: *tn_unit
+      second: {<<: *unit, members: [late_parent, late_child], tn_ccap: {2025-09: 0}}
+    households:
+      tn: *tn
+      second: {<<: *late_members, state_code: TN}
+  output:
+    # Both get no subsidy through September. $1,000, then $335 as above.
+    snap_dependent_care_deduction:
+      2025-01: [1_000, 1_000]
+      2025-09: [1_000, 1_000]
+      2025-10: [335, 335]
+    snap: [891, 891]  # 9 x $99 + 3 x $0, as in B.
+
+- name: Tennessee months without a payment that only another family entered.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: &tn_worker {<<: *parent, age: 32, employment_income: 10_800}
+      tn_child: *care
+      late_parent: *tn_worker
+      late_child: *care
+    tax_units: {tn: *tn_members, second: *late_members}
+    spm_units:
+      tn:
+        <<: *tn_unit
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        tn_ccap: {2025-07: 600, 2025-08: 600, 2025-09: 600, 2025-10: 600, 2025-11: 600, 2025-12: 600}
+      second:
+        <<: *unit
+        members: [late_parent, late_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        tn_ccap: *july_aid
+    households:
+      tn: *tn
+      second: {<<: *late_members, state_code: TN}
+  output:
+    # $600 - $0 through June, $600 - $600 from July, in both homes.
+    snap_dependent_care_deduction:
+      2025-01: [600, 600]
+      2025-06: [600, 600]
+      2025-07: [0, 0]
+      2025-12: [0, 0]
+    snap: [5_535, 5_535]  # 6 x $536 + 3 x $381 + 3 x $392
+
+- name: Tennessee keeps its payment months when an entered payment is above the level bill.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: &tn_first {<<: *parent, age: 32, employment_income: 10_800}
+      tn_child: *care
+      late_parent: &tn_second {<<: *parent, age: 32, employment_income: 11_400}
+      late_child: *care
+    tax_units: {tn: *tn_members, second: *late_members}
+    spm_units:
+      tn: &tn_first_unit
+        <<: *tn_unit
+        spm_unit_pre_subsidy_childcare_expenses: 7_188
+        tn_ccap: *july_aid
+      second: &tn_second_unit
+        <<: *unit
+        members: [late_parent, late_child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_120
+        tn_ccap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 780
+          2025-08: 780
+          2025-09: 780
+          2025-10: 780
+          2025-11: 780
+          2025-12: 780
+    households:
+      tn: *tn
+      second: &tn_second_home {<<: *late_members, state_code: TN}
+  output:
+    # The bill was $598 and then $600 in the first home, $740 and then $780 in
+    # the second. $7,188 / 12 = $599 and $9,120 / 12 = $760, nothing from July.
+    snap_dependent_care_deduction:
+      2025-01: [599, 760]
+      2025-06: [599, 760]
+      2025-07: [0, 0]
+      2025-12: [0, 0]
+    # First: $900 - $180 - $204 = $516, from October $511, as above.
+    # Second: $950 - $190 - $204 = $556, from October $551. Through June the
+    # care costs are higher, so $536 each. Then $536 - ceil($166.80) = $369 and
+    # $546 - ceil($165.30) = $380 in the second home.
+    # 6 x $536 + 3 x $381 + 3 x $392 and 6 x $536 + 3 x $369 + 3 x $380.
+    snap: [5_535, 5_463]
+
+- name: The same two Tennessee families in the other order.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      late_parent: *tn_second
+      late_child: *care
+      tn_parent: *tn_first
+      tn_child: *care
+    tax_units: {second: *late_members, tn: *tn_members}
+    spm_units: {second: *tn_second_unit, tn: *tn_first_unit}
+    households: {second: *tn_second_home, tn: *tn}
+  output:
+    snap: [5_463, 5_535]  # As in the case above.
+
+- name: The same bill and payments in South Carolina and in Tennessee.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *tn_first
+      child: *child
+      tn_parent: *tn_first
+      tn_child: *care
+    tax_units: {sc: *members, tn: *tn_members}
+    spm_units:
+      sc: &sc_above_level
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 7_188
+        sc_ccap: *july_aid
+      tn: *tn_first_unit
+    households: {sc: *sc, tn: *tn}
+  output:
+    # $600 is $1 above the level bill. South Carolina: ($7,188 - $3,600) / 12.
+    # Tennessee: $599 through June, then nothing.
+    snap_dependent_care_deduction:
+      2025-01: [299.0000, 599]
+      2025-07: [299.0000, 0]
+    # South Carolina: $516 - $299 = $217, $536 - ceil($65.10) = $470, and from
+    # October $212, $546 - ceil($63.60) = $482. 9 x $470 + 3 x $482.
+    snap: [5_676, 5_535]
+
+- name: Tennessee first and South Carolina second with the same bill and payments.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      tn_parent: *tn_first
+      tn_child: *care
+      parent: *tn_first
+      child: *child
+    tax_units: {tn: *tn_members, sc: *members}
+    spm_units: {tn: *tn_first_unit, sc: *sc_above_level}
+    households: {tn: *tn, sc: *sc}
+  output:
+    snap: [5_535, 5_676]  # As in the case above.
+
+- name: A payment rounded up to the cent and one that is two cents too high.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *tn_first
+      child: *child
+      late_parent: *tn_first
+      late_child: *child
+    tax_units: {first: *members, second: *late_members}
+    spm_units:
+      first:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 7_150
+        sc_ccap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 595.84
+          2025-08: 595.84
+          2025-09: 595.84
+          2025-10: 595.84
+          2025-11: 595.84
+          2025-12: 595.84
+      second:
+        <<: *unit
+        members: [late_parent, late_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        sc_ccap:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 600.02
+          2025-08: 600.02
+          2025-09: 600.02
+          2025-10: 600.02
+          2025-11: 600.02
+          2025-12: 600.02
+    households: {first: *sc, second: *late_home}
+  output:
+    # First: $7,150 / 12 = $595.8333, rounded up to $595.84. Nothing from July.
+    # Second: $7,200 / 12 = $600, so ($7,200 - 6 x $600.02) / 12 = $299.99.
+    snap_dependent_care_deduction:
+      2025-06: [595.8333, 299.9900]
+      2025-07: [0.0000, 299.9900]
+    # First: 6 x $536 + 3 x $381 + 3 x $392. Second: $516 - $299.99 = $216.01,
+    # $536 - ceil($64.80) = $471, from October $211.01, $546 - ceil($63.30) =
+    # $482. 9 x $471 + 3 x $482.
+    snap: [5_535, 5_685]
+
+# The scholarship's income limit for two people is $4,729 a month through
+# September and $4,939 from October.
+- name: Wages at September's income limit and one cent a month above it.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: &at_limit {<<: *grandparent, employment_income: 56_748}
+      child: *child
+      late_parent: &over_limit {<<: *grandparent, employment_income: 56_748.12}
+      late_child: *child
+    tax_units: {first: *members, second: *late_members}
+    spm_units:
+      first: *unit
+      second: &over_limit_unit {<<: *unit, members: [late_parent, late_child]}
+    households: {first: *sc, second: *late_home}
+  output:
+    # $1,000 - $758.3333 all year at the limit, only from October above it.
+    snap_dependent_care_deduction:
+      2025-09: [241.6667, 1_000.0000]
+      2025-10: [241.6667, 241.6667]
+    # At the limit: $4,729 - $945.80 - $204 - $241.67 = $3,337.53. Shelter =
+    # $2,500 - $1,668.77 = $831.23. Net $2,506.30 is above $1,704, and from
+    # October $2,498.80 is above $1,763, so $0.
+    # Above it: $4,729.01 - $945.80 - $204 - $1,000 = $2,579.21. Shelter =
+    # $2,500 - $1,289.60 = $1,210.40. Net $1,368.81 gives $536 - ceil($410.64) =
+    # $125 through September, then $0. 9 x $125.
+    snap: [0, 1_125]
+
+- name: The same two families in the other order.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      late_parent: *over_limit
+      late_child: *child
+      parent: *at_limit
+      child: *child
+    tax_units: {second: *late_members, first: *members}
+    spm_units: {second: *over_limit_unit, first: *unit}
+    households: {second: *late_home, first: *sc}
+  output:
+    snap: [1_125, 0]  # As in the case above.

@@ -2370,8 +2370,8 @@
   output:
     nj_wfnj:
       # 425 - 500 x 50% = 175 from February. 425 + 11 x 175 = 2,350; 12 x 425 = 5,100.
-      # An entry for somebody makes is_full_time_student false where it is missing.
-      2026: [2_350, 5_100, 2_350, 5_100, 2_350]
+      # Under 3.19(a)7, e1's full-time middle school entry also gives 12 x 425.
+      2026: [2_350, 5_100, 2_350, 5_100, 5_100]
 
 - name: Without an entry on full-time school, a pupil's pay is exempt
   period: 2026
@@ -2576,7 +2576,7 @@
       f: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
       f1: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
       f2: {age: 8}
-      # Both left school. The first family can have the same entries.
+      # Unlike family a, both teenagers have their own negative K-12 entry.
       g: {age: 45, receives_ssi: true, social_security: 2_400, own_children_in_household: 2}
       g1: {age: 17, is_in_k12_school: false}
       g2: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4_800, weekly_hours_worked_before_lsr: 10}
@@ -2629,12 +2629,11 @@
   output:
     nj_wfnj:
       # 425 - 200 for the pupils, 559 - 400 x 25% - 200 x 50% or 559 - 400 x 50%
-      # at 15, 425 - 200 - 400 x 50% for the known leaver and 425 - 400 x 50%
-      # where both left.
-      2026-07: [225, 225, 359, 359, 225, 25, 225]
+      # at 15, 425 - 200 - 400 x 50% for both f and g.
+      2026-07: [225, 225, 359, 359, 225, 25, 25]
       # First, second and fifth get 12 x (425 - 200). At 15 the third still
-      # gets 4,008. With two leavers the family stays open (see next case).
-      2026: [2_700, 2_700, 4_008, 4_508, 2_700, 500, 2_900]
+      # gets 4,008. For f and g, January pays 425 - 200, then 11 x 25.
+      2026: [2_700, 2_700, 4_008, 4_508, 2_700, 500, 500]
 
 - name: Two children who both left school can be entered as settled
   period: 2026
@@ -3481,3 +3480,258 @@
     # A stranger is due zero but keeps 12 x 559 - 300. With the relationship
     # omitted, the exemption gives 12 x 559, right only for the related pupil.
     nj_wfnj: [6_408, 6_708]
+
+- name: A full-time middle school pupil alone
+  period: 2026
+  input:
+    people:
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+    tax_units:
+      middle: {members: [middle, middle1]}
+    spm_units:
+      middle: {members: [middle, middle1]}
+    households:
+      middle: {members: [middle, middle1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [5_100]
+
+- name: A middle school pupil before a part-time teen
+  period: 2026
+  input:
+    people:
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      teen: {age: 39}
+      teen1: {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+      teen: {members: [teen]}
+      teen1: {members: [teen1]}
+    tax_units:
+      middle: {members: [middle, middle1]}
+      teen: {members: [teen, teen1]}
+    spm_units:
+      middle: {members: [middle, middle1]}
+      teen: {members: [teen, teen1]}
+    households:
+      middle: {members: [middle, middle1], state_code: NJ}
+      teen: {members: [teen, teen1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [5_100, 2_350]
+
+- name: A middle school pupil after a part-time teen
+  period: 2026
+  input:
+    people:
+      teen: {age: 39}
+      teen1: {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+      middle: {age: 39}
+      middle1: {age: 13, nj_wfnj_is_middle_school_student: true, employment_income_before_lsr: 6_000, weekly_hours_worked_before_lsr: 6}
+    marital_units:
+      teen: {members: [teen]}
+      teen1: {members: [teen1]}
+      middle: {members: [middle]}
+      middle1: {members: [middle1]}
+    tax_units:
+      teen: {members: [teen, teen1]}
+      middle: {members: [middle, middle1]}
+    spm_units:
+      teen: {members: [teen, teen1]}
+      middle: {members: [middle, middle1]}
+    households:
+      teen: {members: [teen, teen1], state_code: NJ}
+      middle: {members: [middle, middle1], state_code: NJ}
+  output:
+    # 3.19(a)7 exempts the middle pupil. 12 x 425 with exemption, 425 + 11 x 175 without.
+    nj_wfnj: [2_350, 5_100]
+
+- name: Secondary evidence overrides K-12 false unless the pupil reports part-time attendance
+  period: 2026
+  input:
+    people:
+      full: {age: 39}
+      full1: {age: 17, is_in_secondary_school: true, is_in_k12_school: false, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_student: true}
+      part: {age: 39}
+      part1: {age: 17, is_in_secondary_school: true, is_in_k12_school: false, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 10, is_full_time_student: false}
+    marital_units:
+      full: {members: [full]}
+      full1: {members: [full1]}
+      part: {members: [part]}
+      part1: {members: [part1]}
+    tax_units:
+      full: {members: [full, full1]}
+      part: {members: [part, part1]}
+    spm_units:
+      full: {members: [full, full1]}
+      part: {members: [part, part1]}
+    households:
+      full: {members: [full, full1], state_code: NJ}
+      part: {members: [part, part1], state_code: NJ}
+  output:
+    # 12 x 425 or 425 + 11 x (425 - 300).
+    nj_wfnj: [5_100, 1_800]
+
+- name: A confirmed stranger cannot claim a secondary pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a1: {age: 16, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 2.7(a)1 excludes the confirmed stranger. The other family keeps 12 x 425.
+    nj_wfnj: [0, 5_100]
+
+- name: A confirmed stranger cannot qualify a couple
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a_spouse: {age: 40}
+      a1: {age: 16, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b_spouse: {age: 40}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+  output:
+    # 2.7(a)1 excludes the confirmed stranger. The other family keeps 12 x 559.
+    nj_wfnj: [0, 6_708]
+
+- name: A confirmed stranger before a child with default relationships
+  period: 2026
+  input:
+    people:
+      stranger: {age: 39}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+      default: {age: 39}
+      default1: {age: 8}
+    marital_units:
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+      default: {members: [default]}
+      default1: {members: [default1]}
+    tax_units:
+      stranger: {members: [stranger, stranger1]}
+      default: {members: [default, default1]}
+    spm_units:
+      stranger: {members: [stranger, stranger1]}
+      default: {members: [default, default1]}
+    households:
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+      default: {members: [default, default1], state_code: NJ}
+  output:
+    # Only the second family gets 12 x 425.
+    nj_wfnj: [0, 5_100]
+
+- name: A confirmed stranger after a child with default relationships
+  period: 2026
+  input:
+    people:
+      default: {age: 39}
+      default1: {age: 8}
+      stranger: {age: 39}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+    marital_units:
+      default: {members: [default]}
+      default1: {members: [default1]}
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+    tax_units:
+      default: {members: [default, default1]}
+      stranger: {members: [stranger, stranger1]}
+    spm_units:
+      default: {members: [default, default1]}
+      stranger: {members: [stranger, stranger1]}
+    households:
+      default: {members: [default, default1], state_code: NJ}
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+  output:
+    # Only the first family gets 12 x 425.
+    nj_wfnj: [5_100, 0]
+
+- name: Support for another child cannot qualify a stranger
+  period: 2026
+  input:
+    people:
+      stranger: {age: 39, pension_income: 3_600, child_support_expense: 1_440}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+      parent: {age: 39, pension_income: 3_600, child_support_expense: 1_440, own_children_in_household: 1}
+      parent1: {age: 8}
+    marital_units:
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+      parent: {members: [parent]}
+      parent1: {members: [parent1]}
+    tax_units:
+      stranger: {members: [stranger, stranger1]}
+      parent: {members: [parent, parent1]}
+    spm_units:
+      stranger: {members: [stranger, stranger1]}
+      parent: {members: [parent, parent1]}
+    households:
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+      parent: {members: [parent, parent1], state_code: NJ}
+  output:
+    # Only the parent gets 12 x (425 - 300 + 120).
+    nj_wfnj: [0, 2_940]
+
+- name: A named SSI stepparent and a named SSI parent with Social Security
+  period: 2026
+  input:
+    people:
+      step: {age: 45, receives_ssi: true, social_security: 3_600, person_id: 1, own_children_in_household: 0}
+      step1: {age: 8, person_id: 2, parent_1_id: 1}
+      parent: {age: 45, receives_ssi: true, social_security: 3_600, person_id: 3, own_children_in_household: 1}
+      parent1: {age: 8, person_id: 4, parent_1_id: 3}
+    marital_units:
+      step: {members: [step]}
+      step1: {members: [step1]}
+      parent: {members: [parent]}
+      parent1: {members: [parent1]}
+    tax_units:
+      step: {members: [step, step1]}
+      parent: {members: [parent, parent1]}
+    spm_units:
+      step: {members: [step, step1]}
+      parent: {members: [parent, parent1]}
+    households:
+      step: {members: [step, step1], state_code: NJ}
+      parent: {members: [parent, parent1], state_code: NJ}
+  output:
+    # 12 x 214 for the stepchild. The parent’s monthly 300 exceeds 214.
+    nj_wfnj: [2_568, 0]

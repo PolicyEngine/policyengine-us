@@ -92,8 +92,10 @@
     # Without ids, the second couple could also be a parent and a friend. The grandparent's
     # unit keeps $930 x 12 = $11,160. The last child's other parent isn't known, so the
     # adult at home counts as that parent.
-    ca_tanf_has_other_adult: [false, true, true, true, false]
-    ca_tanf: [14_163, 14_100, 14_100, 11_160, 11_211]
+    # MPP 82-820.3 leaves out person 8, who shares parent 7 with person 9.
+    # Instead of 12 x $1,175 = $14,100, ACL 26-66 gives 9 x $930 + 3 x $947 = $11,211.
+    ca_tanf_has_other_adult: [false, true, false, true, false]
+    ca_tanf: [14_163, 14_100, 11_211, 11_160, 11_211]
 
 - name: Case 3, tax roles show another adult when marital units are left out.
   period: 2026
@@ -151,9 +153,9 @@
       alone: {members: [pregnant2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # MPP 82-836.1 and 82-832.1(c). The special need is $100 a month.
-    # ($930 + $100) x 12 = $12,360. ($734 + $100) x 9 + ($747 + $100) x 3 = $10,047.
+    # Both get ($734 + $100) x 9 + ($747 + $100) x 3 = $10,047.
     ca_tanf_has_other_adult: [true, false]
-    ca_tanf: [12_360, 10_047]
+    ca_tanf: [10_047, 10_047]
 
 - name: Case 5, income with another adult still rounds up from a cent below a whole dollar.
   period: 2025
@@ -592,3 +594,387 @@
     # ($20,000 - $7,200) / 24 drops to $533. MPP 89-110.21:
     # 12 x ($1,039 - $533) or 9 x ($930 - $533) + 3 x ($947 - $533).
     ca_tanf: [6_072, 4_815, 4_815, 4_815, 6_072, 4_815, 4_815]
+
+- name: Evidence against a marriage inferred from ages on one return.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true, parent_1_id: 7}
+      adult1: {age: 30, person_id: 2, parent_2_id: 7}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 25, person_id: 1, is_household_head: true}
+      adult2: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother3: {age: 25, person_id: 1, is_household_head: true}
+      adult3: {age: 30, person_id: 2, is_related_to_head_or_spouse: false}
+      child3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      sisters: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      partner: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+      friend: {members: [mother3, adult3, child3], is_tanf_enrolled: true}
+    tax_units:
+      sisters: {members: [mother1, adult1, child1]}
+      partner: {members: [mother2, adult2, child2]}
+      friend: {members: [mother3, adult3, child3]}
+    households:
+      sisters: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      partner: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      friend: {members: [mother3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3. Two members get 9 x $930 + 3 x $947 in Region 1.
+    ca_tanf_parent_or_spouse: [true, false, false, true, false, false, true, false, false]
+    ca_tanf_assistance_unit_size: [2, 2, 2]
+    ca_tanf_has_other_adult: [false, false, false]
+    ca_tanf: [11_211, 11_211, 11_211]
+
+- name: An unmarried partner cannot raise the grant or qualify as a student through aid.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true, employment_income: 35_232}
+      adult1: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 25, person_id: 1, is_household_head: true, employment_income: 35_232}
+      adult2: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true, is_full_time_college_student: true}
+      child2: {age: 13, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      partner: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      student: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+    tax_units:
+      partner: {members: [mother1, adult1, child1]}
+      student: {members: [mother2, adult2, child2]}
+    households:
+      partner: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      student: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) / 2 = $1,168 exceeds $930 and $947. Without aid
+    # the student has no 7 CFR 273.5(b)(3) exception. Two get 9 x $24 + 3 x $25.
+    ca_tanf: [0, 0]
+    snap_unit_size: {2026-01: [3, 2], 2026-10: [3, 2]}
+    # For the nonstudent household, 7 CFR 273.10(e)(2)(ii)(A) rounds up
+    # 30% of ($2,936 x 80% less $209 then $217) to $642 then $640.
+    # With no cash grant that gives 9 x ($785 - $642) + 3 x ($808 - $640).
+    snap: [1_791, 291]
+
+- name: Co-parents and uncertain relationships retain the three-person grant.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true}
+      adult1: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother2: {age: 25, person_id: 1, is_household_head: true}
+      adult2: {age: 30, person_id: 2}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother3: {age: 25, person_id: 1, is_household_head: true}
+      adult3: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: false, is_related_to_head_or_spouse: true}
+      child3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother4: {age: 25, person_id: 1, is_household_head: true}
+      adult4: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child4: {age: 8, person_id: 3, parent_1_id: 1}
+    spm_units:
+      parents: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      inferred: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+      defaults: {members: [mother3, adult3, child3], is_tanf_enrolled: true}
+      missing: {members: [mother4, adult4, child4], is_tanf_enrolled: true}
+    tax_units:
+      parents: {members: [mother1, adult1, child1]}
+      inferred: {members: [mother2, adult2, child2]}
+      defaults: {members: [mother3, adult3, child3]}
+      missing: {members: [mother4, adult4, child4]}
+    households:
+      parents: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      inferred: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      defaults: {members: [mother3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      missing: {members: [mother4, adult4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Region 1 pays 9 x $1,175 + 3 x $1,196.
+    ca_tanf_assistance_unit_size: [3, 3, 3, 3]
+    ca_tanf_has_other_adult: [false, false, false, false]
+    ca_tanf: [14_163, 14_163, 14_163, 14_163]
+
+- name: A working grown sibling, missing parent links, working parent and second parent.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      student1: {age: 20, person_id: 3, parent_2_id: 1, is_full_time_college_student: true, employment_income: 21_000}
+      parent2: {age: 45, person_id: 4}
+      child2: {age: 8, person_id: 5}
+      student2: {age: 20, person_id: 6, is_full_time_college_student: true, employment_income: 21_000}
+      parent3: {age: 45, person_id: 7, employment_income: 21_000}
+      child3: {age: 8, person_id: 8, parent_1_id: 7}
+      student3: {age: 20, person_id: 9, parent_2_id: 7, is_full_time_college_student: true}
+      parent4: {age: 45, person_id: 10}
+      child4: {age: 8, person_id: 11, parent_1_id: 10, parent_2_id: 12}
+      student4: {age: 20, person_id: 12, is_full_time_college_student: true, employment_income: 21_000}
+    spm_units:
+      student: {members: [parent1, child1, student1], is_tanf_enrolled: true}
+      unknown: {members: [parent2, child2, student2], is_tanf_enrolled: true}
+      parent: {members: [parent3, child3, student3], is_tanf_enrolled: true}
+      second: {members: [parent4, child4, student4], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2, child2]}
+      student2: {members: [student2]}
+      parent3: {members: [parent3, child3]}
+      student3: {members: [student3]}
+      parent4: {members: [parent4, child4]}
+      student4: {members: [student4]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      student2: {members: [student2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+      student3: {members: [student3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      student4: {members: [student4]}
+    households:
+      student: {members: [parent1, child1, student1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unknown: {members: [parent2, child2, student2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      parent: {members: [parent3, child3, student3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent4, child4, student4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 excludes the grown sibling and their wages. For a member,
+    # applicants count 12 x ($1,750 - $450), recipients 12 x ($1,750 - $600) x 50%.
+    ca_tanf_is_assistance_unit_member: [true, true, false, true, true, true, true, true, false, true, true, true]
+    ca_tanf_assistance_unit_size: [2, 3, 2, 3]
+    ca_tanf_has_other_adult: [false, true, false, false]
+    ca_tanf_countable_income_applicant: [0, 15_600, 15_600, 15_600]
+    ca_tanf_countable_income_recipient: [0, 6_900, 6_900, 6_900]
+    # Two get $11,211 less $575 x 12 if the parent earns. Without links,
+    # 12 x ($1,175 - $575). Two parents get 9 x ($1,175 - $575) + 3 x ($1,196 - $575).
+    ca_tanf: [11_211, 7_200, 4_311, 7_263]
+
+- name: An unlinked family before a linked family keeps its own income and grant.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2}
+      student1: {age: 20, person_id: 3, is_full_time_college_student: true, employment_income: 21_000}
+      parent2: {age: 45, person_id: 4}
+      child2: {age: 8, person_id: 5, parent_1_id: 4}
+      student2: {age: 20, person_id: 6, parent_2_id: 4, is_full_time_college_student: true, employment_income: 21_000}
+    spm_units:
+      unknown: {members: [parent1, child1, student1], is_tanf_enrolled: true}
+      student: {members: [parent2, child2, student2], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2, child2]}
+      student2: {members: [student2]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      student1: {members: [student1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      student2: {members: [student2]}
+    households:
+      unknown: {members: [parent1, child1, student1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      student: {members: [parent2, child2, student2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_is_assistance_unit_member: [true, true, true, true, true, false]
+    ca_tanf_assistance_unit_size: [3, 2]
+    ca_tanf_has_other_adult: [true, false]
+    ca_tanf_countable_income_applicant: [15_600, 0]
+    ca_tanf_countable_income_recipient: [6_900, 0]
+    ca_tanf: [7_200, 11_211]
+
+- name: Parent ids leave out a grandparent, grown siblings and an aunt with their pay.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1, parent_1_id: 5}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      sibling1: {age: 19, person_id: 3, parent_1_id: 1}
+      older1: {age: 21, person_id: 4, parent_1_id: 1}
+      grandparent1: {age: 61, person_id: 5, employment_income: 24_600}
+      parent2: {age: 45, person_id: 11}
+      child2: {age: 8, person_id: 12, parent_1_id: 11}
+      leaver2: {age: 18, person_id: 13, parent_1_id: 11, employment_income: 18_768}
+      older2: {age: 21, person_id: 14, parent_1_id: 11}
+      parent3: {age: 41, person_id: 21, parent_1_id: 24}
+      child3: {age: 8, person_id: 22, parent_1_id: 21}
+      sibling3: {age: 21, person_id: 23, parent_1_id: 21, employment_income: 18_768}
+      grandparent3: {age: 61, person_id: 24}
+      parent4: {age: 41, person_id: 31, parent_1_id: 33}
+      child4: {age: 8, person_id: 32, parent_1_id: 31}
+      grandparent4: {age: 61, person_id: 33}
+      aunt4: {age: 38, person_id: 34, parent_2_id: 33, employment_income: 18_768}
+    spm_units:
+      two_students: {members: [parent1, child1, sibling1, older1, grandparent1], is_tanf_enrolled: true}
+      school_leaver: {members: [parent2, child2, leaver2, older2], is_tanf_enrolled: true}
+      grandparent: {members: [parent3, child3, sibling3, grandparent3], is_tanf_enrolled: true}
+      aunt: {members: [parent4, child4, grandparent4, aunt4], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      sibling1: {members: [sibling1]}
+      older1: {members: [older1]}
+      grandparent1: {members: [grandparent1]}
+      parent2: {members: [parent2, child2]}
+      leaver2: {members: [leaver2]}
+      older2: {members: [older2]}
+      parent3: {members: [parent3, child3]}
+      sibling3: {members: [sibling3]}
+      grandparent3: {members: [grandparent3]}
+      parent4: {members: [parent4, child4]}
+      grandparent4: {members: [grandparent4]}
+      aunt4: {members: [aunt4]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+      older1: {members: [older1]}
+      grandparent1: {members: [grandparent1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      leaver2: {members: [leaver2]}
+      older2: {members: [older2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+      sibling3: {members: [sibling3]}
+      grandparent3: {members: [grandparent3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      grandparent4: {members: [grandparent4]}
+      aunt4: {members: [aunt4]}
+    households:
+      two_students: {members: [parent1, child1, sibling1, older1, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      school_leaver: {members: [parent2, child2, leaver2, older2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grandparent: {members: [parent3, child3, sibling3, grandparent3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      aunt: {members: [parent4, child4, grandparent4, aunt4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3 leaves a parent and a child of 8 without income in each home.
+    # ACL 26-66, Region 1: 9 x $930 + 3 x $947 = $11,211.
+    ca_tanf_is_assistance_unit_member: [true, true, false, false, false, true, true, false, false, true, true, false, false, true, true, false, false]
+    ca_tanf_assistance_unit_size: [2, 2, 2, 2]
+    ca_tanf_has_other_adult: [false, false, false, false]
+    ca_tanf: [11_211, 11_211, 11_211, 11_211]
+
+- name: A sibling of 18 counts only in secondary school and one of 19 never does.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      sibling1: {age: 18, person_id: 3, parent_1_id: 1, is_in_secondary_school: true}
+      parent2: {age: 45, person_id: 11}
+      child2: {age: 8, person_id: 12, parent_1_id: 11}
+      sibling2: {age: 18, person_id: 13, parent_1_id: 11, is_in_secondary_school: false}
+      parent3: {age: 45, person_id: 21}
+      child3: {age: 8, person_id: 22, parent_1_id: 21}
+      sibling3: {age: 19, person_id: 23, parent_1_id: 21, is_in_secondary_school: true}
+      parent4: {age: 45, person_id: 31}
+      child4: {age: 8, person_id: 32, parent_1_id: 31}
+      sibling4: {age: 17, person_id: 33, parent_1_id: 31, is_in_secondary_school: false}
+    spm_units:
+      pupil: {members: [parent1, child1, sibling1], is_tanf_enrolled: true}
+      leaver: {members: [parent2, child2, sibling2], is_tanf_enrolled: true}
+      nineteen: {members: [parent3, child3, sibling3], is_tanf_enrolled: true}
+      seventeen: {members: [parent4, child4, sibling4], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1]}
+      sibling1: {members: [sibling1]}
+      parent2: {members: [parent2, child2]}
+      sibling2: {members: [sibling2]}
+      parent3: {members: [parent3, child3]}
+      sibling3: {members: [sibling3]}
+      parent4: {members: [parent4, child4, sibling4]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      sibling2: {members: [sibling2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+      sibling3: {members: [sibling3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      sibling4: {members: [sibling4]}
+    households:
+      pupil: {members: [parent1, child1, sibling1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      leaver: {members: [parent2, child2, sibling2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      nineteen: {members: [parent3, child3, sibling3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      seventeen: {members: [parent4, child4, sibling4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 42-101.1-.2 ends childhood at 18, or at 19 for a pupil of 18.
+    # Three get 9 x $1,175 + 3 x $1,196 = $14,163, two 9 x $930 + 3 x $947 = $11,211.
+    ca_tanf_is_assistance_unit_member: [true, true, true, true, true, false, true, true, false, true, true, true]
+    ca_tanf_assistance_unit_size: [3, 2, 2, 3]
+    ca_tanf_has_other_adult: [false, false, false, false]
+    ca_tanf: [14_163, 11_211, 11_211, 14_163]
+
+- name: A grown sibling stays beside a child without a parent id, and a grandparent who raises the child stays.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 45, person_id: 1}
+      child1: {age: 7, person_id: 2, parent_1_id: 1}
+      sibling1: {age: 22, person_id: 3, parent_1_id: 1}
+      toddler1: {age: 2, person_id: 4}
+      parent2: {age: 45, person_id: 11}
+      child2: {age: 7, person_id: 12, parent_1_id: 11}
+      sibling2: {age: 22, person_id: 13, parent_1_id: 11}
+      toddler2: {age: 2, person_id: 14, parent_1_id: 11}
+      parent3: {age: 41, person_id: 21, parent_1_id: 23}
+      child3: {age: 8, person_id: 22, parent_1_id: 21}
+      grandparent3: {age: 61, person_id: 23, is_grandparent_raising_grandchild: true}
+      parent4: {age: 41, person_id: 31, parent_1_id: 33}
+      child4: {age: 8, person_id: 32, parent_1_id: 31}
+      grandparent4: {age: 61, person_id: 33}
+      uncle4: {age: 10, person_id: 34, parent_1_id: 33}
+    spm_units:
+      toddler: {members: [parent1, child1, sibling1, toddler1], is_tanf_enrolled: true}
+      linked: {members: [parent2, child2, sibling2, toddler2], is_tanf_enrolled: true}
+      raises: {members: [parent3, child3, grandparent3], is_tanf_enrolled: true}
+      uncle: {members: [parent4, child4, grandparent4, uncle4], is_tanf_enrolled: true}
+    tax_units:
+      parent1: {members: [parent1, child1, toddler1]}
+      sibling1: {members: [sibling1]}
+      parent2: {members: [parent2, child2, toddler2]}
+      sibling2: {members: [sibling2]}
+      parent3: {members: [parent3, child3]}
+      grandparent3: {members: [grandparent3]}
+      parent4: {members: [parent4, child4, uncle4]}
+      grandparent4: {members: [grandparent4]}
+    marital_units:
+      parent1: {members: [parent1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+      toddler1: {members: [toddler1]}
+      parent2: {members: [parent2]}
+      child2: {members: [child2]}
+      sibling2: {members: [sibling2]}
+      toddler2: {members: [toddler2]}
+      parent3: {members: [parent3]}
+      child3: {members: [child3]}
+      grandparent3: {members: [grandparent3]}
+      parent4: {members: [parent4]}
+      child4: {members: [child4]}
+      grandparent4: {members: [grandparent4]}
+      uncle4: {members: [uncle4]}
+    households:
+      toddler: {members: [parent1, child1, sibling1, toddler1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      linked: {members: [parent2, child2, sibling2, toddler2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      raises: {members: [parent3, child3, grandparent3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      uncle: {members: [parent4, child4, grandparent4, uncle4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Nobody has income. The first toddler can be the grown sibling's child, so four count.
+    # A unit with an adult who is no parent keeps January's maximum: 12 x $1,416 = $16,992
+    # for four and 12 x $1,175 = $14,100 for three. The others get 9 x $1,175 + 3 x $1,196
+    # = $14,163 and, where the grandparent is a child's parent, 9 x $1,416 + 3 x $1,441 = $17,067.
+    ca_tanf_is_assistance_unit_member: [true, true, true, true, true, true, false, true, true, true, true, true, true, true, true]
+    ca_tanf_assistance_unit_size: [4, 3, 3, 4]
+    ca_tanf_has_other_adult: [true, false, true, false]
+    ca_tanf: [16_992, 14_163, 14_100, 17_067]

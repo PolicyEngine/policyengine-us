@@ -1,0 +1,284 @@
+# SD CCA Manual 4.3. Each school-age child's part-time center rate is
+# $101.25 * 52 / 12 = $438.75, above the $3,600 / 12 = $300 bill.
+# $24,000 * 0.96 = $23,040 is below 170% of the two-person guideline
+# ($21,640 * 1.70 = $36,788), so the fee is zero even before adding a sibling.
+
+- name: Care continues from January through the June certification end.
+  period: 2027
+  input: &continuing
+    people:
+      parent: &worker
+        age: {2027: 35}
+        employment_income: {2027: 24_000}
+        weekly_hours_worked: {2027: 40}
+      child: &covered
+        <<: &child
+          age: {2027: 13}
+          is_in_k12_school: {2027: true}
+          childcare_hours_per_week: {2027: 20}
+          sd_cca_provider_type: {2027: LICENSED_CENTER}
+          pre_subsidy_childcare_expenses: {2027: 3_600}
+        sd_cca_care_continues_at_13:
+          2027-01: true
+          2027-02: true
+          2027-03: true
+          2027-04: true
+          2027-05: true
+          2027-06: true
+    spm_units:
+      unit: &unit
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 3_600}
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: {2027: SD}
+        county_str: {2027: MINNEHAHA_COUNTY_SD}
+  output:
+    # Six months at $300 and six at $0.
+    sd_cca:
+      2027-01: 300.0000
+      2027-02: 300.0000
+      2027-03: 300.0000
+      2027-04: 300.0000
+      2027-05: 300.0000
+      2027-06: 300.0000
+      2027-07: 0.0000
+      2027-08: 0.0000
+      2027-09: 0.0000
+      2027-10: 0.0000
+      2027-11: 0.0000
+      2027-12: 0.0000
+      2027: 1_800.0000
+
+- name: February alone does not carry into later months.
+  period: 2027
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        sd_cca_care_continues_at_13: {2027-02: true}
+  output:
+    # One covered month at $300 and eleven at $0.
+    sd_cca:
+      2027-01: 0.0000
+      2027-02: 300.0000
+      2027-03: 0.0000
+      2027-04: 0.0000
+      2027-05: 0.0000
+      2027-06: 0.0000
+      2027-07: 0.0000
+      2027-08: 0.0000
+      2027-09: 0.0000
+      2027-10: 0.0000
+      2027-11: 0.0000
+      2027-12: 0.0000
+
+- name: Renewal ends continued care despite a positive entry.
+  period: 2027-01
+  input:
+    <<: *continuing
+    spm_units:
+      unit:
+        <<: *unit
+        sd_cca_at_redetermination: {2027-01: true}
+  output:
+    sd_cca: 0.0000  # No remaining certification months * $300.
+
+- name: A child who reaches 14 ages out even before renewal.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *covered
+        age: {2027: 14}
+  output:
+    sd_cca: 0.0000  # 14 is not under 14, so 0 * $300.
+
+- name: A disabled child capable of self-care can continue at 13.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *covered
+        is_disabled: {2027: true}
+        sd_cca_self_care_status: {2027: CAPABLE}
+  output:
+    sd_cca: 300.0000  # One covered bill of $300 less $0 fee.
+
+- name: A capable disabled child without continuation gets no age extension.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        is_disabled: {2027: true}
+        sd_cca_self_care_status: {2027: CAPABLE}
+  output:
+    sd_cca: 0.0000  # Neither extension applies, so 0 * $300.
+
+- name: Continued care covers both school-age siblings.
+  period: 2027-01
+  input: &siblings
+    people:
+      parent: *worker
+      child: *covered
+      sister: &sister
+        <<: *child
+        age: {2027: 5}
+    spm_units:
+      unit:
+        members: [parent, child, sister]
+        spm_unit_pre_subsidy_childcare_expenses: {2027: 7_200}
+    households:
+      home:
+        <<: *home
+        members: [parent, child, sister]
+  output:
+    sd_cca: 600.0000  # Two covered bills * $300.
+
+- name: Without continued care only the younger sister's bill counts.
+  period: 2027-01
+  input:
+    <<: *siblings
+    people: {parent: *worker, child: *child, sister: *sister}
+  output:
+    sd_cca: 300.0000  # One of two bills = $3,600 / 12.
+
+- name: Omitting continuation leaves the ordinary age limit in effect.
+  period: 2027
+  input:
+    <<: *continuing
+    people: {parent: *worker, child: *child}
+  output:
+    sd_cca: 0.0000  # Zero eligible months * $300.
+
+- name: Explicitly declining continuation each month matches omission.
+  period: 2027
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        sd_cca_care_continues_at_13:
+          2027-01: false
+          2027-02: false
+          2027-03: false
+          2027-04: false
+          2027-05: false
+          2027-06: false
+          2027-07: false
+          2027-08: false
+          2027-09: false
+          2027-10: false
+          2027-11: false
+          2027-12: false
+  output:
+    sd_cca: 0.0000  # Twelve months * $0.
+
+- name: At 12 ordinary eligibility covers the bill without continuation.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        age: {2027: 12}
+  output:
+    sd_cca: 300.0000  # 12 < 13, one bill * $300.
+
+- name: At 12 continuation adds nothing.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *covered
+        age: {2027: 12}
+  output:
+    sd_cca: 300.0000  # Still one bill * $300.
+
+- name: Unreported self-care status retains the disability proxy.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *child
+        is_disabled: {2027: true}
+  output:
+    sd_cca: 300.0000  # Special age limit covers one $300 bill.
+
+- name: Continuation does not duplicate disability coverage.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent: *worker
+      child:
+        <<: *covered
+        is_disabled: {2027: true}
+  output:
+    sd_cca: 300.0000  # Two qualifying rules, one $300 bill.
+
+- name: Continuing care still requires an approved activity.
+  period: 2027-01
+  input:
+    <<: *continuing
+    people:
+      parent:
+        age: {2027: 35}
+        employment_income: {2027: 0}
+        weekly_hours_worked: {2027: 0}
+        is_full_time_student: {2027: false}
+      child: *covered
+  output:
+    sd_cca: 0.0000  # No qualifying activity, so 0 * $300.
+
+- name: Continued care affects only the first of two unrelated families.
+  period: 2027-01
+  input:
+    people: {parent: *worker, child: *covered, adult: *worker, teen: *child}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult, teen]}
+    spm_units:
+      first: *unit
+      second: &other_unit
+        <<: *unit
+        members: [adult, teen]
+    households:
+      first: *home
+      second: &other_home
+        <<: *home
+        members: [adult, teen]
+  output:
+    sd_cca: [300.0000, 0.0000]  # One covered bill * $300, then none.
+
+- name: Continued care affects only the second family in reverse order.
+  period: 2027-01
+  input:
+    people: {adult: *worker, teen: *child, parent: *worker, child: *covered}
+    tax_units:
+      first: {members: [adult, teen]}
+      second: {members: [parent, child]}
+    spm_units:
+      first: *other_unit
+      second: *unit
+    households:
+      first: *other_home
+      second: *home
+  output:
+    sd_cca: [0.0000, 300.0000]  # No covered bill, then one * $300.

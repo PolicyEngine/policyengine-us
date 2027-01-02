@@ -62,7 +62,10 @@ class SnapRounding(NamedTuple):
 def snap_rounding(spm_unit, period, parameters):
     """The rounding methods of each household's state."""
     p = parameters(period).gov.usda.snap.income.rounding
-    state = spm_unit.household("state_code_str", period)
+    # Look each state up once, not once for every household that lives there.
+    state, place = np.unique(
+        spm_unit.household("state_code_str", period), return_inverse=True
+    )
     method = p.method[state]
     unlisted = where(method == ROUND_TO_CENTS, ROUND_TO_CENTS, KEEP_CENTS)
 
@@ -98,7 +101,9 @@ def snap_rounding(spm_unit, period, parameters):
     drops_all_cents = np.isin(state, p.drop_yearly_cents_states)
     return SnapRounding(
         *[
-            where((step == DROP_CENTS) & ~drops_all_cents, DROP_STORED_CENTS, step)
+            where((step == DROP_CENTS) & ~drops_all_cents, DROP_STORED_CENTS, step)[
+                place
+            ]
             for step in steps
         ]
     )
@@ -235,22 +240,32 @@ def round_snap_amount(amount, method, is_yearly=None):
     """Round a monthly SNAP amount by each household's `method`.
 
     `is_yearly` says which amounts are one whole yearly amount: see drop_cents.
+
+    Most amounts are zero, and no method changes a zero. So each method only looks
+    at the other amounts of its own households. The result is in 64 bits, in the
+    shape that the arguments have together.
     """
-    return select(
-        [
-            method == ROUND_HALF_UP,
-            method == DROP_CENTS,
-            method == DROP_STORED_CENTS,
-            method == ROUND_TO_CENTS,
-        ],
-        [
-            round_half_up(amount),
-            drop_cents(amount, is_yearly),
-            drop_cents(amount, is_yearly=False),
-            round_to_cents(amount),
-        ],
-        default=amount,
-    )
+    checked = [] if is_yearly is None else [is_yearly]
+    steps = {
+        ROUND_HALF_UP: lambda rows: round_half_up(amount[rows]),
+        DROP_CENTS: lambda rows: drop_cents(amount[rows], *[x[rows] for x in checked]),
+        DROP_STORED_CENTS: lambda rows: drop_cents(amount[rows], is_yearly=False),
+        ROUND_TO_CENTS: lambda rows: round_to_cents(amount[rows]),
+    }
+    # Compare before broadcasting: a Python list isn't equal to any method.
+    is_step = [method == step for step in steps]
+    arrays = np.broadcast_arrays(amount, *is_step, *checked)
+    shape = arrays[0].shape
+    amount, *arrays = [np.ravel(array) for array in arrays]
+    is_step, checked = arrays[: len(steps)], arrays[len(steps) :]
+    rounded = amount.astype(np.float64)
+    # A zero below zero, as in 0 * -1, comes back as a plain zero.
+    is_amount = (amount != 0) | np.signbit(amount)
+    for uses_step, round_amount in zip(is_step, steps.values()):
+        rows = np.flatnonzero(is_amount & uses_step)
+        if rows.size:
+            rounded[rows] = round_amount(rows)
+    return rounded.reshape(shape)
 
 
 def is_calculated(stored, calculated):

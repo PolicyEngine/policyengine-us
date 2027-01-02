@@ -1,0 +1,17 @@
+description: Minnesota keeps the maximum joint 529 contribution credit at or above its floor only for adjusted gross income above this amount.
+values:
+  2017-01-01: 100_000
+  2018-01-01: 101_990
+  # Since 2019 the reduction stops when the maximum equals the floor.
+  2019-01-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota joint 529 credit floor starting income
+  reference:
+    - title: 2018 Minnesota Statutes 290.0684, subd. 2(d)
+      href: https://www.revisor.mn.gov/statutes/2018/cite/290.0684
+    - title: 2018 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2018-11/m1529_18.pdf#page=2
+    - title: Minnesota Statutes 290.0684, subd. 2(d)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2

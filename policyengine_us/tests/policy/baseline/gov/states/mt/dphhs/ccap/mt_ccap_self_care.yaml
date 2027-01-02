@@ -1,0 +1,161 @@
+# Montana CCDF State Plan §2.2.1(b)-(c). For each eligible teen,
+# min(12,000 / 12, 1,100) - max(10, 21,156 / 12 * 0.005) = 990.
+- name: Disabled 14-year-old can manage self-care without court supervision
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      child:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        is_incapable_of_self_care: {2025: false}
+        is_under_court_supervision: {2025: false}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+    spm_units:
+      unit:
+        members: [parent, child]
+        mt_ccap_enrolled: false
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2025: MT}
+  output:
+    mt_ccap_eligible_child: [false, false]
+    mt_ccap: 0.0000  # 14 >= 13 and neither extension applies.
+
+- name: Disabled 14-year-old needs help with self-care
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      child:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        is_incapable_of_self_care: {2025: true}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+    households:
+      home: {members: [parent, child], state_code: {2025: MT}}
+  output:
+    mt_ccap_eligible_child: [false, true]
+    mt_ccap: 990.0000  # 14 < 19, so 1,000 - 10.
+
+- name: Disabled 14-year-old with no self-care answer
+  period: 2025-09
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      child:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}
+    households:
+      home: {members: [parent, child], state_code: {2025: MT}}
+  output:
+    mt_ccap_eligible_child: [false, true]
+    mt_ccap: 990.0000  # Disability remains the proxy, so 1,000 - 10.
+
+- name: Capable disabled teen followed by unrelated disabled teen with no answer
+  period: 2025-09
+  input:
+    people:
+      p1:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      c1:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        is_incapable_of_self_care: {2025: false}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+      p2:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      c2:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+    spm_units:
+      u1: {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}}
+      u2: {members: [p2, c2], spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}}
+    households:
+      h1: {members: [p1, c1], state_code: {2025: MT}}
+      h2: {members: [p2, c2], state_code: {2025: MT}}
+  output:
+    mt_ccap_eligible_child: [false, false, false, true]
+    mt_ccap: [0.0000, 990.0000]  # Only the second home gets 1,000 - 10.
+
+- name: Disabled teen with no answer followed by unrelated capable disabled teen
+  period: 2025-09
+  input:
+    people:
+      p1:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      c1:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+      p2:
+        age: {2025: 38}
+        employment_income: {2025: 21_156}
+        weekly_hours_worked_before_lsr: {2025: 20}
+      c2:
+        age: {2025: 14}
+        is_disabled: {2025: true}
+        is_incapable_of_self_care: {2025: false}
+        mt_ccap_provider_type: CENTER
+        mt_ccap_care_time: FULL_TIME
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+    spm_units:
+      u1: {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}}
+      u2: {members: [p2, c2], spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000}}
+    households:
+      h1: {members: [p1, c1], state_code: {2025: MT}}
+      h2: {members: [p2, c2], state_code: {2025: MT}}
+  output:
+    mt_ccap_eligible_child: [false, true, false, false]
+    mt_ccap: [990.0000, 0.0000]  # Only the first home gets 1,000 - 10.
+
+- name: Court-supervised capable disabled teen retains the extension through 18
+  period: 2025-09
+  input:
+    state_code: {2025: [MT, MT, MT, MT]}
+    age: {2025: [12, 13, 18, 19]}
+    is_disabled: {2025: [true, true, true, true]}
+    is_incapable_of_self_care: {2025: [false, false, false, false]}
+    is_under_court_supervision: {2025: [false, false, true, true]}
+  output:
+    # 12 < 13, 13 >= 13, 18 < 19, 19 >= 19.
+    mt_ccap_eligible_child: [true, false, true, false]

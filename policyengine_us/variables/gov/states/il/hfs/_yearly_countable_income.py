@@ -44,7 +44,9 @@ def use_entered_amount(calculated, stored):
     return np.where(np.abs(stored - calculated) >= 12, stored, calculated)
 
 
-def yearly_countable_income(person, period, parameters, *, senior):
+def yearly_countable_income(
+    person, period, parameters, *, senior, hbwd_eligibility=False
+):
     """Return earnings and other income in annual cents, retaining half cents."""
     year = period.this_year
     month = period.first_month
@@ -53,23 +55,41 @@ def yearly_countable_income(person, period, parameters, *, senior):
     exemption = aabd.exemption
     sources = aabd.sources if senior else il.hfs.hbwd.eligibility.income.sources
 
+    def whole_months(cents):
+        # Keep annual cents as the schedule's unit throughout.
+        return np.trunc(cents / MONTH_TO_YEAR_CENTS) * MONTH_TO_YEAR_CENTS
+
     def source_cents(name):
-        return np.rint(person(name, year).astype(np.float64) * 100)
+        cents = np.rint(person(name, year).astype(np.float64) * 100)
+        return whole_months(cents) if hbwd_eligibility else cents
+
+    def income_amount(name, calculated):
+        if not hbwd_eligibility:
+            return use_entered_amount(calculated, monthly(name))
+        # A calculated monthly total still contains fractions of a dollar.
+        # Only an actual entry can replace the sum of whole-dollar sources.
+        return whole_months(hbwd_input_cents(person, name, month, calculated))
+
+    def expense_amount(name):
+        cents = np.rint(monthly(name))
+        if not hbwd_eligibility:
+            return cents
+        return whole_months(hbwd_input_cents(person, name, month, cents))
 
     def monthly(name):
         return person(name, month).astype(np.float64) * MONTH_TO_YEAR_CENTS
 
     earned = {name: source_cents(name) for name in sources.earned}
     total_earned = sum(earned.values())
-    gross = use_entered_amount(total_earned, monthly("il_aabd_gross_earned_income"))
+    gross = income_amount("il_aabd_gross_earned_income", total_earned)
     profits = sum(
         value for name, value in earned.items() if name != "employment_income"
     )
     remaining, expenses = apply_earnings_schedule(
         gross,
         profits,
-        np.rint(monthly("il_aabd_expense_exemption_person")),
-        np.rint(monthly("il_aabd_child_care_expense_exemption")),
+        expense_amount("il_aabd_expense_exemption_person"),
+        expense_amount("il_aabd_child_care_expense_exemption"),
         person("is_blind", period) if senior else False,
         exemption,
         factor=MONTH_TO_YEAR_CENTS,
@@ -91,11 +111,11 @@ def yearly_countable_income(person, period, parameters, *, senior):
         return wages, np.maximum(other - deduction, 0)
 
     disabled = person("il_hbwd_disability_eligible", period)
-    hbwd_gross = use_entered_amount(
-        total_earned, monthly("il_hbwd_gross_earned_income")
-    )
+    hbwd_gross = income_amount("il_hbwd_gross_earned_income", total_earned)
     wages = np.where(disabled, np.maximum(remaining - flat - expenses, 0), hbwd_gross)
     wages = hbwd_input_cents(person, "il_hbwd_countable_earned_income", month, wages)
-    other = use_entered_amount(other, monthly("il_hbwd_countable_unearned_income"))
+    if hbwd_eligibility:
+        wages = whole_months(wages)
+    other = income_amount("il_hbwd_countable_unearned_income", other)
     unused = np.where(disabled & (hbwd_gross > 0), np.maximum(flat - remaining, 0), 0)
     return wages, other - np.minimum(unused, np.maximum(other - support, 0))

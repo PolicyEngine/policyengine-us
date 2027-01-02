@@ -1612,3 +1612,246 @@
   output:
     # The same couple with the head's ID in ct_ui_in_loco_parentis_claimant_id: 26 x 400.
     ct_ui: [475, 10_400, 0, 0, 0, 0, 0]
+
+- name: Separate returns with a child outside the marital unit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+      child: {age: 4}
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+    marital_units:
+      first: {members: [claimant, partner]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child + $15 for the spouse).
+    ct_ui: [13_780, 0, 0]
+
+- name: Separate returns with a dependent in the marital unit
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+      child: {age: 4}
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+    marital_units:
+      first: {members: [claimant, partner, child]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child + $15 for the spouse).
+    ct_ui: [13_780, 0, 0]
+
+- name: A working spouse on a separate return does not qualify
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+        employment_income: 1
+      child: {age: 4}
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+    marital_units:
+      first: {members: [claimant, partner]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child).
+    ct_ui: [13_390, 0, 0]
+
+- name: Unmarried adults sharing a home have separate marital units
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+      child: {age: 4}
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+    marital_units:
+      first: {members: [claimant]}
+      second: {members: [partner]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child).
+    ct_ui: [13_390, 0, 0]
+
+- name: A joint return identifies the couple alongside a third filer
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+      child: {age: 4}
+      adult_child:
+        age: 25
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 1
+    tax_units:
+      first: {members: [claimant, partner, child]}
+      third: {members: [adult_child]}
+    marital_units:
+      first: {members: [claimant, partner, adult_child]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child, adult_child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child + $15 for the spouse).
+    ct_ui: [13_780, 0, 0, 500]
+
+- name: Three separate filers in one marital unit leave the spouse unknown
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+      child: {age: 4}
+      adult_child:
+        age: 25
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 1
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+      third: {members: [adult_child]}
+    marital_units:
+      first: {members: [claimant, partner, adult_child]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child, adult_child], state_code: CT}
+  output:
+    # 26 x ($500 + $15 for the child).
+    ct_ui: [13_390, 0, 0, 500]
+
+- name: A pregnant spouse on a joint return and an unrelated couple on separate returns
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+        is_pregnant: true
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 10
+      child: {age: 4}
+      other_claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 4
+      other_partner:
+        age: 31
+        is_disabled: true
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: 151
+    tax_units:
+      first: {members: [claimant, partner, child]}
+      other_first: {members: [other_claimant]}
+      other_second: {members: [other_partner]}
+    marital_units:
+      first: {members: [claimant, partner]}
+      child: {members: [child]}
+      other: {members: [other_claimant, other_partner]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+      other: {members: [other_claimant, other_partner], state_code: CT}
+  output:
+    # 26 x $515 + 16 x $15 for the claimant and 10 x $500 for the spouse.
+    # Day 151 is 21 weeks after day 4. Five weeks overlap, leaving 21 x $15.
+    ct_ui: [13_630, 5_000, 0, 13_315, 5_000]
+
+- name: A pregnant spouse on a separate return with ten overlapping weeks
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 33
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 26
+      partner:
+        age: 31
+        is_pregnant: true
+        ct_ui_high_quarter_wages: 13_000
+        ct_ui_second_high_quarter_wages: 13_000
+        ct_ui_base_period_wages: 26_000
+        weeks_unemployed: 10
+      child: {age: 4}
+    tax_units:
+      first: {members: [claimant, child]}
+      second: {members: [partner]}
+    marital_units:
+      first: {members: [claimant, partner]}
+      child: {members: [child]}
+    households:
+      home: {members: [claimant, partner, child], state_code: CT}
+  output:
+    # 26 x $515 + 16 x $15 for the claimant and 10 x $500 for the spouse.
+    ct_ui: [13_630, 5_000, 0]

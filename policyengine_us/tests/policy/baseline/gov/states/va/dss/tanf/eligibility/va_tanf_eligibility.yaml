@@ -1418,7 +1418,7 @@
     # and the exempt child in the model, so Group III pays $587 - $0 = $587.
     va_tanf: [587, 587, 587]
 
-- name: Veteran stepfather exempts a child who names two parents only when he is one of them
+- name: Military exemption through a veteran stepfather or a named resident father
   period: 2026-01
   input:
     people:
@@ -1442,11 +1442,11 @@
       home_1: {members: [mother, stepfather, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_2: {members: [second_mother, second_stepfather, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Home 1: the child names the mother and an absent father, so 2 < 5 pays $0.
-    # By law the stepchild is exempt and the stepfather is outside the unit.
-    # The mother and child get $489 a month or $5,868 a year. In home 2
-    # the child names him, so three people get $587 - $0 = $587.
-    va_tanf: [0, 587]
+    # 8 USC §1613(b)(2)(C) and §201.7 A.2.d exempt both eight-year-olds
+    # after two years. The first qualifies through the mother’s marriage
+    # despite naming an absent father. §302.3 excludes the stepfather
+    # ($489 - $0), while the named resident father counts ($587 - $0).
+    va_tanf: [489, 587]
 
 # is_mother says that someone is a mother, not whose. Beside a child who names an
 # absent parent, only a number of children or a link shows the relationship.
@@ -4008,3 +4008,63 @@
     # Without the links keep three people at 12 x $482 = $5,784.
     va_tanf_grant_standard: [262, 385, 262, 482]
     va_tanf: [0, 385, 0, 482]
+
+- name: An incapacitated mother keeps her spouse in the Arlington grant
+  period: 2026
+  input:
+    people:
+      mother: {person_id: 11, age: 33, own_children_in_household: 1, is_disabled: true}
+      spouse: {person_id: 12, age: 35, own_children_in_household: 0}
+      child: {age: 8, parent_1_id: 11}
+      other_mother: {person_id: 21, age: 33, own_children_in_household: 1, is_disabled: false}
+      other_spouse: {person_id: 22, age: 35, own_children_in_household: 0}
+      other_child: {age: 8, parent_1_id: 21}
+    tax_units: &incapacity_units
+      first: {members: [mother, spouse, child]}
+      second: {members: [other_mother, other_spouse, other_child]}
+    families: *incapacity_units
+    spm_units: *incapacity_units
+    marital_units:
+      couple_1: {members: [mother, spouse]}
+      couple_2: {members: [other_mother, other_spouse]}
+      single_1: {members: [child]}
+      single_2: {members: [other_child]}
+    households:
+      first: {members: [mother, spouse, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      second: {members: [other_mother, other_spouse, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # §§302.3(1), 304. Three people at 12 x $587 versus two at 12 x $489.
+    va_tanf: [7044, 5868]
+    va_tanf_need_standard: {2026-01: [1175, 974]}
+
+- name: An adult mother and child live with a nonparticipating grandmother
+  period: 2026
+  input: &arlington_grandmother
+    people:
+      mother: {person_id: 11, parent_1_id: 12, age: 33}
+      grandmother: {person_id: 12, age: 60}
+      child: {age: 8, parent_1_id: 11}
+    tax_units: &three_generations
+      unit: {members: [mother, grandmother, child]}
+    families: *three_generations
+    spm_units: *three_generations
+    households:
+      home: {members: [mother, grandmother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # §§302.3 and 302.7 count one caretaker, 12 x $489.
+    va_tanf: 5868
+
+- name: Arlington grandmother excluded on both 2022 schedules
+  period: 2022
+  input: *arlington_grandmother
+  output:
+    # Six months at $465 and six at $489.
+    va_tanf: 5724
+
+- name: October 2018 starts the one-caretaker rule for a linked grandmother
+  period: 2018
+  input: *arlington_grandmother
+  output:
+    # §302.3 and §502.1. Estimated $508 x 0.8282 = $420.7256 and
+    # $422 x 0.8282 = $349.5004, rounded down to whole dollars.
+    va_tanf: {2018-09: 420, 2018-10: 349}

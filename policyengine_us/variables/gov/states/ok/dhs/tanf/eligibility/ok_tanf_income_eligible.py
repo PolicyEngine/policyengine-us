@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_income_from_outside_case import (
+    outside_income_beside,
+)
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_income import (
+    member_unearned_income,
+)
 
 
 class ok_tanf_income_eligible(Variable):
@@ -42,13 +48,14 @@ class ok_tanf_income_eligible(Variable):
             member
             * (
                 person("ok_tanf_gross_earned_income_person", period)
-                + person("tanf_gross_unearned_income", period)
+                + member_unearned_income(person, period, member, parameters)
             )
         )
 
         # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
-        gross_income = gross_income + spm_unit(
-            "ok_tanf_income_from_outside_case", period
+        members_pay = spm_unit("ok_tanf_countable_earned_income", period)
+        gross_income = gross_income + outside_income_beside(
+            spm_unit, period, parameters, members_pay
         )
 
         # Compare at cent precision to exclude equality despite float storage.

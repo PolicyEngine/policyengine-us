@@ -1,0 +1,440 @@
+# Md. Tax-General §§ 10-709(a), 10-211 and IRC § 152.
+# In 2025 the guideline is $15,650 + $5,500 per additional exemption.
+- name: A - Adult child over the income limit
+  # $16,000 >= $5,200, so only the parent counts. $20,000 > $15,650.
+  # $10,250 taxable gives $434.38 state + $328 county = $762.38 after
+  # losing both credits. Main covers both taxes. A permanently and totally
+  # disabled child with neither flag has identical inputs and owes $0 by
+  # law and on main. The two disability cases below show how to enter it.
+  period: 2025
+  input: &home
+    people:
+      parent: &parent {age: 45, employment_income: 20_000, is_tax_unit_head: true}
+      child: &child {age: 26, employment_income: 16_000, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    households:
+      home: &city {members: [parent, child], state_code: MD, county_str: BALTIMORE_CITY_MD}
+  output: &no_credit
+    md_poverty_line_credit_income_level: 15_650.0000
+    is_eligible_md_poverty_line_credit: false
+    md_poverty_line_credit: 0.0000
+    md_local_poverty_line_credit: 0.0000
+
+- name: B - Issue 14392 at $18,000
+  # One exemption. $18,000 > $15,650. $339.375 + $264 less
+  # $84.43 state and $27.0176 local EITC leaves $491.93 instead of $0.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: 18_000}
+      child: *child
+  output: *no_credit
+
+- name: C - Both adult children exceed the limit
+  # Two exclusions leave $15,650 < $25,000. On $12,050 taxable,
+  # $519.875 + $385.60 = $905.48 instead of $0.
+  period: 2025
+  input: &three
+    people:
+      parent: {<<: *parent, employment_income: 25_000}
+      child: *child
+      other: &other {<<: *child, age: 24}
+    tax_units:
+      unit: {members: [parent, child, other]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      o: {members: [other]}
+    households:
+      home: {<<: *city, members: [parent, child, other]}
+  output: *no_credit
+
+- name: D - Only the lower earning child counts
+  # $4,000 < $5,200. $15,650 + $5,500 < $24,000. On $7,700 taxable,
+  # $313.25 + $246.40 = $559.65 instead of $0.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: {<<: *parent, employment_income: 24_000}
+      child: *child
+      other: {<<: *other, employment_income: 4_000}
+  output: {<<: *no_credit, md_poverty_line_credit_income_level: 21_150.0000}
+
+- name: Joint filers with two adult children above the limit
+  # Two filers alone give $21,150 < $31,800. On $12,300 taxable,
+  # $531.75 + $393.60 = $925.35 instead of $0.
+  period: 2025
+  input:
+    people:
+      parent: {<<: *parent, age: 50, employment_income: 31_800}
+      spouse: {age: 48, is_tax_unit_spouse: true}
+      child: *child
+      other: *other
+    tax_units:
+      unit: {members: [parent, spouse, child, other]}
+    marital_units:
+      parents: {members: [parent, spouse]}
+      c: {members: [child]}
+      o: {members: [other]}
+    households:
+      home: {<<: *city, members: [parent, spouse, child, other]}
+  output: {<<: *no_credit, md_poverty_line_credit_income_level: 21_150.0000}
+
+- name: A in 2026
+  # $16,000 >= $5,300 removes the $5,680 increment. $20,000 > $15,960.
+  period: 2026
+  input: *home
+  output:
+    md_poverty_line_credit_income_level: 15_960.0000
+    is_eligible_md_poverty_line_credit: false
+
+- name: One cent below the 2025 relative income limit
+  # $5,199.99 < $5,200 gives $15,650 + $5,500.
+  period: 2025
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, employment_income: 5199.99}}
+  output: &two {md_poverty_line_credit_income_level: 21_150.0000}
+
+- name: At the 2025 relative income limit
+  # $5,200 fails the strict less-than test, leaving $15,650.
+  period: 2025
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, employment_income: 5200}}
+  output: &one {md_poverty_line_credit_income_level: 15_650.0000}
+
+- name: One cent above the 2025 relative income limit
+  # $5,200.01 > $5,200 leaves $15,650.
+  period: 2025
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, employment_income: 5200.01}}
+  output: *one
+
+- name: One cent below the 2026 relative income limit
+  # $5,299.99 < $5,300 gives $15,960 + $5,680.
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, employment_income: 5299.99}}
+  output: {md_poverty_line_credit_income_level: 21_640.0000}
+
+- name: At the 2026 relative income limit
+  # $5,300 fails the strict less-than test, leaving $15,960.
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, employment_income: 5300}}
+  output: {md_poverty_line_credit_income_level: 15_960.0000}
+
+- name: Parent one cent below the guideline
+  # $15,649.99 < $15,650 for one filer.
+  period: 2025
+  input: &tax
+    <<: *home
+    tax_units:
+      unit: {members: [parent, child], md_income_tax_before_credits: 600}
+    people: {parent: {<<: *parent, employment_income: 15649.99}, child: *child}
+  output: &eligible {<<: *one, is_eligible_md_poverty_line_credit: true}
+
+- name: Parent exactly at the guideline
+  # $15,650 <= $15,650 qualifies under § 10-709(a)(3).
+  period: 2025
+  input:
+    <<: *tax
+    people: {parent: {<<: *parent, employment_income: 15650}, child: *child}
+  output: *eligible
+
+- name: Parent one cent over the guideline
+  # $15,650.01 > $15,650 for one filer.
+  period: 2025
+  input:
+    <<: *tax
+    people: {parent: {<<: *parent, employment_income: 15650.01}, child: *child}
+  output: &ineligible {<<: *one, is_eligible_md_poverty_line_credit: false}
+
+- name: Nonstudent aged 18
+  # 18 < 19, so only the 26-year-old is excluded. $15,650 + $5,500.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      child: *child
+      other: {<<: *child, age: 18, is_full_time_student: false}
+  output: *two
+
+- name: Nonstudent aged 19
+  # Both are at least 19 with $16,000 >= $5,200. Only $15,650 remains.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      child: *child
+      other: {<<: *child, age: 19, is_full_time_student: false}
+  output: *one
+
+- name: School unanswered at 19
+  # Possible student under 24 retains $5,500 above $15,650.
+  period: 2025
+  input:
+    <<: *three
+    people: {parent: *parent, child: *child, other: {<<: *child, age: 19}}
+  output: *two
+
+- name: Student aged 19
+  # 19 < 24, so the student adds $5,500 to $15,650.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      child: *child
+      other: {<<: *child, age: 19, is_full_time_student: true}
+  output: *two
+
+- name: School unanswered at 23
+  # 23 < 24, so keep $15,650 + $5,500 pending an answer.
+  period: 2025
+  input:
+    <<: *three
+    people: {parent: *parent, child: *child, other: {<<: *child, age: 23}}
+  output: *two
+
+- name: Student aged 23
+  # Last eligible student age adds $5,500 to $15,650.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      child: *child
+      other: {<<: *child, age: 23, is_full_time_student: true}
+  output: *two
+
+- name: Student aged 24
+  # Neither child is under 24. Both fail $16,000 < $5,200, leaving $15,650.
+  period: 2025
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      child: *child
+      other: {<<: *other, is_full_time_student: true}
+  output: *one
+
+- name: General disability entry
+  # Keep both people. $20,000 <= $15,650 + $5,500 with tax due.
+  period: 2025
+  input:
+    <<: *home
+    people: {parent: *parent, child: {<<: *child, is_disabled: true}}
+  output: {<<: *two, is_eligible_md_poverty_line_credit: true}
+
+- name: Permanent and total disability entry
+  # Keep $15,650 + $5,500. Head of household owes no tax below $23,625.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, is_permanently_and_totally_disabled: true}
+  output: {<<: *two, is_eligible_md_poverty_line_credit: false}
+
+- name: Older parent with only Social Security
+  # No taxable benefits, so $0 < $5,200 and $15,650 + $5,500 applies.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 20_000
+  output: *two
+
+- name: Older parent with taxable pension
+  # $12,000 >= $5,200 leaves the filer alone at $15,650.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        taxable_private_pension_income: 12_000
+  output: *one
+
+- name: A before the change
+  # In 2024 $20,000 <= $15,060 + $5,380.
+  period: 2024
+  input: *home
+  output:
+    md_poverty_line_credit_income_level: 20_440.0000
+    is_eligible_md_poverty_line_credit: true
+
+- name: Claimable filer uses Maryland personal exemptions
+  # One exemption gives $15,650 < $20,000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, claimable_as_dependent_on_another_return: true}
+      child: *child
+  output: *ineligible
+
+- name: An unrelated nonstudent entry leaves school unanswered at 20
+  # Age 26 leaves $15,650. Age 20 retains $15,650 + $5,500.
+  period: 2025
+  input: &pair
+    people:
+      a: *parent
+      older: &older {<<: *child, is_full_time_student: false}
+      b: *parent
+      younger: &younger {<<: *child, age: 20}
+    tax_units:
+      first: &first {members: [a, older]}
+      second: &second {members: [b, younger]}
+    marital_units:
+      a: {members: [a]}
+      older: {members: [older]}
+      b: {members: [b]}
+      younger: {members: [younger]}
+    households:
+      first: &first_home {<<: *city, members: [a, older]}
+      second: &second_home {<<: *city, members: [b, younger]}
+  output: &forward {md_poverty_line_credit_income_level: [15_650.0000, 21_150.0000]}
+
+- name: Unanswered school entry first
+  # $15,650 + $5,500 for age 20, then $15,650 for age 26.
+  period: 2025
+  input: &reverse
+    <<: *pair
+    people: {b: *parent, younger: *younger, a: *parent, older: *older}
+    tax_units: {second: *second, first: *first}
+    households: {second: *second_home, first: *first_home}
+  output: &backward {md_poverty_line_credit_income_level: [21_150.0000, 15_650.0000]}
+
+- name: Explicit false disability entries with nonstudent first
+  # No disability exception. $15,650 and $15,650 + $5,500.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: &adult {<<: *parent, is_disabled: false, is_permanently_and_totally_disabled: false}
+      older: &old {<<: *older, is_disabled: false, is_permanently_and_totally_disabled: false}
+      b: *adult
+      younger: &young {<<: *younger, is_disabled: false, is_permanently_and_totally_disabled: false}
+  output: *forward
+
+- name: Explicit false disability entries with unanswered school first
+  # No disability exception. $15,650 + $5,500 and $15,650.
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *adult, younger: *young, a: *adult, older: *old}
+  output: *backward
+
+- name: Maryland dependent income - wages first and another family's supplied total second
+  # IRC 152(d)(1)(B). $16,000 >= $5,200 leaves the parent alone.
+  # The other total of $4,000 keeps both, so $15,650 + $5,500 = $21,150.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: *parent
+      older: *child
+      b: *parent
+      younger: &reported_child {<<: *child, dependent_gross_income: 4_000}
+  output: *forward
+
+- name: Maryland dependent income - supplied total first and another family's wages second
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *parent, younger: *reported_child, a: *parent, older: *child}
+  output: *backward
+
+- name: Maryland dependent income - 26 year old earning 16000 alone
+  # § 10-211. $20,000 - $3,350 - $3,200 = $13,450 taxable.
+  # State $90 + 4.75% x $10,450 = $586.375. City 3.2% x $13,450 = $430.40.
+  period: 2025
+  input: *home
+  output:
+    md_personal_exemptions_count: 1
+    md_income_tax: 586.3750
+    md_local_income_tax_before_refundable_credits: 430.4000
+
+- name: Maryland dependent income - computed gross and reported gross on separate returns
+  # The $4,000 reported total keeps the second guideline at $21,150,
+  # so the poverty credits cover both taxes on $20,000 of wages.
+  period: 2025
+  input:
+    <<: *pair
+    people: {a: *parent, older: *child, b: *parent, younger: *reported_child}
+  output:
+    md_personal_exemptions_count: [1, 2]
+    md_income_tax: [586.3750, 0.0000]
+    md_local_income_tax_before_refundable_credits: [430.4000, 0.0000]
+
+- name: Maryland dependent income - reported gross before computed gross
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *parent, younger: *reported_child, a: *parent, older: *child}
+  output:
+    md_personal_exemptions_count: [2, 1]
+    md_income_tax: [0.0000, 586.3750]
+    md_local_income_tax_before_refundable_credits: [0.0000, 430.4000]
+
+- name: Maryland dependent income - 26 year old earning 8000 alone
+  # $8,000 >= $5,300. $21,640 - $3,400 - $3,200 = $15,040 taxable.
+  # State $90 + 4.75% x $12,040 = $661.90. City 3.2% x $15,040 = $481.28.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &parent26 {<<: *parent, employment_income: 21_640}
+      child: &over26 {<<: *child, employment_income: 8_000}
+  output:
+    md_personal_exemptions_count: 1
+    md_income_tax: 661.9000
+    md_local_income_tax_before_refundable_credits: 481.2800
+
+- name: Maryland dependent income - adult above the limit before adult just below
+  # $5,299 < $5,300. The second parent's $21,640 equals the two-person
+  # guideline, so both taxes are covered.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *parent26
+      older: *over26
+      b: *parent26
+      younger: &under26 {<<: *child, employment_income: 5_299}
+  output:
+    md_personal_exemptions_count: [1, 2]
+    md_income_tax: [661.9000, 0.0000]
+    md_local_income_tax_before_refundable_credits: [481.2800, 0.0000]
+
+- name: Maryland dependent income - adult just below the limit before adult above
+  period: 2026
+  input:
+    <<: *reverse
+    people: {b: *parent26, younger: *under26, a: *parent26, older: *over26}
+  output:
+    md_personal_exemptions_count: [2, 1]
+    md_income_tax: [0.0000, 661.9000]
+    md_local_income_tax_before_refundable_credits: [0.0000, 481.2800]

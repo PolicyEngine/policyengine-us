@@ -1,0 +1,219 @@
+# 42 CFR 435.603(i): a child over the limit with the family at home still qualifies
+# if the income of the return that claims them (26 CFR 1.36B-1(e)) is below 100
+# percent of the poverty guideline.
+# https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf
+# Ohio, 2026. Guideline for two: $21,640. A child's limit for two is
+# 12 x ($3,715 + $91) = $45,672, for three 12 x ($4,690 + $114) = $57,648.
+- name: A claimant at $18,500 keeps the child covered although the home has $59,000.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input: &listed
+    people: &people
+      resident: &resident {age: 40, person_id: 1, employment_income: 59_000, tax_unit_role_input: HEAD}
+      claimant: &claimant {age: 41, person_id: 2, employment_income: 18_500, tax_unit_role_input: HEAD}
+      teen: &teen {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_full_time_student: false, tax_unit_role_input: DEPENDENT}
+    tax_units: &returns
+      resident: &alone {members: [resident]}
+      claimant: &return {members: [claimant, teen]}
+    marital_units: &singles
+      resident: *alone
+      claimant: &away {members: [claimant]}
+      teen: {members: [teen]}
+    families: &homes
+      home: &home {members: [resident, teen]}
+      away: *away
+    spm_units: *homes
+    households: &houses
+      home: &house {<<: *home, state_code: OH}
+      away: &away_house {<<: *away, state_code: OH}
+  output: &covered
+    people:
+      teen:
+        medicaid_household_size: 2
+        medicaid_household_income: 59_000
+        medicaid_income_level: 0.8549  # $18,500 / $21,640
+        is_medicaid_eligible: true
+
+- name: A claimant one cent below the poverty guideline keeps the child covered.
+  period: 2026
+  input:
+    <<: *listed
+    people:
+      <<: *people
+      claimant: {<<: *claimant, employment_income: 21_639.99}
+  output:
+    people:
+      teen: {is_medicaid_eligible: true}
+
+- name: A claimant at the poverty guideline leaves the child with the $59,000 at home.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    <<: *listed
+    people:
+      <<: *people
+      claimant: {<<: *claimant, employment_income: 21_640}
+  output:
+    people:
+      teen:
+        medicaid_income_level: 2.7264  # $59,000 / $21,640
+        is_medicaid_eligible: false
+
+- name: The return ID gives the same answer for a child listed at home.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    <<: *listed
+    people:
+      <<: *people
+      teen: {<<: *teen, medicaid_claiming_tax_unit_id: 20}
+    tax_units:
+      resident: {<<: *home, tax_unit_id: 10}
+      claimant: {<<: *away, tax_unit_id: 20}
+  output: *covered
+
+- name: An absent parent who files no return claims nobody.
+  # Without a claim (f)(3) gives the child the $59,000 at home.
+  period: 2026
+  input:
+    <<: *listed
+    people:
+      <<: *people
+      claimant: {<<: *claimant, employment_income: 12_000}
+    tax_units:
+      resident: {<<: *alone, tax_unit_is_filer: true}
+      claimant: {<<: *return, tax_unit_is_filer: false}
+  output:
+    people:
+      teen: {is_medicaid_eligible: false}
+
+- name: A second family with a claimant above poverty keeps its own answer.
+  # $18,500 < $21,640 < $25,000.
+  period: 2026
+  input:
+    people:
+      other_resident: {<<: *resident, person_id: 4}
+      other_claimant: {<<: *claimant, person_id: 5, employment_income: 25_000}
+      other_teen: {<<: *teen, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      <<: *people
+    tax_units:
+      other_resident: &other_alone {members: [other_resident]}
+      other_claimant: {members: [other_claimant, other_teen]}
+      <<: *returns
+    marital_units:
+      other_resident: *other_alone
+      other_claimant: &other_away {members: [other_claimant]}
+      other_teen: {members: [other_teen]}
+      <<: *singles
+    families: &four_homes
+      other_home: &other_home {members: [other_resident, other_teen]}
+      other_away: *other_away
+      <<: *homes
+    spm_units: *four_homes
+    households:
+      other_home: {<<: *other_home, state_code: OH}
+      other_away: {<<: *other_away, state_code: OH}
+      <<: *houses
+  output:
+    people:
+      other_teen: {is_medicaid_eligible: false}
+      teen: {is_medicaid_eligible: true}
+
+# Only the child with two homes has parent ids. The mother's return lists the
+# younger child, and her blank count doesn't say that she has only one.
+- name: A brother on the mother's return counts for the child whom the father claims.
+  period: 2026
+  input: &siblings
+    people: &family
+      mother: &mother {age: 40, person_id: 1, employment_income: 50_000, tax_unit_role_input: HEAD}
+      older: {age: 14, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT}
+      younger: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT}
+      # Above $21,640, so (i) doesn't apply.
+      father: {age: 41, person_id: 2, employment_income: 22_064, tax_unit_role_input: HEAD}
+    tax_units:
+      mother: {members: [mother, younger]}
+      father: {members: [father, older]}
+    marital_units:
+      mother: {members: [mother]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+      father: &father {members: [father]}
+    families: &two_homes
+      home: &three {members: [mother, older, younger]}
+      away: *father
+    spm_units: *two_homes
+    households:
+      home: {<<: *three, state_code: OH}
+      away: {<<: *father, state_code: OH}
+  output: &three_people
+    people:
+      # The mother and both children: $50,000 <= $57,648.
+      older: {medicaid_household_size: 3, is_medicaid_eligible: true}
+
+- name: The mother's $57,648 is the limit for three.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      mother: {<<: *mother, employment_income: 57_648}
+  output: *three_people
+
+- name: One cent more than $57,648 is above the limit for three.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      mother: {<<: *mother, employment_income: 57_648.01}
+  output:
+    people:
+      older: {medicaid_household_size: 3, is_medicaid_eligible: false}
+
+- name: An entered count of one leaves the younger child out.
+  # The younger child is then not hers. $50,000 > $45,672 for two.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      mother: {<<: *mother, own_children_in_household: 1}
+  output:
+    people:
+      older: {medicaid_household_size: 2, is_medicaid_eligible: false}
+
+- name: Zero counts entered for everybody mean the same as blanks.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      mother: {age: 40, person_id: 1, employment_income: 50_000, tax_unit_role_input: HEAD, own_children_in_household: 0}
+      older: {age: 14, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, own_children_in_household: 0}
+      younger: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT, own_children_in_household: 0}
+      father: {age: 41, person_id: 2, employment_income: 22_064, tax_unit_role_input: HEAD, own_children_in_household: 0}
+  output: *three_people
+
+- name: A grandmother with ids to her daughter isn't taken for the baby's mother.
+  # 42 CFR 435.603(f)(2)(i) and (3): the baby counts the mother and nobody else.
+  # The grandmother's $60,000 stays out, and the mother's $10,000 is below any limit for two.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1, employment_income: 60_000, tax_unit_role_input: HEAD}
+      mother: {age: 20, person_id: 2, parent_1_id: 1, own_children_in_household: 1, employment_income: 10_000, is_full_time_student: false, tax_unit_role_input: DEPENDENT}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, medicaid_tax_dependent_exception_other_than_spouse_or_child: true}
+    tax_units:
+      return: &generations {members: [grandmother, mother, baby]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      baby: {members: [baby]}
+    families:
+      family: *generations
+    spm_units:
+      unit: *generations
+    households:
+      home: {<<: *generations, state_code: OH}
+  output:
+    people:
+      baby: {medicaid_household_size: 2, is_medicaid_eligible: true}

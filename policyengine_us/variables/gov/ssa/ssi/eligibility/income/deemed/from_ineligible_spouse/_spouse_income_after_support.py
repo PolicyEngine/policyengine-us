@@ -1,6 +1,9 @@
 """An ineligible spouse's income before child allocations, net of support paid."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed._need_based_aid import (
+    receives_need_based_aid,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -34,7 +37,9 @@ def ineligible_spouse_income_after_support(
     if unearned is None:
         unearned = person("ssi_unearned_income", period)
     if earned is None:
-        earned = person("ssi_earned_income", period)
+        # SI 00820.210 B.2.c takes the claimant's excess business loss off the
+        # spouse's earnings.
+        earned = person("ssi_earned_income_after_spousal_loss", period)
     if support is None:
         # Annual expenses read for a month come back as a twelfth of the year.
         support = add(person, period, ["child_support_expense", "alimony_expense"])
@@ -43,7 +48,11 @@ def ineligible_spouse_income_after_support(
     unearned_after_support = max_(0, unearned - support)
     remaining_support = max_(0, support - unearned)
     earned_after_support = max_(0, earned - remaining_support)
+    # 416.1161(a)(2): SSI deems nothing from a spouse on need-based aid.
+    counted = (
+        has_ineligible_spouse & ~receives_need_based_aid(person, period)[safe_spouse]
+    )
     return (
-        where(has_ineligible_spouse, unearned_after_support, 0),
-        where(has_ineligible_spouse, earned_after_support, 0),
+        where(counted, unearned_after_support, 0),
+        where(counted, earned_after_support, 0),
     )
