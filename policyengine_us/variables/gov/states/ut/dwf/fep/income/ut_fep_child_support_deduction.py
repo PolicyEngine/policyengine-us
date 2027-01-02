@@ -1,9 +1,9 @@
 from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.states.ut.dwf.fep.ut_fep_excluded import family_child
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
+from policyengine_us.variables.gov.states.ut.dwf.fep.ut_fep_excluded import (
+    family_child,
+    family_parents,
 )
 
 
@@ -15,7 +15,7 @@ class ut_fep_child_support_deduction(Variable):
         "Calculated result, not an input. Deduct the year's child support "
         "when all adults appear to belong to the case. From March 2009 the "
         "sole included adult or either of two identified parents can also "
-        "deduct their own support if no other adult shares their return. "
+        "deduct their own support as the only nondependent adult on their return. "
         "An amount in ut_fep_child_support_paid, "
         "zero included, counts for its "
         "month. The other months share the rest of the year's support."
@@ -67,8 +67,9 @@ def support_cents(spm_unit, period, parameters):
     # expense. An outside couple can share a return with each other.
     adult = ~family_child(person, period, parameters)
     included = adult & ~person("ut_fep_excluded", period)
-    separate = person.tax_unit.sum(adult) == 1
-    parents = linked_child_count(person, period.this_year, ~adult) > 0
+    candidate = adult & ~person("is_tax_unit_dependent", period.this_year)
+    separate = candidate & (person.tax_unit.sum(candidate) == 1)
+    parents, _ = family_parents(person, period.this_year, ~adult)
     adults = spm_unit.sum(included)
     both = (adults == 2) & (spm_unit.sum(included & parents) == 2)
     payer = included & separate & spm_unit.project((adults == 1) | both)

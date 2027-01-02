@@ -374,7 +374,7 @@
     # October, so 9 * (498 - 50) + 3 * (662 - 50) = 5868.
     ut_fep: 5868.0000
 
-- name: Only a count matching both children resolves two filled pairs of parent IDs
+- name: A resident parent can report one or both children with filled parent IDs
   keywords: [resident_parent]
   period: 2026
   input:
@@ -407,8 +407,8 @@
       second: {members: [q, x, e, f], state_code: UT}
       third: {members: [r, y, g, h], state_code: UT}
   output:
-    # R986-200-205(1) includes the second parent. Only 2 identifies
-    # both children. Keep the prior treatment for a partial count
-    # and an inconsistent count. Sizes are 1 + 2, 2 + 2 and 1 + 2.
+    # R986-200-205(1), January 2026. Either 1 or 2 of the two
+    # children requires the resident parent, giving 2 + 2 each.
+    # Three is inconsistent with two children, leaving 1 + 2.
     ut_fep_assistance_unit_size:
-      2026-01: [3, 4, 3]
+      2026-01: [4, 4, 3]

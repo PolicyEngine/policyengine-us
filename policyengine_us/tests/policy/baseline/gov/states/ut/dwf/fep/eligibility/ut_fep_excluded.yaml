@@ -1,0 +1,146 @@
+- name: One of two children and two of three after counting a linked grown child
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      s: {age: 33, person_id: 2}
+      w: {age: 34, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      d: {age: 8, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      q: {age: 39, person_id: 1}
+      t: {age: 38, person_id: 2}
+      x: {age: 42, person_id: 3, own_children_in_household: 3, employment_income: 24000}
+      e: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      f: {age: 8, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+      g: {age: 21, person_id: 6, parent_1_id: 3, own_children_in_household: 0}
+    tax_units:
+      first: {members: [p, s, c, d]}
+      w: {members: [w]}
+      second: {members: [q, t, e, f]}
+      x: {members: [x]}
+      g: {members: [g]}
+    spm_units:
+      first: {members: [p, s, w, c, d]}
+      second: {members: [q, t, x, e, f, g]}
+    households:
+      first: {members: [p, s, w, c, d], state_code: UT}
+      second: {members: [q, t, x, e, f, g], state_code: UT}
+  output:
+    # R986-200-205, 238-239 and Table 1. 1 - 0 and 3 - 1 both
+    # require a parent in aid. Three adults + two minors in each.
+    # (24000 / 12 - 100) / 2 = 950 > 882, so 12 * 0.
+    ut_fep: [0.0000, 0.0000]
+    ut_fep_assistance_unit_size:
+      2026-01: [5, 5]
+
+- name: Another unit in the home cannot account for the working parent's child
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      s: {age: 33, person_id: 2}
+      w: {age: 34, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      q: {age: 36, person_id: 5}
+      d: {age: 8, person_id: 6, parent_1_id: 5}
+    tax_units:
+      first: {members: [p, s, c]}
+      w: {members: [w]}
+      second: {members: [q, d]}
+    spm_units:
+      first: {members: [p, s, w, c]}
+      second: {members: [q, d]}
+    households:
+      home: {members: [p, s, w, c, q, d], state_code: UT}
+  output:
+    # R986-200-205, 238-239 and Table 1. (24000 / 12 - 100) / 2
+    # = 950 > 775 for four. The other pair has no income, 12 * 531.
+    ut_fep: [0.0000, 6372.0000]
+
+- name: A count may mean the minor at gaps of eleven twelve and thirteen years
+  period: 2026
+  input:
+    people:
+      p: {age: 31, person_id: 1}
+      s: {age: 30, person_id: 2}
+      w: {age: 41, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      q: {age: 31, person_id: 1}
+      t: {age: 30, person_id: 2}
+      x: {age: 42, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      d: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      r: {age: 31, person_id: 1}
+      u: {age: 30, person_id: 2}
+      y: {age: 43, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      e: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      a: {age: 31, person_id: 1}
+      b: {age: 30, person_id: 2, parent_1_id: 3}
+      z: {age: 42, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      f: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      first: {members: [p, s, c]}
+      w: {members: [w]}
+      second: {members: [q, t, d]}
+      x: {members: [x]}
+      third: {members: [r, u, e]}
+      y: {members: [y]}
+      fourth: {members: [a, b, f]}
+      z: {members: [z]}
+    spm_units:
+      first: {members: [p, s, w, c]}
+      second: {members: [q, t, x, d]}
+      third: {members: [r, u, y, e]}
+      fourth: {members: [a, b, z, f]}
+    households:
+      first: {members: [p, s, w, c], state_code: UT}
+      second: {members: [q, t, x, d], state_code: UT}
+      third: {members: [r, u, y, e], state_code: UT}
+      fourth: {members: [a, b, z, f], state_code: UT}
+  output:
+    # R986-200-205, 238-239 and Table 1. If the count is the minor,
+    # (24000 / 12 - 100) / 2 = 950 > 775. A link on the younger
+    # adult uses up the count and leaves three with 12 * 662.
+    ut_fep: [0.0000, 0.0000, 0.0000, 7944.0000]
+
+- name: An adult dependent on the paying parent's return is not a second payer
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1, employment_income: 7200, child_support_expense: 1200, tax_unit_role_input: HEAD}
+      c: {age: 6, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      a: {age: 33, person_id: 3, own_children_in_household: 0, tax_unit_role_input: DEPENDENT}
+      b: {age: 34, person_id: 4, own_children_in_household: 0}
+    tax_units:
+      first: {members: [p, c, a]}
+      other: {members: [b]}
+    spm_units:
+      family: {members: [p, c, a, b]}
+    households:
+      home: {members: [p, c, a, b], state_code: UT}
+  output:
+    # DWS 441-4, R986-200-238/239 and Table 1. Test income is
+    # 7200 / 12 - 100 - 1200 / 12 = 400 < 456. For two people,
+    # 12 * (531 - (600 - 100) / 2 + 100) = 4572.
+    ut_fep: 4572.0000
+
+- name: Annual support with a second parent identified only by count
+  period: 2022
+  input:
+    people:
+      p: {age: 35, person_id: 1, employment_income: 4800, child_support_expense: 1200}
+      q: {age: 34, person_id: 2, own_children_in_household: 1}
+      c: {age: 6, person_id: 3, parent_1_id: 1}
+      a: {age: 33, person_id: 4, own_children_in_household: 0}
+    tax_units:
+      first: {members: [p, c]}
+      second: {members: [q]}
+      other: {members: [a]}
+    spm_units:
+      family: {members: [p, q, c, a]}
+    households:
+      home: {members: [p, q, c, a], state_code: UT}
+  output:
+    # DWS 441-4, R986-200-239 and Table 1. (4800 / 12 - 100) / 2
+    # - 1200 / 12 = 50. January-September and October-December give
+    # 9 * (498 - 50) + 3 * (662 - 50) = 5868.
+    ut_fep: 5868.0000

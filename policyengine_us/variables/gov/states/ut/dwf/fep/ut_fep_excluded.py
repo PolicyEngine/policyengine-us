@@ -22,6 +22,41 @@ def family_child(person, period, parameters):
     return (age < p.child_age_limit) | ((age < p.student_age_limit) & student)
 
 
+def family_parents(person, year, child):
+    """Identify parents of this unit's children and units with open links."""
+    unit = person.spm_unit
+    units = unit.reference_entity.members_entity_id
+    linked = np.zeros(person.count, dtype=int)
+    for index in co_resident_parent_indices(person, year):
+        local = child & (index >= 0) & (units[index] == units)
+        np.add.at(linked, index[local], 1)
+
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    incomplete = unit.any(child & ((first == 0) | (second == 0) | (first == second)))
+    # A filled slot may name a stepparent. Subtract every known child
+    # at home (including grown children and links in another unit).
+    # Even one remaining child can establish parenthood in this unit.
+    remaining = person("own_children_in_household", year) - linked_child_count(
+        person, year
+    )
+    available = unit.sum(child) - linked
+    resident = unit.any(linked > 0)
+    inferred = resident & (remaining > 0) & (remaining <= available)
+
+    # Without a resident link, retain the count-only caretaker rule.
+    age = person("age", year)
+    youngest = unit.min(where(child, np.inf, age))
+    count_only = (
+        ~resident
+        & incomplete
+        & (remaining > 0)
+        & (age - youngest < PARENT_AGE_GAP)
+        & (person.household.min(units) == person.household.max(units))
+    )
+    return ~child & ((linked > 0) | inferred | count_only), incomplete
+
+
 class ut_fep_excluded(Variable):
     value_type = bool
     entity = Person
@@ -34,37 +69,10 @@ class ut_fep_excluded(Variable):
         # R986-200-205(1). Keep parents and their spouses. Without a
         # resident parent, retain the existing treatment of caretakers.
         year = period.this_year
-        age = person("age", year)
         child = family_child(person, period, parameters)
         unit = person.spm_unit
-        units = unit.reference_entity.members_entity_id
-        linked = np.zeros(person.count, dtype=bool)
-        indices = co_resident_parent_indices(person, year)
-        for index in indices:
-            local = child & (index >= 0) & (units[index] == units)
-            linked[index[local]] = True
-
-        # As in ut_fep_all_adults_in_case, a count could refer to a
-        # younger adult. Don't infer a parent from an ambiguous count.
-        first = person("parent_1_id", year)
-        second = person("parent_2_id", year)
-        incomplete = unit.any(
-            child & ((first == 0) | (second == 0) | (first == second))
-        )
-        # A filled slot can name a nonresident or a stepparent. A count
-        # covering every child leaves no choice of which children it means.
-        one_resident = (indices[0] >= 0) ^ (indices[1] >= 0)
-        children = unit.sum(child)
-        absent = unit.any(child & one_resident) & (children == 1)
+        parent, incomplete = family_parents(person, year, child)
         count = person("own_children_in_household", year)
-        youngest = unit.min(where(child, np.inf, age))
-        inferred = (
-            (incomplete | absent | ((count == children) & unit.any(linked)))
-            & (count > linked_child_count(person, year))
-            & (age - youngest < PARENT_AGE_GAP)
-            & (person.household.min(units) == person.household.max(units))
-        )
-        parent = ~child & (linked | inferred)
         # Even two resident IDs can name a parent and a stepparent.
         # Preserve the potential parent when their count is missing.
         answered = reported(person, "own_children_in_household", year)
