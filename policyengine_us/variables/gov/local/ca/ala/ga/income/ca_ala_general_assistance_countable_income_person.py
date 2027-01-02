@@ -8,7 +8,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 
 
 def capi_in_month(person, month, parameters):
-    """The month's CAPI, and whether the person entered it.
+    """Return CAPI, whether it was entered and whether this month can count.
 
     CAPI's yearly age test pays all year in the year of the 65th birthday. What
     the model works out for an earlier month doesn't count as received.
@@ -31,7 +31,7 @@ def capi_in_month(person, month, parameters):
         | person("is_blind", month.this_year)
         | person("is_ssi_disabled", month.this_year)
     )
-    return where(can_receive, amount, 0), entered
+    return where(can_receive, amount, 0), entered, can_receive
 
 
 def capi_received(person, period, parameters):
@@ -49,8 +49,8 @@ def capi_received(person, period, parameters):
         month: capi_in_month(person, month, parameters)
         for month in year.get_subperiods(MONTH)
     }
-    amount, entered_now = months[period]
-    computed = unit.sum(np.sum([value for value, _ in months.values()], axis=0))
+    amount, entered_now, can_receive = months[period]
+    computed = unit.sum(np.sum([value for value, _, _ in months.values()], axis=0))
     family_entry = reported(unit, "ca_capi", year)
     total = where(
         family_entry,
@@ -70,15 +70,21 @@ def capi_received(person, period, parameters):
     # one, so the shares would put the family's whole total on that person.
     # Keep each entered amount. If just one other member can get CAPI, the
     # rest of the entered family total is theirs.
-    entered = np.any([dated for _, dated in months.values()], axis=0)
-    own = unit.sum(np.sum([value * dated for value, dated in months.values()], axis=0))
+    entered = np.any([dated for _, dated, _ in months.values()], axis=0)
+    own = unit.sum(
+        np.sum([value * dated for value, dated, _ in months.values()], axis=0, dtype=float)
+    )
     rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
     other = ~entered & person("ca_capi_eligible_person", year)
+    eligible_months = np.sum([can_rec for _, _, can_rec in months.values()], axis=0)
+    monthly_rest = where(
+        eligible_months == 0,
+        unit.project(rest) / MONTHS_IN_YEAR,
+        can_receive * unit.project(rest) / max_(eligible_months, 1),
+    )
     settles = (rest == 0) | ((rest > 0) & (unit.sum(other) == 1))
     splits = family_entry & unit.any(entered) & settles
-    by_entry = where(
-        entered, amount * entered_now, other * unit.project(rest) / MONTHS_IN_YEAR
-    )
+    by_entry = where(entered, amount * entered_now, other * monthly_rest)
     return where(settled, where(unit.project(splits), by_entry, in_proportion), 0)
 
 
