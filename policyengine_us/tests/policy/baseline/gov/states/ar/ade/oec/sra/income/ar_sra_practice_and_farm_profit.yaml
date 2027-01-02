@@ -933,3 +933,181 @@
   output:
     ar_sra_countable_income: [0.0000, 7500.0000]
     ar_sra: [770.0000, 0.0000]
+
+- <<: *case
+  name: SRA closing repair A, two filers each claim a child without IDs
+  input: &split_returns
+    <<: *paid_home
+    people: &split_people
+      a: &student_a {age: 33, is_full_time_college_student: true, immigration_status: CITIZEN, ssi: 0}
+      b: &farm_b {age: 37, weekly_hours_worked: 40, farm_operations_income: 105_000, immigration_status: CITIZEN, ssi: 0}
+      c: &billed_c {<<: *child, pre_subsidy_childcare_expenses: 12_000, ssi: 0}
+      d: &older_d {age: 8, is_tax_unit_dependent: true, immigration_status: CITIZEN, ssi: 0}
+  # FSU §§4.1, 4.3.6. Both parents count. $105,000 / 12 = $8,750 > $76,738 / 12.
+  output: &above_limit {ar_sra_countable_income: 8750.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA closing repair B, wages and partnership profit on separate returns
+  input:
+    <<: *split_returns
+    people:
+      <<: *split_people
+      a: {age: 33, weekly_hours_worked: 40, employment_income: 30_000, immigration_status: CITIZEN, ssi: 0}
+      b: {age: 37, weekly_hours_worked: 40, partnership_income: 24_000, immigration_status: CITIZEN, ssi: 0}
+  # ($30,000 + $24,000) / 12 = $4,500. $54,000 is between 40% and 60%
+  # of $90,280. The $7 x 22 copay is below 4% x $4,500. Pay $28 x 22.
+  output: {ar_sra_countable_income: 4500.0000, ar_sra: 616.0000}
+
+- <<: *case
+  name: SRA closing repair C, toddler names A and older child names neither parent
+  input:
+    <<: *split_returns
+    people:
+      a: *student_parent
+      b: {<<: *farm_b, person_id: 2}
+      c: *attendee
+      d: {<<: *older_d, person_id: 4}
+  # FSU §4.1. B may be the second parent. $105,000 / 12 > $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA closing repair D, other filer denies parenthood
+  input:
+    <<: *split_returns
+    people:
+      <<: *split_people
+      b: &nonparent_b {<<: *farm_b, is_parent: false}
+  # FSU §4.1. Only A's $0 counts. Pay min($12,000 / 12, $35 x 22).
+  output: &full_toddler {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA closing repair E, blank answer before explicit no
+  input: &two_returns_each
+    people:
+      <<: *split_people
+      e: *student_a
+      f: *nonparent_b
+      g: *billed_c
+      h: *older_d
+    families: *paired
+    marital_units:
+      <<: *four_single
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+    tax_units:
+      a: *ac
+      b: {members: [b, d]}
+      e: {members: [e, g]}
+      f: {members: [f, h]}
+    spm_units: *paired
+    households:
+      first: {<<: [*abcd, *house]}
+      second: {<<: [*efgh, *house]}
+  # $105,000 exceeds $76,738 in the first home. The second gets $35 x 22.
+  output: {ar_sra_countable_income: [8750.0000, 0.0000], ar_sra: [0.0000, 770.0000]}
+
+- <<: *case
+  name: SRA closing repair E, explicit no before blank answer
+  input:
+    <<: *two_returns_each
+    people:
+      <<: *split_people
+      b: *nonparent_b
+      e: *student_a
+      f: *farm_b
+      g: *billed_c
+      h: *older_d
+  # The first gets $35 x 22. Only the second counts $105,000 / 12.
+  output: {ar_sra_countable_income: [0.0000, 8750.0000], ar_sra: [770.0000, 0.0000]}
+
+- <<: *case
+  name: SRA closing repair F, grown daughter explains grandfather's parent answer
+  input:
+    <<: *open_home
+    people:
+      a: {<<: *marked_a, age: 39, parent_1_id: 2}
+      b: &marked_farmer {<<: *farm_b, age: 63, person_id: 2, is_parent: true}
+      c: &toddler_c {<<: *attendee, is_parent: false}
+    tax_units: {a: *ac, b: *b_only}
+  # FSU §4.1. A names B, so B's yes need not refer to C. A earns $0.
+  # The $1,000 monthly bill exceeds $35 x 22 = $770.
+  output: *full_toddler
+
+- <<: *case
+  name: SRA closing repair G, resident adult student explains farmer's parent answer
+  input:
+    people:
+      a: *marked_a
+      b: {<<: *marked_farmer, age: 41}
+      c: *toddler_c
+      e: {<<: *student_parent, age: 20, person_id: 4, parent_1_id: 2, is_parent: false, is_tax_unit_dependent: true}
+    families: &abce_family
+      first: &abce {members: [a, b, c, e]}
+    marital_units:
+      <<: *open_units
+      e: {members: [e]}
+    tax_units: {a: *ac, b: {members: [b, e]}}
+    spm_units: *abce_family
+    households:
+      first: {<<: [*abce, *house]}
+  # FSU §4.1. If B parents only E, A's $0 gives C $35 x 22 = $770.
+  output: *full_toddler
+
+- <<: *case
+  name: SRA closing repair H, weekly schedule and family bill
+  input: &weekly_home
+    <<: *paid_home
+    people: &weekly_people
+      <<: *paid_people
+      b: &earner_b {<<: *working_b, employment_income: 105_000}
+      d:
+        <<: &school_d {<<: *older_d, age: 12, person_id: 4, parent_1_id: 2}
+        childcare_days_per_week: 5
+        childcare_hours_per_week: 40
+    spm_units:
+      first: {<<: *abcd, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+  # FSU §4.1. D's weekly care includes B. $105,000 / 12 > $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA closing repair I, individual charge without hours
+  input:
+    <<: *paid_home
+    people:
+      <<: *weekly_people
+      d: {<<: *school_d, pre_subsidy_childcare_expenses: 12_000}
+  # D's $12,000 bill establishes care. B's $8,750 exceeds $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA closing repair J, daily hours without individual charge
+  input:
+    <<: *paid_home
+    people:
+      <<: *weekly_people
+      d: {<<: *school_d, childcare_hours_per_day: 8}
+  # D's schedule includes B. $105,000 / 12 = $8,750 > $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA closing repair K, daily hours with explicit zero charge
+  input:
+    <<: *paid_home
+    people:
+      <<: *weekly_people
+      d: {<<: *school_d, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 0}
+  # No paid care for D. A earns $0 and C gets min($1,000, $35 x 22).
+  output: *full_toddler
+
+- <<: *case
+  name: SRA closing repair L, stepfather on joint return without marital units
+  input:
+    people: {a: *student_parent, b: *earner_b, c: *closed_c}
+    families: *open_family
+    tax_units: *open_family
+    spm_units: *open_family
+    households: *open_house
+  # FSU §4.1 includes spouses. $105,000 / 12 = $8,750 > $64,459.92 / 12.
+  output: *above_limit
