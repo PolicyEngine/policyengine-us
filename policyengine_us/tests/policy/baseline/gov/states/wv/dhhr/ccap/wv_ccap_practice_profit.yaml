@@ -157,3 +157,14 @@
     people: {a: *wages, b: *care, c: *low, d: *care, e: *high, f: *care}
   # Both $2,500 homes get (710 - 20 x 7.25) x 12. $5,000 exceeds $3,151.
   output: {wv_ccap: [6_780.0000, 6_780.0000, 0.0000]}
+
+- name: From December 2026 another business loss cannot offset practice profit.
+  period: 2026
+  input:
+    <<: *home
+    people: {mother: {<<: *low, self_employment_income: -12_000}, child: *care}
+  # §4.3.7 changes income from (30,000 - 12,000) / 12 to 30,000 / 12.
+  # Subtract 20 x $4.25 then 20 x $7.25 from $710. 11 x 625 + 565 = 7,440.
+  output:
+    wv_ccap_countable_income: {2026-11: 1_500.0000, 2026-12: 2_500.0000}
+    wv_ccap: {2026-11: 625.0000, 2026-12: 565.0000, 2026: 7_440.0000}

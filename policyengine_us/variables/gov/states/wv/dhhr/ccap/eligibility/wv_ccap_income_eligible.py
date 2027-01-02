@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi as annual_smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg as annual_fpg
 from policyengine_us.variables.gov.states.wv.dhhr.ccap.wv_ccap_countable_income import (
     EARNED_SOURCES,
+    counts_only_profit,
     has_excluded_earnings,
 )
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
@@ -80,6 +81,8 @@ def _annual_income_cents(spm_unit, period, sources):
         # twelve and rounding each month's share before the comparison.
         monthly_source = source == "ssi"
         amount = person(source, period if monthly_source else year)
+        if counts_only_profit(source, period):
+            amount = max_(amount, 0)
         source_cents = np.rint(amount.astype(np.float64) * 100)
         if source in EARNED_SOURCES:
             source_cents = where(excluded, 0, source_cents)
