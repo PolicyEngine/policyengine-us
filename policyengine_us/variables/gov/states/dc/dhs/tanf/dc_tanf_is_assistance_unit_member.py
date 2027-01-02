@@ -67,7 +67,10 @@ def dc_tanf_left_school(person, period, parameters):
         person("is_in_k12_school", year)
         | person("is_in_secondary_school", year)
         | (person("dc_pap_full_time_secondary_student", period) == 1)
+        | person("technical_institution_student", year)
+        | person("is_part_time_college_student", year)
         | person("is_full_time_college_student", year)
+        | person("four_year_college_student", year)
         | (
             entered_for(person, "is_full_time_student", year)
             & person("is_full_time_student", year)
@@ -258,6 +261,12 @@ class dc_tanf_is_assistance_unit_member(Variable):
     without other evidence of study means the child left school without
     a diploma or GED. A blank assumes attendance. The parent can still
     qualify through a child excluded for leaving school.
+
+    Evidence of study includes is_in_secondary_school,
+    dc_pap_full_time_secondary_student set to 1, technical_institution_student,
+    is_part_time_college_student, is_full_time_college_student,
+    four_year_college_student or an explicitly reported is_full_time_student
+    of true.
     """
     definition_period = MONTH
     reference = (

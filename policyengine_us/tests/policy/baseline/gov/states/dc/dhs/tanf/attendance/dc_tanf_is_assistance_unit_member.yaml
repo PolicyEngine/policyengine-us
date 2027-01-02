@@ -1,0 +1,241 @@
+# D.C. Code § 4-205.15(c) and ESA § 4.4. Each pupil reports only one
+# form of study outside K-12. Reuse the people in both orders below.
+- name: Technical training with one parent
+  period: 2026
+  input: &pair
+    people:
+      a: &adult {age: 40}
+      b: &tech {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, technical_institution_student: true}
+    tax_units: {one: &ab {members: [a, b]}}
+    spm_units: {one: *ab}
+    households: {one: &home_ab {members: [a, b], state_code: DC}}
+  output:
+    dc_tanf: 7548.0000  # Two members, $629 * 12.
+
+- name: Part-time college with one parent
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *adult
+      b: &part {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, is_part_time_college_student: true}
+  output:
+    dc_tanf: 7548.0000  # Two members, $629 * 12.
+
+- name: Four-year college with one parent
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *adult
+      b: &four {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false, four_year_college_student: true}
+  output:
+    dc_tanf: 7548.0000  # Two members, $629 * 12.
+
+- name: Unrelated technical trainee
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *adult
+      b: &gac_tech {<<: *tech, is_related_to_head_or_spouse: false}
+  output:
+    dc_gac: 6048.0000  # § 4-205.05a(c), child alone, $504 * 12.
+
+- name: Unrelated part-time college student
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *adult
+      b: &gac_part {<<: *part, is_related_to_head_or_spouse: false}
+  output:
+    dc_gac: 6048.0000  # § 4-205.05a(c), child alone, $504 * 12.
+
+- name: Technical trainee with parent and younger sibling
+  period: 2026
+  input:
+    people: {a: *adult, b: *tech, c: &young {age: 9, is_tax_unit_dependent: true}}
+    tax_units: {one: &abc {members: [a, b, c]}}
+    spm_units: {one: *abc}
+    households: {one: &home_abc {members: [a, b, c], state_code: DC}}
+  output:
+    dc_tanf: 9636.0000  # Three members, $803 * 12.
+
+- name: No study with one parent
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *adult
+      b: &left {age: 17, is_tax_unit_dependent: true, is_in_k12_school: false}
+  output:
+    # Parent alone, $504 * 12. A graduate with these entries would get $629 * 12.
+    dc_tanf: 6048.0000
+
+- name: POWER with a technical trainee
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: &carer {age: 40, is_parent: true, is_incapable_of_self_care: true}, b: *tech}
+  output:
+    dc_power: 7548.0000  # POWER follows TANF, $629 * 12.
+
+- name: POWER with a part-time college student
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *carer, b: *part}
+  output:
+    dc_power: 7548.0000  # POWER follows TANF, $629 * 12.
+
+- name: Technical training, part-time college, four-year college and no study in separate homes
+  period: 2026
+  input:
+    people: {a: *adult, b: *tech, c: *adult, d: *part, e: *adult, f: *four, g: *adult, h: *left}
+    tax_units: &forward
+      one: *ab
+      two: &cd {members: [c, d]}
+      three: &ef {members: [e, f]}
+      four: &gh {members: [g, h]}
+    spm_units: *forward
+    households:
+      one: *home_ab
+      two: &home_cd {members: [c, d], state_code: DC}
+      three: &home_ef {members: [e, f], state_code: DC}
+      four: &home_gh {members: [g, h], state_code: DC}
+  output:
+    # Each pupil and parent get $629 * 12. The last parent gets $504 * 12.
+    dc_tanf: [7548.0000, 7548.0000, 7548.0000, 6048.0000]
+
+- name: No study before three separate student homes in reverse order
+  period: 2026
+  input:
+    people: {g: *adult, h: *left, e: *adult, f: *four, c: *adult, d: *part, a: *adult, b: *tech}
+    tax_units: &reverse {four: *gh, three: *ef, two: *cd, one: *ab}
+    spm_units: *reverse
+    households: {four: *home_gh, three: *home_ef, two: *home_cd, one: *home_ab}
+  output:
+    # Parent alone $504 * 12, then three pairs at $629 * 12 each.
+    dc_tanf: [6048.0000, 7548.0000, 7548.0000, 7548.0000]
+
+- name: Unrelated trainee before unrelated part-time student
+  period: 2026
+  input: &two
+    people: {a: *adult, b: *gac_tech, c: *adult, d: *gac_part}
+    tax_units: &units {one: *ab, two: *cd}
+    spm_units: *units
+    households: {one: *home_ab, two: *home_cd}
+  output:
+    dc_gac: [6048.0000, 6048.0000]  # One child each, $504 * 12.
+
+- name: Unrelated part-time student before unrelated trainee
+  period: 2026
+  input: &two_reversed
+    people: {c: *adult, d: *gac_part, a: *adult, b: *gac_tech}
+    tax_units: &units_reversed {two: *cd, one: *ab}
+    spm_units: *units_reversed
+    households: {two: *home_cd, one: *home_ab}
+  output:
+    dc_gac: [6048.0000, 6048.0000]  # One child each, $504 * 12.
+
+- name: Trainee with sibling before four-year student
+  period: 2026
+  input:
+    people: {a: *adult, b: *tech, c: *young, e: *adult, f: *four}
+    tax_units: &siblings {one: *abc, two: *ef}
+    spm_units: *siblings
+    households: {one: *home_abc, two: *home_ef}
+  output:
+    dc_tanf: [9636.0000, 7548.0000]  # $803 * 12 and $629 * 12.
+
+- name: Four-year student before trainee with sibling
+  period: 2026
+  input:
+    people: {e: *adult, f: *four, a: *adult, b: *tech, c: *young}
+    tax_units: &siblings_reversed {two: *ef, one: *abc}
+    spm_units: *siblings_reversed
+    households: {two: *home_ef, one: *home_abc}
+  output:
+    dc_tanf: [7548.0000, 9636.0000]  # $629 * 12 and $803 * 12.
+
+- name: POWER trainee before part-time student
+  period: 2026
+  input:
+    <<: *two
+    people: {a: *carer, b: *tech, c: *carer, d: *part}
+  output:
+    dc_power: [7548.0000, 7548.0000]  # Two members each, $629 * 12.
+
+- name: POWER part-time student before trainee
+  period: 2026
+  input:
+    <<: *two_reversed
+    people: {c: *carer, d: *part, a: *carer, b: *tech}
+  output:
+    dc_power: [7548.0000, 7548.0000]  # Two members each, $629 * 12.
+
+- name: Technical study at the school attendance age boundaries
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: {<<: *tech, age: 15}
+      c: *adult
+      d: {<<: *tech, age: 16}
+      e: *adult
+      f: *tech
+      g: *adult
+      h: {<<: *tech, age: 18}
+    tax_units: *forward
+    spm_units: *forward
+    households: {one: *home_ab, two: *home_cd, three: *home_ef, four: *home_gh}
+  output:
+    # $629 * 12 for each pair under 18. Technical study alone cannot
+    # establish full-time secondary attendance at 18, so no child qualifies.
+    dc_tanf: [7548.0000, 7548.0000, 7548.0000, 0.0000]
+
+- name: Two parents and a dependent without reported study
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *left}
+    tax_units: {one: *abc}
+    spm_units: {one: *abc}
+    households: {one: *home_abc}
+  output:
+    # Two parents $629 * 12. A diploma would instead give $803 * 12.
+    dc_tanf: 7548.0000
+
+- name: Unrelated dependent without reported study
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *adult, b: {<<: *left, is_related_to_head_or_spouse: false}}
+  output:
+    # No eligible child, $0 * 12. A diploma would instead give $504 * 12.
+    dc_gac: 0.0000
+
+- name: POWER without reported study
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *carer, b: *left}
+  output:
+    # Parent alone $504 * 12. A diploma would instead give $629 * 12.
+    dc_power: 6048.0000
+
+- name: Disability income of a technical trainee and a school leaver
+  period: 2026
+  input:
+    <<: *two
+    people:
+      a: *adult
+      b: {<<: *tech, disability_benefits: 2400}
+      c: *adult
+      d: {<<: *left, disability_benefits: 2400}
+  output:
+    # ESA part VI § 4.10 and D.C. Code § 4-205.15(c). Only the trainee
+    # belongs to the unit, so only the trainee's $200 * 12 counts.
+    dc_tanf_countable_disability_benefits: [0.0000, 2400.0000, 0.0000, 0.0000]
+    # ($629 - $200) * 12 for the pair and $504 * 12 for the other parent.
+    dc_tanf: [5148.0000, 6048.0000]
