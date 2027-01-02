@@ -590,7 +590,9 @@ def independent_budgets(spm_unit, period, p):
     payment = fip_standard(size, p.max_unit_size, p.payment_standard)
     enrolled = person.spm_unit("is_tanf_enrolled", period)
     current_recipient = person("ia_fip_is_recipient", period)
-    family_continuing = enrolled & (family(current_recipient) > 0)
+    # Without a named recipient, enrollment applies to each separate family.
+    has_recipient = spm_unit.project(spm_unit.any(current_recipient))
+    family_continuing = enrolled & (~has_recipient | (family(current_recipient) > 0))
     gross, earned, unearned = nonexempt_income(person, period, p)
     gross_test = within_limit(
         family(gross + unearned), need * p.income.gross_income_limit_percent
@@ -614,7 +616,7 @@ def independent_budgets(spm_unit, period, p):
         prior = person("ia_fip_is_recipient", period.offset(-1 - int(offset)))
         recipient = recipient | ((months == offset) & prior)
     limit = where(
-        family(recipient) > 0,
+        family_continuing | (family(recipient) > 0),
         p.resources.recipient_limit,
         p.resources.applicant_limit,
     )

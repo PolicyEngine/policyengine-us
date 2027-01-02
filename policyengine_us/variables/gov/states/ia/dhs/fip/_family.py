@@ -64,10 +64,6 @@ def independent_parents(spm_unit, period):
         & ~person("ia_fip_separate_applicant", period)
     )
     separate = candidates & ~spm_unit.any(~clear)
-    # Unit-wide enrollment alone does not identify which family continues.
-    enrolled = spm_unit("is_tanf_enrolled", period)
-    has_recipient = spm_unit.any(person("ia_fip_is_recipient", period))
-    separate = separate & (~enrolled | has_recipient)
     if not separate.any():
         return None
     # Neither an undivided balance nor an unsplit support entry tells

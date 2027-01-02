@@ -59,7 +59,8 @@
     ia_fip: 0
 
 - name: Two families report enrollment without identifying a recipient
-  # One budget under 441-41.28(2). $2,500 <= $5,000, so four people get $495.
+  # Manual 4-C p. 53 (April 4, 2025), 441-41.26 and 41.28(2).
+  # Separate budgets. $2,500 and $0 each pass $5,000. $361 + $361 = $722.
   period: 2026-01
   input:
     people: &unknown
@@ -75,7 +76,7 @@
     households:
       gh: &gh_home {members: [g, cg, h, ch], state_code: IA}
   output:
-    ia_fip: 495
+    ia_fip: 722
 
 - name: Both families identify recipients and one has savings
   # $2,500 and $0 each pass the $5,000 limit. $361 + $361 = $722.
@@ -105,7 +106,7 @@
     ia_fip: 69
 
 - name: Mixed families with savings, wages and Social Security precede unidentified recipients
-  # Each home keeps its grant above, including the one with no named recipient.
+  # As above, $361 + $0, $0 + $11, $0 + $0 and $361 + $361.
   period: 2026-01
   input:
     people: {<<: [*savers, *earners, *neither, *unknown]}
@@ -113,10 +114,10 @@
     spm_units: {ab: *ab_unit, cd: *cd_unit, ef: *ef_unit, gh: *gh_unit}
     households: {ab: *ab_home, cd: *cd_home, ef: *ef_home, gh: *gh_home}
   output:
-    ia_fip: [361, 11, 0, 495]
+    ia_fip: [361, 11, 0, 722]
 
 - name: Unidentified recipients precede mixed families with Social Security, wages and savings
-  # Reverse the same four homes. Their grants must reverse with them.
+  # Reverse the same grants above, $361 + $361, $0 + $0, $0 + $11 and $361 + $0.
   period: 2026-01
   input:
     people: {<<: [*unknown, *neither, *earners, *savers]}
@@ -124,4 +125,4 @@
     spm_units: {gh: *gh_unit, ef: *ef_unit, cd: *cd_unit, ab: *ab_unit}
     households: {gh: *gh_home, ef: *ef_home, cd: *cd_home, ab: *ab_home}
   output:
-    ia_fip: [495, 0, 11, 361]
+    ia_fip: [722, 0, 11, 361]

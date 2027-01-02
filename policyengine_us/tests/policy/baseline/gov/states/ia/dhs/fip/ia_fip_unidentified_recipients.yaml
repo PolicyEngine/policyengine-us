@@ -1,0 +1,272 @@
+# Manual 4-C p. 53 (April 4, 2025), 441-41.26 through 41.28 and 45.26.
+# Each parent applies with their own child. No shared child or spouse.
+- name: Two survivor benefits leave two payable grants
+  # $361 - $260 = $101. $361 - $225.01 = $135.99, paid as $135.
+  # ($101 + $135) x 12 = $2,832. Pooling leaves $9.99, below $10.
+  period: 2026
+  input: &survivors
+    people: &ab
+      a: &a {age: 32, person_id: 1, ia_fip_reported_caretaker_role: PARENT, survivor_benefits: 3_120}
+      b: &b {age: 34, person_id: 2, ia_fip_reported_caretaker_role: PARENT, survivor_benefits: 2_700.12}
+      ca: &ca {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      cb: &cb {age: 6, person_id: 4, parent_1_id: 2, parent_2_id: 92}
+    tax_units: &tax_ab
+      a: {members: [a, ca]}
+      b: {members: [b, cb]}
+    spm_units:
+      ab: &unit_ab {members: [a, ca, b, cb], receives_tanf: true}
+    households:
+      ab: &home_ab {members: [a, ca, b, cb], state_code: IA}
+  output:
+    ia_fip: 2_832
+
+- name: Excess wages disqualify only the earner
+  # $21,889.08 / 12 = $1,824.09 > $719 x 185% = $1,330.15.
+  # Only the family without earnings gets $361 x 12 = $4,332.
+  period: 2026
+  input: &wages
+    people: &cd
+      c: &c {age: 32, person_id: 5, ia_fip_reported_caretaker_role: PARENT, employment_income: 21_889.08}
+      d: &d {age: 34, person_id: 6, ia_fip_reported_caretaker_role: PARENT}
+      cc: {<<: *ca, person_id: 7, parent_1_id: 5, parent_2_id: 93}
+      cd: {<<: *cb, person_id: 8, parent_1_id: 6, parent_2_id: 94}
+    tax_units: &tax_cd
+      c: {members: [c, cc]}
+      d: {members: [d, cd]}
+    spm_units:
+      cd: &unit_cd {members: [c, cc, d, cd], receives_tanf: true}
+    households:
+      cd: &home_cd {members: [c, cc, d, cd], state_code: IA}
+  output:
+    ia_fip: 4_332
+
+- name: Excess savings leave the other family's survivor grant intact
+  # $6,000 > $5,000. ($361 - $4,080 / 12) x 12 = $252.
+  period: 2026
+  input: &assets
+    <<: *survivors
+    people: &ef
+      <<: *ab
+      a: &rich {<<: *a, survivor_benefits: 0, bank_account_assets: 6_000}
+      b: &widow {<<: *b, survivor_benefits: 4_080}
+  output:
+    ia_fip: 252
+
+- name: Neither family exceeds the continuing limit despite combined savings
+  # $2,600 and $2,400.01 each pass $5,000. 2 x $361 x 12 = $8,664.
+  period: 2026
+  input: &savings
+    <<: *wages
+    people: &gh
+      <<: *cd
+      c: &first {<<: *c, employment_income: 0, bank_account_assets: 2_600}
+      d: &second {<<: *d, bank_account_assets: 2_400.01}
+  output:
+    ia_fip: 8_664
+
+- name: Survivor grants beside excess wages
+  # $101 + $135 = $236 beside $0 + $361.
+  period: 2026-01
+  input: &forward
+    people: {<<: [*ab, *cd]}
+    tax_units: {<<: [*tax_ab, *tax_cd]}
+    spm_units: {ab: *unit_ab, cd: *unit_cd}
+    households: {ab: *home_ab, cd: *home_cd}
+  output:
+    ia_fip: [236, 361]
+
+- name: Excess wages beside survivor grants
+  # $0 + $361 beside $101 + $135.
+  period: 2026-01
+  input: &reverse
+    people: {<<: [*cd, *ab]}
+    tax_units: {<<: [*tax_cd, *tax_ab]}
+    spm_units: {cd: *unit_cd, ab: *unit_ab}
+    households: {cd: *home_cd, ab: *home_ab}
+  output:
+    ia_fip: [361, 236]
+
+- name: Excess savings beside two continuing savers
+  # $361 - $340 = $21 beside 2 x $361.
+  period: 2026-01
+  input:
+    <<: *forward
+    people: {<<: [*ef, *gh]}
+  output:
+    ia_fip: [21, 722]
+
+- name: Two continuing savers beside excess savings
+  # 2 x $361 beside $361 - $340.
+  period: 2026-01
+  input:
+    <<: *reverse
+    people: {<<: [*gh, *ef]}
+  output:
+    ia_fip: [722, 21]
+
+- name: The first survivor and the high earner identify as recipients
+  # $225.01 and $0 both pass the $719 applicant test.
+  # $101 + $135 = $236 beside $0 + $361.
+  period: 2026-01
+  input:
+    <<: *forward
+    people:
+      <<: [*ab, *cd]
+      a: {<<: *a, ia_fip_is_recipient: true}
+      c: {<<: *c, ia_fip_is_recipient: true}
+  output:
+    ia_fip: [236, 361]
+
+- name: Only the first saver in each home identifies as a recipient
+  # $6,000 fails, $340 < $719 leaves $21. $2,600 passes $5,000
+  # but $2,400.01 exceeds $2,000, leaving only $361.
+  period: 2026-01
+  input:
+    <<: *forward
+    people:
+      <<: [*ef, *gh]
+      a: {<<: *rich, ia_fip_is_recipient: true}
+      c: {<<: *first, ia_fip_is_recipient: true}
+  output:
+    ia_fip: [21, 361]
+
+- name: An identified recipient in one home leaves the other home's limit intact
+  # $2,600 + $2,500 exceeds $5,000 together. Separately the applicant
+  # fails $2,000 so $361 remains. Both next door pass $5,000 for $722.
+  period: 2026-01
+  input:
+    <<: *forward
+    people:
+      <<: [*ef, *gh]
+      a: {<<: *rich, bank_account_assets: 2_600, ia_fip_is_recipient: true}
+      b: {<<: *widow, bank_account_assets: 2_500}
+  output:
+    ia_fip: [361, 722]
+
+- name: An unidentified earner continues beside an identified applicant household
+  # $950 x 80% = $760 exceeds $719 for an applicant. Continuing,
+  # $760 x 42% = $319.20 leaves $41 + $361 = $402.
+  period: 2026-01
+  input:
+    <<: *forward
+    people:
+      <<: [*ab, *cd]
+      a: {<<: *a, survivor_benefits: 0, employment_income: 11_400}
+      b: {<<: *b, survivor_benefits: 0}
+      c: {<<: *c, employment_income: 11_400}
+      d: {<<: *d, ia_fip_is_recipient: true}
+  output:
+    ia_fip: [402, 361]
+
+- name: Savings one cent below the recipient and applicant limits
+  # $4,999.99 and $1,999.99 pass. Each home gets 2 x $361.
+  period: 2026-01
+  input: &limits
+    <<: *forward
+    people: &balances
+      <<: [*ef, *gh]
+      a: {<<: *rich, bank_account_assets: 4_999.99}
+      b: {<<: *b, survivor_benefits: 0}
+      c: {<<: *first, ia_fip_is_recipient: true}
+      d: {<<: *d, bank_account_assets: 1_999.99}
+  output:
+    ia_fip: [722, 722]
+
+- name: Savings exactly at the recipient and applicant limits
+  # $5,000 and $2,000 still pass. Each home gets 2 x $361.
+  period: 2026-01
+  input:
+    <<: *limits
+    people:
+      <<: *balances
+      a: {<<: *rich, bank_account_assets: 5_000}
+      d: {<<: *d, bank_account_assets: 2_000}
+  output:
+    ia_fip: [722, 722]
+
+- name: Savings one cent above the recipient and applicant limits
+  # $5,000.01 and $2,000.01 fail. Each home loses one $361 grant.
+  period: 2026-01
+  input:
+    <<: *limits
+    people:
+      <<: *balances
+      a: {<<: *rich, bank_account_assets: 5_000.01}
+      d: {<<: *d, bank_account_assets: 2_000.01}
+  output:
+    ia_fip: [361, 361]
+
+- name: Applicant net income one cent below need
+  # $10,784.76 / 12 - $179.74 = $718.99. After the $417.01
+  # incentive, $361 - $301.98 pays $59. $59 + $361 = $420.
+  period: 2026-01
+  input: &net
+    <<: *wages
+    people: &earner
+      <<: *cd
+      c: {<<: *c, employment_income: 10_784.76}
+      d: {<<: *d, ia_fip_is_recipient: true}
+  output:
+    ia_fip: 420
+
+- name: Applicant net income exactly at need
+  # $10,785 / 12 - $179.75 = $719. Only the recipient gets $361.
+  period: 2026-01
+  input:
+    <<: *net
+    people: {<<: *earner, c: {<<: *c, employment_income: 10_785}}
+  output:
+    ia_fip: 361
+
+- name: Applicant net income one cent above need
+  # $10,785.12 / 12 - $179.75 = $719.01. Only $361 remains.
+  period: 2026-01
+  input:
+    <<: *net
+    people: {<<: *earner, c: {<<: *c, employment_income: 10_785.12}}
+  output:
+    ia_fip: 361
+
+- name: Two continuing families with only one recipient identified in each home
+  # The unmarked families fail as applicants ($2,800 > $2,000 and
+  # $925 x 80% = $740 >= $719). Only $361 remains in each home.
+  period: 2026-01
+  input: &partial
+    <<: *forward
+    people: &partial_people
+      <<: [*balances, *earner]
+      a: {<<: *rich, bank_account_assets: 2_800}
+      b: {<<: *b, survivor_benefits: 0, ia_fip_is_recipient: true}
+      c: {<<: *c, employment_income: 11_100}
+      d: {<<: *d, ia_fip_is_recipient: true}
+  output:
+    ia_fip: [361, 361]
+
+- name: Identifying both continuing families restores their grants
+  # $2,800 passes $5,000 for 2 x $361. $740 x 42% = $310.80
+  # leaves $50 whole dollars plus $361 = $411.
+  period: 2026-01
+  input:
+    <<: *partial
+    people:
+      <<: *partial_people
+      a: {<<: *rich, bank_account_assets: 2_800, ia_fip_is_recipient: true}
+      c: {<<: *c, employment_income: 11_100, ia_fip_is_recipient: true}
+  output:
+    ia_fip: [722, 411]
+
+- name: Separate budgets start with the first full month after the manual revision
+  # January through April, $3,530 passes $5,000 and $495 - $319.20
+  # pays $175 next door. May through December, each parent gets a
+  # separate budget. 4 x $495 + 8 x $722 = $7,756.
+  # 4 x $175 + 8 x ($41 + $361) = $3,916.
+  period: 2025
+  input:
+    <<: *forward
+    people:
+      <<: [*ab, *cd]
+      a: {<<: *rich, bank_account_assets: 3_530}
+      b: {<<: *b, survivor_benefits: 0}
+      c: {<<: *c, employment_income: 11_400}
+  output:
+    ia_fip: [7_756, 3_916]
