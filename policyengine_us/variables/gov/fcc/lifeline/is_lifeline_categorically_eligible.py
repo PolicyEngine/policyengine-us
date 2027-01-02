@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medic
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
     _school_meal_child_categorical_eligibility,
 )
+from policyengine_us.variables.gov.usda.school_meals.school_meal_countable_income import (
+    calculated_meal_income,
+)
 from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
     current_guideline_and_ratio,
     meal_input_mask,
@@ -16,15 +19,37 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
 )
 
 
+def own_meal_income(spm_unit, period, parameters):
+    name = "school_meal_countable_income"
+    entered = meal_input_mask(spm_unit, name, period)
+    income = spm_unit(name, period)
+    if entered.any() and not entered.all():
+        calculated = calculated_meal_income(spm_unit, period, parameters)
+        income = where(entered, income, calculated)
+    return income, entered
+
+
+def ratio_without_income(spm_unit, period, income, entered_income):
+    supplied = reported(spm_unit, "fcc_fpg_ratio", period)
+    if not supplied.any():
+        return supplied
+    # Meal income includes TANF. A payment inferred from absent earnings
+    # cannot itself establish that the family supplied a source of income.
+    modeled_tanf = where(
+        reported(spm_unit, "tanf", period), 0, spm_unit("tanf", period)
+    )
+    return supplied & ((income == 0) | (~entered_income & (income == modeled_tanf)))
+
+
 def federal_free_lunch(spm_unit, period, parameters):
-    reported = spm_unit("received_federal_free_lunch", period)
+    reported_lunch = spm_unit("received_federal_free_lunch", period)
     person = spm_unit.members
     in_school = person("is_in_k12_school", period)
     participating = spm_unit.any(in_school) & spm_unit(
         "takes_up_school_meals_if_eligible", period
     )
     if not participating.any():
-        return reported
+        return reported_lunch
 
     # SNAP and TANF already qualify directly. The annual household meal
     # category would also count December-only TANF in 2016 and evaluate
@@ -54,13 +79,14 @@ def federal_free_lunch(spm_unit, period, parameters):
         ratio.dtype,
     )
     within_limit = ratio <= limit
-    income = "school_meal_countable_income"
-    entered_income = meal_input_mask(spm_unit, income, period) | meal_input_mask(
+    income, supplied = own_meal_income(spm_unit, period, parameters)
+    entered_income = supplied | meal_input_mask(
         spm_unit, "school_meal_fpg_ratio", period
     )
-    if has_input_for_period(spm_unit.simulation, income, period):
-        # One unit's entry leaves 0 for the others, which isn't their income.
-        within_limit &= entered_income
+    gross_limit = np.rint(guideline.astype(np.float64) * limit)
+    if supplied.any():
+        # Other units' stored ratios can reflect a padded zero.
+        within_limit = where(entered_income, within_limit, income <= gross_limit)
 
     # 7 CFR 245.3 uses gross income. Restore the exclusions already
     # deducted by fcc_gross_income_person in 2015 before testing the limit.
@@ -68,11 +94,15 @@ def federal_free_lunch(spm_unit, period, parameters):
     if period.start.year == 2015:
         for name in ("fcc_student_aid_in_income", "fcc_occasional_job_pay"):
             gross += np.round(max_(0, person(name, period)).astype(np.float64), 2)
-    gross_limit = np.rint(guideline.astype(np.float64) * limit)
     gross_ok = np.rint(spm_unit.sum(gross) * 100) <= gross_limit * 100
+    ratio_only = (
+        ratio_without_income(spm_unit, period, income, supplied) & ~entered_income
+    )
+    if ratio_only.any():
+        gross_ok &= ~ratio_only | (spm_unit("fcc_fpg_ratio", period) <= limit)
     modeled = gross_ok & (categorical | within_limit)
     entered = entered_category | (entered_income & within_limit)
-    return reported | (participating & (entered | modeled))
+    return reported_lunch | (participating & (entered | modeled))
 
 
 class is_lifeline_categorically_eligible(Variable):
@@ -102,6 +132,10 @@ class is_lifeline_categorically_eligible(Variable):
             reported(person, "irs_gross_income", period)
             | reported(person, "fcc_gross_income_person", period)
         )
+        supplied_ratio = reported(spm_unit, "fcc_fpg_ratio", period)
+        if supplied_ratio.any():
+            income, supplied = own_meal_income(spm_unit, period, parameters)
+            entered_gross |= ratio_without_income(spm_unit, period, income, supplied)
         annual = (
             (spm_unit("tanf", period) > 0)
             & ~(any_report & ~listed_report)

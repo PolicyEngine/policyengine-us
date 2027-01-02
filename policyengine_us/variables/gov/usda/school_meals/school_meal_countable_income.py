@@ -139,24 +139,26 @@ class school_meal_countable_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.usda.school_meals.income
-        # Round each person's amounts to the cent before adding them, so that
-        # members' cents add up to an income exactly at a limit.
-        income = 0
-        for source in p.sources:
-            if source != "tanf":
-                amount = spm_unit.sum(
-                    source_to_the_cent(spm_unit.members, source, period)
-                )
-            else:
-                amount = to_the_cent(add(spm_unit, period, [source]))
-            income = income + amount
-        # State supplements can be person or SPM-unit benefits.
-        for source in p.state_supplement_sources:
-            income = income + to_the_cent(add(spm_unit, period, [source]))
-        # Treat each person's net loss in each business, rental or
-        # pass-through source as zero.
-        for source in p.business_sources:
-            amount = source_to_the_cent(spm_unit.members, source, period)
-            income = income + spm_unit.sum(max_(amount, 0))
-        return income
+        return calculated_meal_income(spm_unit, period, parameters)
+
+
+def calculated_meal_income(spm_unit, period, parameters):
+    p = parameters(period).gov.usda.school_meals.income
+    # Round each person's amounts to the cent before adding them, so that
+    # members' cents add up to an income exactly at a limit.
+    income = 0
+    for source in p.sources:
+        if source != "tanf":
+            amount = spm_unit.sum(source_to_the_cent(spm_unit.members, source, period))
+        else:
+            amount = to_the_cent(add(spm_unit, period, [source]))
+        income = income + amount
+    # State supplements can be person or SPM-unit benefits.
+    for source in p.state_supplement_sources:
+        income = income + to_the_cent(add(spm_unit, period, [source]))
+    # Treat each person's net loss in each business, rental or
+    # pass-through source as zero.
+    for source in p.business_sources:
+        amount = source_to_the_cent(spm_unit.members, source, period)
+        income = income + spm_unit.sum(max_(amount, 0))
+    return income
