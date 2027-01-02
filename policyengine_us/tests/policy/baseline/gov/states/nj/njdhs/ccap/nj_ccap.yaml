@@ -480,9 +480,10 @@
       e: {members: [p5, i5, s5], state_code: NJ}
   output:
     # CC-230 (03/26): min(2_000, 1_591.66) + min(300, 596.77) - 125.
-    # Without a complete split keep main's min(2_300, 1_591.66 + 596.77) - 125.
-    # Enter pre_subsidy_childcare_expenses for both children to settle the split.
-    nj_ccap: {2026-09: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 2_063.4300]}
+    # b/c have no prices: min(2_300, 1_591.66 + 596.77) - 125 = 2_063.43.
+    # In e the infant's known charge leaves (27_600 - 24_000) / 12
+    # for school care. As in a/d, 1_591.66 + 300 - 125 = 1_766.66.
+    nj_ccap: {2026-09: [1_766.6600, 2_063.4300, 2_063.4300, 1_766.6600, 1_766.6600]}
 
 - name: NJ breakdown, only the uncovered sibling reports a charge.
   period: 2027
