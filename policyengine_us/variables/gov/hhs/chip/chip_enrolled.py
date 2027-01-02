@@ -36,7 +36,11 @@ def child_premium_income_level(tax_unit, period, parameters):
     group = person.household("state_group_str", period)
     level = np.rint(income * 100) / (100 * fpg(size, group, period, parameters))
     if entered.any():
-        level = where(entered, person.tax_unit(name, period), level)
+        level = where(
+            entered,
+            np.round(person.tax_unit(name, period).astype(np.float64), 6),
+            level,
+        )
     return level
 
 
