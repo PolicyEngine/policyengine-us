@@ -1,15 +1,18 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.ca.ala.ga._case import (
+    case_stands,
     case_total,
     counted_cases,
 )
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.tools.own_entries import entered_values, reported
+from policyengine_us.variables.gov.local.ca.ala.ga.income.ca_ala_general_assistance_countable_income_person import (
+    income_from_sources,
 )
 
 
 class ca_ala_general_assistance_case_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     unit = USD
     label = "Alameda County General Assistance countable income of the person's case"
@@ -22,36 +25,80 @@ class ca_ala_general_assistance_case_income(Variable):
     )
 
     def formula(person, period, parameters):
-        income = case_total(
-            person,
-            period,
-            person("ca_ala_general_assistance_countable_income_person", period),
-        )
+        source = "ca_ala_general_assistance_countable_income_person"
+        individual = person(source, period)
+        supplied = reported(person, source, period)
+        # A person entry fills blank rows with zero, even in other homes.
+        if np.any(supplied) and not np.all(supplied):
+            individual = where(
+                supplied, individual, income_from_sources(person, period, parameters)
+            )
+        income = case_total(person, period, individual.astype(np.float64))
         name = "ca_ala_general_assistance_countable_income"
         unit = person.spm_unit.reference_entity
         entered = unit.project(reported(unit, name, period))
         if not np.any(entered):
             return income
-        amount = unit.project(unit(name, period))
+        amount = np.rint(unit.project(unit(name, period)).astype(np.float64) * 100)
+        original = income
+        income = np.rint(original * 100)
         # The members' own incomes stand if the entry is what the unit's formula
         # adds up from them.
-        counts = counted_cases(person, period, income)
+        counts = counted_cases(person, period, income / 100)
         own = person.spm_unit.sum(counts * income)
-        entered = entered & (np.abs(own - amount) >= 0.005)
-        # Keep known case income and share only the excess in proportion
-        # to the maximums. A lower reported total still replaces the estimate.
-        maximum = person("ca_ala_general_assistance_case_maximum", period)
+        entered = entered & (own != amount)
+        maximum = (
+            person("ca_ala_general_assistance_case_maximum", period).astype(np.float64)
+            * 100
+        )
+        # A varying monthly report can replace an annual wage estimate.
+        # Do not reinstate cases excluded by pensions or person-level reports.
+        excluded = case_stands(person, period) & ~counts & entered
+        if np.any(excluded):
+            wages = person("employment_income", period.this_year).astype(np.float64)
+            estimate = np.rint(case_total(person, period, wages) * 100 / MONTHS_IN_YEAR)
+            variable_pay = excluded & (estimate == income) & (amount < income)
+            variable_pay &= ~person.spm_unit.any(supplied)
+            if np.any(variable_pay):
+                counts = counts | (variable_pay & varying_reports(unit, name, period))
+                own = person.spm_unit.sum(counts * income)
+
+        # Keep known income unless sharing the excess would disqualify a
+        # payable case. Then split the entire report by case maximum instead.
         total = person.spm_unit.sum(counts * maximum)
         keep = amount > own
-        remainder = where(keep, amount - own, amount)
-        # Allocate whole cents once per case. Both spouses need the same
-        # amount, including any residual cents assigned to the last case.
-        cents = np.rint(remainder.astype(np.float64) * 100)
-        portion = np.floor(cents * maximum / max_(total, 1))
-        row = np.arange(person.count)
-        last = counts & (row == person.spm_unit.max(where(counts, row, -1)))
-        residual = cents - person.spm_unit.sum(counts * portion)
-        portion += case_total(person, period, last * residual)
-        share = where(keep, income, 0) + portion / 100
+        share = allocate(
+            person, period, counts, maximum, total, amount, where(keep, income, 0)
+        )
+        lost = counts & keep & (income < maximum) & (share >= maximum)
+        if np.any(lost):
+            split = allocate(person, period, counts, maximum, total, amount, 0)
+            share = where(person.spm_unit.any(lost), split, share)
         counted = case_total(person, period, counts) > 0
-        return where(entered & counted, share, income)
+        return where(entered & counted, share / 100, original)
+
+
+def allocate(person, period, counts, maximum, total, amount, base):
+    """Split whole cents once per case, including the same cents on both spouses."""
+    remaining = amount - person.spm_unit.sum(counts * base)
+    share = base + np.floor(remaining * maximum / max_(total, 1))
+    residual = amount - person.spm_unit.sum(counts * share)
+    room = counts & (share + residual < maximum)
+    candidates = where(person.spm_unit.any(room), room, counts)
+    row = np.arange(person.count)
+    last = candidates & (row == person.spm_unit.max(where(candidates, row, -1)))
+    return share + case_total(person, period, last * residual)
+
+
+def varying_reports(unit, name, period):
+    """Compare only entered months, without calculating another month's aid."""
+    reports = [
+        entered_values(unit, name, month)
+        for month in period.this_year.get_subperiods(MONTH)
+    ]
+    if any(values is None for values in reports):
+        return unit.project(np.zeros(unit.count, dtype=bool))
+    cents = np.rint(np.asarray(reports, dtype=np.float64) * 100)
+    low = np.min(where(np.isnan(cents), np.inf, cents), axis=0)
+    high = np.max(where(np.isnan(cents), -np.inf, cents), axis=0)
+    return unit.project(low < high)

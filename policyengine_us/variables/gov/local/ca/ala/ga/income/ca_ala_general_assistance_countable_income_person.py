@@ -15,13 +15,17 @@ class ca_ala_general_assistance_countable_income_person(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.local.ca.ala.general_assistance.countable_income
-        income = add(person, period, p.sources)
-        # Remove each rental loss before combining the income of a couple.
-        income = income - min_(person("rental_income", period), 0)
-        receives_ssi_or_ssp = (
-            (person("ssi", period) > 0)
-            | person("receives_ssi", period)
-            | (person("ca_state_supplement_person", period) > 0)
-        )
-        return income * ~receives_ssi_or_ssp
+        return income_from_sources(person, period, parameters)
+
+
+def income_from_sources(person, period, parameters):
+    p = parameters(period).gov.local.ca.ala.general_assistance.countable_income
+    income = add(person, period, p.sources)
+    # Remove each rental loss before combining the income of a couple.
+    income = income - min_(person("rental_income", period), 0)
+    receives_ssi_or_ssp = (
+        (person("ssi", period) > 0)
+        | person("receives_ssi", period)
+        | (person("ca_state_supplement_person", period) > 0)
+    )
+    return income * ~receives_ssi_or_ssp

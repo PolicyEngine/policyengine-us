@@ -1,1 +1,3 @@
 Preserve known income and allocate reported amounts to the cent among counted Alameda County General Assistance cases. Count San Francisco CAAP claimants when valuing in-kind support.
+
+Keep qualifying Alameda cases in the grant when sharing extra income would put one at its limit. In 2026, a couple with a low first quarter and a grown child receives $2,352 when only varying household totals are given, or $708 if monthly entries show steady above-limit wages and the child's income. A senior and worker sharing $120 of unassigned monthly income receive $3,600 for the year, or $3,060 when monthly person entries assign all $120 to the senior.

@@ -1,0 +1,274 @@
+# GA 9-5-0.11 and 9-2-4.21. Separate cases, three paid months unless exempt.
+- name: A reported increase must not eliminate a senior's two-cent grant
+  period: 2026
+  input: &pair
+    people:
+      a: {age: 64, employment_income_before_lsr: 4031.76}
+      b: {age: 64, employment_income_before_lsr: 12}
+    households: {one: &home {members: [a, b], state_code: CA, county_fips: "06001"}}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income:
+          2026-01: 337.02
+          2026-02: 337.02
+          2026-03: 337.02
+          2026-04: 337.02
+          2026-05: 337.02
+          2026-06: 337.02
+          2026-07: 337.02
+          2026-08: 337.02
+          2026-09: 337.02
+          2026-10: 337.02
+          2026-11: 337.02
+          2026-12: 336.54
+    tax_units: &separate {first: {members: [a]}, second: {members: [b]}}
+    families: *separate
+    marital_units: *separate
+  # 11 x (672 - 337.02) + (672 - 336.54).
+  output: {ca_ala_general_assistance: {2026-01: 334.9800, 2026: 4020.2400}}
+
+- name: The extra cent fits only the lower earner in either order
+  period: 2026
+  input:
+    people:
+      a: &low {age: 64, employment_income_before_lsr: 600}
+      b: &high {age: 64, employment_income_before_lsr: 4031.88}
+      c: *high
+      d: *low
+    households: {one: *home, two: {<<: *home, members: [c, d]}}
+    spm_units:
+      one: &odd
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 386, 2026-02: 385.98}
+      two: {<<: *odd, members: [c, d]}
+    tax_units: &four
+      <<: *separate
+      third: {members: [c]}
+      fourth: {members: [d]}
+    marital_units: *four
+    families: *four
+  # 286 + 286.02 + 10 x (672 - 385.99) in both homes.
+  output:
+    ca_ala_general_assistance_case_income: {2026-01: [50.0100, 335.9900, 335.9900, 50.0100]}
+    ca_ala_general_assistance: [3432.1200, 3432.1200]
+
+- name: Two workers use January and February before March
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: {age: 34, employment_income_before_lsr: 3480}
+      b: {age: 29, employment_income_before_lsr: 360}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income:
+          2026-01: 415
+          2026-02: 415
+          2026-03: 301
+          2026-04: 301
+          2026-05: 301
+          2026-06: 301
+          2026-07: 301
+          2026-08: 301
+          2026-09: 301
+          2026-10: 301
+          2026-11: 301
+          2026-12: 301
+  # 2 x (672 - 415) + (672 - 301), then no months left.
+  output:
+    ca_ala_general_assistance: {2026-01: 257.0000, 2026-02: 257.0000, 2026-03: 371.0000, 2026-04: 0.0000, 2026: 885.0000}
+
+- name: Married parents one cent below their limit and a grown child
+  period: 2026
+  input: &trio
+    people:
+      a: {age: 52, employment_income_before_lsr: 6575.88}
+      b: {age: 51}
+      c: {age: 24}
+    households: {one: {<<: *home, members: [a, b, c]}}
+    spm_units:
+      one: {members: [a, b, c], ca_ala_general_assistance_countable_income: 7535.88}
+    tax_units: &cases {parents: {members: [a, b]}, child: {members: [c]}}
+    marital_units: *cases
+  # 3 x (548 - 547.99 + 336 - 80).
+  output: {ca_ala_general_assistance: 768.0300}
+
+- name: A low first quarter replaces the parents' annual wage estimate
+  period: 2026
+  input: &quarter
+    <<: *trio
+    people:
+      a: {age: 53, employment_income_before_lsr: 7200}
+      b: &partner {age: 51}
+      c: &child {age: 25}
+    spm_units:
+      one:
+        members: [a, b, c]
+        ca_ala_general_assistance_countable_income: &schedule
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # 3 x (548 - 100 + 336).
+  output: {ca_ala_general_assistance: 2352.0000}
+
+- name: A steady monthly parent income leaves only the child
+  period: 2026
+  input:
+    <<: *quarter
+    people:
+      a: {age: 53, employment_income_before_lsr: 7200, ca_ala_general_assistance_countable_income_person: 7200}
+      b: *partner
+      c: {<<: *child, ca_ala_general_assistance_countable_income_person: *schedule}
+  # 600 exceeds 548. Child gets 3 x (336 - 100).
+  output: {ca_ala_general_assistance: 708.0000}
+
+- name: Unassigned income shared in one home and owned by the senior next door
+  period: 2026
+  input:
+    people:
+      a: {age: 64}
+      b: &worker {age: 30, employment_income_before_lsr: 2160}
+      c: {age: 64, ca_ala_general_assistance_countable_income_person: 1440}
+      d: {<<: *worker, ca_ala_general_assistance_countable_income_person: 2160}
+    households: {one: *home, two: {<<: *home, members: [c, d]}}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+      two: {members: [c, d], ca_ala_general_assistance_countable_income: 3600}
+    tax_units: *four
+    families: *four
+    marital_units: *four
+  # 12 x (336 - 60) + 3 x (336 - 240) or 12 x (336 - 120) + 3 x (336 - 180).
+  output: {ca_ala_general_assistance: [3600.0000, 3060.0000]}
+
+- name: A steady pension at or above the married limit leaves the child's grant
+  period: 2026
+  input:
+    <<: *trio
+    people:
+      a: {age: 55, taxable_private_pension_income: 6576}
+      b: *partner
+      c: *child
+    spm_units: &child_income
+      one: {members: [a, b, c], ca_ala_general_assistance_countable_income: 900}
+  # 6576 / 12 = 548. Child gets 3 x (336 - 75).
+  output: {ca_ala_general_assistance: 783.0000}
+
+- name: A pension a cent above the married limit
+  period: 2026
+  input:
+    <<: *trio
+    people:
+      a: {age: 55, taxable_private_pension_income: 6576.12}
+      b: *partner
+      c: *child
+    spm_units: *child_income
+  # 6576.12 / 12 = 548.01. Child gets 3 x (336 - 75).
+  output: {ca_ala_general_assistance: 783.0000}
+
+- name: The first three paid months follow an actual denial
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: {age: 34}, b: {age: 29}}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 672, 2026-02: 415}
+  # January exhausts both maxima. February 672 - 415, March and April 672 each.
+  output:
+    ca_ala_general_assistance: {2026-01: 0.0000, 2026-02: 257.0000, 2026-04: 672.0000, 2026-05: 0.0000, 2026: 1601.0000}
+
+- name: A single parent's annual wages also mask a low first quarter
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: {age: 53, employment_income_before_lsr: 4800}, b: *child}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: *schedule}
+  # Three months of 336 - 100 + 336.
+  output: {ca_ala_general_assistance: 1716.0000}
+
+- name: A two-cent increase can take the first case exactly to its limit
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *high, b: *low}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 386.01, 2026-02: 385.97}
+  # (672 - 386.01) + (672 - 385.97) + 10 x (672 - 385.99).
+  output: {ca_ala_general_assistance: 3432.1200}
+
+- name: Two seniors with a higher January and lower February
+  period: 2026
+  input: &fluctuating
+    <<: *pair
+    people:
+      a: &first {age: 64, employment_income_before_lsr: 3600}
+      b: {age: 64, employment_income_before_lsr: 480}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 412, 2026-02: 268}
+  # 260 + 404 + 10 x (672 - 340).
+  output: {ca_ala_general_assistance: 3984.0000}
+
+- name: A cent above the first senior's limit after sharing
+  period: 2026
+  input:
+    <<: *fluctuating
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 412.02, 2026-02: 267.98}
+  # 259.98 + 404.02 + 10 x 332.
+  output: {ca_ala_general_assistance: 3984.0000}
+
+- name: A larger excess leaves both senior cases payable
+  period: 2026
+  input:
+    <<: *fluctuating
+    people: {a: *first, b: *low}
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 430, 2026-02: 270}
+  # 242 + 402 + 10 x 322.
+  output: {ca_ala_general_assistance: 3864.0000}
+
+- name: Three seniors in two cases
+  period: 2026
+  input:
+    <<: *trio
+    people:
+      a: {age: 64, employment_income_before_lsr: 6000}
+      b: {age: 64}
+      c: {age: 64, employment_income_before_lsr: 1200}
+    spm_units:
+      one:
+        members: [a, b, c]
+        ca_ala_general_assistance_countable_income: {2026-01: 700, 2026-02: 500}
+  # 184 + 384 + 10 x (884 - 600).
+  output: {ca_ala_general_assistance: 3408.0000}
+
+- name: Two workers with one cent left on the first case
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: {age: 34, employment_income_before_lsr: 4031.88}, b: {age: 29}}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 4991.88}
+  # 3 x (336 - 335.99 + 336 - 80).
+  output: {ca_ala_general_assistance: 768.0300}
