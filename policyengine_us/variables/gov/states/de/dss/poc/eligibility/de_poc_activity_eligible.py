@@ -3,6 +3,7 @@ from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -34,11 +35,14 @@ class de_poc_activity_eligible(Variable):
         is_student = person("is_full_time_student", period.this_year)
         # DSSM 11003.8 E and 11003.7.8 recognize a parent's special need.
         year = period.this_year
-        # Disability alone does not establish a filer's need for care.
-        # Retain the existing disability treatment for claimed parents.
         incapable = person("is_incapable_of_self_care", year)
-        special_need = incapable | (~is_head_or_spouse & person("is_disabled", year))
         relies_on_care = is_head_or_spouse & incapable & ~(has_employment | is_student)
+        needs_care = person.spm_unit.any(relies_on_care)
+        # DSSM 11003.7.8(1)(A). When relying on incapacity, disability
+        # alone does not establish that another parent cannot give care.
+        special_need = incapable | (
+            ~is_head_or_spouse & person("is_disabled", year) & ~needs_care
+        )
         individually_eligible = has_employment | is_student | special_need
         # Fallback for non-derivable activities (E&T, job search,
         # DFS protective referrals, transitional work, homelessness, etc.)
@@ -52,7 +56,6 @@ class de_poc_activity_eligible(Variable):
             units = spm_unit.members_entity_id
             child = person("de_poc_eligible_child", period)
             outside = person("de_poc_is_outside_family", year)
-            needs_care = person.spm_unit.any(relies_on_care)
             # Keep the generation inference for incomplete relationships
             # in working or studying families, including dependent teens.
             age = person("age", year)
@@ -69,21 +72,44 @@ class de_poc_activity_eligible(Variable):
                 local = child & (parent >= 0) & (units[parent] == units)
                 required = ~open_slot | needs_care | peer[parent]
                 linked[parent[local & required]] = True
+            adult = person("is_adult", year)
+            own_index = np.arange(person.count)
+            grown = np.zeros(person.count, dtype=int)
+            for member in household_member_indices(person):
+                grown += (
+                    (member >= 0)
+                    & adult[member]
+                    & open_slot[member]
+                    & (first[member] != own_index)
+                    & (second[member] != own_index)
+                    & (age - age[member] >= PARENT_AGE_GAP)
+                )
             unlinked = (
                 counted
-                & (counts > linked_child_count(person, year))
+                & (counts > linked_child_count(person, year) + grown)
                 & person.spm_unit.any(partial)
             )
-            # When the only minor is eligible, an unmatched count can
-            # identify that child regardless of the two adults' ages.
-            adult = person("is_adult", year)
-            only_child = (person.household.sum(~adult) == 1) & person.spm_unit.any(
-                partial & ~adult
+            # Even for an only minor, the unmatched count must exceed
+            # the number of grown children at home who could explain it.
+            minors = person.household.sum(~adult)
+            only_child = (minors == 1) & person.spm_unit.any(partial & ~adult)
+            # DSSM 11003.9.3(1)(E), examples C and D. The adults may
+            # have separate children in the same home.
+            filer_count = person.tax_unit.max(
+                where(is_head_or_spouse & counted, counts, 0)
             )
-            inferred = unlinked & (peer | (adult & only_child & ~outside))
+            separate = where(
+                filer_count > 0, counts + filer_count <= minors, counts < minors
+            )
+            inferred = unlinked & ~separate & (peer | (adult & only_child & ~outside))
             # Do not grant a new award on incapacity alone if an idle
-            # adult could fill an open slot and is not a known nonparent.
-            unknown = needs_care & adult & ~outside & person.spm_unit.any(partial)
+            # adult or a minor reporting a child could be the other parent.
+            unknown = (
+                needs_care
+                & (adult | unlinked)
+                & ~outside
+                & person.spm_unit.any(partial)
+            )
             parents = parents | linked | inferred | unknown
         n_parents = spm_unit.sum(parents)
         n_qualifying = spm_unit.sum(parents & individually_eligible)
