@@ -24067,6 +24067,48 @@ candidates:
     question, since Schedule 511-C takes it after line 7 as the statute does. The form also puts some subsection A items after line 7 (Schedule 511-C lines for Indian employment, Safety Pays
     and poll workers), so it does not follow the statute's split in either direction. Section 2358(F) also calls the
     capital gain deduction a deduction from Oklahoma adjusted gross income; the model still takes it before.
+- id: us-ok:military-retirement-exclusion-rate-2006
+  program: income-tax
+  years:
+    from: 2006
+    to: 2006
+    type: tax
+  question: For tax year 2006, did Oklahoma exempt Armed Forces retirement benefits up to the greater of $10,000 and 50
+    percent of the benefits, or the greater of $10,000 and 75 percent?
+  sources:
+  - kind: statute
+    citation: 68 O.S. 2358(E)(17) ("For tax years 2006 through 2021 ... the greater of seventy-five percent (75%) of such
+      benefits or Ten Thousand Dollars ($10,000.00)")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=553297
+  - kind: statute
+    citation: 68 O.S. 2358(E)(19) as in force during 2006, Laws 2006, HB 3139, c. 16 ("For taxable years beginning after
+      December 31, 2005 ... the greater of fifty percent (50%)")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?citeid=447997
+  - kind: statute
+    citation: 68 O.S. 2358(E)(19) as amended by Laws 2006, 2nd Extr. Sess., HB 1174, c. 44, effective January 1, 2007
+      (version 4, the same sentence with "seventy-five percent (75%)")
+    url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?citeid=448609
+  - kind: regulation
+    citation: OAC 710:50-15-49(g) (50 percent "Effective for tax year 2006", 75 percent "Effective for tax year 2007 and
+      subsequent tax years")
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/resources/rules-and-policies/agency-rules/2026/Chapter50-Income-2026.pdf#page=53
+  - kind: instructions
+    citation: 2006 Form 511 packet, Schedule 511-A line A3 (50 percent), PDF p. 13
+    url: https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2006/511-Pkt-2006.pdf#page=13
+  readings:
+    statute: HB 1174 put 75 percent in the sentence that covers taxable years after 2005, and the current text names
+      2006, so 75 percent applies to 2006.
+    other: HB 1174 took effect on January 1, 2007, and the law in force during 2006 gave 50 percent. The regulation and
+      the form keep 50 percent for 2006, and the regulation starts 75 percent in 2007.
+  example: In 2006, a retiree has $24,000 of Armed Forces retirement benefits. The exclusion is $18,000 at 75 percent and
+    $12,000 at 50 percent.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ok/tax/income/agi/subtractions/military_retirement/rate.yaml
+    prs: []
+  state: unreviewed
+  note: The 2006 rate changes only the exclusion itself. The model does not calculate Oklahoma taxable income for 2006.
 - id: us-ok:civil-service-annuity-section-86-reference
   program: income-tax
   years:
