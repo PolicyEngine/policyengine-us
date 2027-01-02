@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    likely_different_generations,
+    listed_parent_child,
+    no_parent_entries,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     has_parent_ids,
     linked_child_count,
 )
@@ -19,6 +25,9 @@ class medicaid_listed_claim_fails(Variable):
     documentation = (
         "Medicaid excludes a listed adult who fails both tax dependency tests "
         "unless another return's claim is reported or known. "
+        "Without links or counts, a possible grandparent aged 12 to 17 years "
+        "apart from the listed adult, or a reported partner in that pair at "
+        "a wider gap, keeps the original return together. "
         "People aged 19 to 23 without an is_full_time_student entry and people "
         "who share a marital unit stay with the return that lists them. "
         "When marital units are omitted, a parent_1_id link places the parent "
@@ -70,4 +79,15 @@ class medicaid_listed_claim_fails(Variable):
         ambiguous = (person.tax_unit.sum(adult & (remaining > 0)) > 1) & (
             person.tax_unit.max(adult * remaining) < children
         )
-        return failed & ~ambiguous
+        # Where the age proxy alone could turn partners into successive
+        # generations, keep the original household for all three applicants.
+        age = person("age", period)
+        head_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
+        youngest = person.tax_unit.min(where(listed_parent_child(person, period), age, np.inf))
+        possible_partners = (
+            no_parent_entries(person, period)
+            & (np.abs(head_age - age) >= PARENT_AGE_GAP)
+            & (age - youngest >= PARENT_AGE_GAP)
+            & ~likely_different_generations(person, period)
+        )
+        return failed & ~ambiguous & ~possible_partners

@@ -18,6 +18,15 @@ def no_parent_entries(person, period):
     )
 
 
+def likely_different_generations(person, period):
+    """With missing links, use an 18-year gap unless either adult is a partner."""
+    head = person("is_tax_unit_head", period)
+    age = person("age", period)
+    gap = np.abs(person.tax_unit.max(head * age) - age)
+    partner = person("is_unmarried_partner_of_household_head", period)
+    return (gap >= 18) & ~partner & ~person.tax_unit.any(head & partner)
+
+
 def child_of_listed_partner_and_filer(person, period):
     """Identify the only child when just the filer's partner is named."""
     first, second = co_resident_parent_indices(person, period)

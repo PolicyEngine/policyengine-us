@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    likely_different_generations,
     listed_parent_child,
     no_parent_entries,
 )
@@ -46,6 +47,7 @@ class medicaid_claimed_by_listed_parent(Variable):
         counted = person.tax_unit.any(
             candidate & (remaining >= person.tax_unit.sum(unlinked))
         )
-        oldest = person.tax_unit.max(where(candidate, age, 0))
+        generations = candidate & likely_different_generations(person, period)
+        oldest = person.tax_unit.max(where(generations, age, 0))
         inferred = no_parent_entries(person, period) & (oldest - age >= PARENT_AGE_GAP)
         return (child & linked) | (unlinked & (counted | inferred))

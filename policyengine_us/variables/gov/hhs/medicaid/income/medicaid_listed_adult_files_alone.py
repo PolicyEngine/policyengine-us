@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    likely_different_generations,
     listed_parent_child,
     no_parent_entries,
     shares_claimed_children,
@@ -17,7 +18,10 @@ class medicaid_listed_adult_files_alone(Variable):
     definition_period = YEAR
     documentation = (
         "A listed adult whose claim fails is alone if required to file and "
-        "claiming no children. Otherwise count their children at home."
+        "claiming no children. Otherwise count their children at home. "
+        "Without parent IDs or child counts, infer successive generations "
+        "only at an adult age gap of at least 18 years and with neither "
+        "adult marked as the household head's unmarried partner."
     )
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)(1)",
@@ -45,8 +49,10 @@ class medicaid_listed_adult_files_alone(Variable):
             "own_children_in_household", period
         ) > linked_child_count(person, period)
         youngest = person.tax_unit.min(where(child, age, np.inf))
-        inferred = no_parent_entries(person, period) & (
-            age - youngest >= PARENT_AGE_GAP
+        inferred = (
+            no_parent_entries(person, period)
+            & likely_different_generations(person, period)
+            & (age - youngest >= PARENT_AGE_GAP)
         )
         has_child |= (np.abs(head_age - age) >= PARENT_AGE_GAP) & (
             (extra_children & ~shared) | inferred

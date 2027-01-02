@@ -808,18 +808,20 @@
   input:
     <<: *grandparent_home
     people: {<<: *inferred, grandparent: {<<: *lower_head, age: 40}}
-  # 40 - 28 = 12. The parent claims the child, 26,000 < 29,868.
-  output: &inferred_split
-    medicaid_household_size: [1, 2, 2]
-    is_medicaid_eligible: [false, true, true]
+  # 40 - 28 = 12 < 18. Keep the return for the filer and child:
+  # 24,000 + 26,000 exceeds 37,704 and 44,268. Under (f)(3) the
+  # listed adult counts the child and 26,000 < 29,868.
+  output: &possible_partners
+    medicaid_household_size: [3, 2, 3]
+    is_medicaid_eligible: [false, true, false]
 
 - name: Claim repair with thirteen years between adults
   period: 2026
   input:
     <<: *grandparent_home
     people: {<<: *inferred, grandparent: {<<: *lower_head, age: 41}}
-  # 41 - 28 > 12. The parent claims the child, 26,000 < 29,868.
-  output: *inferred_split
+  # 41 - 28 = 13 < 18. The same 50,000 for three and 26,000 for two.
+  output: *possible_partners
 
 - name: Claim repair with eleven years between dependent siblings
   period: 2026
@@ -835,7 +837,9 @@
     <<: *grandparent_home
     people: {<<: *inferred, child: {<<: *child_of_5, age: 16}}
   # 28 - 16 = 12. With one child, 26,000 < 29,868.
-  output: *inferred_split
+  output: &inferred_split
+    medicaid_household_size: [1, 2, 2]
+    is_medicaid_eligible: [false, true, true]
 
 - name: Claim repair with thirteen years between parent and child
   period: 2026
@@ -1225,3 +1229,55 @@
     <<: *siblings_home
     people: {<<: *student_family, student: {<<: *student, age: 20}}
   output: *two_parents
+
+# Pennsylvania 2026. MACPAC Exhibit 22, uprated by 16,486/15,474 x
+# 13,082/12,442, gives 7,266.6659 from 6,486.92 and 5,742.4732 from 5,126.28.
+- name: Unmarried partners thirteen years apart keep the original return without links
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &unlinked_adults
+      grandparent: &filer43 {age: 43, employment_income: 26217, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      parent: &adult30 {age: 30, employment_income: 28820, is_tax_unit_head: false, is_tax_unit_spouse: false, is_unmarried_partner_of_household_head: true}
+      child: &eight {age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false}
+  # With both IDs, (f)(1)-(3) gives the filer 26,217 < 29,868, the
+  # partner 28,820 > 22,032 and the child 55,037 > 37,704. Without
+  # links retain the original 55,037 for three and 28,820 for two.
+  output: &original_return
+    medicaid_household_size: [3, 2, 3]
+    medicaid: [0.0000, 7266.6659, 0.0000]
+
+- name: Seventeen years between adults without relationship entries
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &gap17
+      <<: *unlinked_adults
+      grandparent: {<<: *filer43, age: 47}
+      parent: &unmarked {age: 30, employment_income: 28820, is_tax_unit_head: false, is_tax_unit_spouse: false}
+  output: *original_return
+
+- name: Eighteen years between adults without relationship entries
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *gap17, grandparent: {<<: *filer43, age: 48}}
+  # IRC 152(c)(4)(C). 26,217 < 28,820 so the parent can claim the
+  # child. 26,217 > 22,032 and 28,820 < 29,868 for both parent and child.
+  output: &different_generations
+    medicaid_household_size: [1, 2, 2]
+    medicaid: [0.0000, 7266.6659, 5742.4732]
+
+- name: Nineteen years between adults without relationship entries
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *gap17, grandparent: {<<: *filer43, age: 49}}
+  output: *different_generations
+
+- name: At eighteen years a partner entry prevents the inference
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *unlinked_adults, grandparent: {<<: *filer43, age: 48}}
+  output: *original_return
