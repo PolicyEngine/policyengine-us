@@ -242,6 +242,7 @@ def first_month_of_meals(spm_unit, period, parameters):
     # Use the child's own qualification unless the household answered directly.
     masked = (
         masked_school
+        | hidden_by_entry(spm_unit, MEALS, period)
         | hidden_by_entry(spm_unit, "free_school_meals", period)
         | hidden_by_entry(spm_unit, "reduced_price_school_meals", period)
     )
@@ -253,5 +254,4 @@ def first_month_of_meals(spm_unit, period, parameters):
     receipt = ["snap", "receives_snap", "receives_tanf"]
     starts = min_(starts, first_month(spm_unit, period, receipt, parameters))
     first = where(approved, where(all_year, 1, starts), NO_MONTH)
-    hidden = hidden_by_entry(spm_unit, MEALS, period) & spm_unit.any(in_school)
-    return where(hidden, 1, first)
+    return first
