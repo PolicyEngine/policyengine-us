@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medicaid_eligible import (
     medicaid_enrollment_for_wic_and_lifeline,
 )
@@ -32,14 +33,19 @@ def federal_free_lunch(spm_unit, period, parameters):
         spm_unit("fdpir", period) > 0
     )
     child = _school_meal_child_categorical_eligibility(person, period, parameters)
+    entered_category = np.zeros(spm_unit.count, dtype=bool)
     if has_input_for_period(
         spm_unit.simulation, "meets_school_meal_categorical_eligibility", period
     ):
-        household |= spm_unit("meets_school_meal_categorical_eligibility", period)
+        entered_category |= spm_unit(
+            "meets_school_meal_categorical_eligibility", period
+        )
     if has_input_for_period(
         spm_unit.simulation, "is_school_meal_categorically_eligible", period
     ):
-        child |= person("is_school_meal_categorically_eligible", period)
+        entered_category |= spm_unit.any(
+            in_school & person("is_school_meal_categorically_eligible", period)
+        )
     categorical = household | spm_unit.any(in_school & child)
     guideline, ratio = current_guideline_and_ratio(spm_unit, period, parameters)
     limit = whole_dollar_ratio_limit(
@@ -49,12 +55,24 @@ def federal_free_lunch(spm_unit, period, parameters):
     )
     within_limit = ratio <= limit
     income = "school_meal_countable_income"
+    entered_income = meal_input_mask(spm_unit, income, period) | meal_input_mask(
+        spm_unit, "school_meal_fpg_ratio", period
+    )
     if has_input_for_period(spm_unit.simulation, income, period):
         # One unit's entry leaves 0 for the others, which isn't their income.
-        within_limit &= meal_input_mask(spm_unit, income, period) | meal_input_mask(
-            spm_unit, "school_meal_fpg_ratio", period
-        )
-    return reported | (participating & (categorical | within_limit))
+        within_limit &= entered_income
+
+    # 7 CFR 245.3 uses gross income. Restore the exclusions already
+    # deducted by fcc_gross_income_person in 2015 before testing the limit.
+    gross = np.round(person("fcc_gross_income_person", period).astype(np.float64), 2)
+    if period.start.year == 2015:
+        for name in ("fcc_student_aid_in_income", "fcc_occasional_job_pay"):
+            gross += np.round(max_(0, person(name, period)).astype(np.float64), 2)
+    gross_limit = np.rint(guideline.astype(np.float64) * limit)
+    gross_ok = np.rint(spm_unit.sum(gross) * 100) <= gross_limit * 100
+    modeled = gross_ok & (categorical | within_limit)
+    entered = entered_category | (entered_income & within_limit)
+    return reported | (participating & (entered | modeled))
 
 
 class is_lifeline_categorically_eligible(Variable):
@@ -97,7 +115,15 @@ class is_lifeline_categorically_eligible(Variable):
             # Modeled regular payments only start in 2023.
             non_tribal_lifeline_programs |= spm_unit("liheap", period) > 0
         if "tanf" in programs:
-            non_tribal_lifeline_programs |= spm_unit("tanf", period) > 0
+            # TANF can miss income supplied only as a gross total.
+            person = spm_unit.members
+            entered_gross = spm_unit.any(
+                reported(person, "irs_gross_income", period)
+                | reported(person, "fcc_gross_income_person", period)
+            )
+            non_tribal_lifeline_programs |= (spm_unit("tanf", period) > 0) & (
+                ~entered_gross | reported(spm_unit, "tanf", period)
+            )
             tribal_programs = [name for name in tribal_programs if name != "tanf"]
         if "receives_tanf" in programs:
             for month in period.get_subperiods(MONTH):

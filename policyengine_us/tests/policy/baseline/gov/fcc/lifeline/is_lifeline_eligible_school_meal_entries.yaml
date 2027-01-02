@@ -116,3 +116,124 @@
       u2: *blank
   output:
     lifeline: [111, 0]
+
+# Nevada, 2015. For two people, 1.30 x $15,930 = $20,709 for lunch
+# and 1.35 x $15,930 = $21,505.50 for Lifeline. Either gives 12 x $9.25.
+- name: Nevada gross income above both limits with and without entered TANF
+  period: 2015
+  input: &nevada_pair
+    people:
+      p1: &nv_parent {age: 45, irs_gross_income: 22_300, medicaid_enrolled: false, ssi: 0}
+      c1: &nv_child {age: 16, is_tax_unit_dependent: true, medicaid_enrolled: false, ssi: 0}
+      p2: *nv_parent
+      c2: *nv_child
+    tax_units: &nv_members
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+    families: *nv_members
+    households:
+      first: {members: [p1, c1], state_code: NV}
+      second: {members: [p2, c2], state_code: NV}
+    spm_units:
+      first: &nv_first {members: [p1, c1], phone_cost: 420, snap: 0}
+      second: {<<: &nv_second {members: [p2, c2], phone_cost: 420, snap: 0}, tanf: 3_816}
+  output:
+    # $22,300 > $21,505.50. Only the family reporting TANF qualifies.
+    lifeline: [0, 111]
+
+- name: Nevada gross income with the entered TANF family first
+  period: 2015
+  input:
+    <<: *nevada_pair
+    spm_units:
+      first: {<<: *nv_first, tanf: 3_816}
+      second: *nv_second
+  output:
+    lifeline: [111, 0]
+
+- name: Nevada calculated TANF still qualifies a family without entered income
+  period: 2015
+  input:
+    people:
+      p1: &nv_adult {age: 45, medicaid_enrolled: false, ssi: 0}
+      c1: *nv_child
+    households:
+      first: {members: [p1, c1], state_code: NV}
+    spm_units:
+      # Isolate cash assistance by declining meals. $0 also passes by income.
+      first: {<<: *nv_first, takes_up_school_meals_if_eligible: false}
+  output:
+    is_lifeline_categorically_eligible: true
+    lifeline: 111
+
+- name: Nevada entered gross income around the free lunch limit
+  period: 2015
+  input:
+    people:
+      p1: {<<: *nv_parent, irs_gross_income: 20_708.99}
+      c1: *nv_child
+      p2: {<<: *nv_parent, irs_gross_income: 20_709}
+      c2: *nv_child
+      p3: {<<: *nv_parent, irs_gross_income: 20_709.01}
+      c3: *nv_child
+      p4: {<<: *nv_parent, irs_gross_income: 20_710}
+      c4: *nv_child
+    tax_units: &four_members
+      <<: *nv_members
+      third: {members: [p3, c3]}
+      fourth: {members: [p4, c4]}
+    families: *four_members
+    households:
+      first: {members: [p1, c1], state_code: NV}
+      second: {members: [p2, c2], state_code: NV}
+      third: {members: [p3, c3], state_code: NV}
+      fourth: {members: [p4, c4], state_code: NV}
+    spm_units:
+      first: *nv_first
+      second: *nv_second
+      third: {<<: *nv_first, members: [p3, c3]}
+      fourth: {<<: *nv_first, members: [p4, c4]}
+  output:
+    # Only the first two pass $20,709. Even $20,710 is below $21,505.50.
+    is_lifeline_categorically_eligible: [true, true, false, false]
+    lifeline: [111, 111, 111, 111]
+
+- name: Nevada reported federal lunch above both limits
+  period: 2015
+  input:
+    people:
+      p1: {<<: *nv_parent, irs_gross_income: 21_600}
+      c1: *nv_child
+    households:
+      first: {members: [p1, c1], state_code: NV}
+    spm_units:
+      first: {<<: *nv_first, received_federal_free_lunch: true}
+  output:
+    # $21,600 > $21,505.50. Reported receipt qualifies under 47 CFR 54.409(a)(2).
+    lifeline: 111
+
+- name: Nevada wages below the lunch limit beside entered gross income
+  period: 2015
+  input: &nv_mixed
+    <<: *nevada_pair
+    people:
+      p1: &wage_parent {<<: *nv_adult, employment_income: 20_000}
+      c1: *nv_child
+      p2: *nv_parent
+      c2: *nv_child
+    spm_units:
+      first: *nv_first
+      second: *nv_second
+  output:
+    # $20,000 < $20,709 < $21,505.50 < $22,300.
+    is_lifeline_categorically_eligible: [true, false]
+    lifeline: [111, 0]
+
+- name: Nevada entered gross income beside wages below the lunch limit
+  period: 2015
+  input:
+    <<: *nv_mixed
+    people: {p1: *nv_parent, c1: *nv_child, p2: *wage_parent, c2: *nv_child}
+  output:
+    is_lifeline_categorically_eligible: [false, true]
+    lifeline: [0, 111]
