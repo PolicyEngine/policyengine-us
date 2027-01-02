@@ -24,11 +24,14 @@ def is_clear_member(person, year):
     return member & ~home.any(maybe_grown_child)
 
 
-def monthly_profit(person, period):
+def monthly_profit(person, period, parameters):
     """A month of the farm and partnership profit that counts.
 
     A person's entered monthly total of earnings already includes it.
     """
+    # Before the federal source list starts, only the entered total is available.
+    if "earned" not in parameters(period).gov.hhs.tanf.cash.income.sources:
+        return 0
     year = period.this_year
     profit = farm_and_partnership_profit(person, year)
     if np.any(profit):
@@ -49,7 +52,7 @@ class nm_works_earned_income_person(Variable):
 
     def formula(person, period, parameters):
         return person("tanf_gross_earned_income", period) + monthly_profit(
-            person, period
+            person, period, parameters
         )
 
     def formula_2007_11_15(person, period, parameters):
@@ -58,7 +61,7 @@ class nm_works_earned_income_person(Variable):
         is_payee = person("nm_works_is_payee", period)
         exempt = (age < p.child_earned_income_exclusion_age) & ~is_payee
         gross_earned = person("tanf_gross_earned_income", period) + monthly_profit(
-            person, period
+            person, period, parameters
         )
         paid_to_others = person("nm_works_child_earned_income_paid_to_others", period)
         countable_child_earnings = np.clip(paid_to_others, 0, max_(gross_earned, 0))

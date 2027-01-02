@@ -13,16 +13,13 @@ PARENT_AGE_GAP = 12
 def unless_total_entered(person, total, period, amount):
     """Leave the amount out for a person whose total for the month was entered.
 
-    Core stores zero for everybody without an entry (policyengine-core#810), so an
-    input above zero is always an entry. A person's own zero counts beside an
-    amount above zero in another month of the year.
+    Core also fills missing rows with zero. Check the person's own entry
+    without calculating other months, which may lack a source list.
     """
     if not has_input_for_period(person.simulation, total, period):
         return amount
-    own_zero = reported(person, total, period) & (
-        add(person, period.this_year, [total]) > 0
-    )
-    return where((person(total, period) > 0) | own_zero, 0, amount)
+    entered = reported(person, total, period) | (person(total, period) > 0)
+    return where(entered, 0, amount)
 
 
 def income_is_in_case(person, year):

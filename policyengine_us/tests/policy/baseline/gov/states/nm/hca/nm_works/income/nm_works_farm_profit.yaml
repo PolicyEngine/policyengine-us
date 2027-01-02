@@ -290,19 +290,17 @@
   output: {nm_works: 4_347}
 
 # 8.102.520.12 NMAC. Loan payments of 12,000 leave nothing of the profit.
-# The engine stores zero for everybody without an entry, so zeros in every
-# month can't be told from a blank.
-- name: Zeros in all twelve months count like a blank
+- name: Monthly entry of zero after loan payments in all twelve months
   period: 2026
   input:
     <<: *home
     people:
       <<: *people
-      adult:
+      adult: &after_payments
         age: 42
         farm_operations_income: 12_000
         tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
-  output: *partial  # 9 * 112 + 3 * 113, as without the zeros.
+  output: *full  # (12,000 - 12,000) / 12 = 0. 9 * 549 + 3 * 550 = 6,591.
 
 - name: Entered monthly earnings before a home without them
   period: 2026
@@ -339,3 +337,54 @@
     people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
   output:
     nm_works: 0  # The head can be the other parent. 2,000 a month is over the limit.
+
+- name: Monthly entry for a farmer in December 2007
+  period: 2007
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, farm_operations_income: 6_000, tanf_gross_earned_income: {2007-12: 500}}
+  output:
+    nm_works_earned_income_person: {2007-12: [500.0000, 0.0000, 0.0000]}  # 6,000 / 12 already included.
+
+- name: Monthly entry for a farmer in June 2010
+  period: 2010
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, farm_operations_income: 6_000, tanf_gross_earned_income: {2010-06: 500}}
+  output:
+    nm_works_earned_income_person: {2010-06: [500.0000, 0.0000, 0.0000]}  # 6,000 / 12 already included.
+
+# 8.102.520.9(I) NMAC excludes the child's own earnings under age 18.
+- name: Monthly entry of zero beside a pupil in December 2007
+  period: 2007
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, tanf_gross_earned_income: {2007-12: 0}}
+      a: {age: 16, farm_operations_income: 6_000}
+  output:
+    nm_works_earned_income_person: {2007-12: [0.0000, 0.0000, 0.0000]}  # 6,000 / 12 - 500 exempt.
+
+- name: Monthly entry of zero beside a pupil in June 2010
+  period: 2010
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, tanf_gross_earned_income: {2010-06: 0}}
+      a: {age: 16, farm_operations_income: 6_000}
+  output:
+    nm_works_earned_income_person: {2010-06: [0.0000, 0.0000, 0.0000]}  # 6,000 / 12 - 500 exempt.
+
+- name: Monthly entry of zero beside an unrelated farmer without an entry
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *both, adult: *after_payments, other: {age: 42, farm_operations_income: 12_000}}
+  # Only the second farmer has floor((12,000 / 12 - 125) / 2) = 437 monthly.
+  output: {nm_works: [6_591, 1_347]}  # 9 * [549, 112] + 3 * [550, 113].
