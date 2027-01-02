@@ -1,3 +1,10 @@
+## [2.307.9] - 2027-01-02
+
+### Fixed
+
+- Florida School Readiness counts positive farm operating profit. From April 2015, Maryland Child Care Scholarships count 70% of reported gross farm income, or the full positive farm profit if gross income is missing. Florida counts a Schedule J averaging election only to the extent it exceeds the family's farm profit. From April 2015, Maryland does the same unless a family member whose earnings count reports gross farm income, and then it leaves the election out.
+
+
 ## [2.307.8] - 2027-01-02
 
 ### Fixed
