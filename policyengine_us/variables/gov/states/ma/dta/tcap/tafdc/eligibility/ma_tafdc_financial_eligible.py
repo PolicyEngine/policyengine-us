@@ -29,10 +29,21 @@ class ma_tafdc_financial_eligible(Variable):
         in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
             "ma_tafdc_excluded_from_teen_parent_unit", period
         )
+        # With monthly pay, count the entered full months from January.
+        # Once used, 704.281(B) applies to that month's earnings alone.
+        # Keep the grant's averaging for earnings supplied only annually.
+        monthly_pay = reported(person, "ma_tcap_gross_earned_income", period)
+        disregard = parameters(
+            period
+        ).gov.states.ma.dta.tcap.tafdc.earned_income_disregard.full_disregard
+        full_month = (
+            period.start.month <= min_(months, disregard.applicable_months)
+        ) & person("ma_tafdc_full_earned_income_disregard_eligible", period.this_year)
+        partial = person("ma_tafdc_partially_disregarded_earned_income", period)
         earned = where(
-            months >= 0,
+            (months >= 0) & ~monthly_pay,
             person("ma_tafdc_countable_earned_income", period),
-            person("ma_tafdc_partially_disregarded_earned_income", period) * in_unit,
+            where(full_month, 0, partial) * in_unit,
         )
         unearned = spm_unit("ma_tafdc_countable_unearned_income", period)
         total_countable_income = where(

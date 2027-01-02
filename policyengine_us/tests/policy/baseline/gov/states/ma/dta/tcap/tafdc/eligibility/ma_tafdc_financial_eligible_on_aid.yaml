@@ -265,3 +265,84 @@
   output:
     # Same 704.281 annual average of 400 and 704.280 income of 1,200.
     ma_tafdc: [7_012.0000, 0.0000]
+
+- name: Monthly TAFDC pay rises after the full disregard ends
+  period: 2026
+  input: &raise
+    <<: *client
+    people:
+      <<: *family
+      parent: &monthly_worker
+        age: 35
+        ma_tafdc_full_disregard_months: 6
+        employment_income_before_lsr: 10_400  # 8 * 200 + 4 * 2,200
+        ma_tcap_gross_earned_income:
+          2026-01: 200
+          2026-02: 200
+          2026-03: 200
+          2026-04: 200
+          2026-05: 200
+          2026-06: 200
+          2026-07: 200
+          2026-08: 200
+          2026-09: 2_200
+          2026-10: 2_200
+          2026-11: 2_200
+          2026-12: 2_200
+  output:
+    # 704.281(A) excludes Jan-Jun pay. Jul-Aug count (200 - 200) / 2 = 0.
+    # Sep-Dec count (2,200 - 200) / 2 = 1,000 > 901 under 704.281(B).
+    # No September allowance. The year pays 8 * 901 = 7,208.
+    ma_tafdc:
+      2026-01: 901.0000
+      2026-02: 901.0000
+      2026-03: 901.0000
+      2026-04: 901.0000
+      2026-05: 901.0000
+      2026-06: 901.0000
+      2026-07: 901.0000
+      2026-08: 901.0000
+      2026-09: 0.0000
+      2026-10: 0.0000
+      2026-11: 0.0000
+      2026-12: 0.0000
+      2026: 7_208.0000
+
+- name: Monthly TAFDC pay rises in the last enrolled month
+  period: 2026
+  input:
+    <<: *raise
+    spm_units:
+      unit:
+        members: *members
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # September counts 1,000 > 901. Oct-Dec applicants count at least
+    # 2,200 - 3 * 200 = 1,600 > 901. Only 8 * 901 = 7,208 remains.
+    ma_tafdc: {2026-09: 0.0000, 2026: 7_208.0000}
+
+- name: Monthly TAFDC pay in months five through seven of a six month disregard
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent:
+        <<: *monthly_worker
+        employment_income_before_lsr: 6_600
+        ma_tcap_gross_earned_income: {2026-05: 2_200, 2026-06: 2_200, 2026-07: 2_200}
+  output:
+    # Full disregard gives zero through June. July counts 1,000 > 901.
+    ma_tafdc_financial_eligible: {2026-05: true, 2026-06: true, 2026-07: false}
