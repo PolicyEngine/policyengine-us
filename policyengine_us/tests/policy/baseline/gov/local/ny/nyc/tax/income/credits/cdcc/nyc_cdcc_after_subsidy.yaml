@@ -431,8 +431,8 @@
 # the toddler's full bill. B: both young places are explicitly free.
 # C: 1,600 + 700 - 400 = 1,900, so NY gets 1,900 x .341 = 647.90.
 # Even all the aid leaves 1,600 - 400 = 1,200 on line 23.
-# D: the omitted toddler can absorb 2,500. The estimate stays
-# (4,000 + 2,500 - 500) / 3 = 2,000, below that bound.
+# D: the omitted toddler's bill is 9,000 - 4,000 - 2,500 = 2,500.
+# (4,000 + 2,500 - 500) / 3 = 2,000 meets the lower bound.
 - name: NYC care allocation with an omitted schoolchild, free toddlers and an omitted toddler
   period: 2021
   absolute_error_margin: 0.001
@@ -509,8 +509,8 @@
 
 # IT-216 lines 3a, 5, 8 and Worksheet 2. Qualifying child care is
 # 2,000 + 3,500 - 500 = 5,000. The toddler's share is bounded by
-# 1,500 and 2,000. With 4,000 earnings both bases cap at 4,000,
-# so 4,000 x .35 x 1.10 x 1/3 x .75 = 385.
+# 1,500 and 2,000. The line 5 cap gives 6,000 / 3 = 2,000.
+# With 4,000 earnings, 4,000 x .35 x 1.10 x 2,000 / 5,000 x .75 = 462.
 # Adult care: both bases cap at 7,500. Line 23 cannot exceed 2,000,
 # so 7,500 x .31 x 1.10 x 2,000 / 8,000 x .75 = 479.53125.
 # At 6,000 earnings line 23 stays 5,000 / 3 x 6,000 / 5,000 = 2,000.
@@ -547,7 +547,7 @@
       b: &adult_home {<<: *adult_unit, state_code: NY, in_nyc: true}
       c: *city_c
   output:
-    nyc_cdcc: [385.0000, 479.5313, 577.5000]
+    nyc_cdcc: [462.0000, 479.5313, 577.5000]
 
 - name: NYC care allocation at the cap before an incapable parent and low earnings
   period: 2021
@@ -572,9 +572,10 @@
     spm_units: {c: *cap_aid, b: *adult_aid, a: *low_aid}
     households: {c: *city_c, b: *adult_home, a: *city_a}
   output:
-    nyc_cdcc: [577.5000, 479.5313, 385.0000]
+    nyc_cdcc: [577.5000, 479.5313, 462.0000]
 
-# NY Tax Law 606(c-2): .55 x .75 times 4,000 / 3 and 5,000 x 2,000 / 5,000.
+# NY Tax Law 606(c-2): 4,000 x .55 x .75 x 2,000 / 5,000 = 660.
+# At 6,000 earnings, 5,000 x .55 x .75 x 2,000 / 5,000 = 825.
 # At 23,000 the rate is .55 - 8,000 x .0000025 = .53, giving
 # 7,500 x .53 x 2,000 / 8,000 x .75 = 745.3125.
 - name: NYC care allocation after decoupling for low wages and adult care
@@ -582,4 +583,145 @@
   absolute_error_margin: 0.001
   input: *limited_care
   output:
-    nyc_cdcc: [550.0000, 745.3125, 825.0000]
+    nyc_cdcc: [660.0000, 745.3125, 825.0000]
+
+# IT-216 lines 3a and 23 and Worksheet 2. Only the three-year-old's
+# bill is missing: 12,000 - 7,000 - 2,000 = 3,000. Line 3a is 5,000.
+# 2021: 5,000 x .31 x 1.10 x 3,000 / 5,000 x .75 = 767.25.
+# 2026: 5,000 x .53 x 3,000 / 5,000 x .75 = 1,192.50.
+- name: Earlier estimate with one missing toddler bill in 2021
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &missing_bill
+    people: &missing_people
+      a: *parent
+      a1: {age: 3}
+      a2: {age: 7, pre_subsidy_childcare_expenses: 2000}
+      a3: {age: 15, pre_subsidy_childcare_expenses: 7000}
+    families: &single_unit {a: *a}
+    tax_units: *single_unit
+    spm_units:
+      a: &missing_spm {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 12000, child_care_subsidies: 0}
+    households: {a: *city_a}
+  output:
+    nyc_cdcc_age_restricted_expenses: [3000.0000]
+    nyc_cdcc: [767.2500]
+
+- name: Earlier estimate with one missing toddler bill in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *missing_bill
+  output:
+    nyc_cdcc: [1192.5000]
+
+# 12,300 - 7,300 - 2,000 = 3,000. Aid leaves 2,700 to 3,000.
+# The earlier estimate (7,300 + 2,000 - 300) / 3 meets the upper bound.
+# 3,000 x .53 x .75 = 1,192.50.
+- name: Earlier estimate with aid and one missing toddler bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *missing_bill
+    people:
+      <<: *missing_people
+      a3: {age: 15, pre_subsidy_childcare_expenses: 7300}
+    spm_units:
+      a: {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 12300, child_care_subsidies: 300}
+  output:
+    nyc_cdcc: [1192.5000]
+
+# Tax Law 606(c-2) and Worksheet 2. Line 3a = 2,100 + 3,300 - 600
+# = 4,800. The earlier 6,000 / 3 = 2,000 fits within 1,500 to 2,100.
+# 4,800 x .55 x 2,000 / 4,800 x .75 = 825.
+# 4,200 x .55 x 2,000 / 4,800 x .75 = 721.875.
+- name: Earlier estimate at and below earnings equal to qualifying expenses
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 35, employment_income: 4200}
+      a1: &bill2100 {age: 2, pre_subsidy_childcare_expenses: 2100}
+      a2: &bill3300 {age: 8, pre_subsidy_childcare_expenses: 3300}
+      a3: *high_bill
+      b: &wages4800 {age: 35, employment_income: 4800}
+      b1: *bill2100
+      b2: *bill3300
+      b3: *high_bill
+    families: *teen_returns
+    tax_units: *teen_returns
+    spm_units:
+      a: {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 8400, child_care_subsidies: 600}
+      b: &wage_spm {<<: *b, spm_unit_pre_subsidy_childcare_expenses: 8400, child_care_subsidies: 600}
+    households:
+      a: *city_a
+      b: &city_b {<<: *b, state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: [721.8750, 825.0000]
+
+# Same Worksheet 2 calculations in either order.
+- name: Earlier estimate with missing bill before limited earnings
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *missing_people
+      b: *wages4800
+      b1: *bill2100
+      b2: *bill3300
+      b3: *high_bill
+    families: *teen_returns
+    tax_units: *teen_returns
+    spm_units: {a: *missing_spm, b: *wage_spm}
+    households: {a: *city_a, b: *city_b}
+  output:
+    nyc_cdcc: [1192.5000, 825.0000]
+
+- name: Earlier estimate with limited earnings before missing bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b: *wages4800
+      b1: *bill2100
+      b2: *bill3300
+      b3: *high_bill
+      a: *parent
+      a1: {age: 3}
+      a2: {age: 7, pre_subsidy_childcare_expenses: 2000}
+      a3: {age: 15, pre_subsidy_childcare_expenses: 7000}
+    families: &wage_first {b: *b, a: *a}
+    tax_units: *wage_first
+    spm_units: {b: *wage_spm, a: *missing_spm}
+    households: {b: *city_b, a: *city_a}
+  output:
+    nyc_cdcc: [825.0000, 1192.5000]
+
+# The only missing bill is 11,400 - 6,400 - 2,000 = 3,000.
+# Vary aid a cent around 300. Line 23 is the larger of
+# 3,000 - aid and (8,400 - aid) / 3, up to 3,000.
+- name: Earlier estimate at the lower bound for a single missing bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *parent
+      a1: &three_missing {age: 3}
+      a2: &school2000 {age: 7, pre_subsidy_childcare_expenses: 2000}
+      a3: &teen6400 {age: 15, pre_subsidy_childcare_expenses: 6400}
+      b: *parent
+      b1: *three_missing
+      b2: *school2000
+      b3: *teen6400
+      c: *parent
+      c1: *three_missing
+      c2: *school2000
+      c3: *teen6400
+    families: &three_units {a: *a, b: *b, c: *c}
+    tax_units: *three_units
+    spm_units:
+      a: {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 11400, child_care_subsidies: 299.99}
+      b: {<<: *b, spm_unit_pre_subsidy_childcare_expenses: 11400, child_care_subsidies: 300}
+      c: {<<: *c, spm_unit_pre_subsidy_childcare_expenses: 11400, child_care_subsidies: 300.01}
+    households: {a: *city_a, b: *city_b, c: *city_c}
+  output:
+    nyc_cdcc_age_restricted_expenses: [2700.0100, 2700.0000, 2699.9967]

@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
-from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
-    earnings_before_se_tax_deduction,
-)
 from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
     ny_childcare_allocation,
 )
@@ -65,36 +62,20 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         reduced = usable & ~exact & ~net_known & (net < paid)
         mixed = (net_known & younger & older) | reduced
         if np.any(mixed):
-            # Preserve the child-count credit through the state expense
-            # and earnings limits and Worksheet 2's uncapped line 3a.
+            # Keep the earlier child-count estimate for partial bills.
+            # For itemized bills it accounts for the line 5 expense cap,
+            # before earnings limit the credit on the return.
             ny = parameters(period).gov.states.ny.tax.income.credits.cdcc
-            count = tax_unit("count_cdcc_eligible", period)
-            if ny.decoupled.in_effect:
-                # Tax Law 606(c-2)(2)(C), (D): before the SE tax deduction,
-                # without deemed earnings for a student or disabled spouse.
-                cap = ny.decoupled.expense_cap.calc(count)
-                wages = max_(0, earnings_before_se_tax_deduction(person, period))
-                head = tax_unit.sum(wages * person("is_tax_unit_head", period))
-                spouse = tax_unit.sum(wages * person("is_tax_unit_spouse", period))
-                earned = where(
-                    tax_unit("tax_unit_is_joint", period), min_(head, spouse), head
-                )
-            else:
-                cap = ny.max.calc(count)
-                earned = tax_unit("min_head_spouse_earned", period)
-            limit = annual_charge_cents(min_(cap, earned))
-            adult = annual_charge_cents(add(tax_unit, period, ["care_expenses"]))
-            total = net + adult
-            capped = min_(total, limit)
-            target = np.zeros_like(net)
-            mask = mixed & (capped > 0)
+            cap = ny.max.calc(tax_unit("count_cdcc_eligible", period)) * 100
+            capped = min_(net, cap)
+            target = paid * qualifying_child_share
+            mask = mixed & (unassigned == 0) & (capped > 0)
             target[mask] = (
-                total[mask]
+                net[mask]
                 * qualifying_child_share[mask]
-                * min_(paid + adult, limit)[mask]
+                * min_(paid, cap)[mask]
                 / capped[mask]
             )
-            # At most all of the aid went to the younger children.
             bills = annual_charge_cents(charge)
             young = tax_unit.sum(bills * billed * qualifying_child)
             upper = min_(young, net)
@@ -111,14 +92,20 @@ class nyc_cdcc_age_restricted_expenses(Variable):
                 # Only a missing charge on a child sharing the bill can
                 # increase line 23. An explicit zero means free care.
                 entered = reported(person, "shares_childcare_bill", period)
-                shares = ~person.spm_unit.any(entered) | person(
-                    "shares_childcare_bill", period
+                shares = where(
+                    person.spm_unit.any(entered),
+                    person("shares_childcare_bill", period),
+                    person("is_child", period),
                 )
                 missing = shares & np.signbit(charge)
                 extra = tax_unit.any(qualifying_child & missing) * annual_charge_cents(
                     unassigned
                 )
                 upper = min_(young + extra, net)
+                # Only one missing bill among all children sharing the
+                # family bill, including teens, settles the remainder.
+                young += where(spm_unit.sum(missing) == 1, extra, 0)
+            # At most all of the aid went to the younger children.
             lower = max_(young - aid, 0)
             estimated = where(mixed, np.clip(target, lower, upper) / 100, estimated)
         under_four = where(

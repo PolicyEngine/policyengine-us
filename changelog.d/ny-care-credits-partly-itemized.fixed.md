@@ -1,1 +1,1 @@
-Corrected New York City's child and dependent care credit for partly itemized bills and subsidized care when earnings limit the state credit or the family also pays for adult care.
+Keep New York City's child and dependent care credit within what the entered bills and aid allow when only some children's bills are entered, when earnings limit the state credit, or when the family also pays for an adult's care.
