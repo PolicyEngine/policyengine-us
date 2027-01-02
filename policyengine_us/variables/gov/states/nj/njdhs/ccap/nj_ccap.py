@@ -51,23 +51,26 @@ class nj_ccap(Variable):
         protected_only = has_authorization & ~meets_activity_requirements(
             spm_unit, period, parameters
         )
-        # A shared bill cannot price the protected place when neither
-        # the authorized child nor the new sibling has a reported charge.
+        # An unscheduled sibling can still account for the shared bill.
+        sibling = person("is_child", period.this_year) | person(
+            "is_tax_unit_dependent", period.this_year
+        )
         ambiguous_pooled = (
             protected_only
             & spm_unit.any(receiving_care & ~reported)
-            & spm_unit.any(in_care & ~active & ~reported)
+            & spm_unit.any((sibling | in_care) & ~active & ~reported)
         )
+        if ambiguous_pooled.any():
+            # Preserve the earlier pooled payment if the family qualified
+            # then and the whole bill could belong to the protected place.
+            ambiguous_pooled = ambiguous_pooled & ~meets_activity_requirements(
+                spm_unit, period, parameters, pooled=True
+            )
         itemized = spm_unit.any(reported & in_care)
         eligible_child = person("nj_ccap_eligible_child", period)
         # A charge for an excluded sibling is outside the benefit even
         # without a schedule. A parent's entry can represent the family bill.
-        sibling = person("is_child", period.this_year) | person(
-            "is_tax_unit_dependent", period.this_year
-        )
-        excluded = sibling & (
-            ~eligible_child | (spm_unit.project(has_authorization) & ~active)
-        )
+        excluded = sibling & ~eligible_child
         uncovered_charges = spm_unit.sum(
             where(
                 reported & ~receiving_care & (in_care | excluded),
@@ -80,16 +83,17 @@ class nj_ccap(Variable):
         # Without it, keep the pooled estimate for an incomplete split.
         missing = receiving_care & ~reported
         missing_count = spm_unit.sum(missing)
-        balance = family_bill - spm_unit.sum(charges)
+        # A parent's copy of the family bill is not a child's charge.
+        balance = family_bill - spm_unit.sum(where(sibling & reported, charges, 0))
         missing_schedule = spm_unit.any(
             eligible_child & ~excluded & reported & (charges > 0) & ~in_care
-        ) & (family_bill > spm_unit.sum(where(in_care, max_(charges, 0), 0)))
+        ) & (family_bill > spm_unit.sum(where(sibling & in_care, max_(charges, 0), 0)))
         assign_balance = (
             (missing_count == 1)
             & spm_unit.any(missing & active)
             & spm_unit.any(receiving_care & reported)
             & (balance > 0)
-            & ~spm_unit.any(in_care & ~receiving_care & ~reported)
+            & ~spm_unit.any((sibling | in_care) & ~receiving_care & ~reported)
         )
         charges = where(
             missing & spm_unit.project(assign_balance),
@@ -104,7 +108,10 @@ class nj_ccap(Variable):
         capped_expenses = where(
             itemized & ~incomplete,
             spm_unit.sum(min_(max_(charges, 0) / MONTHS_IN_YEAR, maximum)),
-            min_(remaining_bill / MONTHS_IN_YEAR, spm_unit.sum(maximum)),
+            min_(
+                remaining_bill / MONTHS_IN_YEAR,
+                spm_unit.sum(where(reported & (charges == 0), 0, maximum)),
+            ),
         )
         capped_expenses = where(ambiguous_pooled, 0, capped_expenses)
         return max_(capped_expenses - copay, 0)

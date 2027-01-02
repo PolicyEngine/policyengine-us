@@ -2,8 +2,8 @@
 # With complete charges and care schedules, cap each covered child's charge
 # at that child's rate. For a pooled bill or a larger bill covering missing
 # details, deduct known uncovered care and cap the rest at the covered rates.
-# During reduced hours, keep main's zero if the bill cannot distinguish
-# authorized from unauthorized care. Enter pre_subsidy_childcare_expenses
+# During reduced hours, keep the prior pooled estimate if the bill cannot
+# distinguish authorized from unauthorized care. Enter pre_subsidy_childcare_expenses
 # by child to resolve the split. Deduct one family copay and floor at zero.
 #
 # 2026 FPG: first_person = 15_960, additional = 5_680
@@ -606,9 +606,10 @@
       f: {members: *f, state_code: NJ}
   output:
     # CC-230 (03/26): 48_000 / 12 exceeds one 1_265.66 ceiling.
-    # b adds 2 * 120 / 12. With two or more missing, retain the
-    # pooled estimate in d and f, min(48_000 / 12, 3 * 1_265.66).
-    nj_ccap: {2027-01: [1_265.6600, 1_285.6600, 1_265.6600, 3_796.9800, 1_265.6600, 3_796.9800]}
+    # a, c and e use one ceiling. b adds 2 * 120 / 12. The pooled
+    # cap in d is 3 * 1_265.66. In f one place is free, so the cap
+    # is min(48_000 / 12, 2 * 1_265.66) = 2_531.32.
+    nj_ccap: {2027-01: [1_265.6600, 1_285.6600, 1_265.6600, 3_796.9800, 1_265.6600, 2_531.3200]}
 
 - name: NJ residual, uncovered charges without schedules and a free protected place.
   period: 2026
@@ -671,8 +672,10 @@
     # Under 10:15-1.3(a), ages 13 and 14 are outside the ordinary limit.
     # Subtract 14_400 to leave zero or 120. At 12 keep the unresolved
     # schedule estimate, 14_520 / 12 = 1_210 below both 2026 rates.
-    # In g and h only the preschooler has an authorization, even at 35 hours.
-    nj_ccap: [0.0000, 120.0000, 120.0000, 0.0000, 120.0000, 14_520.0000, 120.0000, 120.0000]
+    # In g, 35 hours also qualifies the eight-year-old. As in f, the
+    # missing schedule leaves 12 * 1_210 under 10:15-9.1(k). In h the
+    # sibling is 14, so only 14_520 - 14_400 = 120 remains.
+    nj_ccap: [0.0000, 120.0000, 120.0000, 0.0000, 120.0000, 14_520.0000, 14_520.0000, 120.0000]
 
 - name: NJ residual, a cent either side of the monthly ceiling and the zero balance.
   period: 2027
@@ -722,3 +725,243 @@
     # CC-230: min(bill / 12, 1_265.66) for a-c. For d-f subtract
     # 14_400 / 12 before flooring the remaining monthly bill at zero.
     nj_ccap: {2027-01: [1_265.6500, 1_265.6600, 1_265.6600, 0.0000, 0.0000, 0.0100]}
+
+- name: NJ closing, parent reports the bill or sibling lacks a schedule.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &payer {age: 35, employment_income: 24_000, weekly_hours_worked_before_lsr: 32, pre_subsidy_childcare_expenses: 12_000}
+      a1: *place
+      b1: *free
+      p2: *payer
+      a2: *renewal
+      b2: {<<: *renewal, pre_subsidy_childcare_expenses: 0}
+      p3: &worker32 {age: 35, employment_income: 24_000, weekly_hours_worked_before_lsr: 32}
+      a3: &low_charge {<<: *place, pre_subsidy_childcare_expenses: 3_600}
+      b3: &school_charge {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 10_800}
+      p4: *worker32
+      a4: *low_charge
+      b4: {<<: *school_charge, childcare_hours_per_week: 35}
+    tax_units:
+      a: {members: *ma}
+      b: {members: *mb}
+      c: {members: *mc}
+      d: {members: *md}
+    spm_units:
+      a: &family12 {members: *ma, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      b: {<<: *family12, members: *mb}
+      c: &family14 {<<: *family12, members: *mc, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      d: {<<: *family14, members: *md}
+    households:
+      a: {members: *ma, state_code: NJ}
+      b: {members: *mb, state_code: NJ}
+      c: {members: *mc, state_code: NJ}
+      d: {members: *md, state_code: NJ}
+  output:
+    # 10:15-9.1(k), zero copay. One free place leaves 12 * (12_000 / 12).
+    # Both claims give 12 * (300 + 900), also within the preschool cap
+    # alone if the schedule is missing. Only one claim would give 12 * 300.
+    nj_ccap: [12_000.0000, 12_000.0000, 14_400.0000, 14_400.0000]
+
+- name: NJ closing, a sibling with neither a charge nor a schedule.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &worker12 {age: 35, employment_income: 18_000, weekly_hours_worked_before_lsr: 12}
+      a1: &free3 {<<: *free, age: 3}
+      b1: *place
+      c1: &other8 {age: 8, is_tax_unit_dependent: true, nj_ccap_child_in_active_authorization: false}
+      p2: *worker12
+      a2: *free3
+      b2: *place
+      c2: {<<: *other8, pre_subsidy_childcare_expenses: 0}
+      p3: *worker12
+      a3: *free3
+      b3: *place
+      c3: {<<: *other8, childcare_hours_per_week: 35}
+    tax_units:
+      a: {members: *a}
+      b: {members: *b}
+      c: {members: *c}
+    spm_units:
+      a: {<<: *family12, members: *a}
+      b: {<<: *family12, members: *b}
+      c: {<<: *family12, members: *c}
+    households:
+      a: {members: *a, state_code: NJ}
+      b: {members: *b, state_code: NJ}
+      c: {members: *c, state_code: NJ}
+  output:
+    # Section 2.5 protects only the first two places. In a and c the
+    # entire bill could be the sibling's (zero covered). In b two free
+    # places leave 12 * min(1_000, preschool rate) with no copay.
+    nj_ccap: [0.0000, 12_000.0000, 0.0000]
+
+- name: NJ closing, enrolled at 22 hours with missing and explicit authorizations.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &worker22 {age: 35, employment_income: 19_200, weekly_hours_worked_before_lsr: 22}
+      a1: &blank4 {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35}
+      p2: *worker22
+      a2: *renewal
+      p3: *worker22
+      a3: *place
+      p4: &lower22 {<<: *worker22, employment_income: 18_000}
+      a4: *place
+      b4: *renewal
+      p5: *lower22
+      a5: *free
+      b5: {<<: *renewal, pre_subsidy_childcare_expenses: 7_200}
+      p6: *lower22
+      a6: {<<: *place, pre_subsidy_childcare_expenses: 7_200}
+      b6: {<<: *renewal, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      a: {members: &single1 [p1, a1]}
+      b: {members: &single2 [p2, a2]}
+      c: {members: &single3 [p3, a3]}
+      d: {members: *md}
+      e: {members: *me}
+      f: {members: *mf}
+    spm_units:
+      a: &family7 {members: *single1, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      b: {<<: *family7, members: *single2}
+      c: {<<: *family7, members: *single3}
+      d: {<<: *family7, members: *md}
+      e: {<<: *family7, members: *me}
+      f: {<<: *family7, members: *mf}
+    households:
+      a: {members: *single1, state_code: NJ}
+      b: {members: *single2, state_code: NJ}
+      c: {members: *single3, state_code: NJ}
+      d: {members: *md, state_code: NJ}
+      e: {members: *me, state_code: NJ}
+      f: {members: *mf, state_code: NJ}
+  output:
+    # 7_200 / 12 = 600 below the cap, no copay. At renewal 22 < 25
+    # until October, then 22 >= 20 gives 3 * 600. Protection gives
+    # 12 * 600, also the pooled estimate in a and d when facts are missing.
+    nj_ccap: [7_200.0000, 1_800.0000, 7_200.0000, 7_200.0000, 1_800.0000, 7_200.0000]
+
+- name: NJ closing, three authorized preschool places with a shared bill.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: *worker12
+      a1: *place
+      b1: *place
+      c1: *free
+      p2: *worker12
+      a2: {<<: *place, pre_subsidy_childcare_expenses: 54_000}
+      b2: *free
+      c2: *free
+      p3: *worker12
+      a3: &half {<<: *place, pre_subsidy_childcare_expenses: 27_000}
+      b3: *half
+      c3: *free
+      p4: *worker12
+      a4: *place
+      b4: *place
+      c4: *place
+    tax_units:
+      a: {members: *a}
+      b: {members: *b}
+      c: {members: *c}
+      d: {members: *d}
+    spm_units:
+      a: &family54 {<<: *family12, members: *a, spm_unit_pre_subsidy_childcare_expenses: 54_000}
+      b: {<<: *family54, members: *b}
+      c: {<<: *family54, members: *c}
+      d: {<<: *family54, members: *d}
+    households:
+      a: {members: *a, state_code: NJ}
+      b: {members: *b, state_code: NJ}
+      c: {members: *c, state_code: NJ}
+      d: {members: *d, state_code: NJ}
+  output:
+    # CC-230 (03/26), no copay. 54_000 / 12 = 4_500 exceeds even
+    # 3 * 1_265.66. At most two, one, two and three places can be paid.
+    nj_ccap: {2027-01: [2_531.3200, 1_265.6600, 2_531.3200, 3_796.9800]}
+
+- name: NJ closing, a cent below and above two monthly preschool ceilings.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: *worker12
+      a1: *place
+      b1: *place
+      c1: *free
+      p2: *worker12
+      a2: *place
+      b2: *place
+      c2: *free
+      p3: *worker12
+      a3: *place
+      b3: *place
+      c3: *free
+    tax_units:
+      a: {members: *a}
+      b: {members: *b}
+      c: {members: *c}
+    spm_units:
+      a: {<<: *family12, members: *a, spm_unit_pre_subsidy_childcare_expenses: 30_375.72}
+      b: {<<: *family12, members: *b, spm_unit_pre_subsidy_childcare_expenses: 30_375.84}
+      c: {<<: *family12, members: *c, spm_unit_pre_subsidy_childcare_expenses: 30_375.96}
+    households:
+      a: {members: *a, state_code: NJ}
+      b: {members: *b, state_code: NJ}
+      c: {members: *c, state_code: NJ}
+  output:
+    # CC-230 (03/26): min(bill / 12, 2 * 1_265.66), no copay.
+    nj_ccap: {2027-01: [2_531.3100, 2_531.3200, 2_531.3200]}
+
+- name: NJ closing, hours around the unknown authorization and renewal thresholds.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: {<<: *worker22, weekly_hours_worked_before_lsr: 19}
+      a1: *blank4
+      p2: {<<: *worker22, weekly_hours_worked_before_lsr: 20}
+      a2: *blank4
+      p3: {<<: *worker22, weekly_hours_worked_before_lsr: 21}
+      a3: *blank4
+      p4: {<<: *worker22, weekly_hours_worked_before_lsr: 24}
+      a4: *renewal
+      p5: {<<: *worker22, weekly_hours_worked_before_lsr: 25}
+      a5: *renewal
+      p6: {<<: *worker22, weekly_hours_worked_before_lsr: 26}
+      a6: *renewal
+    tax_units:
+      a: {members: *single1}
+      b: {members: *single2}
+      c: {members: *single3}
+      d: {members: &single4 [p4, a4]}
+      e: {members: &single5 [p5, a5]}
+      f: {members: &single6 [p6, a6]}
+    spm_units:
+      a: *family7
+      b: {<<: *family7, members: *single2}
+      c: {<<: *family7, members: *single3}
+      d: {<<: *family7, members: *single4}
+      e: {<<: *family7, members: *single5}
+      f: {<<: *family7, members: *single6}
+    households:
+      a: {members: *single1, state_code: NJ}
+      b: {members: *single2, state_code: NJ}
+      c: {members: *single3, state_code: NJ}
+      d: {members: *single4, state_code: NJ}
+      e: {members: *single5, state_code: NJ}
+      f: {members: *single6, state_code: NJ}
+  output:
+    # 7_200 / 12 = 600. Missing status keeps the 20-hour estimate.
+    # Explicit renewal needs 25 in September and 20 starting in October.
+    nj_ccap:
+      2024-09: [0.0000, 600.0000, 600.0000, 0.0000, 600.0000, 600.0000]
+      2024-10: [0.0000, 600.0000, 600.0000, 600.0000, 600.0000, 600.0000]
+      2024-11: [0.0000, 600.0000, 600.0000, 600.0000, 600.0000, 600.0000]

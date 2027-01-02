@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class nj_ccap_activity_eligible(Variable):
@@ -21,12 +22,26 @@ class nj_ccap_activity_eligible(Variable):
         )
 
 
-def meets_activity_requirements(spm_unit, period, parameters):
+def meets_activity_requirements(spm_unit, period, parameters, pooled=False):
     """Activity test for initial applications, renewals and new siblings."""
     p = parameters(period).gov.states.nj.njdhs.ccap.activity_requirements
     enrolled = spm_unit("nj_ccap_enrolled", period)
-    min_hours = where(enrolled, p.weekly_hours_redetermination, p.weekly_hours)
     person = spm_unit.members
+    renewal_hours = p.weekly_hours_redetermination
+    if period.start.year == 2024 and period.start.month < 10:
+        # The earlier estimate used the October standard all year. Keep it
+        # for an unresolved shared bill or an unknown authorization status.
+        # An explicit false identifies a renewal even in a mixed population.
+        dependent = person("is_tax_unit_dependent", period.this_year)
+        entered = reported(person, "nj_ccap_child_in_active_authorization", period)
+        unknown = spm_unit.any(dependent) & ~spm_unit.any(dependent & entered)
+        october = parameters(
+            "2024-10-01"
+        ).gov.states.nj.njdhs.ccap.activity_requirements
+        renewal_hours = where(
+            unknown | pooled, october.weekly_hours_redetermination, renewal_hours
+        )
+    min_hours = where(enrolled, renewal_hours, p.weekly_hours)
     is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
     hours_worked = person("weekly_hours_worked", period.this_year)
     meets_work_requirement = hours_worked >= spm_unit.project(min_hours)
