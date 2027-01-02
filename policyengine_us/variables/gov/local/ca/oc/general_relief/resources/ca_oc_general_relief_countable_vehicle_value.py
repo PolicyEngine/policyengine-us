@@ -45,7 +45,8 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         value_year = home_year("household_vehicles_value")
         equity_year = home_year("household_vehicles_equity")
         current_year = period.start.year
-        has_loan = home_year("household_vehicles_debt") == current_year
+        debt_year = home_year("household_vehicles_debt")
+        has_loan = debt_year == current_year
         use_equity = ((reported_equity > 0) & (equity_year >= value_year)) | (
             (equity_year == current_year) & ~has_loan
         )
@@ -102,7 +103,16 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         newer = where(use_equity, equity_year, value_year) > exempt_year
         keep_exemption = (exempt_equity >= 0) & (
             ~(one_vehicle & newer)
-            | (incomplete & ((exempt_equity > 0) | (reported_equity > 0)))
+            # A loan older than the price cannot show that a car above
+            # the limit now qualifies. Keep the earlier zero exclusion.
+            | (
+                incomplete
+                & (
+                    (exempt_equity > 0)
+                    | (reported_equity > 0)
+                    | ((gross_value > p.vehicle_exclusion) & (debt_year < value_year))
+                )
+            )
         )
         exempt_equity = where(keep_exemption, exempt_equity, equity)
         exemption = where(

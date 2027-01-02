@@ -324,3 +324,37 @@
     households: {b: *count_only, a: *uncounted}
   # Reversing the order leaves both at zero countable and 12 x 355.
   output: *both_eligible
+
+- name: Earlier exclusion of zero with an older loan and no reported equity
+  period: 2026
+  input:
+    people: *people
+    tax_units: *six
+    marital_units: *six
+    spm_units:
+      a: &prior_zero {<<: *ua, ca_oc_general_relief_exempt_vehicle_equity: {2025: 0}}
+      b: {<<: *prior_zero, members: [b]}
+      c: {<<: *prior_zero, members: [c]}
+      d: {<<: *prior_zero, members: [d]}
+      e: {<<: *prior_zero, members: [e]}
+      f: {<<: *prior_zero, members: [f]}
+    households:
+      a: &older_loan
+        members: [a]
+        in_oc: true
+        household_vehicles_owned: {2026: 1}
+        household_vehicles_value: {2025: 7200, 2026: 6400}
+        household_vehicles_debt: {2025: 2400}
+      b: {<<: *older_loan, members: [b], household_vehicles_debt: {2025: 2400, 2026: 0}}
+      c: {<<: *older_loan, members: [c], household_vehicles_debt: {2025: 2400, 2026: 2400}}
+      d: {<<: *older_loan, members: [d], household_vehicles_value: {2025: 7200, 2026: 4650}}
+      e: {<<: *older_loan, members: [e], household_vehicles_value: {2025: 7200, 2026: 4650.01}}
+      f: {<<: *older_loan, members: [f], household_vehicles_value: {2025: 7200, 2026: 4649.99}}
+  output:
+    # Paid off, 6,400 exceeds the section 60.4.c limit. Until confirmed,
+    # keep 6,400 - 2,400 - 0 = 4,000, also over 1,000 under section 60.2.a.
+    # Confirming the loan instead exempts all 4,000. Prices of 4,650 and
+    # 4,649.99 qualify even at payoff. At 4,650.01 keep 4,650.01 - 2,400
+    # = 2,250.01, over 1,000. Each eligible adult gets 12 x 355 = 4,260.
+    ca_oc_general_relief_countable_vehicle_value: [4000.0000, 6400.0000, 0.0000, 0.0000, 2250.0100, 0.0000]
+    ca_oc_general_relief: [0.0000, 0.0000, 4260.0000, 4260.0000, 0.0000, 4260.0000]
