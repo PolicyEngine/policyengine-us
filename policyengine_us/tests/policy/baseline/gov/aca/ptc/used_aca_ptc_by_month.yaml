@@ -153,6 +153,17 @@
   output:
     used_aca_ptc: [2567.1000, 4500.0000, 1800.0000]
 
+- name: NJ family total that matches no entered prices keeps the annual cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *adult}
+    tax_units: {c: *inconsistent}
+    households: {c: *home_c}
+  output:
+    # 5399 differs from 5400, leaving min(5399, 6 x 427.85).
+    used_aca_ptc: 2567.1000
+
 - name: NJ parents pay two, five or six months after six months of Medicaid
   period: 2026
   absolute_error_margin: 0.001
