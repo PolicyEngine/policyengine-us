@@ -48,7 +48,7 @@ class ss_pia(Variable):
         tree = person.simulation.tax_benefit_system.parameters
         eligibility_year = worker_eligibility_years(person, period, tree)
         supported = eligibility_year >= FIRST_SUPPORTED_YEAR
-        claimed = reported(person, "ss_claiming_age", period)
+        claimed = supported & reported(person, "ss_claiming_age", period)
         if claimed.any():
             aime, reduction = _recomputed_aime(
                 person,
@@ -104,7 +104,6 @@ def _recomputed_aime(
     claim = where(entered > 0, entered, inferred)
     applies = (
         claimed
-        & (eligible >= FIRST_SUPPORTED_YEAR)
         & (claim >= eligible)
         & (claim < year)
         & (age == np.floor(age))
