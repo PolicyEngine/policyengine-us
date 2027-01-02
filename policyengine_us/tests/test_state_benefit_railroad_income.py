@@ -885,6 +885,9 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
     # The school meal income list names social_security and no railroad amount.
     "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
+    "is_lifeline_categorically_eligible": (
+        "Lifeline program test, through the school meal income ratio: TX Lifeline"
+    ),
     "fcc_fpg_ratio": (
         "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
         "Repair due by January 15, 2027."

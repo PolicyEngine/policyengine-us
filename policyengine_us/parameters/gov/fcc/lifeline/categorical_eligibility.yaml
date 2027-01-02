@@ -1,5 +1,16 @@
 description: Program participation that entitles a non-tribal household to the Lifeline program
 values:
+  2015-01-01:
+    - medicaid_enrolled
+    - snap
+    - receives_snap
+    - ssi
+    - receives_ssi
+    - receives_housing_assistance
+    - liheap
+    - tanf
+    - receives_tanf
+    - received_federal_free_lunch
   2016-12-01:
     - medicaid_enrolled
     - snap
@@ -13,6 +24,8 @@ metadata:
   unit: list
   label: Lifeline non-tribal qualifying programs
   reference:
+    - title: 47 CFR § 54.409(a)(2) (2015) - Qualifying assistance programs
+      href: https://www.govinfo.gov/content/pkg/CFR-2015-title47-vol3/pdf/CFR-2015-title47-vol3-sec54-409.pdf
     - title: 47 CFR § 54.409(a)(2) - Consumer qualification for Lifeline, program-based qualification.
       href: https://www.law.cornell.edu/cfr/text/47/54.409#a_2
     - title: Lifeline Program for Low-Income Consumers # Specifies 2016-12-01 start date.

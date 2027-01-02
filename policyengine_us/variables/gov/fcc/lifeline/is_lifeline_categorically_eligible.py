@@ -1,7 +1,78 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medicaid_eligible import (
     medicaid_enrollment_for_wic_and_lifeline,
 )
+from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
+    _school_meal_child_categorical_eligibility,
+)
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    current_guideline_and_ratio,
+    meal_input_mask,
+)
+from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
+    whole_dollar_ratio_limit,
+)
+
+
+def federal_free_lunch(spm_unit, period, parameters):
+    reported = spm_unit("received_federal_free_lunch", period)
+    person = spm_unit.members
+    in_school = person("is_in_k12_school", period)
+    participating = spm_unit.any(in_school) & spm_unit(
+        "takes_up_school_meals_if_eligible", period
+    )
+    if not participating.any():
+        return reported
+
+    # SNAP and TANF already qualify directly. The annual household meal
+    # category would also count December-only TANF in 2016 and evaluate
+    # state withheld-grant rules. Use the independent federal routes here.
+    household = spm_unit.household("is_homeless", period) | (
+        spm_unit("fdpir", period) > 0
+    )
+    child = _school_meal_child_categorical_eligibility(person, period, parameters)
+    entered_category = np.zeros(spm_unit.count, dtype=bool)
+    if has_input_for_period(
+        spm_unit.simulation, "meets_school_meal_categorical_eligibility", period
+    ):
+        entered_category |= spm_unit(
+            "meets_school_meal_categorical_eligibility", period
+        )
+    if has_input_for_period(
+        spm_unit.simulation, "is_school_meal_categorically_eligible", period
+    ):
+        entered_category |= spm_unit.any(
+            in_school & person("is_school_meal_categorically_eligible", period)
+        )
+    categorical = household | spm_unit.any(in_school & child)
+    guideline, ratio = current_guideline_and_ratio(spm_unit, period, parameters)
+    limit = whole_dollar_ratio_limit(
+        parameters(period).gov.usda.school_meals.income.limit.FREE,
+        guideline,
+        ratio.dtype,
+    )
+    within_limit = ratio <= limit
+    income = "school_meal_countable_income"
+    entered_income = meal_input_mask(spm_unit, income, period) | meal_input_mask(
+        spm_unit, "school_meal_fpg_ratio", period
+    )
+    if has_input_for_period(spm_unit.simulation, income, period):
+        # One unit's entry leaves 0 for the others, which isn't their income.
+        within_limit &= entered_income
+
+    # 7 CFR 245.3 uses gross income. Restore the exclusions already
+    # deducted by fcc_gross_income_person in 2015 before testing the limit.
+    gross = np.round(person("fcc_gross_income_person", period).astype(np.float64), 2)
+    if period.start.year == 2015:
+        for name in ("fcc_student_aid_in_income", "fcc_occasional_job_pay"):
+            gross += np.round(max_(0, person(name, period)).astype(np.float64), 2)
+    gross_limit = np.rint(guideline.astype(np.float64) * limit)
+    gross_ok = np.rint(spm_unit.sum(gross) * 100) <= gross_limit * 100
+    modeled = gross_ok & (categorical | within_limit)
+    entered = entered_category | (entered_income & within_limit)
+    return reported | (participating & (entered | modeled))
 
 
 class is_lifeline_categorically_eligible(Variable):
@@ -12,6 +83,7 @@ class is_lifeline_categorically_eligible(Variable):
     definition_period = YEAR
     reference = [
         # 47 CFR 54.409(a): income and program-based qualification.
+        "https://www.govinfo.gov/content/pkg/CFR-2015-title47-vol3/pdf/CFR-2015-title47-vol3-sec54-409.pdf",
         "https://www.law.cornell.edu/cfr/text/47/54.409#a",
         "https://code.dccouncil.gov/us/dc/council/laws/26-189",
         # 47 CFR 54.409(b): Tribal-specific programs add to the routes in (a).
@@ -26,8 +98,44 @@ class is_lifeline_categorically_eligible(Variable):
         # month is not an input, so any month counts. A subscriber must report losing
         # the benefit (54.410(d)(3)(ii)), but the discount here runs all year.
         programs = p.categorical_eligibility
-        other_programs = [name for name in programs if name != "medicaid_enrolled"]
+        special = {
+            "medicaid_enrolled",
+            "liheap",
+            "tanf",
+            "receives_tanf",
+            "received_federal_free_lunch",
+        }
+        other_programs = [name for name in programs if name not in special]
         non_tribal_lifeline_programs = any_month(spm_unit, period, other_programs)
+        tribal_programs = p.tribal_categorical_eligibility
+        # Annual amounts have no receipt month. Use the January list.
+        if "liheap" in programs and has_input_for_period(
+            spm_unit.simulation, "liheap", period
+        ):
+            # Modeled regular payments only start in 2023.
+            non_tribal_lifeline_programs |= spm_unit("liheap", period) > 0
+        if "tanf" in programs:
+            # TANF can miss income supplied only as a gross total.
+            person = spm_unit.members
+            entered_gross = spm_unit.any(
+                reported(person, "irs_gross_income", period)
+                | reported(person, "fcc_gross_income_person", period)
+            )
+            non_tribal_lifeline_programs |= (spm_unit("tanf", period) > 0) & (
+                ~entered_gross | reported(spm_unit, "tanf", period)
+            )
+            tribal_programs = [name for name in tribal_programs if name != "tanf"]
+        if "receives_tanf" in programs:
+            for month in period.get_subperiods(MONTH):
+                if (
+                    "receives_tanf"
+                    in parameters(month).gov.fcc.lifeline.categorical_eligibility
+                ):
+                    non_tribal_lifeline_programs |= spm_unit("receives_tanf", month)
+        if "received_federal_free_lunch" in programs:
+            non_tribal_lifeline_programs |= federal_free_lunch(
+                spm_unit, period, parameters
+            )
         if "medicaid_enrolled" in programs:
             # D.C. Law 26-189 § 5123 provides local Alliance coverage.
             # Under 47 CFR 54.409(a)(2), the same person must qualify
@@ -41,9 +149,7 @@ class is_lifeline_categorically_eligible(Variable):
             non_tribal_lifeline_programs |= spm_unit.any(
                 enrolled & (~in_dc | federal_status)
             )
-        tribal_lifeline_programs = any_month(
-            spm_unit, period, p.tribal_categorical_eligibility
-        )
+        tribal_lifeline_programs = any_month(spm_unit, period, tribal_programs)
         # 47 CFR 54.409(b): households on Tribal lands qualify through the
         # standard programs in (a) or through the Tribal-specific programs.
         return non_tribal_lifeline_programs | (

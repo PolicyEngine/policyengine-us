@@ -1,0 +1,239 @@
+# One family's school meal entries don't change another family's discount.
+# The 2015 guideline for two is $15,930. Free lunch ends at 130% ($20,709)
+# and Lifeline's own income test at 135% ($21,505.50). The discount is
+# 12 x $9.25 = $111.
+- name: The first family enters its school meal ratio and the second has $32,000 of wages
+  period: 2015
+  input: &two_families
+    people: &people
+      p1: &parent {age: 37, employment_income: 32_000, medicaid_enrolled: false, ssi: 0, head_start: 0}
+      c1: &child {age: 9, medicaid_enrolled: false, ssi: 0, head_start: 0}
+      p2: *parent
+      c2: *child
+    households: &homes
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+    spm_units:
+      u1: &enters_ratio {members: [p1, c1], school_meal_fpg_ratio: 2, phone_cost: 420, snap: 0, tanf: 0, fdpir: 0}
+      u2: &blank {members: [p2, c2], phone_cost: 420, snap: 0, tanf: 0, fdpir: 0}
+  output:
+    # 2 and $32,000 / $15,930 = 2.0088 both exceed 1.3.
+    lifeline: [0, 0]
+
+- name: The same two families in the other order
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1]}
+      u2: {<<: *enters_ratio, members: [p2, c2]}
+  output:
+    lifeline: [0, 0]
+
+- name: The family with $32,000 of wages by itself
+  period: 2015
+  input:
+    people: {p2: *parent, c2: *child}
+    households:
+      h2: {members: [p2, c2], state_code: FL}
+    spm_units:
+      u2: *blank
+  output:
+    lifeline: 0
+
+- name: An entered ratio of 1.2 still counts for the family that enters it
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: {<<: *enters_ratio, school_meal_fpg_ratio: 1.2}
+      u2: *blank
+  output:
+    lifeline: [111, 0]
+
+- name: Wages at and one dollar above the free lunch limit beside an entered ratio
+  period: 2015
+  input:
+    people:
+      p1: *parent
+      c1: *child
+      p2: {<<: *parent, employment_income: 20_709}
+      c2: *child
+      p3: {<<: *parent, employment_income: 20_710}
+      c3: *child
+    households:
+      h1: {members: [p1, c1], state_code: FL}
+      h2: {members: [p2, c2], state_code: FL}
+      h3: {members: [p3, c3], state_code: FL}
+    # Lifeline's own income test is closed to show the lunch route alone.
+    spm_units:
+      u1: {<<: *enters_ratio, fcc_fpg_ratio: 2}
+      u2: {<<: *blank, fcc_fpg_ratio: 2}
+      u3: {<<: *blank, members: [p3, c3], fcc_fpg_ratio: 2}
+  output:
+    # $20,709 is 130% of $15,930.
+    lifeline: [0, 111, 0]
+
+- name: The first family enters its school meal income and the second has $32,000 of wages
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: &enters_income {members: [p1, c1], school_meal_countable_income: 20_000, phone_cost: 420, snap: 0, tanf: 0, fdpir: 0}
+      u2: *blank
+  output:
+    # $20,000 / $15,930 = 1.2555 is below 1.3.
+    lifeline: [111, 0]
+
+- name: The same school meal income entry in the other order
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1]}
+      u2: {<<: *enters_income, members: [p2, c2]}
+  output:
+    lifeline: [0, 111]
+
+- name: The first family enters that it qualifies for free school meals by category
+  period: 2015
+  input:
+    <<: *two_families
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1], meets_school_meal_categorical_eligibility: true}
+      u2: *blank
+  output:
+    # $32,000 is over both income limits, so only the entry opens the lunch route.
+    lifeline: [111, 0]
+
+- name: The first family's child is entered as qualifying for free school meals by category
+  period: 2015
+  input:
+    <<: *two_families
+    people: {<<: *people, c1: {<<: *child, is_school_meal_categorically_eligible: true}}
+    spm_units:
+      u1: {<<: *blank, members: [p1, c1]}
+      u2: *blank
+  output:
+    lifeline: [111, 0]
+
+# Nevada, 2015. For two people, 1.30 x $15,930 = $20,709 for lunch
+# and 1.35 x $15,930 = $21,505.50 for Lifeline. Either gives 12 x $9.25.
+- name: Nevada gross income above both limits with and without entered TANF
+  period: 2015
+  input: &nevada_pair
+    people:
+      p1: &nv_parent {age: 45, irs_gross_income: 22_300, medicaid_enrolled: false, ssi: 0}
+      c1: &nv_child {age: 16, is_tax_unit_dependent: true, medicaid_enrolled: false, ssi: 0}
+      p2: *nv_parent
+      c2: *nv_child
+    tax_units: &nv_members
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+    families: *nv_members
+    households:
+      first: {members: [p1, c1], state_code: NV}
+      second: {members: [p2, c2], state_code: NV}
+    spm_units:
+      first: &nv_first {members: [p1, c1], phone_cost: 420, snap: 0}
+      second: {<<: &nv_second {members: [p2, c2], phone_cost: 420, snap: 0}, tanf: 3_816}
+  output:
+    # $22,300 > $21,505.50. Only the family reporting TANF qualifies.
+    lifeline: [0, 111]
+
+- name: Nevada gross income with the entered TANF family first
+  period: 2015
+  input:
+    <<: *nevada_pair
+    spm_units:
+      first: {<<: *nv_first, tanf: 3_816}
+      second: *nv_second
+  output:
+    lifeline: [111, 0]
+
+- name: Nevada calculated TANF still qualifies a family without entered income
+  period: 2015
+  input:
+    people:
+      p1: &nv_adult {age: 45, medicaid_enrolled: false, ssi: 0}
+      c1: *nv_child
+    households:
+      first: {members: [p1, c1], state_code: NV}
+    spm_units:
+      # Isolate cash assistance by declining meals. $0 also passes by income.
+      first: {<<: *nv_first, takes_up_school_meals_if_eligible: false}
+  output:
+    is_lifeline_categorically_eligible: true
+    lifeline: 111
+
+- name: Nevada entered gross income around the free lunch limit
+  period: 2015
+  input:
+    people:
+      p1: {<<: *nv_parent, irs_gross_income: 20_708.99}
+      c1: *nv_child
+      p2: {<<: *nv_parent, irs_gross_income: 20_709}
+      c2: *nv_child
+      p3: {<<: *nv_parent, irs_gross_income: 20_709.01}
+      c3: *nv_child
+      p4: {<<: *nv_parent, irs_gross_income: 20_710}
+      c4: *nv_child
+    tax_units: &four_members
+      <<: *nv_members
+      third: {members: [p3, c3]}
+      fourth: {members: [p4, c4]}
+    families: *four_members
+    households:
+      first: {members: [p1, c1], state_code: NV}
+      second: {members: [p2, c2], state_code: NV}
+      third: {members: [p3, c3], state_code: NV}
+      fourth: {members: [p4, c4], state_code: NV}
+    spm_units:
+      first: *nv_first
+      second: *nv_second
+      third: {<<: *nv_first, members: [p3, c3]}
+      fourth: {<<: *nv_first, members: [p4, c4]}
+  output:
+    # Only the first two pass $20,709. Even $20,710 is below $21,505.50.
+    is_lifeline_categorically_eligible: [true, true, false, false]
+    lifeline: [111, 111, 111, 111]
+
+- name: Nevada reported federal lunch above both limits
+  period: 2015
+  input:
+    people:
+      p1: {<<: *nv_parent, irs_gross_income: 21_600}
+      c1: *nv_child
+    households:
+      first: {members: [p1, c1], state_code: NV}
+    spm_units:
+      first: {<<: *nv_first, received_federal_free_lunch: true}
+  output:
+    # $21,600 > $21,505.50. Reported receipt qualifies under 47 CFR 54.409(a)(2).
+    lifeline: 111
+
+- name: Nevada wages below the lunch limit beside entered gross income
+  period: 2015
+  input: &nv_mixed
+    <<: *nevada_pair
+    people:
+      p1: &wage_parent {<<: *nv_adult, employment_income: 20_000}
+      c1: *nv_child
+      p2: *nv_parent
+      c2: *nv_child
+    spm_units:
+      first: *nv_first
+      second: *nv_second
+  output:
+    # $20,000 < $20,709 < $21,505.50 < $22,300.
+    is_lifeline_categorically_eligible: [true, false]
+    lifeline: [111, 0]
+
+- name: Nevada entered gross income beside wages below the lunch limit
+  period: 2015
+  input:
+    <<: *nv_mixed
+    people: {p1: *nv_parent, c1: *nv_child, p2: *wage_parent, c2: *nv_child}
+  output:
+    is_lifeline_categorically_eligible: [false, true]
+    lifeline: [0, 111]
