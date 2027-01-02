@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class mi_ccap_child_in_care(Variable):
@@ -17,11 +20,11 @@ class mi_ccap_child_in_care(Variable):
         year = period.this_year
         p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
         # Include 18-year-old dependents who can qualify under the student rule.
-        is_child = person("is_child", year)
-        is_older_dependent = (person("age", year) < p.student_age_limit) & person(
+        age = each_age_in_month(person, period)
+        is_older_dependent = (age < p.student_age_limit) & person(
             "is_tax_unit_dependent", year
         )
-        child = is_child | is_older_dependent
+        child = (age < 18) | is_older_dependent
         has_hours = child & (person("childcare_hours_per_week", year) > 0)
         if has_input_for_period(
             person.simulation, "pre_subsidy_childcare_expenses", year

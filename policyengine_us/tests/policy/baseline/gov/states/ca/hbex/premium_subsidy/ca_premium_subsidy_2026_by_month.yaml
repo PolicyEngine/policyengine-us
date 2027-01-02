@@ -148,7 +148,7 @@
   output:
     ca_premium_subsidy: 1329.2800  # 7200 - 5870.72
 
-- name: F has only two benchmark months and no annual federal award
+- name: F has only two benchmark months and the federal credit covers most of each
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -156,7 +156,8 @@
     tax_units:
       family: {members: [parent, child], slcsp: *two}
   output:
-    ca_premium_subsidy: 1200.0000  # 2 * 600 - max(0, 1200 - 1329.2775)
+    # 2026 Program Design (a), (b): subtract each month's federal credit.
+    ca_premium_subsidy: 221.5463  # 2 * (600 - 489.226875) = 221.54625
 
 - name: F has six Medicaid months before Marketplace coverage
   period: 2026
@@ -234,3 +235,14 @@
       home: {members: [parent, child], state_code: TX}
   output:
     ca_premium_subsidy: 0.0000  # Outside California
+
+- name: F receives the federal credit for January and February only
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family: {members: [parent, child], slcsp: *two}
+  output:
+    # 26 USC 36B(b)(2): 2 * (600 - 31725 * 0.0419 / 12) = 978.45375
+    aca_ptc: 978.4538

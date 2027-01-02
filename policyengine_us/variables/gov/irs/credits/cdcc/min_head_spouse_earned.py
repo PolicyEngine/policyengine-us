@@ -125,7 +125,7 @@ def exclusion_earnings(tax_unit, period, role):
 
 
 def lesser_head_spouse_earned(
-    tax_unit, period, parameters, head_earnings, spouse_earnings
+    tax_unit, period, parameters, head_earnings, spouse_earnings, federal_credit=False
 ):
     """
     IRC section 21(d)(1)-(2) earned income limit from the head's and
@@ -150,6 +150,11 @@ def lesser_head_spouse_earned(
     # non-deemed spouse's earnings stay zero, so the lesser of earnings
     # is zero (Treas. Reg. 1.21-2(b)(4)(iii); (c), Example 3).
     qualifying_individuals = tax_unit("count_cdcc_eligible", period)
+    if federal_credit:
+        # Section 21(d)(2) uses the applicable section 21(c) dollar limit.
+        qualifying_individuals = qualifying_individuals + tax_unit.sum(
+            person("cdcc_child_turning_13", period)
+        )
     floor = p.deemed_earned_income.calc(qualifying_individuals)
     no_deem = min_(head_earnings, spouse_earnings)
     deem_head = where(

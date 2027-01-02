@@ -108,7 +108,7 @@
     medicaid_enrolled: [true]
     takes_up_medicaid_if_eligible: [true]
 
-- name: Case 5, current Medicaid coverage preserves CA continuous coverage.
+- name: Case 5, a survey answer of Medicaid does not show that a person had Medi-Cal before the 2026 freeze.
   period: 2026
   input:
     people:
@@ -129,9 +129,9 @@
         state_code: CA
   output:
     receives_medicaid: [false]
-    is_ca_medicaid_immigration_status_eligible: [true]
-    is_medicaid_eligible: [true]
-    medicaid_enrolled: [true]
+    is_ca_medicaid_immigration_status_eligible: [false]
+    is_medicaid_eligible: [false]
+    medicaid_enrolled: [false]
 
 # RI-22-0025 CS27 preserves postpartum CHIP and permits voluntary disenrollment.
 # Independent take-up inputs must retain a Medicaid enrollee when CHIP is declined.
@@ -200,3 +200,57 @@
         state_code: CA
   output:
     medicaid_enrolled: [false, true]
+
+# ca_medi_cal_already_enrolled answers only whether the person is a new
+# applicant. Income and take-up still decide enrollment.
+- name: Case 8, a person already on Medi-Cal before the 2026 freeze still needs to meet the income limit and take it up.
+  period: 2026
+  input:
+    people:
+      low_income:
+        age: 35
+        employment_income: 15_000
+        immigration_status: UNDOCUMENTED
+        ca_medi_cal_already_enrolled: true
+      high_income:
+        age: 35
+        employment_income: 60_000
+        immigration_status: UNDOCUMENTED
+        ca_medi_cal_already_enrolled: true
+      declines:
+        age: 35
+        employment_income: 15_000
+        immigration_status: UNDOCUMENTED
+        ca_medi_cal_already_enrolled: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit_1:
+        members: [low_income]
+      tax_unit_2:
+        members: [high_income]
+      tax_unit_3:
+        members: [declines]
+    spm_units:
+      spm_unit_1:
+        members: [low_income]
+      spm_unit_2:
+        members: [high_income]
+      spm_unit_3:
+        members: [declines]
+    households:
+      household_1:
+        members: [low_income]
+        state_code: CA
+      household_2:
+        members: [high_income]
+        state_code: CA
+      household_3:
+        members: [declines]
+        state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: [true, true, true]
+    # The adult limit for one person in 2026 is $1,836 a month, 138% of the
+    # poverty line rounded up to the dollar: $15,000 is under 12 x $1,836 =
+    # $22,032 and $60,000 is over it.
+    is_medicaid_eligible: [true, false, true]
+    medicaid_enrolled: [true, false, false]

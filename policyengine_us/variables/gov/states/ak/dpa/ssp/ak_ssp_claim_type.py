@@ -19,7 +19,9 @@ class ak_ssp_claim_type(Variable):
     possible_values = AKSSPClaimType
     default_value = AKSSPClaimType.INDIVIDUAL
     reference = (
-        "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ak.pdf#page=2"
+        "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ak.pdf#page=2",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.240",
+        "http://dpaweb.hss.state.ak.us/manuals/apa/460/460-2_financial_responsibility.htm",
     )
 
     def formula(person, period, parameters):
@@ -45,7 +47,9 @@ class ak_ssp_claim_type(Variable):
         # 7 AAC 40.240(c)(3) separates spouses for a full month in care.
         arrangement = person("ssi_federal_living_arrangement", period)
         medical = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
-        separated = medical != medical[partner]
+        # APA 460-2 A also treats spouses in the same nursing home
+        # as individuals, even when they share a room.
+        separated = medical | medical[partner]
         couple_both_eligible = joint_claim & shared_living_arrangement
         return select(
             [couple_both_eligible & ~separated, one_eligible_couple & ~separated],

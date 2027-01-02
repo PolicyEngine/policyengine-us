@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.nj.dol.unemployment_insurance._claim import (
     claim_amount,
 )
@@ -41,7 +42,7 @@ class nj_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.dol.unemployment_insurance.eligibility
         base_weeks = person("nj_ui_base_weeks", period)
-        wages = person("nj_ui_base_period_wages", period)
+        wages = claim_wages(person)("nj_ui_base_period_wages", period)
         # Compare whole cents in float64 so float32 inputs immediately below a
         # cent boundary cannot be rounded onto that boundary.
         wages_cents = np.round(np.asarray(wages, dtype=np.float64) * 100)

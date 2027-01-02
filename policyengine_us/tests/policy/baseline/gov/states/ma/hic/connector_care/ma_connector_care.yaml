@@ -1757,3 +1757,241 @@
     aca_ptc: 2_239.55
     ma_connector_care_eligible: true
     ma_connector_care: 2_592.45
+
+- name: No transitional months leave the full Massachusetts wrap
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ma_family
+    people:
+      parent: &ma_parent {age: 40, employment_income: 59_000, medicaid_transitional_coverage_months: 0}
+      child: &ma_child {age: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    # Only the parent qualifies. 10,595.19 - 5,114.09 - 12 * 152.
+    ma_connector_care: 3_657.10
+
+- name: Five transitional months leave seven months of ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ma_family
+    people:
+      parent: {<<: *ma_parent, medicaid_transitional_coverage_months: 5}
+      child: {<<: *ma_child, medicaid_transitional_coverage_months: 5}
+  output:
+    # 956 CMR 12.12(10), 3,657.10 * 7/12.
+    ma_connector_care: 2_133.31
+
+- name: Twelve Medicaid months leave no ConnectorCare months
+  period: 2026
+  input:
+    <<: *ma_family
+    people:
+      parent: {<<: *ma_parent, medicaid_transitional_coverage_months: 12}
+      child: *ma_child
+  output:
+    # No eligible enrollees.
+    ma_connector_care: 0
+
+- name: A child outside the Marketplace family does not reduce the parent wrap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ma_family
+    people:
+      parent: *ma_parent
+      child: {<<: *ma_child, medicaid_transitional_coverage_months: 5}
+  output:
+    # The parent still has all twelve months.
+    ma_connector_care: 3_657.10
+
+- name: Different MassHealth calendars with an entered family benchmark
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ma_calendar
+    people:
+      first:
+        age: 40
+        is_aca_ptc_eligible: true
+        ma_connector_care_medicaid_month: {2026-01: true, 2026-02: true, 2026-03: false}
+      second:
+        age: 40
+        is_aca_ptc_eligible: true
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-03: false}
+    tax_units:
+      unit: &ma_price
+        members: [first, second]
+        aca_magi: 59_000
+        aca_fpg: 21_150
+        slcsp: 12_000
+        aca_ptc: 7_200
+    households:
+      home: {members: [first, second], state_code: MA}
+  output:
+    # January: 500 - 100 - 152. February: 0. Then 10 * (1,000 - 600 - 304).
+    ma_connector_care: 1_208
+
+- name: Monthly ConnectorCare cannot fall below zero
+  period: 2026
+  input:
+    <<: *ma_calendar
+    tax_units:
+      unit: {<<: *ma_price, aca_ptc: 10_800}
+  output:
+    # Net premium of 100 is below even one member's 152.
+    ma_connector_care: 0
+
+# 956 CMR 12.12(10). Only the parent pays. With a $900 monthly benchmark,
+# (59,000 * 9.29% - 12 * 152) / 12 = 3,657.10 / 12 = 304.7583 per month.
+- name: Medicaid spell ends after February
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &spell_home
+    people:
+      parent: &february_parent
+        age: 41
+        employment_income: 59_000
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-03: false}
+      child: *ma_child
+    tax_units:
+      unit: {members: [parent, child], slcsp: 10_800}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    # February alone is excluded. 11 * 3,657.10 / 12.
+    ma_connector_care: 3_352.3417
+
+- name: Medicaid spell carries through March until April is false
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-04: false}
+      child: *ma_child
+  output:
+    # February and March are excluded. 10 * 3,657.10 / 12.
+    ma_connector_care: 3_047.5833
+
+- name: Medicaid spell without an end continues through December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: true}
+      child: *ma_child
+  output:
+    # January alone remains. 3,657.10 / 12.
+    ma_connector_care: 304.7583
+
+- name: Medicaid spell starting in December leaves earlier months intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-12: true}
+      child: *ma_child
+  output:
+    # January through November. 11 * 3,657.10 / 12.
+    ma_connector_care: 3_352.3417
+
+- name: Medicaid spell marked false alone excludes no months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_home
+    people:
+      parent:
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-02: false}
+      child: *ma_child
+  output:
+    # All twelve months. 12 * 3,657.10 / 12.
+    ma_connector_care: 3_657.1000
+
+- name: Medicaid spell in February beside another family's March and April
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &spell_pair
+    people:
+      p1: *february_parent
+      c1: *ma_child
+      p2: &march_parent
+        <<: *february_parent
+        ma_connector_care_medicaid_month: {2026-03: true, 2026-05: false}
+      c2: *ma_child
+    tax_units:
+      first: {members: [p1, c1], slcsp: 10_800}
+      second: {members: [p2, c2], slcsp: 10_800}
+    marital_units:
+      adult1: {members: [p1]}
+      minor1: {members: [c1]}
+      adult2: {members: [p2]}
+      minor2: {members: [c2]}
+    families: &spell_families
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+    spm_units: *spell_families
+    households:
+      first: {members: [p1, c1], state_code: MA}
+      second: {members: [p2, c2], state_code: MA}
+  output:
+    # 11 * 3,657.10 / 12 and 10 * 3,657.10 / 12.
+    ma_connector_care: [3_352.3417, 3_047.5833]
+
+- name: Medicaid spell in March and April beside another family's February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spell_pair
+    people:
+      p1: *march_parent
+      c1: *ma_child
+      p2: *february_parent
+      c2: *ma_child
+  output:
+    # 10 * 3,657.10 / 12 and 11 * 3,657.10 / 12.
+    ma_connector_care: [3_047.5833, 3_352.3417]
+
+- name: A refund-only joint return with a MassHealth month gets no ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &february_senior
+        age: 62
+        social_security_retirement: 31_000
+        ma_connector_care_medicaid_month: &february_only {2026-02: true, 2026-03: false}
+      b: &february_spouse {age: 60, ma_connector_care_medicaid_month: *february_only}
+      c: *february_senior
+      d: *february_spouse
+    tax_units:
+      refund:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: true
+      control:
+        members: [c, d]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+    households:
+      first: {members: [a, b], state_code: MA}
+      second: {members: [c, d], state_code: MA}
+  output:
+    # The second couple pays no premium. 11 * 31,000 * 3.94% / 12.
+    ma_connector_care: [0, 1_119.6167]

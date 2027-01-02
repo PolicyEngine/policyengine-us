@@ -167,3 +167,84 @@
       person1:
         hi_ui_monetarily_eligible: false
         hi_ui: 0
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# 10,500 / 21 = 500. The base period is over, so the
+# weekly amount stays the same in 2026.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        hi_ui_base_period_wages: {2025: 34_000}
+        hi_ui_high_quarter_wages: {2025: 10_500}
+        hi_ui_quarters_with_wages: {2025: 4}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: HI, 2026: HI}
+  output:
+    hi_ui_weekly_benefit_amount: {2025: 500, 2026: 500}
+
+# 18,000 / 21 = 857.1, or 858, but at most $835 for a claim from 2025 and $868 for one from 2026.
+# The claim from December 28, 2025 needs 26 x 835 = 21,710 of wages, and has 22,000. One from
+# 2026 needs 26 x 858 = 22,308. 5 - 1 = 4 weeks x 835 = 3,340, with zero entered as paid or not.
+- name: A claim that runs past January 1 is tested with its own year's maximum
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      blank:
+        age: {2025: 40, 2026: 40}
+        hi_ui_base_period_wages: {2025: 22_000}
+        hi_ui_high_quarter_wages: {2025: 18_000}
+        hi_ui_quarters_with_wages: {2025: 2}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+      zero_paid:
+        age: {2025: 40, 2026: 40}
+        hi_ui_base_period_wages: {2025: 22_000}
+        hi_ui_high_quarter_wages: {2025: 18_000}
+        hi_ui_quarters_with_wages: {2025: 2}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+        unemployment_insurance_benefits_already_paid: {2026: 0}
+    families:
+      families:
+        members: [blank, zero_paid]
+    spm_units:
+      spm_units:
+        members: [blank, zero_paid]
+    marital_units:
+      marital_unit_blank:
+        members: [blank]
+      marital_unit_zero_paid:
+        members: [zero_paid]
+    tax_units:
+      tax_unit_blank:
+        members: [blank]
+      tax_unit_zero_paid:
+        members: [zero_paid]
+    households:
+      household:
+        members: [blank, zero_paid]
+        state_code: {2025: HI, 2026: HI}
+  output:
+    hi_ui_monetarily_eligible: [true, true]
+    hi_ui: [3_340, 3_340]

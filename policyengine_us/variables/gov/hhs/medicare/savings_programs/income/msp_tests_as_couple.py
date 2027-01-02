@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spo
     msp_spouse_income,
     msp_spouses_are_individuals,
     msp_spouses_combine_income,
+    msp_spouses_test_separately,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -28,7 +29,7 @@ class msp_tests_as_couple(Variable):
     )
     documentation = """
     Whether SSI's spouse rules count a spouse's income for this person, which also
-    makes the two-person poverty guideline the income limit. That holds when both
+    makes the two-person poverty guideline the income limit. Normally this holds when both
     spouses are on Medicare, or when an ineligible spouse's income after allocations
     for ineligible children is more than the difference between the couple and
     individual benefit rates (20 CFR 416.1163(d)(2)). If it is not more, nothing is
@@ -38,12 +39,13 @@ class msp_tests_as_couple(Variable):
     family-size memorandum of October 2, 1997 describes. Deeming cannot leave a person
     better off than their own income would (416.1163(e)(2)), so a person whose own
     income against the one-person guideline is the stricter test is tested alone,
-    which gives the less generous of the two tiers. A medical treatment facility
-    that separates a couple also leaves each spouse tested alone (416.414(b)(3)),
-    unless both are on Medicare, when the model still tests them together. Spouses
-    whom a Pennsylvania care home separates are tested alone from the next month
-    (pa_ssp_spouse_is_individual). A person with no co-resident spouse
-    (_ssi_spouse_index) is always tested alone.
+    which gives the less generous of the two tiers. When one spouse lives in a medical
+    facility and the other doesn't, each uses the one-person guideline for that month
+    (42 CFR 435.602(a)(2)(iii)), unless ssi_temporary_institutionalization_applies.
+    With both in one, the couple's test stays, unless SSI pays exactly one of them
+    as a resident (20 CFR 416.414(b)(2)-(3)). Spouses whom a Pennsylvania care
+    home separates are tested alone from the next month (pa_ssp_spouse_is_individual).
+    A person with no co-resident spouse (_ssi_spouse_index) is always tested alone.
     """
 
     def formula(person, period, parameters):
@@ -71,7 +73,11 @@ class msp_tests_as_couple(Variable):
         deemed_test_is_stricter = (
             deemed_countable * individual_fpg > own_countable * couple_fpg
         )
-        apart = split_by_facility | msp_spouses_are_individuals(person, period, spouse)
+        apart = (
+            split_by_facility
+            | msp_spouses_are_individuals(person, period, spouse)
+            | msp_spouses_test_separately(person, period, spouse)
+        )
         return msp_spouses_combine_income(person, period, spouse) | (
             spouse_income_is_deemed & ~apart & deemed_test_is_stricter
         )

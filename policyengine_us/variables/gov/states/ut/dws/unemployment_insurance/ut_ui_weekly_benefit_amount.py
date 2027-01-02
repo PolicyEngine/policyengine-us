@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 from policyengine_us.variables.gov.states.ut.dws.unemployment_insurance._first_claims import (
@@ -32,7 +33,7 @@ class ut_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         wages_cents = whole_cents(
-            max_(person("ut_ui_high_quarter_wages", period), 0)
+            max_(claim_wages(person)("ut_ui_high_quarter_wages", period), 0)
         ).astype(int)
 
         def weekly_amount(tree):

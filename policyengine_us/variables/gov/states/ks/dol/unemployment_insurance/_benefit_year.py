@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     claim_start_dates,
     has_new_history,
@@ -296,9 +297,13 @@ def read_last_year(person, period, parameters, name, same_claim):
         {
             **{
                 entry: np.where(
-                    lacks_history, person(entry, period), person(entry, last_year)
+                    lacks_history, read(entry, period), person(entry, last_year)
                 )
-                for entry in (*CLAIM_HISTORY, *WAGES_LEFT)
+                for read, entries in (
+                    (person, CLAIM_HISTORY),
+                    (claim_wages(person), WAGES_LEFT),
+                )
+                for entry in entries
             },
             "ks_ui_gross_weekly_earnings": weekly_earnings(
                 person, last_year, parameters

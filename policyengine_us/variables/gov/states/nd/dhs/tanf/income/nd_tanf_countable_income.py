@@ -13,4 +13,5 @@ class nd_tanf_countable_income(Variable):
     adds = [
         "nd_tanf_countable_earned_income",
         "nd_tanf_countable_unearned_income",
+        "nd_tanf_minor_caretakers_parents_income",
     ]

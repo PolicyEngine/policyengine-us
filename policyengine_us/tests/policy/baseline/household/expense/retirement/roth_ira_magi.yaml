@@ -368,3 +368,40 @@
   output:
     roth_ira_magi: 160000
     roth_ira_contributions: 4000
+
+- name: Dated repair - Texas caregivers filing separately or jointly and a single caregiver with interest
+  period: 2026
+  input:
+    people:
+      separate: &caregiver
+        age: 40
+        employment_income: 30000
+        qualified_medicaid_waiver_payments: 30000
+        roth_ira_contributions_desired: 7500
+      spouse: {age: 38, employment_income: 8000}
+      joint: {<<: *caregiver}
+      earner: {age: 38, employment_income: 8000, traditional_ira_contributions_desired: 2000}
+      single:
+        age: 35
+        employment_income: 20000
+        qualified_medicaid_waiver_payments: 20000
+        taxable_interest_income: 150000
+        roth_ira_contributions_desired: 7500
+    marital_units:
+      separate: {members: [separate, spouse]}
+      joint: {members: [joint, earner]}
+      single: {members: [single]}
+    tax_units:
+      first: {members: [separate], filing_status: SEPARATE}
+      second: {members: [spouse], filing_status: SEPARATE}
+      couple: {members: [joint, earner], filing_status: JOINT}
+      single: {members: [single], filing_status: SINGLE}
+    households:
+      separate: {members: [separate, spouse], state_code: TX}
+      joint: {members: [joint, earner], state_code: TX}
+      single: {members: [single], state_code: TX}
+  output:
+    # Sections 219(b)-(c), 408A(c). Waiver wages less the exclusion
+    # leave zero compensation. Interest adds none. Only the joint filer
+    # can use the spouse's 8,000 - 2,000 = 6,000 of unused compensation.
+    roth_ira_contributions: [0.0000, 0.0000, 6000.0000, 0.0000, 0.0000]

@@ -21,9 +21,11 @@ class ak_ui_high_quarter_wages(Variable):
     - Wages in a quarter that an earlier claim also used: include them. We
       found no Alaska text that bars it, apart from the AS 23.20.376(b) limit
       that ak_ui describes, so this is the model's choice.
-    - A claim that continues past January 1: enter the same amount again for
-      the new year. Left out, it grows with incomes, which can change the
-      benefit.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes, which can
+      change the benefit. For a 53-week claim that runs past two New Years,
+      enter it for the second year too.
 
     PolicyEngine cannot derive this input from annual data.
     """

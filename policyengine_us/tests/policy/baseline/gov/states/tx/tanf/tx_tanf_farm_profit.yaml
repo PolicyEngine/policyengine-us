@@ -1,0 +1,348 @@
+- name: High farm profit ends eligibility.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &single
+    people: &people
+      p: &farmer {age: 35, farm_operations_income: 48_000}
+      a: &eight {age: 8}
+      b: &six {age: 6}
+    tax_units:
+      first: &three {members: [p, a, b]}
+    spm_units:
+      unit: &unit {<<: *three, spm_unit_cash_assets: 500, is_tanf_enrolled: false}
+    households:
+      home: {<<: *three, state_code: TX}
+  # (4,000 - 120) x 2/3 = 2,586.6667 > 751 / 4 = 187.75.
+  output: {tx_tanf: 0.0000}
+
+- name: Farm profit reduces the grant after both deductions.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: &small {age: 35, farm_operations_income: 3_600}}
+  # (300 - 120) x 0.67 = 120.60. Pay 9 x 261.40 + 3 x 267.40.
+  output: {tx_tanf: 3154.8000}
+
+- name: Monthly profit of $400 passes recognizable needs.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {age: 35, farm_operations_income: 4_800}}
+  # (400 - 120) x 2/3 < 187.75. The grant counts 280 x 0.67 = 187.60.
+  # Pay 9 x 194.40 + 3 x 200.40.
+  output: {tx_tanf: 2350.8000}
+
+- name: Monthly profit of $401 passes with the one-third applicant disregard.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {age: 35, farm_operations_income: 4_812}}
+  # (401 - 120) x 2/3 = 187.3333 < 187.75. The grant counts 281 x 0.67 = 188.27.
+  # Pay 9 x (382 - 188.27) + 3 x (388 - 188.27).
+  output: {tx_tanf: 2342.7600}
+
+- name: Monthly profit of $402 fails recognizable needs.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {age: 35, farm_operations_income: 4_824}}
+  # (402 - 120) x 2/3 = 188.00 > 187.75.
+  output: {tx_tanf: 0.0000}
+
+- name: Work expense covers exactly $120 per month.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {age: 35, farm_operations_income: 1_440}}
+  # 1,440 / 12 - 120 = 0. Pay 9 x 382 + 3 x 388.
+  output: {tx_tanf: 4602.0000}
+
+- name: Farm loss alone leaves the full grant.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: &loss {age: 35, farm_operations_income: -6_000}}
+  # No positive earnings. Pay 9 x 382 + 3 x 388.
+  output: {tx_tanf: 4602.0000}
+
+- name: Farm loss does not offset wages.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {<<: *loss, employment_income: 3_600}}
+  # (300 - 120) x 0.67 = 120.60. Pay 4,602 - 12 x 120.60.
+  output: {tx_tanf: 3154.8000}
+
+- name: Wages and farm profit share one work expense.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {<<: *small, employment_income: 3_600}}
+  # (300 + 300 - 120) x 2/3 = 320 > 187.75.
+  output: {tx_tanf: 0.0000}
+
+- name: Second filer earns the farm profit.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &couple
+    people: &four_people
+      p: &adult {age: 35}
+      q: *farmer
+      a: *eight
+      b: *six
+    marital_units:
+      couple: {members: [p, q]}
+      a: &a {members: [a]}
+      b: &b {members: [b]}
+    tax_units:
+      joint: &four {members: [p, q, a, b]}
+    spm_units:
+      unit: &four_unit {<<: *unit, members: [p, q, a, b]}
+    households:
+      home: &four_home {<<: *four, state_code: TX}
+  # (4,000 - 120) x 2/3 = 2,586.6667 exceeds four-person needs.
+  output: {tx_tanf: 0.0000}
+
+- name: Spouse counts when only the parent is linked.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *couple
+    people: &linked
+      p: &named {age: 35, person_id: 10}
+      q: *farmer
+      a: &linked_a {age: 8, parent_1_id: 10}
+      b: &linked_b {age: 6, parent_1_id: 10}
+  # The spouse's (4,000 - 120) x 2/3 = 2,586.6667 ends eligibility.
+  output: {tx_tanf: 0.0000}
+
+- name: Father filing separately reports two children at home.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: &separate
+    <<: *couple
+    people: {<<: *four_people, q: {<<: *farmer, own_children_in_household: 2}}
+    tax_units:
+      first: *three
+      second: &second {members: [q]}
+    marital_units: &singles
+      p: {members: [p]}
+      q: *second
+      a: *a
+      b: *b
+  # The father's (4,000 - 120) x 2/3 = 2,586.6667 ends eligibility.
+  output: {tx_tanf: 0.0000}
+
+- name: Parent IDs identify a father on another return.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *separate
+    people:
+      p: *named
+      q: {<<: *farmer, person_id: 20}
+      a: {<<: *linked_a, parent_2_id: 20}
+      b: {<<: *linked_b, parent_2_id: 20}
+  # Linked father's (4,000 - 120) x 2/3 = 2,586.6667 ends eligibility.
+  output: {tx_tanf: 0.0000}
+
+- name: Separate filer without a count or IDs cannot be identified as a father.
+  period: 2026
+  absolute_error_margin: 0.05
+  input: {<<: *separate, people: *four_people}
+  # No identified parent earnings. Pay 9 x 470 + 3 x 477.
+  output: {tx_tanf: 5661.0000}
+
+- name: Grandfather files separately without links.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *separate
+    people: {<<: *four_people, q: &grandfather {<<: *farmer, age: 62}}
+  # Exclude his profit. Pay 9 x 470 + 3 x 477.
+  output: {tx_tanf: 5661.0000}
+
+- name: Children name the parent and grandfather files separately.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *separate
+    people: {<<: *linked, q: *grandfather}
+  # Only the named parent counts. Pay 9 x 470 + 3 x 477.
+  output: {tx_tanf: 5661.0000}
+
+- name: Grandfather filing for everyone can be mistaken for the parent without IDs.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *couple
+    marital_units: *singles
+    people: {<<: *four_people, q: *grandfather}
+  # Known limitation. The filer's (4,000 - 120) x 2/3 = 2,586.6667 ends eligibility.
+  output: {tx_tanf: 0.0000}
+
+- name: Grandmother raising grandchildren keeps the grant.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people:
+      <<: *people
+      p: {<<: *farmer, age: 58, is_grandparent_raising_grandchild: true}
+  # Excluded caregiver profit leaves 9 x 382 + 3 x 388.
+  output: {tx_tanf: 4602.0000}
+
+- name: A 16-year-old child's farm profit is excluded.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: *adult, a: {age: 16, farm_operations_income: 5_000}}
+  # No adult earnings. Pay 9 x 382 + 3 x 388.
+  output: {tx_tanf: 4602.0000}
+
+- name: Parent receives SSI every month.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people:
+      <<: *people
+      p:
+        <<: *farmer
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  # Two children without a counted caretaker receive 9 x 188 + 3 x 191.
+  output: {tx_tanf: 2265.0000}
+
+- name: January 2019 uses one twelfth of annual profit.
+  period: 2019-01
+  absolute_error_margin: 0.05
+  input:
+    <<: *single
+    people: {<<: *people, p: {age: 35, farm_operations_income: {2019: 48_000}}}
+  # 48,000 / 12 = 4,000 exceeds budgetary needs, eliminating the $294 grant.
+  output: {tx_tanf: 0.0000}
+
+- name: Five households keep separate earnings and state rules.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      high: *farmer
+      h1: *eight
+      h2: *six
+      low: *small
+      l1: *eight
+      l2: *six
+      p: *named
+      a: *linked_a
+      b: *linked_b
+      q: *grandfather
+      zero: *adult
+      z1: *eight
+      z2: *six
+      ohio: *farmer
+      o1: *eight
+      o2: *six
+    tax_units:
+      high: &high {members: [high, h1, h2]}
+      low: &low {members: [low, l1, l2]}
+      parent: *three
+      grandfather: *second
+      zero: &zero {members: [zero, z1, z2]}
+      ohio: &ohio {members: [ohio, o1, o2]}
+    families:
+      high: *high
+      low: *low
+      extended: *four
+      zero: *zero
+      ohio: *ohio
+    spm_units:
+      high: &h_unit {<<: *unit, members: [high, h1, h2]}
+      low: &l_unit {<<: *unit, members: [low, l1, l2]}
+      extended: *four_unit
+      zero: &z_unit {<<: *unit, members: [zero, z1, z2]}
+      ohio: &o_unit {<<: *unit, members: [ohio, o1, o2]}
+    households:
+      high: &h_home {<<: *high, state_code: TX}
+      low: &l_home {<<: *low, state_code: TX}
+      extended: *four_home
+      zero: &z_home {<<: *zero, state_code: TX}
+      ohio: &o_home {<<: *ohio, state_code: OH}
+  # $4,000 fails, $300 leaves 4,602 - 12 x 120.60, then full four- and
+  # three-person grants. Ohio pays 12 x 640.
+  output:
+    tx_tanf: [0.0000, 3154.8000, 5661.0000, 4602.0000, 0.0000]
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 7680.0000]
+
+- name: Reversing the five households preserves every grant.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      ohio: *farmer
+      o1: *eight
+      o2: *six
+      zero: *adult
+      z1: *eight
+      z2: *six
+      p: *named
+      a: *linked_a
+      b: *linked_b
+      q: *grandfather
+      low: *small
+      l1: *eight
+      l2: *six
+      high: *farmer
+      h1: *eight
+      h2: *six
+    tax_units:
+      ohio: *ohio
+      zero: *zero
+      parent: *three
+      grandfather: *second
+      low: *low
+      high: *high
+    families:
+      ohio: *ohio
+      zero: *zero
+      extended: *four
+      low: *low
+      high: *high
+    spm_units:
+      ohio: *o_unit
+      zero: *z_unit
+      extended: *four_unit
+      low: *l_unit
+      high: *h_unit
+    households:
+      ohio: *o_home
+      zero: *z_home
+      extended: *four_home
+      low: *l_home
+      high: *h_home
+  # Ohio pays 12 x 640, then full three- and four-person grants,
+  # 4,602 - 12 x 120.60 and zero for $4,000 per month.
+  output:
+    tx_tanf: [0.0000, 4602.0000, 5661.0000, 3154.8000, 0.0000]
+    oh_owf: [7680.0000, 0.0000, 0.0000, 0.0000, 0.0000]

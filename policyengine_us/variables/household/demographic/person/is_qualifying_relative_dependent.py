@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person.tax_filer_provides_over_half_of_support import (
+    provides_over_half_from_figures,
+)
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
     dependent_uc_exclusion,
@@ -177,9 +181,17 @@ def meets_qualifying_relative_tests(person, period, parameters):
 
     # IRC 152(d)(1)(C), which a multiple support agreement satisfies
     # under IRC 152(d)(3).
-    meets_support_test = person(
-        "tax_filer_provides_over_half_of_support", period
-    ) | person("is_claimed_under_multiple_support_agreement", period)
+    name = "tax_filer_provides_over_half_of_support"
+    over_half = person(name, period)
+    entered = reported(person, name, period)
+    if entered.any() and not entered.all():
+        # A partial override fills blank rows with True. Restore the support
+        # calculation for those people while preserving each explicit answer.
+        calculated = provides_over_half_from_figures(person, period, parameters)
+        over_half = where(entered, over_half, calculated)
+    meets_support_test = over_half | person(
+        "is_claimed_under_multiple_support_agreement", period
+    )
 
     return (
         not_qualifying_child

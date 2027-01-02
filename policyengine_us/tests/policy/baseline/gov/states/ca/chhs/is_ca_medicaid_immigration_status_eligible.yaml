@@ -772,7 +772,7 @@
     # The shared pregnancy group includes current pregnancy without either flag.
     is_ca_medicaid_immigration_status_eligible: true
 
-# Set both current coverage inputs to false to isolate the pregnancy group during
+# Set the current coverage input to false to isolate the pregnancy group during
 # the freeze. These cases test only the immigration criterion.
 - name: Case 59, qualifying postpartum coverage passes the state test in 2026.
   period: 2026
@@ -783,7 +783,6 @@
     under_12_months_postpartum: true
     immigration_status: UNDOCUMENTED
     receives_medicaid: false
-    has_medicaid_health_coverage_at_interview: false
     state_code: CA
   output:
     is_ca_medicaid_immigration_status_eligible: true
@@ -798,7 +797,6 @@
     under_12_months_postpartum: false
     immigration_status: UNDOCUMENTED
     receives_medicaid: false
-    has_medicaid_health_coverage_at_interview: false
     state_code: CA
   output:
     is_ca_medicaid_immigration_status_eligible: false
@@ -904,3 +902,77 @@
     # 20 < 365, but WIC 14005.185 requires qualifying pregnancy coverage.
     is_pregnant_for_medicaid_nfc: true
     is_ca_medicaid_immigration_status_eligible: false
+
+# WIC 14007.8(b)(1) limits people who apply on or after January 1, 2026.
+# receives_medicaid isn't entered here, so only ca_medi_cal_already_enrolled
+# can say that the person had Medi-Cal before. A survey answer can't.
+- name: Case 67, people already enrolled pass in 2026 and new applicants do not.
+  period: 2026
+  input:
+    people:
+      undocumented_enrolled:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        ca_medi_cal_already_enrolled: true
+      undocumented_applicant:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        has_medicaid_health_coverage_at_interview: true
+      visa_holder_enrolled:
+        age: 35
+        immigration_status: NONIMMIGRANT
+        ca_medi_cal_already_enrolled: true
+      visa_holder_applicant:
+        age: 35
+        immigration_status: NONIMMIGRANT
+    households:
+      household:
+        members: [undocumented_enrolled, undocumented_applicant, visa_holder_enrolled, visa_holder_applicant]
+        state_code: CA
+  output:
+    receives_medicaid: [false, false, false, false]
+    is_ca_medicaid_immigration_status_eligible: [true, false, true, false]
+
+# Before the freeze, California's age schedule reaches visa holders and
+# lawfully present asylum applicants only if they are already enrolled. It
+# covers every age in 2025.
+- name: Case 68, already enrolled visa holders and asylum applicants with work permits pass in 2025.
+  period: 2025
+  input:
+    people:
+      visa_holder_enrolled:
+        age: 35
+        immigration_status: NONIMMIGRANT
+        ca_medi_cal_already_enrolled: true
+      visa_holder_applicant:
+        age: 35
+        immigration_status: NONIMMIGRANT
+      asylum_applicant_enrolled:
+        age: 35
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        ca_medi_cal_already_enrolled: true
+      asylum_applicant_new:
+        age: 35
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      undocumented_new:
+        age: 35
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [visa_holder_enrolled, visa_holder_applicant, asylum_applicant_enrolled, asylum_applicant_new, undocumented_new]
+        state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: [true, false, true, false, true]
+
+- name: Case 69, the input has no effect outside California.
+  period: 2026
+  input:
+    age: 35
+    immigration_status: UNDOCUMENTED
+    ca_medi_cal_already_enrolled: true
+    state_code: TX
+  output:
+    is_ca_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: false

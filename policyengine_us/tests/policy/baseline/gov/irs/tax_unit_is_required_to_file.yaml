@@ -1316,3 +1316,36 @@
     # 3,901.38 + 12.44 + 136.17 = 4,049.99.
     filing_status: JOINT
     tax_unit_is_required_to_file: false
+
+- name: Dated repair - Maryland separated heads with adult sons one cent below and at the filing threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 50, is_separated: true, employment_income: 24149.99}
+      son: {age: 25, is_tax_unit_dependent: true}
+      spouse: {age: 38, is_separated: true, employment_income: 30000}
+      second: {age: 50, is_separated: true, employment_income: 24150}
+      child: {age: 25, is_tax_unit_dependent: true}
+      partner: {age: 38, is_separated: true, employment_income: 30000}
+    marital_units:
+      first: {members: [parent, spouse]}
+      second: {members: [second, partner]}
+      son: {members: [son]}
+      child: {members: [child]}
+    tax_units:
+      below: {members: [parent, son], filing_status: HEAD_OF_HOUSEHOLD}
+      spouse: {members: [spouse], filing_status: SINGLE}
+      at: {members: [second, child], filing_status: HEAD_OF_HOUSEHOLD}
+      partner: {members: [partner], filing_status: SINGLE}
+    households:
+      first: {members: [parent, son, spouse], state_code: MD, county_str: BALTIMORE_CITY_MD}
+      second: {members: [second, child, partner], state_code: MD, county_str: BALTIMORE_CITY_MD}
+  output:
+    # IRC 7703(b), 6012(a). At 24,150 the head must file. Below it
+    # MD 10-809 exempts both state and county tax. Taxable income at
+    # the threshold is 24,150 - 6,850 - 6,400 = 10,900. Each spouse
+    # has 23,400 taxable. State = 90 + 4.75% over 3,000, city = 3.2%.
+    tax_unit_is_required_to_file_under_section_6012: [false, true, true, true]
+    md_income_tax: [0.0000, 1059.0000, 465.2500, 1059.0000]
+    md_local_income_tax_before_refundable_credits: [0.0000, 748.8000, 348.8000, 748.8000]

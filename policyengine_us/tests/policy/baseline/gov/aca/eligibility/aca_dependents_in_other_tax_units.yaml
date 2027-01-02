@@ -1065,3 +1065,36 @@
   output:
     aca_magi: [30000, 40000, 15750, 55750.01, 15750.01, 40000, 17750, 57750.01, 17750.01]
     aca_tax_family_size: [1, 2, 0, 2, 0, 2, 0, 2, 0]
+
+- name: Dated repair Texas linked teen has only AGI above the filing limit beside a nonrequired filer
+  # $17,000 exceeds $15,750. $57,000 / $20,440 truncates to 278%,
+  # giving $9,600 - $57,000 x 5.12% = $6,681.60. $1,000 is below
+  # $1,350, leaving 195% and $9,600 - $40,000 x 1.80% = $8,880.
+  period: 2025
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      adult: &agi_parent {age: 45, is_tax_unit_head: true, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: &agi_teen {age: 17, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+      neighbor: *agi_parent
+      child: &agi_child {<<: *agi_teen, medicaid_claiming_tax_unit_id: 3}
+    tax_units:
+      adult: &agi_a {members: [adult], tax_unit_id: 1, adjusted_gross_income: 40000, slcsp: 9600, tax_unit_is_filer: true}
+      teen: &agi_b {members: [teen], tax_unit_id: 2, adjusted_gross_income: 17000, tax_unit_is_filer: true}
+      neighbor: &agi_c {<<: *agi_a, members: [neighbor], tax_unit_id: 3}
+      child: &agi_d {<<: *agi_b, members: [child], tax_unit_id: 4, adjusted_gross_income: 1000}
+    households:
+      home: &agi_home {members: [adult, teen], state_code: TX}
+      nearby: &agi_nearby {members: [neighbor, child], state_code: TX}
+  output:
+    aca_ptc: [6681.6000, 0, 8880.0000, 0]
+
+- name: Dated repair Texas linked nonrequired filer before teen above the filing limit
+  period: 2025
+  absolute_error_margin: 0.0005
+  input:
+    people: {neighbor: *agi_parent, child: *agi_child, adult: *agi_parent, teen: *agi_teen}
+    tax_units: {neighbor: *agi_c, child: *agi_d, adult: *agi_a, teen: *agi_b}
+    households: {nearby: *agi_nearby, home: *agi_home}
+  output:
+    aca_ptc: [8880.0000, 0, 6681.6000, 0]

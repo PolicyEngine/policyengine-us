@@ -152,3 +152,28 @@
       a: *home
   output:
     tx_ccs: [4_912.6793, 5_643.3600]
+
+- name: Dallas siblings with a March review and siblings with only a January notice
+  period: 2027
+  input:
+    people: *both
+    spm_units:
+      first: &march
+        <<: *unit
+        tx_ccs_fee_set_at_review: {2027-01: 29.72, 2027-03: 151.50}
+      second: &unchanged {<<: *january, members: [p2, c2, s2]}
+    households: {a: *home, b: *other}
+  output:
+    # §809.19(a)(2)(B): 2 × (500 - 29.72) + 10 × (500 - 151.50)
+    # versus 12 × (500 - 29.72) without a new assessment.
+    tx_ccs: [4_425.5600, 5_643.3600]
+
+- name: Dallas siblings with only a January notice precede those reviewed in March
+  period: 2027
+  input:
+    people: *both
+    spm_units: {second: *unchanged, first: *march}
+    households: {b: *other, a: *home}
+  output:
+    # Same January and March assessments in reverse household order.
+    tx_ccs: [5_643.3600, 4_425.5600]

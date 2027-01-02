@@ -58,8 +58,8 @@ class ri_ui_meets_requalifying_test(Variable):
             minimum_wage = whole_cents(p.minimum_wage)
             if not undated:
                 # § 28-44-14(a): a waiting week needs earnings below the claim's
-                # own weekly amount. Payment compares them with this year's, which
-                # can be higher. Keep the January 1 result where they are not below.
+                # own weekly amount. Without that, nothing is paid either way, and the
+                # January 1 result is kept.
                 claim = whole_cents(weekly_amount(person, period, ui.wba))
                 minimum_wage = where(
                     earnings >= claim,
@@ -69,5 +69,5 @@ class ri_ui_meets_requalifying_test(Variable):
             return reaches_multiple(wages, p.requalifying_multiplier, minimum_wage)
 
         return ~paid_in_prior_benefit_year | meets_at_start(
-            person, period, parameters, "2025-01-01", meets_requirement
+            person, period, parameters, "2015-01-01", meets_requirement
         )

@@ -1,0 +1,140 @@
+- name: A minor mother and baby receive the two-child standard.
+  period: 2026
+  input:
+    people: &family
+      grandmother: &grandmother {age: 40, person_id: 1}
+      grandfather: &grandfather {age: 41, person_id: 2}
+      mother: &mother {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      baby: &baby {age: 0, person_id: 4, parent_2_id: 3}
+    households: &home
+      home: &unit {members: [grandmother, grandfather, mother, baby], state_code: ND}
+  output:
+    # 400-19-45-25-05 note 1 and 400-19-110-05 give 12 x $536.
+    nd_tanf: 6_432
+
+- name: The grandparents contribute only their excess wages.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      grandfather: {<<: *grandfather, employment_income_before_lsr: 18_000}
+    households: *home
+  output:
+    # 12 x ($536 - ($1,500 x 73% - $739)).
+    nd_tanf: 2_160
+
+- name: Without the baby's parent IDs the two able adults still prevent deprivation.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      baby: {age: 0, person_id: 4}
+    households: *home
+  output:
+    nd_tanf: 0
+
+- name: An entered stepparent leaves one caretaker and two children.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      grandfather: &step
+        <<: *grandfather
+        nd_tanf_is_stepparent:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households: *home
+  output:
+    # 12 x $962.
+    nd_tanf: 11_544
+
+- name: The stepparent keeps the one-adult standard from a $600 pension.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      grandfather: &pension {<<: *step, pension_income: 7_200}
+    households: *home
+  output:
+    # 12 x ($962 - ($600 - $523)).
+    nd_tanf: 10_620
+
+- name: The stepparent keeps the same allowance from a $1,000 pension.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      grandfather: {<<: *step, pension_income: 12_000}
+    households: *home
+  output:
+    # 12 x ($962 - ($1,000 - $523)).
+    nd_tanf: 5_820
+
+- name: Only the second home enters a stepparent.
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      grandfather: *grandfather
+      mother: *mother
+      baby: *baby
+      grandmother2: *grandmother
+      grandfather2: *pension
+      mother2: *mother
+      baby2: *baby
+    spm_units: &units
+      first: &first {members: [grandmother, grandfather, mother, baby]}
+      second: &second {members: [grandmother2, grandfather2, mother2, baby2]}
+    tax_units: *units
+    households:
+      first: *unit
+      second: &other {<<: *second, state_code: ND}
+  output:
+    nd_tanf: [6_432, 10_620]
+
+- name: Only the first home enters a stepparent.
+  period: 2026
+  input:
+    people:
+      grandmother2: *grandmother
+      grandfather2: *pension
+      mother2: *mother
+      baby2: *baby
+      grandmother: *grandmother
+      grandfather: *grandfather
+      mother: *mother
+      baby: *baby
+    spm_units: &reversed
+      first: *second
+      second: *first
+    tax_units: *reversed
+    households:
+      first: *other
+      second: *unit
+  output:
+    nd_tanf: [10_620, 6_432]
+
+- name: Each grandparent gets a work expense and the brother raises their needs allowance.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      grandmother: {<<: *grandmother, employment_income_before_lsr: 6_000, pension_income: 1_200}
+      grandfather: {<<: *grandfather, employment_income_before_lsr: 18_000, health_insurance_premiums: 600}
+      brother: {age: 8, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home: {members: [grandmother, grandfather, mother, baby, brother], state_code: ND}
+  output:
+    # $500 - $180 + $100 + $1,500 x 73% - $50 - $962 = $503.
+    # The mother and baby get 12 x ($536 - $503).
+    nd_tanf: 396

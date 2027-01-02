@@ -1,0 +1,204 @@
+# Families alone and beside another return. When one return enters an amount or
+# a flag that has a formula, Core stores zero or false for every return that
+# leaves it blank.
+
+- name: A grown student's care counts on a return alone
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      student: {age: 20, is_full_time_student: true, other_medical_expenses: 2_000}
+    tax_units:
+      family: {members: [parent, student]}
+    households:
+      family: {members: [parent, student], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(A) counts a dependent's care: 27,000 + 2,000 = 29,000.
+    nm_estimated_medical_expenses_paid: [29_000, 0]
+    nm_medical_expense_exemption: 3_000
+
+- name: A grown student's care counts before a return that enters a dependent flag
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      student: {age: 20, is_full_time_student: true, other_medical_expenses: 2_000}
+      other_parent: {age: 40, medicare_enrolled: false}
+      other_child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, student]}
+      other: {members: [other_parent, other_child]}
+    households:
+      family: {members: [parent, student], state_code: NM}
+      other: {members: [other_parent, other_child], state_code: NM}
+  output:
+    # 27,000 + 2,000 = 29,000, as alone.
+    nm_estimated_medical_expenses_paid: [29_000, 0, 0, 0]
+    nm_medical_expense_exemption: [3_000, 0]
+
+- name: A grown student's care counts after a return that enters a dependent flag
+  period: 2025
+  input:
+    people:
+      other_parent: {age: 40, medicare_enrolled: false}
+      other_child: {age: 10, is_tax_unit_dependent: true}
+      parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      student: {age: 20, is_full_time_student: true, other_medical_expenses: 2_000}
+    tax_units:
+      other: {members: [other_parent, other_child]}
+      family: {members: [parent, student]}
+    households:
+      other: {members: [other_parent, other_child], state_code: NM}
+      family: {members: [parent, student], state_code: NM}
+  output:
+    # 27,000 + 2,000 = 29,000, as alone.
+    nm_estimated_medical_expenses_paid: [0, 0, 29_000, 0]
+    nm_medical_expense_exemption: [0, 3_000]
+
+- name: A grown student's care reaches the threshold to the cent beside a return that enters a dependent flag
+  period: 2025
+  input:
+    people:
+      a_parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      a_student: {age: 20, is_full_time_student: true, other_medical_expenses: 1_000}
+      b_parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      b_student: {age: 20, is_full_time_student: true, other_medical_expenses: 1_000.01}
+      other_parent: {age: 40, medicare_enrolled: false}
+      other_child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [a_parent, a_student]}
+      b: {members: [b_parent, b_student]}
+      other: {members: [other_parent, other_child]}
+    households:
+      a: {members: [a_parent, a_student], state_code: NM}
+      b: {members: [b_parent, b_student], state_code: NM}
+      other: {members: [other_parent, other_child], state_code: NM}
+  output:
+    # a: 27,000 + 1,000 = 28,000, which does not exceed 28,000.
+    # b: 27,000 + 1,000.01 = 28,000.01.
+    nm_medical_expense_exemption: [0, 3_000, 0]
+
+- name: A grown student's long-term care premiums count in full beside a return that enters a dependent flag
+  period: 2025
+  input:
+    people:
+      parent: {age: 65, medicare_enrolled: false, other_medical_expenses: 27_000}
+      student: {age: 20, is_full_time_student: true, long_term_health_insurance_premiums: 1_001}
+      other_parent: {age: 40, medicare_enrolled: false}
+      other_child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, student]}
+      other: {members: [other_parent, other_child]}
+    households:
+      family: {members: [parent, student], state_code: NM}
+      other: {members: [other_parent, other_child], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(B)(4)(d) has no limit by age: 27,000 + 1,001 = 28,001. The
+    # federal limit at age 40 or less is 480 (Rev. Proc. 2024-40 sec. 3.28, PDF
+    # page 15: https://www.irs.gov/pub/irs-drop/rp-24-40.pdf#page=15).
+    nm_estimated_medical_expenses_paid: [27_480, 0, 0, 0]
+    nm_medical_expense_exemption: [3_000, 0]
+
+- name: Deducted premiums count alone when one spouse reports
+  period: 2025
+  input:
+    people:
+      head: {age: 65, medicare_enrolled: false, other_medical_expenses: 28_000, nm_qualifying_medical_expenses_paid: 28_000}
+      spouse: {age: 65, medicare_enrolled: false, other_medical_expenses: 25_000, health_insurance_premiums: 2_000, long_term_health_insurance_premiums: 2_000}
+    tax_units:
+      joint: {members: [head, spouse], self_employed_health_insurance_ald: 2_000}
+    households:
+      joint: {members: [head, spouse], state_code: NM}
+  output:
+    # The head paid 28,000, not over 28,000. The spouse paid the rest:
+    # 25,000 + 2,000 + 2,000 = 29,000.
+    nm_medical_expense_exemption: 3_000
+
+- name: Deducted premiums count before a return that enters an applied exclusion
+  period: 2025
+  input:
+    people:
+      head: {age: 65, medicare_enrolled: false, other_medical_expenses: 28_000, nm_qualifying_medical_expenses_paid: 28_000}
+      spouse: {age: 65, medicare_enrolled: false, other_medical_expenses: 25_000, health_insurance_premiums: 2_000, long_term_health_insurance_premiums: 2_000}
+      other: {age: 70, medicare_enrolled: false, other_medical_expenses: 27_500}
+    tax_units:
+      joint: {members: [head, spouse], self_employed_health_insurance_ald: 2_000}
+      other: {members: [other], itemized_medical_expenses_applied_exclusion: 501}
+    households:
+      joint: {members: [head, spouse], state_code: NM}
+      other: {members: [other], state_code: NM}
+  output:
+    # The couple as alone: 29,000. The other filer: 27,500 + 501 = 28,001.
+    nm_medical_expense_exemption: [3_000, 3_000]
+
+- name: Deducted premiums count after a return that enters an applied exclusion
+  period: 2025
+  input:
+    people:
+      other: {age: 70, medicare_enrolled: false, other_medical_expenses: 27_500}
+      head: {age: 65, medicare_enrolled: false, other_medical_expenses: 28_000, nm_qualifying_medical_expenses_paid: 28_000}
+      spouse: {age: 65, medicare_enrolled: false, other_medical_expenses: 25_000, health_insurance_premiums: 2_000, long_term_health_insurance_premiums: 2_000}
+    tax_units:
+      other: {members: [other], itemized_medical_expenses_applied_exclusion: 501}
+      joint: {members: [head, spouse], self_employed_health_insurance_ald: 2_000}
+    households:
+      other: {members: [other], state_code: NM}
+      joint: {members: [head, spouse], state_code: NM}
+  output:
+    # The other filer: 27,500 + 501 = 28,001. The couple as alone: 29,000.
+    nm_medical_expense_exemption: [3_000, 3_000]
+
+- name: Long-term care premiums count before and after a return that enters a return-level amount
+  period: 2025
+  input:
+    people:
+      a_head: {age: 70, medicare_enrolled: false, other_medical_expenses: 24_000, long_term_health_insurance_premiums: 4_500}
+      a_spouse: {age: 70, medicare_enrolled: false, health_insurance_premiums: 5_000}
+      other: {age: 70, medicare_enrolled: false, other_medical_expenses: 27_000}
+      b_head: {age: 70, medicare_enrolled: false, other_medical_expenses: 24_000, long_term_health_insurance_premiums: 4_500}
+      b_spouse: {age: 70, medicare_enrolled: false, health_insurance_premiums: 5_000}
+    tax_units:
+      a: {members: [a_head, a_spouse]}
+      other: {members: [other], itemized_medical_expenses_long_term_care_premiums: 1_001}
+      b: {members: [b_head, b_spouse]}
+    households:
+      a: {members: [a_head, a_spouse], state_code: NM}
+      other: {members: [other], state_code: NM}
+      b: {members: [b_head, b_spouse], state_code: NM}
+  output:
+    # a and b: one spouse paid 24,000 + 4,500 = 28,500, the other 5,000.
+    # The other filer: 27,000 + 1,001 = 28,001.
+    nm_medical_expense_exemption: [3_000, 3_000, 3_000]
+
+- name: A supplied total just below zero gives nothing
+  period: 2025
+  input:
+    people:
+      a: {age: 70, medicare_enrolled: false}
+      b: {age: 70, medicare_enrolled: false}
+      c: {age: 70, medicare_enrolled: false}
+    tax_units:
+      a: {members: [a], itemized_medical_expenses: -0.01}
+      b: {members: [b], itemized_medical_expenses: 0}
+      c: {members: [c], itemized_medical_expenses: 0.01}
+    households:
+      a: {members: [a], state_code: NM}
+      b: {members: [b], state_code: NM}
+      c: {members: [c], state_code: NM}
+  output:
+    # None of the totals exceeds 28,000, and an exemption is never negative.
+    nm_medical_expense_exemption: [0, 0, 0]
+
+- name: Default values entered for everybody change nothing
+  period: 2025
+  input:
+    people:
+      head: {age: 70, medicare_enrolled: false, other_medical_expenses: 30_000, nm_qualifying_medical_expenses_paid: -1}
+      spouse: {age: 70, medicare_enrolled: false, other_medical_expenses: 28_001, nm_qualifying_medical_expenses_paid: -1}
+    tax_units:
+      joint: {members: [head, spouse], tax_unit_dependent_paid_other_medical_expenses: 0}
+    households:
+      joint: {members: [head, spouse], state_code: NM}
+  output:
+    # Nobody reports a payment, so the estimates count: 30,000 and 28,001.
+    nm_medical_expense_exemption: 6_000

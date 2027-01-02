@@ -209,7 +209,9 @@
     <<: *home
     people: {<<: *people, parent: {age: 35, farm_operations_income: 12_000}}
     households: {home: {members: *members, state_code: TX}}
-  output: {tx_tanf: 4_602}  # Preserve the baseline at 12,000 / 12 = 1,000 monthly.
+  # Texas counts farm profit as earnings: (1,000 - 120) x 2/3 = 586.67 is above
+  # recognizable needs of 751 / 4 = 187.75 (1 TAC 372.408 and 372.409).
+  output: {tx_tanf: 0}
 
 - name: Adult student earns farm profit
   period: 2026

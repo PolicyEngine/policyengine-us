@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.nd.jsnd.unemployment_insurance._unbounded_weekly_amount import (
     nd_ui_bounded_weekly_amount,
 )
@@ -24,9 +25,9 @@ class nd_ui_weekly_benefit_amount_with_all_wages(Variable):
 
     def formula(person, period, parameters):
         return nd_ui_bounded_weekly_amount(
-            person("nd_ui_high_quarter_wages", period),
-            person("nd_ui_second_high_quarter_wages", period),
-            person("nd_ui_third_high_quarter_wages", period),
+            claim_wages(person)("nd_ui_high_quarter_wages", period),
+            claim_wages(person)("nd_ui_second_high_quarter_wages", period),
+            claim_wages(person)("nd_ui_third_high_quarter_wages", period),
             person,
             period,
             parameters,

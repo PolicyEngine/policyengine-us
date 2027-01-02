@@ -81,7 +81,7 @@
     # The new claim pays 4 * 671 regardless of earlier payments.
     wy_ui: [1_302, 0, 0, 2_604, 376, 2_684]
 
-- name: Wyoming negative day without a payment history retains the annual estimate
+- name: Wyoming negative day without a payment history keeps the rate of the claim
   period: 2027
   input:
     state_code: WY
@@ -89,5 +89,5 @@
     wy_ui_base_period_wages: 90_000
     unemployment_insurance_benefit_year_start_day: -208
     weeks_unemployed: 4
-  # 4 * 671 at January's rate.
-  output: {wy_ui: 2_684}
+  # 4 * 651 at the rate of June 2026.
+  output: {wy_ui: 2_604}

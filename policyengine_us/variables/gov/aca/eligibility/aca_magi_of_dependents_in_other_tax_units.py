@@ -24,18 +24,36 @@ class aca_magi_of_dependents_in_other_tax_units(Variable):
         if not claims.any():
             return tax_unit.empty_array()
         person = tax_unit.members
-        required = must_file(person, period, parameters)
+        gross = person("medicaid_irs_gross_income", period)
         # The year's modified AGI includes Alaska's one-time energy relief,
         # which medicaid_magi_person leaves out.
         magi = person("medicaid_magi_person", period) + one_time_energy_relief(
             person, period, parameters
         )
+        # Only a one-person return identifies whose AGI this is. Without
+        # individual amounts it is also a lower bound on gross income.
+        supplied = reported(tax_unit, "adjusted_gross_income", period)
+        use_agi = False
+        if supplied.any():
+            alone = tax_unit.project(supplied & (tax_unit.nb_persons() == 1))
+            use_agi = (
+                alone
+                & (gross == 0)
+                & (magi == 0)
+                & ~reported(person, "medicaid_irs_gross_income", period)
+                & ~reported(person, "medicaid_magi_person", period)
+                & ~reported(person, "medicaid_adjusted_gross_income_person", period)
+            )
+            agi = person.tax_unit("adjusted_gross_income", period)
+            magi = where(use_agi, agi, magi)
+            gross = where(use_agi, agi, gross)
+        required = must_file(person, period, parameters, gross, use_agi)
         return claims * medicaid_external_claimed_sum(
             person, period, tax_unit("tax_unit_id", period), required * magi
         )
 
 
-def must_file(person, period, parameters):
+def must_file(person, period, parameters, gross, use_agi):
     """Whether an unmarried dependent with a tax unit of their own must file.
 
     The person's own entry of medicaid_person_is_required_to_file decides.
@@ -52,10 +70,13 @@ def must_file(person, period, parameters):
     earned = person("standard_deduction_worksheet_earned_income_person", period)
     earned_limit = p.dependent.additional_earned_income + max_(earned, 0)
     limited_basic = min_(p.amount.SINGLE, max_(p.dependent.amount, earned_limit))
+    # AGI alone doesn't say how much was earned. Require filing only
+    # when even the maximum dependent deduction cannot shelter it.
+    limited_basic = where(use_agi, p.amount.SINGLE, limited_basic)
     aged = person("age", period) >= p.aged_or_blind.age_threshold
     additions = aged.astype(int) + more_than_deduction * person("is_blind", period)
     threshold = limited_basic + additions * p.aged_or_blind.amount.SINGLE
-    excess = np.round(person("medicaid_irs_gross_income", period) - threshold, 2)
+    excess = np.round(gross - threshold, 2)
     reached = excess > 0 if more_than_deduction else excess >= 0
     required = person(name, period)
     return where(reported(person, name, period), required, required | reached)

@@ -1,34 +1,7 @@
 import numpy as np
 
-from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
-
-
-def claim_wages(person):
-    """Return a reader of the wage inputs that takes the same arguments as person.
-
-    The wages of a claim are fixed when it is filed (SDCL § 61-1-1(2)). A claim that
-    began last year has a negative start day. If a wage input has no entry for the new
-    year, the model grows last year's amount with incomes, as a new claim would need.
-    For the old claim, this reads last year's amount as it was.
-    """
-
-    def read(name, period):
-        wages = person(name, period)
-        simulation = getattr(person, "simulation", None)
-        if simulation is None or period.start.year <= FIRST_MODELED_YEAR:
-            return wages
-        began_last_year = (
-            person("unemployment_insurance_benefit_year_start_day", period) < 0
-        )
-        if not np.any(began_last_year) or has_input_for_period(
-            simulation, name, period
-        ):
-            return wages
-        return np.where(began_last_year, person(name, period.last_year), wages)
-
-    return read
 
 
 def wages_used(person, period, name):

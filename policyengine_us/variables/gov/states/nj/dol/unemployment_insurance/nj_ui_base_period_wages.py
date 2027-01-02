@@ -53,9 +53,10 @@ class nj_ui_base_period_wages(Variable):
       which base year applies; that order is the model's reading. Include other
       pay from before the earlier benefit year began, even though it does not
       count toward the later-year test.
-    - For a claim that continues past January 1, enter the same amount again
-      for the new year. Left out, it grows with incomes, which can change the
-      weekly benefit rate and the base-year test.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes, which can
+      change the weekly benefit rate and the base-year test.
 
     The base years set by a disability (§ 43:21-19(c)(2)-(3)) are not modeled.
     This direct input cannot be derived from annual data and defaults to 0.

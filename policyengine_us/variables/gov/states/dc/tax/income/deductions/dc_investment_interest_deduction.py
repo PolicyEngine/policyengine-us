@@ -22,7 +22,13 @@ class dc_investment_interest_deduction(Variable):
         "investment expense and to exclude a separately reported carryforward. "
         "A reported interest_deduction with undisclosed mortgage interest is "
         "assumed to include allowable investment interest up to the reported "
-        "total, with any balance treated as mortgage interest."
+        "total, with any balance treated as mortgage interest. "
+        "Entered totals and subtotals include the interest_deduction unless "
+        "they fall below interest plus charitable_deduction (plus entered "
+        "salt_deduction for totals only) by more than the rounding margin. "
+        "The margin is the larger of $5 and four float32 steps, capped at "
+        "half the disallowed interest. For ambiguous entries, enter the "
+        "allowed interest_deduction or leave the total or subtotal blank."
     )
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.04#(c)(2)(B)(ii)(II)",
@@ -106,14 +112,28 @@ def dc_investment_interest_adjustment(tax_unit, period, allowable_interest):
 
 
 def dc_adjusted_itemized_amount(tax_unit, period, variable, adjustment):
-    """An entered amount below Schedule A interest cannot contain it all."""
+    """Avoid removing disallowed interest twice from an entered amount."""
     amount = tax_unit(variable, period)
     if has_input_for_period(tax_unit.simulation, variable, period):
-        interest = tax_unit("interest_deduction", period)
+        parts = tax_unit("interest_deduction", period).astype(np.float64)
+        parts += tax_unit("charitable_deduction", period)
+        # Modeled SALT may differ from the amount on the return. A subtotal
+        # excludes SALT altogether. Medical bills may include a dependent's.
+        if (
+            variable == "total_itemized_taxable_income_deductions"
+            and has_input_for_period(tax_unit.simulation, "salt_deduction", period)
+        ):
+            parts += tax_unit("salt_deduction", period)
         amount_cents = np.rint(amount.astype(np.float64) * 100)
-        interest_cents = np.rint(interest.astype(np.float64) * 100)
+        parts_cents = np.rint(parts * 100)
+        # Allow ten whole-dollar roundings or four steps of stored precision.
+        steps = 4 * np.spacing(parts.astype(np.float32)).astype(np.float64)
+        disallowed_cents = np.rint(-adjustment.astype(np.float64) * 100)
+        margin_cents = min_(max_(5, steps) * 100, disallowed_cents / 2)
         adjustment = where(
-            (adjustment < 0) & (amount_cents < interest_cents), 0, adjustment
+            (adjustment < 0) & (parts_cents - amount_cents > margin_cents),
+            0,
+            adjustment,
         )
     return amount + adjustment
 

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.work_requirement.dc_tanf_work_sanction import (
+    family_sanction,
+)
 
 
 class dc_tanf(Variable):
@@ -34,7 +37,7 @@ class dc_tanf(Variable):
         whole_dollars = np.floor(np.round(exact, 3))
         # A cut that the model only infers isn't a payment that D.C. worked out. It
         # keeps its amount, not rounded, until dc_tanf_work_sanction is entered.
-        sanction = spm_unit("dc_tanf_work_sanction", period)
+        sanction = family_sanction(spm_unit, period)
         inferred_cut = (sanction_rate > 0) & (
             sanction != sanction.possible_values.IMPOSED
         )

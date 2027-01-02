@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     nearest_cents,
     ui_wage_record_fits,
@@ -65,8 +66,8 @@ class ks_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ks.dol.unemployment_insurance.eligibility
         meets_test = person("ks_ui_meets_requalifying_test", period)
-        high = person("ks_ui_high_quarter_wages", period)
-        total = person("ks_ui_base_period_wages", period)
+        high = claim_wages(person)("ks_ui_high_quarter_wages", period)
+        total = claim_wages(person)("ks_ui_base_period_wages", period)
         quarters = person("ks_ui_quarters_with_wages", period)
         total_left, high_left, quarters_left = wages_left(person, period, parameters)
         # The wages that the claim rests on.

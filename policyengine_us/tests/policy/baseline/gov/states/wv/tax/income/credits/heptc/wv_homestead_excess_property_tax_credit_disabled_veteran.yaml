@@ -1,0 +1,50 @@
+- name: A 2024 homeowner claiming the disabled veteran credit cannot take HEPTC
+  period: 2024
+  input:
+    people:
+      veteran: &owner {age: 45, employment_income: 45_000, real_estate_taxes: 2_500}
+    tax_units:
+      claimant: &claimant {members: [veteran], wv_sctc_disabled_veteran_credit_claim_status: CLAIMED}
+    households:
+      first: &first {members: [veteran], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # The 2024 worksheet bars the otherwise available 2,500 - 4% x 45,000 = 700.
+    wv_homestead_excess_property_tax_credit: 0.0000
+
+- name: A 2024 claimant precedes owners with no claim and an unknown claim
+  period: 2024
+  input:
+    people:
+      veteran: *owner
+      other: *owner
+      unknown: *owner
+    tax_units:
+      claimant: *claimant
+      nonclaimant: &nonclaimant {members: [other], wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED}
+      omitted: &omitted {members: [unknown]}
+    households:
+      first: *first
+      second: &second {members: [other], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      third: &third {members: [unknown], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    # Only the claimant loses 2,500 - 1,800 = 700.
+    wv_homestead_excess_property_tax_credit: [0.0000, 700.0000, 700.0000]
+
+- name: Owners with unknown and negative claim status precede the 2024 claimant
+  period: 2024
+  input:
+    people:
+      unknown: *owner
+      other: *owner
+      veteran: *owner
+    tax_units:
+      omitted: *omitted
+      nonclaimant: *nonclaimant
+      claimant: *claimant
+    households:
+      third: *third
+      second: *second
+      first: *first
+  output:
+    # 2,500 - 1,800 = 700 for the first two owners, zero for the claimant.
+    wv_homestead_excess_property_tax_credit: [700.0000, 700.0000, 0.0000]

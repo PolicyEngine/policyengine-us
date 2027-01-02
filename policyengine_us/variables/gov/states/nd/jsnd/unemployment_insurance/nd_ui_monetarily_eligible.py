@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import (
     _sum_test,
     reaches_multiple_as_stored,
@@ -104,9 +105,9 @@ class nd_ui_monetarily_eligible(Variable):
             & at_most_zero(extra_quarters=has_fourth, h=1, s=1, t=1, b=-1)
             & at_most_zero(b=1, h=-1, s=-1, t=-1 - has_fourth.astype(int))
             & ui_wages_left_fit(
-                person("nd_ui_base_period_wages", period),
+                claim_wages(person)("nd_ui_base_period_wages", period),
                 total,
-                [person(name, period) for name in names[:3]],
+                [claim_wages(person)(name, period) for name in names[:3]],
                 [high, second, third],
                 person("nd_ui_quarters_with_wages", period),
                 quarters,

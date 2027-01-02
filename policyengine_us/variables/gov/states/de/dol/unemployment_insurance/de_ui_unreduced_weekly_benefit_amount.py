@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
 from policyengine_us.variables.gov.states.de.dol.unemployment_insurance._weekly_benefit_amount import (
     weekly_benefit_amount,
@@ -44,7 +45,7 @@ class de_ui_unreduced_weekly_benefit_amount(Variable):
     def formula(person, period, parameters):
         meets_test = person("de_ui_meets_requalifying_test", period)
         _, high_left, second_left = read_wages_left(
-            person,
+            claim_wages(person),
             period,
             "de_ui_base_period_wages",
             "de_ui_high_quarter_wages",
@@ -52,12 +53,12 @@ class de_ui_unreduced_weekly_benefit_amount(Variable):
         )
         high_quarter_wages = where(
             meets_test,
-            person("de_ui_high_quarter_wages", period),
+            claim_wages(person)("de_ui_high_quarter_wages", period),
             high_left,
         )
         second_high_quarter_wages = where(
             meets_test,
-            person("de_ui_second_high_quarter_wages", period),
+            claim_wages(person)("de_ui_second_high_quarter_wages", period),
             second_left,
         )
         return weekly_benefit_amount(

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class ms_ui_monetarily_eligible(Variable):
@@ -31,8 +32,8 @@ class ms_ui_monetarily_eligible(Variable):
         # 26 times the minimum weekly benefit amount ($780 with the $30
         # minimum). ms_ui_meets_requalifying_test applies § 71-5-511(f).
         p = parameters(period).gov.states.ms.mdes.unemployment_insurance
-        high_quarter_wages = person("ms_ui_high_quarter_wages", period)
-        base_period_wages = person("ms_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("ms_ui_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("ms_ui_base_period_wages", period)
         quarters_with_wages = person("ms_ui_quarters_with_wages", period)
         weekly_benefit_amount = person("ms_ui_weekly_benefit_amount", period)
         meets_quarters_test = (

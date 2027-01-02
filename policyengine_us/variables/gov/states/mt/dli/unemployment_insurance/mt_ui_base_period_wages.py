@@ -23,8 +23,9 @@ class mt_ui_base_period_wages(Variable):
       choice is to count them.
     - On a claim based on federal civilian or military service, include the
       service assigned to Montana. mt_ui says which military amount to enter.
-    - For a claim that continues past January 1, enter the same amount again
-      for the new year. Left out, it grows with incomes.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes.
 
     Used in the qualifying-wage tests (39-51-2105), the 1% weekly benefit
     computation (39-51-2201(1)) and the weeks-of-benefits ratio (39-51-2204).

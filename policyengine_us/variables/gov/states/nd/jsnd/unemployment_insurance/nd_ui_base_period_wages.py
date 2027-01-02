@@ -41,9 +41,10 @@ class nd_ui_base_period_wages(Variable):
       employment (§ 52-01-01(18)), but on a claim based on it, include the
       service assigned to North Dakota (5 U.S.C. §§ 8502(b) and 8521(b)). nd_ui
       says which military amount to enter.
-    - A claim that continues past January 1: enter the same amount again for
-      the new year. Left out, it grows with incomes, which can change the
-      result.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes, which can
+      change the result.
 
     Direct input; annual data cannot derive North Dakota base-period wages.
     """

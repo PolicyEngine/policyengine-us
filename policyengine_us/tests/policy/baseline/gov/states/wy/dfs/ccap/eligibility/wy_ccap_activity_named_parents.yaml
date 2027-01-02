@@ -189,7 +189,7 @@
   # No link to the worker. ($32 - $0.88) x 20 = $622.40.
   output: *paid
 
-- name: Own-child counts cannot identify a shared child
+- name: Own-child counts identify the only child at home for both parents
   period: 2026-06
   input:
     <<: *home
@@ -197,8 +197,9 @@
       worker: {<<: *worker, own_children_in_household: {2026: 1}}
       second: {<<: *second, own_children_in_household: {2026: 1}}
       child: *care
-  # No links. ($32 - $0.88) x 20 = $622.40.
-  output: *paid
+  # Manual §701.C (September 2025) asks both parents. The idle parent
+  # fails the activity test, so 0 paid days x ($32 - $0.88) = $0.
+  output: *denied
 
 - name: Second parent heads a separate return
   period: 2026-06
@@ -517,3 +518,102 @@
   # $32 x 20 = $640 for each, as before.
   output:
     wy_ccap: [640.0000, 640.0000]
+
+- name: Counted parent before September 2025 with only the worker named
+  period: 2025-08
+  input: &count_home
+    <<: *home
+    people: &count_people
+      worker: *worker
+      second: &counted {<<: *second, own_children_in_household: *one}
+      child: &worker_only {<<: *child, parent_2_id: {2025: 0, 2026: 0}}
+  # Before §701.C only the worker is asked. ($32 - $1.76) x 20 = $604.80.
+  output: {wy_ccap_activity_eligible: true, wy_ccap: 604.8000}
+
+- name: Counted parent in September 2025 with only the worker named
+  period: 2025-09
+  input: *count_home
+  # §701.C asks the idle parent too, leaving 0 paid days.
+  output: *denied
+
+- name: Counted parent with a child aged 12 at home beside the toddler in care
+  period: 2026-06
+  input: &siblings
+    people:
+      <<: *count_people
+      sibling: &younger {person_id: *id4, age: {2026: 12}, tax_unit_role_input: *dependent}
+    tax_units:
+      a: {members: &family [worker, second, child, sibling]}
+    spm_units:
+      a: {<<: *unit, members: *family}
+    households:
+      a: {members: *family, state_code: *wy}
+  # §505.B: the unlinked 12-year-old could be the idle adult's only child.
+  # Keep the worker eligible. Table I gives ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Counted parent could be the parent of a 13-year-old outside care
+  period: 2026-06
+  input:
+    <<: *siblings
+    people:
+      <<: *count_people
+      sibling: {<<: *younger, age: {2026: 13}}
+  # Keep the existing payment. ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Counted parent cannot displace two other named parents
+  period: 2026-06
+  input:
+    <<: *count_home
+    people:
+      <<: *count_people
+      child: {<<: *child, parent_2_id: *id4}
+  # The other named parent lives elsewhere. ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Counted parents with no IDs or either ID beside a home without a count
+  period: 2026-06
+  input:
+    people:
+      worker: &count_worker {<<: *worker, own_children_in_household: *one}
+      second: *counted
+      child: *care
+      w2: *w2
+      s2: &count2 {<<: *counted, person_id: *id5}
+      c2: &worker2 {<<: *care, person_id: {2026: 6}, parent_1_id: *id4}
+      w3: *w3
+      s3: &count3 {<<: *counted, person_id: *id8}
+      c3: &second3 {<<: *care, person_id: {2026: 9}, parent_2_id: *id8}
+      w4: &worker4 {<<: *worker, person_id: {2026: 10}}
+      s4: &idle4 {<<: *second, person_id: {2026: 11}}
+      c4: &care4 {<<: *care, person_id: {2026: 12}}
+    tax_units: {a: *a, b: *b, c: *c, d: &return4 {members: &members4 [w4, s4, c4]}}
+    spm_units: {a: *unit, b: *ub, c: *uc, d: &unit4 {<<: *unit, members: *members4}}
+    households: {a: *ha, b: *hb, c: *hc, d: &home4 {members: *members4, state_code: *wy}}
+  # §701.C leaves 0 days in the first three homes. The last keeps ($32 - $0.88) x 20.
+  output:
+    wy_ccap: [0.0000, 0.0000, 0.0000, 622.4000]
+
+- name: Counted parents with either ID or no IDs after a home without a count
+  period: 2026-06
+  input:
+    people:
+      w4: *worker4
+      s4: *idle4
+      c4: *care4
+      w3: *w3
+      s3: *count3
+      c3: *second3
+      w2: *w2
+      s2: *count2
+      c2: *worker2
+      worker: *count_worker
+      second: *counted
+      child: *care
+    tax_units: {d: *return4, c: *c, b: *b, a: *a}
+    spm_units: {d: *unit4, c: *uc, b: *ub, a: *unit}
+    households: {d: *home4, c: *hc, b: *hb, a: *ha}
+  # Only the first keeps ($32 - $0.88) x 20. The others have 0 paid days.
+  output:
+    wy_ccap: [622.4000, 0.0000, 0.0000, 0.0000]

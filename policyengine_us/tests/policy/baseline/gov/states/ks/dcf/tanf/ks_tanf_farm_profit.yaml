@@ -1,0 +1,325 @@
+# K.A.R. 30-4-110(a)(1), KEESM 7211 and K.S.A. 39-709.
+- name: Farm profit in Johnson County
+  period: 2026
+  input: &home
+    people: &people
+      adult: {age: 42, farm_operations_income: 7_200}
+      a: {age: 12}
+      b: {age: 9}
+    tax_units: {unit: {members: &members [adult, a, b]}}
+    spm_units: {unit: {members: *members}}
+    households: {home: &house {members: *members, state_code: KS, county_str: JOHNSON_COUNTY_KS}}
+  output: &partial
+    ks_tanf: 2_700  # 12 * (429 - 0.40 * (600 - 90)).
+
+- name: Schedule C comparison
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, self_employment_income: 7_200}}
+  output: *partial  # 12 * (429 - 204).
+
+- name: One dollar below the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, farm_operations_income: 8_195}}
+  output:
+    ks_tanf: 2_292  # 12 * floor(429 - 0.40 * (8,195 / 12 - 90)).
+
+- name: At the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, farm_operations_income: 8_196}}
+  output:
+    ks_tanf: 0  # 8,196 = 30% of 27,320, must be strictly below.
+
+- name: Above the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, farm_operations_income: 12_000}}
+  output:
+    ks_tanf: 0  # 12,000 > 8,196.
+
+- name: Working partner
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, partnership_income: 7_200}}
+  output: *partial  # 12 * (429 - 204).
+
+- name: Half farm and half partnership
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, farm_operations_income: 3_600, partnership_income: 3_600}
+  output: *partial  # (3,600 + 3,600) / 12 = 600.
+
+- name: Blank income
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42}}
+  output: &full
+    ks_tanf: 5_148  # 12 * 429.
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult:
+        age: 42
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+  output: *full  # 12 * 429.
+
+- name: Farm loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, employment_income: 7_200, farm_operations_income: -10_000}
+  output: *partial  # 12 * (429 - 204).
+
+- name: Partnership loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, employment_income: 7_200, partnership_income: -10_000}
+  output: *partial  # 12 * (429 - 204).
+
+- name: S corporation profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, s_corp_income: 12_000}}
+  output: *full  # No identifiable earnings, 12 * 429.
+
+- name: Combined total alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, adult: {age: 42, partnership_s_corp_income: 12_000}}
+  output: *full  # No identifiable earnings, 12 * 429.
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: {age: 55, farm_operations_income: 24_000}
+      a: {age: 25}
+      b: {age: 3}
+    tax_units: {first: {members: [adult]}, second: {members: [a, b]}}
+  output: *full  # Two returns, 12 * 429.
+
+- name: Grandfather claims both dependents
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: {age: 55, farm_operations_income: 24_000}
+      a: {age: 25, is_tax_unit_dependent: true}
+      b: {age: 3, is_tax_unit_dependent: true}
+  output: *full  # 25 - 3 >= 12, keep 12 * 429.
+
+- name: Grandmother raises a grandchild
+  period: 2026
+  input:
+    people:
+      adult: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      a: {age: 8}
+    tax_units: {unit: {members: [adult, a]}}
+    spm_units: {unit: {members: [adult, a]}}
+    households: {home: {<<: *house, members: [adult, a]}}
+  output:
+    ks_tanf: 4_224  # 12 * 352.
+
+- name: Farmer first in two unrelated homes
+  period: 2026
+  input: &pair
+    people: &both
+      <<: *people
+      other: {age: 42}
+      c: {age: 12}
+      d: {age: 9}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [other, c, d]}
+    spm_units: *units
+    families: *units
+    households:
+      first: *house
+      second: {<<: *house, members: *others}
+  output:
+    ks_tanf: [2_700, 5_148]  # 12 * [225, 429].
+
+- name: Farmer second in two unrelated homes
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      adult: {age: 42}
+      other: {age: 42, farm_operations_income: 7_200}
+  output:
+    ks_tanf: [5_148, 2_700]  # 12 * [429, 225].
+
+- name: Case membership with a full-time student of 19
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      adult: &head {age: 46}
+      a: &student_income {age: 19, is_full_time_student: true, farm_operations_income: 24_000}
+      b: &child {age: 10}
+    marital_units: &single
+      adult: {members: [adult]}
+      a: {members: [a]}
+      b: {members: [b]}
+  output: *full  # Omit the adult student's profit, 12 * 429.
+
+- name: Case membership with lower student profit
+  period: 2026
+  input:
+    <<: *student
+    people: {<<: *students, a: {<<: *student_income, farm_operations_income: 7_800}}
+  output: *full  # The student's age still excludes the profit.
+
+- name: Case membership with a grown child of 23
+  period: 2026
+  input:
+    <<: *home
+    people: {adult: {age: 45}, a: {age: 23, farm_operations_income: 24_000}, b: {age: 8}}
+  output: *full  # The inferred spouse could be a grown child.
+
+- name: Case membership with the student's parent earning
+  period: 2026
+  input:
+    <<: *student
+    people: {adult: &farmer {age: 46, farm_operations_income: 7_200}, a: {age: 19, is_full_time_student: true}, b: *child}
+  output: *partial  # The parent's 204 monthly counts.
+
+- name: Case membership with spouse 12 years younger earning
+  period: 2026
+  input:
+    <<: *home
+    people: &spouses {adult: *head, a: &earner {age: 34, farm_operations_income: 7_200}, b: *child}
+  output: *full  # At 12 years the relationship is unclear.
+
+- name: Case membership with spouse 11.5 years younger earning
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 34.5}}}
+  output: *partial  # Under 12 years, count 204 monthly.
+
+- name: Case membership with spouse 11 years younger earning
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 35}}}
+  output: *partial  # Count 204 monthly.
+
+- name: Case membership with earning head and spouse 12 years younger
+  period: 2026
+  input: {<<: *home, people: &heads {adult: *farmer, a: {age: 34}, b: *child}}
+  output: *full  # The uncertainty applies to the head too.
+
+- name: Case membership with earning head and spouse 11.5 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, a: {age: 34.5}}}
+  output: *partial  # The head's 204 monthly counts.
+
+- name: Case membership with earning head and spouse 11 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, a: {age: 35}}}
+  output: *partial  # The head's 204 monthly counts.
+
+- name: Case membership at 17
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 17}}}
+  output: *full  # KEESM 6410 exempts the minor's earnings, 12 * (429 - 0).
+
+- name: Case membership at 18
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 18}}}
+  output: *full  # Adult child's profit omitted, 12 * 429.
+
+- name: Case membership with the student's home first
+  period: 2026
+  input: &mixed
+    <<: *pair
+    people: {<<: *students, other: {age: 42, farm_operations_income: 7_200}, c: {age: 12}, d: {age: 9}}
+    marital_units:
+      <<: *single
+      other: {members: [other]}
+      c: {members: [c]}
+      d: {members: [d]}
+  output: {ks_tanf: [5_148, 2_700]}  # 12 * [429, 225].
+
+- name: Case membership with the student's home second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, other: *head, c: *student_income, d: *child}
+  output: {ks_tanf: [2_700, 5_148]}  # 12 * [225, 429].
+
+# Each farmer earns 600 a month, 0.40 * (600 - 90) = 204. One enters the
+# January total, the other February. Neither changes the other's month.
+- name: Two farmers enter different months
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      adult: &january {age: 42, farm_operations_income: 7_200, tanf_gross_earned_income: {2026-01: 600}}
+      other: &february {age: 42, farm_operations_income: 7_200, tanf_gross_earned_income: {2026-02: 600}}
+      c: {age: 12}
+      d: {age: 9}
+  output: {ks_tanf: [2_700, 2_700]}  # 12 * (429 - 204) each.
+
+- name: Two farmers enter different months in reverse
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, adult: *february, other: *january, c: {age: 12}, d: {age: 9}}
+  output: {ks_tanf: [2_700, 2_700]}  # 12 * (429 - 204) each.
+
+# An aunt or uncle isn't in the case. The entries only show that the head is
+# no parent, so the home keeps its earlier grant for two.
+- name: The child's two parents live elsewhere
+  period: 2026
+  input: &elsewhere
+    people: &relatives
+      adult: {age: 42, person_id: 1, farm_operations_income: 24_000}
+      a: {age: 9, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+    tax_units: {unit: {members: &two [adult, a]}}
+    spm_units: {unit: {members: *two}}
+    households: {home: {members: *two, state_code: KS, county_str: JOHNSON_COUNTY_KS}}
+  output:
+    ks_tanf: 4_224  # 12 * 352. By law the child alone gets 12 * 186.
+
+- name: Only one parent ID names somebody elsewhere
+  period: 2026
+  input:
+    <<: *elsewhere
+    people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
+  output:
+    ks_tanf: 0  # The head can be the other parent. 0.40 * (2,000 - 90) > 352.
+
+- name: Farm profit of a Johnson County parent with military retired pay
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {age: 42, farm_operations_income: 2_400, military_retirement_pay: 1_200}
+  output: {ks_tanf: 3_420.0000}  # 12 * (429 - 0.40 * (200 - 90) - 100).

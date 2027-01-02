@@ -156,3 +156,19 @@
       2026-04: [994, 2_158, 2_158]
       2026-05: [2_113, 2_158, 2_158]
       2026-06: [2_158, 2_158, 2_158]
+
+- name: Alaska applies the personal needs boundary to each nursing home spouse
+  period: 2026-01
+  input:
+    people:
+      below: {age: 70, pension_income: 2_628, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      at: {age: 70, pension_income: 2_640, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      couple: {members: [below, at]}
+    households:
+      home: {members: [below, at], state_code: AK}
+  output:
+    # Each has a $20 exclusion. $219 - $20 = $199, $220 - $20 = $200.
+    # The $200 personal needs standard leaves $1 and $0 respectively.
+    ak_ssp_countable_income: [199, 200]
+    ak_ssp: [1, 0]

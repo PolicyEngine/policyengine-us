@@ -357,7 +357,7 @@
   input:
     people:
       applicant: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, receives_medicaid: true}
-      worker: {age: 40, immigration_status: NONIMMIGRANT, has_medicaid_health_coverage_at_interview: true}
+      worker: {age: 40, immigration_status: NONIMMIGRANT, ca_medi_cal_already_enrolled: true}
     households:
       first: {members: [applicant], state_code: CA}
       second: {members: [worker], state_code: CA}

@@ -156,7 +156,10 @@
     basic_health_program: 5229.27
     household_net_income_including_health_benefits: 64720.59
 
-- name: Massachusetts uses the annual credit for ConnectorCare
+- name: Massachusetts pays ConnectorCare for seven Marketplace months
+  # 2026: 59,000 * 9.29% = 5,481.10. Annual PTC = 10,853.37 - 5,481.10.
+  # Used PTC = 5,372.27 * 7/12. Under 956 CMR 12.12(10) carriers are paid
+  # monthly, so ConnectorCare = (5,481.10 - 12 * 152) * 7/12 = 2,133.31.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -170,7 +173,7 @@
   output:
     aca_ptc: 5372.27
     used_aca_ptc: 3133.82
-    ma_connector_care: 3657.10
+    ma_connector_care: 2133.31
 
 - name: Texas spouses with equal counts on one plan
   period: 2026

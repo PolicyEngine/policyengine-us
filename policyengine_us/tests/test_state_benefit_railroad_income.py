@@ -507,6 +507,10 @@ NO_RAILROAD_INCOME = {
     _STATES + "ga/dfcs/tanf/deprivation/incapacity/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/deprivation/recent_connection/benefits.yaml": GA_TANF,
     _STATES + "ga/dfcs/tanf/income/sources/unearned.yaml": GA_TANF,
+    _STATE_CODE + "il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
+        "The parameter list counts railroad_benefits. The file names Social "
+        "Security only to add up the parts of a hidden total."
+    ),
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
@@ -872,6 +876,12 @@ FEDERAL_GAPS = {
     # Florida reads the list itself to round each source's monthly average.
     "gov.hhs.tanf.cash.income.sources.unearned": "TANF baseline list: Florida TCA",
     "gov.usda.snap.income.sources.unearned": "SNAP unearned list: Nebraska LIHEAP",
+    # SNAP's savings test asks whether a student gets a disability benefit. The list
+    # gov.usda.disabled_programs omits the railroad disability annuity that
+    # 7 CFR 271.2 names.
+    "is_snap_eligible_before_allotment_requirement": (
+        "SNAP eligibility before the allotment: Texas CEAP asks who gets SNAP"
+    ),
     # Under IRC 86(d)(1)(B) and (d)(4), taxpayers treat the Social Security-equivalent
     # share of tier 1 as a Social Security benefit and include its taxable part in
     # gross income. On main, the list names taxable_social_security and omits
@@ -879,10 +889,6 @@ FEDERAL_GAPS = {
     # PolicyEngine/policyengine-us#10696 adds the taxable railroad amounts.
     # The school meal income list names social_security and no railroad amount.
     "school_meal_fpg_ratio": "School meal income ratio: TX Lifeline free lunch test",
-    "fcc_fpg_ratio": (
-        "Texas now reads Lifeline income, which omits Railroad Retirement benefits. "
-        "Repair due by January 15, 2027."
-    ),
     "is_lifeline_eligible": "Lifeline income test: TX LifeLine",
     "irs_gross_income": "Gross income: DC, IL and MA energy aid, IL IHWAP and I-PASS",
     # RCW 84.36.383(7)(g) also counts railroad retirement benefits that AGI leaves
@@ -896,6 +902,10 @@ FEDERAL_GAPS = {
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
+    # For losses after 2017 the deduction can't exceed a share of taxable income,
+    # which counts taxable Social Security and omits the railroad amount.
+    "net_operating_loss_deduction": "Loss carried into the year: IL SCRETD",
+    "net_operating_loss_deduction_person": "A person's share of that loss: IL BAP",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     "medicaid_person_is_required_to_file": (
         "A person's filing requirement: GA PeachCare premiums"
@@ -993,6 +1003,9 @@ FEDERAL_GAPS = {
     ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
+    "is_medicaid_ineligible_due_to_work_requirement": (
+        "Medicaid work requirement: Colorado OmniSalud"
+    ),
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",

@@ -1,0 +1,35 @@
+# 2025 Form 538-H: min($200, $400 - .01 x $9,000) = $200 if the
+# owner who can claim is at least 65 or disabled. Otherwise $0.
+- name: Oklahoma couples with an eligible or excluded senior and disabled owners listed first or second
+  period: 2025
+  input:
+    people:
+      a: &young {age: 60, ok_ptc_meets_claimant_conditions: false}
+      b: &senior {age: 70}
+      c: &owner {age: 60}
+      d: &excluded {age: 70, ok_ptc_meets_claimant_conditions: false}
+      e: &disabled {age: 45, is_disabled: true}
+      f: &other {age: 50, ok_ptc_meets_claimant_conditions: false}
+      g: *other
+      h: *disabled
+    tax_units:
+      first: &first {members: [a, b], age_head: 60, age_spouse: 70, head_is_disabled: false, spouse_is_disabled: false, ok_gross_income: 9_000, ok_ptc_homestead_property_taxes: 400}
+      second: &second {<<: *first, members: [c, d]}
+      third: &third {<<: *first, members: [e, f], age_head: 45, age_spouse: 50, head_is_disabled: true}
+      fourth: &fourth {<<: *first, members: [g, h], age_head: 50, age_spouse: 45, spouse_is_disabled: true}
+    households:
+      one: &one {members: [a, b], state_code: OK}
+      two: &two {members: [c, d], state_code: OK}
+      three: &three {members: [e, f], state_code: OK}
+      four: &four {members: [g, h], state_code: OK}
+  output:
+    ok_ptc: [200.0000, 0.0000, 200.0000, 200.0000]
+
+- name: Oklahoma disabled owners listed second or first before couples with an excluded or eligible senior
+  period: 2025
+  input:
+    people: {g: *other, h: *disabled, e: *disabled, f: *other, c: *owner, d: *excluded, a: *young, b: *senior}
+    tax_units: {fourth: *fourth, third: *third, second: *second, first: *first}
+    households: {four: *four, three: *three, two: *two, one: *one}
+  output:
+    ok_ptc: [200.0000, 200.0000, 0.0000, 200.0000]

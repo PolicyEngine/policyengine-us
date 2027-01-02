@@ -60,3 +60,107 @@
         wy_ui_weekly_payable: 350
         wy_ui_maximum_benefit_amount: 6_000
         wy_ui: 6_000
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# 4% x 10,000 = 400, and 26 x 400 = 10,400 is more than 30% x 20,000 = 6,000 = 15 x 400. The
+# base period is over, so both amounts stay the same in 2026. Three weeks paid 1,200 in 2025.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        wy_ui_base_period_wages: {2025: 20_000}
+        wy_ui_high_quarter_wages: {2025: 10_000}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+        unemployment_insurance_benefits_already_paid: {2026: 1_200}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: WY, 2026: WY}
+  output:
+    wy_ui_weekly_benefit_amount: {2025: 400, 2026: 400}
+    wy_ui_maximum_benefit_amount: {2025: 6_000, 2026: 6_000}
+    wy_ui: {2025: 1_200, 2026: 2_000}
+
+# A claim from June 1, 2025 needs $4,700 of wages in its base period. One from July 6, 2025 on
+# needs $4,900. 4% x 3,000 = 120, and 5 x 120 = 600. The amount already paid isn't entered.
+- name: A claim that runs past January 1 is tested with the minimum wages of its own start
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        wy_ui_base_period_wages: {2025: 4_800}
+        wy_ui_high_quarter_wages: {2025: 3_000}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: WY, 2026: WY}
+  output:
+    wy_ui_monetarily_eligible: true
+    wy_ui_weekly_benefit_amount: 120
+    wy_ui: 600
+
+# From June 7, 2026: 4% x 17,000 = 680, but at most $651 for a claim from before July 5, 2026, and
+# $671 from then on. The maximum is 30% x 24,000 = 7,200, rounded up to 12 x 651 = 7,812.
+- name: A claim that runs past January 1 keeps its maximum if the amount paid isn't entered
+  period: 2027
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2026: 40, 2027: 40}
+        wy_ui_base_period_wages: {2026: 24_000}
+        wy_ui_high_quarter_wages: {2026: 17_000}
+        weeks_unemployed: {2026: 0, 2027: 12}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_unit_claimant:
+        members: [claimant]
+    tax_units:
+      tax_unit_claimant:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2026: WY, 2027: WY}
+  output:
+    wy_ui_weekly_benefit_amount: 651
+    wy_ui_maximum_benefit_amount: 7_812
+    wy_ui: 7_812

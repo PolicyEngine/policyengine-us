@@ -1,0 +1,101 @@
+# RTC 17053.5(j)(3)-(4). The model projects 3.0% growth in 2027.
+# Round $55,830 x 1.030 = $57,504.90 to $57,505, then double to $115,010.
+- name: Single and joint renters at and above the projected 2027 limits
+  period: 2027
+  input:
+    state_code: [CA, CA, CA, CA]
+    filing_status: [SINGLE, SINGLE, JOINT, JOINT]
+    ca_agi: [57_505, 57_506, 115_010, 115_011]
+    rent: [12_000, 12_000, 12_000, 12_000]
+  output:
+    ca_renter_credit: [60, 0, 120, 0]
+
+# Apply projected 2.3% growth to the rounded 2027 cap.
+# $57,505 x 1.023 = $58,827.615, rounded to $58,828.
+- name: Single renters at and above the projected 2028 limit
+  period: 2028
+  input:
+    state_code: [CA, CA]
+    filing_status: [SINGLE, SINGLE]
+    ca_agi: [58_828, 58_829]
+    rent: [12_000, 12_000]
+  output:
+    ca_renter_credit: [60, 0]
+
+# Each row of four unrelated renters has AGI one cent below, at, one cent
+# above and one dollar above the limit. RTC 17053.5 includes equality.
+# Assume no budget change under (k). The annual credits remain $60 for
+# single and separate filers and $120 for the other three statuses.
+# FTB October 2026 indexing and (j)(4) give $55,830 and 2 x $55,830 = $111,660.
+- name: Published 2026 renter limits for all five filing statuses
+  period: 2026
+  input:
+    state_code: &states [CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA, CA]
+    filing_status: &statuses [
+      SINGLE, SINGLE, SINGLE, SINGLE,
+      SEPARATE, SEPARATE, SEPARATE, SEPARATE,
+      JOINT, JOINT, JOINT, JOINT,
+      HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD,
+      SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE, SURVIVING_SPOUSE
+    ]
+    ca_agi: [
+      55829.99, 55830, 55830.01, 55831,
+      55829.99, 55830, 55830.01, 55831,
+      111659.99, 111660, 111660.01, 111661,
+      111659.99, 111660, 111660.01, 111661,
+      111659.99, 111660, 111660.01, 111661
+    ]
+    rent: &rents [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  output:
+    ca_renter_credit: &credits [
+      60, 60, 0, 0, 60, 60, 0, 0,
+      120, 120, 0, 0, 120, 120, 0, 0, 120, 120, 0, 0
+    ]
+
+# RTC 17053.5(j)(3)-(4) with projected growth gives
+# $55,830 x 1.030 = $57,504.90, rounded to $57,505, then doubled to $115,010.
+- name: Projected 2027 renter limits for all five filing statuses
+  period: 2027
+  input:
+    state_code: *states
+    filing_status: *statuses
+    ca_agi: [
+      57504.99, 57505, 57505.01, 57506,
+      57504.99, 57505, 57505.01, 57506,
+      115009.99, 115010, 115010.01, 115011,
+      115009.99, 115010, 115010.01, 115011,
+      115009.99, 115010, 115010.01, 115011
+    ]
+    rent: *rents
+  output:
+    ca_renter_credit: *credits
+
+# Start with the rounded projection under (j)(3)-(4).
+# $57,505 x 1.023 = $58,827.615, rounded to $58,828, then doubled to $117,656.
+- name: Projected 2028 renter limits for all five filing statuses
+  period: 2028
+  input:
+    state_code: *states
+    filing_status: *statuses
+    ca_agi: [
+      58827.99, 58828, 58828.01, 58829,
+      58827.99, 58828, 58828.01, 58829,
+      117655.99, 117656, 117656.01, 117657,
+      117655.99, 117656, 117656.01, 117657,
+      117655.99, 117656, 117656.01, 117657
+    ]
+    rent: *rents
+  output:
+    ca_renter_credit: *credits
+
+# Hold AGI at zero to isolate the credit amounts. With no budget change
+# under RTC 17053.5(k), (a) gives $60 or $120 per year regardless of CPI.
+- name: Projected 2027 renter credit amounts without a budget change
+  period: 2027
+  input:
+    state_code: [CA, CA, CA, CA, CA]
+    filing_status: [SINGLE, SEPARATE, JOINT, HEAD_OF_HOUSEHOLD, SURVIVING_SPOUSE]
+    ca_agi: [0, 0, 0, 0, 0]
+    rent: [1, 1, 1, 1, 1]
+  output:
+    ca_renter_credit: [60, 60, 120, 120, 120]
