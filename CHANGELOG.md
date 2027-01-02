@@ -1,3 +1,13 @@
+## [2.306.63] - 2027-01-02
+
+### Fixed
+
+- Count filers' other Form 8960 line 7 adjustments, including recoveries of previously deducted state income tax, in federal and Minnesota net investment income taxes.
+- When a household enters monthly plan prices, Washington's Cascade Care Savings now limits the aid month by month. A month without a price uses the benchmark price, or from 2027 the bronze quote that the household enters. A calculated federal credit goes by each month's benchmark. An entered annual credit is spread evenly over the year, leaving out reported months of family Medicaid.
+
+  A payer entry in one household no longer ends another household's aid for members whose immigration status bars the federal credit. Visa students and undocumented people who are entered as not paying no longer get aid, except covered children beyond the three-child premium limit. In 2026, an undocumented couple with one spouse entered as not paying and the other left blank now gets $3,000 a year instead of $0, because the model takes the other spouse for a buyer.
+
+
 ## [2.306.62] - 2027-01-02
 
 ### Fixed
