@@ -168,7 +168,7 @@
       2026-07: [40, 0, 0]
       2026-08: [40, 0, 0]
 
-- name: Apply the 2025 federal rate before the first dated Oklahoma standard
+- name: Apply the 2025 federal rate and Oklahoma standard
   period: 2025-12
   input:
     people:
@@ -187,7 +187,7 @@
       adults: {members: [claimant, spouse]}
       child_only: {members: [child], ok_tanf: {2025-12: 100}}
   output:
-    # 1,450 - 757.50 = 692.50. The backdated $1,532 leaves $82, capped at $40.
+    # 1,450 - 757.50 = 692.50. The $1,491 standard leaves $41, capped at $40.
     ssi: [692.50, 0, 0]
     ok_ssp: [40, 0, 0]
 
