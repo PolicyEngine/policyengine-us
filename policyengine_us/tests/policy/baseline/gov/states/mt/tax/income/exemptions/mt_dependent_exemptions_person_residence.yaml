@@ -1,0 +1,28 @@
+# Former MCA 15-30-2114 through 2116. Both sons have $0 gross income.
+# Only the resident son gets the second exemption at 50% disability:
+# 1 x $2,960 = $2,960 and 2 x $2,960 = $5,920.
+- name: Montana adult son away at least half the year beside a resident son
+  period: 2023
+  input:
+    people:
+      a: &parent {age: 60, employment_income: 76_000}
+      b: &away {age: 30, is_tax_unit_dependent: true, mt_certified_child_disability_percentage: 50, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+      c: *parent
+      d: &resident {<<: *away, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+    tax_units:
+      first: &first {members: [a, b]}
+      second: &second {members: [c, d]}
+    households:
+      one: &one {members: [a, b], state_code: MT}
+      two: &two {members: [c, d], state_code: MT}
+  output:
+    mt_dependent_exemptions_person: [0, 2_960, 0, 5_920]
+
+- name: Montana resident son before an adult son away at least half the year
+  period: 2023
+  input:
+    people: {c: *parent, d: *resident, a: *parent, b: *away}
+    tax_units: {second: *second, first: *first}
+    households: {two: *two, one: *one}
+  output:
+    mt_dependent_exemptions_person: [0, 5_920, 0, 2_960]
