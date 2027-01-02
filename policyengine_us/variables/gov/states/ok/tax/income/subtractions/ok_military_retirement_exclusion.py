@@ -35,21 +35,7 @@ class ok_military_retirement_exclusion(Variable):
             period
         ).gov.states.ok.tax.income.agi.subtractions.military_retirement
         person = tax_unit.members
-        retired_pay = person("military_retirement_income", period)
-        # Disability retirement from the armed forces is paid as retired pay too
-        # (10 U.S.C. 1201).
-        # Match the taxable component's federal source list, which starts in 2010.
-        disability_pay = 0
-        if (
-            period.start.year >= 2010
-            and "taxable_disability_benefits"
-            in parameters(period).gov.irs.gross_income.sources
-        ):
-            armed_forces = person("military_retirement_pay_is_armed_forces", period)
-            disability_pay = armed_forces * min_(
-                person("disability_benefits_from_military_plan", period),
-                person("disability_benefits", period),
-            )
+        retired_pay, disability_pay = military_pay(person, period, parameters)
         taxable_disability_pay = person(
             "taxable_disability_benefits_from_armed_forces", period
         )
@@ -66,3 +52,25 @@ class ok_military_retirement_exclusion(Variable):
         return tax_unit.sum(
             min_(military_retirement_benefits, capped_exclusion_amount) * head_or_spouse
         )
+
+
+def military_pay(person, period, parameters):
+    retired_pay = person("military_retirement_income", period)
+    if period.start.year >= 2010:
+        sources = parameters(period).gov.irs.gross_income.sources
+        if "military_retirement_income" not in sources:
+            retired_pay = 0
+        if "taxable_disability_benefits" not in sources:
+            return retired_pay, 0
+
+    # Armed forces disability retirement is retired pay (10 U.S.C. 1201).
+    military = person("disability_benefits_from_military_plan", period)
+    disability_pay = min_(military, person("disability_benefits", period))
+    if period.start.year < 2010:
+        # Before the federal source list starts, exclude fully exempt pay.
+        # For partial exemptions keep the existing gross base because the
+        # percentage could apply to all benefits or only to taxable benefits.
+        exempt = person("tax_exempt_disability_benefits", period)
+        disability_pay = where(exempt >= military, 0, disability_pay)
+    armed_forces = person("military_retirement_pay_is_armed_forces", period)
+    return retired_pay, armed_forces * disability_pay
