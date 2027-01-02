@@ -104,3 +104,51 @@
         ca_ala_general_assistance_unable_to_work: {2025-04: true, 2025-05: true, 2025-06: true}
   # January through March plus April through June = 6 x $336.
   output: {ca_ala_general_assistance: 2016.0000}
+
+# GA 9-2-4.1 and 9-2-4.31 allow three countable months plus six
+# exempt months (9 x $336). The other adult gets all 12 x $336.
+- name: Rolling year ending in June alone
+  keywords: [covering-period]
+  period: 2025
+  input:
+    <<: *single
+    people:
+      a: &rolling
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {"year:2024-07": true}
+  output: {ca_ala_general_assistance: 3024.0000}
+
+- name: Rolling year ending in June beside a calendar year
+  keywords: [covering-period]
+  period: 2025
+  input: {<<: *separate, people: {a: *rolling, b: *year}}
+  output: {ca_ala_general_assistance: [3024.0000, 4032.0000]}
+
+- name: Calendar year beside a rolling year ending in June
+  keywords: [covering-period]
+  period: 2025
+  input: {<<: *separate, people: {a: *year, b: *rolling}}
+  output: {ca_ala_general_assistance: [4032.0000, 3024.0000]}
+
+- name: Six months from April alone
+  keywords: [covering-period]
+  period: 2025
+  input:
+    <<: *single
+    people:
+      a: &six
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {"month:2025-04:6": true}
+  output: {ca_ala_general_assistance: 3024.0000}
+
+- name: Six months from April beside a calendar year
+  keywords: [covering-period]
+  period: 2025
+  input: {<<: *separate, people: {a: *six, b: *year}}
+  output: {ca_ala_general_assistance: [3024.0000, 4032.0000]}
+
+- name: Calendar year beside six months from April
+  keywords: [covering-period]
+  period: 2025
+  input: {<<: *separate, people: {a: *year, b: *six}}
+  output: {ca_ala_general_assistance: [4032.0000, 3024.0000]}

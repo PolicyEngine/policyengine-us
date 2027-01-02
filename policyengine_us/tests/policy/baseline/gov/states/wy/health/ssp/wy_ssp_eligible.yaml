@@ -8,7 +8,7 @@
     ssi: 994
     farm_operations_income: 1_200
   output:
-    # The $100 monthly farm profit means SSI is not the sole income source.
+    # $1,200 / 12 = $100 monthly farm profit, above the $0 limit.
     wy_ssp_eligible: false
 
 - name: Partnership earnings prevent Wyoming supplement eligibility.
@@ -19,4 +19,5 @@
     ssi: 994
     partnership_self_employment_net_earnings: 1_200
   output:
+    # $1,200 / 12 = $100 monthly partnership earnings, above the $0 limit.
     wy_ssp_eligible: false

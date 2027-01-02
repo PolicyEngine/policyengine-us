@@ -1,0 +1,5 @@
+Recognize Alameda General Assistance work exemptions that span several months and divide Wyoming gambling winnings across the months each person reports. In 2026, an otherwise eligible SSI recipient who enters one total for prizes from January through October now receives $40 in Wyoming State Supplemental Payments, for November and December, instead of $0.
+
+A Wyoming prize total entered for several months or a whole year is spread equally over those of its months that have no more specific entry. This is an input convention. For overlapping Wyoming prize totals, first fill in each month that is the only one still open in a total. If neither total covers the other and both still have gaps, leave those months undated unless the total covers the calendar year being calculated.
+
+Entries for several months are now also recognized in California's pregnancy payment when another household in the calculation has an entry for the same month, and in North Carolina cash assistance in that case or when one entry covers January through December.
