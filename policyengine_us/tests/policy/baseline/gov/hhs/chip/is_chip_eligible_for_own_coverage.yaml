@@ -1,0 +1,73 @@
+# CHIP under the unborn child option (PREGNANT_FCEP) covers the unborn child,
+# not the pregnant person (CMS SHO #14-002; 42 CFR 457.10). Every other CHIP
+# category is the person's own coverage.
+
+- name: Child CHIP is the child's own coverage.
+  period: 2025
+  input:
+    chip_category: CHILD
+  output:
+    is_chip_eligible: true
+    is_chip_eligible_for_own_coverage: true
+
+- name: California's County Children's Health Initiative Program is the child's own coverage.
+  period: 2025
+  input:
+    chip_category: CHILD_CCHIP
+  output:
+    is_chip_eligible: true
+    is_chip_eligible_for_own_coverage: true
+
+- name: Standard pregnancy CHIP is the pregnant person's own coverage.
+  period: 2025
+  input:
+    chip_category: PREGNANT_STANDARD
+  output:
+    is_chip_eligible: true
+    is_chip_eligible_for_own_coverage: true
+
+- name: CHIP under the unborn child option is not the pregnant person's own coverage.
+  period: 2025
+  input:
+    chip_category: PREGNANT_FCEP
+  output:
+    is_chip_eligible: true
+    is_chip_eligible_for_own_coverage: false
+
+- name: A person with no CHIP category has no CHIP coverage of their own.
+  period: 2025
+  input:
+    chip_category: NONE
+  output:
+    is_chip_eligible: false
+    is_chip_eligible_for_own_coverage: false
+
+- name: A pregnant 17-year-old who qualifies as a child keeps child CHIP as her own coverage.
+  # chip_category puts child eligibility ahead of the unborn child option.
+  period: 2025
+  input:
+    age: 17
+    is_pregnant: true
+    is_chip_eligible_child: true
+    ca_cchip_eligible: false
+    is_chip_eligible_standard_pregnant_person: false
+    is_chip_fcep_eligible_person: true
+  output:
+    chip_category: CHILD
+    is_chip_eligible_for_own_coverage: true
+
+- name: A supplied CHIP eligibility of true carries through.
+  period: 2025
+  input:
+    is_chip_eligible: true
+    chip_category: NONE
+  output:
+    is_chip_eligible_for_own_coverage: true
+
+- name: A supplied CHIP eligibility of false carries through.
+  period: 2025
+  input:
+    is_chip_eligible: false
+    chip_category: CHILD
+  output:
+    is_chip_eligible_for_own_coverage: false

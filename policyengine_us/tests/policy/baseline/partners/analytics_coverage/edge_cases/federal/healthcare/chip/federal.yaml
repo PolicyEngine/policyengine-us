@@ -714,16 +714,25 @@
         msp_eligible: false
         medicaid: 0.0
         is_medicaid_eligible: false
-        # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP]
-        # -> chip = TX per-capita 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
-        chip: 2_044.21
+        # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP] -> eligible
+        # under the unborn child option. She is on the couple's Marketplace
+        # plan, and Texas does not cover the unborn child while she has
+        # other coverage (Texas Works Handbook D-1210), so chip is 0. With
+        # takes_up_aca_if_eligible false it is the TX per-capita amount,
+        # 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21, and
+        # premium_tax_credit is 0.
+        chip: 0.0
         chip_category: 2  # PREGNANT_FCEP
         is_chip_eligible: true
-        is_aca_ptc_eligible: false
+        # FCEP covers the unborn child, so it does not bar the pregnant
+        # person's credit (CMS SHO #14-002).
+        is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 2_146.03
-        premium_tax_credit: 2_146.03
+        # The credit covers both spouses' benchmark, not the head's alone:
+        # 7,113.23 + 6,812.16 = 13,925.39, less 56,000 x 0.0887 = 4,967.20.
+        aca_ptc: 8_958.19
+        premium_tax_credit: 8_958.19
 # Robustness: single parent with negative self-employment income. The Medicaid
 # income level floors at 0.0 FPL, routing both to Medicaid (TX parent limit 0.19,
 # young-child limit 1.49), so chip stays 0 and benefits are not inflated.

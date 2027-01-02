@@ -1009,6 +1009,10 @@ FEDERAL_GAPS = {
     # The list holds medicare_enrolled.
     "gov.hhs.chip.disqualifying_health_coverage": "CHIP coverage list: RI",
     "has_chip_disqualifying_health_coverage": "CHIP coverage test: CA CCHIP",
+    # A pregnant person whose only CHIP category is the unborn child option is
+    # not enrolled while she is on a Marketplace plan, so CHIP enrollment reads
+    # is_aca_marketplace_enrollee above.
+    "chip_enrolled": "CHIP enrollment: AL ALL Kids enrollment fee",
 }
 # Names R5 finds that carry no railroad gap, and why.
 NOT_A_GAP = {
@@ -1020,6 +1024,12 @@ NOT_A_GAP = {
     ),
     "selected_marketplace_plan_premium_proxy": (
         "Plan price: WA Cascade Care reads only an entered price"
+    ),
+    # The premium leaves out a pregnant person who keeps CHIP under the unborn
+    # child option, so its formula reads chip_enrolled. Covered Connecticut
+    # reads the months a user entered, not the formula.
+    "monthly_selected_marketplace_plan_premium_proxy": (
+        "Marketplace premium: Covered Connecticut reads only entered months"
     ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only

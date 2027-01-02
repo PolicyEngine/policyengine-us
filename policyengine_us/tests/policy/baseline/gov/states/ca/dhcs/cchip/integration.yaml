@@ -261,6 +261,9 @@
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
+        # The CHIP side of the choice: with a Marketplace plan the unborn
+        # child's CHIP amount is zero (WIC 15834).
+        takes_up_aca_if_eligible: false
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
@@ -279,7 +282,8 @@
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, PREGNANT_FCEP, NONE]
     chip: [0, 6_747.59, 0]
-    is_aca_ptc_eligible: [true, false, false]
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
+    is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 8, Santa Clara County child with employer coverage gets no CCHIP.
   period: 2025
@@ -463,7 +467,8 @@
     # income test (80,000 exceeds 1.85 x FPG for four) with no Medi-Cal,
     # SNAP or TANF categorical path.
     wic: [0, 0, 0]
-    is_aca_ptc_eligible: [true, false, false]
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
+    is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 12, pregnant-parent household preserves Medi-Cal, CARE and WIC for child age 3.
   period: 2025
@@ -510,7 +515,8 @@
     # The 3-year-old is WIC categorically eligible through Medi-Cal enrollment;
     # the pregnant spouse is above the WIC income limit with no categorical path.
     wic_category: [NONE, PREGNANT, CHILD]
-    is_aca_ptc_eligible: [true, false, false]
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
+    is_aca_ptc_eligible: [true, true, false]
 
 # Cases 13 to 18 sit at the published monthly Medi-Cal child ceiling for three
 # people. 2.66 x 26,650 / 12 = 5,907.42, rounded up to the 5,908 whole-dollar
@@ -806,6 +812,9 @@
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
+        # The CHIP side of the choice: with a Marketplace plan the unborn
+        # child's CHIP amount is zero (WIC 15834).
+        takes_up_aca_if_eligible: false
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
@@ -822,7 +831,8 @@
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, NONE, PREGNANT_FCEP]
     chip: [0, 0, 6_747.59]
-    is_aca_ptc_eligible: [true, true, false]
+    # FCEP covers the unborn child, so it does not bar the pregnant person's credit (CMS SHO #14-002).
+    is_aca_ptc_eligible: [true, true, true]
 
 - name: Case 21, pregnant parent with employer insurance is excluded from MCAP while the child receives Medi-Cal.
   period: 2025
@@ -974,6 +984,9 @@
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
+        # The CHIP side of the choice: with a Marketplace plan the unborn
+        # child's CHIP amount is zero (WIC 15834).
+        takes_up_aca_if_eligible: false
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
@@ -1022,6 +1035,9 @@
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
+        # The CHIP side of the choice: with a Marketplace plan the unborn
+        # child's CHIP amount is zero (WIC 15834).
+        takes_up_aca_if_eligible: false
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
@@ -1064,3 +1080,48 @@
     chip_gross: 4_128
     chip_federal_cost: 0
     chip_state_cost: 0
+
+- name: Case 28, the Case 7 family on a Marketplace plan has the credit and no MCAP amount.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 80_000
+      person2:
+        age: 35
+        is_pregnant: true
+      person3:
+        age: 8
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        county_str: SANTA_CLARA_COUNTY_CA
+  output:
+    # The Marketplace side of the choice in CMS SHO #14-002. The pregnant
+    # parent stays eligible for MCAP and for the credit; on the family's
+    # Marketplace plan her services are "covered through private health care
+    # coverage arrangements" (WIC 15834), so she is not enrolled in MCAP.
+    chip_category: [NONE, PREGNANT_FCEP, NONE]
+    is_chip_eligible: [false, true, false]
+    is_aca_ptc_eligible: [true, true, false]
+    enrolls_in_aca_marketplace: true
+    premium_tax_credit: 8_127.46
+    chip_enrolled: [false, false, false]
+    chip: [0, 0, 0]

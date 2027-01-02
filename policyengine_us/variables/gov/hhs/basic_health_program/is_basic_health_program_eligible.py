@@ -21,6 +21,7 @@ class is_basic_health_program_eligible(Variable):
         "https://info.nystateofhealth.ny.gov/EssentialPlan",
         "https://www.oregon.gov/oha/ohp/pages/bridge.aspx",
         "https://hbx.dc.gov/page/basic-health-plan",
+        "https://www.ecfr.gov/current/title-42/section-600.305#p-600.305(a)(3)",
     )
     documentation = """
     First slice of Basic Health Program modeling.
@@ -50,7 +51,9 @@ def eligible_for_bhp_except_medicaid(person, period, parameters):
     age = person("age", period)
     age_eligible = (age >= p.min_age) & (age < p.max_age)
 
-    chip_eligible = person("is_chip_eligible", period)
+    # 42 CFR 600.305(a)(3): CHIP under the unborn child option covers the
+    # unborn child, not the pregnant woman, so it is left out here.
+    chip_eligible = person("is_chip_eligible_for_own_coverage", period)
     esi_eligible = person("is_aca_eshi_eligible", period)
     medicare_eligible = person("is_medicare_eligible", period)
     healthier_oregon_eligible = person("or_healthier_oregon_eligible", period)

@@ -10,7 +10,10 @@ values:
   # advance payments, and reported Medicaid and CHIP coverage still bars.
   2014-01-01:
     - is_medicaid_eligible
-    - is_chip_eligible
+    # CHIP of the person's own. The unborn child option is not the
+    # pregnant person's coverage and never bars her credit
+    # (gov.aca.ineligible_coverage).
+    - is_chip_eligible_for_own_coverage
     - is_basic_health_program_eligible
 metadata:
   unit: list

@@ -60,7 +60,9 @@ class enrolls_in_aca_marketplace(Variable):
         "Care Savings) or at least one federally eligible Marketplace member "
         "(is_aca_marketplace_enrollee) with either a usable federal premium "
         "tax credit or unsubsidized take-up "
-        "(takes_up_unsubsidized_aca_marketplace). To control Marketplace "
+        "(takes_up_unsubsidized_aca_marketplace). A pregnant person who keeps "
+        "CHIP under the unborn child option (chip_enrolled) is not counted as "
+        "an unsubsidized buyer. To control Marketplace "
         "take-up in inputs, set takes_up_aca_if_eligible and "
         "takes_up_unsubsidized_aca_marketplace."
     )
@@ -75,14 +77,19 @@ class enrolls_in_aca_marketplace(Variable):
 
     def formula_2014(tax_unit, period, parameters):
         person = tax_unit.members
-        if has_input_for_period(tax_unit.simulation, "pays_aca_premium", period):
+        pays_supplied = has_input_for_period(
+            tax_unit.simulation, "pays_aca_premium", period
+        )
+        # In 2014, Medicaid categories and Basic Health Program parameters
+        # are not defined yet, so supplied pays_aca_premium directly
+        # determines enrollment eligibility without evaluating them.
+        supplied_decides = False
+        if pays_supplied:
             supplied_pays = tax_unit.any(person("pays_aca_premium", period))
-            # In 2014, Medicaid categories and Basic Health Program parameters
-            # are not defined yet, so supplied pays_aca_premium directly
-            # determines enrollment eligibility without evaluating them.
+            supplied_decides = period.start.year == 2014 or supplied_pays.all()
             can_enroll = (
                 supplied_pays
-                if (period.start.year == 2014 or supplied_pays.all())
+                if supplied_decides
                 else supplied_pays
                 | tax_unit.any(person("is_aca_marketplace_enrollee", period))
             )
@@ -93,9 +100,32 @@ class enrolls_in_aca_marketplace(Variable):
         if not takes_up_sub.any():
             return np.zeros(tax_unit.count, dtype=bool)
 
+        # A pregnant woman whose only CHIP category is the unborn child
+        # option, and who takes up CHIP, keeps that coverage unless her tax
+        # unit gets a credit or subsidy (chip_enrolled). She does not also
+        # buy a plan at full price, so the unsubsidized route needs an
+        # enrollee other than her. A supplied pays_aca_premium of true is a
+        # premium she reports paying, so it still counts. CHIP categories,
+        # like Medicaid's, are not defined for 2014.
+        can_buy_at_full_price = can_enroll
+        if period.start.year > 2014 and not supplied_decides:
+            chip_category = person("chip_category", period)
+            keeps_unborn_child_chip = (
+                (chip_category == chip_category.possible_values.PREGNANT_FCEP)
+                & person("takes_up_chip_if_eligible", period)
+                & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
+            )
+            if pays_supplied:
+                keeps_unborn_child_chip &= ~person("pays_aca_premium", period)
+            if keeps_unborn_child_chip.any():
+                enrollee = person("is_aca_marketplace_enrollee", period)
+                can_buy_at_full_price = tax_unit.any(
+                    enrollee & ~keeps_unborn_child_chip
+                )
+
         takes_up_unsub = tax_unit("takes_up_unsubsidized_aca_marketplace", period)
-        ordinary_unsub = can_enroll & takes_up_sub & takes_up_unsub
-        needs_federal_check = can_enroll & takes_up_sub & ~takes_up_unsub
+        ordinary_unsub = can_buy_at_full_price & takes_up_sub & takes_up_unsub
+        needs_federal_check = can_enroll & takes_up_sub & ~ordinary_unsub
         needs_state_check = takes_up_sub & ~ordinary_unsub
 
         has_federal_ptc = (
@@ -109,5 +139,7 @@ class enrolls_in_aca_marketplace(Variable):
             else np.zeros(tax_unit.count, dtype=bool)
         )
         return takes_up_sub & (
-            has_state_subsidy | (can_enroll & (takes_up_unsub | has_federal_ptc))
+            has_state_subsidy
+            | (can_enroll & has_federal_ptc)
+            | (can_buy_at_full_price & takes_up_unsub)
         )

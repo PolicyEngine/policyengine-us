@@ -29,3 +29,132 @@
     aca_advance_ptc_paid_on_eligible_estimate: true
   output:
     basic_health_program_enrolled: false
+
+# CHIP under the unborn child option (PREGNANT_FCEP) covers the unborn child,
+# so it does not make the pregnant woman ineligible for a Basic Health
+# Program (42 CFR 600.305(a)(3)). She is not counted in both: CMS lists
+# "Uninsured" as a condition of the option, New York's Essential Plan is for
+# a person "not eligible for ... the child health insurance plan" (Social
+# Services Law 369-gg(3)(b)), Minnesota bars MinnesotaCare for a person
+# eligible for Medical Assistance (256L.04, subd. 14), and Oregon keeps
+# pregnant adults on OHP Plus (OHP Bridge FAQ).
+- name: Case 5, a person on the unborn child option who takes up CHIP is not enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: true
+    chip_category: PREGNANT_FCEP
+  output:
+    basic_health_program_enrolled: false
+
+- name: Case 6, a person on the unborn child option who does not take up CHIP is enrolled.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: true
+    chip_category: PREGNANT_FCEP
+    takes_up_chip_if_eligible: false
+  output:
+    basic_health_program_enrolled: true
+
+- name: Case 7, the rule applies only to the unborn child option.
+  period: 2026
+  input:
+    is_basic_health_program_eligible: [true, true]
+    chip_category: [NONE, PREGNANT_FCEP]
+  output:
+    basic_health_program_enrolled: [true, false]
+
+- name: Case 8, Oregon, single pregnant woman with TPS in the OHP Bridge income range has the unborn child's CHIP only.
+  # 28,000 is 179% of the one-person guideline, inside OHP Bridge's 138% to
+  # 200% range, and TPS bars Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 28_000
+        immigration_status: TPS
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+  output:
+    chip_category: PREGNANT_FCEP
+    is_basic_health_program_eligible: true
+    chip_enrolled: true
+    chip: 15_323.43
+    basic_health_program_enrolled: false
+    basic_health_program: 0
+    premium_tax_credit: 0
+
+- name: Case 9, the same woman who does not take up CHIP has OHP Bridge only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 28_000
+        immigration_status: TPS
+        is_aca_eshi_eligible: false
+        takes_up_chip_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+  output:
+    chip_category: PREGNANT_FCEP
+    is_basic_health_program_eligible: true
+    chip_enrolled: false
+    chip: 0
+    basic_health_program_enrolled: true
+    basic_health_program: 4_149.45
+
+- name: Case 10, the same woman at 35,000 is above OHP Bridge's limit and has the Marketplace side of the choice.
+  # 35,000 is 224% of the one-person guideline, above OHP Bridge's 200%.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 28
+        is_pregnant: true
+        employment_income: 35_000
+        immigration_status: TPS
+        is_aca_eshi_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: OR
+        county_str: MULTNOMAH_COUNTY_OR
+  output:
+    chip_category: PREGNANT_FCEP
+    is_basic_health_program_eligible: false
+    basic_health_program_enrolled: false
+    basic_health_program: 0
+    chip_enrolled: false
+    chip: 0
+    premium_tax_credit: 2_587.20
