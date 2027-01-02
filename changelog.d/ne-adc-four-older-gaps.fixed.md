@@ -1,0 +1,1 @@
+Correct Nebraska ADC payments for January through June 2015, children reaching the age limit, teenagers living alone and families with missing pregnancy months. A 17-year-old who lives alone and whose pregnancy begins in April 2026 receives $1,972 for September through December instead of $5,164 for the year.
