@@ -66,10 +66,17 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
             break
     unrelated = unrelated & ~included
     is_parent = identified_parent(person, year)
-    candidates = unrelated & ~is_parent & paid
+    # An unrelated minor can qualify independently through pregnancy.
+    demographic = person("mt_tanf_demographic_eligible_person", period)
+    own_case = is_parent | demographic
+    # Manual 603-1 requires separate spouse deeming. Keep the existing
+    # payment until that calculation covers homes with unrelated children.
+    expecting = married & demographic & ~is_parent
+    unrelated = unrelated & ~unit.any(expecting)
+    candidates = unrelated & ~own_case & paid
     # Immigration status can prevent payment while income still counts.
     # Check underlying inputs too because some sources filter by kinship.
-    counted = unrelated & ~is_parent & ~income_excluded(person, period)
+    counted = unrelated & ~own_case & ~income_excluded(person, period)
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
     for source in (
         *sources.earned,
@@ -100,9 +107,12 @@ class mt_tanf_payment_eligible_child(Variable):
         "shared birth parent can still hide a half-sibling. Keep membership "
         "when a related child identifies both resident parents in the unit "
         "or a married spouse who is not a tax unit head reports own children. "
-        "Also keep it when an otherwise unrelated nonparent child whose "
-        "income counts has a nonzero Montana TANF earned or unearned source "
-        "or checked underlying input. Changes to cash aid can affect SNAP."
+        "Keep minors who qualify through pregnancy. Preserve the payment "
+        "for a qualifying pregnant woman living with her spouse and no own "
+        "child. Also keep membership when an otherwise unrelated child who "
+        "isn't a parent, on SSI or in foster care has a nonzero amount in a "
+        "checked Montana TANF source or underlying input. Changes to cash "
+        "aid can affect SNAP."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
