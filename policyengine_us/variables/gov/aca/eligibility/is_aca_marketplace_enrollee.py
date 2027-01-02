@@ -130,9 +130,10 @@ class is_aca_marketplace_enrollee(Variable):
         "155.305(f)(1)(ii)(B)), and 26 CFR 1.36B-2(c)(2)(v) keeps that "
         "finding for the coverage period. The finding is the person's own, so "
         "a family member whose coverage got no advance payments keeps these "
-        "bars. Reported Medicaid or CHIP coverage, including a supplied "
-        "has_qualifying_non_marketplace_health_coverage_at_interview, still "
-        "bars the credit. The model is annual, so the finding holds for the "
+        "bars. A supplied receives_medicaid or "
+        "has_qualifying_non_marketplace_health_coverage_at_interview still "
+        "bars the credit. A survey answer that the person has Medicaid or "
+        "CHIP does not. The model is annual, so the finding holds for the "
         "whole year."
     )
 
@@ -173,8 +174,8 @@ class is_aca_marketplace_enrollee(Variable):
         # The interview coverage flag sums its own list, which counts CHIP
         # eligibility, so unless the flag is supplied its sources are summed
         # here directly, without the determined ones. A supplied flag is
-        # reported coverage and still bars the credit, as does reported
-        # Medicaid or CHIP coverage in the flag's list.
+        # reported coverage and still bars the credit, as does a supplied
+        # receives_medicaid, which is in the flag's list.
         sources = list(p.ineligible_coverage)
         interview_flag = "has_qualifying_non_marketplace_health_coverage_at_interview"
         if interview_flag in sources and not has_input_for_period(
