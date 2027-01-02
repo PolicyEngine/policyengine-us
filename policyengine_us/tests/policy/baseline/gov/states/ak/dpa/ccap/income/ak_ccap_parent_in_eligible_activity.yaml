@@ -859,3 +859,224 @@
   input: *wage_children
   output:
     ak_child_care_subsidies: 7_920.0000  # 12 × (700 - 2% × 2,000).
+
+# Manual §§4070-3 D and 4070-4 A.1. The grandparent counts the worker.
+# January renewal, $18,000 / 12 = $1,500 monthly, $7,200 / 12 = $600 bill.
+- name: Relationship answer identifies the worker aged 35 as the only counted child
+  period: 2023
+  input: &answered
+    <<: *open
+    people:
+      parent: &paid35 {<<: *earner, employment_income: 18_000}
+      child: *minor
+      other: &yes49 {<<: *partner49, is_parent_of_filer_or_spouse: true}
+    spm_units: {u: &six_hundred {<<: *care, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # 12 × (600 - 3% × 1,500).
+
+- name: Relationship answer identifies the worker aged 32 with a parent aged 45
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: &paid32 {<<: *paid35, age: 32}, child: *minor, other: &yes45 {<<: *yes49, age: 45}}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # 12 × (600 - 3% × 1,500).
+
+- name: Relationship answer identifies the worker aged 32 with a parent aged 46
+  period: 2027
+  input:
+    <<: *answered
+    people: {parent: *paid32, child: *minor, other: &yes46 {<<: *yes49, age: 46}}
+  output:
+    ak_child_care_subsidies: 6_840.0000  # 12 × (600 - 2% × 1,500).
+
+# In the other home both adults count the child and only one works (§4070-3 D).
+- name: Relationship answer for ages 35 and 49 first
+  period: 2026
+  input: &answered_pair
+    <<: *two_gaps
+    people: {parent: *paid35, child: *minor, other: *yes49, worker: *paid35, kid: *minor, dependent: *partner49}
+    spm_units: {u: *six_hundred, v: {<<: *six_hundred, members: [worker, kid, dependent]}}
+  output:
+    ak_child_care_subsidies: [6_660.0000, 0.0000]  # 12 × (600 - 45), 12 × 0.
+
+- name: Relationship answer for ages 35 and 49 last
+  period: 2026
+  input:
+    <<: *answered_pair
+    people: {parent: *paid35, child: *minor, other: *partner49, worker: *paid35, kid: *minor, dependent: *yes49}
+  output:
+    ak_child_care_subsidies: [0.0000, 6_660.0000]  # 12 × 0, 12 × (600 - 45).
+
+- name: Relationship answer for ages 32 and 45 first
+  period: 2027
+  input:
+    <<: *answered_pair
+    people: {parent: *paid32, child: *minor, other: *yes45, worker: *paid35, kid: *minor, dependent: *partner49}
+  output:
+    ak_child_care_subsidies: [6_840.0000, 0.0000]  # 12 × (600 - 30), 12 × 0.
+
+- name: Relationship answer for ages 32 and 45 last
+  period: 2027
+  input:
+    <<: *answered_pair
+    people: {parent: *paid35, child: *minor, other: *partner49, worker: *paid32, kid: *minor, dependent: *yes45}
+  output:
+    ak_child_care_subsidies: [0.0000, 6_840.0000]  # 12 × 0, 12 × (600 - 30).
+
+- name: Relationship answer for ages 32 and 46 first
+  period: 2024
+  input:
+    <<: *answered_pair
+    people: {parent: *paid32, child: *minor, other: *yes46, worker: *paid35, kid: *minor, dependent: *partner49}
+  output:
+    ak_child_care_subsidies: [6_660.0000, 0.0000]  # 12 × (600 - 45), 12 × 0.
+
+- name: Relationship answer for ages 32 and 46 last
+  period: 2024
+  input:
+    <<: *answered_pair
+    people: {parent: *paid35, child: *minor, other: *partner49, worker: *paid32, kid: *minor, dependent: *yes46}
+  output:
+    ak_child_care_subsidies: [0.0000, 6_660.0000]  # 12 × 0, 12 × (600 - 45).
+
+- name: Relationship answer rules out the farmer as the counted child
+  period: 2027
+  input:
+    <<: *answered
+    people:
+      parent: &profit20 {<<: *farm, age: 20, farm_operations_income: 18_000}
+      child: {<<: *kid, age: 7}
+      other: {<<: *dependent, age: 21, is_parent_of_filer_or_spouse: false}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, inactive second parent, 12 × 0.
+
+# §§4070-3 D and 4070-4 A.2.e. The only younger child names the farmer.
+# The nonstudent is the other parent, so one working parent gives 12 × 0.
+- name: Relationship count from a nonstudent aged 14 with a two-year-old
+  period: 2023
+  input:
+    <<: *answered
+    people: {parent: &profit35 {<<: *profit20, age: 35}, child: *toddler, other: &age14 {<<: *young, age: 14}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Relationship count from a nonstudent aged 15 with a three-year-old
+  period: 2025
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 3}, other: {<<: *young, age: 15}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Relationship count from a nonstudent aged 16 with a four-year-old
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: *kid, other: *young}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Relationship count from a nonstudent aged 17 with a five-year-old
+  period: 2027
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 5}, other: {<<: *young, age: 17}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+# Keep the existing estimates where the relationship cannot be inferred.
+- name: Relationship unknown for an older dependent counting one child
+  period: 2027
+  input: &unknown52
+    <<: *answered
+    people: {parent: &profit34 {<<: *profit35, age: 34}, child: &two_free {<<: *minor, age: 2}, other: &older52 {<<: *dependent, age: 52}}
+    spm_units: {u: {<<: *six_hundred, spm_unit_pre_subsidy_childcare_expenses: 7_800}}
+  output:
+    ak_child_care_subsidies: 7_440.0000  # Grandparent estimate, 12 × (650 - 2% × 1,500).
+
+- name: Relationship answer identifies the older dependent as a co-parent
+  period: 2027
+  input:
+    <<: *unknown52
+    people: {parent: *profit34, child: *two_free, other: {<<: *older52, is_parent_of_filer_or_spouse: false}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, 12 × 0.
+
+- name: Relationship unknown for a dependent aged 22 without a count
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: &eight_named {<<: *kid, age: 8}, other: &age22 {<<: *other, age: 22}}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # Sibling estimate, 12 × (600 - 3% × 1,500).
+
+- name: Relationship count identifies the dependent aged 22 as a co-parent
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: *eight_named, other: {<<: *age22, own_children_in_household: 1}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, 12 × 0.
+
+- name: Relationship unknown for a nonstudent aged 15 without a count
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: *toddler, other: {<<: *teen, age: 15}}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # Sibling estimate, 12 × (600 - 3% × 1,500).
+
+- name: Relationship count with an eleven-year gap below the imputation limit
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 3}, other: *age14}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # Retain the estimate, 12 × (600 - 3% × 1,500).
+
+- name: Relationship answer leaves a second child in the grandparent count
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *paid35, child: *minor, other: {<<: *yes49, own_children_in_household: 2}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one remaining child and no work, 12 × 0.
+
+- name: Relationship answer leaves the dependent grandparent outside the family
+  period: 2026-01
+  input: *answered
+  output:
+    ak_ccap_family_member: [true, true, false]  # §4070-4 A.1.
+
+- name: Relationship answer includes the inactive parent aged 21 in the family
+  period: 2026-01
+  input:
+    <<: *answered
+    people: {parent: *profit20, child: {<<: *kid, age: 7}, other: {<<: *dependent, age: 21, is_parent_of_filer_or_spouse: false}}
+  output:
+    ak_ccap_family_member: [true, true, true]  # Both parents and their child.
+
+- name: Relationship count at age 13 keeps the prior estimate with a twelve-year gap
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 1}, other: {<<: *age14, age: 13}}
+  output:
+    ak_child_care_subsidies: 6_660.0000  # 12 × (600 - 3% × 1,500).
+
+- name: Relationship count at age 18 identifies an adult with a twelve-year gap
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 6}, other: {<<: *young, age: 18}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, inactive second parent, 12 × 0.
+
+- name: Relationship answer and parent ID account for the same grown child once
+  period: 2026
+  input:
+    <<: *answered
+    people: {parent: {<<: *paid35, parent_1_id: 3}, child: *minor, other: {<<: *yes49, own_children_in_household: 2}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one remaining child and no work, 12 × 0.

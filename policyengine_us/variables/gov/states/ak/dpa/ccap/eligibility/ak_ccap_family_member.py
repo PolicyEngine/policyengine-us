@@ -52,6 +52,23 @@ def ccap_parent_activity(person, period, business_evidence=True):
     return activity
 
 
+def accounted_children(person, year):
+    """Count the filer or spouse once, even if a parent ID confirms the answer."""
+    linked = linked_child_count(person, year)
+    parent = person("is_parent_of_filer_or_spouse", year)
+    if np.any(parent):
+        filers = person("is_tax_unit_head_or_spouse", year)
+        linked += parent & (linked_child_count(person, year, filers) == 0)
+    return linked
+
+
+def excludes_filer(person, year):
+    """A blank relationship answer leaves the filer as a possible child."""
+    return reported(person, "is_parent_of_filer_or_spouse", year) & ~person(
+        "is_parent_of_filer_or_spouse", year
+    )
+
+
 def possible_inactive_parent(person, period, inactive):
     """Keep the prior activity result if an inactive person could be a co-parent."""
     year = period.this_year
@@ -60,10 +77,8 @@ def possible_inactive_parent(person, period, inactive):
     # An explicit zero or a count fully explained by links rules out
     # another child. A spare count can refer to the child or to the farmer.
     unknown = ~reported(person, "own_children_in_household", year) & (own == 0)
-    spare = own > linked_child_count(person, year)
-    not_filers_parent = reported(
-        person, "is_parent_of_filer_or_spouse", year
-    ) & ~person("is_parent_of_filer_or_spouse", year)
+    spare = own > accounted_children(person, year)
+    not_filers_parent = excludes_filer(person, year)
     candidate = inactive & (((age >= 16) & unknown) | spare)
     if not np.any(candidate):
         return person.filled_array(False)
@@ -115,7 +130,7 @@ def ccap_family(person, period, parameters):
     # §4070-4 A.1 excludes a dependent grandparent whose only counted
     # child is the adult raising the only unlinked minor in the home.
     own = person("own_children_in_household", year)
-    linked = linked_child_count(person, year)
+    linked = accounted_children(person, year)
     grandparent = person.filled_array(False)
     if np.any(adult & (own == 1) & (linked == 1)):
         unlinked = (
@@ -132,6 +147,11 @@ def ccap_family(person, period, parameters):
         )
         grandparent[first[raising & (first >= 0)]] = True
         grandparent[second[raising & (second >= 0)]] = True
+        grandparent |= (
+            person("is_parent_of_filer_or_spouse", year)
+            & person.tax_unit.any(raising)
+            & person.spm_unit.any(raising)
+        )
         grandparent &= (
             adult & (own == 1) & (linked == 1) & person("is_tax_unit_dependent", year)
         )
@@ -173,9 +193,18 @@ def ccap_family(person, period, parameters):
         younger = np.zeros(person.count, dtype=int)
         rows = np.arange(person.count)
         known = where(first >= 0, first, second)
+        not_filers_parent = excludes_filer(person, year)
+        filers = person("is_tax_unit_head_or_spouse", year)
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        # With an explicit count and a negative answer, consider every
+        # younger nonfiler before inferring the other parent of a child in care.
+        count_nonfilers = not_filers_parent & ~role_only & (own > linked)
+        minimum_gap = where(count_nonfilers, 1, PARENT_AGE_GAP)
         for member in group_member_indices(person.household):
-            gap = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-            younger += gap
+            gap = (member >= 0) & (age - age[member] >= minimum_gap)
+            younger += gap & ~(
+                not_filers_parent & filers[member] & (tax_unit == tax_unit[member])
+            )
         candidate = adult & (own >= 1) & (own >= younger)
         inferred = candidate & (own > linked)
         # A minor naming this adult may also belong to the parent in care.
@@ -191,7 +220,8 @@ def ccap_family(person, period, parameters):
                 & child[member]
                 & incomplete[member]
                 & (unit == unit[member])
-                & (age - age[member] >= PARENT_AGE_GAP)
+                & (age - age[member] >= minimum_gap)
+                & ~(not_filers_parent & filers[member] & (tax_unit == tax_unit[member]))
                 & (rows != known[member])
             )
             named |= match
@@ -323,7 +353,7 @@ class ak_ccap_family_member(Variable):
         "If any eligible child lacks an "
         "ID linking them to an adult in the SPM unit, everyone in it counts "
         "except a dependent grandparent whose only child is the adult "
-        "raising the sole unlinked minor and whom that adult names as a parent. "
+        "raising the sole unlinked minor, identified by parent ID or relationship answer. "
         "A child who turns 18 during certification can stay until renewal "
         "when their age at certification is known."
     )

@@ -4,12 +4,14 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     PARENT_AGE_GAP,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as MINOR_PARENT_GAP,
     group_member_indices,
-    linked_child_count,
 )
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
+    accounted_children,
     ccap_family,
     ccap_parent_activity,
+    excludes_filer,
 )
 
 
@@ -38,7 +40,14 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         own = person("own_children_in_household", year)
         unclear = person.filled_array(False)
         if period.start.year >= FIRST_MODELED_YEAR and np.any(own > 0):
-            remaining = own - linked_child_count(person, year)
+            remaining = own - accounted_children(person, year)
+            # A negative answer rules out both filers. A positive answer
+            # already accounts for the sole filer on a single return.
+            skip_filer = excludes_filer(person, year) | (
+                person("is_parent_of_filer_or_spouse", year)
+                & (person.tax_unit.sum(is_head_or_spouse) == 1)
+            )
+            tax_unit = person.tax_unit.reference_entity.members_entity_id
             age = person("age", year)
             first = person("parent_1_id", year)
             second = person("parent_2_id", year)
@@ -49,21 +58,47 @@ class ak_ccap_parent_in_eligible_activity(Variable):
             matches = np.zeros(person.count, dtype=int)
             minors = np.zeros(person.count, dtype=int)
             in_care = person.filled_array(False)
+            named_other_parent = person.filled_array(False)
+            named_id = where(first != 0, first, second)
             for member in group_member_indices(person.household):
                 # A blank slot can belong to this person only once. Do not
                 # impose the usual 15-year gap on a reported relationship.
                 available = (
                     (member >= 0)
                     & (age > age[member])
+                    & ~(
+                        skip_filer
+                        & is_head_or_spouse[member]
+                        & (tax_unit == tax_unit[member])
+                    )
                     & ((first[member] == 0) | (second[member] == 0))
                     & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
                 )
                 match = eligible[member] & (unit == unit[member])
                 in_care |= available & match
+                named_other_parent |= (
+                    available
+                    & match
+                    & (named_id[member] != 0)
+                    & (named_id[member] != first)
+                    & (named_id[member] != second)
+                    & (age - age[member] >= MINOR_PARENT_GAP)
+                )
                 matches += available & match
                 other += available & ~match
                 minors += available & ~match & (age[member] < 18)
             by_count = (age >= 18) & in_care & (remaining > other)
+            # §4070-4 A.2.e: distinguish a minor co-parent from the
+            # working parent's own child. A blank count proves nothing.
+            by_count |= (
+                (age >= 14)
+                & (age < 18)
+                & settled
+                & ~person("is_in_k12_school", year)
+                & named_other_parent
+                & (remaining == 1)
+                & (matches + other == 1)
+            )
             covers = remaining >= matches + other
             # Two adults less than 15 years apart who each count one child share
             # the sole unlinked minor. With a larger gap the younger can be the
