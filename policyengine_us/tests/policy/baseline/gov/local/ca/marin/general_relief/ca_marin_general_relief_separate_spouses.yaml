@@ -384,3 +384,92 @@
   # 12 gives $386.99, $387 and $387.01. Only the first passes alone.
   output:
     ca_marin_general_relief_liquid_asset_eligible: {2026-01: [true, false, false]}
+
+- name: One return - an undocumented parent and adult child each save $300
+  period: 2026
+  input: &mixed_status
+    <<: *parent
+    people:
+      a: &barred {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 300}
+      b: &applicant {age: 25, immigration_status: CITIZEN, bank_account_assets: 300}
+  # Sections 4.4, 4.6 and 4.7.3. Only the child applies, with $300
+  # below $400. Six months at $387 give $2,322.
+  output: &child_grant {ca_marin_general_relief: 2322.0000}
+
+- name: One return - an undocumented parent and adult child in 2025
+  period: 2025
+  input: *mixed_status
+  # From July, $300 <= $400 leaves July through December at 6 x $387.
+  output: *child_grant
+
+- name: One return - the undocumented parent owns all the savings
+  period: 2026
+  input:
+    <<: *mixed_status
+    people:
+      a: {<<: *barred, bank_account_assets: 700}
+      b: &no_assets {<<: *applicant, bank_account_assets: 0}
+  # Sections 4.6 and 4.7.3. The child has $0 and gets 6 x $387.
+  output: *child_grant
+
+- name: One return - the undocumented parent owns all the property
+  period: 2026
+  input:
+    <<: *mixed_status
+    people:
+      a: {<<: *barred, bank_account_assets: 0, personal_property: 700}
+      b: *no_assets
+  # Sections 4.6 and 4.7.2. The child has $0 and gets 6 x $387.
+  output: *child_grant
+
+- name: One return - two eligible applicants each save $350
+  period: 2026
+  input:
+    <<: *mixed_status
+    people:
+      a: {<<: *barred, immigration_status: CITIZEN, bank_account_assets: 350}
+      b: {<<: *applicant, bank_account_assets: 350}
+  # Sections 4.6 and 4.7.3. Each passes $350 <= $400, so 2 x 6 x $387.
+  output:
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+    ca_marin_general_relief: 4644.0000
+
+- name: One return - both spouses report separation from January
+  period: 2026
+  input:
+    <<: *split
+    people:
+      a: {<<: *pension, survivor_benefits: 3600}
+      b: *balance
+  # Sections 4.6.2 and 4.7.3. B exceeds $400. A gets
+  # 6 x ($387 - $3,600 / 12) = $522 from January through June.
+  output:
+    ca_marin_general_relief_separate_spouses: {2026-01: true}
+    ca_marin_general_relief: 522.0000
+
+- name: One return - a barred parent does not affect another family
+  period: 2026
+  input:
+    people:
+      a: *barred
+      b: *applicant
+      c: {<<: *barred, immigration_status: CITIZEN}
+      d: *applicant
+    households:
+      first: *walk
+      second: {<<: *walk, members: [c, d]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units: *returns
+    families: *returns
+    spm_units: *returns
+  # Sections 4.4, 4.6 and 4.7.3. Each applicant has $300 <= $400.
+  # One receives 6 x $387 in the first home, two receive it in the second.
+  output:
+    ca_marin_general_relief_separate_spouses: {2026-01: [false, true]}
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: [800.0000, 400.0000]}
+    ca_marin_general_relief_personal_property_limit: {2026-01: [1200.0000, 600.0000]}
+    ca_marin_general_relief: [2322.0000, 4644.0000]

@@ -35,8 +35,9 @@ def separate_applicants(spm_unit, period, parameters):
     july = spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
     decree = spm_unit.any(person("is_separated_under_decree", year))
     confirmed = spm_unit.all(person("is_separated", year)) | decree
-    # Section 4.6.2 treats a decree as separation throughout the year.
-    apart = where(july & ~decree, period.start.month >= 7, confirmed)
+    # Under section 4.6.2, confirmed separation applies all year even
+    # when the six-month indicator is also true.
+    apart = confirmed | (july & (period.start.month >= 7))
     inferred = ~spm_unit.any(tax("tax_unit_roles_supplied", year))
     filers = spm_unit.all(person("is_tax_unit_head_or_spouse", year))
     return (

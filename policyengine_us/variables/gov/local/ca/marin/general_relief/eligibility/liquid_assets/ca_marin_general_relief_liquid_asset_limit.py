@@ -14,8 +14,10 @@ def has_married_case(spm_unit, period, parameters):
     receive $6,138 instead of $3,816. Separate filers with another
     applicant still face the single limit even if the spouses own it.
     For two spouses alone on one return, the savings test checks
-    individual balances from July when they report six months apart,
-    or all year for reported separation without return roles.
+    individual balances all year if both report separation or one has
+    a decree. The six-month indicator alone starts checks in July.
+    With no supplied roles, one report also triggers checks all year
+    when the six-month indicator is false.
     """
     person = spm_unit.members
     year = period.this_year
@@ -25,9 +27,7 @@ def has_married_case(spm_unit, period, parameters):
     july = person.tax_unit("eitc_spouses_lived_apart_last_six_months", year)
     separated = person("is_separated", year)
     confirmed = marital_unit.all(separated)
-    apart_all_year = marital_unit("marital_unit_lived_apart", year) | (
-        separated & ~(confirmed & july)
-    )
+    apart_all_year = marital_unit("marital_unit_lived_apart", year) | separated
     in_custody = person("is_incarcerated", period)
     decree = person("is_separated_under_decree", year)
     apart = apart_all_year | decree | in_custody
