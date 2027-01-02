@@ -6,6 +6,7 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -33,7 +34,8 @@ def family_parents(person, year, child):
 
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
-    incomplete = unit.any(child & ((first == 0) | (second == 0) | (first == second)))
+    open_slot = (first == 0) | (second == 0) | (first == second)
+    incomplete = unit.any(child & open_slot)
     # A filled slot may name a stepparent. Subtract every known child
     # at home (including grown children and links in another unit).
     # Even one remaining child can establish parenthood in this unit.
@@ -42,10 +44,23 @@ def family_parents(person, year, child):
     )
     available = unit.sum(child) - linked
     resident = unit.any(linked > 0)
-    inferred = resident & (remaining > 0) & (remaining <= available)
+    # own_children_in_household counts children living at home. A count
+    # above the possible grown children must include a minor.
+    age = person("age", year)
+    person_id = person("person_id", year)
+    grown = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        grown += (
+            (member >= 0)
+            & ~(child[member] & (units[member] == units))
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & open_slot[member]
+            & (first[member] != person_id)
+            & (second[member] != person_id)
+        )
+    inferred = resident & (remaining > 0) & (remaining <= available + grown)
 
     # Without a resident link, retain the count-only caretaker rule.
-    age = person("age", year)
     youngest = unit.min(where(child, np.inf, age))
     count_only = (
         ~resident

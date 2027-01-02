@@ -1,0 +1,127 @@
+# R986-200-205, 238–239 and DWS Table 1. Counts include grown children.
+- name: A working parent reports one minor and an unlinked grown child
+  period: 2026
+  input: &one_minor
+    people: &family
+      p: &parent {age: 40, person_id: 1, own_children_in_household: 1}
+      s: {age: 41, person_id: 2, own_children_in_household: 0}
+      w: &worker {age: 40, person_id: 3, own_children_in_household: 2, employment_income: 24000}
+      g: &grown {age: 20, person_id: 4, own_children_in_household: 0}
+      c: &minor {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units: &marriages
+      pair: {members: [p, s]}
+      worker: {members: [w]}
+      grown: {members: [g]}
+      child: {members: [c]}
+    tax_units: &returns
+      pair: {members: [p, s, c]}
+      worker: {members: [w]}
+      grown: {members: [g]}
+    spm_units:
+      family: {members: [p, s, w, g, c]}
+    households:
+      home: {members: [p, s, w, g, c], state_code: UT}
+  output:
+    # 24000 / 12 - 100 = 1900 exceeds the four-person limit of 665.
+    ut_fep: 0.0000
+
+- name: A working parent reports two minors and an unlinked grown child
+  period: 2026
+  input:
+    people:
+      <<: *family
+      p: {<<: *parent, own_children_in_household: 2}
+      w: {<<: *worker, own_children_in_household: 3}
+      d: {<<: *minor, age: 9, person_id: 6}
+    marital_units:
+      <<: *marriages
+      second: {members: [d]}
+    tax_units:
+      <<: *returns
+      pair: {members: [p, s, c, d]}
+    spm_units:
+      family: {members: [p, s, w, g, c, d]}
+    households:
+      home: {members: [p, s, w, g, c, d], state_code: UT}
+  output:
+    # 24000 / 12 - 100 = 1900 exceeds the five-person limit of 757.
+    ut_fep: 0.0000
+
+- name: Three adults and one minor remain when the grown child is excluded
+  period: 2026
+  input:
+    <<: *one_minor
+    people:
+      <<: *family
+      w: {<<: *worker, employment_income: 0}
+  output:
+    ut_fep: 9300.0000  # 12 * (775 - 0)
+
+- name: The grown child names the worker leaving one minor in the count
+  period: 2026
+  input:
+    <<: *one_minor
+    people:
+      <<: *family
+      g: {<<: *grown, parent_1_id: 3}
+  output:
+    ut_fep: 0.0000  # 24000 / 12 - 100 = 1900 > 665
+
+- name: A count of one still allows the worker to be the minor's parent
+  period: 2026
+  input:
+    <<: *one_minor
+    people:
+      <<: *family
+      w: {<<: *worker, own_children_in_household: 1}
+  output:
+    ut_fep: 0.0000  # 24000 / 12 - 100 = 1900 > 665
+
+- name: A third reported child cannot be explained by one minor and one adult
+  period: 2026
+  input:
+    <<: *one_minor
+    people:
+      <<: *family
+      w: {<<: *worker, own_children_in_household: 3}
+  output:
+    ut_fep: 7944.0000  # 12 * 662 without the worker or grown child
+
+- name: Grown children eleven twelve and thirteen years younger in separate homes
+  period: 2026
+  input:
+    people:
+      p: *parent
+      w: *worker
+      g: {<<: *grown, age: 29}
+      c: *minor
+      q: *parent
+      x: *worker
+      h: {<<: *grown, age: 28, parent_1_id: 99, parent_2_id: 99}
+      d: *minor
+      r: *parent
+      y: *worker
+      i: {<<: *grown, age: 27}
+      e: *minor
+    tax_units:
+      a: {members: [p, c]}
+      b: {members: [q, d]}
+      f: {members: [r, e]}
+      w: {members: [w]}
+      x: {members: [x]}
+      y: {members: [y]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+    spm_units:
+      a: {members: [p, w, g, c]}
+      b: {members: [q, x, h, d]}
+      f: {members: [r, y, i, e]}
+    households:
+      a: {members: [p, w, g, c], state_code: UT}
+      b: {members: [q, x, h, d], state_code: UT}
+      f: {members: [r, y, i, e], state_code: UT}
+  output:
+    # Only gaps >= 12 explain the second child. 12 * 531 without wages,
+    # otherwise 24000 / 12 - 100 = 1900 > 568.
+    ut_fep: [6372.0000, 0.0000, 0.0000]
