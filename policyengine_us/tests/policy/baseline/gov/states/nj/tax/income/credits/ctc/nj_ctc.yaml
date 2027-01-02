@@ -950,3 +950,462 @@
         state_code: NJ
   output:
     nj_ctc: 200
+
+- name: 2025 filer with one child and $0 of taxable income gets $1,000
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_000
+
+- name: 2025 filer with one child and $30,000 of taxable income gets $1,000
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_000
+
+- name: 2025 filer with one child and $30,000.01 of taxable income gets $800
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000.01
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 800
+
+- name: 2025 filer with one child and $40,000 of taxable income gets $800
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 40_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 800
+
+- name: 2025 filer with one child and $40,000.01 of taxable income gets $600
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 40_000.01
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 600
+
+- name: 2025 filer with one child and $50,000 of taxable income gets $600
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 50_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 600
+
+- name: 2025 filer with one child and $50,000.01 of taxable income gets $400
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 50_000.01
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 400
+
+- name: 2025 filer with one child and $60,000 of taxable income gets $400
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 60_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 400
+
+- name: 2025 filer with one child and $60,000.01 of taxable income gets $200
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 60_000.01
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 200
+
+- name: 2025 filer with one child and $80,000 of taxable income gets $200
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 200
+
+- name: 2025 filer with one child and $80,000.01 of taxable income gets $0
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000.01
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 0
+
+- name: 2026 filer with one child and $30,000 of taxable income gets $1,250
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_250
+
+- name: 2026 filer with one child and $40,000 of taxable income gets $1,000
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 40_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 1_000
+
+- name: 2026 filer with one child and $50,000 of taxable income gets $750
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 50_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 750
+
+- name: 2026 filer with one child and $60,000 of taxable income gets $500
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 60_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 500
+
+- name: 2026 filer with one child and $80,000 of taxable income gets $250
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 250
+
+- name: 2022 filer with one child and $30,000 of taxable income gets $500
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 500
+
+- name: 2022 filer with one child and $80,000 of taxable income gets $100
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    nj_ctc: 100
+
+- name: 2029 filers at each income limit and one cent over $80,000, in one simulation
+  period: 2029
+  input:
+    people:
+      parent_1:
+        age: 35
+      child_1:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_2:
+        age: 35
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_3:
+        age: 35
+      child_3:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_4:
+        age: 35
+      child_4:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_5:
+        age: 35
+      child_5:
+        age: 5
+        is_tax_unit_dependent: true
+      parent_6:
+        age: 35
+      child_6:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit_1:
+        members: [parent_1, child_1]
+        nj_ctc_eligible: true
+        nj_taxable_income: 30_000
+      tax_unit_2:
+        members: [parent_2, child_2]
+        nj_ctc_eligible: true
+        nj_taxable_income: 40_000
+      tax_unit_3:
+        members: [parent_3, child_3]
+        nj_ctc_eligible: true
+        nj_taxable_income: 50_000
+      tax_unit_4:
+        members: [parent_4, child_4]
+        nj_ctc_eligible: true
+        nj_taxable_income: 60_000
+      tax_unit_5:
+        members: [parent_5, child_5]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000
+      tax_unit_6:
+        members: [parent_6, child_6]
+        nj_ctc_eligible: true
+        nj_taxable_income: 80_000.01
+    households:
+      household_1:
+        members: [parent_1, child_1]
+        state_code: NJ
+      household_2:
+        members: [parent_2, child_2]
+        state_code: NJ
+      household_3:
+        members: [parent_3, child_3]
+        state_code: NJ
+      household_4:
+        members: [parent_4, child_4]
+        state_code: NJ
+      household_5:
+        members: [parent_5, child_5]
+        state_code: NJ
+      household_6:
+        members: [parent_6, child_6]
+        state_code: NJ
+  output:
+    nj_ctc: [1_000, 800, 600, 400, 200, 0]
