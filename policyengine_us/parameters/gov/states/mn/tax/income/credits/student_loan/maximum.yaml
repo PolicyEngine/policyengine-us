@@ -1,0 +1,10 @@
+description: Minnesota limits the student loan credit to this amount per eligible individual.
+values:
+  2017-01-01: 500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota maximum student loan credit per person
+  reference:
+    - title: Minnesota Statutes 290.0682, subd. 2(b)(4)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.2

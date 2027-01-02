@@ -2,6 +2,9 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
 )
@@ -65,18 +68,24 @@ def _is_unit_caretaker(person, period):
 
 
 def _is_minor_for_pupil_wages(person, period, parameters):
-    """Keep the yearly child test and include the month of the 18th birthday."""
+    """Use the age on the first day when the 18th birthday is known."""
     year = period.this_year
     minor = person("is_child", year)
     if period.start < instant("2010-07-01"):
         return minor
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     # DSHS Income - Special Types uses age on the first day of the month.
+    birthday_on_first = (
+        person("social_security_birth_month", year) == period.start.month
+    ) & (person("social_security_birth_day", year) == 1)
     return minor | (
         (person("age", year) == p.non_student)
         & (
             (person("age_in_month", period) < p.non_student)
-            | (person("age_in_month", period.last_month) < p.non_student)
+            | (
+                ~birthday_on_first
+                & (person("age_in_month", period.last_month) < p.non_student)
+            )
         )
     )
 
@@ -94,6 +103,10 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
     age = person("age", year)
     is_minor = _is_minor_for_pupil_wages(person, period, parameters)
     full_time_student = person("is_full_time_student", year)
+    # An entry for somebody else stores false for this student.
+    not_entered = has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    ) and ~entered_by_person(person, "is_full_time_student", year)
     # Read is_in_k12_school unconditionally for dependency tracking, but
     # only treat it as an independent enrollment signal when explicitly
     # supplied or reformed (so its age 5-17 default does not override an
@@ -123,7 +136,7 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
     secondary_student_under_max_age = (
         (age < p.student_secondary_max_age)
         & person("is_in_secondary_school", year)
-        & full_time_student
+        & (full_time_student | not_entered)
         & ~person("wa_tanf_attends_school_part_time", year)
     )
     return (enrolled_minor | secondary_student_under_max_age) & ~_is_unit_caretaker(
@@ -188,6 +201,9 @@ class wa_tanf_student_earnings_exempt(Variable):
     documentation = (
         "A pupil's wages stay out through the month of the 18th birthday. "
         "Enter monthly_age for that month and the month before to show it. "
+        "If social_security_birth_month and social_security_birth_day show a "
+        "birthday on the first, they count from that month. At 18 they still "
+        "stay out while the pupil is in secondary school full time. "
         "The wages of a student of 19 or 20 stay out next to a younger sibling. "
         "They count when a child in the family could be the student's own: one who "
         "is at least 15 years younger. To show that the two are siblings, enter "

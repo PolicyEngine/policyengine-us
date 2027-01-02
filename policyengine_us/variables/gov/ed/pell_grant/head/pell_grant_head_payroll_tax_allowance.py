@@ -36,7 +36,7 @@ class pell_grant_head_payroll_tax_allowance(Variable):
 
         def amount(year):
             payroll = parameters(year).gov.irs.payroll
-            earnings = max_(0, filers_earned_income(tax_unit, period, year))
+            earnings = max_(0, filers_earned_income(tax_unit, period, year, parameters))
             filing_status = tax_unit("filing_status", year)
             additional_medicare_threshold = payroll.medicare.additional.exclusion[
                 filing_status

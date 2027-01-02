@@ -1,7 +1,20 @@
 description: North Dakota counts these income sources under the Renter's Refund program.
 values:
+  # Leave out the three taxable amounts because no pre-2025 statutory text has been reviewed.
+  2015-01-01:
+    - market_income
+    - social_security
+    - total_unemployment_compensation
+    - general_assistance
+    - ssi
+    - tanf
   2025-01-01:
     - market_income
+    # These taxable amounts are outside market_income. Debt relief excludes
+    # cancellations exempt under IRC 108, including qualifying insolvency.
+    - debt_relief
+    - salt_refund_income
+    - taxable_roth_conversions
     - social_security
     - total_unemployment_compensation
     # NDCC 57-02-08.1(5)(c) counts "any county, state, or federal public

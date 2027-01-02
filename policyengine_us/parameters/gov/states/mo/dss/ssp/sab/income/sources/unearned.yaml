@@ -8,10 +8,10 @@ values:
   # Aid and Attendance portion (§ 0410.015.15) is not separable. Rent from
   # property the claimant actively manages is earned income under 13 CSR
   # 40-2.050(1)(C) but is counted here as unearned. Military retirement
-  # is listed separately because pension_income excludes it. Partnership
-  # and S corporation income is counted here as a passive return on
-  # investment; an active owner's share is earned income under 13 CSR
-  # 40-2.050(1), where the $85-plus-half exemption would apply instead.
+  # is listed separately because pension_income excludes it. Under 13 CSR
+  # 40-2.050(1), an active owner's share is earned. mo_sab_countable_income
+  # moves partnership profit identified by positive self-employment earnings
+  # to earned income. The balance and S corporation income remain unearned.
   1974-01-01:
     - pension_income
     - military_retirement_income

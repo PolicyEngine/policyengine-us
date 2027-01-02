@@ -1,0 +1,106 @@
+# GA 9-2-4.1, 9-2-4.31 and 9-5-0.11. Pay three countable months
+# plus each person's own exempt months at $336 per single adult.
+- name: June only beside a full year in a separate home
+  period: 2025
+  input: &separate
+    people:
+      a: &june
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {2025-06: true}
+      b: &year
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {2025: true}
+    households:
+      one: &home {members: [a], state_code: CA, county_fips: "06001"}
+      two: {<<: *home, members: [b]}
+    spm_units: &units
+      one: {members: [a]}
+      two: {members: [b]}
+    marital_units: *units
+    tax_units: *units
+    families: *units
+  # January through March plus June = 4 x $336. All year = 12 x $336.
+  output: {ca_ala_general_assistance: [1344.0000, 4032.0000]}
+
+- name: Full year first and June only second
+  period: 2025
+  input:
+    <<: *separate
+    people: {a: *year, b: *june}
+  # 12 x $336 and 4 x $336.
+  output: {ca_ala_general_assistance: [4032.0000, 1344.0000]}
+
+- name: Two single adults share a home and an SPM unit
+  period: 2025
+  input:
+    <<: *separate
+    households:
+      shared: {<<: *home, members: [a, b]}
+    spm_units:
+      shared: {members: [a, b]}
+  # Separate marital units receive $1,344 + $4,032.
+  output: {ca_ala_general_assistance: 5376.0000}
+
+- name: June overrides a yearly exemption for one month
+  period: 2025
+  input: &single
+    households: {one: *home}
+    people:
+      a:
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {2025: true, 2025-06: false}
+  # Eleven exempt months plus June, the first countable month = 12 x $336.
+  output:
+    ca_ala_general_assistance_exempt_from_time_limit: {2025-06: false, 2025-07: true}
+    ca_ala_general_assistance: 4032.0000
+
+- name: June only in isolation
+  period: 2025
+  input: {<<: *single, people: {a: *june}}
+  # January through March and June = 4 x $336.
+  output: {ca_ala_general_assistance: 1344.0000}
+
+- name: Full year in isolation
+  period: 2025
+  input: {<<: *single, people: {a: *year}}
+  # 12 x $336.
+  output: {ca_ala_general_assistance: 4032.0000}
+
+- name: An adult with no entry beside both June and yearly entries
+  period: 2025
+  input:
+    people: {a: *june, b: *year, c: {age: 35}}
+    households:
+      one: *home
+      two: {<<: *home, members: [b]}
+      three: {<<: *home, members: [c]}
+    spm_units: &three
+      <<: *units
+      three: {members: [c]}
+    marital_units: *three
+    tax_units: *three
+    families: *three
+  # 4, 12 and 3 months respectively at $336 each.
+  output: {ca_ala_general_assistance: [1344.0000, 4032.0000, 1008.0000]}
+
+- name: Explicit false for the year
+  period: 2025
+  input:
+    <<: *single
+    people:
+      a:
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {2025: false}
+  # January through March = 3 x $336.
+  output: {ca_ala_general_assistance: 1008.0000}
+
+- name: Three consecutive exempt months after the limit
+  period: 2025
+  input:
+    <<: *single
+    people:
+      a:
+        age: 35
+        ca_ala_general_assistance_unable_to_work: {2025-04: true, 2025-05: true, 2025-06: true}
+  # January through March plus April through June = 6 x $336.
+  output: {ca_ala_general_assistance: 2016.0000}
