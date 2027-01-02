@@ -1,3 +1,13 @@
+## [2.306.81] - 2027-01-02
+
+### Fixed
+
+- Missouri's Supplemental Nursing Care now counts wages in the month they are received if a resident enters all twelve months of wages within $1 of the annual total and enters SSI for each month or zero for the year. A Level I residential care facility resident paying $1,320 a month with zero SSI and monthly wages of $1,500 from January through June and $900 from July through December receives $1,236 a year instead of $2,040. A positive yearly SSI entry leaves payments unchanged, and so does a simulation that doesn't keep each person's own entries.
+- Round Tennessee child care assistance's monthly income and income limit to the nearest cent before comparing them, so a family exactly at the limit qualifies.
+  Apply the work requirement to parents identified by their child's parent IDs even when claimed as dependents in the same assistance unit.
+  An adult entered as the household's spouse or unmarried partner no longer counts as a second spouse of a married youth, so a parent at home counts as the youth's caretaker.
+
+
 ## [2.306.80] - 2027-01-02
 
 ### Fixed
