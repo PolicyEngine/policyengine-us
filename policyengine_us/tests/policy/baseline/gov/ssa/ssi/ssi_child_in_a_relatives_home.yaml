@@ -496,3 +496,86 @@
     # Both parents belong to the five-year-old. Under 416.1131 the
     # unrelated recipient gets 12 x 994 x 2/3 = 7952.
     ssi: [0.0000, 0.0000, 0.0000, 7_952.0000]
+
+- name: Return counts - a ward on the grandmother's return leaves the mother's count intact
+  period: 2026
+  input: &ward_home
+    people: &ward_people
+      grandmother: {age: 60, employment_income: 20_000}
+      ward: {age: 5}
+      mother: &reporting_mother {age: 35, employment_income: 75_000, own_children_in_household: 1}
+      child: &supported_child
+        age: 10
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &ward_singles
+      grandmother: {members: [grandmother]}
+      ward: {members: [ward]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units: &ward_returns
+      grandmother: {members: [grandmother, ward]}
+      mother: {members: [mother, child]}
+    households:
+      home: {members: [grandmother, ward, mother, child], state_code: TX}
+  output:
+    # 416.1148(a) and 416.1165 apply together. (6250 - 85)/2 - 994 - 20
+    # = 2068.50 exceeds the reduced rate of 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the mother earns 48000 and reports her only child
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, employment_income: 48_000}
+  output:
+    # (4000 - 85)/2 - 994 - 20 = 943.50 exceeds 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the mother earns 30000 and reports her only child
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, employment_income: 30_000}
+  output:
+    # (2500 - 85)/2 - 994 - 20 = 193.50. 12 x (994 x 2/3 - 193.50) = 5630.
+    ssi: [0.0000, 0.0000, 0.0000, 5_630.0000]
+
+- name: Return counts - the mother reports both children on her return
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, own_children_in_household: 2}
+      sibling: {age: 6}
+    marital_units:
+      <<: *ward_singles
+      sibling: {members: [sibling]}
+    tax_units:
+      <<: *ward_returns
+      mother: {members: [mother, child, sibling]}
+    households:
+      home: {members: [grandmother, ward, mother, child, sibling], state_code: TX}
+  output:
+    # After the sibling allocation (6250 - 497 - 85)/2 - 994 - 20 = 1820 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the ward names two absent parents
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      grandmother: {age: 60, person_id: 1, employment_income: 20_000}
+      ward: {age: 5, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      mother: {<<: *reporting_mother, person_id: 3}
+      child: {<<: *supported_child, person_id: 4}
+  output:
+    # The ward uses no place on the mother's return. 2068.50 still exceeds 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]

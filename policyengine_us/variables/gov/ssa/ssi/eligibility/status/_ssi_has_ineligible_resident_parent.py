@@ -30,9 +30,16 @@ def _ssi_resident_parent_status(person, period):
     home = person.household
     linked = has_parent_ids(person, year)
     only_away = away & (home.sum(away) == 1)
-    # Without links, keep the residence estimate for one extra child.
+    # An extra child on another return doesn't use this return's count.
     if not np.any(linked):
-        guest = only_away & (home.sum(child) == home.sum(counts * ~child) + 1)
+        extra_on_return = person.tax_unit.sum(child) > person.tax_unit.sum(
+            counts * ~child
+        )
+        guest = (
+            only_away
+            & extra_on_return
+            & (home.sum(child) == home.sum(counts * ~child) + 1)
+        )
         return fallback & ~guest, np.zeros_like(child)
 
     spouse = _ssi_spouse_index(person, year)
@@ -58,7 +65,13 @@ def _ssi_resident_parent_status(person, period):
     # A single absent ID still leaves an open slot. Use it as evidence
     # of a guest only when the other children exhaust the counts.
     exhausted = ~unaccounted & home.any(child & has_parent)
-    guest = only_away & unmatched & one_extra & (~linked | exhausted)
+    guest = (
+        only_away
+        & unmatched
+        & one_extra
+        & (~linked | exhausted)
+        & (person.tax_unit.sum(unmatched) > person.tax_unit.sum(remaining))
+    )
     # Two absent IDs can name an absent parent and stepparent. They cannot
     # exclude a resident whose reported children require this child.
     required = home.any(remaining >= unmatched_count)
