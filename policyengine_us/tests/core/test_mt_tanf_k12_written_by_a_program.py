@@ -1,9 +1,7 @@
 """A K-12 entry that a program writes after the households were built.
 
-No household enters is_in_k12_school, so the written array holds for everybody
-in Montana TANF. Beside a household's own entry, students without one keep the
-assumption of school from 5 to 17. A parent and a student get $575 a month in
-2026.
+A later array answers for every person, even when a household originally
+entered is_in_k12_school. A parent and a student get $575 a month in 2026.
 """
 
 import numpy as np
@@ -17,6 +15,21 @@ LEAVES = {
     f"2026-{m:02}": "FULL_TIME_HIGH_SCHOOL" if m < 9 else "NONE" for m in range(1, 13)
 }
 STUDENTS = {
+    "pupil": {"age": 10, "is_in_k12_school": True},
+    # Annual age alone would put both leavers outside the K-12 default.
+    "January leaver": {
+        "age": 18,
+        "monthly_age": {**dict.fromkeys(JULY, 18), "2026-01": 17},
+        "mt_tanf_school_attendance": {
+            **dict.fromkeys(JULY, "NONE"),
+            "2026-01": "FULL_TIME_HIGH_SCHOOL",
+        },
+    },
+    "August leaver": {
+        "age": 18,
+        "monthly_age": JULY,
+        "mt_tanf_school_attendance": LEAVES,
+    },
     # Already 18, in full-time high school until August.
     "leaver of 18": {"age": 18, "mt_tanf_school_attendance": LEAVES},
     # 18 in July, equivalent training from September.
@@ -82,3 +95,20 @@ def test_a_written_array_holds_for_each_home(order):
     homes = [("leaver of 18", True, 4_600), ("trainee from September", False, 6_900)]
     names, written, expected = zip(*homes[::order])
     np.testing.assert_allclose(grants(names, written), expected)
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_later_array_beside_an_original_school_entry(order):
+    # ARM 37.78.103(35) and TANF 001, two people without income.
+    homes = [
+        # Under 18 through January only, then out of school: 1 x $575.
+        ("January leaver", True, 575.0000),
+        # Under 18 through June, still in school July and August: 8 x $575.
+        ("August leaver", True, 4_600.0000),
+        # Full-time equivalent training after August: 12 x $575.
+        ("trainee from September", False, 6_900.0000),
+        # The original pupil is under 18 all year: 12 x $575.
+        ("pupil", True, 6_900.0000),
+    ]
+    names, written, expected = zip(*homes[::order])
+    np.testing.assert_array_equal(grants(names, written).astype(np.float64), expected)

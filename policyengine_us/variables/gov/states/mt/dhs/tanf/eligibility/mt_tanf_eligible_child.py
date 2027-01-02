@@ -118,14 +118,19 @@ class mt_tanf_eligible_child(Variable):
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        # An entry for one person leaves a stored false for everybody without one.
-        # Give them the assumption of is_in_k12_school back: school from 5 to 17.
-        # It fails where the student's own months all show no school. An array
-        # that a program writes without any entry counts for everybody.
+        # A later array answers for every row, including false values that
+        # look just like the padding beside an original household entry.
         k12 = "is_in_k12_school"
         in_k12 = person(k12, year)
-        k12_entered = reported(person, k12, year)
-        if k12_entered.any() or not has_input_for_period(person.simulation, k12, year):
+        simulation = person.simulation
+        writes = getattr(simulation.get_holder(k12), "_ltss_set_inputs", ())
+        if (simulation.branch_name, year) in writes:
+            k12_entered = person.filled_array(True)
+        else:
+            k12_entered = reported(person, k12, year)
+        # Assume school from 5 to 17 only for blanks, unless all months
+        # explicitly show no school.
+        if not k12_entered.all():
             years_old = person("age", year)
             no_school = person.filled_array(True)
             for month in year.get_subperiods(MONTH):
