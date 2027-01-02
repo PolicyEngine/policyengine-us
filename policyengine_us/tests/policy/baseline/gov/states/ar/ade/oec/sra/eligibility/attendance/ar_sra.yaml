@@ -1,0 +1,124 @@
+- &case
+  name: Three weekly days for an eligible pupil and paid care in another home
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &homes
+    people: &people
+      parent: &parent
+        age: 40
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 55_000
+        weekly_hours_worked: 35
+        immigration_status: CITIZEN
+      toddler: &toddler
+        <<: &child
+          parent_1_id: 1
+          is_tax_unit_dependent: true
+          immigration_status: CITIZEN
+          childcare_hours_per_day: 8
+          pre_subsidy_childcare_expenses: 12_000
+        age: 2
+        person_id: 2
+        childcare_attending_days_per_month: 22
+      pupil: &weekly
+        <<: &pupil
+          <<: *child
+          person_id: 3
+          age: 18
+          own_children_in_household: 0
+          is_disabled: true
+          is_full_time_college_student: true
+        childcare_days_per_week: 3
+      mother: {<<: *parent, person_id: 4}
+      younger: {<<: *toddler, person_id: 5, parent_1_id: 4}
+      older: &paid {<<: *pupil, person_id: 6, parent_1_id: 4}
+    tax_units: &units
+      one: {members: [parent, toddler, pupil]}
+      two: {members: [mother, younger, older]}
+    spm_units: *units
+    households:
+      one: {members: [parent, toddler, pupil], state_code: AR, county_str: PULASKI_COUNTY_AR}
+      two: {members: [mother, younger, older], state_code: AR, county_str: PULASKI_COUNTY_AR}
+  # FSU §§4.1, 5.6.1: 55,000 is below .85 x 90,280 x .84 = 64,459.92.
+  # Statewide full-time rates and CCDF §3.1.1: 35 x 22 x 12 - .04 x 55,000
+  # = 7,040, plus 28 x 3 x 52 = 4,368 or 28 x 22 x 12 = 7,392.
+  output: {ar_sra: [11408.0000, 14432.0000]}
+
+- <<: *case
+  name: Explicit zero and one monthly day override weekly or paid care
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      pupil: {<<: *weekly, childcare_attending_days_per_month: 0}
+      older: {<<: *paid, childcare_attending_days_per_month: 1}
+  # No care leaves 55,000 above .85 x 90,280 x .68 = 52,181.84.
+  # One day retains the pupil and adds 28 x 12 to 7,040.
+  output: {ar_sra: [0.0000, 7376.0000]}
+
+- <<: *case
+  name: Weekly hours establish attendance for a pupil and a toddler
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      pupil: {<<: *pupil, childcare_hours_per_week: 24}
+      younger: {<<: *child, age: 2, person_id: 5, parent_1_id: 4, childcare_hours_per_week: 24}
+  # 24 / 8 = 3 days a week. 7,040 + 28 x 156 or
+  # 35 x 156 + 28 x 264 - .04 x 55,000.
+  output: {ar_sra: [11408.0000, 10652.0000]}
+
+- <<: *case
+  name: Weekly care just below and above the last year of extended eligibility
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      pupil: {<<: *weekly, age: 17}
+      older: {<<: *paid, age: 19, childcare_days_per_week: 3}
+  # FSU §5.6.1: at 17 add 28 x 156 to 7,040. At 19 the pupil
+  # no longer qualifies and 55,000 exceeds the two-person limit.
+  output: {ar_sra: [11408.0000, 0.0000]}
+
+- <<: *case
+  name: Separate assessment of a student and her working father
+  input: &family
+    people:
+      student: &student {age: 30, person_id: 1, parent_1_id: 3, is_full_time_college_student: true, immigration_status: CITIZEN}
+      child: *toddler
+      grandfather: &adult {age: 62, person_id: 3, weekly_hours_worked: 35, employment_income: 90_000}
+    tax_units:
+      family: {members: [student, child]}
+      other: {members: [grandfather]}
+    spm_units:
+      one: {members: [student, child, grandfather]}
+    households:
+      one: {members: [student, child, grandfather], state_code: AR, county_str: PULASKI_COUNTY_AR}
+  # FSU §4.1 permits separate groups. 35 x 22 x 12 with no copay.
+  # Joint assessment would give zero because 90,000 exceeds 64,459.92.
+  output: &separate {ar_sra: 9240.0000}
+
+- <<: *case
+  name: Separate assessment with an inactive adult
+  input:
+    <<: *family
+    people:
+      student: *student
+      child: *toddler
+      grandfather: {age: 62, person_id: 3}
+  # Full-time study qualifies for 35 x 264. Jointly the inactive adult
+  # fails the activity test, leaving zero.
+  output: *separate
+
+- <<: *case
+  name: Separate assessment with combined wages of 59000
+  input:
+    <<: *family
+    people:
+      student: {<<: *student, employment_income: 20_000, weekly_hours_worked: 35}
+      child: *toddler
+      grandfather: {<<: *adult, employment_income: 39_000}
+  # 20,000 < .40 x 61,390.40 so 35 x 264. Jointly the same inputs
+  # would give 9,240 - .04 x 59,000 = 6,880.
+  output: *separate

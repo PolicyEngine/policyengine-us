@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
+from policyengine_us.variables.gov.states.ar.ade.oec.sra.ar_sra import (
+    sra_attending_days,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -74,7 +77,7 @@ def sra_smi(spm_unit, period, parameters):
     # FSU §5.6.1: an eligible pupil in care through age 18 still counts
     # in family size even when excluded from the adult tests.
     in_care = person("is_ar_sra_child_eligible", period) & (
-        person("childcare_attending_days_per_month", year) > 0
+        sra_attending_days(person, period) > 0
     )
     excluded = spm_unit.sum(_excluded_adult(person, period, parameters) & ~in_care)
     factor = smi_size_factor(size - excluded, year, parameters)
@@ -87,6 +90,11 @@ class ar_sra_countable_income(Variable):
     value_type = float
     entity = SPMUnit
     label = "Arkansas SRA countable income"
+    documentation = (
+        "The model assesses other adults separately when it can identify them "
+        "as neither parents nor their spouses. The inputs do not say whether "
+        "Arkansas includes those adults in the family's eligibility group."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.AR

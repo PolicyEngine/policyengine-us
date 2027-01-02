@@ -1,6 +1,29 @@
 from policyengine_us.model_api import *
 
 
+def sra_attending_days(person, period):
+    """Use the same attendance for family size and payment."""
+    year = period.this_year
+    monthly = person("childcare_attending_days_per_month", year)
+    # Only the input default (-0.0) means missing. Reported zero wins.
+    missing = (monthly == 0) & np.signbit(monthly)
+    if not missing.any():
+        return monthly
+    weekly = person("childcare_days_per_week", year)
+    hours = person("childcare_hours_per_week", year)
+    daily = person("childcare_hours_per_day", year)
+    from_hours = np.divide(hours, daily, out=np.zeros_like(hours), where=daily > 0)
+    days = where(weekly > 0, weekly, from_hours)
+    paid = person("pre_subsidy_childcare_expenses", period) > 0
+    # Assume a 22-day month when care is evident but no schedule is known.
+    inferred = where(
+        days > 0,
+        days * WEEKS_IN_YEAR / MONTHS_IN_YEAR,
+        where(paid | (hours > 0), 22, 0),
+    )
+    return where(missing, inferred, monthly)
+
+
 class ar_sra(Variable):
     value_type = float
     entity = SPMUnit
@@ -22,7 +45,7 @@ class ar_sra(Variable):
         is_eligible_child = person("is_ar_sra_child_eligible", period)
         daily_state_payment = person("ar_sra_daily_state_payment", period)
         daily_copay = person("ar_sra_daily_copay", period)
-        attending_days = person("childcare_attending_days_per_month", period.this_year)
+        attending_days = sra_attending_days(person, period)
         monthly_max_state_payment = daily_state_payment * attending_days
         monthly_copay = daily_copay * attending_days
         monthly_expense = person("pre_subsidy_childcare_expenses", period)
