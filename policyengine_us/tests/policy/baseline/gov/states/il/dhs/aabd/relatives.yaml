@@ -196,3 +196,54 @@
     # Each gets (816.90 + 53.71) x 12 = 10,447.32. The worker's own
     # child has 14,400 / 12 - 25 = 1,175, already above the standard.
     il_aabd: [10_447.3200, 10_447.3200]
+
+- name: Separate facility budgets for a sheltered parent or hospitalized child alongside a family at home
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      sheltered:
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        taxable_private_pension_income: {2026: 11_760}
+        il_aabd_county_sheltered_care: true
+      first: &recipient
+        age: {2026: 10}
+        is_blind: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        ssi: 30
+      parent_b: &at_home
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+        taxable_private_pension_income: {2026: 11_760}
+      second: {<<: *recipient, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      parent_c: *at_home
+      third: {<<: *recipient, ssi_lives_in_medical_treatment_facility: true}
+      parent_d: *at_home
+      fourth: *recipient
+    marital_units:
+      a: {members: [sheltered]}
+      b: {members: [first]}
+      c: {members: [parent_b]}
+      d: {members: [second]}
+      e: {members: [parent_c]}
+      f: {members: [third]}
+      g: {members: [parent_d]}
+      h: {members: [fourth]}
+    tax_units: &placements
+      a: {members: [sheltered, first]}
+      b: {members: [parent_b, second]}
+      c: {members: [parent_c, third]}
+      d: {members: [parent_d, fourth]}
+    spm_units: *placements
+    households:
+      a: {members: [sheltered, first], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      b: {members: [parent_b, second], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      c: {members: [parent_c, third], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      d: {members: [parent_d, fourth], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    # PM 09-02-04-b leaves $30 - $25 = $5 in each separate budget.
+    # Only the last child adds $980 - ($816.90 + $57.25) = $105.85.
+    il_aabd_budgeted_income: [0.0000, 5.0000, 0.0000, 5.0000, 0.0000, 5.0000, 0.0000, 110.8500]
+    # $874.15 less $5 or $110.85.
+    il_aabd_person: [0.0000, 869.1500, 0.0000, 869.1500, 0.0000, 869.1500, 0.0000, 763.3000]
