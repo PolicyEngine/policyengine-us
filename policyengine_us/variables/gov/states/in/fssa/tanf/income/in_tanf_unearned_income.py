@@ -1,3 +1,5 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
@@ -12,6 +14,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
     possible_parent,
 )
+
+
+nonrecipient = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.tanf.eligibility.in_tanf_is_participating_member"
+).nonrecipient
 
 
 # Imputations for a family in which nothing names a child's parent. Few mothers
@@ -262,13 +269,14 @@ class in_tanf_unearned_income(Variable):
             & (linked == 0)
             & ~elsewhere
         )
-        # An explicit zero confirms a nonparent even when nobody in the
-        # unit reports being a parent. A missing count cannot confirm it.
+        # A declining caretaker can confirm nonparent status with a zero
+        # child count. Websites also store false and zero for people who
+        # never declined aid, so those defaults alone cannot settle it.
         presumed &= ~(
             reported_false(person, "is_parent", year)
             & (
                 person.spm_unit.any(person("is_parent", year))
-                | _entered_zero_children(person, year)
+                | (nonrecipient(person, period) & _entered_zero_children(person, year))
             )
         )
         grandparent_home &= presumed
