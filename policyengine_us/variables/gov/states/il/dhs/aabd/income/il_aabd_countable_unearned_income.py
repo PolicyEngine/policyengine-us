@@ -26,11 +26,16 @@ def _ssi_left_out(person, period, parameters):
     stays = person("il_aabd_long_term_care_resident", period) & ~person(
         "ssi_temporary_institutionalization_applies", period
     )
-    spouse = np.maximum(_ssi_spouse_index(person, period.this_year), 0)
+    spouse_index = _ssi_spouse_index(person, period.this_year)
+    spouse = np.maximum(spouse_index, 0)
     together = person("ssi_couple_computation_applies", period) | person(
         "is_ssi_spousal_deeming_applies_monthly", period
     )
-    left_out = (stays | stays[spouse]) & together & ~reported(person, "ssi", period)
+    left_out = (
+        (stays | ((spouse_index >= 0) & stays[spouse]))
+        & together
+        & ~reported(person, "ssi", period)
+    )
     if p.abolish_ssi or not left_out.any():
         return np.zeros(person.count)
     rate = ssi_living_arrangement_amount(
