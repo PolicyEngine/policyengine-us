@@ -1321,7 +1321,7 @@ def test_spm_and_dataset_suites_run_once_in_their_own_jobs_with_reports(workflow
     else:
         # SPM consumes no Microsimulation output.
         assert "needs" not in jobs["SPM"]
-        assert jobs["SPM"]["if"] == "${{ !cancelled() }}"
+        assert "if" not in jobs["SPM"]
 
 
 @pytest.mark.parametrize(

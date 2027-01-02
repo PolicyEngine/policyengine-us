@@ -1,0 +1,482 @@
+# Line 13 of Form FTB 3514 has the filers' own disability pay. An unmarried partner who is
+# a dependent doesn't file on the return, so their pay stays out. When no role is entered,
+# the model takes the oldest adult for the head and the next-oldest for the spouse. An
+# adult entered as unrelated is a dependent all the same. Through 2025 the filing status,
+# and without one the marital units, tell whether the younger adult is a spouse. If not,
+# pay below a dependent's income limit, 26 USC 152(d)(1)(B), stays out.
+- name: Dependent partner with a marital unit of their own in 2022
+  period: 2022
+  input: &apart
+    people:
+      head: &youth {age: 24, was_in_foster_care: true}
+      partner: &unrelated
+        age: 23
+        is_related_to_head_or_spouse: false
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: &toddler {age: 2}
+    tax_units:
+      family: &head_of_household {members: [head, partner, child], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units: &separate_units
+      first: {members: [head]}
+      second: {members: [partner]}
+      third: {members: [child]}
+    households:
+      home: &home {members: [head, partner, child], state_code: CA}
+  output:
+    # The head earns $0, so there is no CalEITC, and Step 10 then allows no foster youth
+    # credit. A child under six gives the full young child credit without earnings, $1,083.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 1_083
+    ca_foster_youth_tax_credit: 0
+
+- name: Dependent partner with a marital unit of their own in 2023
+  period: 2023
+  input: *apart
+  output:
+    # As in 2022. The full young child credit is $1,117.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 1_117
+    ca_foster_youth_tax_credit: 0
+
+- name: Dependent partner with a marital unit of their own in 2024
+  period: 2024
+  input: *apart
+  output:
+    # As in 2022. The full young child credit is $1,154.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 1_154
+    ca_foster_youth_tax_credit: 0
+
+- name: Dependent partner with a marital unit of their own in 2025
+  period: 2025
+  input: *apart
+  output: &only_young_child
+    # As in 2022. The full young child credit is $1,189.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 1_189
+    ca_foster_youth_tax_credit: 0
+
+- name: Dependent partner with a marital unit of their own in 2026
+  period: 2026
+  absolute_error_margin: 1
+  input: *apart
+  output:
+    # As in 2022. The full young child credit is $1,229.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 1_229
+    ca_foster_youth_tax_credit: 0
+
+- name: Separate marital units alone keep a partner's pay out
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: &partner
+        age: 23
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: *toddler
+    tax_units:
+      family: &no_status {members: [head, partner, child]}
+    marital_units: *separate_units
+    households:
+      home: *home
+  # Nobody shares the head's marital unit, and $3,995 is below a dependent's limit, $5,200.
+  # So line 13 has the head's $0.
+  output: *only_young_child
+
+- name: A partner entered as unrelated isn't a spouse
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *unrelated
+      child: *toddler
+    tax_units:
+      family: *no_status
+    households:
+      home: *home
+  # is_related_to_head_or_spouse is false only for a dependent, so line 13 has $0.
+  output: *only_young_child
+
+- name: A return entered as single has no spouse's pay
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *partner
+    tax_units:
+      return: {members: [head, partner], filing_status: SINGLE}
+    households:
+      home: {members: [head, partner], state_code: CA}
+  output:
+    # The filer earns $0 and has no child, so all three credits are $0.
+    ca_eitc_earned_income: 0
+    ca_eitc: 0
+    ca_yctc: 0
+    ca_foster_youth_tax_credit: 0
+
+- name: A married couple in one marital unit counts the spouse's pay
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *partner
+      child: *toddler
+    tax_units:
+      family: *no_status
+    marital_units:
+      couple: {members: [head, partner]}
+      third: {members: [child]}
+    households:
+      home: *home
+  output: &couple_result
+    # Line 13 has the spouse's $3,995. That gives a CalEITC, so the head gets the foster
+    # youth credit too. $3,995 is below $27,425, so both credits are the full $1,189.
+    ca_eitc_earned_income: 3_995
+    ca_yctc: 1_189
+    ca_foster_youth_tax_credit: 1_189
+
+- name: Default entries for everybody leave a married couple's pay in
+  period: 2025
+  input:
+    people:
+      head:
+        age: 24
+        was_in_foster_care: true
+        is_related_to_head_or_spouse: true
+        tax_unit_role_input: UNSPECIFIED
+      partner:
+        age: 23
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+        is_related_to_head_or_spouse: true
+        tax_unit_role_input: UNSPECIFIED
+      child:
+        age: 2
+        is_related_to_head_or_spouse: true
+        tax_unit_role_input: UNSPECIFIED
+    tax_units:
+      family: *no_status
+    marital_units:
+      couple: {members: [head, partner]}
+      third: {members: [child]}
+    households:
+      home: *home
+  # The entries are the defaults, so $3,995 counts as without them.
+  output: *couple_result
+
+- name: A joint return counts the spouse's pay whatever the marital units say
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *partner
+      child: *toddler
+    tax_units:
+      family: {members: [head, partner, child], filing_status: JOINT}
+    marital_units: *separate_units
+    households:
+      home: *home
+  # Only a married couple files jointly, so line 13 has $3,995.
+  output: *couple_result
+
+- name: An entered spouse counts whatever the marital units say
+  period: 2025
+  input:
+    people:
+      head: {age: 24, was_in_foster_care: true, is_tax_unit_head: true}
+      partner:
+        age: 23
+        is_tax_unit_spouse: true
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: {age: 2, is_tax_unit_dependent: true}
+    tax_units:
+      family: *no_status
+    marital_units: *separate_units
+    households:
+      home: *home
+  # The entry names the spouse, so line 13 has $3,995.
+  output: *couple_result
+
+- name: Complete roles decide for a spouse and for a dependent partner
+  period: 2025
+  input:
+    people:
+      head: &role_head {age: 24, was_in_foster_care: true, tax_unit_role_input: HEAD}
+      partner:
+        age: 23
+        tax_unit_role_input: SPOUSE
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: &role_child {age: 2, tax_unit_role_input: DEPENDENT}
+      other_head: *role_head
+      other_partner:
+        age: 23
+        tax_unit_role_input: DEPENDENT
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      other_child: *role_child
+    tax_units:
+      family: *no_status
+      other_family: &other_no_status {members: [other_head, other_partner, other_child]}
+    marital_units:
+      first: {members: [head]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [other_head]}
+      fifth: {members: [other_partner]}
+      sixth: {members: [other_child]}
+    households:
+      home: *home
+      other_home: &other_home {members: [other_head, other_partner, other_child], state_code: CA}
+  output:
+    # The spouse's $3,995 counts and the dependent's doesn't.
+    ca_eitc_earned_income: [3_995, 0]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [1_189, 0]
+
+- name: A couple without a filing status comes before a head of household
+  period: 2025
+  input:
+    people: &two_families
+      head: *youth
+      partner: *partner
+      child: *toddler
+      other_head: *youth
+      other_partner: *partner
+      other_child: *toddler
+    tax_units:
+      family: *no_status
+      other_family: {members: [other_head, other_partner, other_child], filing_status: HEAD_OF_HOUSEHOLD}
+    households: &two_homes
+      home: *home
+      other_home: *other_home
+  output:
+    # The second return's status says that its two adults aren't married, so its line 13
+    # has $0. It says nothing about the first two, whose $3,995 counts as it does alone.
+    ca_eitc_earned_income: [3_995, 0]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [1_189, 0]
+
+- name: A couple without a filing status comes after a head of household
+  period: 2025
+  input:
+    people: *two_families
+    tax_units:
+      family: *head_of_household
+      other_family: *other_no_status
+    households: *two_homes
+  output:
+    # The same two families the other way round.
+    ca_eitc_earned_income: [0, 3_995]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [0, 1_189]
+
+# 26 USC 152(d)(1)(B): a dependent's gross income is below $5,200 in 2025.
+- name: Pay at a dependent's income limit is a filer's, and a dollar less can be a dependent's
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner:
+        age: 23
+        disability_benefits: 5_199
+        disability_benefits_before_minimum_retirement_age: 5_199
+      child: *toddler
+      other_head: {age: 24}
+      other_partner:
+        age: 23
+        disability_benefits: 5_200
+        disability_benefits_before_minimum_retirement_age: 5_200
+      other_child: *toddler
+    tax_units:
+      family: *no_status
+      other_family: *other_no_status
+    marital_units: &six_units
+      first: {members: [head]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      fourth: {members: [other_head]}
+      fifth: {members: [other_partner]}
+      sixth: {members: [other_child]}
+    households: *two_homes
+  output:
+    # $5,199 < $5,200 stays out. $5,200 isn't below the limit, so that partner can't be a
+    # dependent. They are the filer, and the older adult without income is the dependent.
+    # The second family has no former foster youth, so it gets no foster youth credit.
+    ca_eitc_earned_income: [0, 5_200]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [0, 0]
+
+- name: A parent's pay counts although a dependent grandmother is older
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      grandmother: &grandmother {age: 60}
+      child: &three {age: 3}
+    tax_units:
+      family: &three_generations {members: [parent, grandmother, child], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units: &generations_apart
+      first: {members: [parent]}
+      second: {members: [grandmother]}
+      third: {members: [child]}
+    households:
+      home: &three_generation_home {members: [parent, grandmother, child], state_code: CA}
+  output:
+    # The model takes the grandmother for the head. $12,000 is above $5,200, so it's the
+    # filer's, and below $27,425, so the young child credit is the full $1,189.
+    ca_eitc_earned_income: 12_000
+    ca_yctc: 1_189
+
+- name: A parent's small pay still counts in 2026 beside a dependent grandmother
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      grandmother: *grandmother
+      child: *three
+    tax_units:
+      family: *three_generations
+    marital_units: *generations_apart
+    households:
+      home: *three_generation_home
+  output:
+    # The filer's own $4,000 on line 13.
+    ca_eitc_earned_income: 4_000
+
+- name: An older partner entered as unrelated isn't the filer
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: &older_unrelated
+        age: 25
+        is_related_to_head_or_spouse: false
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: *toddler
+      other_head:
+        age: 24
+        was_in_foster_care: true
+        disability_benefits: 3_000
+        disability_benefits_before_minimum_retirement_age: 3_000
+      other_partner: *older_unrelated
+      other_child: *toddler
+    tax_units:
+      family: *head_of_household
+      other_family: {members: [other_head, other_partner, other_child], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units: *six_units
+    households: *two_homes
+  output:
+    # The dependent's $3,995 stays out of both returns. The second filer's own $3,000
+    # counts and gives a CalEITC, and with it the foster youth credit.
+    ca_eitc_earned_income: [0, 3_000]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [0, 1_189]
+
+- name: A housemate entered as unrelated keeps their pay on their own return
+  period: 2025
+  input:
+    people:
+      head: *youth
+      child: *toddler
+      housemate:
+        age: 30
+        is_related_to_head_or_spouse: false
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+    tax_units:
+      family: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}
+      own: {members: [housemate], filing_status: SINGLE}
+    households:
+      home: {members: [head, child, housemate], state_code: CA}
+  output:
+    # Nobody else is on the housemate's return, so line 13 has their $12,000.
+    ca_eitc_earned_income: [0, 12_000]
+    ca_yctc: [1_189, 0]
+
+# Step 8. The loss leaves both returns without earnings, so line 23a decides.
+- name: A dependent partner's pay stays out of the wage limit, and a spouse's counts
+  period: 2025
+  input:
+    people:
+      head: &loss {age: 35, employment_income: 33_000, self_employment_income: -40_000}
+      partner: &small_pay
+        age: 34
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: &five {age: 5}
+      other_head: *loss
+      other_partner: *small_pay
+      other_child: *five
+    tax_units:
+      family: *no_status
+      other_family: *other_no_status
+    marital_units:
+      first: {members: [head]}
+      second: {members: [partner]}
+      third: {members: [child]}
+      couple: {members: [other_head, other_partner]}
+      sixth: {members: [other_child]}
+    households: *two_homes
+  output:
+    # The first head has $33,000 - $40,000 = -$7,000, so $0 of earnings, and $33,000 on
+    # line 23a, below $35,640. The couple has $33,000 + $4,000 = $37,000 there, above it,
+    # and $37,000 - $40,000 = -$3,000 leaves $0 of earnings too.
+    ca_eitc_earned_income: [0, 0]
+    ca_yctc: [1_189, 0]
+
+- name: A couple comes before a family with an unrelated dependent partner
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *partner
+      child: *toddler
+      other_head: *youth
+      other_partner: *unrelated
+      other_child: *toddler
+    tax_units:
+      family: *no_status
+      other_family: *other_no_status
+    households: *two_homes
+  output:
+    # Only the second partner is entered as unrelated. The first couple's $3,995 counts.
+    ca_eitc_earned_income: [3_995, 0]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [1_189, 0]
+
+- name: A couple comes after a family with an unrelated dependent partner
+  period: 2025
+  input:
+    people:
+      head: *youth
+      partner: *unrelated
+      child: *toddler
+      other_head: *youth
+      other_partner: *partner
+      other_child: *toddler
+    tax_units:
+      family: *no_status
+      other_family: *other_no_status
+    households: *two_homes
+  output:
+    # The same two families the other way round.
+    ca_eitc_earned_income: [0, 3_995]
+    ca_yctc: [1_189, 1_189]
+    ca_foster_youth_tax_credit: [0, 1_189]

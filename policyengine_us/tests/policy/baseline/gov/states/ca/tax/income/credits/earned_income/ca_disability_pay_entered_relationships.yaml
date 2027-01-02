@@ -1,0 +1,521 @@
+# 26 USC 152(d)(2)(C): the filer's father, mother or their ancestors can be the filer's
+# dependents. An entry as the filer's parent or grandparent therefore says who doesn't file,
+# also where the model takes the oldest adult for the head. Line 13 of Form FTB 3514 has the
+# pay of the filer and the spouse alone.
+- name: A dependent grandmother's pay stays out of the parent's credits in 2025
+  period: 2025
+  input: &three_generations
+    people:
+      parent: &parent {age: 30, employment_income: 27_425}
+      grandmother: &grandmother
+        age: 60
+        is_parent_of_filer_or_spouse: true
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: &child {age: 3}
+    tax_units:
+      family: &family {members: [parent, grandmother, child]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [grandmother]}
+      third: {members: [child]}
+    households:
+      home: &home {members: [parent, grandmother, child], state_code: CA}
+  output:
+    # Line 23 has the parent's $27,425, which isn't above the threshold of $27,425. With the
+    # $4,000 the credit would be $1,189 - $4,000 / 100 × $21.71 = $320.60.
+    ca_eitc_earned_income: 27_425
+    ca_yctc: 1_189
+
+- name: A dependent grandmother's pay stays out of the parent's credits in 2022
+  period: 2022
+  input: *three_generations
+  output:
+    ca_eitc_earned_income: 27_425
+
+- name: A dependent grandmother's pay stays out of the parent's credits in 2026
+  period: 2026
+  input: *three_generations
+  output:
+    ca_eitc_earned_income: 27_425
+
+- name: A grandfather's pay stays out without marital units or a filing status
+  period: 2025
+  input:
+    people:
+      parent: {age: 22, employment_income: 27_425}
+      grandfather:
+        age: 60
+        is_grandparent_of_filer_or_spouse: true
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: &toddler {age: 2}
+    tax_units:
+      family: {members: [parent, grandfather, child]}
+    households:
+      home: {members: [parent, grandfather, child], state_code: CA}
+  output:
+    ca_eitc_earned_income: 27_425
+    ca_yctc: 1_189
+
+- name: A student files although the model takes the older adult for the head
+  period: 2025
+  input:
+    people:
+      student: &student {age: 20, is_full_time_student: true}
+      mother:
+        age: 45
+        is_parent_of_filer_or_spouse: true
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: *toddler
+      other_student: *student
+      partner:
+        age: 25
+        is_related_to_head_or_spouse: false
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      other_child: *toddler
+    tax_units:
+      family: {members: [student, mother, child], filing_status: HEAD_OF_HOUSEHOLD}
+      other_family: {members: [other_student, partner, other_child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [student, mother, child], state_code: CA}
+      other_home: {members: [other_student, partner, other_child], state_code: CA}
+  output:
+    # Both students earn $0. A child under six gives the full credit without earnings.
+    ca_eitc_earned_income: [0, 0]
+    ca_eitc: [0, 0]
+    ca_yctc: [1_189, 1_189]
+
+- name: A joint return of three adults leaves out the dependent grandmother
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 27_425}
+      spouse: {age: 38}
+      grandmother: *grandmother
+      child: *child
+    tax_units:
+      family: {members: [parent, spouse, grandmother, child], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, grandmother, child], state_code: CA}
+  output:
+    # Two other adults are there to file jointly.
+    ca_eitc_earned_income: 27_425
+    ca_yctc: 1_189
+
+- name: Both adults of a joint return of two file it
+  period: 2025
+  input:
+    people:
+      filer: {age: 30}
+      spouse: *grandmother
+      child: *child
+    tax_units:
+      family: {members: [filer, spouse, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, child], state_code: CA}
+  output:
+    # A joint return needs two filers, so the $4,000 is a spouse's.
+    ca_eitc_earned_income: 4_000
+
+- name: A parent's own small pay counts beside a dependent grandmother
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        disability_benefits: 3_000
+        disability_benefits_before_minimum_retirement_age: 3_000
+      grandmother: *grandmother
+      child: *child
+    tax_units:
+      family: {members: [parent, grandmother, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: *home
+  output:
+    # Nobody else can file, so the parent's $3,000 isn't a dependent's. The $4,000 is.
+    ca_eitc_earned_income: 3_000
+    ca_yctc: 1_189
+
+- name: Of two unmarried adults beside a dependent grandmother either can be the filer
+  period: 2025
+  input:
+    people:
+      youth: &youth {age: 24, was_in_foster_care: true}
+      partner: &older_partner
+        age: 25
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      grandmother: *grandmother
+      child: *toddler
+    tax_units:
+      family: {members: [youth, partner, grandmother, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [youth, partner, grandmother, child], state_code: CA}
+  output:
+    # $3,995 is below a dependent's limit of $5,200, 26 USC 152(d)(1)(B), so it can be the
+    # youth's dependent's. The grandmother's $4,000 is a dependent's whoever files.
+    ca_eitc_earned_income: 0
+    ca_yctc: 1_189
+    ca_foster_youth_tax_credit: 0
+
+- name: An older adult with little income is the dependent of a filer with more
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      mother: &no_entry
+        age: 60
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: *child
+      other_parent: {age: 30, employment_income: 5_200}
+      other_mother: *no_entry
+      other_child: *child
+    tax_units:
+      family: {members: [parent, mother, child]}
+      other_family: {members: [other_parent, other_mother, other_child], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [mother]}
+      third: {members: [child]}
+      fourth: {members: [other_parent]}
+      fifth: {members: [other_mother]}
+      sixth: {members: [other_child]}
+    households:
+      home: {members: [parent, mother, child], state_code: CA}
+      other_home: {members: [other_parent, other_mother, other_child], state_code: CA}
+  output:
+    # A dependent's gross income is below $5,200, 26 USC 152(d)(1)(B). Neither $27,425 nor
+    # $5,200 is, so the parents file, and their mothers' $4,000 is a dependent's.
+    ca_eitc_earned_income: [27_425, 5_200]
+    ca_yctc: [1_189, 1_189]
+
+- name: An older spouse's small pay counts beside a spouse with more income
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      spouse: {age: 38, employment_income: 20_000}
+      child: *child
+    tax_units:
+      couple: {members: [head, spouse, child]}
+    marital_units:
+      couple: {members: [head, spouse]}
+      third: {members: [child]}
+    households:
+      home: {members: [head, spouse, child], state_code: CA}
+  output:
+    # The two share a marital unit, so line 13 has $20,000 + $3,995 = $23,995.
+    ca_eitc_earned_income: 23_995
+    ca_yctc: 1_189
+
+- name: A dependent student's wages don't make the student the filer
+  period: 2025
+  input:
+    people:
+      mother:
+        age: 45
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      son: {age: 20, is_full_time_student: true, employment_income: 6_000}
+      child: *child
+    tax_units:
+      family: {members: [mother, son, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [mother, son, child], state_code: CA}
+  output:
+    # A full-time student under 24 is a qualifying child whatever the income, 26 USC
+    # 152(c). The mother's own $4,000 counts.
+    ca_eitc_earned_income: 4_000
+    ca_yctc: 1_189
+
+- name: An entered unmarried partner isn't a spouse
+  period: 2025
+  input:
+    people:
+      youth: *youth
+      partner:
+        age: 23
+        is_unmarried_partner_of_household_head: true
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      child: *toddler
+      other_youth: *youth
+      other_partner:
+        age: 25
+        is_unmarried_partner_of_household_head: true
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      other_child: *toddler
+      married_youth: *youth
+      spouse:
+        age: 23
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+      married_child: *toddler
+    tax_units:
+      family: {members: [youth, partner, child]}
+      other_family: {members: [other_youth, other_partner, other_child]}
+      couple: {members: [married_youth, spouse, married_child]}
+    households:
+      home: {members: [youth, partner, child], state_code: CA}
+      other_home: {members: [other_youth, other_partner, other_child], state_code: CA}
+      third_home: {members: [married_youth, spouse, married_child], state_code: CA}
+  output:
+    # The partners' $3,995 is below a dependent's limit of $5,200 and stays out, whether the
+    # partner is younger or older. Nothing says that the third two adults aren't married.
+    ca_eitc_earned_income: [0, 0, 3_995]
+    ca_yctc: [1_189, 1_189, 1_189]
+    ca_foster_youth_tax_credit: [0, 0, 1_189]
+
+- name: A parent's ID doesn't say who files
+  period: 2025
+  input:
+    people:
+      mother:
+        age: 45
+        person_id: 1
+        disability_benefits: 9_775
+        disability_benefits_before_minimum_retirement_age: 9_775
+      son: {age: 19, person_id: 2, parent_1_id: 1}
+      daughter: {age: 10, person_id: 3, parent_1_id: 1}
+    tax_units:
+      family: {members: [mother, son, daughter], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [mother, son, daughter], state_code: CA}
+  output:
+    # The mother files and claims the son. She isn't entered as the filer's parent.
+    ca_eitc_earned_income: 9_775
+
+- name: The only adult files, and so does an adult entered as the head
+  period: 2025
+  input:
+    people:
+      grandmother: *grandmother
+      grandchild: {age: 7}
+      head:
+        age: 60
+        is_parent_of_filer_or_spouse: true
+        tax_unit_role_input: HEAD
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      adult_child: {age: 30, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [grandmother, grandchild]}
+      other_family: {members: [head, adult_child]}
+    households:
+      home: {members: [grandmother, grandchild], state_code: CA}
+      other_home: {members: [head, adult_child], state_code: CA}
+  output:
+    ca_eitc_earned_income: [4_000, 4_000]
+
+- name: False entries for everybody leave a couple's pay in
+  period: 2025
+  input:
+    people:
+      head:
+        age: 30
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        is_unmarried_partner_of_household_head: false
+      spouse:
+        age: 29
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        is_unmarried_partner_of_household_head: false
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: CA}
+  output:
+    ca_eitc_earned_income: 3_995
+
+- name: A family with a dependent grandmother comes before a couple
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      grandmother: *grandmother
+      child: *child
+      head: &head {age: 30}
+      spouse: &spouse
+        age: 29
+        disability_benefits: 3_995
+        disability_benefits_before_minimum_retirement_age: 3_995
+    tax_units:
+      family: *family
+      couple: &couple {members: [head, spouse]}
+    households:
+      home: *home
+      other_home: &couple_home {members: [head, spouse], state_code: CA}
+  output:
+    ca_eitc_earned_income: [27_425, 3_995]
+    ca_yctc: [1_189, 0]
+
+- name: A family with a dependent grandmother comes after a couple
+  period: 2025
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      parent: *parent
+      grandmother: *grandmother
+      child: *child
+    tax_units:
+      couple: *couple
+      family: *family
+    households:
+      other_home: *couple_home
+      home: *home
+  output:
+    ca_eitc_earned_income: [3_995, 27_425]
+    ca_yctc: [0, 1_189]
+
+# Step 8. The loss leaves $0 of earnings, so line 23a decides.
+- name: A dependent grandmother's pay stays out of the wage limit of 2026
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 35, employment_income: 33_000, self_employment_income: -40_000}
+      grandmother: *grandmother
+      child: {age: 5}
+    tax_units:
+      family: {members: [parent, grandmother, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: *home
+  output:
+    # $33,000 is within $36,852, and $33,000 + $4,000 = $37,000 wouldn't be.
+    ca_eitc_earned_income: 0
+    ca_yctc: 1_229
+
+# parent_1_id or parent_2_id names the grandmother as the parent's mother, so the two aren't
+# a couple, although nothing else is entered. She has less than $5,200 of income and the
+# parent doesn't, so she can be the parent's dependent, 26 USC 152(d)(1)(B) and (d)(2)(C).
+- name: A grandmother named by a parent's ID comes before a couple with IDs
+  period: 2025
+  input:
+    people:
+      parent: &linked_parent {age: 30, person_id: 1, parent_1_id: 2, employment_income: 27_425}
+      mother: &linked_mother
+        age: 58
+        person_id: 2
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      child: &linked_child {age: 3, person_id: 3, parent_1_id: 1}
+      head: &linked_head
+        age: 35
+        person_id: 11
+        parent_1_id: 14
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      spouse: &linked_spouse {age: 34, person_id: 12, parent_2_id: 90, employment_income: 6_000}
+      couples_child: &couples_child {age: 7, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      father: &father {age: 70, person_id: 14}
+    tax_units:
+      family: &linked_family {members: [parent, mother, child]}
+      couple: &linked_couple {members: [head, spouse, couples_child]}
+      father: &father_alone {members: [father]}
+    households:
+      home: &linked_home {members: [parent, mother, child], state_code: CA}
+      other_home: &couples_home {members: [head, spouse, couples_child, father], state_code: CA}
+  output:
+    # The head's father files for himself, and the spouse's parent lives elsewhere. So the
+    # couple's pay counts: $12,000 + $6,000.
+    ca_eitc_earned_income: [27_425, 18_000, 0]
+    ca_yctc: [1_189, 0, 0]
+
+- name: A grandmother named by a parent's ID comes after a couple with IDs
+  period: 2025
+  input:
+    people:
+      father: *father
+      head: *linked_head
+      spouse: *linked_spouse
+      couples_child: *couples_child
+      parent: {<<: *linked_parent, parent_1_id: 0, parent_2_id: 2}
+      mother: *linked_mother
+      child: *linked_child
+    tax_units:
+      father: *father_alone
+      couple: *linked_couple
+      family: *linked_family
+    households:
+      other_home: *couples_home
+      home: *linked_home
+  output:
+    ca_eitc_earned_income: [0, 18_000, 27_425]
+    ca_yctc: [0, 0, 1_189]
+
+- name: The younger one's pay counts unless only the parent has the income
+  period: 2025
+  input:
+    people:
+      parent: &paid_parent
+        age: 30
+        person_id: 1
+        parent_1_id: 2
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      mother: *linked_mother
+      second_parent: &small_pay
+        <<: *paid_parent
+        person_id: 3
+        parent_1_id: 4
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      second_mother: {age: 58, person_id: 4}
+      third_parent: {<<: *small_pay, person_id: 5, parent_1_id: 6}
+      third_mother: {age: 58, person_id: 6, taxable_private_pension_income: 5_200}
+    tax_units:
+      first: {members: [parent, mother]}
+      second: {members: [second_parent, second_mother]}
+      third: {members: [third_parent, third_mother]}
+    households:
+      first: {members: [parent, mother], state_code: CA}
+      second: {members: [second_parent, second_mother], state_code: CA}
+      third: {members: [third_parent, third_mother], state_code: CA}
+  output:
+    # The first mother is the dependent, so her $4,000 stay out. The second one has no income,
+    # and the $4,000 are the younger one's. The third one has $5,200, so she files, and the
+    # $4,000 are her dependent's.
+    ca_eitc_earned_income: [12_000, 4_000, 0]
+
+- name: The parent's pay doesn't join the earnings of somebody linked by an ID
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        person_id: 1
+        parent_1_id: 2
+        disability_benefits: 27_425
+        disability_benefits_before_minimum_retirement_age: 27_425
+      mother: {age: 58, person_id: 2, employment_income: 4_000}
+      child: *linked_child
+      second_parent: {<<: *linked_parent, person_id: 4, parent_1_id: 5}
+      second_mother:
+        age: 58
+        person_id: 5
+        disability_benefits: 5_200
+        disability_benefits_before_minimum_retirement_age: 5_200
+      second_child: {age: 3, person_id: 6, parent_1_id: 4}
+    tax_units:
+      family: {members: [parent, mother, child]}
+      second: {members: [second_parent, second_mother, second_child]}
+    households:
+      home: {members: [parent, mother, child], state_code: CA}
+      second_home: {members: [second_parent, second_mother, second_child], state_code: CA}
+  output:
+    # The first mother's $4,000 of wages don't belong on the parent's line 13. With both, the
+    # credit would be $1,189 - $4,000 / 100 × $21.71 = $320.60. The second mother's $5,200
+    # isn't below a dependent's limit, so the two can't share a return.
+    ca_yctc: [1_189, 1_189]

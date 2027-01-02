@@ -23,8 +23,8 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "self-employment tax attributable to that business (lines 4 to 8) and "
         "less the self-employed SEP, SIMPLE and qualified plan deduction "
         "attributable to it (lines 9 and 10). With the retirement plan under "
-        "one named business (self_employed_pension_plan_business), all of "
-        "that plan deduction is attributable to that business. By default "
+        "one named kind (self_employed_pension_plan_business), only "
+        "businesses of that kind carry the plan deduction. By default "
         "each business with a net profit has a retirement plan, and the person "
         "chooses how much to contribute to each. Form 7206 has no rule for that "
         "split, so the model takes the split that leaves the most earned income "
@@ -48,7 +48,9 @@ class self_employed_health_insurance_earned_income_limit(Variable):
         "of business is one total per person: all "
         "Schedule C income (SSTB and non-SSTB), all Schedule F profit, all "
         "K-1 box 14 code A earnings and all more-than-2% shareholder wages, "
-        "so a loss in one business of a kind reduces line 4. Schedule 1 line "
+        "so a loss in one business of a kind reduces line 4. Use "
+        "self_employed_health_insurance_plan_business_share to specify "
+        "the fraction of that total earned by the plan business. Schedule 1 line "
         "15 is read per person: each person's own deductible self-employment "
         "tax. For an S corporation it is the shareholder's wages from the "
         "corporation (line 11). self_employed_health_insurance_plan_business "
@@ -353,7 +355,82 @@ def form_7206_earned_incomes(person, period, parameters, other_line_5_profits=0)
     )
     # Line 11: an S corporation shareholder's wages from the corporation.
     s_corporation = max_(0, person("s_corp_shareholder_medicare_wages", period))
-    return schedule_c, farm, partnership, s_corporation
+    full = schedule_c, farm, partnership, s_corporation
+    # Standalone callers with a fixed set of inputs may predate the share.
+    try:
+        share = person("self_employed_health_insurance_plan_business_share", period)
+    except KeyError as error:
+        if error.args != ("self_employed_health_insurance_plan_business_share",):
+            raise
+        return full
+    share = np.clip(share, 0, 1)
+    if not np.any(share < 1):
+        return full
+
+    # Recompute lines 5-8 in double precision before comparing unnamed
+    # plans. Rounding line 8 first can move the whole deduction between
+    # businesses for qualified business income.
+    profits = np.array(
+        [schedule_c_profit, farm_profit, partnership_profit], dtype=np.float64
+    )
+    total = profits.sum(axis=0) + other_line_5_profits
+    fractions = np.divide(profits, total, out=np.zeros_like(profits), where=total > 0)
+    tax = person("self_employment_tax_ald_person", period).astype(np.float64)
+    c, f, partners = profits - fractions * tax
+    own = c + f
+    deduction = retirement_plan_deduction.astype(np.float64)
+
+    def partial_limit(business, income, other_own):
+        rest = (1 - share) * income
+        # Other businesses of this kind can carry line 16 even when
+        # retirement plans are restricted to this one kind.
+        if business == retirement_plan_businesses.PARTNERSHIP:
+            named_room = reduced_rate * rest
+            employer, other_employer = partners, own
+            other_room = named_room + reduced_rate * own
+        else:
+            named_room = min_(rest, reduced_rate * income)
+            employer, other_employer = own, partners
+            other_room = (
+                min_(other_own + rest, reduced_rate * own) + reduced_rate * partners
+            )
+
+        named = plan_deduction_attributable_to_business(
+            deduction, rest, named_room, deferral_room
+        )
+        same_employer = other_own + rest
+        least = plan_deduction_attributable_to_business(
+            deduction, same_employer + other_employer, other_room, deferral_room
+        )
+        if np.any(separate):
+            separate_least = separate_plan_deduction_attributable_to_business(
+                deduction,
+                same_employer,
+                employer,
+                other_employer,
+                reduced_rate,
+                p.annual_additions,
+                regular,
+                catch_up,
+            )
+            least = where(separate, separate_least, least)
+        charge = where(
+            retirement_plan_business == retirement_plan_businesses.ALL,
+            least,
+            where(retirement_plan_business == business, named, 0),
+        )
+        return max_(0, share * income - charge)
+
+    partial = (
+        partial_limit(retirement_plan_businesses.SCHEDULE_C, c, f),
+        partial_limit(retirement_plan_businesses.SCHEDULE_F, f, c),
+        partial_limit(retirement_plan_businesses.PARTNERSHIP, partners, 0),
+        share * s_corporation,
+    )
+    return tuple(
+        where(share < 1, min_(candidate, original), original)
+        for candidate, original in zip(partial, full)
+    )
 
 
 def form_7206_plan_index(person, period, earned):

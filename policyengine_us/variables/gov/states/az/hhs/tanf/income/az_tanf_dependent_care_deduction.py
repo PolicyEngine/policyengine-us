@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.az.hhs.tanf.eligibility.az_tanf_income
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     itemizes_childcare_charges,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 # A.R.S. § 46-292(P)(1) was in force on December 30, 2026, but the page
 # gives no start date for this sentence. Keep pooling before January 2026.
@@ -49,7 +52,9 @@ class az_tanf_dependent_care_deduction(Variable):
         p = parameters(period).gov.states.az.hhs.tanf.income.deductions.care_expenses
 
         person = spm_unit.members
-        age = person("age_in_month", period)
+        # An age_in_month entered for one person leaves the others' ages alone.
+        # A month before birth, entered as -1, has no limit.
+        age = each_age_in_month(person, period)
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.

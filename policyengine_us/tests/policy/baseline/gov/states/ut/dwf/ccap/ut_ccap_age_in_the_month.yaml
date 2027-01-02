@@ -1,0 +1,146 @@
+# Independent applications, including the months around a November birthday.
+# $36,000 / 12 - $100 earned income deduction - $100 medical = $2,800.
+# October 2026 Table 4, size 2, group 4: $74. Charge = $15,600 / 12 = $1,300.
+- name: A child turning 13 in November applies before, during and after the birthday month
+  period: 2026-10
+  input: &single
+    people:
+      parent: &worker
+        age: {2026: 34}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child: &turning_thirteen
+        age: {2026: 13}
+        monthly_age: {2026-10: 12, 2026-11: 13, 2026-12: 13}
+        ut_ccap_provider_type: &center
+          2026-10: LICENSED_CENTER
+          2026-11: LICENSED_CENTER
+          2026-12: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+    spm_units:
+      unit: &bill
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}
+    households:
+      home: &utah
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # R986-700-702: under 13 only. Table 5: min(1,300, 660) - 74 = 586.
+    ut_ccap: {2026-10: 586.0000, 2026-11: 0.0000, 2026-12: 0.0000}
+
+- name: A child with only a yearly age of 13 applies alone
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child: &annual_thirteen
+        age: {2026: 13}
+        ut_ccap_provider_type: *center
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+  output:
+    # 13 is outside the initial eligibility limit.
+    ut_ccap: 0.0000
+
+- name: A 12-year-old applies beside a family reporting only yearly age 13
+  period: 2026-10
+  input: &pair
+    people:
+      parent: *worker
+      child: *turning_thirteen
+      other: *worker
+      other_child: *annual_thirteen
+    spm_units:
+      unit: *bill
+      second: {<<: *bill, members: [other, other_child]}
+    households:
+      home: *utah
+      second_home: {<<: *utah, members: [other, other_child]}
+  output:
+    # 660 - 74 for the 12-year-old only.
+    ut_ccap: [586.0000, 0.0000]
+
+- name: The family reporting only yearly age 13 applies first
+  period: 2026-10
+  input:
+    <<: *pair
+    people:
+      parent: *worker
+      child: *annual_thirteen
+      other: *worker
+      other_child: *turning_thirteen
+  output:
+    # Only the second child qualifies for 660 - 74.
+    ut_ccap: [0.0000, 586.0000]
+
+- name: A child turning two in November receives the infant rate through October
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child: &turning_two
+        <<: *annual_thirteen
+        age: {2026: 2}
+        monthly_age: {2026-10: 1, 2026-11: 2, 2026-12: 2}
+  output:
+    # Table 5, tier 4: min(1,300, 1,230) - 74, then min(1,300, 992) - 74.
+    ut_ccap: {2026-10: 1_156.0000, 2026-11: 918.0000, 2026-12: 918.0000}
+
+- name: A child with only a yearly age of two receives the two-year-old rate alone
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child: &annual_two
+        <<: *annual_thirteen
+        age: {2026: 2}
+  output:
+    # 992 - 74 = 918.
+    ut_ccap: 918.0000
+
+- name: A one-year-old applies beside a family reporting only yearly age two
+  period: 2026-10
+  input:
+    <<: *pair
+    people:
+      parent: *worker
+      child: *turning_two
+      other: *worker
+      other_child: *annual_two
+  output:
+    # 1,230 - 74 and 992 - 74.
+    ut_ccap: [1_156.0000, 918.0000]
+
+- name: The family reporting only yearly age two applies first
+  period: 2026-10
+  input:
+    <<: *pair
+    people:
+      parent: *worker
+      child: *annual_two
+      other: *worker
+      other_child: *turning_two
+  output:
+    # 992 - 74 and 1,230 - 74.
+    ut_ccap: [918.0000, 1_156.0000]
+
+- name: A newborn's entered zero overrides a conflicting yearly age for eligibility and rates
+  period: 2026-10
+  input:
+    <<: *single
+    people:
+      parent: *worker
+      child:
+        <<: *annual_thirteen
+        monthly_age: {2026-10: 0}
+  output:
+    # Zero is under both 13 and 2, so the infant cap applies: 1,230 - 74.
+    ut_ccap_age_and_status_eligible_child: [false, true]
+    ut_ccap_age_group: [SCHOOL_AGE, UNDER_TWO]
+    ut_ccap: 1_156.0000

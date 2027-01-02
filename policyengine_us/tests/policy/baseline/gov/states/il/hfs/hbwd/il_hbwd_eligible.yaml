@@ -1,0 +1,351 @@
+- name: A self-supporting teen files separately beside a child claimed by an absent parent
+  period: 2025
+  input: &separate
+    people:
+      worker: &worker {age: 40, person_id: 1, is_disabled: true, immigration_status: CITIZEN, employment_income: 59000, il_aabd_expense_exemption_person: 0}
+      teen: &teen {age: 17, parent_1_id: 1, employment_income: 36000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+      relative: &relative {age: 66, employment_income: 84000}
+      parent: *worker
+      child: &child {age: 5, parent_1_id: 1, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      a: {members: [worker]}
+      b: {members: [teen]}
+      c: {members: [relative]}
+      d: {members: [parent]}
+      e: {members: [child]}
+    families: &separate_groups
+      a: {members: [worker, teen, relative]}
+      b: {members: [parent, child]}
+    spm_units: *separate_groups
+    households:
+      a: {members: [worker, teen, relative], state_code: IL}
+      b: {members: [parent, child], state_code: IL}
+  output:
+    # 120.510(f): floor(59000 / 12) - 75 = 4841 exceeds 15650 x 3.5 / 12
+    # but fits 21150 x 3.5 / 12 with the dependent. $119 x 12 = $1428.
+    il_hbwd_premium: [0.0000, 0.0000, 0.0000, 1428.0000, 0.0000]
+
+- name: A child claimed elsewhere precedes a self-supporting teen on a separate return
+  period: 2025
+  input:
+    <<: *separate
+    people:
+      parent: *worker
+      child: *child
+      worker: *worker
+      teen: *teen
+      relative: *relative
+  output:
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: A grandparent claims a child living with their parent beside a filer with an unlinked dependent
+  period: 2025
+  input: &grandparent
+    people:
+      grandparent: &older {<<: *worker, age: 57}
+      grandchild: &grandchild {age: 5, parent_2_id: 2, is_tax_unit_dependent: true}
+      mother: &mother {age: 30, person_id: 2, employment_income: 36000}
+      elder: &elder {age: 81, employment_income: 72000}
+      filer: *worker
+      dependent: &dependent {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [grandparent, grandchild]}
+      b: {members: [mother]}
+      c: {members: [elder]}
+      d: {members: [filer, dependent]}
+    families: &claim_groups
+      a: {members: [grandparent, grandchild, mother, elder]}
+      b: {members: [filer, dependent]}
+    spm_units: *claim_groups
+    households:
+      a: {members: [grandparent, grandchild, mother, elder], state_code: IL}
+      b: {members: [filer, dependent], state_code: IL}
+  output:
+    # 120.510(f): $4841 exceeds the one-person $4564.58 limit. With no
+    # link, retain two people ($6168.75 limit) and $119 x 12 = $1428.
+    il_hbwd_premium: [0.0000, 0.0000, 0.0000, 0.0000, 1428.0000, 0.0000]
+
+- name: An unlinked dependent precedes a grandchild with a known parent at home
+  period: 2025
+  input:
+    <<: *grandparent
+    people:
+      filer: *worker
+      dependent: *dependent
+      grandparent: *older
+      grandchild: *grandchild
+      mother: *mother
+      elder: *elder
+  output:
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Spouses identified by return roles beside a single adult with a marital unit
+  period: 2025-01
+  input: &savings
+    people:
+      head: &head {age: 25, is_disabled: true, tax_unit_role_input: HEAD, employment_income: 30000, bank_account_assets: 1000}
+      spouse: &spouse {age: 27, tax_unit_role_input: SPOUSE, employment_income: 40000, bank_account_assets: 40000}
+      single: &single {age: 42, bank_account_assets: 2000}
+    tax_units: &savers
+      a: {members: [head, spouse]}
+      b: {members: [single]}
+    marital_units:
+      b: {members: [single]}
+    families: *savers
+    spm_units: *savers
+    households:
+      a: {members: [head, spouse], state_code: IL}
+      b: {members: [single], state_code: IL}
+  output:
+    # 120.510(a)(9): $1000 + $40000 = $41000 > $25000. $2000 passes.
+    il_hbwd_countable_assets: [41000.0000, 41000.0000, 2000.0000]
+    il_hbwd_asset_eligible: [false, false, true]
+
+- name: A single adult with a marital unit precedes spouses identified by return roles
+  period: 2025-01
+  input:
+    <<: *savings
+    people:
+      single: *single
+      head: *head
+      spouse: *spouse
+  output:
+    il_hbwd_countable_assets: [2000.0000, 41000.0000, 41000.0000]
+    il_hbwd_asset_eligible: [true, false, false]
+
+- name: A disabled adult with rent alone beside one earning a dollar a month
+  period: 2025
+  input: &rent
+    people:
+      landlord: &landlord {age: 32, is_disabled: true, rental_income: 27000}
+      employee: &employee {<<: *landlord, employment_income: 12}
+    tax_units: &rent_groups
+      a: {members: [landlord]}
+      b: {members: [employee]}
+    families: *rent_groups
+    spm_units: *rent_groups
+    households:
+      a: {members: [landlord], state_code: IL}
+      b: {members: [employee], state_code: IL}
+  output:
+    # 120.510(l)(1): $27000 / 12 = $2250 rent shows no covered work.
+    # Only the second adult earns wages ($12 / 12 = $1).
+    il_hbwd_employment_eligible: {"2025-06": [false, true]}
+
+- name: An adult earning a dollar a month precedes a disabled adult with rent alone
+  period: 2025
+  input:
+    <<: *rent
+    people:
+      employee: *employee
+      landlord: *landlord
+  output:
+    il_hbwd_employment_eligible: {"2025-06": [true, false]}
+
+- name: HBWD review - wages survive business and rental losses
+  period: 2025
+  input:
+    people:
+      a: {<<: *worker, employment_income: 12000, self_employment_income: -15000, rental_income: 27000}
+      b: {<<: *worker, employment_income: 1200, self_employment_income: -1200, rental_income: 42000}
+      c: {<<: *worker, employment_income: 0, rental_income: 27000}
+      d: {<<: *worker, employment_income: 6000, rental_income: -8000}
+    tax_units: &four
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    families: *four
+    spm_units: *four
+    households:
+      a: {members: [a], state_code: IL}
+      b: {members: [b], state_code: IL}
+      c: {members: [c], state_code: IL}
+      d: {members: [d], state_code: IL}
+  output:
+    # § 120.510(l)(1), (n)(3). $2,000 and $3,500 less $75 give
+    # $44 and $81 monthly. Rent alone fails and a net loss costs $0.
+    il_hbwd_employment_eligible: {"2025-06": [true, true, false, true]}
+    il_hbwd_premium: [528.0000, 972.0000, 0.0000, 0.0000]
+
+- name: HBWD review - a cent either side of zero for covered earnings
+  period: 2025
+  input:
+    people:
+      loss: {age: 40, employment_income: -0.01, self_employment_income: -0.01, sstb_self_employment_income: -0.01}
+      zero: {age: 40, employment_income: 0}
+      wages: {age: 40, employment_income: 0.01, self_employment_income: -1}
+      business: {age: 40, self_employment_income: 0.01, sstb_self_employment_income: -1}
+      service: {age: 40, sstb_self_employment_income: 0.01, self_employment_income: -1}
+    household:
+      state_code: IL
+  output:
+    il_hbwd_employment_eligible: {"2025-06": [false, false, true, true, true]}
+
+- name: HBWD review - father claims a child naming only the mother
+  period: 2025
+  input: &parents
+    people:
+      father: *worker
+      mother: &mum {age: 38, person_id: 2}
+      child: &daughter {age: 5, parent_1_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [father, child]}
+      b: {members: [mother]}
+    household:
+      state_code: IL
+  output: &two_people
+    # $4,841 fits $6,168.75 for two. $119 x 12 = $1,428.
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000]
+
+- name: HBWD review - father also reports an own child
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: {<<: *worker, own_children_in_household: 1}
+      mother: *mum
+      child: *daughter
+  output: *two_people
+
+- name: HBWD review - filer 15 years younger than the named parent
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: *worker
+      mother: {<<: *mum, age: 55}
+      child: *grandchild
+  output: *two_people
+
+- name: HBWD review - filer 16 years older than the named parent
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: {<<: *worker, age: 54}
+      mother: *mum
+      child: *daughter
+  output: &one_person
+    # $4,841 exceeds $4,564.58 for one.
+    il_hbwd_premium: [0.0000, 0.0000, 0.0000]
+
+- name: HBWD review - filer 17 years older than the named parent
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: {<<: *worker, age: 55}
+      mother: *mum
+      child: *daughter
+  output: *one_person
+
+- name: HBWD review - own child reported despite a 17 year gap
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: {<<: *worker, age: 55, own_children_in_household: 1}
+      mother: *mum
+      child: *daughter
+  output: *two_people
+
+- name: HBWD review - both parent slots filled with other people
+  period: 2025
+  input:
+    <<: *parents
+    people:
+      father: *worker
+      mother: *mum
+      child: {<<: *daughter, parent_2_id: 3}
+  output: *one_person
+
+- name: HBWD review - adult worker sharing a return with a mother
+  period: 2025
+  input:
+    people:
+      worker: &saver {<<: *worker, age: 26, employment_income: 30000, bank_account_assets: 1000}
+      mother: &saver_mother {age: 52, bank_account_assets: 40000}
+    household:
+      state_code: IL
+  output:
+    # Only $1,000 counts. $2,500 - $75 gives $56 x 12 = $672.
+    il_hbwd_premium: [672.0000, 0.0000]
+
+- name: HBWD review - mother and worker beside a supplied marital unit
+  period: 2025
+  input: &mixed_savers
+    <<: *savings
+    people:
+      head: *saver
+      spouse: *saver_mother
+      single: *single
+  output:
+    il_hbwd_premium: [672.0000, 0.0000, 0.0000]
+
+- name: HBWD review - supplied marital unit before mother and worker
+  period: 2025
+  input:
+    <<: *mixed_savers
+    people:
+      single: *single
+      head: *saver
+      spouse: *saver_mother
+  output:
+    il_hbwd_premium: [0.0000, 672.0000, 0.0000]
+
+- name: HBWD review - age gaps of 15, 16 and 17 and a linked parent
+  period: 2025
+  input:
+    people:
+      a: {age: 26, bank_account_assets: 1000}
+      b: {age: 41, bank_account_assets: 2000}
+      c: {age: 26, bank_account_assets: 1000}
+      d: {age: 42, bank_account_assets: 2000}
+      e: {age: 26, bank_account_assets: 1000}
+      f: {age: 43, bank_account_assets: 2000}
+      g: {age: 26, bank_account_assets: 1000, parent_2_id: 8}
+      h: {age: 41, bank_account_assets: 2000, person_id: 8}
+    tax_units: &pairs
+      a: {members: [a, b]}
+      b: {members: [c, d]}
+      c: {members: [e, f]}
+      d: {members: [g, h]}
+    families: *pairs
+    spm_units: *pairs
+    households:
+      a: {members: [a, b], state_code: IL}
+      b: {members: [c, d], state_code: IL}
+      c: {members: [e, f], state_code: IL}
+      d: {members: [g, h], state_code: IL}
+  output:
+    il_hbwd_countable_assets: {"2025-06": [3000.0000, 3000.0000, 1000.0000, 2000.0000, 1000.0000, 2000.0000, 1000.0000, 2000.0000]}
+
+- name: HBWD review - unclaimable teen alone on a return without head input
+  period: 2025
+  input:
+    people:
+      worker: *worker
+      teen: {age: 17, parent_1_id: 1, employment_income: 36000, claimable_as_dependent_on_another_return: false}
+    tax_units:
+      a: {members: [worker]}
+      b: {members: [teen]}
+    household:
+      state_code: IL
+  output:
+    # The worker alone exceeds the $4,564.58 monthly limit.
+    il_hbwd_premium: [0.0000, 0.0000]
+
+- name: HBWD review - elect each dependent child separately
+  period: 2025
+  input:
+    people:
+      worker: *worker
+      child: {age: 6, parent_1_id: 1, dividend_income: 40000}
+      sibling: {age: 8, parent_1_id: 1}
+    household:
+      state_code: IL
+  output:
+    # § 120.510(f)(3). $4,841 exceeds $4,564.58 for one but fits
+    # $6,168.75 for two. Adding $3,333 exceeds $7,772.92 for three.
+    il_hbwd_premium: [1428.0000, 0.0000, 0.0000]

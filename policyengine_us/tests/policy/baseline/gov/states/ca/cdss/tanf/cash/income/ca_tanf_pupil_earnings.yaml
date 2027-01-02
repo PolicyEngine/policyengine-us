@@ -1,0 +1,209 @@
+# MPP 44-111.221 and .224: a full-time pupil under 19 keeps all earnings, for
+# applicants too. Los Angeles MAP for two people in 2025, 930 a month.
+- &case
+  name: Parent enters each month and the full-time pupil enters yearly wages
+  period: 2025
+  absolute_error_margin: 0.1
+  input: &by_month
+    people:
+      a: &monthly
+        age: 40
+        ca_tanf_earned_income_person: {2025-01: 1_200, 2025-02: 1_200, 2025-03: 1_200, 2025-04: 1_200, 2025-05: 1_200, 2025-06: 1_200, 2025-07: 1_200, 2025-08: 1_200, 2025-09: 1_200, 2025-10: 1_200, 2025-11: 1_200, 2025-12: 1_200}
+      c: &pupil {age: 17, employment_income: 9_600, is_full_time_student: true}
+    marital_units: {a: {members: [a]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, c]}}
+    spm_units: {s: {members: [a, c], is_tanf_enrolled: true}}
+    households: {h: &home {members: [a, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}}
+  # 12 x (930 - (1,200 - 600) / 2).
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: The same with an undocumented parent
+  input:
+    <<: *by_month
+    people: {a: {<<: *monthly, immigration_status: UNDOCUMENTED}, c: *pupil}
+  # The lesser of 930 - 300 and 734 for the pupil alone. 12 x 630.
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: Both enter yearly wages
+  input: &by_year
+    <<: *by_month
+    people: {a: &yearly {age: 40, employment_income: 14_400}, c: *pupil}
+  # As above.
+  output: {ca_tanf: 7_560, ca_tanf_earned_income: 14_400}
+
+- <<: *case
+  name: A pupil of 18 in secondary school
+  input:
+    <<: *by_year
+    people: {a: *yearly, c: {age: 18, employment_income: 9_600, is_in_secondary_school: true}}
+  # As above.
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: Nobody enters school and both enter yearly wages
+  input:
+    <<: *by_year
+    people: {a: *yearly, c: &no_entry {age: 17, employment_income: 9_600}}
+  # Only an entry exempts the wages. 12 x (930 - (2,000 - 600) / 2).
+  output: {ca_tanf: 2_760}
+
+- <<: *case
+  name: Nobody enters school and the parent enters each month
+  input:
+    <<: *by_month
+    people: {a: *monthly, c: *no_entry}
+  # A child of 17 can be a pupil, so the wages stay out. 12 x (930 - 300).
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: A part-time pupil of 17 and a parent who enters each month
+  input:
+    <<: *by_month
+    people: {a: *monthly, c: {<<: *no_entry, is_full_time_student: false}}
+  # MPP 44-111.221(b) exempts at least half-time study beside part-time work.
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: A child of 17 who left school and a parent who enters each month
+  input:
+    <<: *by_month
+    people: {a: *monthly, c: &left_school {<<: *no_entry, is_in_k12_school: false}}
+  # 12 x (930 - (2,000 - 600) / 2).
+  output: {ca_tanf: 2_760}
+
+- <<: *case
+  name: A child of 17 who left school and yearly wages
+  input:
+    <<: *by_year
+    people: {a: *yearly, c: *left_school}
+  # As above.
+  output: {ca_tanf: 2_760}
+
+- <<: *case
+  name: Parent with a full-time pupil applies
+  input: &applying
+    <<: *by_year
+    people: {a: *yearly, c: &working_pupil {<<: *pupil, employment_income: 18_000}}
+    spm_units: {s: {members: [a, c]}}
+  # WIC 11450.12. 1,200 - 450 = 750 is below 1,476 for two.
+  output: {ca_tanf: 7_560}
+
+- <<: *case
+  name: Parent with a working child who left school applies
+  input:
+    <<: *applying
+    people: {a: *yearly, c: {<<: *left_school, employment_income: 18_000}}
+  # 750 + 1,500 - 450 = 1,800 exceeds 1,476.
+  output: {ca_tanf: 0}
+
+- <<: *case
+  name: Pupil turns 19 in July
+  input:
+    <<: *by_year
+    people:
+      a: *yearly
+      c:
+        age: 18
+        monthly_age: {2025-01: 18, 2025-02: 18, 2025-03: 18, 2025-04: 18, 2025-05: 18, 2025-06: 18, 2025-07: 19, 2025-08: 19, 2025-09: 19, 2025-10: 19, 2025-11: 19, 2025-12: 19}
+        employment_income: 9_600
+        is_in_secondary_school: true
+  output:
+    ca_tanf_earned_income_person: {2025-06: [1_200, 0], 2025-07: [1_200, 800]}
+    # 14,400 + 6 x 800, and half of what exceeds 12 x 600.
+    ca_tanf_earned_income: 19_200
+    ca_tanf_countable_income_recipient: 6_000
+
+- <<: *case
+  name: A parent of 17 without an adult in the unit isn't a child
+  input:
+    <<: *by_year
+    people: {a: *pupil, c: &baby {age: 1}}
+  output: {ca_tanf_earned_income: 9_600}
+
+- <<: *case
+  name: A married parent of 17 isn't a child
+  input:
+    <<: *by_year
+    people: {a: *pupil, b: {age: 19}, c: *baby}
+    marital_units: {ab: {members: [a, b]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: {members: [a, b, c], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c]}}
+  output: {ca_tanf_earned_income: 9_600}
+
+- <<: *case
+  name: A parent of 17 whom a count of own children shows isn't a child
+  input:
+    <<: *by_year
+    people: {a: {<<: *pupil, own_children_in_household: 1}, b: {age: 19}, c: *baby}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b]}}
+    spm_units: {s: {members: [a, b, c], is_tanf_enrolled: true}}
+    households: {h: {<<: *home, members: [a, b, c]}}
+  output: {ca_tanf_earned_income: 9_600}
+
+- <<: *case
+  name: Full-time pupil in a year in which the disregard rises
+  period: 2022
+  input:
+    <<: *by_year
+    people: {a: *yearly, c: *pupil}
+  # MAP 733, from October 895. Disregard 550, from June 600.
+  # 5 x (733 - 325) + 4 x (733 - 300) + 3 x (895 - 300).
+  output: {ca_tanf: 5_557}
+
+- <<: *case
+  name: Full-time pupil beside a home that enters each month
+  input:
+    people:
+      a: *yearly
+      c: *pupil
+      x: &other_parent {<<: *monthly, immigration_status: UNDOCUMENTED}
+      y: &other_child {age: 8}
+    marital_units: {a: {members: [a]}, c: {members: [c]}, x: {members: [x]}, y: {members: [y]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [x, y]}}
+    spm_units:
+      s: {members: [a, c], is_tanf_enrolled: true}
+      r: {members: [x, y], is_tanf_enrolled: true}
+    households: {h: *home, i: {<<: *home, members: [x, y]}}
+  # Each home as alone.
+  output: {ca_tanf: [7_560, 7_560]}
+
+- <<: *case
+  name: Full-time pupil after a home that enters each month
+  input: &pupil_last
+    people: {x: *other_parent, y: *other_child, a: *yearly, c: *pupil}
+    marital_units: {x: {members: [x]}, y: {members: [y]}, a: {members: [a]}, c: {members: [c]}}
+    tax_units: {u: {members: [x, y]}, t: {members: [a, c]}}
+    spm_units:
+      r: {members: [x, y], is_tanf_enrolled: true}
+      s: {members: [a, c], is_tanf_enrolled: true}
+    households: {i: {<<: *home, members: [x, y]}, h: *home}
+  # As above.
+  output: {ca_tanf: [7_560, 7_560]}
+
+- <<: *case
+  name: Another home's entries don't settle whether a child is a pupil
+  input:
+    <<: *pupil_last
+    people: {x: *monthly, y: *pupil, a: *yearly, c: *no_entry}
+  # The second home keeps 12 x (930 - 700), as alone.
+  output: {ca_tanf: [7_560, 2_760]}
+
+- <<: *case
+  name: The home without an entry about school comes first
+  input:
+    <<: *pupil_last
+    people: {x: *yearly, y: *no_entry, a: *monthly, c: *pupil}
+  # As above.
+  output: {ca_tanf: [2_760, 7_560]}
+
+- <<: *case
+  name: Another home's pupil doesn't count as having left school
+  input:
+    <<: *pupil_last
+    people: {x: *yearly, y: {<<: *pupil, is_in_k12_school: true}, a: *monthly, c: *no_entry}
+  # Both 12 x (930 - 300).
+  output: {ca_tanf: [7_560, 7_560]}

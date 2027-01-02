@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income 
     ssi_earned_income_before_nese_deduction,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+    _co_resident_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.ssi_couple_computation_applies import (
     ssi_facility_separates_spouses,
@@ -38,9 +38,10 @@ class or_ssp_countable_income(Variable):
         # OAR 461-145-0120(5)(b) counts cafeteria plan benefits when taken as
         # cash. OAR 461-150-0095(2) deducts documented losses from other earned
         # income of the financial group. Modeled losses stand for documented
-        # losses, and co-resident spouses share a budget outside facility separation.
+        # losses, and co-resident spouses share a budget outside facility separation,
+        # with or without a residence.
         own = ssi_earned_income_before_nese_deduction(person, period, parameters)
-        spouse = _ssi_spouse_index(person, period.this_year)
+        spouse = _co_resident_spouse_index(person, period.this_year)
         same_group = (spouse >= 0) & ~ssi_facility_separates_spouses(person, period)
         spouse_loss = min_(own[np.maximum(spouse, 0)], 0)
         earned = max_(own + where(same_group, spouse_loss, 0), 0)

@@ -54,23 +54,30 @@ class is_snap_alien_military_connected(Variable):
         return military_connected(person, period, parameters)
 
 
-def military_connected(person, period, parameters):
-    """The connection by service, spouse and tax return, without entries of it."""
+def military_connected(person, period, parameters, answers=None):
+    """The connection by service, spouse and tax return, without entries of it.
+
+    A formula can pass its own answers, by name, for the four that read() reads.
+    """
+
+    def read(name):
+        return person(name, period) if answers is None else answers[name]
+
     p = parameters(period).gov.usda.snap.eligibility.waiting_period.exceptions.military
     # 7 CFR 273.4(a)(6)(ii)(G)(1)-(2): veteran or active duty member.
-    served = person("is_veteran", period) | person("is_military", period)
+    served = read("is_veteran") | person("is_military", period)
     # 7 CFR 273.4(a)(6)(ii)(G)(3): the marital unit holds the person and
     # their spouse, so this covers the member and the member's spouse.
     self_or_spouse_served = person.marital_unit.any(served)
     # 7 CFR 273.4(a)(6)(ii)(G)(3): unmarried dependent child under 18, a
     # full-time student under 22, or a disabled child.
     age = person("age", period)
-    full_time_student = person("is_full_time_student", period)
-    dependent_child = person("is_tax_unit_dependent", period) & (
+    full_time_student = read("is_full_time_student")
+    dependent_child = read("is_tax_unit_dependent") & (
         (age < p.child_age_threshold)
         | (full_time_student & (age < p.student_age_threshold))
         | person("is_disabled", period)
     )
-    head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+    head_or_spouse = read("is_tax_unit_head_or_spouse")
     parent_served = person.tax_unit.any(served & head_or_spouse)
     return self_or_spouse_served | (dependent_child & parent_served)

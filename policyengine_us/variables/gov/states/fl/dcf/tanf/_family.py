@@ -568,6 +568,15 @@ def can_be_parent(person, period, children):
     return old_enough & ~ids_show_sibling(person, period, children)
 
 
+def shares_parent(person, year, row):
+    """Whether a parent id of each person is also one of the person in ``row``.
+
+    The id can name a parent who lives elsewhere. Mask a ``row`` of -1.
+    """
+    ids = [person(name, year) for name in ("parent_1_id", "parent_2_id")]
+    return np.any([(a != 0) & (a == b[row]) for a in ids for b in ids], axis=0)
+
+
 def lives_with_own_parent(person, period, years_older):
     """Whether the entries show an older child who lives with a parent.
 

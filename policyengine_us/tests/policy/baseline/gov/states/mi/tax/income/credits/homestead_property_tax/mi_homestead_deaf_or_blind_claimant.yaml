@@ -1,0 +1,77 @@
+# MCL 206.522(1)(c) gives totally and permanently disabled, deaf and blind
+# claimants the whole excess of property tax over the percentage of resources.
+- name: A deaf or blind senior homeowner in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI, MI]
+    age: [73, 73, 73, 73]
+    is_deaf: [true, false, false, false]
+    is_blind: [false, true, false, false]
+    is_disabled: [false, false, true, false]
+    mi_household_resources: [41_000, 41_000, 41_000, 41_000]
+    mi_homestead_taxable_value: [60_000, 60_000, 60_000, 60_000]
+    real_estate_taxes: [2_000, 2_000, 2_000, 2_000]
+  output:
+    # $2,000 - 3.5% x $41,000 = $565. The other senior gets 60% x $565 = $339.
+    mi_homestead_property_tax_credit: [565, 565, 565, 339]
+
+- name: A deaf or blind homeowner under 65 in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI, MI]
+    age: [45, 45, 45]
+    is_deaf: [true, false, false]
+    is_blind: [false, true, false]
+    mi_household_resources: [20_000, 20_000, 20_000]
+    real_estate_taxes: [1_500, 1_500, 1_500]
+  output:
+    # $1,500 - 3.2% x $20,000 = $860. The other claimant gets 60% x $860 = $516.
+    mi_homestead_property_tax_credit: [860, 860, 516]
+
+- name: A deaf homeowner's percentage at and above $6,000 of resources in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MI, MI]
+    age: [45, 45]
+    is_deaf: [true, true]
+    mi_household_resources: [6_000, 6_000.01]
+    real_estate_taxes: [1_000, 1_000]
+  output:
+    # $1,000 - 3% x $6,000 = $820. $1,000 - 3.5% x $6,000.01 = $789.99965.
+    mi_homestead_property_tax_credit: [820, 789.9997]
+
+- name: A deaf spouse counts and a deaf child doesn't
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age: 45
+        real_estate_taxes: 2_000
+      wife:
+        age: 44
+        is_deaf: true
+      parent:
+        age: 45
+        real_estate_taxes: 2_000
+      child:
+        age: 10
+        is_deaf: true
+    tax_units:
+      couple:
+        members: [husband, wife]
+        filing_status: JOINT
+        mi_household_resources: 41_000
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        mi_household_resources: 41_000
+    households:
+      first: {members: [husband, wife], state_code: MI}
+      second: {members: [parent, child], state_code: MI}
+  output:
+    # $2,000 - 3.5% x $41,000 = $565, and 60% x $565 = $339 for the parent.
+    mi_homestead_property_tax_credit: [565, 339]

@@ -11,13 +11,17 @@ class co_omnisalud_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.CO
     reference = [
+        "https://leg.colorado.gov/sites/default/files/2020a_215_signed.pdf#page=5",
         "https://connectforhealthco.com/get-started/omnisalud/",
         "https://coloradoimmigrant.org/wp-content/uploads/2024/03/Eng.-OmniSalud-Guide-2024.pdf",
     ]
     documentation = """
-    Colorado OmniSalud provides marketplace coverage with premium subsidies
-    to individuals who are ineligible for Health First Colorado (Medicaid),
-    CHP+, or federal ACA subsidies due to their immigration status.
+    Under C.R.S. 10-16-1203(12)(c), eligibility for the federal premium tax
+    credit, Medicaid, Medicare or CHP+ precludes OmniSalud assistance.
+    An employer offer alone does not exclude an applicant. The model checks
+    public coverage for DACA recipients and people whose lawful status bars
+    the credit. For the latter, it also checks existing coverage and the
+    Medicaid work requirement.
     """
 
     def formula(person, period, parameters):
@@ -51,10 +55,17 @@ class co_omnisalud_eligible(Variable):
         )
 
         eligible = in_effect & immigration_eligible & income_eligible & has_place
-        # Medicaid, CHP+ and other qualifying coverage take priority for
-        # adults whose lawful status bars the federal credit.
-        check_coverage = eligible & barred
+        # Colorado's public coverage exclusions also apply to DACA recipients
+        # covered under the original state rule.
+        state_daca = (status == statuses.DACA) & p.covers_daca
+        check_coverage = eligible & (barred | state_daca)
         if not check_coverage.any():
             return eligible
-        coverage = parameters(period).gov.aca.ineligible_coverage
-        return eligible & ~(check_coverage & (add(person, period, coverage) > 0))
+        public_coverage = add(person, period, p.other_coverage) > 0
+        eligible = eligible & ~(check_coverage & public_coverage)
+        if not (eligible & barred).any():
+            return eligible
+        other_exclusions = person(
+            "has_qualifying_non_marketplace_health_coverage_at_interview", period
+        ) | person("is_medicaid_ineligible_due_to_work_requirement", period)
+        return eligible & ~(barred & other_exclusions)

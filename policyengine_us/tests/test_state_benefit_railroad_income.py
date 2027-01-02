@@ -896,6 +896,10 @@ FEDERAL_GAPS = {
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
+    # For losses after 2017 the deduction can't exceed a share of taxable income,
+    # which counts taxable Social Security and omits the railroad amount.
+    "net_operating_loss_deduction": "Loss carried into the year: IL SCRETD",
+    "net_operating_loss_deduction_person": "A person's share of that loss: IL BAP",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     "medicaid_person_is_required_to_file": (
         "A person's filing requirement: GA PeachCare premiums"
@@ -993,6 +997,9 @@ FEDERAL_GAPS = {
     ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
+    "is_medicaid_ineligible_due_to_work_requirement": (
+        "Medicaid work requirement: Colorado OmniSalud"
+    ),
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",

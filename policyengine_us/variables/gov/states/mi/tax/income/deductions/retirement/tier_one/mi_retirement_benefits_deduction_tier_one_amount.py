@@ -72,9 +72,20 @@ class mi_retirement_benefits_deduction_tier_one_amount(Variable):
         pension_sources = [
             s for s in p.private_retirement_sources if s not in ira_sources
         ]
+        # A pension entered only as the total counts as private, within the cap.
+        # The other Michigan retirement deductions already count that total.
+        unallocated = max_(
+            0,
+            person("taxable_pension_income", period)
+            - (
+                person("taxable_public_pension_income", period)
+                + person("taxable_private_pension_income", period)
+            ),
+        )
         uncapped_private_benefits = (
             add(person, period, pension_sources)
             + add(person, period, ira_sources) * ira_eligible
+            + unallocated
         ) * is_head_or_spouse
         total_uncapped_private_benefits = tax_unit.sum(uncapped_private_benefits)
         # Line 15
