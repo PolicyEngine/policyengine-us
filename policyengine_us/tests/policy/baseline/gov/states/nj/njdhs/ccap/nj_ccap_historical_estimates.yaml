@@ -93,3 +93,20 @@
   output:
     # 22 >= 20.
     nj_ccap_activity_eligible: {2017-01: true}
+
+- name: NJ CCAP, incomplete entries under the earlier estimate in 2022.
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *part
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35}
+    tax_units:
+      unit: {members: &pair [parent, child]}
+    spm_units:
+      unit: {members: *pair, nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      unit: {members: *pair, state_code: NJ}
+  output:
+    # Earlier estimate only. 22 >= 20 and 12 * 700 below the backdated rate.
+    nj_ccap: 8_400.0000

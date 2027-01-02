@@ -30,8 +30,8 @@ class nj_ccap_activity_eligible(Variable):
 
 
 def use_earlier_estimate(period):
-    """Months under review without a contemporary CC-230 schedule."""
-    return period.start.year in (2015, 2016, 2017, 2023) or (
+    """Keep the earlier estimates before March 2024."""
+    return period.start.year < 2024 or (
         period.start.year == 2024 and period.start.month < 3
     )
 
