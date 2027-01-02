@@ -1,3 +1,32 @@
+## [2.306.107] - 2027-01-02
+
+### Fixed
+
+- Cash aid in Hawaii, Kansas, New Mexico and New Hampshire now counts profit from a farm and from working in a partnership as earnings. In New Hampshire, a parent with two children and $12,000 a year in farm profit receives $10,392 in 2026 instead of $16,392. This income counts only for minor children, the head of the return and the spouse, and only in homes with one tax return where nobody else could be a child's parent. No profit counts if every child under 18 has two parent IDs that name people elsewhere.
+
+  If a person's monthly `tanf_gross_earned_income` is entered, even as $0, the model adds no profit to it. A New Mexico parent with two children, $12,000 of farm profit and $12,000 of qualifying loan payments receives $6,591 in 2026 with twelve zero totals. Leaving the totals blank gives $1,347 because there is no separate entry for those payments.
+
+  For the exemption of a pupil's earnings, Hawaii and New Hampshire take a child from 5 until the 18th birthday for a full-time pupil unless the family reports otherwise. With a parent, a younger sibling and $12,000 of farm profit earned by a pupil aged 17½, the 2026 grants are $9,456 in Hawaii and $16,392 in New Hampshire.
+
+  Some entries still leave the family's circumstances unclear. With $24,000 of farm profit and one child, a relative outside the case who appears to be a parent can reduce the 2026 grant to $0. The child alone would receive $6,984 in Hawaii, $2,232 in Kansas, $3,924 in New Mexico or $9,576 in New Hampshire. In New Hampshire, leaving a $12,000 undistributed partnership share unmarked as passive gives $10,392 instead of $16,392. Reporting a $12,000 December sale as annual profit alongside $500 of monthly wages gives $7,392 instead of $12,276.
+- Federal SSI and, from May 2012, New Hampshire aid to blind children now share parental income through the month monthly ages show a change from 17 to 18. Yearly ages alone cannot date a birthday. If the previous month's age is missing and the yearly age is 17, the first entry of 18 counts as the birthday month. Once an entry shows 18, later months of that year count as 18, entered or not. At yearly age 18, the prior rules still apply if a possible second parent, on the child's return or on another, isn't in the parental budget. Without a parent ID or an own-child count, only a resident at least 12 years older than the child counts as possible. A nonstudent sibling's allocation ends at 18 when monthly ages are entered. In 2026 these corrections reduce annual state aid from $2,498 to $288 for two blind children and from $1,329 to $84 for one with a sighted sibling. From May 2012, SSI deducts New Hampshire verified court-ordered alimony from the payer's own income. Private payments remain counted and the state still deducts verified support once from combined wages. In the single-parent example monthly SSI rises from $123.90 to $273.90, reducing state aid from $157 to $7.
+- Counted Nebraska’s personal exemption credits from 2018 as the statute does: one for each filer who does not qualify for a federal child or dependent credit on another return, plus one for each dependent who qualifies for such a credit if the return takes any of it. Where the model can tell that another return’s entry hides this return’s roles, income or federal credit, all its dependents count, as before. A federal credit of zero that the return enters itself counts as zero. Through 2017 the credits follow the exemptions on the federal return. Under the repeal of state dependent exemptions only the filers’ credits remain. In the years before it starts, Nebraska’s credits follow current law, except that where an entry hides the federal credit the calculated number of filers counts, as before. Applied the dependent taxpayer test to Massachusetts’s no-tax threshold from 2021 and, before a scheduled repeal, to Indiana’s base exemptions. Beside a return that enters its size, Indiana’s base exemptions count the people on the return.
+
+  For an Indiana family of five with $65,000 of wages in Shelby County in 2025, restoring $5,000 of base exemptions lowers county tax by $80 and state tax by $150.
+
+  Nebraska now handles partial credit and identification entries on the same return. Another return’s entries for tax before surtax or taxable income including the section 911 exclusion now preserve the dependent parent’s $171 credit in 2025. Under repeal, a head of household supporting an adult child or parent keeps one $171 credit. When another return enters filing status or marriage, a worker supporting a mother in a separate marital unit keeps $171 and two eligible spouses keep $342. Under current law the worker with a mother keeps $342.
+
+  These input limits remain in 2025.
+
+  - For a claimed student whose taxpayer number came too late for the other return, enter `ne_claimable_for_federal_child_or_dependent_credit: false` to receive $171 instead of $0.
+  - When a worker and an older parent both enter `is_tax_unit_spouse: false`, specify the worker as head and the parent as dependent to receive $342 instead of $171 under current law.
+  - When a student files separately and a parent in the same home claims them, the parent’s return misses $171 under current law and before a scheduled repeal. The entries do not identify who claims the student.
+  - When a parent can be claimed by somebody who files only for a refund, enter `dependent_claimant_filing_exception: true`. Massachusetts then gives a limit of $15,400 instead of $14,400. Before a scheduled repeal, Indiana gives $2,000 of base exemptions instead of $1,000, and Nebraska $171 instead of $0.
+
+  Follow-ups on head selection and identifying the claiming return are due January 15, 2027. Counting all dependents when credit information is hidden can also overstate the 2025 credit by $171 per ineligible dependent.
+- Add Vermont's state-run SSI supplement for residents of Level III residential care homes with limited nursing, and correct the note on mandatory payments.
+
+
 ## [2.306.106] - 2027-01-02
 
 ### Fixed
