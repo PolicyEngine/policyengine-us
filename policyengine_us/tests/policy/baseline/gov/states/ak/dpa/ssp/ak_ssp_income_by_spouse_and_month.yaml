@@ -57,6 +57,16 @@
     # $1,320 - $20 > $200. Each gets 11 x $170.
     ak_ssp: [1870.0000, 1870.0000]
 
+- name: Both residents' budgets include no SSI when SSI is abolished
+  period: 2026
+  input:
+    <<: *pair
+    gov.ssa.ssi.abolish_ssi: true
+    people: {a: *small, b: *small}
+  output:
+    # January has $1,320 - $20. February has no income and no $30 SSI.
+    ak_ssp_countable_income: {2026-01: [1300.0000, 1300.0000], 2026-02: [0.0000, 0.0000]}
+
 - name: One pension is a cent in January
   period: 2026
   input:
