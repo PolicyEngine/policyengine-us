@@ -15,7 +15,9 @@ class is_usda_disabled(Variable):
         "member' definition (7 CFR 271.2), which counts any SSI receipt, "
         "whether based on age, blindness, or disability. Paragraph (3) also "
         "counts state supplements based on SSI blindness or disability, here "
-        "those paid in every month of the year."
+        "those paid in every month of the year. Connecticut SSP and "
+        "Nebraska AABD must be entered because calculating rent after "
+        "housing assistance can require this status."
     )
     label = "USDA disabled status"
     reference = "https://www.ecfr.gov/current/title-7/section-271.2"
@@ -51,19 +53,19 @@ class is_usda_disabled(Variable):
                 & ~rests_on_another_entry(person, month, parameters)
                 & (person("ssi_if_takes_up", month) <= 0)
             )
-            # Round to cents, so that a remainder of the subtraction isn't a payment.
-            paid.append(
-                np.logical_or.reduce(
-                    [
-                        (np.round(add(person, month, [program]), 2) > 0)
-                        & (
-                            calculated_counts
-                            | has_input_for_period(simulation, program, month)
-                        )
-                        for program in supplements
-                    ]
+            paid_this_month = person.filled_array(False)
+            for program in supplements:
+                entered = has_input_for_period(simulation, program, month)
+                # Check before asking for rent, even if another formula
+                # has already calculated and cached this payment.
+                if program in ("ct_ssp_person", "ne_aabd") and not entered:
+                    continue
+                amount = add(person, month, [program])
+                # Ignore sub-cent remainders from subtracting income.
+                paid_this_month |= (np.round(amount, 2) > 0) & (
+                    calculated_counts | entered
                 )
-            )
+            paid.append(paid_this_month)
         # The status holds for the whole year, so every month has to be paid.
         receives_supplement = np.logical_and.reduce(paid)
         return qualifies | (blind_or_disabled & receives_supplement)

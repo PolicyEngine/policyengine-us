@@ -6,6 +6,9 @@ values:
   2015-01-01:
     - ak_ssp
     - al_ssp
+    # Connecticut SSP and Nebraska AABD count only when entered. Both
+    # calculate rent after housing assistance, which depends on TANF,
+    # Minnesota MFIP and the SNAP disability exemption for noncitizens.
     - ct_ssp_person
     - dc_ossp
     - de_ssp
@@ -48,6 +51,7 @@ values:
     - ca_state_supplement_person
     # Colorado OAP is age-based. AND-CS requires SSI and its Medicaid
     # deeming exemption can depend on SNAP receipt.
+    # As above, ct_ssp_person and ne_aabd require entered payments.
     - ct_ssp_person
     - dc_ossp
     - de_ssp
