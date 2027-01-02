@@ -1,1 +1,1 @@
-Fixed HUD income limits and housing assistance for families that leave their size blank when another family supplies a size in the same calculation.
+Fixed HUD income limits and housing assistance when family size is blank, including when another family enters a size. HUD now excludes foster children and foster adults from the inferred family size for income limits, without changing bedroom counts or payment standards.

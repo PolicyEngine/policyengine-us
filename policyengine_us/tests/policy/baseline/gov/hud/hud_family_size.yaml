@@ -150,3 +150,206 @@
   output:
     hud_moderate_income_factor: [0.9000, 1.3200]
     hud_low_income_limit: [80_300.0000, 117_750.0000]
+
+# Under 24 CFR 5.603, two occupants minus one foster placement leaves one
+# family member. Use column 1 of the FY2026 Franklin County table above.
+# Under 24 CFR 81.17, multiply 0.70 by 1, 0.80, 0.60 and 0.50.
+- name: A caregiver and foster child alone use column one.
+  period: 2026
+  input:
+    people:
+      caregiver: &caregiver {age: 42, is_tax_unit_head: true, employment_income: 66_000, pre_subsidy_rent: 18_000}
+      placement: &placement
+        age: 9
+        is_in_foster_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units: &care_unit {care: &care {members: [caregiver, placement]}}
+    families: *care_unit
+    marital_units: &separate {first: {members: [caregiver]}, second: {members: [placement]}}
+    spm_units: *care_unit
+    households:
+      home: &care_home {<<: *care, state_code: OH, county_fips: "39049"}
+  output:
+    hud_extremely_low_income_limit: 23_450.0000
+    hud_very_low_income_limit: 39_050.0000
+    hud_low_income_limit: 62_450.0000
+    hud_moderate_income_factor: 0.7000
+    hud_low_income_factor: 0.5600
+    hud_very_low_income_factor: 0.4200
+    hud_especially_low_income_factor: 0.3500
+
+# Both placements use column 1 as above. The unrelated family keeps
+# column 3 and factors of 0.90 times 1, 0.80, 0.60 and 0.50.
+- name: A foster child and a foster adult each leave one family member beside a family entering three.
+  period: 2026
+  input:
+    people:
+      caregiver: *caregiver
+      placement: *placement
+      carer: {<<: *caregiver, age: 50}
+      foster_adult: {<<: *placement, age: 24}
+      head: &head {age: 41, employment_income: 23_000, is_tax_unit_head: true}
+      older: &older {age: 9}
+      younger: &younger {age: 6}
+    families: &groups
+      care: *care
+      second: &second {members: [carer, foster_adult]}
+      third: &third {members: [head, older, younger]}
+    tax_units: *groups
+    marital_units: &singles
+      <<: *separate
+      carer_unit: {members: [carer]}
+      adult_unit: {members: [foster_adult]}
+      head_unit: {members: [head]}
+      older_unit: {members: [older]}
+      younger_unit: {members: [younger]}
+    spm_units:
+      care: *care
+      second: *second
+      third: &three {<<: *third, spm_unit_size: 3}
+    households:
+      home: *care_home
+      second_home: {<<: *second, state_code: OH, county_fips: "39049"}
+      third_home: &third_home {<<: *third, state_code: OH, county_fips: "39049"}
+  output:
+    hud_low_income_limit: [62_450.0000, 62_450.0000, 80_300.0000]
+    hud_very_low_income_limit: [39_050.0000, 39_050.0000, 50_200.0000]
+    hud_extremely_low_income_limit: [23_450.0000, 23_450.0000, 30_150.0000]
+    hud_moderate_income_factor: [0.7000, 0.7000, 0.9000]
+    hud_low_income_factor: [0.5600, 0.5600, 0.7200]
+    hud_very_low_income_factor: [0.4200, 0.4200, 0.5400]
+    hud_especially_low_income_factor: [0.3500, 0.3500, 0.4500]
+
+# Supply all four factors to isolate the county lookup. At $66,000 the
+# caregiver exceeds column 1 by $3,550, so the payment is zero. Otherwise
+# 24 CFR 982.505(b) would pay min(1,715 x 12, 21,600) - max(19,800, 6,600)
+# = $780. The own child counts in column 2 ($71,400) and gets the CY2026
+# $500 dependent deduction: 20,580 - 0.30 x (66,000 - 500) = $930.
+# The unrelated family pays no rent, so gets zero.
+- name: A foster child leaves the caregiver above the income ceiling with three bedrooms.
+  period: 2026
+  input:
+    people:
+      caregiver: &tenant {<<: *caregiver, pre_subsidy_rent: 21_600}
+      placement: *placement
+      carer: *tenant
+      child: {age: 9}
+      head: *head
+      older: *older
+      younger: *younger
+    families: &comparisons
+      care: *care
+      own: &own {members: [carer, child]}
+      third: *third
+    tax_units: *comparisons
+    marital_units:
+      <<: *singles
+      adult_unit: {members: [child]}
+    spm_units:
+      care:
+        <<: *care
+        hud_moderate_income_factor: 0.70
+        hud_low_income_factor: 0.56
+        hud_very_low_income_factor: 0.42
+        hud_especially_low_income_factor: 0.35
+      own:
+        <<: *own
+        hud_moderate_income_factor: 0.80
+        hud_low_income_factor: 0.64
+        hud_very_low_income_factor: 0.48
+        hud_especially_low_income_factor: 0.40
+      third:
+        <<: *three
+        hud_moderate_income_factor: 0.90
+        hud_low_income_factor: 0.72
+        hud_very_low_income_factor: 0.54
+        hud_especially_low_income_factor: 0.45
+    households:
+      home: {<<: *care_home, bedrooms: 3}
+      other_home: {<<: *own, state_code: OH, county_fips: "39049", bedrooms: 3}
+      third_home: *third_home
+  output:
+    housing_assistance: [0.0000, 930.0000, 0.0000]
+
+# Each one-person ceiling includes equality. At the ceiling plus one
+# cent the next tier applies. The moderate ceiling is 0.70 x 111,500
+# = 78,050 (24 CFR 81.17 and the Franklin County FY2026 median).
+- name: One caregiver with a foster child crosses each inclusive income limit.
+  period: 2026
+  input:
+    people:
+      a: &adult_only {age: 42}
+      a1: *placement
+      b: *adult_only
+      b1: *placement
+      c: *adult_only
+      c1: *placement
+      d: *adult_only
+      d1: *placement
+      e: *adult_only
+      e1: *placement
+      f: *adult_only
+      f1: *placement
+      g: *adult_only
+      g1: *placement
+      h: *adult_only
+      h1: *placement
+      i: *adult_only
+      i1: *placement
+      j: *adult_only
+      j1: *placement
+      k: *adult_only
+      k1: *placement
+      l: *adult_only
+      l1: *placement
+    spm_units:
+      below_extreme: {members: [a, a1], hud_annual_income: 23_449.99}
+      at_extreme: {members: [b, b1], hud_annual_income: 23_450}
+      above_extreme: {members: [c, c1], hud_annual_income: 23_450.01}
+      below_very_low: {members: [d, d1], hud_annual_income: 39_049.99}
+      at_very_low: {members: [e, e1], hud_annual_income: 39_050}
+      above_very_low: {members: [f, f1], hud_annual_income: 39_050.01}
+      below_low: {members: [g, g1], hud_annual_income: 62_449.99}
+      at_low: {members: [h, h1], hud_annual_income: 62_450}
+      above_low: {members: [i, i1], hud_annual_income: 62_450.01}
+      below_moderate: {members: [j, j1], hud_annual_income: 78_049.99}
+      at_moderate: {members: [k, k1], hud_annual_income: 78_050}
+      above_moderate: {members: [l, l1], hud_annual_income: 78_050.01}
+    households:
+      home_a: {<<: *care_home, members: [a, a1]}
+      home_b: {<<: *care_home, members: [b, b1]}
+      home_c: {<<: *care_home, members: [c, c1]}
+      home_d: {<<: *care_home, members: [d, d1]}
+      home_e: {<<: *care_home, members: [e, e1]}
+      home_f: {<<: *care_home, members: [f, f1]}
+      home_g: {<<: *care_home, members: [g, g1]}
+      home_h: {<<: *care_home, members: [h, h1]}
+      home_i: {<<: *care_home, members: [i, i1]}
+      home_j: {<<: *care_home, members: [j, j1]}
+      home_k: {<<: *care_home, members: [k, k1]}
+      home_l: {<<: *care_home, members: [l, l1]}
+  output:
+    hud_income_level:
+      - ESPECIALLY_LOW
+      - ESPECIALLY_LOW
+      - VERY_LOW
+      - VERY_LOW
+      - VERY_LOW
+      - LOW
+      - LOW
+      - LOW
+      - MODERATE
+      - MODERATE
+      - MODERATE
+      - ABOVE_MODERATE
