@@ -4,6 +4,7 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_countable_income import (
     countable_income as countable_income_of,
+    is_adult_or_known_parent,
 )
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
     income_cents,
@@ -30,7 +31,7 @@ class ct_c4k_family_fee(Variable):
         standard = spm_unit("ct_c4k_smi", period)
         return assessed_family_fee(spm_unit, period, standard, scale, legacy=True)
 
-    def formula_2024_10_01(spm_unit, period, parameters):
+    def formula_2023_10_01(spm_unit, period, parameters):
         # The fee scale applies in the payment month, including the January
         # 2025 change for all families. The assessment fixes income and SMI.
         scale = parameters(period).gov.states.ct.oec.c4k.family_fee.rate
@@ -115,21 +116,16 @@ def entered_zero(spm_unit, assessment):
 
 
 def assessment_smi(spm_unit, period, assessment, parameters):
-    # The October 2023 chart first appears in January 2024 in the model.
-    if date(2023, 10, 1) <= assessment.start.date < date(2024, 1, 1):
-        assessment = parse_period("2024-01")
     standard = spm_unit("ct_c4k_smi", assessment)
     if assessment.start.year == period.start.year or np.all(standard > 0):
         return standard
 
     # CT may only be recorded in the payment year. Rebuild just the missing
     # standards using the same program year and rounding as ct_c4k_smi.
-    prior_size = spm_unit("spm_unit_size", assessment.this_year)
-    size = where(
-        prior_size > 0, prior_size, spm_unit("spm_unit_size", period.this_year)
-    )
+    prior_size = spm_unit("ct_c4k_family_size", assessment)
+    size = where(prior_size > 0, prior_size, spm_unit("ct_c4k_family_size", period))
     year = assessment.start.year
-    if assessment.start.date >= date(2024, 10, 1):
+    if assessment.start.date >= date(2023, 10, 1):
         start = year if assessment.start.month >= 10 else year - 1
         annual = smi(size, "CT", f"{start}-10-01", parameters)
         fallback = np.floor(np.nextafter(annual, np.inf))
@@ -164,9 +160,17 @@ def assessed_family_fee(
             annual_smi > 0, fee_rate, scale.calc(np.zeros_like(annual_smi))
         )
 
-    earned_income = add(
-        spm_unit,
+    person = spm_unit.members
+    earnings = add(
+        person,
         period,
         ["employment_income", "self_employment_income", "farm_operations_income"],
     )
-    return where(earned_income > 0, countable_income * fee_rate, 0)
+    member = person("ct_c4k_member", period)
+    # Specified service work counts too, but a minor's only if they are known to
+    # be the parent. Its loss doesn't cancel other pay.
+    specified_service = person("sstb_self_employment_income", period) > 0
+    has_earnings = (spm_unit.sum(member * earnings) > 0) | spm_unit.any(
+        is_adult_or_known_parent(person, period) & specified_service
+    )
+    return where(has_earnings, countable_income * fee_rate, 0)

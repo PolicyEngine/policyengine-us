@@ -778,6 +778,68 @@ def _possible_disability_income(person, period, parameters):
     )
 
 
+def _january_pay(person, period, months, stored, estimate):
+    """Return January pay and the index of a single later gap, if any."""
+    sim = person.simulation
+    name = "ssi_earned_income"
+    holder = sim.get_holder(name)
+    fallback = where((stored == 0) & (estimate > 0.5), estimate, stored)
+    # Pay set after the build isn't in the original rows, so they no longer
+    # tell which month is missing.
+    replacements = getattr(holder, "_ltss_set_inputs", ())
+    if any(date in (period.first_month, period) for _, date in replacements):
+        return fallback, None
+
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people or not has_input_for_period(sim, name, period):
+        return fallback, None
+
+    # The saved rows precede expansion. Repeating them is safe only when
+    # the axes leave every person's SSI earnings unchanged.
+    axes = situation.get("axes") or []
+    if (not axes and person.count > len(people)) or any(
+        axis["name"] == name for group in axes for axis in group
+    ):
+        return fallback, None
+
+    check = getattr(holder.variable, "check_set_value", None)
+    if not callable(check):
+        return fallback, None
+
+    def entry(pay, month):
+        value = pay.get(str(month)) if isinstance(pay, dict) else None
+        if value is None:
+            return np.nan
+        try:
+            amount = check(value)
+        except (TypeError, ValueError, ArithmeticError):
+            return np.nan
+        # Core marks omitted rows in sparse inputs with negative zero.
+        return np.nan if amount == 0 and np.signbit(amount) else amount
+
+    entries = np.asarray(
+        [[entry(row.get(name), month) for month in months] for row in people.values()],
+        dtype=np.float64,
+    )
+    reported = np.round(np.resize(entries[:, 0], person.count), 2)
+    missing = ~np.isfinite(entries[:, 1:])
+    count = np.resize(missing.sum(axis=1), person.count)
+    # With several gaps, keep the estimate if wages remain after January.
+    balance = np.round(estimate - reported, 2)
+    entered = np.isfinite(reported)
+    use_report = entered & ((count <= 1) | (balance <= 0.50))
+    january = where(use_report, reported, fallback)
+    gap = where(
+        entered & (stored == 0) & (count == 1),
+        np.resize(missing.argmax(axis=1) + 1, person.count),
+        -1,
+    )
+    return january, gap
+
+
 def ca_wdp_income_tests(person, period, parameters):
     """Test each person's income month by month for the 250% and SSI/SSP limits.
 
@@ -905,12 +967,18 @@ def ca_wdp_income_tests(person, period, parameters):
     if has_schedule:
         # Monthly entries of one person store zero for everybody without any.
         is_yearly = ~has_pay & (entered_pay != 0)
-        # A yearly entry, even zero, is stored in January and replaces everybody
-        # else's January with zero. Their wages for the year still include it.
-        # Up to 50 cents are a rounded total.
-        rest = np.round(annual_pay - sum(monthly_pay), 2)
-        is_lost = has_pay & (monthly_pay[0] == 0) & (rest > 0.5)
-        monthly_pay[0] = where(is_lost, rest, monthly_pay[0])
+        # Each source has already been rounded to cents in double precision.
+        rest = np.round(annual_pay - np.sum(monthly_pay, axis=0), 2)
+        january, gap = _january_pay(person, period, months, monthly_pay[0], rest)
+        monthly_pay[0] = where(has_pay, january, monthly_pay[0])
+        if gap is not None:
+            # Subtract any restored January payment before filling the gap.
+            balance = np.round(annual_pay - np.sum(monthly_pay, axis=0), 2)
+            fill = has_pay & (balance > 0.5)
+            for index in range(1, MONTHS_IN_YEAR):
+                monthly_pay[index] = where(
+                    fill & (gap == index), balance, monthly_pay[index]
+                )
         entered_pay = where(is_yearly, entered_pay, annual_pay)
     annual_pay = entered_pay
     # 20 CFR 416.1161(a)(2) and (3) exclude need-based aid and income

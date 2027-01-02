@@ -15,6 +15,8 @@ class pa_ssp(Variable):
     definition_period = MONTH
     defined_for = StateCode.PA
     reference = (
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.1.html",
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.21.html",
         "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.36.html",
@@ -53,6 +55,9 @@ class pa_ssp(Variable):
             where(personal_care_couple, couple / 2, individual),
             couple,
             federal_payment_rules=care,
+            # SSA pays these two supplements, so they start with SSI, the month
+            # after a person turns 65 (20 CFR 416.501 and 416.2015(c)).
+            federal_payment_timing=care,
             joint=joint & ~personal_care_couple,
         )
         # Compare at the income array's precision so the exact combined

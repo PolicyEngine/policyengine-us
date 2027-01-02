@@ -19,6 +19,9 @@ class ia_fip_support_counts_as_entered(Variable):
         "https://hhs.iowa.gov/media/3970/download#page=53",
     )
     documentation = (
+        "Enter in child_support_expense only ordered support actually paid for "
+        "children living elsewhere, including arrears. Omit payments for children "
+        "now home even when both parents are present. "
         "Child support counts only for a child in the eligible group. When it is "
         "entered on a parent or other caretaker, it may be for someone at home "
         "outside the group, such as a child on SSI, a child whom immigration "
@@ -55,6 +58,8 @@ class ia_fip_support_counts_as_entered(Variable):
 
         higher = [usual > entered for usual, entered in zip(tests(False), tests(True))]
         may_be_for_others = support_may_be_for_others(spm_unit, period)
-        return second_parent_is_presumed(spm_unit, period) | (
-            may_be_for_others & np.any(higher, axis=0)
+        separate = spm_unit.any(spm_unit.members("ia_fip_separate_applicant", period))
+        return ~separate & (
+            second_parent_is_presumed(spm_unit, period)
+            | (may_be_for_others & np.any(higher, axis=0))
         )

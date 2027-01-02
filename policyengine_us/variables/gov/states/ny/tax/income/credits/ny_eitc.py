@@ -7,12 +7,6 @@ from policyengine_us.tools.pinned_tbs import get_pre_arpa_eitc_tbs
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc import (
     election_earnings,
 )
-from policyengine_us.variables.gov.irs.credits.earned_income.eitc_phased_in import (
-    phase_in,
-)
-from policyengine_us.variables.gov.irs.credits.earned_income.eitc_reduction import (
-    phase_out,
-)
 from policyengine_us.variables.gov.states.ny.tax.income.adjusted_gross_income.ny_recomputed_federal_agi import (
     get_ny_recomputed_branch,
     ny_earned_income_with_addition,
@@ -24,6 +18,15 @@ def own_if_left_out(stored, own):
     """An entry in one family sets the others in the same run to zero, so
     zero counts as left out, as in ny_earned_income_with_addition."""
     return where(stored > 0, stored, max_(0, own).astype(stored.dtype))
+
+
+def annual_cents(amount):
+    return np.rint(amount.astype(np.float64) * 100).astype(np.int64)
+
+
+def eic_row_midpoint(cents):
+    # 2021 IRS Publication 596, EIC Table. The lower endpoint is inclusive.
+    return cents // 5_000 * 5_000 + 2_500
 
 
 def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
@@ -41,7 +44,8 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
         # IT-215-I, caution for lines 6 and 8: elected earnings bypass
         # Worksheet A. Compare federal credits before the branch changes
         # AGI, earnings and the applicable federal rules.
-        election_year = parameters(period).gov.irs.credits.eitc.election_year
+        eitc = parameters(period).gov.irs.credits.eitc
+        election_year = eitc.election_year
         current = tax_unit("eitc_earned_income", period)
         prior = election_earnings(tax_unit, period, election_year, parameters)
         # An entry for this year decides here. The credit below still takes 2019
@@ -63,21 +67,49 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
                 prior = own_if_left_out(
                     prior, own_earned_income(branch.tax_unit, election_year)
                 )
-        maximum = tax_unit("eitc_maximum", period)
-        credit = min_(
-            phase_in(tax_unit, period, current),
-            max_(0, maximum - phase_out(tax_unit, period, current)),
+        # Read the schedule directly. An intermediate entered on another
+        # return can leave this return's corresponding variable at zero.
+        children = tax_unit("eitc_child_count", period)
+        joint = tax_unit("tax_unit_is_joint", period)
+        maximum = eitc.max.calc(children)
+        start = eitc.phase_out.start.calc(
+            children
+        ) + joint * eitc.phase_out.joint_bonus.calc(children)
+        # Cents times basis points give millionths of a dollar, keeping
+        # exact half dollars intact until the table rounds them up.
+        per_dollar = 1_000_000
+        phase_in = np.rint(eitc.phase_in_rate.calc(children) * 10_000).astype(np.int64)
+        phase_out = np.rint(eitc.phase_out.rate.calc(children) * 10_000).astype(
+            np.int64
         )
-        alternative = min_(
-            phase_in(tax_unit, period, prior),
-            max_(0, maximum - phase_out(tax_unit, period, prior)),
-        )
+        agi = annual_cents(tax_unit("adjusted_gross_income", period))
+
+        def federal_credit(earnings, income):
+            # The worksheet takes the smaller credit when AGI limits it.
+            # Only the reduction can increase when AGI exceeds earnings.
+            excess = max_(0, max_(earnings, income) - start * 100)
+            limit = maximum * per_dollar - phase_out * excess
+            return min_(phase_in * earnings, max_(0, limit))
+
+        current_cents = annual_cents(current)
+        prior_cents = annual_cents(prior)
+        credit = federal_credit(current_cents, agi)
+        alternative = federal_credit(prior_cents, agi)
         if has_input_for_period(simulation, "eitc", period):
-            # An entered credit nearer to this year's shows this year's earnings.
-            entered = tax_unit("eitc", period)
+            entered = annual_cents(tax_unit("eitc", period)) * 10_000
+            agi_row = eic_row_midpoint(agi)
+
+            def matches(earnings, formula):
+                table = federal_credit(eic_row_midpoint(earnings), agi_row)
+                printed = (table + per_dollar // 2) // per_dollar * per_dollar
+                return (entered == printed) | (entered == formula)
+
+            current_match = matches(current_cents, credit)
+            prior_match = matches(prior_cents, alternative)
             nearer = np.abs(entered - credit) <= np.abs(entered - alternative)
-            kept = kept | ((entered > 0) & nearer)
-        gain = (prior > current) & (alternative >= credit + 0.01)
+            use_current = where(current_match != prior_match, current_match, nearer)
+            kept = kept | ((entered > 0) & use_current)
+        gain = (prior > current) & (alternative >= credit + per_dollar // 100)
         elected = (addback > 0) & gain & ~kept
         overrides["eitc_earned_income"] = where(
             elected, prior, ny_earned_income_with_addition(tax_unit, period)

@@ -1,9 +1,14 @@
 description: Washington uses this monthly medically needy income level for a single person under the Medicaid long-term services and supports program.
 values:
   2026-01-01: 994
+  # The SSI payment standard for one person, which WAC 182-519-0050(1) and (5)
+  # tie this level to. Later years grow from the SSI cost-of-living index, as
+  # that standard does, rather than from the standard itself, so that a policy
+  # that changes SSI leaves this level in place.
+  2027-01-01: 1_029
 
 metadata:
-  uprating: gov.ssa.ssi.amount.individual
+  uprating: gov.ssa.uprating
   unit: currency-USD
   period: month
   label: Washington Medicaid LTSS medically needy income level for a single person
@@ -12,5 +17,7 @@ metadata:
       href: https://app.leg.wa.gov/wac/default.aspx?cite=182-519-0050
     - title: Washington Apple Health Income and Resource Standards, January 1, 2026
       href: https://www.hca.wa.gov/assets/free-or-low-cost/income-standards-20260101.pdf#page=3
+    - title: 2027 Cost-of-Living Adjustment (COLA) Fact Sheet
+      href: https://www.ssa.gov/news/en/cola/factsheets/2027.html
     - title: WAC 182-515-1508 - HCS waiver financial eligibility using institutional rules
       href: https://app.leg.wa.gov/wac/default.aspx?cite=182-515-1508

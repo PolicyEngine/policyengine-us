@@ -11,6 +11,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     possible_parent,
 )
 
+# From this many years younger, a separate filer can be the student's grown child
+# whatever they report. From PARENT_AGE_GAP on, only if they report a child who
+# isn't on their own return.
+GROWN_CHILD_AGE_GAP = 16
+
 
 def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     """Does a qualifying child claimed outside the home belong to this filer?"""
@@ -36,12 +41,14 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
     absent = where(first != 0, first, second)
-    # A filer on another return who is at least PARENT_AGE_GAP years younger can
-    # be the grown child behind the count. Without links the child claimed away
-    # may then be a grandchild. A partner or a younger sister is no such child.
+    # A grown child filing separately can explain the count. Without links
+    # the child claimed away may then be a grandchild.
     age = person("age", period)
     unit = person.tax_unit.reference_entity.members_entity_id
-    unlinked_filer = ~person("is_tax_unit_dependent", period) & ~has_ids
+    dependent = person("is_tax_unit_dependent", period)
+    unlinked_filer = ~dependent & ~has_ids
+    reports_other_child = count > max_(linked, person.tax_unit.sum(dependent))
+    minimum_gap = where(reports_other_child, PARENT_AGE_GAP, GROWN_CHILD_AGE_GAP)
     grown_children = np.zeros(person.count)
     one_absent_parent = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
@@ -49,7 +56,7 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
             (member >= 0)
             & unlinked_filer[member]
             & (unit[member] != unit)
-            & (age - age[member] >= PARENT_AGE_GAP)
+            & (age - age[member] >= minimum_gap[member])
         )
         parent = absent[member]
         one_absent_parent |= (

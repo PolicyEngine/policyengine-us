@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person.immigration_status import (
     ImmigrationStatus,
@@ -19,8 +21,8 @@ class nd_ccap_eligible_child(Variable):
         p = parameters(period).gov.states.nd.dhs.ccap.eligibility
         age = person("age", period.this_year)
         # 400-28-35-02 (ML 3909 p.3): a child 13 to under 19 is eligible if
-        # physically or mentally incapable of self-care (is_disabled proxies
-        # the physician or psychologist verification) or "in need of
+        # physically or mentally incapable of self-care (the incapacity and
+        # disability inputs proxy medical verification) or "in need of
         # supervised care as specified in a court order". We treat the order's
         # content as a verification detail and use the single court-supervision
         # input, so the model may overstate eligibility for a supervised child
@@ -34,11 +36,24 @@ class nd_ccap_eligible_child(Variable):
             p.disabled_child_age_limit,
             p.child_age_limit,
         )
-        # A child who is 12 at application or review and turns 13 during the
-        # eligibility period stays eligible through the month they turn 14
-        # (ML 3909, eff. May 1, 2025). We do not track the application/review
-        # month, so we use a flat age < 13 cutoff instead (400-28-35-02).
         age_eligible = age < age_limit
+        if period.start.date >= date(2025, 5, 1):
+            # ML 3909 p. 3. Annual age cannot establish age at review or
+            # the birthday month. Only a confirmation for this month counts.
+            extension = person("nd_ccap_age_extension", period)
+            status = extension.possible_values
+            years_past_limit = np.floor(age) - p.child_age_limit
+            continuing = (years_past_limit == 0) & (
+                extension == status.CONTINUING_AT_13
+            )
+            birthday = (years_past_limit == 1) & (extension == status.BIRTHDAY_MONTH_14)
+            incapable = person("is_incapable_of_self_care", period.this_year)
+            age_eligible = (
+                age_eligible
+                | continuing
+                | birthday
+                | (incapable & (age < p.disabled_child_age_limit))
+            )
         # The child (not the caretaker) must be a United States citizen or an
         # alien lawfully admitted for permanent residence (400-28-50-25). This
         # is narrower than the federal CCDF immigration test, so we do not

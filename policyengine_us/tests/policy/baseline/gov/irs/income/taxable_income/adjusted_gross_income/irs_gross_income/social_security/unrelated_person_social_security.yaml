@@ -1,0 +1,250 @@
+# 26 USC 86(d)(1) and IRS Publication 915 (2025), p. 5.
+- name: Only the unrelated housemate receives benefits
+  period: 2025
+  input: &home
+    people:
+      f: &worker
+        age: 40
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        employment_income: 30_000
+      u: &resident
+        age: 68
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        social_security_retirement: 20_000
+    tax_units:
+      t: {members: [f, u]}
+    households:
+      h: {members: [f, u], state_code: TX}
+  output:
+    # Wages only. Tax on 30,000 - 15,750 is 10% of 11,925 + 12% of 2,325.
+    adjusted_gross_income: 30_000
+    income_tax: 1_471.50
+
+- name: Both benefits and withdrawal penalty belong to the housemate
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: {<<: *worker, age: 75}
+      u: {<<: *resident, early_withdrawal_penalty: 5_000}
+  output:
+    adjusted_gross_income: 30_000  # Wages + no benefits - no penalty.
+
+- name: Only the filer's own benefits enter combined income
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: &retiree
+        <<: *worker
+        age: 70
+        employment_income: 22_000
+        social_security_retirement: 20_000
+      u: &other {<<: *resident, social_security_retirement: 12_000}
+  output:
+    adjusted_gross_income: 25_500  # 22,000 + (32,000 - 25,000) / 2.
+
+- name: Joint filers share taxable benefits in proportion to their own benefits
+  period: 2025
+  input:
+    people:
+      f: &head {<<: *worker, age: 70, social_security_retirement: 18_000}
+      s: &spouse
+        age: 68
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+        social_security_retirement: 12_000
+      u: {<<: *resident, social_security_retirement: 10_000}
+    tax_units:
+      t: {members: [f, s, u]}
+    households:
+      h: {members: [f, s, u], state_code: TX}
+  output:
+    # 30,000 + 6,000 + 85% of (45,000 - 44,000). Split 6,850 at 60/40.
+    adjusted_gross_income: 36_850
+    taxable_social_security: [4_110, 2_740, 0]
+
+- name: Combined income at the first threshold
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: &threshold {<<: *retiree, employment_income: 20_000, social_security_retirement: 10_000}
+      u: *other
+  output:
+    adjusted_gross_income: 20_000  # 20,000 + 5,000 reaches 25,000 exactly.
+
+- name: Combined income two dollars above the first threshold
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: {<<: *threshold, employment_income: 20_002}
+      u: *other
+  output:
+    adjusted_gross_income: 20_003  # 20,002 + 50% of 2.
+
+- name: Combined income at the second threshold
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: {<<: *threshold, employment_income: 29_000}
+      u: *other
+  output:
+    adjusted_gross_income: 33_500  # 29,000 + 50% of 9,000.
+
+- name: Combined income a hundred dollars above the second threshold
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: {<<: *threshold, employment_income: 29_100}
+      u: *other
+  output:
+    adjusted_gross_income: 33_685  # 29,100 + 4,500 + 85% of 100.
+
+- name: A housemate's net repayment cannot reduce the filer's benefits
+  period: 2025
+  input:
+    <<: *home
+    people:
+      # Enter both totals because a direct input overrides the whole array.
+      f: {<<: *worker, age: 70, employment_income: 22_000, social_security: 20_000}
+      u: {<<: *resident, social_security: -2_000}
+  output:
+    adjusted_gross_income: 25_500  # 22,000 + (32,000 - 25,000) / 2.
+
+- name: Worker and retiree in separate homes
+  period: 2025
+  input:
+    people: {f: *worker, u: *resident, r: *retiree, v: *other}
+    tax_units:
+      a: {members: [f, u]}
+      b: {members: [r, v]}
+    households:
+      a: {members: [f, u], state_code: TX}
+      b: {members: [r, v], state_code: TX}
+  output:
+    adjusted_gross_income: [30_000, 25_500]  # Wages only, then 22,000 + 3,500.
+
+- name: Retiree and worker in reverse order
+  period: 2025
+  input:
+    people: {r: *retiree, v: *other, f: *worker, u: *resident}
+    tax_units:
+      a: {members: [r, v]}
+      b: {members: [f, u]}
+    households:
+      a: {members: [r, v], state_code: TX}
+      b: {members: [f, u], state_code: TX}
+  output:
+    adjusted_gross_income: [25_500, 30_000]  # 22,000 + 3,500, then wages only.
+
+- name: Utah counts both residents' income once
+  period: 2025
+  input:
+    <<: *home
+    people: &pensioners
+      f: {<<: *worker, age: 70, employment_income: 0, taxable_private_pension_income: 30_000}
+      u: *resident
+    households:
+      h: {members: [f, u], state_code: UT}
+  output:
+    ut_homeowner_renter_relief_household_income: 50_000  # 30,000 + 20,000.
+
+- name: Montana keeps each resident's share separate
+  period: 2025
+  input:
+    <<: *home
+    people: *pensioners
+    households:
+      h: {members: [f, u], state_code: MT}
+  output:
+    # Pension for the claimant and benefits for the housemate.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_000, 20_000]
+
+- name: Rhode Island continues to count both residents' income
+  period: 2025
+  input:
+    <<: *home
+    people: *pensioners
+    households:
+      h: {members: [f, u], state_code: RI}
+  output:
+    ri_property_tax_household_income: 50_000  # 30,000 + 20,000.
+
+- name: Missing relationship defaults to related
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *worker
+      u:
+        age: 68
+        lived_with_tax_filer_all_year: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        social_security_retirement: 20_000
+  output:
+    adjusted_gross_income: 39_600  # 30,000 + 4,500 + 85% of 6,000.
+
+- name: A dependent child's survivors benefits stay separate
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *retiree
+      u: {age: 10, is_tax_unit_dependent: true, social_security_survivors: 8_000}
+  output:
+    adjusted_gross_income: 25_500  # 22,000 + 50% of 7,000.
+
+- name: Retiree living alone
+  period: 2025
+  input:
+    people:
+      f: *retiree
+    tax_units:
+      t: {members: [f]}
+    households:
+      h: {members: [f], state_code: TX}
+  output:
+    adjusted_gross_income: 25_500  # 22,000 + 50% of 7,000.
+
+- name: Couple living alone
+  period: 2025
+  input:
+    people: {f: *head, s: *spouse}
+    tax_units:
+      t: {members: [f, s]}
+    households:
+      h: {members: [f, s], state_code: TX}
+  output:
+    adjusted_gross_income: 36_850  # 30,000 + 6,000 + 85% of 1,000.
+
+- name: Explicit tax unit total retains the existing treatment
+  period: 2025
+  input:
+    <<: *home
+    tax_units:
+      t: {members: [f, u], tax_unit_social_security: 20_000}
+  output:
+    adjusted_gross_income: 39_600  # 30,000 + 4,500 + 85% of 6,000.
+
+- name: Claimed housemate's benefits stay off the return
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *worker
+      u: {<<: *resident, is_tax_unit_dependent: true}
+  output:
+    adjusted_gross_income: 30_000  # Wages plus zero filer benefits.

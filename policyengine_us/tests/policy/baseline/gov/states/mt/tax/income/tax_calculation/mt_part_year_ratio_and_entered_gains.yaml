@@ -1,0 +1,133 @@
+# Montana Form 2, Schedule II: a mover of 50 with a military pension owes tax on
+# ordinary income in the ratio of Montana's share. Half of the pension received
+# as a resident is exempt, up to Montana wages, which makes $6,000 in each case.
+- name: An entered total of zero leaves the filer's own gain out of the ratio
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &total
+    people: &people
+      filer: &filer
+        age: 50
+        employment_income: 48_000
+        military_retirement_pay: 32_000
+        mt_military_retirement_pay_while_resident: 12_000
+        long_term_capital_gains: 8_000
+    tax_units:
+      filer: {members: [filer], net_capital_gains: 0}
+    households:
+      home: {members: [filer], state_name: MT}
+  output:
+    # The total taxes the gain as ordinary income: 88,000 - 15,750 - 6,000 =
+    # 66,250. 66,250 * 5.9% - 253.20 = 3,655.55. Ratio (80,000 - 20,000) / 80,000.
+    # By law 2,387.6625, as in the next case.
+    mt_income_tax_before_non_refundable_credits_joint: 2_741.6625
+
+- name: The offsetting loss entered as a loss gives the lawful tax
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *total
+    people:
+      filer: {<<: *filer, short_term_capital_gains: -8_000}
+    tax_units:
+      filer: {members: [filer]}
+  output:
+    # (80,000 - 15,750 - 6,000) * 5.9% - 253.20 = 3,183.55, times 60/80.
+    mt_income_tax_before_non_refundable_credits_joint: 2_387.6625
+
+- name: A child's gain in the entered total stays out of the parent's ratio
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *people
+      child: {age: 10, long_term_capital_gains: 3_000}
+    tax_units:
+      family: {members: [filer, child], net_capital_gains: 3_000}
+    households:
+      home: {members: [filer, child], state_name: MT}
+  output:
+    # (88,000 - 23,625 - 6,000) * 5.9% - 380.40 = 3,063.725, times 60/80.
+    # By law 1,943.79 with the parent's loss of 8,000 entered as a loss.
+    mt_income_tax_before_non_refundable_credits_joint: 2_297.7938
+
+- name: Two filers with a gain and no entered total
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first: &retiree
+        age: 50
+        employment_income: 6_000
+        military_retirement_pay: 74_000
+        mt_military_retirement_pay_while_resident: 54_000
+        long_term_capital_gains: 8_000
+      second: *retiree
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_name: MT}
+      second: {members: [second], state_name: MT}
+  output:
+    # (80,000 - 14,600 - 6,000) * 5.9% - 246 = 3,258.60, times 60/80, plus
+    # 8,000 * 4.1% = 328.
+    mt_income_tax_before_non_refundable_credits_joint: [2_771.95, 2_771.95]
+
+- name: A filer without a total before one who enters it
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      omitted: *retiree
+      entered: *retiree
+    tax_units:
+      omitted: {members: [omitted]}
+      entered: {members: [entered], net_capital_gains: 8_000}
+    households:
+      omitted: {members: [omitted], state_name: MT}
+      entered: {members: [entered], state_name: MT}
+  output:
+    # The engine stores a total of 0 for the first filer, which taxes the gain
+    # as ordinary income: (88,000 - 14,600 - 6,000) * 5.9% - 246 = 3,730.60,
+    # times 60/80. By law 2,771.95. The ratio must not add to that error.
+    mt_income_tax_before_non_refundable_credits_joint: [2_797.95, 2_771.95]
+
+- name: A filer who enters the total before one without it
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      entered: *retiree
+      omitted: *retiree
+    tax_units:
+      entered: {members: [entered], net_capital_gains: 8_000}
+      omitted: {members: [omitted]}
+    households:
+      entered: {members: [entered], state_name: MT}
+      omitted: {members: [omitted], state_name: MT}
+  output:
+    mt_income_tax_before_non_refundable_credits_joint: [2_771.95, 2_797.95]
+
+- name: An entered ratio settles wages earned outside Montana before the move
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 11_000
+        military_retirement_pay: 69_000
+        mt_military_retirement_pay_while_resident: 49_000
+      child: {age: 10, long_term_capital_gains: 16_000}
+    tax_units:
+      family:
+        members: [parent, child]
+        mt_military_retirement_wage_income_adjustment: -5_000
+        mt_schedule_ii_ordinary_income_ratio: 0.6875
+    households:
+      home: {members: [parent, child], state_name: MT}
+  output:
+    # (80,000 - 21,900 - 6,000) * 5.9% - 369 = 2,704.90.
+    # Montana's share: (80,000 - 20,000 - 5,000) / 80,000 = 0.6875.
+    mt_income_tax_before_non_refundable_credits_joint: 1_859.6188

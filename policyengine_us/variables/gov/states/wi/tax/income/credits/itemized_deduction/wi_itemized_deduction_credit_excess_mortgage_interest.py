@@ -4,12 +4,20 @@ from policyengine_us.variables.gov.states.ny.tax.income.taxable_income.deduction
 )
 
 
-def _outside_purchase_share(tax_unit, period, paid, second_paid):
+def _outside_purchase_share(tax_unit, period, paid, second_paid, federal_interest):
     outside = tax_unit("second_home_is_out_of_state", period)
     purchase = tax_unit("second_home_mortgage_balance", period).astype(float)
     debt = purchase + tax_unit("second_home_non_acquisition_debt", period)
     purchase_share = np.divide(purchase, debt, out=np.ones_like(debt), where=debt > 0)
-    second_share = np.divide(second_paid, paid, out=np.zeros_like(paid), where=paid > 0)
+    # Attribute missing federal interest to the first home only when it
+    # has a purchase loan and no reported interest or points.
+    missing_first_payment = (tax_unit("first_home_mortgage_balance", period) > 0) & (
+        paid == second_paid
+    )
+    total = where(missing_first_payment, max_(paid, federal_interest), paid)
+    second_share = np.divide(
+        second_paid, total, out=np.zeros_like(paid), where=total > 0
+    )
     # Without payments, only a sole outside purchase can be identified.
     sole_purchase = (
         (purchase > 0)
@@ -61,7 +69,7 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
         federal_interest = add(tax_unit, period, ["deductible_mortgage_interest"])
         paid, second_paid = _payments(tax_unit, period)
         return -federal_interest * _outside_purchase_share(
-            tax_unit, period, paid, second_paid
+            tax_unit, period, paid, second_paid, federal_interest
         )
 
     def formula_2026(tax_unit, period, parameters):
@@ -103,7 +111,17 @@ class wi_itemized_deduction_credit_excess_mortgage_interest(Variable):
         share = np.divide(qualified, debt, out=np.ones_like(debt), where=debt > 0)
         # A deduction without gross payments is already limited. Apply the
         # debt fraction only to payments reported for this tax unit.
-        # Payments below the deduction cannot be the full gross amount.
-        allowed = where(paid >= federal_interest, paid * share, federal_interest)
-        excluded = _outside_purchase_share(tax_unit, period, paid, second_paid)
+        # Allow for rounding in the single-precision federal deduction.
+        allowed = where(paid + 0.05 >= federal_interest, paid * share, federal_interest)
+        # Wisconsin's purchase limit is at least the federal limit, but
+        # missing points could belong to an excluded second home.
+        purchase_only = (
+            (equity[0] == 0)
+            & (equity[1] == 0)
+            & ~tax_unit("second_home_is_out_of_state", period)
+        )
+        allowed = where(purchase_only, max_(allowed, federal_interest), allowed)
+        excluded = _outside_purchase_share(
+            tax_unit, period, paid, second_paid, federal_interest
+        )
         return allowed * (1 - excluded) - federal_interest

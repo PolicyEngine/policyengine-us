@@ -1,0 +1,202 @@
+# San Francisco counts gifts from relatives (CAAP Eligibility Manual, October 2026,
+# section 92-40, PDF page 220) and takes both in-kind support and countable cash off
+# the same grant (PDF page 163, example 3: $727 - $437 - $100).
+- name: Relatives give $500, $577 or $578 monthly in San Francisco.
+  period: 2025
+  input:
+    people:
+      a: &adult {age: 40, immigration_status: CITIZEN, financial_assistance: 6_000}
+      b: {<<: *adult, financial_assistance: 6_924}
+      c: {<<: *adult, financial_assistance: 6_936}
+    tax_units: &units {x: {members: [a]}, y: {members: [b]}, z: {members: [c]}}
+    families: *units
+    marital_units: *units
+    spm_units: *units
+    households:
+      x: {members: [a], county_str: SAN_FRANCISCO_COUNTY_CA}
+      y: {members: [b], county_str: SAN_FRANCISCO_COUNTY_CA}
+      z: {members: [c], county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # 12 * (578 - 500), 12 * (578 - 577) and 12 * (578 - 578).
+    ca_sf_caap: [936, 12, 0]
+    household_local_benefits: [936, 12, 0]
+
+- name: Free housing beside an IRA of $0, $96, $97, $98 or $120 monthly.
+  period: 2026
+  input:
+    people:
+      a: &ira {age: 62, immigration_status: CITIZEN, taxable_ira_distributions: 0}
+      b: {<<: *ira, taxable_ira_distributions: 1_152}
+      c: {<<: *ira, taxable_ira_distributions: 1_164}
+      d: {<<: *ira, taxable_ira_distributions: 1_176}
+      e: {<<: *ira, taxable_ira_distributions: 1_440}
+    tax_units: &five
+      v: {members: [a]}
+      w: {members: [b]}
+      x: {members: [c]}
+      y: {members: [d]}
+      z: {members: [e]}
+    families: *five
+    marital_units: *five
+    spm_units:
+      v:
+        members: [a]
+        ca_sf_caap_housing_provided_in_kind: &all_year
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      w: {members: [b], ca_sf_caap_housing_provided_in_kind: *all_year}
+      x: {members: [c], ca_sf_caap_housing_provided_in_kind: *all_year}
+      y: {members: [d], ca_sf_caap_housing_provided_in_kind: *all_year}
+      z: {members: [e], ca_sf_caap_housing_provided_in_kind: *all_year}
+    households:
+      v: {members: [a], county_str: SAN_FRANCISCO_COUNTY_CA}
+      w: {members: [b], county_str: SAN_FRANCISCO_COUNTY_CA}
+      x: {members: [c], county_str: SAN_FRANCISCO_COUNTY_CA}
+      y: {members: [d], county_str: SAN_FRANCISCO_COUNTY_CA}
+      z: {members: [e], county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # The grant is $578, from October $588. Housing takes $422. The allowance
+    # raises what is left to $59.
+    # a: 9 * 156 + 3 * 166 = 1,902.
+    # b: 9 * 60 + 3 * 70 = 750.
+    # c: 9 * 59 + 3 * 69 = 738.
+    # d: 9 * 58 raised to 59, and 3 * 68, make 735.
+    # e: 9 * 36 and 3 * 46, both raised to 59, make 12 * 59 = 708.
+    ca_sf_caap: [1_902, 750, 738, 735, 708]
+    household_local_benefits: [1_902, 750, 738, 735, 708]
+
+- name: Free food beside an IRA of $100 monthly.
+  period: 2026
+  input:
+    people:
+      a: {<<: *ira, taxable_ira_distributions: 1_200}
+    tax_units: &one {x: {members: [a]}}
+    families: *one
+    marital_units: *one
+    spm_units:
+      x: {members: [a], ca_sf_caap_food_provided_in_kind: *all_year}
+    households:
+      x: {members: [a], county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # 9 * (578 - 100 - 231) + 3 * (588 - 100 - 231) = 2,223 + 771.
+    ca_sf_caap: 2_994
+
+- name: Census money income leaves out a San Mateo grant paid to a care facility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &plain {age: 40, immigration_status: CITIZEN}
+      b: *plain
+    tax_units: &two {x: {members: [a]}, y: {members: [b]}}
+    families: *two
+    marital_units: *two
+    spm_units:
+      x: {members: [a]}
+      y:
+        members: [b]
+        ca_smc_general_assistance_living_arrangement:
+          2026-01: NMOHC_WITH_REFERRAL
+          2026-02: NMOHC_WITH_REFERRAL
+          2026-03: NMOHC_WITH_REFERRAL
+          2026-04: NMOHC_WITH_REFERRAL
+          2026-05: NMOHC_WITH_REFERRAL
+          2026-06: NMOHC_WITH_REFERRAL
+          2026-07: NMOHC_WITH_REFERRAL
+          2026-08: NMOHC_WITH_REFERRAL
+          2026-09: NMOHC_WITH_REFERRAL
+          2026-10: NMOHC_WITH_REFERRAL
+          2026-11: NMOHC_WITH_REFERRAL
+          2026-12: NMOHC_WITH_REFERRAL
+    households:
+      x: {members: [a], county_str: SAN_MATEO_COUNTY_CA}
+      y: {members: [b], county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # 12 * 732 = 8,784 and 12 * 1,626.07 = 19,512.84.
+    ca_smc_general_assistance: [8_784, 19_512.84]
+    household_local_benefits: [8_784, 19_512.84]
+    census_money_income: [8_784, 0]
+
+- name: The reported recipient of San Mateo General Assistance gets it in Census money income.
+  period: 2025
+  input:
+    people:
+      claimant: {<<: *plain, age: 30, census_group_income_sources_received: ca_smc_general_assistance}
+      partner: {age: 40, immigration_status: UNDOCUMENTED}
+    tax_units: &partners {x: {members: [claimant]}, y: {members: [partner]}}
+    families: *partners
+    marital_units: *partners
+    spm_units: {x: {members: [claimant, partner]}}
+    households: {x: {members: [claimant, partner], county_str: SAN_MATEO_COUNTY_CA}}
+  output:
+    # 12 * 732. Only the citizen is eligible.
+    ca_smc_general_assistance: 8_784
+    census_money_income: [8_784, 0]
+
+- name: Students who start training in January, start in July or leave in July.
+  period: 2025
+  input:
+    people:
+      january: &january
+        age: 20
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        is_in_work_program: {2025-01: true}
+      july: &july {<<: *january, is_in_work_program: {2025-07: true}}
+      leaver: &leaver {<<: *january, is_in_work_program: {2025-01: true, 2025-07: false}}
+    tax_units: &students
+      x: {members: [january]}
+      y: {members: [july]}
+      z: {members: [leaver]}
+    families: *students
+    marital_units: *students
+    spm_units: *students
+    households:
+      x: &home_january {members: [january], county_str: SAN_MATEO_COUNTY_CA}
+      y: &home_july {members: [july], county_str: SAN_MATEO_COUNTY_CA}
+      z: &home_leaver {members: [leaver], county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # 12 * 732, 6 * 732 from July and 6 * 732 through June, as for each alone.
+    ca_smc_general_assistance: [8_784, 4_392, 4_392]
+
+- name: The same students in reverse order.
+  period: 2025
+  input:
+    people: {leaver: *leaver, july: *july, january: *january}
+    tax_units: &reverse
+      z: {members: [leaver]}
+      y: {members: [july]}
+      x: {members: [january]}
+    families: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households: {z: *home_leaver, y: *home_july, x: *home_january}
+  output:
+    ca_smc_general_assistance: [4_392, 4_392, 8_784]
+
+- name: A yearly false entry for everybody equals no entry.
+  period: 2025
+  input:
+    people:
+      student: {<<: *january, is_in_work_program: {2025: false}}
+      adult: {<<: *plain, is_in_work_program: {2025: false}}
+    tax_units: &defaults {x: {members: [student]}, y: {members: [adult]}}
+    families: *defaults
+    marital_units: *defaults
+    spm_units: *defaults
+    households:
+      x: {members: [student], county_str: SAN_MATEO_COUNTY_CA}
+      y: {members: [adult], county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # A student without training gets nothing. The other adult gets 12 * 732.
+    ca_smc_general_assistance: [0, 8_784]

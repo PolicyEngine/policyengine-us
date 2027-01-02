@@ -251,7 +251,7 @@
     snap_child_support_gross_income_deduction: 0
 
 # The cases below are before 2015. policyengine-us backdates parameters only to
-# 2015-01-01 (backdate_parameters in system.py), and
+# 2015-01-01 (first_parameter_instant in system.py), and
 # gov.usda.snap.eligibility.eligible_immigration_statuses starts in 2018, so
 # snap_income_counted_share cannot be computed for these years. Each case sets
 # it to 1, counting the payer's child support in full.

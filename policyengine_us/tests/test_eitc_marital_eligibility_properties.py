@@ -69,6 +69,13 @@ class FilingStatuses(np.ndarray):
 class Units:
     """Entity access and group aggregation, with no policy logic."""
 
+    # The proxies store no entries, so no value counts as entered.
+    simulation = SimpleNamespace(
+        get_holder=lambda name: SimpleNamespace(
+            variable=SimpleNamespace(definition_period="year", is_neutralized=True)
+        )
+    )
+
     def __init__(self, member_groups, person_values, values):
         self.member_groups = np.asarray(member_groups, dtype=int)
         self.count = int(self.member_groups.max()) + 1
@@ -125,6 +132,10 @@ def federal_units(cases):
     )
     values = {
         "filing_status": status.view(FilingStatuses),
+        # These stand-ins have no marital units.
+        "eitc_childless_filer_with_spouse_on_another_return": np.zeros(
+            len(units), dtype=bool
+        ),
         "eitc_spouses_lived_apart_last_six_months": apart,
         "eitc_legal_separation_and_apart_at_year_end": legal,
         # The identification-restricted count, exposed so that reading it in

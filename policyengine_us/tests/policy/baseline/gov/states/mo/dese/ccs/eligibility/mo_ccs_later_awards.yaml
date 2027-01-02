@@ -1,0 +1,182 @@
+- name: Without a renewal month the chart applies after the raise.
+  period: 2026-08
+  input: &home
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+      child:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_maximum_daily_benefit: {2026-08: 90, 2026-09: 90, 2026-10: 90, 2026-11: 90, 2026-12: 90}
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      family: &family
+        members: [parent, child]
+        mo_ccs_enrolled: {2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        mo_ccs_countable_income: &raise {2026-08: 3_500, 2026-09: 3_500, 2026-10: 3_500, 2026-11: 4_000, 2026-12: 4_000}
+        mo_ccs_copay: {2026-08: 80, 2026-09: 80, 2026-10: 80, 2026-11: 80, 2026-12: 80}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 21_600}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: MO}
+  output:
+    # $4,000 exceeds the $3,789 transitional maximum.
+    mo_ccs: {2026-11: 0.0000, 2026-12: 0.0000}
+
+- name: An August award continues when income rises in November.
+  period: 2026-08
+  input:
+    <<: *home
+    spm_units:
+      family: &award
+        <<: *family
+        mo_ccs_renewal_month: {2026: 202708}
+  output:
+    # min($21,600 / 12, 20 x $90) - $80 = $1,720. At $3,500, Level 2 pays
+    # 60% x $1,720 = $1,032. At $4,000 the current rate pays 50% x $1,720 = $860.
+    mo_ccs: {2026-08: 1_032.0000, 2026-09: 1_032.0000, 2026-10: 1_032.0000, 2026-11: 860.0000, 2026-12: 860.0000}
+
+- name: The two-person award continues at the printed median limit.
+  period: 2026-11
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *award
+        mo_ccs_countable_income: {<<: *raise, 2026-11: 5_261.22}
+  output:
+    # $74,276 x 85% / 12 rounds to $5,261.22 inclusive. 50% x $1,720 = $860.
+    mo_ccs: 860.0000
+
+- name: A cent above the two-person limit ends eligibility.
+  period: 2026-11
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *award
+        mo_ccs_countable_income: {<<: *raise, 2026-11: 5_261.23}
+  output:
+    # $5,261.23 > $5,261.22, so no payment.
+    mo_ccs: 0.0000
+
+- name: A renewal date alone cannot continue an award after enrollment ends.
+  period: 2026-08
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *award
+        mo_ccs_enrolled: {2026-08: true, 2026-09: true, 2026-10: true, 2026-11: false, 2026-12: false}
+  output:
+    # $4,000 exceeds even the higher enrolled limit of $3,789.
+    mo_ccs: {2026-11: 0.0000, 2026-12: 0.0000}
+
+- name: The first month uses the chart even with a renewal date.
+  period: 2026-08
+  input:
+    <<: *home
+    spm_units:
+      family:
+        <<: *award
+        mo_ccs_countable_income: {2026-08: 4_000, 2026-09: 4_000, 2026-10: 4_000, 2026-11: 4_000, 2026-12: 4_000}
+  output:
+    # $4,000 > $3,789 in August. After that $4,000 <= $5,261.22
+    # and the entered enrollment gives 50% x ($1,800 - $80) = $860.
+    mo_ccs: {2026-08: 0.0000, 2026-09: 860.0000, 2026-10: 860.0000, 2026-11: 860.0000, 2026-12: 860.0000}
+
+- name: The August 2027 renewal restores the chart limit.
+  period: 2027-07
+  input:
+    state_code: {2027: MO}
+    spm_unit_size: {2027: 2}
+    mo_ccs_enrolled: {2027-07: true, 2027-08: true}
+    mo_ccs_renewal_month: {2027: 202708}
+    mo_ccs_adjusted_income: {2027-07: 4_500, 2027-08: 4_500}
+  output:
+    # $4,500 is below 85% of SMI in July but above 215% of FPG at renewal.
+    mo_ccs_income_eligible: {2027-07: true, 2027-08: false}
+
+- name: Three-person continuing awards stop at the printed monthly cent.
+  period: 2026-07
+  input:
+    people: {a: {}, b: {}, c: {}, d: {}}
+    spm_units:
+      at: &three
+        members: [a]
+        spm_unit_size: {2026: 3}
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202608
+        mo_ccs_adjusted_income: 6_499.10
+      one: {<<: *three, members: [b], mo_ccs_adjusted_income: 6_499.11}
+      two: {<<: *three, members: [c], mo_ccs_adjusted_income: 6_499.12}
+      three: {<<: *three, members: [d], mo_ccs_adjusted_income: 6_499.13}
+    households:
+      home: {members: [a, b, c, d], state_code: {2026: MO}}
+  output:
+    # round($109,229 x 84%) = $91,752. $91,752 x 85% / 12 = $6,499.10.
+    mo_ccs_income_eligible: [true, false, false, false]
+
+- name: Ten-person chart eligibility includes the rounded half cent.
+  period: 2026-07
+  input:
+    people: {a: {}, b: {}}
+    spm_units:
+      at: &ten
+        members: [a]
+        spm_unit_size: {2026: 10}
+        mo_ccs_enrolled: true
+        mo_ccs_adjusted_income: 11_141.38
+      above: {<<: *ten, members: [b], mo_ccs_adjusted_income: 11_141.39}
+    households:
+      home: {members: [a, b], state_code: {2026: MO}}
+  output:
+    # round($109,229 x 144%) x 85% / 12 = $11,141.375, printed $11,141.38 < $11,673.
+    mo_ccs_income_eligible: [true, false]
+
+- name: Only enrolled families between determinations keep eligibility.
+  period: 2026-11
+  input: &mixed
+    people: {a: {}, b: {}, c: {}, d: {}}
+    spm_units:
+      later: &later
+        members: [a]
+        spm_unit_size: {2026: 2}
+        mo_ccs_countable_income: 4_000
+        mo_ccs_enrolled: true
+        mo_ccs_renewal_month: 202708
+      missing: &missing
+        members: [b]
+        spm_unit_size: {2026: 2}
+        mo_ccs_countable_income: 4_000
+        mo_ccs_enrolled: true
+      inactive: &inactive {<<: *later, members: [c], mo_ccs_enrolled: false}
+      earlier: &earlier {<<: *later, members: [d], mo_ccs_renewal_month: 202701}
+    households:
+      first: {members: [a], state_code: {2026: MO}}
+      second: {members: [b], state_code: {2026: MO}}
+      third: {members: [c], state_code: {2026: MO}}
+      fourth: {members: [d], state_code: {2026: MO}}
+  output:
+    # $3,789 < $4,000 <= $5,261.22, so only the August and January awards pass.
+    mo_ccs_income_eligible: [true, false, false, true]
+
+- name: Reversing the families preserves each income decision.
+  period: 2026-11
+  input:
+    <<: *mixed
+    spm_units:
+      earlier: *earlier
+      inactive: *inactive
+      missing: *missing
+      later: *later
+  output:
+    # $4,000 exceeds $3,789 but stays below $5,261.22 for both active awards.
+    mo_ccs_income_eligible: [true, false, false, true]

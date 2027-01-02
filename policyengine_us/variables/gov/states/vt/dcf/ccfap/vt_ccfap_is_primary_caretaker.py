@@ -10,6 +10,19 @@ class VTCCFAPPrimaryCaretakerStatus(Enum):
     NOT_PRIMARY_CARETAKER = "Not a primary caretaker"
 
 
+_STATUS_GUIDANCE = (
+    "Reported status decides who needs a service need only when a single "
+    "child lives in the home. Every other resident under 18 counts as a "
+    "child too, also one who stays home, unless reported as a primary "
+    "caretaker. With more children, enter both parent IDs of each child or "
+    "own_children_in_household. A monthly entry applies until a later entry, "
+    "so enter each month that differs. Under CCFAP Regulations I B 22, a "
+    "resident biological or adoptive parent is a primary caretaker. Use "
+    "'Not a primary caretaker' for someone such as a grandparent who only "
+    "claims the child on a tax return."
+)
+
+
 class vt_ccfap_primary_caretaker_status(Variable):
     value_type = Enum
     possible_values = VTCCFAPPrimaryCaretakerStatus
@@ -17,10 +30,7 @@ class vt_ccfap_primary_caretaker_status(Variable):
     entity = Person
     definition_period = MONTH
     label = "Reported Vermont CCFAP primary caretaker status"
-    documentation = (
-        "Report the caretaker status when it is known. If unspecified, "
-        "the program uses modeled parent status."
-    )
+    documentation = _STATUS_GUIDANCE
 
 
 class vt_ccfap_is_primary_caretaker(Variable):
@@ -28,11 +38,12 @@ class vt_ccfap_is_primary_caretaker(Variable):
     entity = Person
     definition_period = MONTH
     defined_for = StateCode.VT
-    label = "Vermont CCFAP primary caretaker"
+    label = "Calculated Vermont CCFAP primary caretaker status"
     documentation = (
-        "Uses reported CCFAP caretaker status when available and modeled parent "
-        "status otherwise. Report legal guardians, foster parents, and other "
-        "caretakers whose roles are missing from the modeled parent links."
+        "Enter vt_ccfap_primary_caretaker_status for the service month to "
+        "identify a guardian, foster parent or other caretaker, or to rule "
+        "out a claimant. Otherwise the result uses modeled parent status. "
+        + _STATUS_GUIDANCE
     )
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=5",

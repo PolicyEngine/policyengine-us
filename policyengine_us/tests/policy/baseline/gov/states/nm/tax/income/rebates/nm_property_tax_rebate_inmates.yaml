@@ -1,0 +1,160 @@
+- name: Seven months in custody bars a tenant in taxed public housing
+  period: 2025
+  input: &public
+    people:
+      head: &barred
+        age: 68
+        rent: 4_500
+        is_incarcerated: &seven
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+    tax_units:
+      unit: &single {members: [head], filing_status: SINGLE, nm_modified_gross_income: 9_500}
+    households:
+      home: &taxed {members: [head], state_code: NM, is_in_public_housing: true, nm_public_housing_pays_property_tax: true}
+  output:
+    # Section 7-2-18(D) bars the entire 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 0.0000
+
+- name: Exactly six months in custody leaves the tenant eligible
+  period: 2025
+  input:
+    <<: *public
+    people:
+      head: {<<: *barred, is_incarcerated: {<<: *seven, 2025-07: false}}
+  output:
+    # Six months is allowed, so 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 195.0000
+
+- name: No custody entry leaves the tenant eligible
+  period: 2025
+  input:
+    <<: *public
+    people:
+      head: &tenant {age: 68, rent: 4_500}
+  output:
+    # 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 195.0000
+
+- name: Seven months also bars a private tenant
+  period: 2025
+  input:
+    <<: *public
+    households:
+      home: {members: [head], state_code: NM, is_in_public_housing: false}
+  output:
+    # Seven months bars 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 0.0000
+
+- name: A full year in custody bars an owner
+  period: 2025
+  input:
+    state_code: NM
+    age: 70
+    real_estate_taxes: 300
+    nm_modified_gross_income: 9_500
+    is_incarcerated: {2025: true}
+  output:
+    # Twelve months bars $300 - $75 = $225.
+    nm_property_tax_rebate: 0.0000
+
+- name: A qualifying spouse can claim despite the head's seven months
+  period: 2025
+  input: &joint
+    people:
+      head: *barred
+      spouse: {age: 66}
+    tax_units:
+      unit: {<<: *single, members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: NM}
+  output:
+    # The spouse qualifies for 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 195.0000
+
+- name: A younger spouse cannot supply just the custody condition
+  period: 2025
+  input:
+    <<: *joint
+    people:
+      head: *barred
+      spouse: {age: 60}
+  output:
+    # Neither qualifies for 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 0.0000
+
+- name: Both senior spouses spent seven months in custody
+  period: 2025
+  input:
+    <<: *joint
+    people:
+      head: *barred
+      spouse: {age: 66, is_incarcerated: *seven}
+  output:
+    # Both are barred from 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 0.0000
+
+- name: A dependent's full year in custody does not bar the tenant
+  period: 2025
+  input:
+    people:
+      head: *tenant
+      child: {age: 20, is_tax_unit_dependent: true, is_incarcerated: {2025: true}}
+    tax_units:
+      unit: {<<: *single, members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [head, child], state_code: NM}
+  output:
+    # The head qualifies for 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 195.0000
+
+- name: Seven months already barred the public housing tenant in 2023
+  period: 2023
+  input:
+    <<: *public
+    people:
+      head:
+        <<: *tenant
+        is_incarcerated:
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+          2023-06: true
+          2023-07: true
+  output:
+    # Seven months bars 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: 0.0000
+
+- name: Only the first of two unrelated tenants has seven months in custody
+  period: 2025
+  input: &pair
+    people:
+      head: *barred
+      other: *tenant
+    tax_units:
+      one: *single
+      two: {<<: *single, members: [other]}
+    households:
+      first: *taxed
+      second: {<<: *taxed, members: [other]}
+  output:
+    # Only the second receives 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: [0.0000, 195.0000]
+
+- name: Only the second of two unrelated tenants has seven months in custody
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      head: *tenant
+      other: *barred
+  output:
+    # Only the first receives 6% x $4,500 - $75 = $195.
+    nm_property_tax_rebate: [195.0000, 0.0000]

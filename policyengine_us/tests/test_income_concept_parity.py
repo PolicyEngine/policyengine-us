@@ -153,6 +153,9 @@ PROPERTY_TAX_RELIEF = (
     "out; this list treats renters' relief the same way"
 )
 CENSUS_EXCLUDED = {
+    "ca_smc_general_assistance": "counts through "
+    "ca_smc_general_assistance_countable_for_snap, without the grants that San "
+    "Mateo County pays to care facilities",
     # Market income.
     "capital_gains": "capital gains",
     "non_sch_d_capital_gains": "capital gains",
@@ -198,7 +201,7 @@ CENSUS_EXCLUDED = {
     "assigned_nm_puente_health_premium_assistance": HEALTH,
     "assigned_ri_rimap": HEALTH,
     "basic_health_program": HEALTH,
-    "co_omnisalud": HEALTH,
+    "assigned_co_omnisalud": HEALTH,
     "assigned_ct_covered_connecticut": HEALTH,
     "assigned_ma_connector_care": HEALTH,
     "assigned_md_premium_assistance": HEALTH,
@@ -223,6 +226,7 @@ CENSUS_EXCLUDED = {
     # Discounts and rebates.
     "acp": DISCOUNT,
     "ebb": DISCOUNT,
+    "lifeline": DISCOUNT,
     "ca_care": DISCOUNT,
     "ca_fera": DISCOUNT,
     "ca_la_ez_save": DISCOUNT,
@@ -243,6 +247,8 @@ CENSUS_EXCLUDED = {
 # programs, and federal taxes net of refundable credits.
 OUTSIDE_CBO = "not in market income or a program CBO lists"
 CBO_EXCLUDED = {
+    "ca_smc_general_assistance_countable_for_snap": "a part of "
+    "ca_smc_general_assistance, which CBO's means-tested transfers count in full",
     "veterans_benefits": "CBO's categories have not named veterans' benefits "
     "since its report on 2014, published in March 2018; its working paper "
     "2017-09 counted them as means-tested transfers",
@@ -269,6 +275,7 @@ CBO_EXCLUDED = {
     "categories",
     "acp": OUTSIDE_CBO,
     "ebb": OUTSIDE_CBO,
+    "lifeline": OUTSIDE_CBO,
     "ca_care": OUTSIDE_CBO,
     "ca_fera": OUTSIDE_CBO,
     "ca_la_ez_save": OUTSIDE_CBO,
@@ -294,7 +301,7 @@ CBO_EXCLUDED = {
     "assigned_nm_puente_health_premium_assistance": OUTSIDE_CBO,
     "assigned_ri_rimap": OUTSIDE_CBO,
     "basic_health_program": OUTSIDE_CBO,
-    "co_omnisalud": OUTSIDE_CBO,
+    "assigned_co_omnisalud": OUTSIDE_CBO,
     "assigned_ct_covered_connecticut": OUTSIDE_CBO,
     "assigned_ma_connector_care": OUTSIDE_CBO,
     "assigned_md_premium_assistance": OUTSIDE_CBO,
@@ -422,19 +429,22 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
-    "used_aca_ptc": "a tax credit paid to the insurer",
+    "ak_atap": COUNTS,
     "ak_ssp": SPLITS,
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
+    "ca_la_expectant_parent_payment": COUNTS,
     "ca_la_infant_supplement": COUNTS,
-    "ca_state_supplement_person": OFFSET,
+    "ca_smc_general_assistance": COUNTS,
+    "ca_state_supplement_person": f"{OFFSET} and {RECEIPT}",
     "capital_gains_behavioral_response": CAPITAL_GAINS,
     "co_oap": OFFSET,
     "co_state_supplement": OFFSET,
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
-    "de_ssp": SPLITS,
+    "dc_ossp": RECEIPT,
+    "de_ssp": f"{SPLITS} and {RECEIPT}",
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
         "holds employer cost fixed, with employer tax names used to check "
@@ -445,14 +455,20 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
-    "ia_ssa_federal": INCOME_TEST,
+    "ia_ssa_federal": f"{INCOME_TEST} and {RECEIPT}",
     "id_tafi": (
         "checks only whether the household entered id_tafi_grant_standard "
         "itself and adds no income"
     ),
+    "id_aabd": (
+        f"{OFFSET}, after its own business income rules, which it applies on a "
+        "branch that keeps the Social Security inputs"
+    ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
+    # Cash reduces the grant and is never added to it.
+    "la_general_relief_base_amount": f"{INCOME_TEST} and {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
@@ -461,12 +477,12 @@ FORMULA_READS = {
     "mn_mfip": INCOME_TEST,
     "mn_msa_person": INCOME_TEST,
     "mo_ssp": OFFSET,
-    "mt_ssp": SPLITS,
-    "nd_tanf": SUPPORT_PAID,
+    "mt_ssp": f"{SPLITS} and {RECEIPT}",
+    "nd_tanf": f"{SUPPORT_PAID}; {INCOME_TEST}",
     "ne_aabd": f"{OFFSET}, {SPLITS}, {INCOME_TEST} and {RECEIPT}",
     "nh_ssp": SPLITS,
-    "nj_ssp": SPLITS,
-    "nv_oss": SPLITS,
+    "nj_ssp": f"{SPLITS} and {RECEIPT}",
+    "nv_oss": f"{SPLITS} and {RECEIPT}",
     "ny_safety_net_assistance_for_benefits": RECEIPT,
     "ny_ssp": RECEIPT,
     "oh_rss": INCOME_TEST,
@@ -481,7 +497,7 @@ FORMULA_READS = {
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
     "ri_ssp": RECEIPT,
     "sc_ssi_state_supplement": OFFSET,
-    "sd_ssp_care": OFFSET,
+    "sd_ssp_care": f"{OFFSET} and {RECEIPT}",
     "sd_ssp_independent": INCOME_TEST,
     "snap_emergency_allotment": TOP_UP,
     "social_security_dependents": SOCIAL_SECURITY_LEVERS_LESS_GPO,
@@ -490,10 +506,16 @@ FORMULA_READS = {
     "social_security_survivors": SOCIAL_SECURITY_LEVERS_LESS_GPO,
     "self_employment_income_behavioral_response": REMAINDER,
     "sstb_self_employment_income_behavioral_response": REMAINDER,
+    "ssi_if_takes_up": RECEIPT,
     "tn_ff": COUNTS,
+    "used_aca_ptc": (
+        "adds up the same credit month by month, each at most that month's "
+        "premium, and adds no income or other benefit"
+    ),
     "ut_dws_ssp": SPLITS,
+    "ut_fep": f"{INCOME_TEST} and {RECEIPT}",
     "vt_aabd_ep": f"{SPLITS} and {RECEIPT}",
-    "vt_aabd_federal": SPLITS,
+    "vt_aabd_federal": f"{SPLITS} and {RECEIPT}",
     "wa_rca": f"{INCOME_TEST} and {RECEIPT}",
     "wa_sfa": f"{INCOME_TEST} and {RECEIPT}",
     "wa_tanf": f"{INCOME_TEST} and {RECEIPT}",
@@ -509,14 +531,8 @@ FORMULA_READS = {
 RULED_READS = {
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
-    "ak_ssp": {
-        "employment_income",
-        "self_employment_income",
-        "sstb_self_employment_income",
-        "ssi",
-        "ssi_if_takes_up",
-    },
-    "al_ssp": {"employment_income", "ssi"},
+    "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
+    "al_ssp": {"ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -540,7 +556,19 @@ RULED_READS = {
     "co_state_supplement": {"ssi"},
     # Through support_decisions, which tests the support at each renewal.
     "co_tanf": {"child_support_received"},
-    "ct_tfa": {"child_support_received"},
+    # Only child support is read by name. The rest are names in the table that
+    # the helper for a household's own entries uses to find wages and gains.
+    "ct_tfa": {
+        "child_support_received",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
         "employer_medicare_tax",
@@ -559,18 +587,43 @@ RULED_READS = {
     },
     # January and February compare last year's amounts with this year's, count a
     # rise in the claimant's own Social Security at once and need a payment in
-    # November and December (_hi_oss_budget_month.py).
-    "hi_oss": {
-        "self_employment_income",
-        "social_security",
-        "ssi",
-        "sstb_self_employment_income",
-    },
+    # November and December (_hi_oss_budget_month.py). A need-based veterans
+    # pension is taken out of unearned income and counted in full, without the
+    # general exclusion. All of it reduces the payment, so no source counts twice.
+    "hi_oss": {"social_security", "ssi", "veterans_benefits"},
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
+    # Idaho restores a farm loss that SSI takes off other income and counts the
+    # SSI payment as income, which lowers its own payment. Idaho and Indiana
+    # budget their own business income on a branch, which keeps the Social
+    # Security inputs when it drops inherited values (period_branch.py).
+    "id_aabd": {
+        "farm_operations_income",
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+        "ssi",
+    },
     "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {"ssi"},
+    "in_ssp_sapn": {
+        "social_security_dependents",
+        "social_security_disability",
+        "social_security_retirement",
+        "social_security_survivors",
+        "ssi",
+    },
     "ks_tanf": {"child_support_received", "ssi"},
+    # Aid identifies case members and earnings determine deductions only.
+    "la_general_relief_base_amount": {
+        "ca_capi",
+        "ca_capi_person",
+        "excess_advance_ptc_repayment",  # Subtracted in withholding.
+        "self_employment_income",
+        "ssi",
+        "sstb_self_employment_income",
+        "tanf",
+    },
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
@@ -588,6 +641,15 @@ RULED_READS = {
         "sstb_self_employment_income_before_lsr",
         "total_unemployment_compensation",
     },
+    # The helper these supplements share reads entered SSI to tell an older claim
+    # from one based on age (_ssi_age_attainment.py).
+    "dc_ossp": {"ssi"},
+    "de_ssp": {"ssi"},
+    "mt_ssp": {"ssi"},
+    "nh_ssp": {"ssi"},
+    "nj_ssp": {"ssi"},
+    "nv_oss": {"ssi"},
+    "vt_aabd_federal": {"ssi"},
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -635,6 +697,20 @@ RULED_READS = {
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
     },
+    # The credit follows New York's and Vermont's family tiers. Their helper asks
+    # who entered a child classification, and it knows wages and gains by two
+    # names for other rules. None of these is read here or added to the credit.
+    "used_aca_ptc": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
+    "ut_fep": {"ssi", "ssi_if_takes_up"},
     "vt_aabd_ep": {"ssi", "ssi_if_takes_up"},
     # Washington's grants are a payment standard less countable income. ssi only
     # shows who gets SSI, and child_support_received only separates the adults'
@@ -673,6 +749,11 @@ RULED_READS = {
 # SSI's helpers, to test whether income uses up the payment standard.
 # mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
 # months in which unemployment pay counts.
+# id_aabd and in_ssp_sapn pass SSI's earned and countable income to helpers
+# that check whether a caller supplied them, and put the state's measure of
+# business income through SSI's budget on a branch, whose helpers check which
+# overridden variables and Social Security sources the simulation holds. The
+# result is the income that lowers the payment.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -693,7 +774,11 @@ READS_BY_COMPUTED_NAME = {
     "free_school_meals",
     "hi_oss",
     "ia_ssa",
+    "id_aabd",
+    "in_ssp_sapn",
     "ks_tanf",
+    # Both cash source lists determine reductions, never additions.
+    "la_general_relief_base_amount",
     "ma_state_supplement",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
@@ -707,10 +792,33 @@ READS_BY_COMPUTED_NAME = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    # Its names are the premium entries it looks for, the monthly amounts behind
+    # California's credit and the enrollment flag that the coverage family's
+    # premium takes as an argument.
     "used_aca_ptc",
+    # It reads each income source on TANF's federal lists to the cent, only to
+    # test income and lower the grant.
+    "ut_fep",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
+    # They look up entered SSI through monthly_input and payment_allocation, to
+    # tell an older claim from one based on age (_ssi_age_attainment.py).
+    "ca_state_supplement_person",
+    "dc_ossp",
+    "de_ssp",
+    "ia_ssa_federal",
+    "mt_ssp",
+    "nh_ssp",
+    "nj_ssp",
+    "nv_oss",
+    "ny_ssp",
+    "pa_ssp",
+    "ri_ssp",
+    "sd_ssp_care",
+    "ssi_if_takes_up",
+    "vt_aabd_ep",
+    "vt_aabd_federal",
 }
 # Helpers that combine a value across people without add or .sum: a
 # couple's total, a spouse's value or a filing unit's total. The scan counts a

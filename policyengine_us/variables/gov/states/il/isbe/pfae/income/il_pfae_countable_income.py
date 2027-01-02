@@ -17,8 +17,11 @@ class il_pfae_countable_income(Variable):
         "The income of the child's parents and guardians, with everybody's child "
         "support. An entry of il_pfae_parent_or_guardian_status goes first. It "
         "settles a guardian, an unrelated partner and a brother or sister "
-        "without parent ids. Next, parent ids leave out a brother or sister of a "
-        "preschool child who is nobody's parent. Then heads, spouses and parents "
+        "without parent IDs. If a grandparent is the child's court-appointed "
+        "guardian, enter PARENT_OR_GUARDIAN. Parent IDs exclude a grandparent "
+        "or sibling of every preschool child in the unit. For a sibling who "
+        "is nobody's parent, one preschool child with a shared parent is "
+        "enough. Then heads, spouses and parents "
         "count. A parent id or own_children_in_household settles a parent whom "
         "somebody claims as a dependent. If nobody is left, the whole unit's "
         "income counts."
@@ -30,9 +33,8 @@ class il_pfae_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.isbe.income
         person = spm_unit.members
-        # Tax roles alone can't tell an unrelated partner or an adult sibling
-        # who files from a parent. Parent ids on both show a sibling, and an
-        # entry of il_pfae_parent_or_guardian_status settles everybody else.
+        # Parent IDs can identify grandparents and siblings across preschool
+        # children but cannot show guardianship. An explicit status comes first.
         status = person("il_pfae_parent_or_guardian_status", period)
         statuses = status.possible_values
         parent = isbe_parent(person, period)
@@ -40,7 +42,9 @@ class il_pfae_countable_income(Variable):
             person("is_tax_unit_head", period)
             | person("is_tax_unit_spouse", period)
             | parent
-        ) & ~is_sibling_of_preschool_child(person, period, parent)
+        ) & ~is_relative_not_parent(
+            person, period, parent, parent & (status != statuses.NEITHER)
+        )
         parent_or_guardian = where(
             status == statuses.NOT_ENTERED,
             by_role,
@@ -69,17 +73,39 @@ def to_whole_cents(amount):
     return where(cents.astype(np.float32) == stored, cents, exact)
 
 
-def is_sibling_of_preschool_child(person, period, is_parent):
-    """Whether ids name a shared parent in the home, for nobody's parent."""
+def is_relative_not_parent(person, period, is_parent, counted):
+    """Whether ids show a relative of the preschool children, not a parent.
+
+    A brother or sister names a parent whom the child names too. Whoever is
+    nobody's parent is left out if one preschool child shows this.
+    A grandparent is named by a parent whom the child names and whose
+    income counts. A grandparent, and a brother or sister with a child of
+    their own, are left out only if every preschool child in the unit
+    shows it. Whom a child names stays.
+    """
     first, second = co_resident_parent_indices(person, period)
     preschool = person("il_pfae_age_eligible_child", period)
+    units = person.spm_unit.reference_entity.members_entity_id
     own_index = np.arange(person.count)
     sibling = np.zeros(person.count, dtype=bool)
+    children = np.zeros(person.count, dtype=int)
+    shown = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.spm_unit):
+        child = (member >= 0) & (member != own_index) & preschool[member]
+        named = np.zeros(person.count, dtype=bool)
         shares_parent = np.zeros(person.count, dtype=bool)
+        grandparent = np.zeros(person.count, dtype=bool)
         for parent in (first[member], second[member]):
-            shares_parent |= (parent >= 0) & ((parent == first) | (parent == second))
-        sibling |= (
-            (member >= 0) & (member != own_index) & preschool[member] & shares_parent
-        )
-    return sibling & ~is_parent
+            known = parent >= 0
+            named |= known & (parent == own_index)
+            shares_parent |= known & ((parent == first) | (parent == second))
+            grandparent |= (
+                known
+                & counted[parent]
+                & (units[parent] == units)
+                & ((first[parent] == own_index) | (second[parent] == own_index))
+            )
+        sibling |= child & shares_parent
+        children += child
+        shown += child & ~named & (shares_parent | grandparent)
+    return (sibling & ~is_parent) | ((shown > 0) & (shown == children))

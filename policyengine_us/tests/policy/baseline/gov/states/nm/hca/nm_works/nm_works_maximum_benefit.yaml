@@ -42,3 +42,60 @@
   output:
     # Size 8: $1,134 + 2 * $111 = $1,356
     nm_works_maximum_benefit: 1_356
+
+- name: Existing 2023-08 standards for three and nine
+  period: 2023-08
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    tax_units:
+      unit_1: {members: [a]}
+      unit_2: {members: [b]}
+    spm_units:
+      unit_1: {members: [a], spm_unit_size: {2023: 3}}
+      unit_2: {members: [b], spm_unit_size: {2023: 9}}
+    households:
+      unit_1: {members: [a], state_code: {2023: NM}}
+      unit_2: {members: [b], state_code: {2023: NM}}
+  output:
+    # Retain the August table pending verification. $1,134 + $111 = $1,245.
+    nm_works_maximum_benefit: [549, 1245]
+
+- name: Existing 2023-09 standards for three and nine
+  period: 2023-09
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    tax_units:
+      unit_1: {members: [a]}
+      unit_2: {members: [b]}
+    spm_units:
+      unit_1: {members: [a], spm_unit_size: {2023: 3}}
+      unit_2: {members: [b], spm_unit_size: {2023: 9}}
+    households:
+      unit_1: {members: [a], state_code: {2023: NM}}
+      unit_2: {members: [b], state_code: {2023: NM}}
+  output:
+    # Retain the August table pending verification. $1,134 + $111 = $1,245.
+    nm_works_maximum_benefit: [549, 1245]
+
+- name: Existing 2023-10 standards for three and nine
+  period: 2023-10
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    tax_units:
+      unit_1: {members: [a]}
+      unit_2: {members: [b]}
+    spm_units:
+      unit_1: {members: [a], spm_unit_size: {2023: 3}}
+      unit_2: {members: [b], spm_unit_size: {2023: 9}}
+    households:
+      unit_1: {members: [a], state_code: {2023: NM}}
+      unit_2: {members: [b], state_code: {2023: NM}}
+  output:
+    # Retain the August table pending verification. $1,134 + $111 = $1,245.
+    nm_works_maximum_benefit: [549, 1245]

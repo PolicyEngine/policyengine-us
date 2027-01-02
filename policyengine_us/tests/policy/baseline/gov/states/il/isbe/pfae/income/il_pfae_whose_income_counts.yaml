@@ -158,7 +158,7 @@
     il_pfae_countable_income: 17_000
     il_pfae: [0, 0, 0]
 
-- name: A grown sibling with a child of their own counts as before
+- name: A grown sibling with a child of their own shares the preschooler's parent and is excluded
   period: 2026
   input:
     people:
@@ -193,9 +193,11 @@
         members: [parent, child, sibling, baby]
         state_code: IL
   output:
-    # The sibling is somebody's parent. $9,000 + $8,000 = $17,000, above $16,500.
-    il_pfae_countable_income: 17_000
-    il_pfae: [0, 0, 0, 0]
+    # Both name parent 1. The ISBE manual (p. 68) excludes adult siblings'
+    # income even if they have a baby. Only $9,000 counts, below $33,000 / 2
+    # = $16,500, so the four-year-old qualifies for the $8,500 place.
+    il_pfae_countable_income: 9_000
+    il_pfae: [0, 8_500, 0, 0]
 
 - name: A dependent student entered as the guardian counts
   period: 2026

@@ -1,0 +1,337 @@
+# Covered California Program Designs (a)-(c). The available top-up
+# survives a refusal, but only covered months enter household benefits.
+- name: Joint filers decline coverage at 150 percent of poverty
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 49500}
+      spouse: {age: 38}
+      child1: {age: 9}
+      child2: {age: 12}
+    tax_units:
+      family:
+        members: [parent, spouse, child1, child2]
+        slcsp: 14400
+        takes_up_aca_if_eligible: false
+    households:
+      home: {members: [parent, spouse, child1, child2], state_code: CA}
+  output:
+    ca_premium_subsidy: 2128.50  # 4.30% of 49,500
+    assigned_ca_premium_subsidy: 0
+    assigned_aca_ptc: 0
+    healthcare_benefit_value: 11876.26  # Two children's Medicaid
+
+- name: Adult declines coverage at 200 percent of poverty
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: &adult {state_code: CA, age: 35, employment_income: 31920, slcsp: 8256}
+    takes_up_aca_if_eligible: false
+  output:
+    ca_premium_subsidy: 478.80  # (6.78% - 5.28%) of 31,920
+    assigned_ca_premium_subsidy: 0
+    assigned_aca_ptc: 0
+    healthcare_benefit_value: 0
+
+- name: Adult declines coverage under the 2026 annual calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: &adult_2026 {state_code: CA, age: 35, employment_income: 23475, slcsp: 8256}
+    takes_up_aca_if_eligible: false
+  output:
+    ca_premium_subsidy: 983.60  # 4.19% of 23,475
+    assigned_ca_premium_subsidy: 0
+    assigned_aca_ptc: 0
+    healthcare_benefit_value: 0
+
+- name: Adult has six Medicaid months and twelve benchmark prices
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    medicaid_transitional_coverage_months: 6
+  output:
+    ca_premium_subsidy: 478.80
+    assigned_ca_premium_subsidy: 239.40  # 6 * 39.90
+    assigned_aca_ptc: 3045.91
+    healthcare_benefit_value: 8296.09  # Includes 5,010.78 Medicaid
+
+- name: Parent has six Medicaid months and a child on Medicaid
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, medicaid_transitional_coverage_months: 6}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child], slcsp: 7200}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_premium_subsidy: 601.44  # (5.99% - 4.4864%) of 40,000
+    assigned_ca_premium_subsidy: 300.72
+    assigned_aca_ptc: 2402
+    healthcare_benefit_value: 12909.61  # Includes 10,206.89 Medicaid
+
+- name: Six Medicaid months halve the 2026 annual award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult_2026
+    medicaid_transitional_coverage_months: 6
+  output:
+    ca_premium_subsidy: 983.60
+    assigned_ca_premium_subsidy: 491.80
+    assigned_aca_ptc: 3636.20
+    healthcare_benefit_value: 8902.29  # Includes 4,774.29 Medicaid
+
+- name: Full coverage with default take-up
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *adult
+  output:
+    ca_premium_subsidy: 478.80
+    assigned_ca_premium_subsidy: 478.80
+    assigned_aca_ptc: 6091.82
+    healthcare_benefit_value: 6570.62
+
+- name: Declining only state assistance preserves the federal credit
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    takes_up_ca_premium_subsidy_if_eligible: false
+  output:
+    assigned_ca_premium_subsidy: 0
+    assigned_aca_ptc: 6091.82
+
+- name: Six priced months already exclude six Medicaid months
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &half_year
+    <<: *adult
+    slcsp:
+      2027-01: 688
+      2027-02: 688
+      2027-03: 688
+      2027-04: 688
+      2027-05: 688
+      2027-06: 688
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+    medicaid_transitional_coverage_months: 6
+  output:
+    ca_premium_subsidy: 239.40
+    assigned_ca_premium_subsidy: 239.40
+
+- name: Nine Medicaid months leave three of six priced months
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *half_year
+    medicaid_transitional_coverage_months: 9
+  output:
+    ca_premium_subsidy: 239.40
+    assigned_ca_premium_subsidy: 119.70
+
+- name: One Medicaid month leaves eleven payments
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    medicaid_transitional_coverage_months: 1
+  output:
+    assigned_ca_premium_subsidy: 438.90
+
+- name: First household declines and the second leaves take-up blank
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &pair
+    people:
+      a: &worker {age: 35, employment_income: 31920}
+      b: *worker
+    tax_units:
+      a: {members: [a], slcsp: 8256, takes_up_aca_if_eligible: false}
+      b: {members: [b], slcsp: 8256}
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: CA}
+  output:
+    assigned_ca_premium_subsidy: [0, 478.80]
+
+- name: Second household declines and the first leaves take-up blank
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    tax_units:
+      a: {members: [a], slcsp: 8256}
+      b: {members: [b], slcsp: 8256, takes_up_aca_if_eligible: false}
+  output:
+    assigned_ca_premium_subsidy: [478.80, 0]
+
+- name: California assignment alongside Texas and Connecticut
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CA, TX, CT]
+    age: [35, 35, 35]
+    employment_income: [31920, 31920, 31920]
+    slcsp: [8256, 8256, 8256]
+  output:
+    assigned_ca_premium_subsidy: [478.80, 0, 0]
+
+- name: California assignment runs alongside every other state and DC
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AL, AK, AZ, AR, CA, CO, CT, DE, DC, FL, GA,
+      HI, ID, IL, IN, IA, KS, KY, LA, ME, MD,
+      MA, MI, MN, MS, MO, MT, NE, NV, NH, NJ,
+      NM, NY, NC, ND, OH, OK, OR, PA, RI, SC,
+      SD, TN, TX, UT, VT, VA, WA, WV, WI, WY]
+    age: [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+      35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+      35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+      35, 35, 35, 35, 35, 35, 35, 35, 35, 35,
+      35, 35, 35, 35, 35, 35, 35, 35, 35, 35]
+    employment_income: [0, 0, 0, 0, 31920, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    slcsp: [0, 0, 0, 0, 8256, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  output:
+    assigned_ca_premium_subsidy: [0, 0, 0, 0, 478.80, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: A benchmark below the federal contribution still earns state assistance
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    slcsp: 1800
+  output:
+    assigned_aca_ptc: 0
+    assigned_ca_premium_subsidy: 114.62  # 1,800 - 5.28% of 31,920
+
+# At 32,460 the family pays 4.30% / 12 = 116.315 a month under federal law and
+# nothing under California's design. A plan of 450 is below the federal credit
+# of 600 - 116.315 = 483.685, so only the 600 plan leaves state assistance.
+- name: Plan price rises in July and six Medicaid months leave six payments
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: &family_people
+      parent: &rising_parent {age: 38, employment_income: 32460, medicaid_transitional_coverage_months: 6}
+      child: {age: 8}
+    tax_units:
+      family: &rising_unit
+        members: [parent, child]
+        slcsp: 7200
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 450, 2027-02: 450, 2027-03: 450, 2027-04: 450, 2027-05: 450, 2027-06: 450, 2027-07: 600, 2027-08: 600, 2027-09: 600, 2027-10: 600, 2027-11: 600, 2027-12: 600}
+    households: &family_home
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_premium_subsidy: 697.89  # 6 x 0 + 6 x 116.315
+    assigned_ca_premium_subsidy: 697.89  # The six largest months
+
+- name: Five Medicaid months leave more months than the six with a subsidy
+  period: 2027
+  absolute_error_margin: 0.01
+  input: &rising_five
+    people:
+      parent: {<<: *rising_parent, medicaid_transitional_coverage_months: 5}
+      child: {age: 8}
+    tax_units: {family: *rising_unit}
+    households: *family_home
+  output:
+    assigned_ca_premium_subsidy: 697.89  # Seven months left, 6 x 116.315 + 0
+
+- name: Seven Medicaid months leave five of the six months with a subsidy
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *rising_five
+    people:
+      parent: {<<: *rising_parent, medicaid_transitional_coverage_months: 7}
+      child: {age: 8}
+  output:
+    assigned_ca_premium_subsidy: 581.5750  # 5 x 116.315
+
+- name: A benchmark price of one cent in June
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *family_people
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: {2027-01: 0, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0.01, 2027-07: 600, 2027-08: 600, 2027-09: 600, 2027-10: 600, 2027-11: 600, 2027-12: 600}
+    households: *family_home
+  output:
+    ca_premium_subsidy: 697.90  # 0.01 + 6 x 116.315
+    assigned_ca_premium_subsidy: 697.89  # The six largest months
+
+- name: Only the premiums paid after Medicaid are entered for a bronze plan
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, medicaid_transitional_coverage_months: 6}
+      child: {age: 8}
+    tax_units:
+      family:
+        members: [parent, child]
+        slcsp: 9373.56
+        lcbp: 6939.12
+        selected_marketplace_plan_category: BRONZE
+        monthly_enrolled_coverage_family_premium: {2027-07: 640, 2027-08: 640, 2027-09: 640, 2027-10: 640, 2027-11: 640, 2027-12: 640}
+    households: *family_home
+  output:
+    # Benchmark 781.13, federal credit 781.13 - 5.99% x 40,000 / 12 = 581.4633.
+    # The bronze quote of 578.26 is below it, so January to June leave nothing.
+    # July to December leave (5.99% - 4.4864%) x 40,000 / 12 = 50.12 each.
+    ca_premium_subsidy: 300.72
+    assigned_ca_premium_subsidy: 300.72
+
+- name: The rising plan price of the first family leaves the second alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *rising_parent
+      child: {age: 8}
+      single: *worker
+    tax_units:
+      family: *rising_unit
+      single: &single_unit {members: [single], slcsp: 8256}
+    households:
+      home: &rising_home {members: [parent, child], state_code: CA}
+      other: &single_home {members: [single], state_code: CA}
+  output:
+    assigned_ca_premium_subsidy: [697.89, 478.80]
+
+- name: The rising plan price of the second family leaves the first alone
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: *worker
+      parent: *rising_parent
+      child: {age: 8}
+    tax_units:
+      single: *single_unit
+      family: *rising_unit
+    households:
+      other: *single_home
+      home: *rising_home
+  output:
+    assigned_ca_premium_subsidy: [478.80, 697.89]

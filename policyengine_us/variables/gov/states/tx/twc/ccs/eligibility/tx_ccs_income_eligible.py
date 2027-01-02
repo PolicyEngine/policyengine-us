@@ -43,11 +43,12 @@ class tx_ccs_income_eligible(Variable):
         return is_within_limit(monthly_income, monthly_smi * p.smi_rate)
 
     def formula_2019_10(spm_unit, period, parameters):
-        # Only the two- and seven-person rows have confirmed monthly amounts.
+        # WD Letter 20-19, attachment 1, rounds the monthly limits for
+        # families of one through fifteen to the nearest dollar.
         p = parameters(period).gov.states.tx.twc.ccs.income
         size = spm_unit("tx_ccs_family_size", period)
         limit = ccs_monthly_smi(spm_unit, period, parameters) * p.smi_rate
-        printed = (size == 2) | (size == 7)
+        printed = size <= 15
         return is_within_limit(
             spm_unit("tx_ccs_countable_income", period),
             where(printed, np.floor(limit + 0.5), limit),

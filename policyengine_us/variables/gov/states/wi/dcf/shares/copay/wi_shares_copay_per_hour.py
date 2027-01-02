@@ -20,10 +20,9 @@ class wi_shares_copay_per_hour(Variable):
         # assistance group's income as a share of the federal poverty
         # guideline (floored to the lower 5% line) and the number of children
         # with authorizations, capped at the five-or-more column
-        # (Section 18.2). spm_unit_fpg is an annual dollar amount, so reading
-        # it with the bare monthly period auto-divides it to a monthly value.
+        # (Section 18.2). The group guideline is already monthly.
         countable_income = spm_unit("wi_shares_countable_income", period)
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
+        monthly_fpg = spm_unit("wi_shares_group_fpg", period)
         # Compute and round the ratio in float64 so float32 noise at an
         # exact band edge (e.g., income at exactly 105% of the guideline
         # storing as 1.04999995) cannot drop the group into the lower band;

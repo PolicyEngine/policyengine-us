@@ -1,0 +1,327 @@
+# $48,000 exceeds 2 x $17,240 = $34,480 even at renewal.
+- name: Case 1, earnings exceed both limits with enrollment unspecified.
+  period: 2020
+  input: &high
+    people:
+      parent: &parent
+        age: 40
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 40
+      child: &child
+        age: 4
+        person_id: 3
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u: {members: [parent, child]}
+    households:
+      h: &county
+        members: [parent, child]
+        state_code: KY
+        county_str: JEFFERSON_COUNTY_KY
+  output:
+    ky_ccap: 0.0000
+
+# $48,000 / 12 = $4,000 exceeds $34,480 / 12 = $2,873.33.
+- name: Case 1b, reported enrollment does not extend the renewal limit.
+  period: 2020
+  input:
+    <<: *high
+    people:
+      parent: *parent
+      child: {<<: *child, is_enrolled_in_ccdf: true}
+  output:
+    ky_ccap: 0.0000
+
+# $24,000 is below 1.6 x $17,240 = $27,584. Existing rates give
+# ($41 - $11) x 20 days x 12 months = $7,200.
+- name: Case 2, earnings below both limits preserve the payment.
+  period: 2020
+  input:
+    <<: *high
+    people:
+      parent: &low
+        <<: *parent
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 30
+      child: *child
+  output:
+    ky_ccap: 7_200.0000
+
+# $17,240 x 2 / 12 = $2,873.33 and $17,240 x 1.6 / 12 = $2,298.6667.
+# A blank enrollment entry keeps both cents around the intake cutoff eligible.
+- name: Case 3, two people in 2020 around both limits.
+  period: 2020
+  input:
+    people: &pair
+      parent: {age: 40, tax_unit_role_input: HEAD}
+      child: {age: 4, tax_unit_role_input: DEPENDENT}
+    tax_units: &tax
+      t: {members: [parent, child]}
+    households: &ky
+      h: {members: [parent, child], state_code: KY}
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income:
+          2020-01: 2_873.32
+          2020-02: 2_873.33
+          2020-03: 2_873.34
+          2020-04: 2_298.67
+          2020-05: 2_298.66
+  output:
+    ky_ccap_income_eligible:
+      2020-01: true
+      2020-02: true
+      2020-03: false
+      2020-04: true
+      2020-05: true
+
+# 2 x $17,420 / 12 = $2,903.33 in whole cents.
+- name: Case 4, two people in 2021 at the inclusive renewal limit.
+  period: 2021
+  input:
+    people: *pair
+    tax_units: *tax
+    households: *ky
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income:
+          2021-01: 2_903.32
+          2021-02: 2_903.33
+          2021-03: 2_903.34
+  output:
+    ky_ccap_income_eligible:
+      2021-01: true
+      2021-02: true
+      2021-03: false
+
+# $2,900 is below May's $4,217 fallback but above 2 x $16,910 / 12 = $2,818.33.
+- name: Case 5, the renewal limit first applies in June 2019.
+  period: 2019
+  input:
+    people: *pair
+    tax_units: *tax
+    households: *ky
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income: {2019-05: 2_900, 2019-06: 2_900}
+  output:
+    ky_ccap_income_eligible: {2019-05: true, 2019-06: false}
+
+# 2 x $16,910 / 12 = $2,818.33, included in June and below $4,217 in May.
+- name: Case 5b, the June limit itself passes in both months.
+  period: 2019
+  input:
+    people: *pair
+    tax_units: *tax
+    households: *ky
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income: {2019-05: 2_818.33, 2019-06: 2_818.33}
+  output:
+    ky_ccap_income_eligible: {2019-05: true, 2019-06: true}
+
+# 2 x ($12,760 + 2 x $4,480) / 12 = $3,620.
+- name: Case 6, three people in 2020 at the limit and one cent over.
+  period: 2020
+  input:
+    people:
+      <<: *pair
+      second: {age: 7, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: [parent, child, second]}
+    households:
+      h: {members: [parent, child, second], state_code: KY}
+    spm_units:
+      u:
+        members: [parent, child, second]
+        ky_ccap_countable_income: {2020-01: 3_620, 2020-02: 3_620.01}
+  output:
+    ky_ccap_income_eligible: {2020-01: true, 2020-02: false}
+
+# 2 x $17,420 / 12 gives $2,903.33 in December and rounds to $2,903
+# under the January 2022 whole-dollar intake rule.
+- name: Case 7, the 2022 intake rule resumes in January.
+  period: 2021
+  input:
+    people:
+      parent: {age: {2021: 40, 2022: 41}, tax_unit_role_input: {2021: HEAD, 2022: HEAD}}
+      child: {age: {2021: 4, 2022: 5}, tax_unit_role_input: {2021: DEPENDENT, 2022: DEPENDENT}}
+    tax_units: *tax
+    households:
+      h: {members: [parent, child], state_code: {2021: KY, 2022: KY}}
+    spm_units:
+      u:
+        members: [parent, child]
+        ky_ccap_countable_income: {2021-12: 2_903.33, 2022-01: 2_903.33}
+  output:
+    ky_ccap_income_eligible: {2021-12: true, 2022-01: false}
+
+# $4,000 exceeds $2,873.33, but Section 8(3) waives the income test.
+- name: Case 8, protective services preserve income eligibility.
+  period: 2020
+  input:
+    <<: *high
+    people:
+      parent: *parent
+      child: &protected
+        <<: *child
+        receives_or_needs_protective_services: true
+  output:
+    ky_ccap_income_eligible: {2020-01: true}
+
+# $4,000 exceeds $2,873.33, but Section 6 preserves TANF eligibility.
+- name: Case 8b, TANF preserves income eligibility.
+  period: 2020
+  input:
+    <<: *high
+    spm_units:
+      u: {members: [parent, child], is_tanf_enrolled: true}
+  output:
+    ky_ccap_income_eligible: {2020-01: true}
+
+# $48,000 > $34,480 > $24,000. The two exemptions preserve the higher
+# earner's ($41 - $12) x 240 = $6,960. The lower earner gets $30 x 240.
+- name: Case 9, only the first family fails the income test.
+  period: 2020
+  input:
+    people:
+      a: *parent
+      ac: *child
+      b: &b {<<: *low, person_id: 11}
+      bc: &bc {<<: *child, person_id: 13}
+      c: &c {<<: *parent, person_id: 21}
+      cc: &cc {<<: *protected, person_id: 23}
+      d: &d {<<: *parent, person_id: 31}
+      dc: &dc {<<: *child, person_id: 33}
+    tax_units:
+      ta: &a_unit {members: [a, ac]}
+      tb: &b_unit {members: [b, bc]}
+      tc: &c_unit {members: [c, cc]}
+      td: &d_unit {members: [d, dc]}
+    spm_units:
+      ua: *a_unit
+      ub: *b_unit
+      uc: *c_unit
+      ud: &tanf {<<: *d_unit, is_tanf_enrolled: true}
+    households:
+      ha: &ha {<<: *county, members: [a, ac]}
+      hb: &hb {<<: *county, members: [b, bc]}
+      hc: &hc {<<: *county, members: [c, cc]}
+      hd: &hd {<<: *county, members: [d, dc]}
+  output:
+    ky_ccap_income_eligible: {2020-01: [false, true, true, true]}
+    ky_ccap: [0.0000, 7_200.0000, 6_960.0000, 6_960.0000]
+
+# In reverse order the exemptions still give $29 x 240, the lower earner
+# gets $30 x 240 and only the last family exceeds $34,480 without a waiver.
+- name: Case 9b, reversing the families preserves each result.
+  period: 2020
+  input:
+    people:
+      d: *d
+      dc: *dc
+      c: *c
+      cc: *cc
+      b: *b
+      bc: *bc
+      a: *parent
+      ac: *child
+    tax_units:
+      td: *d_unit
+      tc: *c_unit
+      tb: *b_unit
+      ta: *a_unit
+    spm_units:
+      ud: *tanf
+      uc: *c_unit
+      ub: *b_unit
+      ua: *a_unit
+    households:
+      hd: *hd
+      hc: *hc
+      hb: *hb
+      ha: *ha
+  output:
+    ky_ccap_income_eligible: {2020-01: [true, true, true, false]}
+    ky_ccap: [6_960.0000, 6_960.0000, 7_200.0000, 0.0000]
+
+# Core stores a size of zero for every family beside one that enters its size.
+# $36,000 / 12 = $3,000 is below 2 x ($12,760 + 2 x $4,480) / 12 = $3,620 for
+# three people and above $2,873.33 for two. A family of three with one child in
+# care pays $13 a day, so ($41 - $13) x 240 = $6,720. The last family gets
+# ($41 - $11) x 240 = $7,200 as in case 2.
+- name: Case 10, each family of three enters its size for another month.
+  period: 2020
+  input:
+    people:
+      a: &a3 {<<: *parent, employment_income: 36_000}
+      ac: *child
+      as: &a7 {age: 7, person_id: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      b: &b3 {<<: *a3, person_id: 41}
+      bc: &b4 {<<: *child, person_id: 43}
+      bs: &b7 {<<: *a7, person_id: 44}
+      c: &c2 {<<: *low, person_id: 51}
+      cc: &c4 {<<: *child, person_id: 53}
+    tax_units:
+      ta: &three_a {members: [a, ac, as]}
+      tb: &three_b {members: [b, bc, bs]}
+      tc: &two_c {members: [c, cc]}
+    spm_units:
+      ua: &january {<<: *three_a, ky_ccap_family_size: {2020-01: 3}}
+      ub: &february {<<: *three_b, ky_ccap_family_size: {2020-02: 3}}
+      uc: *two_c
+    households:
+      ha: &home_a {<<: *county, members: [a, ac, as]}
+      hb: &home_b {<<: *county, members: [b, bc, bs]}
+      hc: &home_c {<<: *county, members: [c, cc]}
+  output:
+    ky_ccap: [6_720.0000, 6_720.0000, 7_200.0000]
+
+- name: Case 10b, the same families in reverse order.
+  period: 2020
+  input:
+    people: {c: *c2, cc: *c4, b: *b3, bc: *b4, bs: *b7, a: *a3, ac: *child, as: *a7}
+    tax_units: {tc: *two_c, tb: *three_b, ta: *three_a}
+    spm_units: {uc: *two_c, ub: *february, ua: *january}
+    households: {hc: *home_c, hb: *home_b, ha: *home_a}
+  output:
+    ky_ccap: [7_200.0000, 6_720.0000, 6_720.0000]
+
+- name: Case 10c, the limit for three people beside a family that enters its size.
+  period: 2020
+  input:
+    people:
+      <<: *pair
+      second: {age: 7, tax_unit_role_input: DEPENDENT}
+      other: {age: 40, tax_unit_role_input: HEAD}
+      other_child: {age: 4, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      t: {members: [parent, child, second]}
+      o: {members: [other, other_child]}
+    spm_units:
+      u:
+        members: [parent, child, second]
+        ky_ccap_countable_income: {2020-01: 3_620, 2020-02: 3_620.01}
+      v:
+        members: [other, other_child]
+        ky_ccap_family_size: {2020-01: 2, 2020-02: 2}
+        ky_ccap_countable_income: {2020-01: 2_873.33, 2020-02: 2_873.34}
+    households:
+      h: {members: [parent, child, second], state_code: KY}
+      i: {members: [other, other_child], state_code: KY}
+  output:
+    # $3,620 for three people and $34,480 / 12 = $2,873.33 for two.
+    ky_ccap_income_eligible: {2020-01: [true, true], 2020-02: [false, false]}

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.al.dhr.ssp._al_ssp_award import _income_cents
+from policyengine_us.variables.gov.states.al.dhr.ssp._al_ssp_award import (
+    _income_cents,
+    _in_kind_support,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
@@ -13,8 +16,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 
 class al_ssp_countable_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Alabama SSP non-SSI monthly countable income"
+    documentation = (
+        "If income changes during the year, enter each month's countable "
+        "income here after exclusions. Otherwise the calculation spreads "
+        "annual earnings and unearned income evenly across the year."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = "al_ssp_non_ssi"
@@ -36,16 +45,13 @@ class al_ssp_countable_income(Variable):
             max_(person("al_ssp_needs_based_income", period), 0), unearned
         )
         other_unearned = unearned - needs_based
-        in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        in_kind = _in_kind_support(person, period, parameters)
 
         # Apply one set of exclusions to the budget unit's income.
         unit_earned = earned + where(couple, earned[spouse], 0)
         unit_unearned = other_unearned + where(couple, other_unearned[spouse], 0)
         # 20 CFR 416.1147(c) gives a couple one in-kind value. SSI's variable
         # holds that whole value for each spouse, so count the larger one once.
-        # When only one spouse belongs to the cohort, retain SSI's couple
-        # shelter valuation in that person's individual budget. DHR section
-        # 12210(F)(1) does not specify a different cap for this case.
         unit_unearned = unit_unearned + where(
             couple, max_(in_kind, in_kind[spouse]), in_kind
         )

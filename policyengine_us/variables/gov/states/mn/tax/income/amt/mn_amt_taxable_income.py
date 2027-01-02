@@ -92,7 +92,7 @@ class mn_amt_taxable_income(Variable):
             # M1MT line 17 (M1M line 16)
             "us_govt_interest",
             # M1MT line 15 (federal Schedule 1 line 1)
-            "salt_refund_income",
+            "tax_unit_salt_refund_income",
             # M1MT line 18: M1M lines 13, 14, 22, 27 and 31
             "mn_charity_subtraction",
             "mn_social_security_subtraction",

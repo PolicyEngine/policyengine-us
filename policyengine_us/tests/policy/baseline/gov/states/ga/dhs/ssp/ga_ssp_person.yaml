@@ -41,3 +41,46 @@
   output:
     # $20/month per eligible individual (effective 2006-07-01)
     ga_ssp_person: [20]
+
+- name: Georgia raises its nursing home payment in July 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 70
+    ga_ssp_in_nursing_home_or_institutionalized_hospice: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # Georgia DFCS Medicaid Manual 2578, payment amounts.
+    ga_ssp_person: {2018-06: 20, 2018-07: 35}
+
+- name: Georgia raises its nursing home payment in July 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 70
+    ga_ssp_in_nursing_home_or_institutionalized_hospice: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # Georgia DFCS Medicaid Manual 2578, payment amounts.
+    ga_ssp_person: {2019-06: 35, 2019-07: 40}
+
+- name: Case 6, continued community SSI during a temporary nursing home stay.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    age: 70
+    ga_ssp_in_nursing_home_or_institutionalized_hospice: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+    ssi: 994
+  output:
+    # DFCS 2578 ties the supplement to the reduction to institutional SSI.
+    ga_ssp_eligible_person: false
+    ga_ssp_person: 0
+    ga_ssp: 0

@@ -19,7 +19,7 @@
     # 500 is below 600.
     wy_power: 10374
 
-- name: A parent already uses the full disregard.
+- name: Parent and pupil of 18 each have 600 of their own.
   period: 2026
   input:
     people:
@@ -34,10 +34,10 @@
     households:
       home: {members: [adult, worker], state_code: WY}
   output:
-    # 10,374 - 12 * (700 + 600 - 600).
-    wy_power: 1974
+    # §906.B.1: 10,374 - 12 * (700 - 600 + 600 - 600) = 9,174.
+    wy_power: 9174
 
-- name: An 18-year-old uses the remaining 300.
+- name: Parent and pupil of 18 both earn less than 600.
   period: 2026
   input:
     people:
@@ -52,8 +52,8 @@
     households:
       home: {members: [adult, worker], state_code: WY}
   output:
-    # 10,374 - 12 * (800 - 600).
-    wy_power: 7974
+    # §906.B.1: 300 and 500 are each below 600, so 10,374 - 12 * 0 = 10,374.
+    wy_power: 10374
 
 - name: Unmarried parents retain separate wage limits.
   period: 2026
@@ -185,8 +185,10 @@
     households:
       home: {members: [adult, worker, child], state_code: WY}
   output:
-    # §506 and code M: 6 * (620 + 646) - 12 * (1,000 + 600 - 1,200) = 2,796.
-    wy_power: 2_796
+    # §1101(B): 600 - 600 = 0 for the parent. The grandparent's
+    # 1,000 - 600 = 400 is below both 512 and 533. Code M for two
+    # pays 6 * (541 + 563) = 6,624.
+    wy_power: 6_624
 
 - name: A student's parent link leaves unrelated unmarried workers independent.
   period: 2026
@@ -409,13 +411,14 @@
       zero: {members: [zero_grand, zero, zero_baby], state_code: WY}
       pupil: {members: [pupil_grand, pupil], state_code: WY}
   output:
-    # Each worker earns below $600 monthly. Code M retains three people
-    # at 17, 6 * (620 + 646) = 7,596. At 18 and 19 only two remain,
+    # Each worker earns below $600 monthly. Under §1101(B) neither
+    # grandparent has excess. Code M for two at 17 pays 6 * (541 + 563)
+    # = 6,624 in both homes. At 18 and 19 only two remain,
     # 6 * (847 + 882) = 10,374 or 6 * (541 + 563) = 6,624 without shelter.
     # Missing and zero IDs leave three on 6 * (902 + 939) = 11,046.
     # The pupil without a baby remains with the adult on the two-person rate.
     wy_power_countable_income: [0, 0, 0, 0, 0, 0, 0, 0]
-    wy_power: [7_596, 7_596, 10_374, 6_624, 10_374, 11_046, 11_046, 10_374]
+    wy_power: [6_624, 6_624, 10_374, 6_624, 10_374, 11_046, 11_046, 10_374]
 
 - name: Before July 2014 only a resident on SSI is left out of the POWER unit
   period: 2014-06
@@ -434,3 +437,169 @@
       home1: {members: [without_ssi], state_code: {2014: WY}}
   output:
     wy_power_unit_member: [false, true]
+
+- name: Grandparent wages below and above the allowance and a July birthday
+  period: 2026
+  input:
+    people:
+      below_grand: {age: 42, person_id: 1, employment_income_before_lsr: 12000}
+      below: {age: 17, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200}
+      below_baby: {age: 1, parent_1_id: 2}
+      above_grand: {age: 42, person_id: 1, employment_income_before_lsr: 14400}
+      above: {age: 17, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200}
+      above_baby: {age: 1, parent_1_id: 2}
+      birthday_grand: {age: 42, person_id: 1, employment_income_before_lsr: 12000}
+      birthday: {age: 17, person_id: 2, parent_1_id: 1, employment_income_before_lsr: 7200, rent: 9600, monthly_age: {2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      birthday_baby: {age: 1, parent_1_id: 2}
+    tax_units:
+      below_grand: {members: [below_grand]}
+      below: {members: [below, below_baby]}
+      above_grand: {members: [above_grand]}
+      above: {members: [above, above_baby]}
+      birthday_grand: {members: [birthday_grand]}
+      birthday: {members: [birthday, birthday_baby]}
+    spm_units:
+      below: {members: [below_grand, below, below_baby]}
+      above: {members: [above_grand, above, above_baby]}
+      birthday: {members: [birthday_grand, birthday, birthday_baby]}
+    households:
+      below: {members: [below_grand, below, below_baby], state_code: WY}
+      above: {members: [above_grand, above, above_baby], state_code: WY}
+      birthday: {members: [birthday_grand, birthday, birthday_baby], state_code: WY}
+  output:
+    # §1101(B): $400 is below both allowances. $600 leaves $88 then $67.
+    # 6 * (541 + 563), 6 * (453 + 496), and under §507, 6 * (541 + 882).
+    wy_power: [6_624, 5_694, 8_538]
+
+- name: June grandparent wages one cent below, at and above the allowance
+  period: 2026-06
+  input:
+    people:
+      below_grand: {age: {2026: 42}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 13343.88}}
+      below: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, employment_income_before_lsr: {2026: 7200}}
+      below_baby: {age: {2026: 1}, parent_1_id: {2026: 2}}
+      exact_grand: {age: {2026: 42}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 13344}}
+      exact: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, employment_income_before_lsr: {2026: 7200}}
+      exact_baby: {age: {2026: 1}, parent_1_id: {2026: 2}}
+      above_grand: {age: {2026: 42}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 13344.12}}
+      above: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, employment_income_before_lsr: {2026: 7200}}
+      above_baby: {age: {2026: 1}, parent_1_id: {2026: 2}}
+    tax_units:
+      below_grand: {members: [below_grand]}
+      below: {members: [below, below_baby]}
+      exact_grand: {members: [exact_grand]}
+      exact: {members: [exact, exact_baby]}
+      above_grand: {members: [above_grand]}
+      above: {members: [above, above_baby]}
+    spm_units:
+      below: {members: [below_grand, below, below_baby]}
+      exact: {members: [exact_grand, exact, exact_baby]}
+      above: {members: [above_grand, above, above_baby]}
+    households:
+      below: {members: [below_grand, below, below_baby], state_code: {2026: WY}}
+      exact: {members: [exact_grand, exact, exact_baby], state_code: {2026: WY}}
+      above: {members: [above_grand, above, above_baby], state_code: {2026: WY}}
+  output:
+    # §1101(B): $600 disregard plus $512 single-person allowance.
+    wy_power_countable_income: [0, 0, 0.01]
+
+- name: Parents filing separately with and without a shared marital unit
+  period: 2026
+  input:
+    people:
+      first: {age: 32, person_id: 1, employment_income_before_lsr: 14400}
+      second: {age: 30, person_id: 2}
+      child: {age: 1, parent_1_id: 1, parent_2_id: 2}
+      spouse: {age: 32, person_id: 3, employment_income_before_lsr: 14400}
+      other: {age: 30, person_id: 4}
+      baby: {age: 1, parent_1_id: 3, parent_2_id: 4}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second]}
+      spouse: {members: [spouse, baby]}
+      other: {members: [other]}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      child: {members: [child]}
+      couple: {members: [spouse, other]}
+      baby: {members: [baby]}
+    spm_units:
+      separate: {members: [first, second, child]}
+      married: {members: [spouse, other, baby]}
+    households:
+      separate: {members: [first, second, child], state_code: WY}
+      married: {members: [spouse, other, baby], state_code: WY}
+  output:
+    # W.S. 42-2-103(e)(iv): only spouses pool both $600 allowances.
+    wy_power: [3_846, 11_046]
+
+- name: A nonparent partner lives in the home but outside the assistance unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, person_id: 1}
+      child: {age: 1, parent_1_id: 1}
+      partner: {age: 30, employment_income_before_lsr: 12000}
+    tax_units:
+      family: {members: [parent, child]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, child]}
+      partner: {members: [partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: WY}
+  output:
+    wy_power: [10_374, 0]
+
+- name: Default full-time attendance for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8640}
+      child: {age: 16, employment_income_before_lsr: 6720}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 8934  # 10,374 - 12 * 120
+
+- name: Part-time attendance for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8640}
+      child: {age: 16, is_full_time_student: false, employment_income_before_lsr: 6720}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 2214  # 10,374 - 12 * 680
+
+- name: Default adult care for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8928}
+      child: {age: 16, employment_income_before_lsr: 3600}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 8646  # 10,374 - 12 * 144
+
+- name: No adult provides care for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8928}
+      child: {age: 16, wy_power_student_earnings_exempt: false, employment_income_before_lsr: 3600}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 5046  # 10,374 - 12 * 444

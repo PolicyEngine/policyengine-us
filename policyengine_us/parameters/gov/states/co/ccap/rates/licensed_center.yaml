@@ -11,6 +11,14 @@ metadata:
     - Age band
     - Colorado Shines quality tier
   reference:
+    - title: Denver County CCCAP Rate Plan effective September 1, 2021, County Ceiling Rates, Regular, pages 8–9
+      href: https://drive.google.com/file/d/1UwlIembRfIWNpSuL3Ip11Y6O2VKEGhVN/view
+    - title: Denver County CCCAP Rate Plan effective October 1, 2022, County Ceiling Rates, Regular, pages 8–9
+      href: https://drive.google.com/file/d/1YxfEAlOLj5zkjnw5CoBvCE09R8o-i6PC/view
+    - title: Larimer County CCCAP Rate Plan effective September 1, 2021, County Ceiling Rates, Regular, pages 8–9
+      href: https://drive.google.com/file/d/1eBbuttJkj0Mb8kzj50s39OTDt4KYgSgY/view
+    - title: Larimer County CCCAP Rate Plan effective October 1, 2022, County Ceiling Rates, Regular, pages 8–9
+      href: https://drive.google.com/file/d/1JIc1xijBH7fmE4Ei214bdwCT5mGvWW3q/view
     - title: "8 CCR 1403-1 3.125(FFF) and 3.130, the county pays the lesser of the private pay rate and the county reimbursement rate, and the state-established licensed provider base and tiered rates #page 101,118"
       href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=101
     - title: CDEC, State-Established Daily Licensed Provider Reimbursement Rates effective October 1, 2024
@@ -70,6 +78,8 @@ MONTHS_0_TO_18:
       2024-10-01: 55.73
       2025-10-01: 59.33
     DENVER_COUNTY_CO:
+      2021-09-01: 63.88
+      2022-10-01: 66.76
       2024-10-01: 71.97
       2025-10-01: 75.92
     DOLORES_COUNTY_CO:
@@ -124,6 +134,8 @@ MONTHS_0_TO_18:
       2024-10-01: 84.44
       2025-10-01: 84.44
     LARIMER_COUNTY_CO:
+      2021-09-01: 62.74
+      2022-10-01: 65.56
       2024-10-01: 70.17
       2025-10-01: 73.53
     LAS_ANIMAS_COUNTY_CO:
@@ -263,6 +275,8 @@ MONTHS_0_TO_18:
       2024-10-01: 61.76
       2025-10-01: 66.82
     DENVER_COUNTY_CO:
+      2021-09-01: 73.91
+      2022-10-01: 77.23
       2024-10-01: 82.96
       2025-10-01: 87.22
     DOLORES_COUNTY_CO:
@@ -317,6 +331,8 @@ MONTHS_0_TO_18:
       2024-10-01: 89.81
       2025-10-01: 89.81
     LARIMER_COUNTY_CO:
+      2021-09-01: 70.76
+      2022-10-01: 73.94
       2024-10-01: 79.6
       2025-10-01: 83.87
     LAS_ANIMAS_COUNTY_CO:
@@ -456,6 +472,8 @@ MONTHS_0_TO_18:
       2024-10-01: 73.4
       2025-10-01: 80.14
     DENVER_COUNTY_CO:
+      2021-09-01: 89.95
+      2022-10-01: 94.00
       2024-10-01: 100.85
       2025-10-01: 105.91
     DOLORES_COUNTY_CO:
@@ -510,6 +528,8 @@ MONTHS_0_TO_18:
       2024-10-01: 113.61
       2025-10-01: 113.61
     LARIMER_COUNTY_CO:
+      2021-09-01: 77.64
+      2022-10-01: 81.13
       2024-10-01: 90.74
       2025-10-01: 98.88
     LAS_ANIMAS_COUNTY_CO:
@@ -650,6 +670,8 @@ MONTHS_18_TO_36:
       2024-10-01: 48.45
       2025-10-01: 50.81
     DENVER_COUNTY_CO:
+      2021-09-01: 55.31
+      2022-10-01: 57.68
       2024-10-01: 61.52
       2025-10-01: 64.25
     DOLORES_COUNTY_CO:
@@ -704,6 +726,8 @@ MONTHS_18_TO_36:
       2024-10-01: 71.57
       2025-10-01: 71.57
     LARIMER_COUNTY_CO:
+      2021-09-01: 56.13
+      2022-10-01: 58.55
       2024-10-01: 61.26
       2025-10-01: 62.83
     LAS_ANIMAS_COUNTY_CO:
@@ -843,6 +867,8 @@ MONTHS_18_TO_36:
       2024-10-01: 52.36
       2025-10-01: 55.93
     DENVER_COUNTY_CO:
+      2021-09-01: 69.68
+      2022-10-01: 72.68
       2024-10-01: 74.47
       2025-10-01: 74.8
     DOLORES_COUNTY_CO:
@@ -897,6 +923,8 @@ MONTHS_18_TO_36:
       2024-10-01: 76.33
       2025-10-01: 76.33
     LARIMER_COUNTY_CO:
+      2021-09-01: 66.09
+      2022-10-01: 68.93
       2024-10-01: 70.97
       2025-10-01: 71.64
     LAS_ANIMAS_COUNTY_CO:
@@ -1036,6 +1064,8 @@ MONTHS_18_TO_36:
       2024-10-01: 61.54
       2025-10-01: 65.84
     DENVER_COUNTY_CO:
+      2021-09-01: 80.47
+      2022-10-01: 83.93
       2024-10-01: 86.68
       2025-10-01: 87.77
     DOLORES_COUNTY_CO:
@@ -1090,6 +1120,8 @@ MONTHS_18_TO_36:
       2024-10-01: 81.41
       2025-10-01: 81.41
     LARIMER_COUNTY_CO:
+      2021-09-01: 74.11
+      2022-10-01: 77.30
       2024-10-01: 81.06
       2025-10-01: 83.32
     LAS_ANIMAS_COUNTY_CO:
@@ -1230,6 +1262,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 33.97
       2025-10-01: 35.64
     DENVER_COUNTY_CO:
+      2021-09-01: 45.41
+      2022-10-01: 49.62
       2024-10-01: 50.61
       2025-10-01: 50.61
     DOLORES_COUNTY_CO:
@@ -1284,6 +1318,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 42.76
       2025-10-01: 42.76
     LARIMER_COUNTY_CO:
+      2021-09-01: 52.67
+      2022-10-01: 57.55
       2024-10-01: 58.7
       2025-10-01: 58.7
     LAS_ANIMAS_COUNTY_CO:
@@ -1423,6 +1459,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 41.12
       2025-10-01: 41.15
     DENVER_COUNTY_CO:
+      2021-09-01: 47.03
+      2022-10-01: 51.38
       2024-10-01: 52.41
       2025-10-01: 52.41
     DOLORES_COUNTY_CO:
@@ -1477,6 +1515,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 60.32
       2025-10-01: 60.32
     LARIMER_COUNTY_CO:
+      2021-09-01: 64.23
+      2022-10-01: 70.17
       2024-10-01: 71.57
       2025-10-01: 71.57
     LAS_ANIMAS_COUNTY_CO:
@@ -1616,6 +1656,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 45.08
       2025-10-01: 46.44
     DENVER_COUNTY_CO:
+      2021-09-01: 58.04
+      2022-10-01: 63.42
       2024-10-01: 64.69
       2025-10-01: 64.69
     DOLORES_COUNTY_CO:
@@ -1670,6 +1712,8 @@ MONTHS_36_TO_YEARS_6:
       2024-10-01: 66.95
       2025-10-01: 66.95
     LARIMER_COUNTY_CO:
+      2021-09-01: 72.02
+      2022-10-01: 78.69
       2024-10-01: 80.26
       2025-10-01: 80.26
     LAS_ANIMAS_COUNTY_CO:
@@ -1810,6 +1854,8 @@ SCHOOL_AGE:
       2024-10-01: 29.97
       2025-10-01: 31.41
     DENVER_COUNTY_CO:
+      2021-09-01: 35.00
+      2022-10-01: 35.00
       2024-10-01: 37.16
       2025-10-01: 38.65
     DOLORES_COUNTY_CO:
@@ -1864,6 +1910,8 @@ SCHOOL_AGE:
       2024-10-01: 45.9
       2025-10-01: 45.9
     LARIMER_COUNTY_CO:
+      2021-09-01: 38.51
+      2022-10-01: 38.51
       2024-10-01: 39.28
       2025-10-01: 39.28
     LAS_ANIMAS_COUNTY_CO:
@@ -2003,6 +2051,8 @@ SCHOOL_AGE:
       2024-10-01: 32
       2025-10-01: 34.05
     DENVER_COUNTY_CO:
+      2021-09-01: 48.30
+      2022-10-01: 48.30
       2024-10-01: 49.27
       2025-10-01: 49.27
     DOLORES_COUNTY_CO:
@@ -2057,6 +2107,8 @@ SCHOOL_AGE:
       2024-10-01: 50.61
       2025-10-01: 50.61
     LARIMER_COUNTY_CO:
+      2021-09-01: 51.18
+      2022-10-01: 51.18
       2024-10-01: 52.2
       2025-10-01: 52.2
     LAS_ANIMAS_COUNTY_CO:
@@ -2196,6 +2248,8 @@ SCHOOL_AGE:
       2024-10-01: 35.99
       2025-10-01: 38.83
     DENVER_COUNTY_CO:
+      2021-09-01: 57.75
+      2022-10-01: 57.75
       2024-10-01: 58.91
       2025-10-01: 58.91
     DOLORES_COUNTY_CO:
@@ -2250,6 +2304,8 @@ SCHOOL_AGE:
       2024-10-01: 53.55
       2025-10-01: 53.55
     LARIMER_COUNTY_CO:
+      2021-09-01: 53.03
+      2022-10-01: 53.03
       2024-10-01: 54.09
       2025-10-01: 54.09
     LAS_ANIMAS_COUNTY_CO:

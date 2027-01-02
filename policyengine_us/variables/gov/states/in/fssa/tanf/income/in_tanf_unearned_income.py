@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -230,20 +231,42 @@ class in_tanf_unearned_income(Variable):
             grandparent_home |= between & grandparent
         middle &= ~minor & ~claimed
         presumed &= minor_parent | (~minor & ~claimed)
+        # A spouse can be a stepparent even when their own children
+        # are all identified, or they report being a nonparent.
+        unlinked_couple = (
+            (presumed | middle)
+            & outside
+            & ~parent
+            & ~elsewhere
+            & ~grandparent_home
+            & person.spm_unit.any(in_unit & no_parent)
+        )
         # An entered count that the ids explain, grown children included, leaves
         # no other child.
         everyone = np.ones(person.count, dtype=bool)
-        presumed &= (own_count <= 0) | (
+        counted = (own_count <= 0) | (
             own_count > linked_child_count(person, year, everyone)
         )
-        presumed = (presumed | middle) & outside & ~parent & (linked == 0) & ~elsewhere
-        grandparent_home &= presumed
-        # FSSA 3450.45.05: a spouse of a participating parent. In the
-        # absence of links use the participating spouse of a presumed parent.
-        unlinked_couple = (
-            presumed & ~grandparent_home & person.spm_unit.any(in_unit & no_parent)
+        presumed = (
+            (presumed | middle)
+            & counted
+            & outside
+            & ~parent
+            & (linked == 0)
+            & ~elsewhere
         )
+        # Ignore all-false defaults and missing answers in other homes.
+        presumed &= ~(
+            reported_false(person, "is_parent", year)
+            & person.spm_unit.any(person("is_parent", year))
+        )
+        grandparent_home &= presumed
+        # FSSA 3450.45.05: a parent's spouse, also when the parent is outside
+        # the grant and the spouse isn't taken for the other parent. In the
+        # absence of links use the participating spouse of a presumed parent,
+        # but no grandparent whose grown child at home can be the parent.
         married = partner >= 0
+        has_grown_child = linked_child_count(person, year, ~minor) > 0
         stepparent = (
             outside
             & ~minor
@@ -251,7 +274,11 @@ class in_tanf_unearned_income(Variable):
             & married
             & (
                 (participating & parent)[partner]
-                | (unlinked_couple & (participating & ~minor)[partner])
+                | (~presumed & (outside & parent)[partner])
+                | (
+                    unlinked_couple
+                    & (participating & ~minor & ~has_grown_child)[partner]
+                )
             )
         )
         # A minor parent cannot also be their own dependent.
@@ -273,17 +300,27 @@ class in_tanf_unearned_income(Variable):
         separate = children - linked_child_count(person, year, common)
         size = where(stepparent, 1 + separate, 1 + children + spouse)
         grant = p.amount_of_assistance
-        allowance = grant.amount[min_(size, grant.max_table_size)]
-        extra = max_(size - grant.max_table_size, 0)
-        allowance = allowance + extra * grant.additional_member_amount
+
+        def allocation(size):
+            amount = grant.amount[min_(size, grant.max_table_size)]
+            extra = max_(size - grant.max_table_size, 0)
+            return amount + extra * grant.additional_member_amount
+
+        allowance = allocation(size)
+        # FSSA 3450.45.10.05: cover a working spouse's unmet needs,
+        # including their separate children. A spouse without income
+        # already increases the parent's allowance above.
+        income = after_expense + unearned
+        deficit = max_(allocation(1 + separate) - income, 0)
+        supports_spouse = (
+            outside & ~stepparent & married & outside[partner] & ~dependent[partner]
+        )
+        allowance = allowance + where(supports_spouse, deficit[partner], 0)
         paid = person("child_support_expense", year).astype(np.float64) + person(
             "alimony_expense", year
         ).astype(np.float64)
         deemed = max_(
-            after_expense
-            + unearned
-            - allowance
-            - where(stepparent, paid / MONTHS_IN_YEAR, 0),
+            income - allowance - where(stepparent, paid / MONTHS_IN_YEAR, 0),
             0,
         )
         counts = (outside & parent) | presumed | stepparent

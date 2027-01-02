@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     parents_by_count,
 )
@@ -32,7 +35,11 @@ class nj_wfnj_immigration_status_eligible(Variable):
             ["LEGAL_PERMANENT_RESIDENT", "PAROLED_ONE_YEAR", "CONDITIONAL_ENTRANT"],
         )
         bar_years = parameters(period).gov.hhs.tanf.five_year_bar_years
-        past_bar = person("nj_wfnj_years_since_us_entry", period) >= bar_years
+        years = person("nj_wfnj_years_since_us_entry", period)
+        monthly = reported(person, "nj_wfnj_years_since_us_entry", period)
+        if np.any(monthly) and not np.all(monthly):
+            years = where(monthly, years, person("years_since_us_entry", year))
+        past_bar = years >= bar_years
 
         served = person("is_military", year) | person("is_veteran", year)
         unmarried = person.marital_unit.nb_persons() == 1
@@ -54,6 +61,13 @@ class nj_wfnj_immigration_status_eligible(Variable):
         dependent_child = unmarried & their_child
         exempt = served_or_spouse | dependent_child
 
-        # An entry of false for the federal flag also leaves a person out.
+        # Restore the federal formula only for blanks, preserving explicit false.
         qualified = person("is_citizen_or_legal_immigrant", year)
+        entered = reported(person, "is_citizen_or_legal_immigrant", year)
+        if np.any(entered) and not np.all(entered):
+            p = parameters(year).gov.dhs.immigration
+            by_status = (status == "CITIZEN") | np.isin(
+                status, p.qualified_noncitizen_status
+            )
+            qualified = where(entered, qualified, by_status)
         return qualified & (~subject_to_bar | past_bar | exempt)

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
     fanf_amount,
+    fanf_outside_case,
 )
 
 
@@ -22,6 +23,10 @@ class nh_fanf_child_care_deduction(Variable):
 
         # Determine if any earner is full-time (≥$377/month)
         earned_income = person("tanf_gross_earned_income", period)
+        if period.start >= (2017, 7, 1):
+            # A relative outside the grant does not set the parent's limit.
+            outside = fanf_outside_case(person, period)
+            earned_income = where(outside, 0, earned_income)
         is_full_time = earned_income >= p.full_time_threshold
         any_full_time = spm_unit.any(is_full_time)
 

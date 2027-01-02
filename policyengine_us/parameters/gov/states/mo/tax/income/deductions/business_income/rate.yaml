@@ -1,5 +1,8 @@
 description: Missouri caps the business income deduction at this percentage of total business income.
 values:
+  2018-01-01: 0.05
+  2019-01-01: 0.10
+  2020-01-01: 0.10
   2022-01-01: 0.15
   2023-01-01: 0.20
 metadata:
@@ -15,5 +18,13 @@ metadata:
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=16
     - title: 2022 Form MO-1040, Line 17
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2022.pdf#page=16
+    - title: 2021 Form MO-1040, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2021.pdf#page=16
+    - title: 2020 Form MO-1040, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2020.pdf#page=16
+    - title: 2019 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2019.pdf#page=16
+    - title: 2018 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2018.pdf#page=42
     - title: 2023 MO Revisor 143.022
       href: https://revisor.mo.gov/main/OneSection.aspx?section=143.022

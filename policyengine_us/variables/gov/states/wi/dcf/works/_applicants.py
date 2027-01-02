@@ -7,7 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def reported_false(person, name, period):
+def reported_values(person, name, period):
     # Core fills missing booleans with False. Only an explicit answer for
     # this person can override the custody or school attendance proxy.
     sim = person.simulation
@@ -16,7 +16,7 @@ def reported_false(person, name, period):
     )
     people = situation.get("people", {}) if situation else {}
     if not people or person.count % len(people):
-        return np.zeros(person.count, dtype=bool)
+        return np.full(person.count, None, dtype=object)
     answers = []
     for inputs in people.values():
         value = inputs.get(name)
@@ -27,9 +27,13 @@ def reported_false(person, name, period):
             default = getattr(sim, "_ltss_builder_default_period", None)
             if default is not None and not str(default).startswith(str(period)):
                 value = None
-        answers.append(value is False)
+        answers.append(value)
     # Axes repeat the original people in order.
-    return np.tile(answers, person.count // len(people))
+    return np.tile(np.asarray(answers, dtype=object), person.count // len(people))
+
+
+def reported_false(person, name, period):
+    return np.equal(reported_values(person, name, period), False)
 
 
 def dependent_children(person, period, parameters):

@@ -60,6 +60,7 @@ from policyengine_us.system import (
     refresh_stale_per_capita_series,
     system,
 )
+from policyengine_us.tests.core.parameter_trees import with_metadata_passed_on
 from policyengine_us.tests.microsimulation.data.fixtures.test_extend_single_year_dataset import (  # noqa: E501
     MockSystem,
     MockVariable,
@@ -332,7 +333,6 @@ class _LargerPopulation(Reform):
     def apply(self):
         def modify(parameters):
             population = get_parameter(parameters, POPULATION_PATH)
-            # System init applies a reform twice, so set an absolute value.
             population.update(
                 period="year:2030-01-01:1",
                 value=_value(POPULATION_PATH, 2030) * 2,
@@ -567,10 +567,7 @@ def _oasdi_tree(uprating=None):
     ``uprating``, one parameter that uprates by it."""
     from pathlib import Path
 
-    from policyengine_core.parameters import (
-        ParameterNode,
-        propagate_parameter_metadata,
-    )
+    from policyengine_core.parameters import ParameterNode
 
     directory = (
         Path(__file__).resolve().parents[2] / "parameters" / OASDI.replace(".", "/")
@@ -586,7 +583,7 @@ def _oasdi_tree(uprating=None):
     cbo = ParameterNode("calibration.gov.cbo", data={})
     cbo.add_child("oasdi", ParameterNode(OASDI, directory_path=str(directory)))
     tree.calibration.gov.add_child("cbo", cbo)
-    return propagate_parameter_metadata(tree)
+    return with_metadata_passed_on(tree)
 
 
 def test_cbo_oasdi_counts_averages_and_flows_are_not_national_totals():
@@ -1345,15 +1342,12 @@ def test_long_term_care_insurance_input_raises_before_it_is_written():
 def test_dataset_extension_checks_the_per_capita_series_it_uses():
     """A column uprated by an unmarked national total grows by the total's
     per-capita sibling, so a marked sibling must raise too."""
-    from policyengine_core.parameters import (
-        ParameterNode,
-        propagate_parameter_metadata,
-    )
+    from policyengine_core.parameters import ParameterNode
 
     values = {"values": {f"{BASE_YEAR}-01-01": 100.0, f"{BASE_YEAR + 1}-01-01": 110.0}}
     marked = {**values, "metadata": {"national_total": False}}
     soi = {"employment_income": values, "employment_income_per_capita": marked}
-    tree = propagate_parameter_metadata(
+    tree = with_metadata_passed_on(
         ParameterNode("", data={"calibration": {"gov": {"irs": {"soi": soi}}}})
     )
     assert is_national_total_path(SOI_EMPLOYMENT, tree)
@@ -1540,11 +1534,10 @@ def _growth_between(series, start, end):
 def test_a_reform_declared_input_uprates_per_capita_on_every_entry_point():
     """A reform that declares an input uprated by a national total gets the
     total's per-capita series however it reaches a household simulation, as
-    from the system build. Core applies the reform once more after the build,
-    ``Simulation.apply_reform`` applies one that reads no parameter, and core
-    builds a ``Reform`` instance without policyengine-us code; each had kept
-    the total, which counts population growth that the dataset extension
-    leaves out."""
+    from the system build. ``Simulation.apply_reform`` applies one that reads
+    no parameter, core applies one to a supplied system, and core builds a
+    ``Reform`` instance without policyengine-us code; each had kept the total,
+    which counts population growth that the dataset extension leaves out."""
     expected = per_capita_path(SOI_EMPLOYMENT)
     derived = system.derive_reform_system(DeclaresInput)
     assert derived.variables["per_capita_reform_input"].uprating == expected
@@ -2530,29 +2523,34 @@ class _DoubleAgiThenSetSsaIndex(Reform):
 
 
 @pytest.mark.parametrize(
-    "reform",
+    "reform, growth_it_reads",
     [
         pytest.param(
             lambda: (
                 {CBO_AGI: {AGI_AT: 2 * _value(CBO_AGI, 2027)}},
                 _SetSsaIndexFromAgiPerCapita,
             ),
-            id="tuple",
+            2,
+            id="a later reform reads the reformed series",
         ),
-        pytest.param(lambda: _DoubleAgiThenSetSsaIndex, id="one reform"),
+        pytest.param(
+            lambda: _DoubleAgiThenSetSsaIndex,
+            1,
+            id="the same reform still reads the law's",
+        ),
     ],
 )
-def test_construction_reads_the_series_a_reform_moved(reform):
-    """Core applies a reform once more after a simulation loads its data and
-    rebuilds the series after each reform. Construction rebuilds them too, so
-    the system that ages the data holds what that application gives."""
+def test_construction_rebuilds_the_series_after_each_reform(reform, growth_it_reads):
+    """Each reform of a tuple applies once, and the series are rebuilt when it
+    has applied in full. So a later reform reads the series of the reformed
+    total, and a later step of the same reform reads the law's."""
     reformed = system.derive_reform_system(reform())
-    expected = 2 * _value(CBO_AGI, 2027) / _value(POPULATION_PATH, 2027)
+    law = _value(CBO_AGI, 2027) / _value(POPULATION_PATH, 2027)
     assert _value(per_capita_path(CBO_AGI), 2027, reformed.parameters) == (
-        pytest.approx(expected, rel=1e-12)
+        pytest.approx(2 * law, rel=1e-12)
     )
     assert _value("gov.ssa.uprating", 2027, reformed.parameters) == (
-        pytest.approx(expected / 100, rel=1e-12)
+        pytest.approx(growth_it_reads * law / 100, rel=1e-12)
     )
 
 
@@ -2602,6 +2600,8 @@ class _ToyPolicy:
     def __init__(self, tree):
         self.parameters = tree
         self._parameters_at_instant_cache = {}
+
+    record_reform_writes = TaxBenefitSystem.record_reform_writes
 
 
 def test_a_write_is_a_series_changed_away_from_its_total():
@@ -4340,9 +4340,8 @@ _ORDINARY_REFORMS = {
 @pytest.mark.parametrize("kind", sorted(_ORDINARY_REFORMS))
 def test_an_ordinary_reform_passes_every_application(route, kind):
     """A reform that changes values in place or through ``modify_parameters``
-    is not refused on any route that applies it more than once: construction
-    applies ``reform=`` twice and core once more, and a supplied core
-    ``Reform`` instance's dataset copy applies it before core does. The
+    is not refused on any route: construction applies it once, and a supplied
+    core ``Reform`` instance's dataset copy applies it before core does. The
     deduction or the AGI total it sets is what the system calculates with,
     and a reformed total's per-capita series follows it."""
     reform = _ORDINARY_REFORMS[kind]
@@ -4478,11 +4477,10 @@ def _adds_a_parameter_from_2025(tree):
 def test_a_modifier_that_returns_a_captured_tree_is_refused_before_backdating(
     returned,
 ):
-    """Building a system applies ``reform=`` twice and backdates, in between,
-    the parameters the first application added. A modifier that ignores the
-    tree it is handed and returns the same captured tree each time, after
-    adding a parameter dated 2025 to it, is refused on the first
-    application, before the system backdates that tree or rebuilds a series
+    """Building a system applies ``reform=`` and then backdates the parameters
+    it added. A modifier that ignores the tree it is handed and returns a
+    captured tree, after adding a parameter dated 2025 to it, is refused as it
+    is applied, before the system backdates that tree or rebuilds a series
     on it: the captured tree keeps its series (a stale AGI series stays
     stale, refused for the tree rather than as a series write), and the
     parameter it added has no value before 2025. A modifier that adds the

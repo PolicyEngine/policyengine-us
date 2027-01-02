@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
+    reported_false,
+)
 
 
 class ak_atap_eligible(Variable):
@@ -6,7 +9,13 @@ class ak_atap_eligible(Variable):
     entity = SPMUnit
     label = "Alaska ATAP eligible"
     definition_period = MONTH
+    documentation = (
+        "Set is_full_time_student to false for an 18-year-old pupil who attends "
+        "school part time. Without an entry for that pupil, full-time attendance "
+        "is assumed."
+    )
     reference = (
+        "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=47.27.900&secEnd=47.27.900",
         "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.45.470&secEnd=7.45.470",
         "https://health.alaska.gov/en/services/alaska-temporary-assistance/",
     )
@@ -15,6 +24,25 @@ class ak_atap_eligible(Variable):
     def formula(spm_unit, period, parameters):
         # Demographic: use federal TANF demographic eligibility
         demographic = spm_unit("is_demographic_tanf_eligible", period)
+        # AS 47.27.900(9)(A)(ii): at 18 only a full-time pupil is a dependent child.
+        # Core reads a blank is_full_time_student as false once somebody else has an
+        # entry, so only the pupil's own answer counts. A chart can turn that answer
+        # into true, so the value itself has to be false too.
+        person = spm_unit.members
+        year = period.this_year
+        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        part_time_pupil = (
+            (person("age_in_month", period) >= p.non_student)
+            & person("is_in_secondary_school", year)
+            & reported_false(person, "is_full_time_student", year)
+            & ~person("is_full_time_student", year)
+            & ~person("is_pregnant", year)
+        )
+        qualifies = person("is_person_demographic_tanf_eligible", period)
+        nobody_else = ~spm_unit.any(qualifies & ~part_time_pupil)
+        demographic = demographic & ~(
+            spm_unit.any(qualifies & part_time_pupil) & nobody_else
+        )
 
         # Immigration: use federal (state follows federal qualified alien rules)
         immigration = (

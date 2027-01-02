@@ -1,0 +1,295 @@
+# A.R.S. § 46-292(P)(1) https://www.azleg.gov/ars/46/00292.htm
+# Wages after disregards = (7,200 / 12 - 90) * 70% = 357.
+# Three-person standard = 11,570 * 36% / 12 = 347.10.
+- name: Only the three-year-old has a bill
+  period: 2026-06
+  input: &base
+    people:
+      parent: &parent
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 7_200}
+        pre_subsidy_rent: {2026: 7_200}
+      first: &paid
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 4_200}
+      second: &free
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 0}
+    tax_units:
+      unit: {members: &members [parent, first, second]}
+    spm_units:
+      family: &family {members: *members, child_care_subsidies: {2026: 0}}
+    households:
+      home: &home {members: *members, state_code: {2026: AZ}}
+  output: &one
+    # min(4,200 / 12, 175) + 0. Grant = 347.10 - (357 - 175).
+    az_tanf_dependent_care_deduction: 175.0000
+    az_tanf: 165.1000
+
+- name: Omitting the eight-year-old's charge leaves the same limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: *paid
+      second: &eight {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+  # min(350, 175) + 0. Grant = 347.10 - 182.
+  output: *one
+
+- name: One family bill with no individual charges
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: &three {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      second: *eight
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: {2026: 4_200}}
+  output:
+    # min(4,200 / 12, 175 + 175). Grant = 347.10 - (357 - 350).
+    az_tanf_dependent_care_deduction: 350.0000
+    az_tanf: 340.1000
+
+- name: Older child cannot use the toddler's spare limit
+  period: 2026-06
+  input: &birthday
+    <<: *base
+    people:
+      parent: *parent
+      first: {<<: *eight, pre_subsidy_childcare_expenses: {2026: 2_400}}
+      second:
+        <<: *eight
+        age: {2026: 2}
+        monthly_age: {"2026-06": 1, "2026-12": 2}
+        pre_subsidy_childcare_expenses: {2026: 2_100}
+  output:
+    # min(200, 175) + min(175, 200).
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: Toddler turns two in December
+  period: 2026-12
+  input: *birthday
+  output:
+    # min(200, 175) + min(175, 175).
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: One cent below the limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: {<<: *three, pre_subsidy_childcare_expenses: {2026: 2_099.88}}
+      second: *free
+  output:
+    # 2,099.88 / 12 = 174.99.
+    az_tanf_dependent_care_deduction: 174.9900
+
+- name: Exactly at the limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: &at_limit {<<: *three, pre_subsidy_childcare_expenses: {2026: 2_100}}
+      second: *free
+  output:
+    # 2,100 / 12 = 175.
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: One cent above the limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: {<<: *three, pre_subsidy_childcare_expenses: {2026: 2_100.12}}
+      second: *free
+  output:
+    # min(2,100.12 / 12, 175) = 175.
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: Care for a one-year-old only
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: &young {<<: *paid, age: {2026: 1}, pre_subsidy_childcare_expenses: {2026: 3_600}}
+      second: *eight
+  output:
+    # min(300, 200) + 0.
+    az_tanf_dependent_care_deduction: 200.0000
+
+- name: Care for a two-year-old only
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: {<<: *young, age: {2026: 2}}
+      second: *eight
+  output:
+    # min(300, 175) + 0.
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: Both children at their own limits
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: *at_limit
+      second: &also_paid {<<: *eight, pre_subsidy_childcare_expenses: {2026: 2_100}}
+  output:
+    # 2 * min(2,100 / 12, 175).
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: Only one dependent
+  period: 2026-06
+  input:
+    people: {parent: *parent, first: *paid}
+    tax_units:
+      unit: {members: &pair [parent, first]}
+    spm_units:
+      family: {<<: *family, members: *pair}
+    households:
+      home: {<<: *home, members: *pair}
+  output:
+    # min(4,200 / 12, 175).
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: Adult dependent above the limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: &adult {<<: *three, age: {2026: 40}, care_expenses: {2026: 3_600}}
+      second: *eight
+  output:
+    # min(300, 175) + 0.
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: Adult dependent below the limit
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: *parent
+      first: {<<: *adult, care_expenses: {2026: 1_200}}
+      second: *eight
+  output:
+    # min(1,200 / 12, 175) + 0.
+    az_tanf_dependent_care_deduction: 100.0000
+
+- name: Parent reports the bill
+  period: 2026-06
+  input:
+    <<: *base
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: {2026: 4_200}}
+      first: *three
+      second: *eight
+  output:
+    # Unknown recipient retains min(350, 175 + 175).
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: Spouse reports adult care
+  period: 2026-06
+  input:
+    people:
+      parent: *parent
+      first: *three
+      second: *eight
+      spouse: {age: {2026: 32}, is_tax_unit_spouse: {2026: true}, care_expenses: {2026: 3_600}}
+    tax_units:
+      unit: {members: &four [parent, first, second, spouse]}
+    spm_units:
+      family: {<<: *family, members: *four}
+    households:
+      home: {<<: *home, members: *four}
+  output:
+    # Unknown recipient retains min(300, 175 + 175).
+    az_tanf_dependent_care_deduction: 300.0000
+
+- name: December 2025 still pools limits
+  period: 2025-12
+  input: &transition
+    <<: *base
+    people:
+      parent:
+        age: {2025: 30, 2026: 30}
+        employment_income_before_lsr: &annual {2025: 7_200, 2026: 7_200}
+        pre_subsidy_rent: *annual
+      first:
+        age: {2025: 3, 2026: 3}
+        is_tax_unit_dependent: &dependent {2025: true, 2026: true}
+        pre_subsidy_childcare_expenses: {2025: 4_200, 2026: 4_200}
+      second:
+        age: {2025: 8, 2026: 8}
+        is_tax_unit_dependent: *dependent
+        pre_subsidy_childcare_expenses: &zero {2025: 0, 2026: 0}
+    spm_units:
+      family: {members: *members, child_care_subsidies: *zero}
+    households:
+      home: {members: *members, state_code: {2025: AZ, 2026: AZ}}
+  output:
+    # min(350, 175 + 175).
+    az_tanf_dependent_care_deduction: 350.0000
+
+- name: January 2026 starts individual limits
+  period: 2026-01
+  input: *transition
+  output:
+    # min(350, 175) + 0.
+    az_tanf_dependent_care_deduction: 175.0000
+
+- name: One child billed, pooled family, then both children billed
+  period: 2026-06
+  input: &mixed
+    people:
+      p1: *parent
+      a1: *paid
+      b1: *free
+      p2: *parent
+      a2: *three
+      b2: *eight
+      p6: *parent
+      a6: *at_limit
+      b6: *also_paid
+    tax_units:
+      u1: &u1 {members: &m1 [p1, a1, b1]}
+      u2: &u2 {members: &m2 [p2, a2, b2]}
+      u6: &u6 {members: &m6 [p6, a6, b6]}
+    spm_units:
+      f1: &f1 {<<: *family, members: *m1}
+      f2: &f2 {<<: *family, members: *m2, spm_unit_pre_subsidy_childcare_expenses: {2026: 4_200}}
+      f6: &f6 {<<: *family, members: *m6}
+    households:
+      h1: &h1 {<<: *home, members: *m1}
+      h2: &h2 {<<: *home, members: *m2}
+      h6: &h6 {<<: *home, members: *m6}
+  output:
+    # min(350, 175), existing mixed-run net bill of 0, 175 + 175.
+    # Grants = max(347.10 - (357 - deduction), 0).
+    az_tanf_dependent_care_deduction: [175.0000, 0.0000, 350.0000]
+    az_tanf: [165.1000, 0.0000, 340.1000]
+
+- name: Both children billed, pooled family, then one child billed
+  period: 2026-06
+  input:
+    <<: *mixed
+    people: {p6: *parent, a6: *at_limit, b6: *also_paid, p2: *parent, a2: *three, b2: *eight, p1: *parent, a1: *paid, b1: *free}
+    tax_units: {u6: *u6, u2: *u2, u1: *u1}
+    spm_units: {f6: *f6, f2: *f2, f1: *f1}
+    households: {h6: *h6, h2: *h2, h1: *h1}
+  output:
+    # 175 + 175, existing mixed-run net bill of 0, min(350, 175).
+    # Grants = max(347.10 - (357 - deduction), 0).
+    az_tanf_dependent_care_deduction: [350.0000, 0.0000, 175.0000]
+    az_tanf: [340.1000, 0.0000, 165.1000]

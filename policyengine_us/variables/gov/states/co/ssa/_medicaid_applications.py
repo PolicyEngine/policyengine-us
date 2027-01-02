@@ -27,3 +27,16 @@ def before_first_application(person, period, parameters):
             first_application,
         )
     return (first_application > period.start.month) & ~had_coverage
+
+
+def receives_medicaid_this_month(person, period, parameters):
+    """Use evidenced coverage before a renewal without dating its termination."""
+    year = period.this_year
+    enrolled = person("co_adult_financial_medicaid_enrolled", year)
+    renewal = person("co_adult_financial_medicaid_renewal_month", year)
+    # The Colorado review input records initiation, not a termination date.
+    # Keep the annual determination from the review month onward.
+    prior_coverage = period.start.month < renewal
+    return prior_coverage | (
+        enrolled & ~before_first_application(person, period, parameters)
+    )

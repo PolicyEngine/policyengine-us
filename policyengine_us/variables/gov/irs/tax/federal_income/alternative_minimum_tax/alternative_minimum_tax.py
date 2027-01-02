@@ -52,8 +52,8 @@ def minimum_tax(tax_unit, period, parameters, regular_tax_before_credits):
     reduced_tax = total_amt_tax - foreign_tax_credit
     # Line 10: Form 1040 line 16 less any tax from Form 4972, plus the
     # repayment of excess advance premium tax credit, less the foreign
-    # tax credit. Line 16 is the regular tax including the capital gains
-    # tax, the same amount income_tax_before_credits adds. The repayment
+    # tax credit. Line 16 includes the tax on capital gains and the
+    # increase from Form 8621 line 16e (IRC 1291). The repayment
     # is part of the regular tax liability in 26 U.S.C. 26(b), which
     # 26 U.S.C. 55(c)(1) compares with the tentative minimum tax.
     ptc_repayment = tax_unit("excess_advance_ptc_repayment", period)
@@ -61,6 +61,7 @@ def minimum_tax(tax_unit, period, parameters, regular_tax_before_credits):
     reduced_tax_before_credits = max_(
         0,
         regular_tax_before_credits
+        + tax_unit.sum(tax_unit.members("pfic_deferred_tax", period))
         + ptc_repayment
         - foreign_tax_credit
         - lump_sum_distributions,

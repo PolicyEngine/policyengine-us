@@ -6,17 +6,23 @@ description: Idaho provides this base Avista natural gas heating benefit by heat
 1:
   1:
     2025-10-01: 168
+    2026-10-01: 162
   2:
     2025-10-01: 176
+    2026-10-01: 169
   3:
     2025-10-01: 183
+    2026-10-01: 176
 2:
   1:
     2025-10-01: 194
+    2026-10-01: 187
   2:
     2025-10-01: 203
+    2026-10-01: 195
   3:
     2025-10-01: 211
+    2026-10-01: 203
 
 metadata:
   propagate_metadata_to_children: true
@@ -32,3 +38,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

@@ -1,0 +1,261 @@
+# DOE program requirements, December 16, 2024, section 4.1.2, pp. 58–59.
+- name: Full coverage for a stove and dryer on one return
+  period: 2024
+  input: &joint
+    people: &family
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 40}
+      c: {age: 8}
+    tax_units: &joint_return
+      joint: &both
+        members: [a, b, c]
+        electric_stove_cooktop_range_or_oven_expenditures: 1_000
+        electric_heat_pump_clothes_dryer_expenditures: 1_200
+    spm_units:
+      family: {members: [a, b, c]}
+    households:
+      first: &first {members: [a, b, c], state_code: CA, county_fips: "06037"}
+  output:
+    # 60,000 / 88,380 = 0.679. Full coverage, min(840 + 840, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: Half coverage still reaches the shared appliance cap
+  period: 2024
+  input:
+    <<: *joint
+    people:
+      <<: *family
+      a: {age: 40, employment_income: 90_000}
+  output:
+    # 90,000 / 88,380 = 1.018. min(500 + 600, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: DOE example at the appliance cap
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint: &example
+        members: [a, b, c]
+        electric_stove_cooktop_range_or_oven_expenditures: 400
+        electric_heat_pump_clothes_dryer_expenditures: 440
+  output:
+    # 400 + 440 = 840.
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: One dollar over the appliance cap
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint:
+        <<: *example
+        electric_heat_pump_clothes_dryer_expenditures: 441
+  output:
+    # min(400 + 441, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: Stove alone
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint:
+        members: [a, b, c]
+        electric_stove_cooktop_range_or_oven_expenditures: 1_000
+  output:
+    # min(1,000, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: Dryer alone
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint:
+        members: [a, b, c]
+        electric_heat_pump_clothes_dryer_expenditures: 1_200
+  output:
+    # min(1,200, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: Appliance cap brings the total below the home cap
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint: &upgrades
+        <<: *both
+        heat_pump_expenditures: 10_000
+        electric_load_service_center_upgrade_expenditures: 4_500
+        heat_pump_water_heater_expenditures: 400
+  output:
+    # 8,000 + 4,000 + 400 + 840 = 13,240.
+    high_efficiency_electric_home_rebate: 13_240.0000
+
+- name: Home cap still binds after the appliance cap
+  period: 2024
+  input:
+    <<: *joint
+    tax_units:
+      joint:
+        <<: *upgrades
+        heat_pump_water_heater_expenditures: 1_750
+  output:
+    # min(8,000 + 4,000 + 1,750 + 840, 14,000).
+    high_efficiency_electric_home_rebate: 14_000.0000
+
+- name: Unmarried parents share the total cap in proportion to eligible rebates
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: &parents
+      d: {age: 32, employment_income: 50_000}
+      e: {age: 33, employment_income: 0}
+      f: {age: 5}
+    tax_units: &separate
+      upgrades:
+        members: [d, f]
+        heat_pump_expenditures: 10_000
+        electric_load_service_center_upgrade_expenditures: 5_000
+        electric_wiring_expenditures: 3_000
+      stove:
+        members: [e]
+        electric_stove_cooktop_range_or_oven_expenditures: 1_000
+    spm_units:
+      parents: {members: [d, e, f]}
+    households:
+      second: &second {members: [d, e, f], state_code: CA, county_fips: "06037"}
+  output:
+    # 8,000 + 4,000 + 2,500 = 14,500. Split 14,000 by [14,500, 840] / 15,340.
+    high_efficiency_electric_home_rebate: [13_233.3768, 766.6232]
+
+- name: Two returns split one heat pump above the cap
+  period: 2024
+  input: &couple
+    people: &adults
+      g: {age: 35, employment_income: 25_000}
+      h: {age: 36, employment_income: 25_000}
+    tax_units: &split
+      left: {members: [g], heat_pump_expenditures: 6_000}
+      right: {members: [h], heat_pump_expenditures: 6_000}
+    spm_units:
+      adults: {members: [g, h]}
+    households:
+      third: &third {members: [g, h], state_code: CA, county_fips: "06037"}
+  output:
+    # 8,000 * 6,000 / 12,000 each.
+    high_efficiency_electric_home_rebate: [4_000.0000, 4_000.0000]
+
+- name: Split heat pump exactly at the cap
+  period: 2024
+  input:
+    <<: *couple
+    tax_units:
+      left: {members: [g], heat_pump_expenditures: 4_000}
+      right: {members: [h], heat_pump_expenditures: 4_000}
+  output:
+    # 4,000 + 4,000 = 8,000.
+    high_efficiency_electric_home_rebate: [4_000.0000, 4_000.0000]
+
+- name: Split heat pump two dollars above the cap
+  period: 2024
+  input:
+    <<: *couple
+    tax_units:
+      left: {members: [g], heat_pump_expenditures: 4_001}
+      right: {members: [h], heat_pump_expenditures: 4_001}
+  output:
+    # 8,000 * 4,001 / 8,002 each.
+    high_efficiency_electric_home_rebate: [4_000.0000, 4_000.0000]
+
+- name: Split heat pump below the cap
+  period: 2024
+  input:
+    <<: *couple
+    tax_units:
+      left: {members: [g], heat_pump_expenditures: 3_000}
+      right: {members: [h], heat_pump_expenditures: 3_000}
+  output:
+    # 3,000 + 3,000 < 8,000.
+    high_efficiency_electric_home_rebate: [3_000.0000, 3_000.0000]
+
+- name: Stove and dryer on separate returns
+  period: 2024
+  input:
+    <<: *couple
+    tax_units:
+      left: {members: [g], electric_stove_cooktop_range_or_oven_expenditures: 1_000}
+      right: {members: [h], electric_heat_pump_clothes_dryer_expenditures: 1_200}
+  output:
+    # 840 * 840 / 1,680 each.
+    high_efficiency_electric_home_rebate: [420.0000, 420.0000]
+
+- name: Federal credit uses heat pump costs left after the home rebate
+  period: 2024
+  input: *couple
+  output:
+    # (6,000 - 4,000) * 30% = 600 each.
+    capped_heat_pump_heat_pump_water_heater_biomass_stove_boiler_credit: [600.0000, 600.0000]
+
+- name: Grandparent without expenses receives no share
+  period: 2024
+  input:
+    people:
+      <<: *family
+      grandparent: {age: 70, employment_income: 0}
+    tax_units:
+      joint: *both
+      senior: {members: [grandparent]}
+    spm_units:
+      extended: {members: [a, b, c, grandparent]}
+    households:
+      extended: {members: [a, b, c, grandparent], state_code: CA, county_fips: "06037"}
+  output:
+    # min(840 + 840, 840) on the joint return, zero on the other.
+    high_efficiency_electric_home_rebate: [840.0000, 0.0000]
+
+- name: Both appliances in 2026
+  period: 2026
+  input: *joint
+  output:
+    # 60,000 / (108,100 * 0.9) < 0.8. min(840 + 840, 840).
+    high_efficiency_electric_home_rebate: 840.0000
+
+- name: Both appliances before the program
+  period: 2022
+  input: *joint
+  output:
+    # No eligible items before 2023, so zero.
+    high_efficiency_electric_home_rebate: 0.0000
+
+- name: Three independent homes in one calculation
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    # YAML merges insert the last mapping first.
+    people: {<<: [*adults, *parents, *family]}
+    tax_units: {<<: [*split, *separate, *joint_return]}
+    spm_units:
+      family: {members: [a, b, c]}
+      parents: {members: [d, e, f]}
+      adults: {members: [g, h]}
+    households: {first: *first, second: *second, third: *third}
+  output:
+    # 840 for both appliances, 14,000 * [14,500, 840] / 15,340, then 8,000 / 2.
+    high_efficiency_electric_home_rebate: [840.0000, 13_233.3768, 766.6232, 4_000.0000, 4_000.0000]
+
+- name: Three independent homes in reverse order
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: {<<: [*family, *parents, *adults]}
+    tax_units: {<<: [*joint_return, *separate, *split]}
+    spm_units:
+      adults: {members: [g, h]}
+      parents: {members: [d, e, f]}
+      family: {members: [a, b, c]}
+    households: {third: *third, second: *second, first: *first}
+  output:
+    # 8,000 / 2, then 14,000 * [14,500, 840] / 15,340, then 840 for both.
+    high_efficiency_electric_home_rebate: [4_000.0000, 4_000.0000, 13_233.3768, 766.6232, 840.0000]

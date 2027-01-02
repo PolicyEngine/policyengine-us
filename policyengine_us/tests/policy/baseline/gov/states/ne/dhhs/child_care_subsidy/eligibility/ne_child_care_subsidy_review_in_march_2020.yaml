@@ -1,0 +1,31 @@
+# 392 NAC 2-004(E) covers a child who turns 13 during the eligibility period to its end.
+# A child who was already 13 at the review isn't covered.
+- name: A review in March 2020 ends coverage only for the child who was 13 by then
+  period: 2020
+  input:
+    people:
+      january_birthday: {age: 13, monthly_age: {"2020-03": 13, "2020-11": 13}}
+      july_birthday: {age: 13, monthly_age: {"2020-03": 12, "2020-11": 13}}
+    spm_units:
+      ended: &reviewed
+        members: [january_birthday]
+        ne_child_care_subsidy_enrolled: {"2020-03": true, "2020-11": true}
+        ne_child_care_subsidy_at_redetermination:
+          "2020-01": false
+          "2020-02": false
+          "2020-03": true
+          "2020-04": false
+          "2020-05": false
+          "2020-06": false
+          "2020-07": false
+          "2020-08": false
+          "2020-09": false
+          "2020-10": false
+          "2020-11": false
+      continuing: {<<: *reviewed, members: [july_birthday]}
+    households:
+      first: {members: [january_birthday], state_code: NE}
+      second: {members: [july_birthday], state_code: NE}
+  output:
+    ne_child_care_subsidy_authorization_continues:
+      "2020-11": [false, true]

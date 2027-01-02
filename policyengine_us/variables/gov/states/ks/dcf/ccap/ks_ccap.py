@@ -19,7 +19,10 @@ class ks_ccap(Variable):
         # by the family share deduction and floored at zero, then capped at the
         # family's actual child care expenses.
         person = spm_unit.members
-        is_eligible_child = person("ks_ccap_eligible_child", period)
+        # KEESM 4410: a child outside this nuclear family has its own case.
+        is_eligible_child = person("ks_ccap_eligible_child", period) & ~person(
+            "ks_ccap_is_outside_case", period
+        )
         hourly_rate = person("ks_ccap_hourly_rate", period)
         monthly_hours = person("ks_ccap_monthly_hours", period)
         # pre_subsidy_childcare_expenses is YEAR-defined; bare period

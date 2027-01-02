@@ -1,0 +1,14 @@
+description: The Department of Education includes foreign income in adjusted gross income for Pell Grant eligibility if this is true.
+values:
+  0000-01-01: false
+  # The 2026 award year begins July 1, 2026.
+  2026-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Include foreign income in Pell Grant eligibility
+  reference:
+    - title: 20 U.S.C. 1070a(a)(2)(A)(i)(II) and (ii)(II)
+      href: https://www.law.cornell.edu/uscode/text/20/1070a#a_2_A
+    - title: 20 U.S.C. 1087vv(b)(5)
+      href: https://www.law.cornell.edu/uscode/text/20/1087vv#b_5

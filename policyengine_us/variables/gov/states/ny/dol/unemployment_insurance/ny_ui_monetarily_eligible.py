@@ -49,7 +49,7 @@ class ny_ui_monetarily_eligible(Variable):
             np.isfinite(high)
             & np.isfinite(base)
             & (quarters >= p.eligibility.min_quarters)
-            & (high >= p.eligibility.high_quarter_minimum * 100)
+            & (high >= whole_cents(p.eligibility.high_quarter_minimum))
             & (tested_base >= p.eligibility.base_period_multiple * tested_high)
             & person("ny_ui_meets_requalifying_test", period)
         )

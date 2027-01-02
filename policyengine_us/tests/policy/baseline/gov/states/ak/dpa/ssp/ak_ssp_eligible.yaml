@@ -89,7 +89,8 @@
   input:
     state_code: AK
     age: 70
-    self_employment_income: 45_324
+    # SSI counts 92.35% of the profit: $49,078.51 × 0.9235 = $45,324.
+    self_employment_income: 49_078.51
   output:
     # ($45,324 / 12 - $20 - $65) / 2 = $1,846, above $1,845.
     ak_ssp_eligible: false
@@ -114,7 +115,8 @@
     people:
       claimant:
         age: 70
-        self_employment_income: 66_588
+        # SSI counts 92.35% of the profit: $72,103.95 × 0.9235 = $66,588.
+        self_employment_income: 72_103.95
       spouse:
         age: 70
     marital_units:
@@ -245,3 +247,20 @@
     ak_ssp_countable_income: [1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1060.5, 1061, 1061, 1061, 1061]
     ak_ssp_eligible: [true, true, true, true, true, true, true, true, false, false, false, false]
     ak_ssp: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0]
+
+- name: Alaska applies the individual need standard at the January 2017 boundary.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, pension_income: 16_632}
+      person2: {age: 70, pension_income: 16_644}
+    households:
+      first: {members: [person1], state_code: AK}
+      second: {members: [person2], state_code: AK}
+  output:
+    # Alaska DPA 2017 table, A1E. The need standard is $1,366 after
+    # the $20 monthly exclusion. The eligible claim gets the minimum.
+    ak_ssp_countable_income: [1_366, 1_367]
+    ak_ssp_eligible: [true, false]
+    ak_ssp: [1, 0]

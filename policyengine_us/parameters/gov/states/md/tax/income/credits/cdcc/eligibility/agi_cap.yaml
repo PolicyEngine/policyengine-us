@@ -7,6 +7,7 @@ JOINT:
   2023-01-01: 161_100
   2024-01-01: 169_900
   2025-01-01: 174_300
+  2026-01-01: 179_850
 SINGLE:
   2019-01-01: 92_000
   2020-01-01: 92_950
@@ -15,6 +16,7 @@ SINGLE:
   2023-01-01: 103_650
   2024-01-01: 109_300
   2025-01-01: 112_100
+  2026-01-01: 115_700
 SEPARATE:
   2019-01-01: 92_000
   2020-01-01: 92_950
@@ -23,6 +25,7 @@ SEPARATE:
   2023-01-01: 103_650
   2024-01-01: 109_300
   2025-01-01: 112_100
+  2026-01-01: 115_700
 HEAD_OF_HOUSEHOLD:
   2019-01-01: 92_000
   2020-01-01: 92_950
@@ -31,6 +34,7 @@ HEAD_OF_HOUSEHOLD:
   2023-01-01: 103_650
   2024-01-01: 109_300
   2025-01-01: 112_100
+  2026-01-01: 115_700
 SURVIVING_SPOUSE:
   2019-01-01: 92_000
   2020-01-01: 92_950
@@ -39,12 +43,15 @@ SURVIVING_SPOUSE:
   2023-01-01: 103_650
   2024-01-01: 109_300
   2025-01-01: 112_100
+  2026-01-01: 115_700
 metadata:
   breakdown:
     - filing_status
   reference:
     - title: Maryland 2025 Form 502CR Instructions - CDCC AGI Thresholds
       href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf#page=7
+    - title: Maryland 2026 Form 502CR Instructions - CDCC AGI Thresholds
+      href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2026/502cr.pdf#page=6
     - title: Md. Code, Tax-Gen. § 10-716 (b)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-716&enactments=false
     - title: Maryland 2020 State & Local Tax Forms & Instructions

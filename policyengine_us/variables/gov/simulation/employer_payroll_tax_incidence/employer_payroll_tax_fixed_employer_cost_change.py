@@ -3,6 +3,7 @@ from typing import NamedTuple
 import pandas as pd
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.irs.tax.payroll.payroll_tax_gross_wages import (
     payroll_tax_gross_wages as default_payroll_tax_gross_wages,
 )
@@ -714,6 +715,8 @@ class employer_payroll_tax_fixed_employer_cost_change(Variable):
         simulation = person.simulation
         if share == 0 or not simulation.compares_with_current_law:
             return 0
+        if period.start.year < FIRST_MODELED_YEAR:
+            return 0  # The payroll tax parameters start with that year.
         current_law_system = simulation.current_law_system
         systems = (current_law_system, simulation.tax_benefit_system)
         baseline_schedule, reform_schedule = schedules = employer_cost_schedules(

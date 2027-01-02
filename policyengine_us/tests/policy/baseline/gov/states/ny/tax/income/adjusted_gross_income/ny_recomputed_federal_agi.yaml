@@ -70,3 +70,103 @@
   output:
     adjusted_gross_income: 40_000
     ny_recomputed_federal_agi: 40_000
+
+# IT-225 A-119 and S-136 apply after IT-201 line 19a.
+# https://www.tax.ny.gov/pdf/2024/inc/it225i_2024.pdf
+- name: Case 4, new agreements need no election and modified older agreements need both.
+  period: 2024
+  input:
+    people:
+      receive_2020:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_income: 30_000
+      pay_2020:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2020
+        alimony_expense: 30_000
+      receive_2019:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2019
+        alimony_income: 30_000
+      pay_2019:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2019
+        alimony_expense: 30_000
+      federal_only:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_income: 30_000
+        alimony_agreement_adopts_repeal: true
+      receive_both:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_income: 30_000
+        alimony_agreement_adopts_repeal: true
+        ny_alimony_agreement_adopts_section_612_w: true
+      pay_both:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_expense: 30_000
+        alimony_agreement_adopts_repeal: true
+        ny_alimony_agreement_adopts_section_612_w: true
+      future:
+        age: 40
+        employment_income: 52_000
+        divorce_year: 2025
+        alimony_income: 30_000
+    tax_units:
+      receive_2020: {members: [receive_2020]}
+      pay_2020: {members: [pay_2020]}
+      receive_2019: {members: [receive_2019]}
+      pay_2019: {members: [pay_2019]}
+      federal_only: {members: [federal_only]}
+      receive_both: {members: [receive_both]}
+      pay_both: {members: [pay_both]}
+      future: {members: [future]}
+    households:
+      receive_2020: {members: [receive_2020], state_code: NY}
+      pay_2020: {members: [pay_2020], state_code: NY}
+      receive_2019: {members: [receive_2019], state_code: NY}
+      pay_2019: {members: [pay_2019], state_code: NY}
+      federal_only: {members: [federal_only], state_code: NY}
+      receive_both: {members: [receive_both], state_code: NY}
+      pay_both: {members: [pay_both], state_code: NY}
+      future: {members: [future], state_code: NY}
+  output:
+    adjusted_gross_income: [52_000, 52_000, 52_000, 52_000, 52_000, 52_000, 52_000, 52_000]
+    ny_recomputed_federal_agi: [52_000, 52_000, 52_000, 52_000, 52_000, 52_000, 52_000, 52_000]
+    # Add receipts or subtract payments once, except for federal-only and future agreements.
+    ny_agi: [82_000, 22_000, 82_000, 22_000, 52_000, 82_000, 22_000, 52_000]
+    # IT-201 single schedule: $599.50 + 5.5% x (NY AGI - $8,000 - $13,900).
+    ny_income_tax_before_credits: [3_905, 605, 3_905, 605, 2_255, 3_905, 605, 2_255]
+
+- name: Case 5, a dependent's alimony does not increase the filer's New York AGI.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        employment_income: 52_000
+      dependent:
+        age: 20
+        is_tax_unit_dependent: true
+        divorce_year: 2020
+        alimony_income: 30_000
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NY
+  output:
+    ny_recomputed_federal_agi: 52_000
+    ny_agi: 52_000

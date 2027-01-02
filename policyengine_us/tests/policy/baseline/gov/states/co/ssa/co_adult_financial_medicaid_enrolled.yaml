@@ -208,3 +208,66 @@
       2027-05: [0, 0]
       2027-06: [230, 0]
       2027-12: [230, 0]
+
+- name: Case 8, later renewals leave earlier months covered for both grants
+  period: 2027
+  input:
+    people:
+      older1: {age: 62}
+      worker1:
+        age: 40
+        employment_income: 5_000
+        medicaid_community_engagement_review: {2027-12: RENEWAL}
+      older2: {age: 62}
+      worker2:
+        age: 40
+        employment_income: 5_000
+        medicaid_community_engagement_review: {2027-02: RENEWAL, 2027-09: RENEWAL}
+      disabled1: {age: 45, is_ssi_disabled: true}
+      spouse1:
+        age: 40
+        pension_income: 9_600
+        medicaid_community_engagement_review: {2027-02: RENEWAL, 2027-12: RENEWAL}
+      disabled2: {age: 45, is_ssi_disabled: true}
+      spouse2:
+        age: 40
+        pension_income: 9_600
+        medicaid_community_engagement_review: {2027-09: RENEWAL}
+      disabled3: {age: 45, is_ssi_disabled: true}
+      spouse3:
+        age: 40
+        pension_income: 9_600
+        receives_medicaid: true
+        medicaid_community_engagement_review: {2027-09: RENEWAL}
+    tax_units: &renewals
+      a: {members: [older1, worker1]}
+      b: {members: [older2, worker2]}
+      c: {members: [disabled1, spouse1]}
+      d: {members: [disabled2, spouse2]}
+      e: {members: [disabled3, spouse3]}
+    marital_units: *renewals
+    families: *renewals
+    spm_units:
+      a: {members: [older1, worker1], takes_up_snap_if_eligible: false}
+      b: {members: [older2, worker2], takes_up_snap_if_eligible: false}
+      c: {members: [disabled1, spouse1], takes_up_snap_if_eligible: false}
+      d: {members: [disabled2, spouse2], takes_up_snap_if_eligible: false}
+      e: {members: [disabled3, spouse3], takes_up_snap_if_eligible: false}
+    households:
+      a: {members: [older1, worker1], state_code: CO}
+      b: {members: [older2, worker2], state_code: CO}
+      c: {members: [disabled1, spouse1], state_code: CO}
+      d: {members: [disabled2, spouse2], state_code: CO}
+      e: {members: [disabled3, spouse3], state_code: CO}
+  output:
+    # No deeming before review. February cannot end coverage. From review
+    # onward keep the annual model pending a known date of termination.
+    # With deeming, floor(1,032 - (5,000 / 12 - 65) / 2) = 856 and
+    # the spouse's 800 monthly pension exhausts the 230 supplement.
+    co_oap:
+      2027-08: [1_032, 0, 1_032, 0, 0, 0, 0, 0, 0, 0]
+      2027-11: [1_032, 0, 856, 0, 0, 0, 0, 0, 0, 0]
+    co_state_supplement:
+      2027-08: [0, 0, 0, 0, 230, 0, 230, 0, 230, 0]
+      2027-11: [0, 0, 0, 0, 230, 0, 0, 0, 230, 0]
+      2027-12: [0, 0, 0, 0, 0, 0, 0, 0, 230, 0]

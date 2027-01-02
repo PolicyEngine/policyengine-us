@@ -329,3 +329,98 @@
   output:
     # Not deductible on the federal return, so line 20 is zero.
     ia_net_income: 50_000
+
+- name: Iowa limits a single filer's capital loss to the federal Schedule D deduction
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 40
+    employment_income: 60_000
+    short_term_capital_gains: -20_000
+  output:
+    adjusted_gross_income: 57_000
+    ia_net_income: 57_000
+    income_tax_before_refundable_credits: 5_527.50
+    # 57,000 less 2,130 and 5,527.50 leaves 49,342.50.
+    # 1,504.7128 + 6.25% of 15,822.50 less the 40 credit.
+    ia_income_tax: 2_453.62
+
+- name: Federal separate filing limits the Iowa capital loss to 1,500
+  period: 2021
+  input:
+    state_code: IA
+    age: 40
+    filing_status: SEPARATE
+    employment_income: 60_000
+    short_term_capital_gains: -20_000
+  output:
+    ia_net_income: 58_500
+
+- name: Joint federal filers net capital gains before sharing one Schedule D limit
+  period: 2021
+  input:
+    people:
+      a: {age: 40, short_term_capital_gains: 10_000}
+      b: {age: 40, short_term_capital_gains: -12_000}
+      c: {age: 40, short_term_capital_gains: 10_000}
+      d: {age: 40, short_term_capital_gains: -20_000}
+      e: {age: 40, short_term_capital_gains: -20_000}
+      f: {age: 40, short_term_capital_gains: 10_000}
+      g: {age: 40, short_term_capital_gains: -20_000}
+      h: {age: 40}
+      i: {age: 40, short_term_capital_gains: -5_000}
+      j: {age: 40, short_term_capital_gains: -10_000}
+      child: {age: 12, short_term_capital_gains: 50_000}
+    tax_units:
+      below: {members: [a, b], filing_status: JOINT}
+      above: {members: [c, d], filing_status: JOINT}
+      reversed: {members: [e, f], filing_status: JOINT}
+      one_loss: {members: [g, h], filing_status: JOINT}
+      two_losses: {members: [i, j, child], filing_status: JOINT}
+    households:
+      first: {members: [a, b], state_code: IA}
+      second: {members: [c, d], state_code: IA}
+      third: {members: [e, f], state_code: IA}
+      fourth: {members: [g, h], state_code: IA}
+      fifth: {members: [i, j, child], state_code: IA}
+  output:
+    # Keep the 2,000 net loss. Above the limit allow gains plus 3,000.
+    # The last couple splits 3,000 in a 1:2 ratio, ignoring the child's gain.
+    ia_net_income: [10_000, -12_000, 10_000, -13_000, -13_000, 10_000, -3_000, 0, -1_000, -2_000, 0]
+
+- name: Iowa line 14 adds the current Form 461 excess once for each return
+  period: 2022
+  input:
+    people:
+      loss: {age: 40, employment_income: 428_000, self_employment_income: -350_000}
+      reported:
+        age: 40
+        employment_income: 428_000
+        self_employment_income: -350_000
+        ia_other_additions: 80_000
+      limit: {age: 40, employment_income: 428_000, self_employment_income: -270_000}
+      outside:
+        age: 40
+        employment_income: 428_000
+        self_employment_income: -350_000
+        farm_rent_income: -10_000
+      owner: {age: 40, partnership_s_corp_income: -700_000}
+      spouse: {age: 40, partnership_s_corp_income: 100_000}
+    tax_units:
+      first: {members: [loss], filing_status: SINGLE}
+      second: {members: [reported], filing_status: SINGLE}
+      third: {members: [limit], filing_status: SINGLE}
+      fourth: {members: [outside], filing_status: SINGLE}
+      joint: {members: [owner, spouse], filing_status: JOINT}
+    households:
+      a: {members: [loss], state_code: IA}
+      b: {members: [reported], state_code: IA}
+      c: {members: [limit], state_code: IA}
+      d: {members: [outside], state_code: IA}
+      e: {members: [owner, spouse], state_code: IA}
+  output:
+    # Wages do not offset business losses. Farm rent is outside Iowa's sum.
+    # The joint return nets 700,000 less 100,000 before the 540,000 limit.
+    excess_business_loss: [80_000, 80_000, 0, 90_000, 60_000]
+    ia_net_income: [158_000, 158_000, 158_000, 78_000, -640_000, 100_000]

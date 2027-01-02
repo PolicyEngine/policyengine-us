@@ -1,0 +1,286 @@
+- name: SSI excludes wages at the two-person cutoff
+  period: 2026
+  input: &home
+    people: &family
+      parent: &parent {age: 35}
+      child: &child {age: 5}
+      step: &recipient
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        employment_income_before_lsr: 14496
+        receives_ssi: true
+    spm_units:
+      group: &group {members: [parent, child, step]}
+    households:
+      home: &house {members: [parent, child, step], state_code: KY}
+  output:
+    # Exclude $1,208 each month, leaving 12 x $293.
+    ky_ktap: 3516
+
+- name: State supplementation excludes wages at the cutoff
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step:
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        employment_income_before_lsr: 14496
+        ky_ktap_receives_state_supplementation: true
+  output:
+    # Exclude $1,208 each month, leaving 12 x $293.
+    ky_ktap: 3516
+
+- name: SSI excludes wages below the cutoff
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: {<<: *recipient, employment_income_before_lsr: 13872}
+  output:
+    # Exclude $1,156 each month, leaving 12 x $293.
+    ky_ktap: 3516
+
+- name: SSI ends in June
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step:
+        <<: *recipient
+        receives_ssi:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # 6 x $293, then $1,208 - $656 = $552 leaves no grant.
+    ky_ktap: 1758
+
+- name: All annual wages paid in January with eleven explicit zeros
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: &january
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        employment_income_before_lsr: 14520
+        tanf_gross_earned_income: &months
+          2024-01: 14520
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 0
+  output:
+    # $14,520 - $656 exceeds $552 in January, then 11 x $450.
+    ky_ktap: 4950
+
+- name: January pay and eleven zeros without annual wages
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step:
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        tanf_gross_earned_income: *months
+  output:
+    # January exceeds the cutoff, then 11 x $450.
+    ky_ktap: 4950
+
+- name: TANF earnings alone at the cutoff
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: &tanf
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        tanf_gross_earned_income: 14496
+  output:
+    # $1,208 - $175 - $481 = $552, the full standard.
+    ky_ktap: 0
+
+- name: TANF earnings alone one dollar below the monthly cutoff
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: {<<: *tanf, tanf_gross_earned_income: 14484}
+  output:
+    # $1,207 - $656 = $551, leaving 12 x 55% x $1.
+    ky_ktap: 6.60
+
+- name: Annual wages at the cutoff without SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: &worker
+        age: 36
+        ky_ktap_stepparent_without_common_child: true
+        employment_income_before_lsr: 14496
+  output:
+    # $1,208 - $656 = $552, the full standard.
+    ky_ktap: 0
+
+- name: Annual wages below the cutoff without SSI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: &lower {<<: *worker, employment_income_before_lsr: 13872}
+  output:
+    # $1,156 - $656 = $500, leaving 12 x 55% x $52.
+    ky_ktap: 343.20
+
+- name: Entered surplus takes priority over the SSI exclusion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      group: {<<: *group, ky_ktap_attributed_income: 6000}
+  output:
+    # $6,000 / 12 = $500, leaving 12 x 55% x $52.
+    ky_ktap: 343.20
+
+- name: Missing months retain their share of annual wages
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: {<<: *january, tanf_gross_earned_income: {2024-01: 14520}}
+  output:
+    # Even the missing months have $1,210 - $656 = $554 above $552.
+    ky_ktap: 0
+
+- name: Matching TANF earnings and annual wages count once
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *family
+      step: {<<: *lower, tanf_gross_earned_income: 13872}
+  output:
+    # $1,156 - $656 = $500, leaving 12 x 55% x $52.
+    ky_ktap: 343.20
+
+- name: Preserve the 2015 estimate for a recipient
+  period: 2015
+  input: &early
+    <<: *home
+    people:
+      <<: *family
+      step: {<<: *recipient, employment_income_before_lsr: 12000}
+  output:
+    # $1,000 - $90 - $401 = $509 exceeds $460.
+    ky_ktap: 0
+
+- name: Exclude recipient wages from January 2016
+  period: 2016
+  input: *early
+  output:
+    # Excluding $1,000 leaves 12 x $225.
+    ky_ktap: 2700
+
+- name: A second nonmember still prevents an estimate
+  period: 2026
+  input:
+    people:
+      <<: *family
+      other: {age: 40, receives_ssi: true}
+    spm_units:
+      group: {members: [parent, child, step, other]}
+    households:
+      home: {members: [parent, child, step, other], state_code: KY}
+  output:
+    # Two nonmembers mean no estimated surplus, leaving 12 x $293.
+    ky_ktap: 3516
+
+- name: SSI recipient beside a wage earner without SSI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people: &both
+      parent: *parent
+      child: *child
+      step: *recipient
+      parent2: *parent
+      child2: *child
+      step2: *lower
+    spm_units:
+      first: *group
+      second: {members: [parent2, child2, step2]}
+    households:
+      first: *house
+      second: {members: [parent2, child2, step2], state_code: KY}
+  output:
+    # 12 x $293 beside 12 x 55% x ($552 - $500).
+    ky_ktap: [3516, 343.20]
+
+- name: Wage earner without SSI beside an SSI recipient
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      step: *lower
+      step2: *recipient
+  output:
+    # 12 x 55% x ($552 - $500) beside 12 x $293.
+    ky_ktap: [343.20, 3516]
+
+- name: January pay beside annual wages alone
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      step: *january
+      step2: &annual {<<: *worker, employment_income_before_lsr: 14520}
+  output:
+    # 11 x $450 beside $1,210 - $656 = $554 above the $552 standard.
+    ky_ktap: [4950, 0]
+
+- name: Annual wages alone beside January pay
+  period: 2024
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      step: *annual
+      step2: *january
+  output:
+    # $1,210 - $656 = $554 above the $552 standard beside 11 x $450.
+    ky_ktap: [0, 4950]

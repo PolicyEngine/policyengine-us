@@ -8,9 +8,6 @@ common child" (Employees' Manual 13-G, page 56).
 """
 
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
-)
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     child_count,
     has_unlinked_child,
@@ -56,7 +53,7 @@ def family_of(person, period, parameters, children):
     has_ids = has_parent_ids(person, year)
     reports_child = has_unlinked_child(person, period)
     first, second = parent_rows(person, year)
-    spouse = _ssi_spouse_index(person, year)
+    spouse = person("ssi_co_resident_spouse_index", year)
     files = person("is_tax_unit_head_or_spouse", year)
     is_head = person("is_tax_unit_head", year)
     head = person.tax_unit.max(np.where(is_head, rows, -1)).astype(int)

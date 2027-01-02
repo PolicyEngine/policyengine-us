@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 def sc_liheap_award(spm_unit, period, parameters, amounts, fuel_amount):
@@ -14,8 +15,20 @@ def sc_liheap_award(spm_unit, period, parameters, amounts, fuel_amount):
     # The accepted plan's 30% governs over the older matrix's 70%. Both are shares
     # of the income limit: OEO's draft guide writes "30 of 60 percent of the SMI"
     # and "SMI is 60% of the State's Median Income".
+    # The plans use 100% of the poverty guideline in 2023, 70% of the income
+    # limit in 2024 and 30% of the limit from 2025 on.
     limit = spm_unit("sc_liheap_income_limit", period)
-    low_income = income <= p.low_income_limit_rate * limit
+    low_income_limit = p.low_income_limit_rate * limit.astype(np.float64)
+    if p.low_income_fpg_rate > 0:
+        # The plan for program year 2023 drew the line at the poverty guideline.
+        lag = parameters(period).gov.states.sc.oeo.liheap.eligibility.fpg_year_lag
+        state_group = spm_unit.household("state_group_str", period)
+        guideline = fpg(size, state_group, period, parameters, year_lag=lag)
+        low_income_limit = p.low_income_fpg_rate * guideline
+    # Whole cents, so that an income of exactly the limit counts.
+    low_income = np.rint(income.astype(np.float64) * 100) <= np.rint(
+        low_income_limit * 100
+    )
     person = spm_unit.members
     age = person("age", period)
     # OEO's 2024 guide leaves state-placed foster children out of the household
@@ -34,6 +47,16 @@ def sc_liheap_award(spm_unit, period, parameters, amounts, fuel_amount):
     # energy in the form of rent", so the energy part of the rent counts too.
     cost = add(spm_unit, period, p.energy_cost_sources)
     high_burden = (cost > 0) & (cost >= income * p.burden_rate)
+    if period.start.year >= 2026:
+        # "20% or more of income": whole cents, so that exactly 20% counts.
+        bills = [
+            np.rint(spm_unit(source, period).astype(np.float64) * 100)
+            for source in p.energy_cost_sources
+        ]
+        cost_cents = np.sum(bills, axis=0)
+        income_cents = np.rint(income.astype(np.float64) * 100)
+        rate = np.rint(p.burden_rate * 1_000_000)
+        high_burden = (cost_cents > 0) & (cost_cents * 1_000_000 >= income_cents * rate)
     a = amounts
     amount = (
         a.base

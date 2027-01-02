@@ -1,0 +1,178 @@
+# 922 KAR 2:160 sections 1(28) and 4(1): the parents of the child in care are the
+# responsible adults. A claimed grandmother isn't one, and her own-child count
+# describes the parent. Licensed care costs $41 a day for 240 days a year.
+- name: A father who claims the working mother, with counts alone or with parent ids.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father1: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother1: {age: 33, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child1: &small_child {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      father2: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 52_800, weekly_hours_worked_before_lsr: 40}
+      mother2: {age: 33, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: *small_child
+      father3: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      mother3: {age: 33, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child3: *small_child
+      father4: {age: 40, person_id: 71, tax_unit_role_input: HEAD, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      mother4: {age: 26, person_id: 72, tax_unit_role_input: DEPENDENT, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child4: {<<: *small_child, person_id: 73, parent_1_id: 71, parent_2_id: 72}
+    tax_units: &homes
+      one: {members: [father1, mother1, child1]}
+      two: {members: [father2, mother2, child2]}
+      three: {members: [father3, mother3, child3]}
+      four: {members: [father4, mother4, child4]}
+    spm_units: *homes
+    households:
+      one: {members: [father1, mother1, child1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      two: {members: [father2, mother2, child2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      three: {members: [father3, mother3, child3], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      four: {members: [father4, mother4, child4], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $22,800 / 12 = $1,900 a month for three people has a $4 fee: $37 x 240 = $8,880.
+    # $57,600 / 12 = $4,800 has a $13 fee: $28 x 240 = $6,720.
+    # Section 4(1) asks for five hours from each parent: $0 if the claimed adult
+    # without work is the mother. The counts fit a claimed relative too, so the
+    # father's 40 hours decide: $41 x 240 = $9,840. Both parent IDs settle it.
+    # The mother of 26 whom the child names counts: $1,900 a month again, $8,880.
+    ky_ccap: [8_880, 6_720, 9_840, 8_880]
+
+- name: Parents who claim a grandmother, the second parent, a sister or a grown daughter.
+  period: 2025
+  input:
+    people:
+      mother1: {age: 30, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      grandmother1: {age: 62, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child1: &child {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      father2: {age: 35, person_id: 51, tax_unit_role_input: HEAD, employment_income: 52_800, weekly_hours_worked_before_lsr: 40}
+      mother2: {age: 33, person_id: 52, tax_unit_role_input: DEPENDENT, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child2: {<<: *child, person_id: 53, parent_1_id: 51, parent_2_id: 52}
+      mother3: {age: 30, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      sister3: {age: 27, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child3: *child
+      baby3: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      mother4: {age: 40, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      daughter4: {age: 19, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child4: *child
+      baby4: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      father5: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+      mother5: {age: 34, tax_unit_role_input: SPOUSE, own_children_in_household: 1, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      grandparent5: {age: 72, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child5: *child
+    tax_units:
+      t1: {members: [mother1, grandmother1, child1]}
+      t2: {members: [father2, mother2, child2]}
+      t3: {members: [mother3, sister3, child3, baby3]}
+      t4: {members: [mother4, daughter4, child4, baby4]}
+      t5: {members: [father5, mother5, grandparent5, child5]}
+    spm_units:
+      u1: {members: [mother1, grandmother1, child1]}
+      u2: {members: [father2, mother2, child2]}
+      u3: {members: [mother3, sister3, child3, baby3]}
+      u4: {members: [mother4, daughter4, child4, baby4]}
+      u5: {members: [father5, mother5, grandparent5, child5]}
+    households:
+      h1: {members: [mother1, grandmother1, child1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [father2, mother2, child2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h3: {members: [mother3, sister3, child3, baby3], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h4: {members: [mother4, daughter4, child4, baby4], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h5: {members: [father5, mother5, grandparent5, child5], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $18,000 / 12 = $1,500 a month has no fee: $41 x 240 = $9,840.
+    # $57,600 / 12 = $4,800 for three people has a $13 fee: $28 x 240 = $6,720.
+    # $48,000 / 12 = $4,000 for three people has an $11 fee: $30 x 240 = $7,200.
+    ky_ccap: [9_840, 6_720, 9_840, 9_840, 7_200]
+
+- name: A claimed sister without work whose own child is 18, on the same return or with an own return.
+  period: 2025
+  input:
+    people:
+      mother1: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      child1: &little_one {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      sister1: {age: 38, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      nephew1: {age: 18, tax_unit_role_input: DEPENDENT}
+      mother2: {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      child2: *little_one
+      sister2: {age: 38, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      nephew2: {age: 18, tax_unit_role_input: HEAD, own_children_in_household: 0}
+    tax_units:
+      t1: {members: [mother1, child1, sister1, nephew1]}
+      t2: {members: [mother2, child2, sister2]}
+      t3: {members: [nephew2]}
+    spm_units:
+      h1: {members: [mother1, child1, sister1, nephew1]}
+      h2: {members: [mother2, child2, sister2, nephew2]}
+    households:
+      h1: {members: [mother1, child1, sister1, nephew1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [mother2, child2, sister2, nephew2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The sister's count describes her own child of 18. The mother works enough by
+    # herself, and $18,000 / 12 = $1,500 a month has no fee: $41 x 240 = $9,840.
+    # Section 4(1) asks no more in the second home. There the counts fit a second
+    # parent too, so all filers' hours decide. The child of 18 files and doesn't
+    # work: $0. Both parent IDs settle it.
+    ky_ccap: [9_840, 0]
+
+- name: The same kinds of homes with both parent IDs, which settle who the parents are.
+  period: 2025
+  input:
+    people:
+      # A claimed mother without work.
+      father1: {age: 35, person_id: 11, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      mother1: {age: 33, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child1: &named {age: 4, person_id: 13, parent_1_id: 11, parent_2_id: 12, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+      # A claimed sister. The child's father, 29, lives elsewhere.
+      mother2: {age: 35, person_id: 21, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      child2: {<<: *named, person_id: 23, parent_1_id: 21, parent_2_id: 29}
+      sister2: {age: 38, person_id: 22, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      nephew2: {age: 18, person_id: 24, tax_unit_role_input: HEAD, own_children_in_household: 0}
+      # A sister who claims the mother. The child's father, 39, lives elsewhere.
+      filer3: {age: 35, person_id: 31, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      mother3: {age: 33, person_id: 32, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child3: {<<: *named, person_id: 33, parent_1_id: 32, parent_2_id: 39}
+      cousin3: {age: 14, person_id: 34, tax_unit_role_input: DEPENDENT}
+      # A claimed mother with a grown child of her own.
+      father4: {age: 40, person_id: 41, tax_unit_role_input: HEAD, own_children_in_household: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 30}
+      mother4: {age: 38, person_id: 42, tax_unit_role_input: DEPENDENT, own_children_in_household: 2, employment_income: 4_800, weekly_hours_worked_before_lsr: 10}
+      child4: {<<: *named, person_id: 43, parent_1_id: 41, parent_2_id: 42}
+      grown4: {age: 18, person_id: 44, parent_1_id: 42, tax_unit_role_input: HEAD}
+    marital_units:
+      m11: {members: [father1]}
+      m12: {members: [mother1]}
+      m13: {members: [child1]}
+      m21: {members: [mother2]}
+      m22: {members: [sister2]}
+      m23: {members: [child2]}
+      m24: {members: [nephew2]}
+      m31: {members: [filer3]}
+      m32: {members: [mother3]}
+      m33: {members: [child3]}
+      m34: {members: [cousin3]}
+      m41: {members: [father4]}
+      m42: {members: [mother4]}
+      m43: {members: [child4]}
+      m44: {members: [grown4]}
+    tax_units:
+      t1: {members: [father1, mother1, child1]}
+      t2: {members: [mother2, child2, sister2]}
+      t2n: {members: [nephew2]}
+      t3: {members: [filer3, mother3, child3, cousin3]}
+      t4: {members: [father4, mother4, child4]}
+      t4g: {members: [grown4]}
+    spm_units:
+      h1: {members: [father1, mother1, child1]}
+      h2: {members: [mother2, child2, sister2, nephew2]}
+      h3: {members: [filer3, mother3, child3, cousin3]}
+      h4: {members: [father4, mother4, child4, grown4]}
+    households:
+      h1: {members: [father1, mother1, child1], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [mother2, child2, sister2, nephew2], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h3: {members: [filer3, mother3, child3, cousin3], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h4: {members: [father4, mother4, child4, grown4], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The mother without work misses the five hours: $0. The mother beside her sister
+    # works 30 hours alone, no fee: $9,840. The mother whom her sister claims works
+    # 10 hours, less than 20: $0. $22,800 / 12 = $1,900 a month for four people, the
+    # child of 18 included, has a $3 fee: ($41 - $3) x 240 = $9,120.
+    ky_ccap: [0, 9_840, 0, 9_120]

@@ -415,3 +415,357 @@
     # older, 85 * 12 = 1,020. 24,000 - 1,020 = 22,980; 9,600 - 1,020 = 8,580.
     nc_lieap_income: [22_980, 8_580]
   absolute_error_margin: 0.01
+
+- name: Case 15, disability retirement brings the medical deduction only from a state or local plan and for a permanent disability.
+  # Four one-person households aged 50, each with a $21,000 disability pension.
+  # Payers: federal, military, state or local, state or local. All but the last
+  # have a permanent disability.
+  period: 2026
+  input:
+    state_code: [NC, NC, NC, NC]
+    age: [50, 50, 50, 50]
+    disability_benefits: [21_000, 21_000, 21_000, 21_000]
+    disability_benefits_from_federal_plan: [21_000, 0, 0, 0]
+    disability_benefits_from_military_plan: [0, 21_000, 0, 0]
+    disability_benefits_from_state_or_local_plan: [0, 0, 21_000, 21_000]
+    is_permanently_and_totally_disabled: [true, true, true, false]
+    ssi: [0, 0, 0, 0]
+    social_security: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    childcare_expenses: [0, 0, 0, 0]
+  output:
+    # SNAP's definition covers a permanent disability with any government payer.
+    is_usda_disabled: [true, true, true, false]
+    # EP-300.09 B.4.a.iv (page 13) names "a State, county, or local government
+    # agency": 21,000 - 85 * 12 = 19,980 for the third household only.
+    nc_lieap_income: [21_000, 21_000, 19_980, 21_000]
+  absolute_error_margin: 0.01
+
+- name: Case 16, Social Security disability and a total veteran rating bring the medical deduction with a federal pension.
+  # Two one-person households aged 50 with a $12,000 federal disability pension
+  # for a permanent disability, which doesn't bring it alone. The first also gets
+  # $6,000 of Social Security disability.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [12_000, 12_000]
+    disability_benefits_from_federal_plan: [12_000, 12_000]
+    is_permanently_and_totally_disabled: [true, true]
+    social_security_disability: [6_000, 0]
+    is_fully_disabled_service_connected_veteran: [false, true]
+    ssi: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    # EP-300.09 B.4.a.i and ii (page 13): 12,000 + 6,000 - 1,020 = 16,980 and
+    # 12,000 - 1,020 = 10,980.
+    nc_lieap_income: [16_980, 10_980]
+  absolute_error_margin: 0.01
+
+- name: Case 17, a direct answer about state or local disability retirement decides the medical deduction.
+  # Two one-person households aged 50. The first gets temporary pay from a state
+  # plan while still employed, which isn't disability retirement. The second gets
+  # a permanent disability pension from a city, entered as a public pension.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [21_000, 0]
+    disability_benefits_from_state_or_local_plan: [21_000, 0]
+    taxable_public_pension_income: [0, 21_000]
+    is_permanently_and_totally_disabled: [true, false]
+    receives_permanent_state_or_local_disability_retirement: [false, true]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    # SNAP follows the same answer.
+    is_usda_disabled: [false, true]
+    # EP-300.09 B.4.a.iv (page 13): 21,000 - 1,020 = 19,980 for the second only.
+    nc_lieap_income: [21_000, 19_980]
+  absolute_error_margin: 0.01
+
+- name: Case 18, a person entered as disabled under SNAP's definition keeps the medical deduction.
+  # The formula doesn't test for a railroad pension with Medicare (EP-300.09
+  # B.4.a.v, page 13). SNAP's definition covers it too (7 CFR 271.2, clause 10),
+  # so a household can enter SNAP's status.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    disability_benefits: 21_000
+    is_usda_disabled: true
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    nc_lieap_income: 19_980
+  absolute_error_margin: 0.01
+
+- name: Case 19, a listed benefit that the model doesn't test brings the medical deduction.
+  # Two one-person households aged 50 with permanent disabilities. The first gets
+  # a railroad pension with Medicare (EP-300.09 B.4.a.v, page 13), which the model
+  # doesn't test, and military disability retired pay. The second gets federal
+  # disability retirement alone, which the manual doesn't name. Both count as
+  # disabled under SNAP's definition.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    railroad_benefits: [12_000, 0]
+    disability_benefits: [9_000, 21_000]
+    disability_benefits_from_federal_plan: [0, 21_000]
+    disability_benefits_from_military_plan: [9_000, 0]
+    is_permanently_and_totally_disabled: [true, true]
+    nc_lieap_has_other_listed_benefit: [true, false]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    is_usda_disabled: [true, true]
+    # 12,000 + 9,000 - 1,020 = 19,980 for the first.
+    nc_lieap_income: [19_980, 21_000]
+  absolute_error_margin: 0.01
+
+- name: Case 20, state or local disability retirement brings the medical deduction next to a federal pension.
+  # Two one-person households aged 50 with a permanent disability and two
+  # disability pensions: a federal one and one from a city, then two federal ones.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [21_000, 21_000]
+    disability_benefits_from_federal_plan: [9_000, 21_000]
+    disability_benefits_from_state_or_local_plan: [12_000, 0]
+    is_permanently_and_totally_disabled: [true, true]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    # 9,000 + 12,000 - 1,020 = 19,980 for the first.
+    nc_lieap_income: [19_980, 21_000]
+  absolute_error_margin: 0.01
+
+- name: Case 21, SSI in January and February brings the medical deduction next to a federal pension.
+  # A one-person household aged 50 with federal disability retirement for a
+  # permanent disability, which doesn't bring it alone, and SSI in January and
+  # February.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    disability_benefits: 21_000
+    disability_benefits_from_federal_plan: 21_000
+    is_permanently_and_totally_disabled: true
+    receives_ssi:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    # EP-300.09 B.4.a.i (page 13): 21,000 - 85 * 12 = 19,980.
+    nc_lieap_income: 19_980
+  absolute_error_margin: 0.01
+
+- name: Case 22, one person's entry leaves everybody else's deduction as it is.
+  # Six one-person households. Only the first has an entry of
+  # nc_lieap_has_other_listed_benefit. The manual (EP-300.09 B.4.a, page 13) also
+  # names the 65-year-old, the 60-year-old and the veteran with a total rating. It
+  # doesn't name the 59-year-old or the federal pensioner.
+  period: 2026
+  input:
+    people:
+      railroad: {age: 50, ssi: 0, taxable_private_pension_income: 21_000, nc_lieap_has_other_listed_benefit: true}
+      aged_65: {age: 65, ssi: 0, taxable_private_pension_income: 12_000}
+      aged_60: {age: 60, ssi: 0, taxable_private_pension_income: 24_000}
+      aged_59: {age: 59, ssi: 0, taxable_private_pension_income: 11_000}
+      veteran: {age: 50, ssi: 0, taxable_private_pension_income: 11_000, is_fully_disabled_service_connected_veteran: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 11_000, disability_benefits_from_federal_plan: 11_000, is_permanently_and_totally_disabled: true}
+    spm_units:
+      railroad: {members: [railroad], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_65: {members: [aged_65], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_60: {members: [aged_60], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      aged_59: {members: [aged_59], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      veteran: {members: [veteran], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      railroad: {members: [railroad], state_code: NC}
+      aged_65: {members: [aged_65], state_code: NC}
+      aged_60: {members: [aged_60], state_code: NC}
+      aged_59: {members: [aged_59], state_code: NC}
+      veteran: {members: [veteran], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+  output:
+    # The deduction is 85 * 12 = 1,020.
+    nc_lieap_income: [19_980, 10_980, 22_980, 11_000, 9_980, 11_000]
+    # The lower band pays $400 up to $848 a month, or $978 from age 60. The upper
+    # band pays $300 up to the income limit of $1,695, or $1,956 (EP-300.12 B,
+    # pages 19-20). Monthly incomes: $1,665, $915, $1,915, $916.67, $831.67 and
+    # $916.67.
+    nc_lieap: [300, 400, 300, 300, 400, 300]
+  absolute_error_margin: 0.01
+
+- name: Case 23, entering a no for everybody changes nothing.
+  # Three one-person households: aged 65, a veteran with a total rating, and
+  # federal disability retirement, which the manual doesn't name.
+  period: 2026
+  input:
+    state_code: [NC, NC, NC]
+    age: [65, 50, 50]
+    nc_lieap_has_other_listed_benefit: [false, false, false]
+    is_fully_disabled_service_connected_veteran: [false, true, false]
+    taxable_private_pension_income: [12_000, 12_000, 0]
+    disability_benefits: [0, 0, 12_000]
+    disability_benefits_from_federal_plan: [0, 0, 12_000]
+    is_permanently_and_totally_disabled: [false, false, true]
+    ssi: [0, 0, 0]
+    tanf: [0, 0, 0]
+    childcare_expenses: [0, 0, 0]
+  output:
+    nc_lieap_income: [10_980, 10_980, 12_000]
+  absolute_error_margin: 0.01
+
+- name: Case 24, three ways to the deduction don't disturb each other.
+  # Three one-person households. The first enters SNAP's disability status, the
+  # second is a veteran with a total rating, and the third has a listed benefit that
+  # the model doesn't test.
+  period: 2026
+  input:
+    people:
+      snap: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, is_usda_disabled: true}
+      veteran: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, is_fully_disabled_service_connected_veteran: true}
+      railroad: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, nc_lieap_has_other_listed_benefit: true}
+    spm_units:
+      snap: {members: [snap], tanf: 0, childcare_expenses: 0}
+      veteran: {members: [veteran], tanf: 0, childcare_expenses: 0}
+      railroad: {members: [railroad], tanf: 0, childcare_expenses: 0}
+    households:
+      snap: {members: [snap], state_code: NC}
+      veteran: {members: [veteran], state_code: NC}
+      railroad: {members: [railroad], state_code: NC}
+  output:
+    nc_lieap_income: [10_980, 10_980, 10_980]
+  absolute_error_margin: 0.01
+
+- name: Case 25, SSI by month brings the medical deduction when a household can apply.
+  # Three one-person households aged 50. Any household can apply from January 1
+  # through March 31 while funds last (EP-300.02 A, page 2). The first gets SSI in
+  # January and February, the second and third in May. The third has federal
+  # disability retirement.
+  period: 2026
+  input:
+    people:
+      winter: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      may: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      winter: {members: [winter], tanf: 0, childcare_expenses: 0}
+      may: {members: [may], tanf: 0, childcare_expenses: 0}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0}
+    households:
+      winter: {members: [winter], state_code: NC}
+      may: {members: [may], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+  output:
+    # EP-300.09 B.4.a.i (page 13): 12,000 - 85 * 12 = 10,980 for the first.
+    nc_lieap_income: [10_980, 12_000, 12_000]
+  absolute_error_margin: 0.01
+
+- name: Case 26, a surviving spouse or child of a veteran needs a disability of their own.
+  # Five one-person households aged 50 with $917 a month. The first enters SNAP's
+  # disability status, so everybody else's reads as false. The manual names a
+  # "disabled surviving spouse or disabled surviving child" (EP-300.09 B.4.a.iii,
+  # page 13). The last one's federal disability retirement shows the disability.
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      not_disabled: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_spouse_of_disabled_veteran: true}
+      disabled_spouse: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_spouse_of_disabled_veteran: true, is_disabled: true}
+      disabled_child: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_surviving_child_of_disabled_veteran: true, is_permanently_and_totally_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 11_004, is_surviving_spouse_of_disabled_veteran: true, receives_permanent_federal_or_military_disability_retirement: true}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      not_disabled: {members: [not_disabled], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      disabled_spouse: {members: [disabled_spouse], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      disabled_child: {members: [disabled_child], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      not_disabled: {members: [not_disabled], state_code: NC}
+      disabled_spouse: {members: [disabled_spouse], state_code: NC}
+      disabled_child: {members: [disabled_child], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+  output:
+    # 11,004 - 1,020 = 9,984, or $832 a month, is in the lower band of up to $848.
+    nc_lieap_income: [9_984, 11_004, 9_984, 9_984, 9_984]
+    nc_lieap: [400, 300, 400, 400, 400]
+  absolute_error_margin: 0.01
+
+- name: Case 27, SSI starting in December 2026 comes after the season and brings no medical deduction.
+  # DAAS households can apply from December 2025 through March 2026.
+  # Neither reports SSI then, and federal retirement alone is unlisted.
+  # EP-300.02 A and .09 B.4.a.i
+  # https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=1
+  # https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=13
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, nc_lieap_is_daas_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}}
+      private: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, nc_lieap_is_daas_disabled: true, receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      private: {members: [private], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+      private: {members: [private], state_code: NC}
+  output:
+    # Entered SNAP status: 11,004 - 12 x 85 = 9,984, or $832 <= $848.
+    # Both DAAS homes: 12,000 / 12 = $1,000, above $978 and within $1,956.
+    # EP-300.12 B https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=20
+    nc_lieap_income: [9_984, 12_000, 12_000]
+    nc_lieap: [400, 300, 300]
+  absolute_error_margin: 0.01
+
+- name: Case 28, SSI in the December before the year brings the medical deduction beside another person's entry.
+  # DAAS services allow the last two households to apply in December 2025
+  # while receiving SSI (EP-300.02 A and 300.09 B.4.a.i).
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, ssi: 0, taxable_private_pension_income: 11_004, is_usda_disabled: true}
+      federal: {age: 50, ssi: 0, disability_benefits: 12_000, disability_benefits_from_federal_plan: 12_000, is_permanently_and_totally_disabled: true, nc_lieap_is_daas_disabled: true, receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      private: {age: 50, ssi: 0, taxable_private_pension_income: 12_000, nc_lieap_is_daas_disabled: true, receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      federal: {members: [federal], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      private: {members: [private], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      federal: {members: [federal], state_code: NC}
+      private: {members: [private], state_code: NC}
+  output:
+    # 11,004 - 12 x 85 = 9,984 ($832 <= $848). For both DAAS households,
+    # 12,000 - 12 x 85 = 10,980 ($915 <= $978), EP-300.12 B.
+    nc_lieap_income: [9_984.0000, 10_980.0000, 10_980.0000]
+    nc_lieap: [400, 400, 400]

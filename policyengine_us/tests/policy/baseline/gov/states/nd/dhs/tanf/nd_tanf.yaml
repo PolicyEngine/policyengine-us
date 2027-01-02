@@ -1717,3 +1717,51 @@
     # $1,900 - $513 - $523 - $200 = $664, and $739 - $664 = $75. Without the $200
     # his $864 is above the standard of $739.
     nd_tanf: [75, 0]
+
+- name: Only court-ordered payments reduce grant income when the amount is known.
+  period: 2026-04
+  input:
+    people:
+      # A written separation agreement alone is not a court order.
+      a: &agreement_payer
+        age: {2026: 40}
+        employment_income_before_lsr: {2026: 9_600}
+        alimony_expense: {2026: 1_200}
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      ac: &child {age: {2026: 3}}
+      b: &mixed
+        <<: *agreement_payer
+        child_support_expense: {2026: 600}
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100,
+           2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      bc: *child
+      c:
+        <<: *mixed
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 150, 2026-02: 150, 2026-03: 150, 2026-04: 150, 2026-05: 150, 2026-06: 150,
+           2026-07: 150, 2026-08: 150, 2026-09: 150, 2026-10: 150, 2026-11: 150, 2026-12: 150}
+      cc: *child
+      d: {age: {2026: 40}, employment_income_before_lsr: {2026: 9_600}, alimony_expense: {2026: 1_200}}
+      dc: *child
+    spm_units:
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+      three: {members: [c, cc]}
+      four: {members: [d, dc]}
+    tax_units:
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+      three: {members: [c, cc]}
+      four: {members: [d, dc]}
+    households:
+      one: {members: [a, ac], state_code: {2026: ND}}
+      two: {members: [b, bc], state_code: {2026: ND}}
+      three: {members: [c, cc], state_code: {2026: ND}}
+      four: {members: [d, dc], state_code: {2026: ND}}
+  output:
+    # $739 - ($800 - $216) / 2 = $447, plus $0, $100 or $150.
+    # Unknown status keeps the single-payment deduction of $100.
+    nd_tanf: [447, 547, 597, 547]

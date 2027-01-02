@@ -30,7 +30,7 @@ class id_ui_monetarily_eligible(Variable):
         high_quarter_cents = whole_cents(person("id_ui_high_quarter_wages", period))
         base_period_cents = whole_cents(person("id_ui_base_period_wages", period))
         return (
-            (high_quarter_cents >= p.minimum_high_quarter_wages * 100)
+            (high_quarter_cents >= whole_cents(p.minimum_high_quarter_wages))
             & reaches_multiple(
                 base_period_cents,
                 p.base_period_high_quarter_multiplier,

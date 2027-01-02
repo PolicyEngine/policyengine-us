@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income import (
+    own_countable_income,
+)
 
 
 class ma_ccfa_base_copay(Variable):
@@ -29,7 +32,7 @@ class ma_ccfa_base_copay(Variable):
         # chart subtracts "the FPG for the family size", which it prints
         # rounded to the nearest dollar (half up). Section 2(e) sets the
         # same base for families larger than the chart covers.
-        income = spm_unit("ma_ccfa_countable_income", period)
+        income = own_countable_income(spm_unit, period, parameters)
         fpg = spm_unit("ma_ccfa_fpg", period)
         income_above_fpg = max_(income - np.floor(fpg + 0.5), 0)
 

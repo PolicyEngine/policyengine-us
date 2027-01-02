@@ -1,26 +1,34 @@
 description: Puerto Rico provides the following maximum amount of earned income credit.
 brackets:
   - threshold: 
-      2023-01-01: 0
+      2021-01-01: 0
     amount:
+      2021-01-01: 1_500
+      2022-01-01: 1_517
       2023-01-01: 1_656
       2024-01-01: 1_745
       2025-01-01: 1_794
   - threshold: 
-      2023-01-01: 1
+      2021-01-01: 1
     amount:
+      2021-01-01: 3_500
+      2022-01-01: 3_615
       2023-01-01: 3_864
       2024-01-01: 4_071
       2025-01-01: 4_186
   - threshold: 
-      2023-01-01: 2
+      2021-01-01: 2
     amount:
+      2021-01-01: 5_500
+      2022-01-01: 5_684
       2023-01-01: 6_072
       2024-01-01: 6_400
       2025-01-01: 6_576
   - threshold: 
-      2023-01-01: 3
+      2021-01-01: 3
     amount:
+      2021-01-01: 6_500
+      2022-01-01: 6_707
       2023-01-01: 7_173
       2024-01-01: 7_563
       2025-01-01: 7_774
@@ -31,6 +39,12 @@ metadata:
   label: Puerto Rico earned income credit max amount
   period: year
   reference:
+    - title: Puerto Rico Internal Revenue Code § 1052.01(a)(5), pages 296–297
+      href: https://docs.pr.gov/files/OCIF/LEYES-REGLAMENTOS-CARTAS-CIRCULARES/Leyes-delegan-Facultad-OCIF/Ley%20N%C3%BAm.%201-2011%20-%20C%C3%B3digo%20de%20Rentas%20Internas%20para%20un%20Nuevo%20Puerto%20Rico.pdf#page=296
+    - title: Hacienda Circular Letter 22-02, pages 5–6
+      href: https://hacienda.pr.gov/sites/default/files/publicaciones/2022/01/cc_ri_22-02_credito_por_trabajo_anos_contributivos_2021_en_adelante_signed_27-enero-2022.pdf#page=5
+    - title: Hacienda Bulletin 23-01, 2022 inflation adjustment, pages 2–3
+      href: https://hacienda.pr.gov/sites/default/files/publicaciones/2023/02/bi_ri_23-01_-credito_por_trabajo-_ajuste_por_inflacion_signed_11-feb-2.pdf#page=2
     - title: "Hacienda Boletín Informativo de Rentas Internas 24-04, inflation adjustment to the earned income credit for 2024 #page 1-3"
       href: https://hacienda.pr.gov/sites/default/files/publicaciones/2024/12/bi_ri_24-04_-_credito_por_trabajo_-_ajuste_por_inflacion_2024_firmada_23-dic-2024.pdf#page=1
     - title: "Hacienda Boletín Informativo de Rentas Internas 26-01, inflation adjustment to the earned income credit for 2025 #page 1-3"

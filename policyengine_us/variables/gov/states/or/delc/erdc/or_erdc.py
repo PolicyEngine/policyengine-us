@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import released
 
 
 class or_erdc(Variable):
@@ -24,11 +25,13 @@ class or_erdc(Variable):
         remaining = group > first
         # Evaluate each additional application with the same formulas,
         # keeping its membership and cached calculations private to the copy.
+        # Each copy is emptied after its turn. Otherwise core would keep all of
+        # them, one a month for each further application, until the end.
         while remaining.any():
             next_group = person.spm_unit.min(where(remaining, group, np.inf))
             selected = remaining & (group == next_group)
-            with spm_unit.simulation.temporary_branch(
-                "or_erdc_application"
+            with released(
+                spm_unit.simulation.temporary_branch("or_erdc_application")
             ) as application:
                 application.set_input("or_erdc_filing_group_member", period, selected)
                 extra = application.calculate("or_erdc_group_benefit", period)

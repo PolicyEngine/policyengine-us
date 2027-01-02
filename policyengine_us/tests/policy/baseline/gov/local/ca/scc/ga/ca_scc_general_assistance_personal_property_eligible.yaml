@@ -131,3 +131,33 @@
     in_scc: true
   output:
     ca_scc_general_assistance_personal_property_eligible: false
+
+- name: Property and vehicle equity above the limit by a fraction of a cent fail
+  period: 2026-01
+  input:
+    in_scc: true
+    personal_property: 399.99
+    household_vehicles_owned: 3
+    household_vehicles_value: 150.02
+  output:
+    ca_scc_general_assistance_personal_property_eligible: false
+
+# 149.24 + 350.76 = 500.00, at the limit.
+- name: Cash and personal property at the limit pass
+  period: 2026-01
+  input:
+    in_scc: true
+    bank_account_assets: 149.24
+    personal_property: 350.76
+  output:
+    ca_scc_general_assistance_personal_property_eligible: true
+
+# 149.24 + 350.77 = 500.01, a cent over the limit.
+- name: Cash and personal property a cent over the limit fail
+  period: 2026-01
+  input:
+    in_scc: true
+    bank_account_assets: 149.24
+    personal_property: 350.77
+  output:
+    ca_scc_general_assistance_personal_property_eligible: false

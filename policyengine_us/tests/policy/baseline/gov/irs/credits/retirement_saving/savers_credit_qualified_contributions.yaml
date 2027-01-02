@@ -155,7 +155,7 @@
   output:
     savers_credit_qualified_contributions: 1_000
 
-- name: A deduction without reported deferrals adds nothing to workplace deferrals
+- name: A deduction without reported deferrals adds nothing to workplace deferrals when workplace deferrals use up the limit
   period: 2025
   input:
     age: 40
@@ -365,3 +365,329 @@
     allowable_self_employed_pension_elective_deferrals: 0
     savers_credit_qualified_contributions: 0
     savers_credit_person: 0
+
+- name: A 2024 distribution offsets the $1,600 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2024: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: A 2023 distribution offsets the $1,600 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2023: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: A 2022 distribution falls outside the testing period in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2022: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 1600
+    savers_credit: 320
+
+- name: A 2024 distribution offsets the $1,500 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 3_500
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_500
+    tax_exempt_retirement_distributions:
+      2024: 1_700
+  output:
+    # At $23,945.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: Joint filers with a current spouse distribution
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: Joint filers with a distribution from a prior joint return
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2024: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: Joint filers with a distribution from a prior separate return
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2024: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: SEPARATE, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [1_600, 0]
+    savers_credit: 800
+
+- name: Joint filers with a dependent distribution
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+      child:
+        age: 10
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner, child]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [1_600, 0, 0]
+    savers_credit: 800
+
+- name: Joint filers with a head distribution against spouse deferrals
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: ABLE contribution for another beneficiary alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 0
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 1_250
+    savers_credit_potential: 625
+
+- name: ABLE contribution for the contributor alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 900
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: ABLE contribution with no split alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: ABLE contribution with the unreported sentinel alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: -1
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: Each unrelated filer's ABLE split applies only to that person's federal credit
+  period: 2026
+  input:
+    people:
+      other:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 0
+      own:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 900
+      omitted:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+      unknown:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: -1
+      partial:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 400
+      above:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 901
+      negative:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: -2
+    tax_units:
+      other_return:
+        members: [other]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      own_return:
+        members: [own]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      omitted_return:
+        members: [omitted]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      unknown_return:
+        members: [unknown]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      partial_return:
+        members: [partial]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      above_return:
+        members: [above]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      negative_return:
+        members: [negative]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      other_household:
+        members: [other]
+      own_household:
+        members: [own]
+      omitted_household:
+        members: [omitted]
+      unknown_household:
+        members: [unknown]
+      partial_household:
+        members: [partial]
+      above_household:
+        members: [above]
+      negative_household:
+        members: [negative]
+  output:
+    able_contributions_person: [900, 900, 900, 900, 900, 900, 900]
+    savers_credit_qualified_contributions: [1_250, 2_150, 2_150, 2_150, 1_650, 2_150, 1_250]
+    savers_credit_potential: [625, 1_000, 1_000, 1_000, 825, 1_000, 625]
+
+- name: Only the relevant ABLE distribution reduces the beneficiary's contribution in 2027
+  period: 2027
+  input:
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 900
+    savers_credit_relevant_able_distributions: 300
+    retirement_distributions:
+      2026: 1_800
+  output:
+    savers_credit_qualified_contributions: 600

@@ -173,3 +173,239 @@
         state_code: TX
   output:
     tx_chip_premium: 50
+
+# D-1810 waives the whole family's fee. D-1820 includes exactly 186%
+# ($50,815.20 / $27,320) in the $35 tier.
+- name: Either covered child can waive the Texas CHIP family fee, but an uncovered parent cannot.
+  period: 2026
+  input:
+    people:
+      neither_parent:
+        age: 35
+        employment_income_before_lsr: 50_815.20
+        is_american_indian_or_alaska_native_for_chip: false
+      neither_nine:
+        age: 9
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+      neither_four:
+        age: 4
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+      older_parent:
+        age: 35
+        employment_income_before_lsr: 50_815.20
+        is_american_indian_or_alaska_native_for_chip: false
+      older_nine:
+        age: 9
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: true
+      older_four:
+        age: 4
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+      younger_parent:
+        age: 35
+        employment_income_before_lsr: 50_815.20
+        is_american_indian_or_alaska_native_for_chip: false
+      younger_nine:
+        age: 9
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+      younger_four:
+        age: 4
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: true
+      both_parent:
+        age: 35
+        employment_income_before_lsr: 50_815.20
+        is_american_indian_or_alaska_native_for_chip: false
+      both_nine:
+        age: 9
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: true
+      both_four:
+        age: 4
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: true
+      adult_parent:
+        age: 35
+        employment_income_before_lsr: 50_815.20
+        is_american_indian_or_alaska_native_for_chip: true
+      adult_nine:
+        age: 9
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+      adult_four:
+        age: 4
+        is_tax_unit_dependent: true
+        is_american_indian_or_alaska_native_for_chip: false
+    families:
+      neither:
+        members: [neither_parent, neither_nine, neither_four]
+      older:
+        members: [older_parent, older_nine, older_four]
+      younger:
+        members: [younger_parent, younger_nine, younger_four]
+      both:
+        members: [both_parent, both_nine, both_four]
+      adult:
+        members: [adult_parent, adult_nine, adult_four]
+    tax_units:
+      neither:
+        members: [neither_parent, neither_nine, neither_four]
+      older:
+        members: [older_parent, older_nine, older_four]
+      younger:
+        members: [younger_parent, younger_nine, younger_four]
+      both:
+        members: [both_parent, both_nine, both_four]
+      adult:
+        members: [adult_parent, adult_nine, adult_four]
+    households:
+      neither:
+        members: [neither_parent, neither_nine, neither_four]
+        state_code: TX
+      older:
+        members: [older_parent, older_nine, older_four]
+        state_code: TX
+      younger:
+        members: [younger_parent, younger_nine, younger_four]
+        state_code: TX
+      both:
+        members: [both_parent, both_nine, both_four]
+        state_code: TX
+      adult:
+        members: [adult_parent, adult_nine, adult_four]
+        state_code: TX
+  output:
+    is_chip_eligible: [false, true, true, false, true, true, false, true, true, false, true, true, false, true, true]
+    tax_unit_medicaid_income_level: [1.86, 1.86, 1.86, 1.86, 1.86]
+    tx_chip_premium: [35, 0, 0, 0, 35]
+
+- name: A flagged sibling must be covered, and the waiver follows the family across returns.
+  period: 2026
+  input:
+    people:
+      excluded:
+        age: 9
+        is_chip_eligible: false
+        is_american_indian_or_alaska_native_for_chip: true
+      paying:
+        age: 4
+        is_chip_eligible: true
+        is_american_indian_or_alaska_native_for_chip: false
+      exempt:
+        age: 9
+        is_chip_eligible: true
+        is_american_indian_or_alaska_native_for_chip: true
+      sibling:
+        age: 4
+        is_chip_eligible: true
+        is_american_indian_or_alaska_native_for_chip: false
+    families:
+      paying_family:
+        members: [excluded, paying]
+      exempt_family:
+        members: [exempt, sibling]
+    tax_units:
+      paying_return:
+        members: [excluded, paying]
+        tax_unit_medicaid_income_level: 1.86
+      first_return:
+        members: [exempt]
+        tax_unit_medicaid_income_level: 1.86
+      second_return:
+        members: [sibling]
+        tax_unit_medicaid_income_level: 1.95
+    households:
+      shared_home:
+        members: [excluded, paying, exempt, sibling]
+        state_code: TX
+  output:
+    tx_chip_premium: [35, 0, 0]
+
+# Uniform Managed Care Manual 6.3, page 2, item 5. The $35 tier at
+# $36,788 / $21,640 = 170% does not apply to perinatal coverage alone.
+- name: A pregnant Texan eligible only through FCEP owes no fee.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 36_788
+    tax_units:
+      unit:
+        members: [parent]
+    households:
+      home:
+        members: [parent]
+        state_code: TX
+  output:
+    is_medicaid_eligible: false
+    chip_category: PREGNANT_FCEP
+    is_chip_eligible: true
+    tax_unit_medicaid_income_level: 1.70
+    tx_chip_premium: 0
+
+- name: A nonexempt child with an FCEP member still triggers one fee.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        chip_category: PREGNANT_FCEP
+      child:
+        age: 9
+        chip_category: CHILD
+        is_american_indian_or_alaska_native_for_chip: false
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_medicaid_income_level: 1.70
+    households:
+      home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    tx_chip_premium: 35
+
+- name: Perinatal-only and mixed families retain their separate fees together.
+  period: 2026
+  input:
+    people:
+      alone:
+        age: 30
+        chip_category: PREGNANT_FCEP
+      parent:
+        age: 30
+        chip_category: PREGNANT_FCEP
+        is_american_indian_or_alaska_native_for_chip: true
+      child:
+        age: 9
+        chip_category: CHILD
+        is_american_indian_or_alaska_native_for_chip: false
+    families:
+      first:
+        members: [alone]
+      second:
+        members: [parent, child]
+    tax_units:
+      first_return:
+        members: [alone]
+        tax_unit_medicaid_income_level: 1.70
+      second_return:
+        members: [parent, child]
+        tax_unit_medicaid_income_level: 1.70
+    households:
+      first_home:
+        members: [alone]
+        state_code: TX
+      second_home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    tx_chip_premium: [0, 35]

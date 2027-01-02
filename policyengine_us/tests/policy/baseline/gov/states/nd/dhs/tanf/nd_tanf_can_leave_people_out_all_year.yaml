@@ -1,0 +1,26 @@
+- name: An entry for one home leaves the daughter's household in another home alone
+  period: 2026-04
+  input:
+    people:
+      mother1: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 0}}
+      daughter1: {age: {2026: 17}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby1: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+      mother2: {age: {2026: 40}, person_id: {2026: 1}, is_tax_unit_head: {2026: true}, employment_income_before_lsr: {2026: 24_000}}
+      daughter2: {age: {2026: 18}, person_id: {2026: 2}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, is_tax_unit_head: {2026: true}}
+      baby2: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 98}, is_tax_unit_head: {2026: false}}
+    spm_units:
+      unit1: {members: [mother1, daughter1, baby1], nd_tanf_can_leave_people_out_all_year: {2026: true}}
+      unit2: {members: [mother2, daughter2, baby2]}
+    tax_units:
+      return1: {members: [mother1]}
+      daughters_return1: {members: [daughter1, baby1]}
+      return2: {members: [mother2]}
+      daughters_return2: {members: [daughter2, baby2]}
+    households:
+      home1: {members: [mother1, daughter1, baby1], state_code: {2026: ND}}
+      home2: {members: [mother2, daughter2, baby2], state_code: {2026: ND}}
+  output:
+    # The daughter of 17 stays in her mother's household: $962 for three. The one of 18
+    # has a household of her own with her baby: $739 for two.
+    nd_tanf_budgets_stepfamily: [false, true]
+    nd_tanf: [962, 739]

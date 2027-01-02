@@ -1,7 +1,13 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
+
+five_year_barred = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.tanf.eligibility.in_tanf_is_participating_member"
+).five_year_barred
 
 
 class in_tanf_minimum_grant_eligible(Variable):
@@ -46,23 +52,7 @@ class in_tanf_minimum_grant_eligible(Variable):
         caretaker = person("is_parent", year) | (
             person("is_adult", year) & ~grown_child
         )
-        # 8 U.S.C. 1613 bars qualified noncitizens for five years, apart from
-        # the exempt statuses and military connections. The list of exempt
-        # statuses leaves out Compact residents (1613(b)(3)) and trafficking
-        # victims (22 U.S.C. 7105).
-        status = person("immigration_status", year)
-        statuses = status.possible_values
-        exempt = (
-            np.isin(status.decode_to_str(), p.hhs.tanf.bar_exempt_immigration_statuses)
-            | (status == statuses.CITIZEN)
-            | (status == statuses.COFA_RESIDENT)
-            | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
-            | person("is_snap_alien_military_connected", year)
-        )
-        in_first_years = (
-            person("years_since_us_entry", year) < p.hhs.tanf.five_year_bar_years
-        )
-        barred = in_first_years & ~exempt
+        barred = five_year_barred(person, period, parameters)
         participates = (
             person("in_tanf_is_participating_member", period)
             & ~barred

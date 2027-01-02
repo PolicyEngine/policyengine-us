@@ -1,4 +1,4 @@
-description: Orange County General Relief excludes this amount of an economic unit's vehicle value.
+description: Orange County General Relief excludes one vehicle per economic unit with a net value of at most this amount.
 values:
   2012-11-01: 4_650
 

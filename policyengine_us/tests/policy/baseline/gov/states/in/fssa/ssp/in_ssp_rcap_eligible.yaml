@@ -562,3 +562,81 @@
     # In June $4,000 exceeds $2,000 and $18,648 / 12 - $52 exceeds $1,501.06.
     in_ssp_rcap: {2014-05: [1501.06, 0], 2014-06: [0, 0]}
     in_ssp_rcap_eligible: {2014-05: [true, true], 2014-06: [false, false]}
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: IN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    in_resides_in_licensed_residential_facility: true
+    medicaid_enrolled_for_ssi_state_supplement: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    in_ssp_rcap_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true
+
+- name: A couple above the SSI rate gets no RCAP after a household that enters its status.
+  period: 2026
+  input:
+    people:
+      entered:
+        age: 70
+        is_ssi_aged_blind_disabled: true
+        medicaid_enrolled: false
+      pensioner:
+        age: 66
+        bank_account_assets: 1_000
+        pension_income: 25_200
+        in_resides_in_licensed_residential_facility: true
+        medicaid_enrolled: false
+      spouse:
+        age: 70
+        bank_account_assets: 1_000
+        in_resides_in_licensed_residential_facility: true
+        medicaid_enrolled: false
+    marital_units:
+      entered: {members: [entered]}
+      couple: {members: [pensioner, spouse]}
+    households:
+      entered: {members: [entered], state_code: IN}
+      couple: {members: [pensioner, spouse], state_code: IN}
+  output:
+    # The couple's $25,200 / 12 - $20 = $2,080 exceeds the $1,491 couple rate. Without
+    # SSI or Medicaid neither spouse qualifies. The other resident gets 12 x $994.
+    ssi: [11_928, 0, 0]
+    in_ssp_rcap: [0, 0, 0]
+
+- name: A couple above the SSI rate gets no RCAP before a household that enters its status.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 66
+        bank_account_assets: 1_000
+        pension_income: 25_200
+        in_resides_in_licensed_residential_facility: true
+        medicaid_enrolled: false
+      spouse:
+        age: 70
+        bank_account_assets: 1_000
+        in_resides_in_licensed_residential_facility: true
+        medicaid_enrolled: false
+      entered:
+        age: 70
+        is_ssi_aged_blind_disabled: true
+        medicaid_enrolled: false
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+      entered: {members: [entered]}
+    households:
+      couple: {members: [pensioner, spouse], state_code: IN}
+      entered: {members: [entered], state_code: IN}
+  output:
+    # The couple's $25,200 / 12 - $20 = $2,080 exceeds the $1,491 couple rate. Without
+    # SSI or Medicaid neither spouse qualifies. The other resident gets 12 x $994.
+    ssi: [0, 0, 11_928]
+    in_ssp_rcap: [0, 0, 0]
