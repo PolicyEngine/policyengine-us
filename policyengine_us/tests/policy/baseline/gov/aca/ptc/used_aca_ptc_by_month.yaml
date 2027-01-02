@@ -74,3 +74,36 @@
     households: *homes
   output:
     used_aca_ptc: [5134.2000, 1800.0000, 1800.0000]
+
+- name: NJ adults with annual premiums and blank, negative or two missing prices
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units:
+      a: &blank
+        <<: *paying
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300}
+      b: &negative
+        <<: *paying
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *prices, 2026-12: -1}
+      c: &two
+        <<: *paying
+        members: [c]
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *prices, 2026-11: -1, 2026-12: -1}
+    households: *homes
+  output:
+    # December = 5400 - 6 x 600 - 5 x 300 = 300. Credit = 6 x 300.
+    # Two blanks leave the annual cap, min(5400, 6 x 427.85).
+    used_aca_ptc: [1800.0000, 1800.0000, 2567.1000]
+
+- name: NJ adult missing two prices before adults missing December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *adults
+    tax_units: {c: *two, b: *negative, a: *blank}
+    households: *homes
+  output:
+    used_aca_ptc: [2567.1000, 1800.0000, 1800.0000]

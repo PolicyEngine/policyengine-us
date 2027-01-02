@@ -28,16 +28,32 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
     sim = tax_unit.simulation
     months = period.get_subperiods(MONTH)
     family = "monthly_enrolled_coverage_family_premium"
-    if not all(has_input_for_period(sim, family, m) for m in months):
+    yearly = "selected_marketplace_plan_premium_proxy"
+    annual_entered = has_input_for_period(sim, yearly, period)
+    if not annual_entered and not all(
+        has_input_for_period(sim, family, m) for m in months
+    ):
         return fallback
     selected = entered_prices(
         tax_unit, months, "monthly_selected_marketplace_plan_premium_proxy"
     )
     no_price = (selected < 0).all(axis=0)
-    yearly = "selected_marketplace_plan_premium_proxy"
-    if has_input_for_period(sim, yearly, period):
-        no_price &= tax_unit(yearly, period) < 0
     limits = entered_prices(tax_unit, months, family)
+    if annual_entered:
+        annual = tax_unit(yearly, period)
+        no_price &= annual < 0
+        # Only the full policy premium identifies the missing price.
+        # An allocated family share can differ from month to month.
+        missing = selected == -1
+        balance = annual - max_(0, selected).sum(axis=0, dtype=np.float64)
+        infer = (
+            (missing.sum(axis=0) == 1)
+            & (selected >= -1).all(axis=0)
+            & (balance >= 0)
+            & (premium == annual)
+        )
+        limits = where(infer, where(missing, balance, selected), limits)
+        no_price |= infer
     benchmark = monthly_values(tax_unit, months, "aca_ptc_slcsp")
     use = (
         (share == 1)
