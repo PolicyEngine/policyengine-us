@@ -27,3 +27,19 @@
   output:
     child_care_subsidies: [11838.0000, 0.0000]
     dc_kccatc: [0.0000, 1225.0000]
+
+- name: Inactive reform assigns the balance to the private place
+  period: 2026
+  reforms: policyengine_us.reforms.dc_kccatc.dc_kccatc_reform
+  input:
+    gov.contrib.dc_kccatc.active: false
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      child: *infant
+      sibling: {age: 2, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [parent, child, sibling]}}
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_838}
+    households: {home: {members: [parent, child, sibling], state_code: DC}}
+  # Schedule ELC line 1a leaves $12,838 - 120 x $98.65 for one private child.
+  output: {dc_kccatc: 1000.0000}

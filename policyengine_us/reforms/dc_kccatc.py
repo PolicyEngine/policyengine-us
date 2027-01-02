@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.tax.income.credits.dc_kccatc import (
     children_with_dc_subsidy,
+    family_charges,
+    private_balance,
 )
 
 
@@ -69,10 +71,9 @@ def create_dc_kccatc_reform(parameters, period, bypass=False):
                     person("is_tax_unit_dependent", period) & ~filer_is_dependent
                 )
                 age = person("age", period)
+                subsidized = children_with_dc_subsidy(person, period, parameters)
                 kccatc_age_eligible = (
-                    is_dependent
-                    & (age <= p.kccatc.max_age)
-                    & ~children_with_dc_subsidy(person, period, parameters)
+                    is_dependent & (age <= p.kccatc.max_age) & ~subsidized
                 )
                 kccatc_eligible_count = tax_unit.sum(kccatc_age_eligible)
                 # determine count of federal CDCC age eligible children
@@ -86,6 +87,25 @@ def create_dc_kccatc_reform(parameters, period, bypass=False):
                 mask = cdcc_eligible_count > 0
                 ratio[mask] = kccatc_eligible_count[mask] / cdcc_eligible_count[mask]
                 kccatc_care_expenses = total_care_expenses * ratio
+                if subsidized.any():
+                    _, _, complete = family_charges(
+                        tax_unit, period, subsidized, cdcc_age_eligible
+                    )
+                    together, private_count, balance = private_balance(
+                        tax_unit,
+                        period,
+                        subsidized,
+                        cdcc_age_eligible,
+                        total_care_expenses,
+                    )
+                    kccatc_care_expenses = where(
+                        together & ~complete,
+                        max_(balance, 0)
+                        * kccatc_eligible_count
+                        / max_(private_count, 1)
+                        / 100,
+                        kccatc_care_expenses,
+                    )
                 kccatc = min_(kccatc_care_expenses, max_kccatc)
                 # return calculated kccatc amount if income eligible
                 return income_eligible * kccatc

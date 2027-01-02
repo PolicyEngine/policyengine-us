@@ -158,3 +158,220 @@
   period: 2025
   input: *both_zero_reversed
   output: {dc_kccatc: [1_200.0000, 1_200.0000]}
+
+# $42,000 / $21,640 rounds up to 195%. Ten days at $3.48 use up
+# $417.60 / 12 every month. No subsidy, so the entire payment qualifies.
+- name: The fee uses up the bill in a single home
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &alone
+    people: {p1: &paying {age: 30, employment_income: 42_000}, c1: *infant}
+    tax_units: {t1: &payment {members: [p1, c1], tax_unit_childcare_expenses: 417.60}}
+    spm_units: {s1: &fees {members: [p1, c1], spm_unit_pre_subsidy_childcare_expenses: 417.60}}
+    households: {h1: *home_one}
+  output:
+    dc_ccsp_copay: &monthly_fee
+      2026-01: 34.8000
+      2026-02: 34.8000
+      2026-03: 34.8000
+      2026-04: 34.8000
+      2026-05: 34.8000
+      2026-06: 34.8000
+      2026-07: 34.8000
+      2026-08: 34.8000
+      2026-09: 34.8000
+      2026-10: 34.8000
+      2026-11: 34.8000
+      2026-12: 34.8000
+    dc_child_care_subsidies: 0.0000
+    dc_kccatc: 417.6000
+
+- name: The fee uses up the bill beside a January income entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &neighbors
+    <<: *above
+    people: {p1: *paying, c1: *infant, p2: *worker, c2: *infant}
+    tax_units: {t1: *payment, t2: &other_return {members: [p2, c2], tax_unit_childcare_expenses: 0}}
+    spm_units:
+      s1: *fees
+      s2: &other {<<: *january, members: [p2, c2], child_care_subsidies: 0}
+  # The neighbor is above the limit and pays nothing on the return.
+  output:
+    spm_units: {s1: {dc_ccsp_copay: *monthly_fee}}
+    dc_child_care_subsidies: [0.0000, 0.0000]
+    dc_kccatc: [417.6000, 0.0000]
+
+- name: January income entry before the home paying exactly the fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {p2: *worker, c2: *infant, p1: *paying, c1: *infant}
+    tax_units: {t2: *other_return, t1: *payment}
+    spm_units: {s2: *other, s1: *fees}
+    households: {h2: *home_two, h1: *home_one}
+  output:
+    spm_units: {s1: {dc_ccsp_copay: *monthly_fee}}
+    dc_child_care_subsidies: [0.0000, 0.0000]
+    dc_kccatc: [0.0000, 417.6000]
+
+- name: Bill above the fee beside a January income entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &over_fee
+    <<: *neighbors
+    tax_units: {t1: {members: [p1, c1]}, t2: {members: [p2, c2]}}
+    spm_units: {s1: &over {<<: *fees, spm_unit_pre_subsidy_childcare_expenses: 420}, s2: *other}
+  # $420 - $417.60 subsidizes the infant. The neighbor's $14,400 reaches the cap.
+  output: {dc_child_care_subsidies: [2.4000, 0.0000], dc_kccatc: [0.0000, 1225.0000]}
+
+- name: January income entry before the home paying above the fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *over_fee
+    people: {p2: *worker, c2: *infant, p1: *paying, c1: *infant}
+    tax_units: {t2: {members: [p2, c2]}, t1: {members: [p1, c1]}}
+    spm_units: {s2: *other, s1: *over}
+    households: {h2: *home_two, h1: *home_one}
+  output: {dc_child_care_subsidies: [0.0000, 2.4000], dc_kccatc: [1225.0000, 0.0000]}
+
+- name: An entered zero income waives the January fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *alone
+    spm_units: {s1: {<<: *fees, dc_ccsp_countable_income: {2026-01: 0}}}
+  # One month of $417.60 / 12 is subsidized, excluding the infant.
+  output: {dc_child_care_subsidies: 34.8000, dc_kccatc: 0.0000}
+
+- name: The unidentified adult could be a grown child or the other parent
+  period: 2026
+  input: &open
+    people:
+      p1: *worker
+      c1: *infant
+      p2: *worker
+      c2: *infant
+      applicant: &applicant {age: 35, person_id: 1, employment_income: 64_920}
+      baby: &baby {<<: *infant, person_id: 2, parent_1_id: 1}
+      adult: &adult {age: 20, person_id: 3, employment_income: 23_000}
+    tax_units:
+      t1: &first {members: [p1, c1]}
+      t2: &second {members: [p2, c2]}
+      t3: &third {members: [applicant, baby]}
+      t4: &separate {members: [adult]}
+    spm_units:
+      s1: *january
+      s2: *february
+      s3: &family {members: [applicant, baby, adult], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      h1: *home_one
+      h2: *home_two
+      h3: &third_home {members: [applicant, baby, adult], state_code: DC}
+  # Keep main's two months at 10 x $98.65. Manual §2.5.5 gives $10,586.40
+  # for a grown child, but $0 if the adult is the baby's other parent.
+  output: {dc_child_care_subsidies: [0.0000, 0.0000, 1973.0000]}
+
+# Manual §2.5.5 excludes the grown child. $64,920 / $21,640 = 300%.
+# 120 x ($98.65 - $10.43) = $10,586.40. Line 1a excludes the infant.
+- name: A grown child files separately at application
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &linked
+    <<: *open
+    people:
+      p1: *worker
+      c1: *infant
+      p2: *worker
+      c2: *infant
+      applicant: &older {<<: *applicant, age: 45}
+      baby: *baby
+      adult: &grown {<<: *adult, parent_1_id: 1}
+  output: {dc_child_care_subsidies: [0.0000, 0.0000, 10586.4000], dc_kccatc: [1225.0000, 1225.0000, 0.0000, 0.0000]}
+
+- name: The applicant with a grown child comes first
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &linked_first
+    <<: *linked
+    people: {applicant: *older, baby: *baby, adult: *grown, p1: *worker, c1: *infant, p2: *worker, c2: *infant}
+    tax_units: {t3: *third, t4: *separate, t1: *first, t2: *second}
+    spm_units: {s3: *family, s1: *january, s2: *february}
+    households: {h3: *third_home, h1: *home_one, h2: *home_two}
+  output: {dc_child_care_subsidies: [10586.4000, 0.0000, 0.0000], dc_kccatc: [0.0000, 0.0000, 1225.0000, 1225.0000]}
+
+# At renewal $114,565.95 exceeds 451% of $21,640. The final fee row
+# gives 120 x ($98.65 - $18.65) = $9,600 and no credit.
+- name: A grown child files separately at renewal
+  period: 2026
+  input:
+    <<: *linked
+    people:
+      p1: *worker
+      c1: *infant
+      p2: *worker
+      c2: *infant
+      applicant: &renew {<<: *older, employment_income: 114_565.95}
+      baby: *baby
+      adult: *grown
+    spm_units:
+      s1: *january
+      s2: *february
+      s3: &renewed
+        <<: *family
+        dc_ccsp_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output: {dc_child_care_subsidies: [0.0000, 0.0000, 9600.0000], dc_kccatc: [1225.0000, 1225.0000, 0.0000, 0.0000]}
+
+- name: The renewing family with a grown child comes first
+  period: 2026
+  input:
+    <<: *linked_first
+    people: {applicant: *renew, baby: *baby, adult: *grown, p1: *worker, c1: *infant, p2: *worker, c2: *infant}
+    spm_units: {s3: *renewed, s1: *january, s2: *february}
+  output: {dc_child_care_subsidies: [9600.0000, 0.0000, 0.0000], dc_kccatc: [0.0000, 0.0000, 1225.0000, 1225.0000]}
+
+# Schedule ELC line 1a leaves $8,460 - 120 x $63 = $900, all paid
+# for the private infant, whether or not another family enters zero.
+- name: Full private infant payment beside a subsidized four-year-old
+  period: 2026
+  input: &private_home
+    people:
+      p1: &parent {age: 30, employment_income: 36_000}
+      c1: &private {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 900}
+      sibling: &attending {<<: *infant, age: 4, pre_subsidy_childcare_expenses: 7_560}
+    tax_units: {t1: &paid {members: [p1, c1, sibling], tax_unit_childcare_expenses: 900}}
+    spm_units: {s1: &bill {members: [p1, c1, sibling], spm_unit_pre_subsidy_childcare_expenses: 8_460}}
+    households: {h1: &home {members: [p1, c1, sibling], state_code: DC}}
+  output: {dc_kccatc: 900.0000}
+
+- name: Full private infant payment before an entered zero
+  period: 2026
+  input:
+    people: {p1: *parent, c1: *private, sibling: *attending, p2: *worker, c2: *infant}
+    tax_units: {t1: *paid, t2: *other_return}
+    spm_units: {s1: *bill, s2: &none {<<: *blank, child_care_subsidies: 0}}
+    households: {h1: *home, h2: *home_two}
+  output: {dc_kccatc: [900.0000, 0.0000]}
+
+- name: Full private infant payment after an entered zero
+  period: 2026
+  input:
+    people: {p2: *worker, c2: *infant, p1: *parent, c1: *private, sibling: *attending}
+    tax_units: {t2: *other_return, t1: *paid}
+    spm_units: {s2: *none, s1: *bill}
+    households: {h2: *home_two, h1: *home}
+  output: {dc_kccatc: [0.0000, 900.0000]}

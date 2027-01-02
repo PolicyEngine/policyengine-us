@@ -329,3 +329,140 @@
   # The two eligible places reach 2 x $1,225. Only the $900 place
   # qualifies on the return with the subsidized infant.
   output: {dc_kccatc: [2450.0000, 900.0000]}
+
+- name: Only the private two-year-old shares the remaining family bill
+  period: 2026
+  input: &pooled
+    <<: *siblings
+    people: {parent: *worker, child: *infant, sibling: {age: 2, is_tax_unit_dependent: true}}
+    spm_units: {unit: {<<: *two_bills, spm_unit_pre_subsidy_childcare_expenses: 12_838}}
+  # Schedule ELC line 1a leaves one private place. $12,838 - 120 x $98.65.
+  output: {dc_kccatc: 1000.0000}
+
+- name: The entire payment is for the subsidized place
+  period: 2026
+  input: &fee_only
+    <<: *pooled
+    people:
+      parent: {age: 30, employment_income: 53_020}
+      child: *infant
+      sibling: &three {age: 3, is_tax_unit_dependent: true}
+    spm_units: {unit: {<<: *two_bills, spm_unit_pre_subsidy_childcare_expenses: 11_838}}
+  # $11,838 - 120 x ($98.65 - $3.48) - 120 x $3.48 = $0.
+  output: {dc_kccatc: 0.0000}
+
+- name: The remaining family bill exceeds the private child's limit
+  period: 2026
+  input: &large_bill
+    <<: *pooled
+    people: {parent: *worker, child: *infant, sibling: *three}
+    spm_units: {unit: {<<: *two_bills, spm_unit_pre_subsidy_childcare_expenses: 24_000}}
+  # min($24,000 - $11,838, $1,225).
+  output: {dc_kccatc: 1225.0000}
+
+- name: Payment equals the private charge despite a provider write-off
+  period: 2026
+  input: &paid_private
+    <<: *each_kind
+    people: {parent: *worker, child: *billed, sibling: *private_900}
+    spm_units: {unit: {<<: *each_unit, spm_unit_pre_subsidy_childcare_expenses: 13_338}}
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 900}}
+  # Schedule ELC excludes the infant. $900 paid less a zero fee covers $900.
+  output: {dc_kccatc: 900.0000}
+
+- name: Payment one cent below the private charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *paid_private
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 899.99}}
+  # The private payment is $899.99 less a zero fee.
+  output: {dc_kccatc: 899.9900}
+
+- name: Payment one cent above the private charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *paid_private
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 900.01}}
+  # Neither bill identifies the private share. Retain $900.01 / 2.
+  output: {dc_kccatc: 450.0050}
+
+- name: Family approved but only the four-year-old is payable
+  period: 2026
+  input: &decisions
+    <<: *large_bill
+    people:
+      parent: &earner {age: 35, employment_income: 36_000}
+      child:
+        <<: *infant
+        dc_ccsp_payable_child:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      sibling: &four
+        <<: *infant
+        age: 4
+        dc_ccsp_payable_child: &yes
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    spm_units:
+      unit: {<<: *two_bills, spm_unit_pre_subsidy_childcare_expenses: 24_000, child_care_subsidies: 7_560, dc_ccsp_eligible: *yes}
+  # Schedule ELC excludes only the four-year-old. $24,000 - 120 x $63 exceeds $1,225.
+  output: {dc_kccatc: 1225.0000}
+
+- name: Both children payable under the family approval
+  period: 2026
+  input:
+    <<: *decisions
+    people: {parent: *earner, child: {<<: *infant, dc_ccsp_payable_child: *yes}, sibling: *four}
+  # Neither place qualifies under line 1a.
+  output: {dc_kccatc: 0.0000}
+
+# The annual fee is 120 x $3.48. Only payments from the fee through
+# the fee plus $900 identify the private share under Schedule ELC.
+- name: Payment one cent below the annual fee retains the split
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &near_fee
+    <<: *paid_private
+    people: {parent: {age: 30, employment_income: 53_020}, child: *billed, sibling: *private_900}
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 417.59}}
+  # $417.59 / 2.
+  output: {dc_kccatc: 208.7950}
+
+- name: Payment exactly covers the annual fee
+  period: 2026
+  input:
+    <<: *near_fee
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 417.60}}
+  # $417.60 - $417.60.
+  output: {dc_kccatc: 0.0000}
+
+- name: Payment one cent above the annual fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *near_fee
+    tax_units: {unit: {<<: *paid_800, tax_unit_childcare_expenses: 417.61}}
+  # $417.61 - $417.60.
+  output: {dc_kccatc: 0.0100}
