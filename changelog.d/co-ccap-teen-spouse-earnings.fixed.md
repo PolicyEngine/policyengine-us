@@ -1,0 +1,1 @@
+Count the earnings of a minor who is married to a caretaker in Colorado child care assistance from 2026 on. A Denver couple aged 19 and 17 with $32,400 in wages and $9,600 in care costs for one child gets $8,496 a year, not $9,420.

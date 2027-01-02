@@ -12,9 +12,19 @@ class co_ccap_countable_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Colorado Child Care Assistance Program countable income"
+    documentation = (
+        "From 2026, the earnings of a person under 18 are left out if an adult is "
+        "in the family unit. If that person is a parent, enter "
+        "own_children_in_household for them, name them in the child's parent_1_id "
+        "or parent_2_id, or set is_parent to true. If they are a caretaker's "
+        "spouse, enter the couple's marital unit or set is_tax_unit_spouse to "
+        "true. Otherwise the model takes them for the child's brother or sister."
+    )
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=22",
-        # PDF pages 54-55
+        # PDF pages 11, 27
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=11",
+        # PDF pages 20, 51, 54-55
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=54",
     )
     unit = USD
@@ -32,8 +42,17 @@ class co_ccap_countable_income(Variable):
             # Without an adult, the working teen may be the only caretaker
             # even when nobody supplied a parent link.
             adult_present = spm_unit.project(spm_unit.any(~child))
+            # Section 3.103 counts a stepparent as a teen parent, so the earnings
+            # of a caretaker's young spouse stay in. Ages alone don't show a
+            # marriage. Heading a return doesn't make a teen a caretaker, because
+            # a working brother or sister can file an own return.
+            year = period.this_year
+            married = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+                "is_couple_inferred_from_ages", year
+            )
+            caretaker = married | person("is_tax_unit_spouse", year)
             exclude = (
-                child & adult_present & ~identified_parent(person, period.this_year)
+                child & adult_present & ~caretaker & ~identified_parent(person, year)
             )
             earnings = add(person, period, ccap.activity.earned_income_sources)
             earnings = earnings + person("co_ccap_partnership_income", period)

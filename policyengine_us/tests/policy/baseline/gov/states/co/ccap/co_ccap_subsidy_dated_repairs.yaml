@@ -431,3 +431,100 @@
     people: {<<: *lone_family, a: {<<: *caretaker, age: 19}}
   # 3.111(J)(1), 3.124(P): still $1,500 monthly. 12 x ($600 - $15) = $7,020.
   output: *low_wages
+
+- name: Working 17 year old married to a 19 year old parent
+  period: 2026
+  input: &young_home
+    people: &young_couple
+      a: {age: 19, employment_income: 18_000}
+      b: {age: 17, employment_income: 14_400, is_tax_unit_spouse: true}
+      c: {age: 1, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600}
+    spm_units: *family
+    tax_units: *family
+    marital_units: *marriage
+    households: {one: *denver}
+  # 3.103, 3.111(J)(1): a stepparent under 21 is a teen parent, so both wages
+  # count. ($18,000 + $14,400) / 12 = $2,700. 3.124(P): the fee is
+  # $27 + 14% x ($2,700 - $2,220.83) = $94, from October over $2,276.67 $86.
+  # $9,600 - 9 x $94 - 3 x $86 = $8,496.
+  output:
+    co_ccap_subsidy: 8496.0000
+    co_ccap_countable_income: {2026-01: 2700.0000}
+
+- name: Working 17 year old spouse known only by the marital unit
+  period: 2026
+  input:
+    <<: *young_home
+    people: {<<: *young_couple, b: {age: 17, employment_income: 14_400}}
+  # The marriage alone shows the same stepparent and the same $2,700.
+  # $9,600 - 9 x $94 - 3 x $86 = $8,496.
+  output: {co_ccap_subsidy: 8496.0000}
+
+- name: Working 17 year old spouse beside another home's married adults
+  period: 2026
+  input: &beside_adults
+    people:
+      <<: *young_couple
+      d: {age: 35, employment_income: 12_000}
+      e: {age: 34, employment_income: 6_000, is_tax_unit_spouse: true}
+      f: &in_care {<<: *child, pre_subsidy_childcare_expenses: 9_600}
+    spm_units: *families
+    tax_units: *families
+    marital_units: {<<: *marriage, three: &adult_couple {members: [d, e]}, four: &preschooler {members: [f]}}
+    households: *homes
+  # The first home still gets $9,600 - 9 x $94 - 3 x $86 = $8,496. In the
+  # second, $18,000 / 12 = $1,500 and $9,600 - 12 x (1% x $1,500) = $9,420.
+  output: &both_homes {co_ccap_subsidy: [8496.0000, 9420.0000]}
+
+- name: Working 17 year old spouse when only the other home enters marital units
+  period: 2026
+  input:
+    <<: *beside_adults
+    marital_units: {three: *adult_couple, four: *preschooler}
+  # Nobody entered the first couple's marital unit, but the spouse on their
+  # return is still a stepparent. Both homes keep $8,496 and $9,420.
+  output: *both_homes
+
+- name: Working 17 year old brother or sister beside a working parent
+  period: 2026
+  input: &sibling_home
+    people:
+      a: {age: 38, employment_income: 18_000}
+      b: {age: 17, employment_income: 14_400}
+      c: *in_care
+    spm_units: *family
+    tax_units: *family
+    marital_units: *singles
+    households: {one: *denver}
+  # 3.111(J)(1) leaves $18,000 / 12 = $1,500.
+  # $9,600 - 12 x (1% x $1,500) = $9,420.
+  output:
+    co_ccap_subsidy: 9420.0000
+    co_ccap_countable_income: {2026-01: 1500.0000}
+
+- name: Working 17 year old brother or sister who files an own return
+  period: 2026
+  input:
+    <<: *sibling_home
+    tax_units: *apart
+  # An own return doesn't make the teen a parent. $9,600 - 12 x $15 = $9,420.
+  output: {co_ccap_subsidy: 9420.0000}
+
+- name: Working 17 year old entered with is_parent beside a working brother or sister
+  period: 2026
+  input:
+    people:
+      a: &breadwinner {age: 38, employment_income: 48_000}
+      b: {age: 17, employment_income: 14_400, is_parent: true}
+      c: *in_care
+      d: *breadwinner
+      e: {age: 17, employment_income: 14_400}
+      f: *in_care
+    spm_units: *families
+    tax_units: *families
+    marital_units: *separate
+    households: *homes
+  # The teen parent's wages bring income to $62,400 / 12 = $5,200, above
+  # Denver's 225% x $27,320 / 12 = $5,122.50. The second home keeps $4,000.
+  # $9,600 - 9 x $289 - 3 x $281 = $6,156.
+  output: {co_ccap_subsidy: [0.0000, 6156.0000]}
