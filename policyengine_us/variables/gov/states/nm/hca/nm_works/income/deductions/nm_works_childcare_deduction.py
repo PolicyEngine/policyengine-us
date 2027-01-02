@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import any_entered, reform_changed_variable
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
@@ -11,6 +12,35 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+
+
+def subsidy_for_new_mexico(spm_unit, year, parameters):
+    """What child_care_subsidies holds for families in New Mexico.
+
+    The total works out every listed program for every family in the country.
+    Another state's program pays nothing in New Mexico, so it is left out here
+    unless somebody entered it or a reform changed it.
+    """
+    total = "child_care_subsidies"
+    simulation = spm_unit.simulation
+    system = simulation.tax_benefit_system
+    # A reform can store the total for all time, and has_input_for_period
+    # doesn't take such a variable. So the reform is checked first.
+    if reform_changed_variable(system, total, year) or has_input_for_period(
+        simulation, total, year
+    ):
+        return spm_unit(total, year)
+    listed = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
+    # Each program is named for its state, as in tx_child_care_subsidies.
+    counted = [
+        program
+        for program in listed
+        if program[2:] != "_child_care_subsidies"
+        or program.startswith("nm_")
+        or any_entered(simulation, [program])
+        or reform_changed_variable(system, program, year)
+    ]
+    return add(spm_unit, year, counted)
 
 
 class nm_works_childcare_deduction(Variable):
@@ -37,7 +67,7 @@ class nm_works_childcare_deduction(Variable):
         age = each_age_in_month(person, period)
         year = period.this_year
         paid = spm_unit("childcare_expenses", year).astype(np.float64)
-        subsidy = spm_unit("child_care_subsidies", year)
+        subsidy = subsidy_for_new_mexico(spm_unit, year, parameters)
         itemized = itemizes_childcare_charges(spm_unit, year)
         charges = person("pre_subsidy_childcare_expenses", year).astype(np.float64)
         total = spm_unit.sum(charges)
