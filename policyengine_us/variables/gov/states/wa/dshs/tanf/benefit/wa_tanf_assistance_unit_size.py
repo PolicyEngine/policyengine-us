@@ -326,7 +326,20 @@ def get_wa_pregnancy_partner(person, period, parameters):
     child = (person("age", year) < where(student, p.student, p.non_student)) & ~(
         get_wa_too_old_for_part_time_school(person, period, parameters)
     )
-    partner &= ~unit.any(child | person("wa_sfa_student_pathway_eligible", period))
+    # Another person's student entry leaves a false value for a missing answer.
+    not_entered = has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    ) and ~entered_by_person(person, "is_full_time_student", year)
+    pathway = parameters(period).gov.states.wa.dshs.sfa.student_pathway
+    older_student = (
+        student
+        & not_entered
+        & pathway.age_eligible.calc(person("age", year))
+        & ~person("wa_tanf_attends_school_part_time", year)
+    )
+    partner &= ~unit.any(
+        child | older_student | person("wa_sfa_student_pathway_eligible", period)
+    )
     couple = unit("wa_tanf_two_member_couple", year)
     inferred = couple == couple.possible_values.BY_AGES
     # With ages alone, keep the former unit and income rules together
