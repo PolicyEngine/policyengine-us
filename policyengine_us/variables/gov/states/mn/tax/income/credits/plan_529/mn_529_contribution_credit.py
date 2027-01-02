@@ -79,7 +79,16 @@ def own_dependents(tax_unit, period):
         | (person("non_qualified_dividend_income", period) != 0)
         | (person("qualified_dividend_income", period) != 0)
     )
-    outside_adult = ~candidate & ~person("is_child", period) & income
+    outside_income = (
+        income
+        | (person("rental_income", period) != 0)
+        | (person("farm_income", period) != 0)
+        | (person("partnership_income", period) != 0)
+        | (person("capital_gains", period) != 0)
+        | (person("taxable_ira_distributions", period) != 0)
+        | (person("unemployment_compensation", period) != 0)
+    )
+    outside_adult = ~candidate & ~person("is_child", period) & outside_income
     first, second = tax_unit_parent_indices(person, period)
     names_pair = ((first >= 0) & candidate[first]) | ((second >= 0) & candidate[second])
     pair_income = tax_unit.any(candidate & income)

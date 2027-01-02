@@ -925,3 +925,82 @@
   output:
     # Section 290.0121 allows one dependent exemption of $4,300.
     mn_exemptions: 4300.0000
+
+- name: Minnesota filer entries - rental income supports married parents
+  period: 2026
+  input: &supported_couple
+    people: &supported_people
+      filer:
+        <<: &adult_child_filer {age: 41, person_id: 1, parent_1_id: 3, parent_2_id: 4}
+        rental_income: 60_000
+      child: {age: 8, person_id: 2, is_tax_unit_spouse: false}
+      father: {age: 63, person_id: 3, employment_income: 250}
+      mother: {age: 61, person_id: 4, investment_in_529_plan_indv: 1_000}
+    marital_units:
+      filer: {members: [filer]}
+      child: {members: [child]}
+      parents: {members: [father, mother]}
+    tax_unit: {adjusted_gross_income: 60_000, mn_529_benefit_choice: CREDIT}
+    household: {state_code: MN}
+  output: &parents_excluded
+    # M1529 line 1 excludes the mother's payment. 50% x $0 = $0.
+    mn_529_contribution_credit: 0.0000
+    # M1. ($60,000 - $23,000 - 3 x $5,300) x 5.35%.
+    mn_income_tax_before_refundable_credits: 1128.8500
+
+- name: Minnesota filer entries - farm income supports married parents
+  period: 2026
+  input:
+    <<: *supported_couple
+    people:
+      <<: *supported_people
+      filer: {<<: *adult_child_filer, farm_income: 60_000}
+  output: *parents_excluded
+
+- name: Minnesota filer entries - partnership income supports married parents
+  period: 2026
+  input:
+    <<: *supported_couple
+    people:
+      <<: *supported_people
+      filer: {<<: *adult_child_filer, partnership_income: 60_000}
+  output: *parents_excluded
+
+- name: Minnesota filer entries - capital gains support married parents
+  period: 2026
+  input:
+    <<: *supported_couple
+    people:
+      <<: *supported_people
+      filer: {<<: *adult_child_filer, capital_gains: 60_000}
+  output: *parents_excluded
+
+- name: Minnesota filer entries - IRA distributions support married parents
+  period: 2026
+  input:
+    <<: *supported_couple
+    people:
+      <<: *supported_people
+      filer: {<<: *adult_child_filer, taxable_ira_distributions: 60_000}
+  output: *parents_excluded
+
+- name: Minnesota filer entries - unemployment compensation supports married parents
+  period: 2026
+  input:
+    <<: *supported_couple
+    people:
+      <<: *supported_people
+      filer: {<<: *adult_child_filer, unemployment_compensation: 60_000}
+  output: *parents_excluded
+
+- name: Minnesota filer entries - working couple without an entered status
+  period: 2026
+  input:
+    <<: *one_child_joint
+    people:
+      <<: *one_child_people
+      b: *saver40
+    tax_unit: {mn_529_benefit_choice: CREDIT}
+  output:
+    # M1529 counts the spouse's $1,000 x 50%.
+    mn_529_contribution_credit: 500.0000
