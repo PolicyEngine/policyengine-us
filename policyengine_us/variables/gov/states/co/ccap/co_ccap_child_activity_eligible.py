@@ -37,11 +37,13 @@ class co_ccap_child_activity_eligible(Variable):
         "months were worked. Care also continues between a seasonal worker's "
         "seasons and through at least 13 weeks of job search (8 CCR 1403-1 "
         "3.111(G)(3)(a), 3.112(C)(1)). The county verifies earnings against "
-        "hours. The model takes yearly earnings as work if hours or "
-        "weeks_worked aren't entered, or if a person has both a job and a "
-        "business, because one figure for weekly hours doesn't say how they "
-        "divide. Enter weeks_worked, or the hours and pay of each kind of "
-        "work for the month, to test the minimum wage. "
+        "hours. For a job and a business, enter co_ccap_work_hours, "
+        "co_ccap_work_wages, co_ccap_business_hours and co_ccap_business_profit "
+        "each month to test each activity separately. With only combined "
+        "hours and partnership profit but no separate self-employment earnings, "
+        "the model compares wages with the minimum for all reported hours. "
+        "If hours or weeks are missing or annual earnings show both wages "
+        "and self-employment, the model accepts positive earnings as work. "
         "A partner's profit without partnership_self_employment_net_earnings "
         "shows work only if weekly hours are entered and the person has no job. "
         "With both entries the larger one is the pay. "
@@ -115,8 +117,6 @@ class co_ccap_child_activity_eligible(Variable):
         )
         beyond_box_14 = max_(profit_share - max_(box_14, 0), 0)
         earnings = earnings + where(partner & (business_hours < 0), beyond_box_14, 0)
-        # Nonpassive profit also leaves the split of hours with a job unknown.
-        business = business | (profit_share > 0)
         weeks = min_(person("weeks_worked", year), WEEKS_IN_YEAR)
         weeks = where(job & business, 0, weeks)
         annual_hours = weekly_hours * weeks

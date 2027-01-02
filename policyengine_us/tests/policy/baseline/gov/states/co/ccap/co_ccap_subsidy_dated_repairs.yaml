@@ -44,9 +44,9 @@
     spm_units: {one: &small {members: [a, c], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
     tax_units: &return {one: {members: [a, c]}}
     households: {one: &pair {<<: *denver, members: [a, c]}}
-  # 3.111(G): hours cannot be assigned to wages alone. Income = $21,600 / 12.
-  # $600 - floor($18 + 14% x ($1,800 - $1,762.50)) = $577.
-  output: {co_ccap_subsidy: 577.0000}
+  # 3.111(G). Without a split or box 14 earnings, compare $12,000
+  # with 40 x 52 x $7.25 = $15,080. The job falls short, so no aid.
+  output: {co_ccap_subsidy: 0.0000}
 
 - name: Wage earners with nonpassive profit first and passive profit second
   period: 2026-01
@@ -59,18 +59,18 @@
     spm_units: {one: *small, two: {<<: *small, members: [d, f]}}
     tax_units: {<<: *return, two: {members: [d, f]}}
     households: {one: *pair, two: {<<: *pair, members: [d, f]}}
-  # Passive profit leaves $12,000 below 40 x 52 x $7.25 = $15,080.
-  # The first fee is floor($18 + 14% x $37.50), so $600 - $23 = $577.
-  output: {co_ccap_subsidy: [577.0000, 0.0000]}
+  # 3.111(G). With neither a split nor box 14 earnings, each job pays
+  # $12,000 < 40 x 52 x $7.25 = $15,080. Neither family qualifies.
+  output: {co_ccap_subsidy: [0.0000, 0.0000]}
 
 - name: Wage earners with passive profit first and nonpassive profit second
   period: 2026-01
   input:
     <<: *jobs
     people: {<<: *workers, a: *passive, d: *worker}
-  # $12,000 < $15,080 for the first. The second receives
-  # $600 - floor($18 + 14% x $37.50) = $577.
-  output: {co_ccap_subsidy: [0.0000, 577.0000]}
+  # 3.111(G). Reversing the homes leaves both jobs below the floor:
+  # $12,000 < 40 x 52 x $7.25 = $15,080. Neither qualifies.
+  output: {co_ccap_subsidy: [0.0000, 0.0000]}
 
 - name: Separately filing student is the grandmother's only reported child
   period: 2026
@@ -120,9 +120,9 @@
     people:
       a: &partner {<<: *worker, employment_income: 6_000, partnership_income: 15_000}
       c: *child
-  # 3.111(G): combined hours. $21,000 / 12 = $1,750 below both guidelines.
-  # 12 x ($600 - floor(1% x $1,750)) = $6,996.
-  output: {co_ccap_subsidy: 6996.0000}
+  # 3.111(G). Without a split or box 14 earnings, $6,000 falls below
+  # 40 x 52 x $7.25 = $15,080. Zero qualifying months give $0.
+  output: {co_ccap_subsidy: 0.0000}
 
 - name: Worker with $15000 nonpassive profit beside one with passive profit
   period: 2026
@@ -132,18 +132,18 @@
       <<: *workers
       a: *partner
       d: &investor {<<: *partner, passive_partnership_s_corp_income: 15_000}
-  # $6,000 alone falls below $15,080 for the passive investor.
-  # The first home gets 12 x ($600 - floor(1% x $1,750)) = $6,996.
-  output: {co_ccap_subsidy: [6996.0000, 0.0000]}
+  # 3.111(G). Neither home reports a split or box 14 earnings.
+  # Both jobs pay $6,000 < 40 x 52 x $7.25 = $15,080, so no months qualify.
+  output: {co_ccap_subsidy: [0.0000, 0.0000]}
 
 - name: Worker with $15000 passive profit beside one with nonpassive profit
   period: 2026
   input:
     <<: *jobs
     people: {<<: *workers, a: *investor, d: *partner}
-  # $6,000 < $15,080 for the first. The second worker receives
-  # 12 x ($600 - floor(1% x $1,750)) = $6,996.
-  output: {co_ccap_subsidy: [0.0000, 6996.0000]}
+  # 3.111(G). In either order, $6,000 < 40 x 52 x $7.25 = $15,080.
+  # Neither home establishes another activity, so both get $0 all year.
+  output: {co_ccap_subsidy: [0.0000, 0.0000]}
 
 - name: Denver working partner with a wage earning 17 year old and a preschooler
   period: 2026

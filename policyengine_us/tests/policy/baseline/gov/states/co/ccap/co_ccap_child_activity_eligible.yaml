@@ -2202,7 +2202,7 @@
   input:
     <<: *annual_home
     people:
-      parent: {<<: *annual_full_job, partnership_income: 1_200, passive_partnership_s_corp_income: 1_200}
+      parent: {<<: *annual_full_job, partnership_income: 1_200}
       child: *activity_child
   # Only the job counts. $10,400 < 2,080 x $7.25 = $15,080.
   output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
