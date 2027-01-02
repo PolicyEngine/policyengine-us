@@ -137,3 +137,46 @@
       A: {<<: *sibling, age: 5, parent_1_id: 4}
   output:
     ma_tafdc: 11_526.0000
+
+- name: Adult student on the mother's return and a separately filing brother
+  # Neither grown sibling is a dependent child. 823 * 12 + 900 + 300.
+  period: 2023
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      A: {<<: *sibling, age: 20, is_full_time_student: true}
+    tax_units:
+      g: {members: [G, T, B, A]}
+      r: {members: [R]}
+  output:
+    ma_tafdc: 11_076.0000
+
+- name: Adult student on the mother's return without a brother
+  # Same three members, 823 * 12 + 900 + 300.
+  period: 2023
+  input: &student_home
+    people: &student_family
+      G: *mother
+      T: *teen
+      B: *baby
+      R: {<<: *brother, age: 20, is_full_time_student: true}
+    tax_units:
+      g: {members: *first}
+    spm_units:
+      s: {members: *first}
+    households:
+      h: {members: *first, state_code: MA}
+  output:
+    ma_tafdc: 11_076.0000
+
+- name: Minor student on the mother's return
+  # Four members including the dependent sibling, 952 * 12 + 1,350 + 300.
+  period: 2023
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      R: {<<: *brother, age: 17, is_full_time_student: true}
+  output:
+    ma_tafdc: 13_074.0000

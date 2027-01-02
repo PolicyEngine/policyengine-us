@@ -79,4 +79,16 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
                 & ~other_parent
                 & ~(sibling & ~own_unit)
             )
+            # A grown child on the parents' return can count for deeming
+            # without being a dependent child in their assistance unit.
+            outside |= (
+                person.spm_unit.any(teen_parent)
+                & ~own_unit
+                & in_deeming_tax_unit
+                & child_of_deeming_parent
+                & grown
+                & ~deeming_parent
+                & ~other_parent
+                & ~person("is_pregnant", year)
+            )
         return outside & ~teen_or_child
