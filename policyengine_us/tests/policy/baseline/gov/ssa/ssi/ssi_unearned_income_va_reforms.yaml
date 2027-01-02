@@ -1,0 +1,63 @@
+# Arizona counts pension income in full. $36,000 / 12 = $3,000.
+- name: Arizona long-term care with a private pension alone
+  period: 2026-07
+  input:
+    state_code: AZ
+    medicaid_ltss_setting: INSTITUTIONAL
+    taxable_private_pension_income: {2026: 36_000}
+  output:
+    medicaid_ltss_individual_countable_income: 3000.0000
+
+- name: Arizona private pension before an unrelated VA pension
+  period: 2026-07
+  input:
+    people:
+      a:
+        medicaid_ltss_setting: INSTITUTIONAL
+        taxable_private_pension_income: {2026: 36_000}
+      b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        veterans_benefits: {2026: 6_000}
+        va_pension_income: {2026: 6_000}
+    tax_units: {one: {members: [a]}, two: {members: [b]}}
+    marital_units: {one: {members: [a]}, two: {members: [b]}}
+    families: {one: {members: [a]}, two: {members: [b]}}
+    spm_units: {one: {members: [a]}, two: {members: [b]}}
+    households: {one: {members: [a], state_code: AZ}, two: {members: [b], state_code: AZ}}
+  output:
+    # $6,000 / 12 = $500.
+    medicaid_ltss_individual_countable_income: [3000.0000, 500.0000]
+
+- name: Arizona private pension after an unrelated VA pension
+  period: 2026-07
+  input:
+    people:
+      a:
+        medicaid_ltss_setting: INSTITUTIONAL
+        veterans_benefits: {2026: 6_000}
+        va_pension_income: {2026: 6_000}
+      b:
+        medicaid_ltss_setting: INSTITUTIONAL
+        taxable_private_pension_income: {2026: 36_000}
+    tax_units: {one: {members: [a]}, two: {members: [b]}}
+    marital_units: {one: {members: [a]}, two: {members: [b]}}
+    families: {one: {members: [a]}, two: {members: [b]}}
+    spm_units: {one: {members: [a]}, two: {members: [b]}}
+    households: {one: {members: [a], state_code: AZ}, two: {members: [b], state_code: AZ}}
+  output:
+    medicaid_ltss_individual_countable_income: [500.0000, 3000.0000]
+
+- name: A reform counts interest once alongside a VA pension and medical reimbursement
+  period: 2026
+  input:
+    gov.ssa.ssi.income.sources.unearned: [veterans_benefits, interest_income]
+    veterans_benefits: 8_400
+    va_pension_income: 6_000
+    veterans_benefits_not_income_for_ssi: 2_400
+    interest_income: 200
+    dividend_income: 300
+  output:
+    # POMS SI 00830.302 B excludes the reimbursement. Only dividends
+    # remain to add back under 20 CFR 416.1124(c)(22).
+    ssi_unearned_income: 6200.0000 # 8,400 - 2,400 + 200
+    ssi_gross_unearned_income: 6500.0000 # 6,200 + 300

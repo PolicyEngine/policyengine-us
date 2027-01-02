@@ -23,5 +23,12 @@ class ssi_gross_unearned_income(Variable):
         counted = system.variables["ssi_unearned_income"].adds or []
         if isinstance(counted, str):
             counted = get_parameter(system.parameters, counted)(period.start)
+        # The VA deduction leaves the other sources in the parameter list
+        # intact. A reform can also list sources alongside that subtotal.
+        if "ssi_unearned_income_after_va_exclusions" in counted:
+            counted = [
+                *counted,
+                *parameters(period).gov.ssa.ssi.income.sources.unearned,
+            ]
         add_back = [source for source in excluded if source not in counted]
         return add(person, period, ["ssi_unearned_income", *add_back])

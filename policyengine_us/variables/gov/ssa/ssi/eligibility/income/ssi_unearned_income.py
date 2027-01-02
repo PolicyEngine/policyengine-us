@@ -8,7 +8,16 @@ class ssi_unearned_income(Variable):
     unit = USD
     definition_period = YEAR
 
-    # Gross income uses this list to avoid adding back a source twice.
+    # Reforms that replace this list must not inherit the VA deduction.
+    adds = ["ssi_unearned_income_after_va_exclusions"]
+
+
+class ssi_unearned_income_after_va_exclusions(Variable):
+    value_type = float
+    entity = Person
+    label = "SSI unearned income after excluding VA payments for care and medical costs"
+    unit = USD
+    definition_period = YEAR
     adds = "gov.ssa.ssi.income.sources.unearned"
     subtracts = ["ssi_excluded_veterans_benefits"]
 
