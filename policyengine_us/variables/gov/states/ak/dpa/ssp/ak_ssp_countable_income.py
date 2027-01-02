@@ -17,6 +17,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
+    ssi_need_based_pension,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
+    state_student_exclusion,
+)
 
 
 def _ak_ssp_joint_budget(person, period):
@@ -220,13 +226,24 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     # schedule. Leave other earned income on its annual average.
     name = "monthly_employment_income"
     months = year.get_subperiods(MONTH)
+    settled = np.zeros(person.count, dtype=bool)
     if np.any(pooled) and all(
         has_input_for_period(person.simulation, name, month) for month in months
     ):
         pay = cents(np.array([person(name, month) for month in months]))
         wages = cents(person("employment_income", year))
         complete = (pay >= 0).all(axis=0) & (pay.sum(axis=0) == wages) & (wages > 0)
+        settled = pooled & complete
         other = annual_cents("ssi_earned_income") - wages
+        # POMS SI 00820.102 C.2 excludes salary reductions from wages.
+        # Allocate premiums with pay and spread profit under 7 AAC 40.300(c).
+        premiums = min_(
+            wages, max_(0, cents(person("pre_tax_health_insurance_premiums", year)))
+        )
+        business = other + premiums
+        net = np.rint(
+            max_(0, pay - premiums * pay / max_(1, wages) + business / MONTHS_IN_YEAR)
+        )
         # Each reported couple amount already includes the known wages.
         spouse = np.maximum(_ssi_spouse_index(person, year), 0)
         joint_pay = joint_pay & ~(complete | complete[spouse])
@@ -242,76 +259,27 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             )
             joint = max_(receipts, receipts[:, spouse])
             known = joint > 0
-            rest = where(known, joint - pay[:, spouse], 0)
+            rest = where(known, joint - net[:, spouse], 0)
             missing = (~known).sum(axis=0)
-            balance = wages - rest.sum(axis=0)
-            # A single missing month gets the exact balance. For more
-            # missing months, average only the unassigned wages.
-            residual = where(known, rest, balance / max_(1, missing))
-            # Core fills omitted rows with zero. Only an omitted annual
-            # wage can be inferred from twelve combined receipts.
-            simulation = person.simulation
-            situation = (
-                getattr(simulation, "_ltss_builder_input", None)
-                or simulation.situation_input
-            )
-            rows = (situation or {}).get("people", {})
-            omitted = np.zeros(person.count, dtype=bool)
-            if rows:
-
-                def missing_wages(row):
-                    value = row.get("employment_income")
-                    if isinstance(value, dict):
-                        return not any(
-                            str(key) == str(year) and amount is not None
-                            for key, amount in value.items()
-                        )
-                    return value is None
-
-                omitted = np.tile(
-                    [missing_wages(row) for row in rows.values()],
-                    person.count // len(rows),
-                )
-            use_schedule = (
-                pooled
-                & ~complete
-                & complete[spouse]
-                & (other == 0)
-                & (other[spouse] == 0)
-            )
-            inferred = (
-                use_schedule
-                & (rest >= 0).all(axis=0)
-                & (
-                    ((missing == 0) & ((balance == 0) | ((wages == 0) & omitted)))
-                    | (
-                        (missing > 0)
-                        & (missing < MONTHS_IN_YEAR)
-                        & (wages > 0)
-                        & (balance >= 0)
-                    )
-                )
-            )
+            balance = wages + other - rest.sum(axis=0)
+            # A zero annual wage does not rule out other earned income.
+            # Use the annual balance only for months without receipts.
+            use_schedule = pooled & ~complete & complete[spouse]
+            identified = use_schedule & (rest >= 0).all(axis=0) & known.any(axis=0)
             index = period.start.month - 1
-            earned = where(inferred, residual[index] / 100, earned)
-            # Even if annual amounts disagree, never add an average
-            # on top of wages already included in this month's total.
+            earned = where(identified & known[index], rest[index] / 100, earned)
             earned = where(
-                use_schedule & known[index],
+                identified & ~known[index] & (wages + other > 0) & (balance >= 0),
+                balance / max_(1, missing) / 100,
+                earned,
+            )
+            # Inconsistent receipts still cap the other spouse's pay.
+            earned = where(
+                use_schedule & ~identified & known[index],
                 min_(earned, max_(0, rest[index]) / 100),
                 earned,
             )
-            # An explicit zero remains zero even if receipts exceed wages.
-            earned = where(
-                use_schedule & (wages == 0) & ~omitted,
-                0,
-                earned,
-            )
-        earned = where(
-            pooled & complete,
-            max_(0, cents(person(name, period)) + other / MONTHS_IN_YEAR) / 100,
-            earned,
-        )
+        earned = where(settled, net[period.start.month - 1] / 100, earned)
     # 7 AAC 40.320(a)(18) excludes a third of absent-parent support.
     unearned, joint_pension = monthly_income(
         "ssi_marital_unearned_income", "ssi_unearned_income", unearned=True
@@ -321,6 +289,22 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     student = budget(
         person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
     )
+    if np.any(settled):
+        # Use the same receipt months for both SSI student limits.
+        student = where(
+            settled,
+            state_student_exclusion(
+                person,
+                period,
+                parameters,
+                lambda month: where(
+                    settled,
+                    net[month.start.month - 1] / 100,
+                    person("ssi_earned_income", month),
+                ),
+            ),
+            student,
+        )
     earned = max_(0, earned - student)
     unearned = unearned + person(
         "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
@@ -345,6 +329,17 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         period,
     )
     own = _apply_ssi_exclusions_monthly(earned, unearned, parameters, period)
+    if np.any(pooled):
+        # 7 AAC 40.320(a)(23) excludes need-based income from the $20 disregard.
+        need = where(
+            pooled, min_(ssi_need_based_pension(person, period), max_(unearned, 0)), 0
+        )
+        individual_cash = (
+            _apply_ssi_exclusions_monthly(earned, unearned - need, parameters, period)
+            + need
+        )
+        own = where(pooled, individual_cash, own)
+        combined = where(pooled, individual_cash, combined)
     if np.any(joint_pay | joint_pension):
         shared = person("ssi_countable_income_monthly", period)
         # A recurring total may appear on only one row. Use that same
