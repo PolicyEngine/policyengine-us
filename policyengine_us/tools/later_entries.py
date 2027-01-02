@@ -100,7 +100,13 @@ def note_later_entry(holder, branch_name, period, array, before):
         longer = np.full_like(left, when != named)
         if when in noted:
             # Compare with this copy before combining the two entry masks.
-            previous_longer, _, previous_left, _ = noted[when]
+            previous_longer, previous_values, previous_left, _ = noted[when]
+            if kind is float and np.any(left):
+                # A copy can round away cents. Check the earlier entry too,
+                # because a script can change the stored array in place.
+                stored = previous_values.astype(now.dtype, copy=False)
+                left &= _left_as_before(kind, array, stored, now)
+                values = np.where(left, previous_values, values)
             longer = np.where(left, previous_longer, longer)
             left &= previous_left
         elif left.all():
