@@ -375,13 +375,13 @@
       sibling2: *excluded
     tax_units:
       one: *one
-      two: &two {members: [worker2, infant2, pupil2, sibling2]}
+      two: &blank_unit {members: [worker2, infant2, pupil2, sibling2]}
     spm_units:
       one: *cap_bill
-      two: &blank_bill {<<: *two, tanf: 0, spm_unit_pre_subsidy_childcare_expenses: 14_000}
+      two: &blank_bill {<<: *blank_unit, tanf: 0, spm_unit_pre_subsidy_childcare_expenses: 14_000}
     households:
       one: *cap_address
-      two: {<<: *two, state_code: SC, sc_ccap_geography: URBAN}
+      two: {<<: *blank_unit, state_code: SC, sc_ccap_geography: URBAN}
   output:
     # Missing answer retains min(14,000, (213 + 88) x 52).
     sc_ccap: [11_576.0000, 14_000.0000]

@@ -211,17 +211,17 @@
   input: &partner_home
     people: &partner_people
       young: &young {age: 18, is_disabled: true, is_under_court_supervision: true, is_in_k12_school: false, is_household_head: true, parent_1_id: 100082, parent_2_id: 100083, childcare_hours_per_week: 32}
-      worker: &worker {age: 20, employment_income: 39_000, weekly_hours_worked: 36, is_household_head: false}
+      worker: &wage_spouse {age: 20, employment_income: 39_000, weekly_hours_worked: 36, is_household_head: false}
       student: &student {age: 22, is_full_time_student: true, employment_income: 0, is_household_head: false, is_unmarried_partner_of_household_head: true}
     marital_units:
       married: &married {members: [young, worker]}
       individual: &individual {members: [student]}
     tax_units:
-      home: &three {members: [young, worker, student]}
+      home: &youth_unit {members: [young, worker, student]}
     spm_units:
-      home: &scheduled {<<: *three, meets_ccdf_activity_test: true, is_tanf_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+      home: &scheduled {<<: *youth_unit, meets_ccdf_activity_test: true, is_tanf_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
     households:
-      home: &davidson {<<: *three, state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+      home: &davidson {<<: *youth_unit, state_code: TN, county_str: DAVIDSON_COUNTY_TN}
   output:
     tn_ccap: 0.0000
 
@@ -231,7 +231,7 @@
     <<: *partner_home
     people:
       young: &reverse_youth {<<: *young, is_household_head: false, is_unmarried_partner_of_household_head: true}
-      worker: *worker
+      worker: *wage_spouse
       student: &reverse_student {<<: *student, is_household_head: true, is_unmarried_partner_of_household_head: false}
   output:
     tn_ccap: 0.0000
@@ -243,10 +243,10 @@
     people:
       <<: *partner_people
       young2: *reverse_youth
-      worker2: *worker
+      worker2: *wage_spouse
       student2: *reverse_student
       young3: *young
-      worker3: *worker
+      worker3: *wage_spouse
       student3: {<<: *student, is_unmarried_partner_of_household_head: false}
     marital_units:
       married: *married
@@ -256,7 +256,7 @@
       married3: {members: [young3, worker3]}
       individual3: {members: [student3]}
     tax_units:
-      home: *three
+      home: *youth_unit
       reverse: &reverse {members: [young2, worker2, student2]}
       caretaker: &caretaker {members: [young3, worker3, student3]}
     spm_units:
@@ -288,7 +288,7 @@
     people: &sibling_people
       young: &minor {<<: *young, age: 17, is_under_court_supervision: false, is_household_head: false, is_household_spouse: true}
       worker: &studying_spouse {age: 20, is_full_time_student: true, employment_income: 0, is_household_head: false}
-      student: &working_sibling {<<: *worker, age: 28, is_incapable_of_self_care: true}
+      student: &working_sibling {<<: *wage_spouse, age: 28, is_incapable_of_self_care: true}
   output:
     # Both parents absent. Neither spouse nor sibling can supply care.
     tn_ccap: 0.0000
@@ -309,7 +309,7 @@
       married2: {members: [minor2, spouse2]}
       individual2: {members: [sibling2]}
     tax_units:
-      home: *three
+      home: *youth_unit
       capable: &capable {members: [minor2, spouse2, sibling2]}
     spm_units:
       home: *scheduled
