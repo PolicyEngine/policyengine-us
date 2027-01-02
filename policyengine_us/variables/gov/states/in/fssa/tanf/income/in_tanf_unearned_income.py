@@ -137,28 +137,42 @@ class in_tanf_unearned_income(Variable):
         # even when the first ID points outside the home. A grown child
         # could account for the count instead.
         open_count = person.spm_unit.sum(in_unit & free_slot)
+        declining = nonrecipient(person, period)
+        row = np.arange(person.count)
+        without_ids = ~has_parent_ids(person, year)
         possible_grown = np.zeros(person.count, dtype=int)
         for member in group_member_indices(person.spm_unit):
+            younger = age >= age[member] + PARENT_AGE_GAP
+            names_parent = (first[member] == row) | (second[member] == row)
             possible_grown += (
-                (member >= 0) & ~minor[member] & (age >= age[member] + PARENT_AGE_GAP)
+                (member >= 0)
+                & ~minor[member]
+                & where(
+                    declining, names_parent | (without_ids[member] & younger), younger
+                )
             )
         own_count = person("own_children_in_household", year)
+        # FSSA 3215.05.05 and 3215.05.10. A nonparent may decline.
+        # A grown child can explain the count without making the caretaker
+        # a parent of a child on the grant. Keep direct minor links above.
+        entered_parent = reported(person, "is_parent", year) & person("is_parent", year)
+        infer_parent = ~declining | (own_count > possible_grown) | entered_parent
         parent |= (
             ~minor
             & (open_count > 0)
             & (own_count - linked >= open_count)
             & (own_count - linked > possible_grown)
         )
-        parent |= possible_parent(person, year) & person.spm_unit.any(
-            in_unit & ~has_parent_ids(person, year)
+        parent |= (
+            infer_parent
+            & possible_parent(person, year)
+            & person.spm_unit.any(in_unit & without_ids)
         )
-        without_ids = ~has_parent_ids(person, year)
         # One id that finds nobody at home doesn't name the parent who lives here.
         unnamed = free_slot & (first < 0) & (second < 0)
         # A blank slot can hide an unmarried parent. Compare each candidate
         # with the named parent, the sole reported parent, or the head of
         # this child's return. These age comparisons are imputations.
-        row = np.arange(person.count)
         head = person.tax_unit.max(
             where(person("is_tax_unit_head", year), row, -1)
         ).astype(int)
@@ -270,16 +284,7 @@ class in_tanf_unearned_income(Variable):
             reported_false(person, "is_parent", year)
             & person.spm_unit.any(person("is_parent", year))
         )
-        # FSSA 3215.05.05 requires parents to participate. Under 3215.05.10
-        # a nonparent caretaker may decline, so require evidence of parenthood
-        # before counting a declining caretaker's income as a parent's.
-        entered_parent = reported(person, "is_parent", year) & person("is_parent", year)
-        presumed &= ~(
-            nonrecipient(person, period)
-            & (own_count == 0)
-            & (all_linked == 0)
-            & ~entered_parent
-        )
+        presumed &= infer_parent
         grandparent_home &= presumed
         # FSSA 3450.45.05: a parent's spouse, also when the parent is outside
         # the grant and the spouse isn't taken for the other parent. In the

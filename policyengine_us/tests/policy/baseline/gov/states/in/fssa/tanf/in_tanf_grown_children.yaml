@@ -1,0 +1,224 @@
+# FSSA 3215.05.10, 3450.45 and 3050.10.00. The aunt declines aid.
+# Her adult child gets SSI. The niece alone gets 12 x $248 = $2,976
+# whether the aunt earns $7,200, $7,728 or $12,000 a year.
+- name: The aunt's one child at home can be the adult on SSI
+  period: 2026
+  input: &home
+    people:
+      a: &count {age: 43, person_id: 1, employment_income: 7_728, in_tanf_is_nonrecipient: true, own_children_in_household: 1}
+      g: &grown {age: 20, receives_ssi: true}
+      n: &niece {age: 8}
+    tax_units:
+      a: &return {members: [a, n]}
+      g: &separate {members: [g]}
+    spm_units:
+      a: &family {members: [a, g, n], is_tanf_enrolled: true}
+    households:
+      a: &house {members: [a, g, n], state_code: IN}
+  output: &one
+    in_tanf: 2976.0000
+
+- name: One possible grown child and $600 monthly wages
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &low {<<: *count, employment_income: 7_200}, g: *grown, n: *niece}
+  output: *one
+
+- name: One possible grown child and $1,000 monthly wages
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &high {<<: *count, employment_income: 12_000}, g: *grown, n: *niece}
+  output: *one
+
+- name: Only the adult on SSI names the aunt at $644 monthly wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: &aunt {age: 43, person_id: 1, employment_income: 7_728, in_tanf_is_nonrecipient: true}
+      g: &linked {<<: *grown, parent_1_id: 1}
+      n: *niece
+  output: *one
+
+- name: Only the adult on SSI names the aunt at $600 monthly wages
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &link_low {<<: *aunt, employment_income: 7_200}, g: *linked, n: *niece}
+  output: *one
+
+- name: Only the adult on SSI names the aunt at $1,000 monthly wages
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &link_high {<<: *aunt, employment_income: 12_000}, g: *linked, n: *niece}
+  output: *one
+
+- name: The second child in the count is on the grant
+  period: 2026
+  input:
+    <<: *home
+    people: {a: &parent {<<: *count, own_children_in_household: 2}, g: *grown, n: *niece}
+  output:
+    # FSSA 3450.45.10.05. $644 - $90 - $248 = $306 > $248, so 12 x $0.
+    in_tanf: 0.0000
+
+- name: Declining aunts at three wages beside a parent with two children
+  period: 2026
+  input: &together
+    people:
+      a: *count
+      g: *grown
+      n: *niece
+      b: *low
+      h: *grown
+      o: *niece
+      c: *high
+      i: *grown
+      p: *niece
+      d: *aunt
+      j: *linked
+      q: *niece
+      e: *link_low
+      k: *linked
+      r: *niece
+      f: *link_high
+      l: *linked
+      s: *niece
+      x: *parent
+      y: *grown
+      z: *niece
+    tax_units:
+      a: *return
+      g: *separate
+      b: {members: [b, o]}
+      h: {members: [h]}
+      c: {members: [c, p]}
+      i: {members: [i]}
+      d: {members: [d, q]}
+      j: {members: [j]}
+      e: {members: [e, r]}
+      k: {members: [k]}
+      f: {members: [f, s]}
+      l: {members: [l]}
+      x: {members: [x, z]}
+      y: {members: [y]}
+    spm_units:
+      a: *family
+      b: &b {members: [b, h, o], is_tanf_enrolled: true}
+      c: &c {members: [c, i, p], is_tanf_enrolled: true}
+      d: &d {members: [d, j, q], is_tanf_enrolled: true}
+      e: &e {members: [e, k, r], is_tanf_enrolled: true}
+      f: &f {members: [f, l, s], is_tanf_enrolled: true}
+      x: &x {members: [x, y, z], is_tanf_enrolled: true}
+    households:
+      a: *house
+      b: &hb {members: [b, h, o], state_code: IN}
+      c: &hc {members: [c, i, p], state_code: IN}
+      d: &hd {members: [d, j, q], state_code: IN}
+      e: &he {members: [e, k, r], state_code: IN}
+      f: &hf {members: [f, l, s], state_code: IN}
+      x: &hx {members: [x, y, z], state_code: IN}
+  output:
+    # Each niece gets 12 x $248. The parent's $306 exceeds $248.
+    in_tanf: [2976.0000, 2976.0000, 2976.0000, 2976.0000, 2976.0000, 2976.0000, 0.0000]
+
+- name: The parent first and the same six aunts in reverse order
+  period: 2026
+  input:
+    <<: *together
+    spm_units: {x: *x, f: *f, e: *e, d: *d, c: *c, b: *b, a: *family}
+    households: {x: *hx, f: *hf, e: *he, d: *hd, c: *hc, b: *hb, a: *house}
+  output:
+    # $306 exceeds $248 for the parent. Each niece gets 12 x $248.
+    in_tanf: [0.0000, 2976.0000, 2976.0000, 2976.0000, 2976.0000, 2976.0000, 2976.0000]
+
+- name: Unlinked adults 11, 12 and 13 years younger and direct evidence of parenthood
+  period: 2026
+  input:
+    <<: *together
+    people:
+      a: *count
+      g: {<<: *grown, age: 32}
+      n: *niece
+      b: *count
+      h: {<<: *grown, age: 31}
+      o: *niece
+      c: *count
+      i: {<<: *grown, age: 30}
+      p: *niece
+      d: *count
+      j: {<<: *grown, age: 32, parent_2_id: 1}
+      q: *niece
+      e: *count
+      k: {<<: *grown, parent_1_id: 91}
+      r: *niece
+      f: {<<: *count, is_parent: true}
+      l: *grown
+      s: *niece
+      x: *count
+      y: *grown
+      z: {<<: *niece, parent_2_id: 1}
+  output:
+    # The 12-year gap is an imputation. A direct link overrides age.
+    # FSSA 3450.45.10.05: parents have $644 - $90 - $248 = $306 > $248.
+    # Nonparents leave 12 x $248 = $2,976 for the niece.
+    in_tanf: [0.0000, 2976.0000, 2976.0000, 2976.0000, 0.0000, 0.0000, 0.0000]
+
+- name: An unlinked SSI recipient can explain the count from age 18
+  period: 2026
+  input:
+    people:
+      a: *count
+      g: {<<: *grown, age: 17}
+      n: *niece
+      b: *count
+      h: {<<: *grown, age: 18}
+      o: *niece
+      c: *count
+      i: {<<: *grown, age: 19}
+      p: *niece
+    tax_units:
+      a: *return
+      g: *separate
+      b: {members: [b, o]}
+      h: {members: [h]}
+      c: {members: [c, p]}
+      i: {members: [i]}
+    spm_units: {a: *family, b: *b, c: *c}
+    households: {a: *house, b: *hb, c: *hc}
+  output:
+    # At 17 the model imputes a parent of the eight-year-old.
+    # $644 - $90 - $248 = $306 > $248. At 18 and 19 the model
+    # imputes a nonparent caretaker, leaving 12 x $248 = $2,976.
+    in_tanf: [0.0000, 2976.0000, 2976.0000]
+
+- name: Nonreceipt alone cannot distinguish an undocumented aunt from a parent
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 36, immigration_status: UNDOCUMENTED, is_tax_unit_head: true, employment_income: 12_000, in_tanf_is_nonrecipient: true}
+      b: &seven {age: 7, immigration_status: CITIZEN}
+      c: &nine {age: 9, immigration_status: CITIZEN}
+      d: {<<: *adult, own_children_in_household: 2}
+      e: *seven
+      f: *nine
+      g: {<<: *adult, own_children_in_household: 0}
+      h: *seven
+      i: *nine
+    tax_units: &units
+      a: &unknown {members: [a, b, c]}
+      d: &children {members: [d, e, f]}
+      g: &nieces {members: [g, h, i]}
+    spm_units: *units
+    households:
+      a: {<<: *unknown, state_code: IN}
+      d: {<<: *children, state_code: IN}
+      g: {<<: *nieces, state_code: IN}
+  output:
+    # FSSA 3450.45.10.05. A parent's $1,000 - $90 - $248 = $662
+    # exceeds $409. With no count the model assumes an aunt, whose
+    # wages do not count, leaving 12 x $409 = $4,908 as for zero.
+    in_tanf: [4908.0000, 0.0000, 4908.0000]
