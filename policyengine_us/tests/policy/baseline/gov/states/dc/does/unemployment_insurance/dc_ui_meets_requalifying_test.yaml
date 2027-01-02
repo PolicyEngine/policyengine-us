@@ -4980,7 +4980,7 @@
         state_code: DC
   output:
     # Every claimant received 3,000 for work since, below 10 x 350. In each pair of
-    # groups, the first can happen and the second, a cent more, can't.
+    # groups, the first can happen and the second, a cent or two more, can't.
     # First pair: 1,000 in January 2025 is lost. A late commission of 5,000 for earlier
     # work, received February 14, and 1,500 in each of the next two quarters for work
     # since are left. The highest quarter and the total both fall by 1,000. If the total

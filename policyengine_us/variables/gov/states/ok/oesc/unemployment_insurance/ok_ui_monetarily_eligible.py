@@ -22,8 +22,8 @@ class ok_ui_monetarily_eligible(Variable):
     be at least one-fourth of base-period total wages. High-quarter taxable
     wages are the taxable wages of the quarter in which taxable wages were
     highest (2-104(A)), so they must also be at least one-fourth of
-    base-period taxable wages. Each record allows equal shares rounded to
-    cents independently. Neither high-quarter amount can therefore be
+    base-period taxable wages. In each of the two records an even split can
+    miss that by the cents that rounding each quarter explains. Neither high-quarter amount can therefore be
     zero when its base-period amount is positive. This is an input
     consistency check, not an additional statutory eligibility test.
     """

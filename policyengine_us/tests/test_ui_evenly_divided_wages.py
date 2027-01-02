@@ -40,7 +40,12 @@ def test_rounding_each_share_and_the_pair(q):
         # rounded quarter neither way of rounding the pair can reach them.
         for offset in range(-2, 3):
             c = 2 * high + offset
-            possible = (high > 0) & ((offset == 0) | (c == pairs[0]) | (c == pairs[1]))
+            possible = (high > 0) & (
+                (offset == 0)
+                | (c == pairs[0])
+                | (c == pairs[1])
+                | ((q == 2) & (c == high))
+            )
             actual = evenly_divided_wages(base, h, h, c / 100, q, q)
             np.testing.assert_array_equal(actual, possible)
 
@@ -51,6 +56,17 @@ def test_rounding_each_share_and_the_pair(q):
                 base, h, quarters_with_wages=count, max_base_period_quarters=n
             )
             np.testing.assert_array_equal(actual, high > 0)
+
+
+def test_two_quarters_that_are_not_neighbors():
+    # The highest two consecutive quarters then hold one paid quarter.
+    for total, fits in ((5_000.01, True), (4_999.99, True), (5_000.02, False)):
+        record = (total, 2_500, 2_500, 2_500)
+        assert bool(ui_wage_record_fits(*record)) == fits
+        assert bool(ui_wage_record_fits(*record, 2)) == fits
+    # Of three or four paid quarters, two are always neighbors.
+    assert not ui_wage_record_fits(7_500.01, 2_500, 2_500, 2_500)
+    assert not ui_wage_record_fits(2_500.01, 625, 625, 625)
 
 
 def test_invalid_entries_cannot_use_the_exception():

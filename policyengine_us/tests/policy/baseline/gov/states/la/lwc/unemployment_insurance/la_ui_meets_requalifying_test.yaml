@@ -305,7 +305,8 @@
         state_code: LA
   output:
     # Impossible on purpose: four quarters of at most 4,000 cannot add to more than
-    # 16,000, or two cents more where an even split was rounded to the cent. 16,000.03 meets 1,200 and 1.5 x 4,000 = 6,000.
+    # 16,000, or two cents more where an even split was rounded to the cent. 16,000.03
+    # meets 1,200 and 1.5 x 4,000 = 6,000.
     la_ui_meets_base_period_test: false
     la_ui_meets_requalifying_test: false
     la_ui_monetarily_eligible: false

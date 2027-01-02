@@ -191,7 +191,7 @@
   output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
 
 # Four quarters with a highest quarter of $1,000 can contain at most
-# 4 x $1,000 = $4,000, less than the reported $4,000.01 base-period total.
+# 4 x $1,000 = $4,000, less than the reported $4,000.03 base-period total.
 # The inconsistent wage record fails, so $0 is payable.
 - name: Base-period wages cannot exceed four times high-quarter wages
   period: 2026

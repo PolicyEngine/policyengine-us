@@ -93,15 +93,16 @@ So every real record passes, as entered or grown, unless incomes fell and some o
 its quarters held only a cent or a few. That holds for amounts under $2 trillion.
 They reach float32 through float64, whose own rounding can add a cent far above
 that. In exchange, a record that is off by a little can pass too, and more so the
-larger the wages: by a cent for four equal quarters from a total of $32,768, and for
-some other records from about $28,670; by six cents for four quarters of
-$41,666.67; and by 43 cents for four of $500,000.
+larger the wages: by a cent for some records from a total of about $28,670; by six
+cents for four quarters of $41,666.67; and by 43 cents for four of $500,000. Equal
+quarters can be off by a little at any size, as the next paragraph says.
 
 One exception lets claimants divide B evenly and round each paid quarter
 to the same cent amount H. This checks entries only. No state requires an
 even split. For q = Q if supplied, or any q from 2 through n otherwise, B
 can miss qH by at most floor(q/2) cents. S must equal H. C can be twice H
 or the rounded share 2B/q (so qC can miss 2B by at most floor(q/2) cents).
+It is H if the wages came in two quarters that aren't neighbors.
 Either direction of a half-cent tie works. Only inputs at $131,072 or more
 need an allowance for lost whole cents in these sums.
 
@@ -311,7 +312,10 @@ def evenly_divided_wages(
                 candidate = candidate & (np.asarray(quarters_with_wages) == q)
         if "c" in amounts:
             candidate = candidate & (
-                matches("c", 1, "h", 2, 0) | matches("c", q, "b", 2, q // 2)
+                matches("c", 1, "h", 2, 0)
+                | matches("c", q, "b", 2, q // 2)
+                # Two paid quarters that aren't neighbors.
+                | ((q == 2) & matches("c", 1, "h", 1, 0))
             )
         fits = fits | candidate
     return valid & fits
@@ -327,8 +331,9 @@ def ui_wage_record_fits(
     base_period_wages_can_fall_short=False,
 ):
     """False where each person's wage inputs cannot come from a real base
-    period with wages, under the identities in the module docstring. True
-    does not prove that they can.
+    period with wages, under the identities in the module docstring, and are
+    not an even split of one that was rounded to cents. True does not prove
+    that they can.
 
     Pass base-period and high-quarter wages, and the second-highest quarter's
     wages, the highest two consecutive quarters' wages and the number of

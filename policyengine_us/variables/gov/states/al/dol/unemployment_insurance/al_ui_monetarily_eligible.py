@@ -23,7 +23,8 @@ class al_ui_monetarily_eligible(Variable):
     must be positive; the second-high quarter S must satisfy 0 <= S <= H;
     H + S <= B because base-period wages B include both quarters; and
     B <= H + 3 * S because each of the other two quarters is no greater
-    than the second-highest quarter. Equal shares may round to cents.
+    than the second-highest quarter. An even split can miss these limits by
+    the cents that rounding each quarter explains.
     """
 
     value_type = bool
