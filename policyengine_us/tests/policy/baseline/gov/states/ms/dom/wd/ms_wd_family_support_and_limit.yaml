@@ -565,7 +565,8 @@
       first: {members: [worker, spouse], state_code: {2016: MS}}
       second: {members: [other, partner], state_code: {2016: MS}}
   output:
-    # $40,060 is below $1,340 x 12 x 2.5. $40,050 equals $16,020 x 2.5.
+    # ($81,500 - 12 x $115) / 2 = $40,060 < $1,340 x 12 x 2.5.
+    # ($81,480 - 12 x $115) / 2 = $40,050 = $16,020 x 2.5.
     ms_wd_earned_income_eligible: [true, true, true, true]
 
 - name: Case 32, sibling count for two of three equal allocations beside an unrelated family.
@@ -689,7 +690,8 @@
       second: {<<: *eight, person_id: {2026: 4}}
   output:
     # Only a second parent ID could distinguish one adoption from two.
-    # Retain the unresolved budget of 2700 - 50.
+    # 497 < 14400 / 12. Retain 2700 - 50 = 2650. With IDs the budget
+    # would be 2650 - 497 = 2153 or 2650 - 2 x 497 = 1656.
     ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 0.0000]
 
 - name: Case 38, sibling count with spouse income one cent below two allocations.

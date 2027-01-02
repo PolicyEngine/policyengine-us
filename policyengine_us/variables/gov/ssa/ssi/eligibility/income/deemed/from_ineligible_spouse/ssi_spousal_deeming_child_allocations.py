@@ -58,14 +58,15 @@ class ssi_spousal_deeming_child_allocations(Variable):
 
 
 def ssi_spousal_child_allocation_total(
-    person, period, allocation, include_siblings=True
+    person, period, allocation, include_siblings=True, available_annual_income=None
 ):
     """Sum the children's monthly allocations from an ineligible spouse's income.
 
     Callers can supply allocations after applying their program's child
     definition, as for ssi_parental_child_allocation_total, while keeping the
     same relationship scope. A state whose rule names only the couple's
-    children passes include_siblings=False.
+    children passes include_siblings=False. It can supply a function returning
+    each person's annual income available for child allocations.
     """
     # In 416.1160(d), SSA defines an ineligible child as a co-resident
     # child, not eligible for SSI, of you, of your spouse, or 'of your
@@ -175,15 +176,23 @@ def ssi_spousal_child_allocation_total(
         total += where(counts, allocation[safe], 0)
     if not include_siblings:
         # A partial count fixes the total only if every candidate is an
-        # unresolved sibling with the same allocation. Two parents' counts
-        # can overlap, so neither identifies how many distinct children qualify.
+        # unresolved sibling with the same allocation.
         partial = (
             (remaining > 0)
-            & (remaining[safe_spouse] <= 0)
             & (remaining < candidates)
             & (candidates == unresolved)
             & equal
         )
-        count = where(partial, remaining, 0)
-        total += (count + count[safe_spouse]) * common_cents / (100 * MONTHS_IN_YEAR)
+        count = where(partial & (remaining[safe_spouse] <= 0), remaining, 0)
+        distinct = count + count[safe_spouse]
+        # With two partial counts the larger is guaranteed even if every
+        # child of the other parent is shared. Use it only when additional
+        # children could not change the deduction from the spouse's income.
+        overlap = partial & partial[safe_spouse]
+        if available_annual_income is not None and np.any(overlap):
+            minimum = np.maximum(remaining, remaining[safe_spouse])
+            income_cents = np.rint(available_annual_income()[safe_spouse] * 100)
+            covered = minimum * common_cents >= income_cents
+            distinct = where(overlap & covered, minimum, distinct)
+        total += distinct * common_cents / (100 * MONTHS_IN_YEAR)
     return total

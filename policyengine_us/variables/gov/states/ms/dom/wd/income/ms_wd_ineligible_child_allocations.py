@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse.ssi_spousal_deeming_child_allocations import (
     ssi_spousal_child_allocation_total,
 )
+from policyengine_us.variables.gov.states.ms.dom.wd.income._ms_wd_marital_income import (
+    _annual_income,
+)
 
 
 class ms_wd_ineligible_child_allocations(Variable):
@@ -17,9 +20,22 @@ class ms_wd_ineligible_child_allocations(Variable):
     )
 
     def formula(person, period, parameters):
+        def available_annual_income():
+            # Chapter 400.12.02 applies the allocation to unearned income
+            # first, then earned income. Compare both before monthly division.
+            sources = parameters(period).gov.states.ms.dom.wd.eligibility.income.sources
+            unearned = _annual_income(
+                person, period, "ms_wd_gross_unearned_income", sources.unearned
+            )
+            earned = _annual_income(
+                person, period, "ms_wd_gross_earned_income", sources.earned
+            )
+            return max_(unearned, 0) + max_(earned, 0)
+
         return ssi_spousal_child_allocation_total(
             person,
             period,
             person("ssi_ineligible_child_allocation_monthly", period),
             include_siblings=False,
+            available_annual_income=available_annual_income,
         )

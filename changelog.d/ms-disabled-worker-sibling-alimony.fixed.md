@@ -2,6 +2,10 @@ Mississippi Medicaid for disabled workers allows an allocation for a sibling or 
 
 With only a shared birth-parent ID and no child count, an adopted child can leave annual countable income too high by $5,796 in 2025 or $5,964 in 2026. In June 2026 this can raise monthly income from $2,153 to $2,650, above the $2,434.50 limit. The same $5,964 annual difference can arise when only the adopted sibling has no income and the other has no allocation. Enter the adoptive parent's ID to distinguish them. If each adult reports a different child, missing parent links can leave 2026 income at $31,800 instead of $19,872 annually. Enter the second parent's ID to distinguish separate children from one shared child.
 
+When both adults report additional children among siblings with equal allocations, the larger count gives the minimum number of distinct children. If their allocations cover the spouse's income, the annual budget falls from $27,400 to $17,400 for two of three children in 2026 and from $21,600 to $17,400 for one of two in 2025–2027.
+
+Where the counts leave the deduction uncertain, enter each child's adoptive parent ID. Without that information, a $33,000 annual budget can remain too high for one adoption ($27,204 in 2025, $27,036 in 2026 or $26,820 in 2027) or two distinct adoptions ($21,072 in 2026). In 2026, identifying only one of two adopted children can leave $27,036 instead of $21,072.
+
 An ineligible spouse can report agreement-only alimony to keep it in countable income. Court-ordered support remains deductible. Both income tests now compare annual cents against the annual poverty guideline, including equality and distinguishing a cent of extra annual wages before the half-income exclusion.
 
 For 2016, both income tests use the printed poverty guideline of $16,020 for two people. An entered monthly guideline takes precedence.
