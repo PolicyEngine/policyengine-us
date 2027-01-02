@@ -7,6 +7,14 @@ values:
     - salt_refund_income # 143.121 RSMo / Form MO-A Line 9
     - military_retirement_pay # 143.121.3(12) RSMo / Form MO-A Line 10
     - mo_other_subtractions
+  2018-01-01:
+    - mo_qualified_health_insurance_premiums
+    - us_govt_interest_person
+    - mo_529_deduction
+    - salt_refund_income # 143.121 RSMo / Form MO-A Line 9
+    - military_retirement_pay # 143.121.3(12) RSMo / Form MO-A Line 10
+    - mo_other_subtractions
+    - mo_business_income_deduction_person
   2025-01-01:
     - mo_qualified_health_insurance_premiums
     - mo_capital_gains_subtraction_person
@@ -15,6 +23,7 @@ values:
     - salt_refund_income # 143.121 RSMo / Form MO-A Line 9
     - military_retirement_pay # 143.121.3(12) RSMo / Form MO-A Line 10
     - mo_other_subtractions
+    - mo_business_income_deduction_person
 
 
 metadata:
@@ -22,6 +31,18 @@ metadata:
   period: year
   label: Missouri adjusted gross income subtractions
   reference:
+    - title: RSMo 143.022, Business income subtraction
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=143.022
+    - title: 2018 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2018.pdf#page=42
+    - title: 2019 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2019.pdf#page=16
+    - title: 2020 Form MO-A, Part 1, line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2020.pdf#page=16
+    - title: 2022 Form MO-A, Part 1, line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2022.pdf#page=16
+    - title: 2025 Form MO-A, Part 1, line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=16
     - title: Revisor of Missouri, Title X Taxation and Revenue, Chapter 143, 143.121, Missouri adjusted gross income (8/28/2007)
       href: https://www.revisor.mo.gov/main/OneSection.aspx?bid=50493&section=143.121
     - title: Revisor of Missouri, Title X Taxation and Revenue, Chapter 143, 143.121, Missouri adjusted gross income (8/28/2025)

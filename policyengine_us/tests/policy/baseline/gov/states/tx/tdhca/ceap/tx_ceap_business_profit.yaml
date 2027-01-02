@@ -1,0 +1,114 @@
+# 10 TAC 6.4(c)(1), (d) and 6.309(e). At age 62 the full $3,000
+# bill is payable up to the tier cap. 150% of $15,960 is $23,940.
+- name: Practice profit above the income limit eliminates assistance.
+  period: 2026
+  input:
+    <<: &adult {state_code: TX, age: 62, electricity_expense: 3_000}
+    sstb_self_employment_income: 90_000
+  output:
+    # 90,000 > 23,940.
+    tx_ceap_countable_income: 90_000.0000
+    tx_ceap: 0.0000
+
+- name: Practice profit in the highest eligible income tier.
+  period: 2026
+  input: {<<: *adult, sstb_self_employment_income: 20_000}
+  output: &tier
+    # 75% < 20,000 / 15,960 < 150%. min(3,000, 1,200) = 1,200.
+    tx_ceap_countable_income: 20_000.0000
+    tx_ceap: 1_200.0000
+
+- name: Ordinary self-employment in the same tier.
+  period: 2026
+  input: {<<: *adult, self_employment_income: 20_000}
+  # 20,000 falls between 75% and 150%, capped at 1,200.
+  output: *tier
+
+- name: Wages alone in the same tier.
+  period: 2026
+  input: {<<: *adult, employment_income: 20_000}
+  # 20,000 falls between 75% and 150%, capped at 1,200.
+  output: *tier
+
+- name: Practice loss cannot offset wages.
+  period: 2026
+  input: {<<: *adult, employment_income: 20_000, sstb_self_employment_income: -15_000}
+  output:
+    # 20,000 + max(-15,000, 0) = 20,000.
+    tx_ceap_countable_income: 20_000.0000
+
+- name: Ordinary self-employment loss still offsets wages.
+  period: 2026
+  input: {<<: *adult, employment_income: 20_000, self_employment_income: -15_000}
+  output:
+    # 20,000 - 15,000 = 5,000.
+    tx_ceap_countable_income: 5_000.0000
+
+- name: Exclude a minor's practice profit.
+  period: 2026
+  input: &family
+    people:
+      parent: &parent {age: 35, employment_income: 20_000}
+      child: {age: 17, sstb_self_employment_income: 5_000}
+    spm_units:
+      unit: {members: [parent, child], electricity_expense: 3_000}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # 20,000 + 0 for a child under 18.
+    tx_ceap_countable_income: 20_000.0000
+
+- name: Include practice profit from age 18.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent: *parent
+      child: {age: 18, sstb_self_employment_income: 5_000}
+  output:
+    # 20,000 + 5,000 = 25,000.
+    tx_ceap_countable_income: 25_000.0000
+
+- name: Each household receives its own income tier.
+  period: 2026
+  input:
+    people:
+      a: &high {age: 62, sstb_self_employment_income: 90_000}
+      b: &low {age: 62, sstb_self_employment_income: 20_000}
+      c: &worker {age: 62, employment_income: 20_000}
+    spm_units:
+      first: &au {members: [a], electricity_expense: 3_000}
+      second: &bu {members: [b], electricity_expense: 3_000}
+      third: &cu {members: [c], electricity_expense: 3_000}
+    households:
+      first: &ah {members: [a], state_code: TX}
+      second: &bh {members: [b], state_code: TX}
+      third: &ch {members: [c], state_code: TX}
+  output:
+    # 90,000 exceeds 23,940. Each 20,000 household is capped at 1,200.
+    tx_ceap_countable_income: [90_000.0000, 20_000.0000, 20_000.0000]
+    tx_ceap: [0.0000, 1_200.0000, 1_200.0000]
+
+- name: Reversing households preserves each award.
+  period: 2026
+  input:
+    people: {c: *worker, b: *low, a: *high}
+    spm_units: {third: *cu, second: *bu, first: *au}
+    households: {third: *ch, second: *bh, first: *ah}
+  output:
+    # Each 20,000 household is capped at 1,200. 90,000 exceeds 23,940.
+    tx_ceap_countable_income: [20_000.0000, 20_000.0000, 90_000.0000]
+    tx_ceap: [1_200.0000, 1_200.0000, 0.0000]
+
+- name: Practice profit beside a military pension.
+  period: 2026
+  input: {<<: *adult, sstb_self_employment_income: 10_000, military_retirement_pay: 10_000}
+  # 10,000 + 10,000 falls between 75% and 150%, capped at 1,200.
+  output: *tier
+
+- name: Practice profit before the 2024 plan year.
+  period: 2023
+  input: {<<: *adult, sstb_self_employment_income: 5_000}
+  output:
+    # The pre-2024 formula counts max(5,000, 0) = 5,000.
+    tx_ceap_countable_income: 5_000.0000

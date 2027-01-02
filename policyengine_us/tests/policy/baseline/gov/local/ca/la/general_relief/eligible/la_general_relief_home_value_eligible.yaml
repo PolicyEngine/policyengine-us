@@ -13,3 +13,41 @@
     assessed_property_value: 34_001
   output:
     la_general_relief_home_value_eligible: false
+
+- name: Two shares of a home's assessed value at the limit pass
+  period: 2026
+  input:
+    people:
+      person1:
+        primary_residence_value: 1754.76
+      person2:
+        primary_residence_value: 32245.24
+    households:
+      home:
+        members: [person1, person2]
+        in_la: true
+        state_code: CA
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    la_general_relief_home_value_eligible: true
+
+- name: Two shares of a home's assessed value a cent over the limit fail
+  period: 2026
+  input:
+    people:
+      person1:
+        primary_residence_value: 1754.76
+      person2:
+        primary_residence_value: 32245.25
+    households:
+      home:
+        members: [person1, person2]
+        in_la: true
+        state_code: CA
+    spm_units:
+      family:
+        members: [person1, person2]
+  output:
+    la_general_relief_home_value_eligible: false

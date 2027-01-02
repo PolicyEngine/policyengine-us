@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
     payments_count_on_return,
 )
+from policyengine_us.variables.household.expense.tax.casualty_loss_from_declared_disaster import (
+    loss_from_declared_disaster,
+)
 
 
 # The person-level expenses each itemized deduction is built from. A deduction
@@ -33,6 +36,32 @@ def _share(numerator, denominator):
     mask = denominator > 0
     share[mask] = numerator[mask] / denominator[mask]
     return share
+
+
+def _filer_casualty_loss(person, period, parameters, filer):
+    """Use stated disaster losses unless the deduction needs other possible losses."""
+    loss = filer * person("casualty_loss", period)
+    if parameters(period).gov.irs.deductions.itemized.casualty.active:
+        return loss
+    unit = person.tax_unit
+    possible, stated = [
+        filer * loss_from_declared_disaster(person, period, count_if_not_stated)
+        for count_if_not_stated in (True, False)
+    ]
+
+    def cents(amount):
+        return np.rint(100 * amount.astype(np.float64))
+
+    # A deduction above the stated losses needs a loss with an unstated
+    # cause too, but only if the possible losses can explain the amount.
+    deduction = cents(unit("casualty_loss_deduction", period))
+    stated_total = unit.sum(stated)
+    possible_total = unit.sum(possible)
+    needs_others = (deduction > cents(stated_total)) & (
+        deduction <= cents(possible_total)
+    )
+    loss = where(possible_total > 0, possible, loss)
+    return where((stated_total > 0) & ~needs_others, stated, loss)
 
 
 def _split_property_tax(
@@ -188,6 +217,10 @@ class de_itemized_deductions_indv(Variable):
                 expense = (
                     payments_count_on_return(person.tax_unit.reference_entity, period)
                     * expense
+                )
+            elif deduction == "casualty_loss_deduction":
+                expense = _filer_casualty_loss(
+                    person, period, parameters, head_or_spouse
                 )
             elif deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense

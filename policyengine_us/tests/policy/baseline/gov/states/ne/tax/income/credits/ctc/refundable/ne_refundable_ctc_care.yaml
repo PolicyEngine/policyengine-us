@@ -222,14 +222,14 @@
 
 - name: Website defaults with the bill blank
   # $31,000 is below the four-person fee limit, so all $6,000 is covered.
-  # Default days and center give no evidence of care for the only child under six.
+  # Default days and provider type give no evidence of care for the only child under six.
   period: 2026
   input:
     people:
       parent: {age: 35, person_id: 1, employment_income: 28000}
       partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
       older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
-      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_attending_days_per_month: -0.0, ne_child_care_subsidy_provider_type: {2026-10: CENTER}}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_attending_days_per_month: -0.0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
     marital_units:
       parent: {members: [parent]}
       partner: {members: [partner]}
@@ -427,14 +427,14 @@
     ne_refundable_ctc_eligible_child: [false, false, false, false]
     ne_refundable_ctc: [0, 0]
 
-- name: Default center alone in October
+- name: Default provider type alone in October
   period: 2026
   input:
     people:
       parent: {age: 35, person_id: 1, employment_income: 28000}
       partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
       older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
-      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: CENTER}}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
     marital_units:
       parent: {members: [parent]}
       partner: {members: [partner]}
@@ -527,14 +527,14 @@
     ne_refundable_ctc_eligible_child: [false, false, false, true]
     ne_refundable_ctc: [2000, 0]
 
-- name: Explicit zero bill with attendance at the default center
+- name: Explicit zero bill with the default provider type
   period: 2026
   input:
     people:
       parent: {age: 35, person_id: 1, employment_income: 28000}
       partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
       older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
-      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: {2026-10: CENTER}}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
     marital_units:
       parent: {members: [parent]}
       partner: {members: [partner]}
@@ -879,7 +879,7 @@
     people:
       parent: {age: 35, employment_income: 28000}
       older: {age: 8, pre_subsidy_childcare_expenses: 6000}
-      younger: {age: 3, childcare_hours_per_week: 30, childcare_days_per_week: 0, childcare_hours_per_day: 0, childcare_attending_days_per_month: -0.0, pre_subsidy_childcare_expenses: -0.0, ne_child_care_subsidy_provider_type: {2026-10: CENTER}, ne_refundable_ctc_care_status: UNKNOWN}
+      younger: {age: 3, childcare_hours_per_week: 30, childcare_days_per_week: 0, childcare_hours_per_day: 0, childcare_attending_days_per_month: -0.0, pre_subsidy_childcare_expenses: -0.0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}, ne_refundable_ctc_care_status: UNKNOWN}
     tax_units:
       claimant: {members: [parent, older, younger]}
     spm_units:

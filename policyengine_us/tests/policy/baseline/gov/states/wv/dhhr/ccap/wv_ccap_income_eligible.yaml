@@ -1105,3 +1105,276 @@
   output:
     # $9,247 for ten people and $9,440 for eleven.
     wv_ccap_income_eligible: [true, false, true, false]
+
+# Manual §4.7.1 applies only to a current recipient covered by the exception.
+# $38,400 / 12 = $3,200 > $3,151. Tier II center care costs the lesser
+# of $8,520 / 12 and 20 x $38. The fee is min(20 x $9.25, 7% x $3,200).
+# Continued assistance pays 12 x ($710 - $185) = $6,300.
+
+- name: Annual subsidy for applicant enrollment status in 2026.
+  period: 2026
+  input:
+    people:
+      applicant_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      applicant_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units:
+      applicant: {members: [applicant_parent, applicant_child]}
+    spm_units:
+      applicant:
+        members: [applicant_parent, applicant_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+        wv_ccap_enrolled: false
+    households:
+      applicant: {members: [applicant_parent, applicant_child], state_code: WV}
+  output:
+    wv_child_care_subsidies: 0
+
+- name: Annual subsidy for omitted enrollment status in 2026.
+  period: 2026
+  input:
+    people:
+      omitted_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      omitted_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units:
+      omitted: {members: [omitted_parent, omitted_child]}
+    spm_units:
+      omitted:
+        members: [omitted_parent, omitted_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+    households:
+      omitted: {members: [omitted_parent, omitted_child], state_code: WV}
+  output:
+    wv_child_care_subsidies: 0
+
+- name: Annual subsidy for recipient enrollment status in 2026.
+  period: 2026
+  input:
+    people:
+      recipient_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      recipient_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units:
+      recipient: {members: [recipient_parent, recipient_child]}
+    spm_units:
+      recipient:
+        members: [recipient_parent, recipient_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+        wv_ccap_enrolled: true
+    households:
+      recipient: {members: [recipient_parent, recipient_child], state_code: WV}
+  output:
+    wv_child_care_subsidies: 6_300
+
+- name: Annual subsidy for recipient, applicant, omitted enrollment status in 2026.
+  period: 2026
+  input:
+    people:
+      recipient_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      recipient_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      applicant_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      applicant_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+      omitted_parent:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 38_400
+        immigration_status: CITIZEN
+      omitted_child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units:
+      recipient: {members: [recipient_parent, recipient_child]}
+      applicant: {members: [applicant_parent, applicant_child]}
+      omitted: {members: [omitted_parent, omitted_child]}
+    spm_units:
+      recipient:
+        members: [recipient_parent, recipient_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+        wv_ccap_enrolled: true
+      applicant:
+        members: [applicant_parent, applicant_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+        wv_ccap_enrolled: false
+      omitted:
+        members: [omitted_parent, omitted_child]
+        spm_unit_pre_subsidy_childcare_expenses: 8_520
+    households:
+      recipient: {members: [recipient_parent, recipient_child], state_code: WV}
+      applicant: {members: [applicant_parent, applicant_child], state_code: WV}
+      omitted: {members: [omitted_parent, omitted_child], state_code: WV}
+  output:
+    wv_child_care_subsidies: [6_300, 0, 0]
+
+- name: October 2024 starts continuation at the inclusive SMI ceiling for each family.
+  period: 2024-10
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+      p5: {age: 35}
+      p6: {age: 35}
+      p7: {age: 35}
+      p8: {age: 35}
+      p9: {age: 35}
+      p10: {age: 35, employment_income: {2024: 38_400}}
+      p11: {age: 35, employment_income: {2024: 38_400}}
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size: {2024: 2}
+        wv_ccap_countable_income: 3150.99
+      u2:
+        members: [p2]
+        spm_unit_size: {2024: 2}
+        wv_ccap_countable_income: 3151
+      u3:
+        members: [p3]
+        spm_unit_size: {2024: 2}
+        wv_ccap_countable_income: 3151.01
+      u4:
+        members: [p4]
+        spm_unit_size: {2024: 2}
+        wv_ccap_enrolled: true
+        wv_ccap_smi: 5_000
+        wv_ccap_countable_income: 4249.99
+      u5:
+        members: [p5]
+        spm_unit_size: {2024: 2}
+        wv_ccap_enrolled: true
+        wv_ccap_smi: 5_000
+        wv_ccap_countable_income: 4250
+      u6:
+        members: [p6]
+        spm_unit_size: {2024: 2}
+        wv_ccap_enrolled: true
+        wv_ccap_smi: 5_000
+        wv_ccap_countable_income: 4250.01
+      u7:
+        members: [p7]
+        spm_unit_size: {2024: 10}
+        wv_ccap_enrolled: true
+        wv_ccap_countable_income: 9247
+      u8:
+        members: [p8]
+        spm_unit_size: {2024: 10}
+        wv_ccap_enrolled: true
+        wv_ccap_countable_income: 9247.01
+      u9:
+        members: [p9]
+        spm_unit_size: {2024: 2}
+        is_tanf_enrolled: true
+        wv_ccap_countable_income: 5000
+      u10:
+        members: [p10]
+        spm_unit_size: {2024: 2}
+        wv_ccap_countable_income: 0
+      u11:
+        members: [p11]
+        spm_unit_size: {2024: 2}
+    households:
+      h1: {members: [p1], state_code: {2024: WV}}
+      h2: {members: [p2], state_code: {2024: WV}}
+      h3: {members: [p3], state_code: {2024: WV}}
+      h4: {members: [p4], state_code: {2024: WV}}
+      h5: {members: [p5], state_code: {2024: WV}}
+      h6: {members: [p6], state_code: {2024: WV}}
+      h7: {members: [p7], state_code: {2024: WV}}
+      h8: {members: [p8], state_code: {2024: WV}}
+      h9: {members: [p9], state_code: {2024: WV}}
+      h10: {members: [p10], state_code: {2024: WV}}
+      h11: {members: [p11], state_code: {2024: WV}}
+  output:
+    # Intake $3,151, continuation 85% x $5,000 = $4,250, ten people $9,247.
+    # TANF bypasses intake. Only u10 reports zero, u11 earns $3,200/month.
+    wv_ccap_income_eligible: [true, true, false, true, true, false, true, false, true, true, false]
+
+- name: September 2024 still applies intake to enrolled families.
+  period: 2024-09
+  input:
+    state_code: WV
+    spm_unit_size: 2
+    wv_ccap_enrolled: true
+    wv_ccap_countable_income: 3_152
+  output:
+    wv_ccap_income_eligible: false
+
+- name: The annual intake ceiling includes cents split between two people.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: {2026: 10_000.03}
+      second:
+        age: 32
+        employment_income: {2026: 27_811.97}
+    spm_units:
+      family:
+        members: [first, second]
+    households:
+      family:
+        members: [first, second]
+        state_code: {2026: WV}
+  output:
+    # $10,000.03 + $27,811.97 = $37,812 = 12 x $3,151.
+    wv_ccap_income_eligible: true

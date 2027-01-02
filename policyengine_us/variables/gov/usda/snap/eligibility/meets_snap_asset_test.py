@@ -22,14 +22,13 @@ class meets_snap_asset_test(Variable):
         # members themselves are excluded when comparing resources with
         # the resource limits (273.11(c)(1)(ii)(D), (c)(2)(iv)(D)), so an
         # excluded elderly or disabled member does not confer the higher
-        # limit. Nonhousehold members' (ineligible students') resources
-        # are not considered available to the household (273.11(d)), which
-        # is not yet carved out here. Resources of members who receive SSI
-        # or TANF cash are excluded in snap_countable_resources
-        # (7 CFR 273.8(e)(17)).
+        # limit. snap_countable_resources excludes the unavailable resources of
+        # institution residents and ineligible students (273.11(d)) and those
+        # of SSI and public assistance recipients (273.8(e)(17)).
         has_elderly_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
         asset_test = parameters(period).gov.usda.snap.asset_test
-        assets = spm_unit("snap_countable_resources", period)
+        # Totals are stored as float32, so compare whole cents with the limit.
+        assets = round_to_cents(spm_unit("snap_countable_resources", period))
         asset_limit = where(
             has_elderly_or_disabled,
             asset_test.limit.elderly_disabled,

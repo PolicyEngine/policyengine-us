@@ -1,0 +1,21 @@
+description: San Mateo County counts these additional cash receipts under General Assistance.
+values:
+  2025-01-01:
+    - farm_rent_income
+    - farm_operations_income
+    - partnership_s_corp_income
+    - estate_income
+    - capital_gains
+    - non_sch_d_capital_gains
+    - survivor_benefits
+    - strike_benefits
+    - financial_assistance
+    - gambling_winnings
+    - miscellaneous_income
+metadata:
+  unit: list
+  period: year
+  label: San Mateo County General Assistance other countable income sources
+  reference:
+    - title: San Mateo County General Assistance fact sheet, February 2025, page 2
+      href: https://www.smcgov.org/media/153295/download?inline=#page=2

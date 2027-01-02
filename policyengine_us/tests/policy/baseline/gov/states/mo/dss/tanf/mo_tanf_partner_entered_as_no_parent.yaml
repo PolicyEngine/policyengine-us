@@ -1,0 +1,245 @@
+# 13 CSR 40-2.300(5)(C) includes natural or adoptive parents of eligible
+# children. 13 CSR 40-2.310(13) sets the two- and three-person grants.
+- name: A partner counts an adopted adult child and denies parentage of the dependent
+  period: 2026-01
+  input: &home
+    people:
+      mother: &mother {age: 31, own_children_in_household: 1}
+      child: &child {age: 4, is_tax_unit_dependent: true}
+      partner: &excluded
+        <<: &partner {age: 30, own_children_in_household: 1}
+        mo_tanf_is_parent_of_dependent_child: false
+      adult: &adult {age: 20}
+    tax_units:
+      first: &first {members: [mother, child]}
+      second: &second {members: [partner]}
+      third: &third {members: [adult]}
+    spm_units:
+      unit: &unit {members: [mother, child, partner, adult]}
+    households:
+      home: &house {<<: *unit, state_code: MO}
+  # The ten-year gap hides the adoption from age inference. Mother + child = $234.
+  output: &two
+    mo_tanf: 234
+    mo_tanf_assistance_unit_size: 2
+    mo_tanf_is_assistance_unit_member: [true, true, false, false]
+
+- name: The excluded partner's wages do not reduce aid
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      partner: &earner {<<: *excluded, employment_income: 24_000}
+      adult: *adult
+  # None of $24,000 / 12 counts, leaving $234 for two.
+  output: *two
+
+- name: Without an answer both counts still indicate parents
+  period: 2026-01
+  input:
+    <<: *home
+    people: {mother: *mother, child: *child, partner: *partner, adult: *adult}
+  # Two presumed parents + child = $292.
+  output: &three
+    mo_tanf: 292
+    mo_tanf_assistance_unit_size: 3
+    mo_tanf_is_assistance_unit_member: [true, true, true, false]
+
+- name: Without an answer the presumed parent's wages count
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      partner: {<<: *partner, employment_income: 24_000}
+      adult: *adult
+  # $24,000 / 12 = $2,000 exceeds 1.85 x $846 = $1,565.10 for three.
+  output: {<<: *three, mo_tanf: 0}
+
+- name: A partner who confirms parentage stays in the unit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      child: *child
+      partner: {<<: *partner, mo_tanf_is_parent_of_dependent_child: true}
+      adult: *adult
+  # Both parents + child = $292.
+  output: *three
+
+- name: The mother's answer does not rule out a partner with no answer
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: &confirmed {<<: *mother, mo_tanf_is_parent_of_dependent_child: true}
+      child: *child
+      partner: *partner
+      adult: *adult
+  # The partner's default false still permits two parents + child = $292.
+  output: *three
+
+- name: An open second ID does not override the partner's answer
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: &named {<<: *confirmed, person_id: 1}
+      child: &linked {<<: *child, person_id: 2, parent_1_id: 1}
+      partner: &denied {<<: *excluded, person_id: 3}
+      adult: &fourth {<<: *adult, person_id: 4}
+  # Only the named mother and child receive aid, $234 for two.
+  output: *two
+
+- name: Two IDs identify the mother and an absent parent with explicit answers
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: *named
+      child: &both {<<: *linked, parent_2_id: 99}
+      partner: *denied
+      adult: *fourth
+  # The absent parent lives elsewhere, leaving two people at $234.
+  output: *two
+
+- name: Two IDs identify the mother and an absent parent without answers
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, person_id: 1}
+      child: *both
+      partner: {<<: *partner, person_id: 3}
+      adult: *fourth
+  # No open slot for the partner, so mother + child = $234.
+  output: *two
+
+- name: The answer overrides the count even without another child at home
+  period: 2026-01
+  input:
+    people: {mother: *mother, child: *child, partner: *excluded}
+    tax_units: {first: *first, second: *second}
+    spm_units:
+      unit: {members: [mother, child, partner]}
+    households:
+      home: {members: [mother, child, partner], state_code: MO}
+  # Only mother and child qualify for the two-person $234.
+  output: {<<: *two, mo_tanf_is_assistance_unit_member: [true, true, false]}
+
+- name: April precedes the first full month of the amendment
+  period: 2016-04
+  input: &earlier
+    <<: *home
+    people:
+      mother: {age: {2016: 31}, own_children_in_household: {2016: 1}}
+      child: {age: {2016: 4}, is_tax_unit_dependent: {2016: true}}
+      partner:
+        age: {2016: 30}
+        own_children_in_household: {2016: 1}
+        mo_tanf_is_parent_of_dependent_child: {2016: false}
+      adult: {age: {2016: 20}}
+    households:
+      home: {<<: *unit, state_code: {2016: MO}}
+  # Counts do not add the partner in April, leaving two at $234.
+  output: *two
+
+- name: May applies the count rule subject to the partner's answer
+  period: 2016-05
+  input: *earlier
+  # The April 30 amendment includes parents only, so two receive $234.
+  output: *two
+
+- name: Explicit answers apply only in their own homes
+  period: 2026-01
+  input:
+    people:
+      mother: *mother
+      child: *child
+      partner: *excluded
+      adult: *adult
+      m2: *mother
+      c2: *child
+      p2: *partner
+      a2: *adult
+      m3: *mother
+      c3: *child
+      p3: *earner
+      a3: *adult
+      m4: *mother
+      c4: *child
+    tax_units:
+      first: *first
+      second: *second
+      third: *third
+      t4: &t4 {members: [m2, c2]}
+      t5: &t5 {members: [p2]}
+      t6: &t6 {members: [a2]}
+      t7: &t7 {members: [m3, c3]}
+      t8: &t8 {members: [p3]}
+      t9: &t9 {members: [a3]}
+      t10: &t10 {members: [m4, c4]}
+    spm_units:
+      unit: *unit
+      u2: &u2 {members: [m2, c2, p2, a2]}
+      u3: &u3 {members: [m3, c3, p3, a3]}
+      u4: *t10
+    households:
+      home: *house
+      h2: &h2 {<<: *u2, state_code: MO}
+      h3: &h3 {<<: *u3, state_code: MO}
+      h4: &h4 {<<: *t10, state_code: MO}
+  # Only the unanswered partner joins. Sizes 2/3/2/2 pay $234/$292/$234/$234.
+  output:
+    mo_tanf: [234, 292, 234, 234]
+    mo_tanf_assistance_unit_size: [2, 3, 2, 2]
+    mo_tanf_is_assistance_unit_member: [
+      true, true, false, false,
+      true, true, true, false,
+      true, true, false, false,
+      true, true]
+
+- name: Reversing the homes preserves each family's grant
+  period: 2026-01
+  input:
+    people:
+      m4: *mother
+      c4: *child
+      m3: *mother
+      c3: *child
+      p3: *earner
+      a3: *adult
+      m2: *mother
+      c2: *child
+      p2: *partner
+      a2: *adult
+      mother: *mother
+      child: *child
+      partner: *excluded
+      adult: *adult
+    tax_units:
+      t10: *t10
+      t7: *t7
+      t8: *t8
+      t9: *t9
+      t4: *t4
+      t5: *t5
+      t6: *t6
+      first: *first
+      second: *second
+      third: *third
+    spm_units: {u4: *t10, u3: *u3, u2: *u2, unit: *unit}
+    households: {h4: *h4, h3: *h3, h2: *h2, home: *house}
+  # The third unit now has three people ($292). Each other pair gets $234.
+  output:
+    mo_tanf: [234, 234, 292, 234]
+    mo_tanf_assistance_unit_size: [2, 2, 3, 2]
+    mo_tanf_is_assistance_unit_member: [
+      true, true,
+      true, true, false, false,
+      true, true, true, false,
+      true, true, false, false]

@@ -1,0 +1,293 @@
+# DFS §906.B and §1101.F, Table II. In 2026 two people get at most
+# 6 * (847 + 882) = 10,374 and three get 6 * (902 + 939) = 11,046.
+- name: A younger sibling raises the grant while both workers keep their allowances.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+      child: {age: 10, person_id: 3, parent_1_id: 1}
+    spm_units:
+      unit: {members: [parent, pupil, child]}
+    households:
+      home: {members: [parent, pupil, child], state_code: WY}
+  output:
+    # 11,046 - 12 * (700 - 600 + 600 - 600).
+    wy_power: 9846.0000
+
+- name: The pupil earns a cent below the monthly allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7199.88}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 599.99 is fully covered. 10,374 - 12 * (700 - 600).
+    wy_power: 9174.0000
+
+- name: The pupil earns exactly the monthly allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 - 600 + 600 - 600).
+    wy_power: 9174.0000
+
+- name: The pupil earns a cent above the monthly allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200.12}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # January to June: 6 * (847 - 100.01) = 4,481.94. From July, section 1101(F)(7)
+    # rounds 882 - 100.01 = 781.99 down to 781, and 6 * 781 = 4,686.
+    wy_power: 9167.9400
+
+- name: The pupil earns a dollar above the monthly allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7212}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (100 + 1).
+    wy_power: 9162.0000
+
+- name: Two allowances bring the family below the grant ceiling.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 14400}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (100 + 1,200 - 600).
+    wy_power: 1974.0000
+
+- name: Counted wages still exceed both monthly grants.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 18000}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 100 + 1,500 - 600 = 1,000 exceeds both 847 and 882.
+    wy_power: 0.0000
+
+- name: Unmarried parents and their pupil each have a wage limit.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      other: {age: 40, person_id: 3, employment_income_before_lsr: 7200}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 6000}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [other, pupil]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [other]}
+      third: {members: [pupil]}
+    spm_units:
+      unit: {members: [parent, other, pupil]}
+    households:
+      home: {members: [parent, other, pupil], state_code: WY}
+  output:
+    # 11,046 - 12 * (1,800 - 600 - 600 - 500).
+    wy_power: 9846.0000
+
+- name: Married parents keep the flat couple allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      other: {age: 40, person_id: 3, employment_income_before_lsr: 0}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, parent_2_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+    tax_units:
+      joint: {members: [parent, other, pupil]}
+    marital_units:
+      couple: {members: [parent, other]}
+      single: {members: [pupil]}
+    spm_units:
+      unit: {members: [parent, other, pupil]}
+    households:
+      home: {members: [parent, other, pupil], state_code: WY}
+  output:
+    # §906.B.2: 11,046 - 12 * (1,300 - 1,200).
+    wy_power: 9846.0000
+
+- name: Only the pupil works.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 0}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 14400}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (1,200 - 600).
+    wy_power: 3174.0000
+
+- name: A part-time pupil of 16 shares the parent's allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 16, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 2400}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 + 200 - 600).
+    wy_power: 6774.0000
+
+- name: A full-time pupil of 16 has exempt wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 16, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 2400}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 - 600).
+    wy_power: 9174.0000
+
+- name: Omitting the parent link gives the same grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      pupil: {age: 18, person_id: 2, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 - 600 + 600 - 600).
+    wy_power: 9174.0000
+
+- name: Explicit eligibility limits the family to one allowance.
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8400, wy_power_individual_disregard_eligible: true}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200, wy_power_individual_disregard_eligible: false}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 * (700 + 600 - 600).
+    wy_power: 1974.0000
+
+- name: Each worker gets the June 2015 allowance.
+  period: 2015-06
+  input:
+    people:
+      parent: {age: {2015: 42}, person_id: {2015: 1}, employment_income_before_lsr: {2015: 3600}}
+      pupil: {age: {2015: 18}, person_id: {2015: 2}, parent_1_id: {2015: 1}, is_in_secondary_school: {2015: true}, employment_income_before_lsr: {2015: 3600}}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2015: WY}}
+  output:
+    # 597 - (300 - 200 + 300 - 200).
+    wy_power: 397.0000
+
+- name: Each worker gets the July 2015 allowance.
+  period: 2015-07
+  input:
+    people:
+      parent: {age: {2015: 42}, person_id: {2015: 1}, employment_income_before_lsr: {2015: 8400}}
+      pupil: {age: {2015: 18}, person_id: {2015: 2}, parent_1_id: {2015: 1}, is_in_secondary_school: {2015: true}, employment_income_before_lsr: {2015: 6000}}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2015: WY}}
+  output:
+    # 500 is fully covered. 613 - (700 - 600).
+    wy_power: 513.0000
+
+- name: Linked, unlinked and minor pupils in separate homes.
+  period: 2026
+  input:
+    people:
+      a: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      linked: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+      b: {age: 42, person_id: 3, employment_income_before_lsr: 8400}
+      unlinked: {age: 18, person_id: 4, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+      c: {age: 42, person_id: 5, employment_income_before_lsr: 8400}
+      minor: {age: 16, person_id: 6, parent_1_id: 5, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 2400}
+    tax_units:
+      first: {members: [a, linked]}
+      second: {members: [b, unlinked]}
+      third: {members: [c, minor]}
+    spm_units:
+      first: {members: [a, linked]}
+      second: {members: [b, unlinked]}
+      third: {members: [c, minor]}
+    households:
+      first: {members: [a, linked], state_code: WY}
+      second: {members: [b, unlinked], state_code: WY}
+      third: {members: [c, minor], state_code: WY}
+  output:
+    # At 18: 10,374 - 12 * 100 in both homes. At 16: 10,374 - 12 * (100 + 200).
+    wy_power: [9174.0000, 9174.0000, 6774.0000]
+
+- name: The same three homes in reverse order.
+  period: 2026
+  input:
+    people:
+      c: {age: 42, person_id: 5, employment_income_before_lsr: 8400}
+      minor: {age: 16, person_id: 6, parent_1_id: 5, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 2400}
+      b: {age: 42, person_id: 3, employment_income_before_lsr: 8400}
+      unlinked: {age: 18, person_id: 4, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+      a: {age: 42, person_id: 1, employment_income_before_lsr: 8400}
+      linked: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7200}
+    tax_units:
+      third: {members: [c, minor]}
+      second: {members: [b, unlinked]}
+      first: {members: [a, linked]}
+    spm_units:
+      third: {members: [c, minor]}
+      second: {members: [b, unlinked]}
+      first: {members: [a, linked]}
+    households:
+      third: {members: [c, minor], state_code: WY}
+      second: {members: [b, unlinked], state_code: WY}
+      first: {members: [a, linked], state_code: WY}
+  output:
+    # At 16: 10,374 - 12 * (100 + 200). At 18: 10,374 - 12 * 100 in both homes.
+    wy_power: [6774.0000, 9174.0000, 9174.0000]

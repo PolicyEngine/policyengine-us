@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class sstb_self_employment_income_before_lsr(Variable):
     value_type = float
     entity = Person
-    label = "SSTB self-employment income before labor supply responses"
+    label = "SSTB net profit after costs before labor supply responses"
     unit = USD
     documentation = (
         "SSTB self-employment non-farm income before labor supply responses."

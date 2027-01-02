@@ -1,0 +1,86 @@
+- name: Washington cash care caps apply separately at both ages and all hour boundaries
+  period: 2026-10
+  input:
+    people:
+      a: &worker {age: {2026: 30}, employment_income_before_lsr: {2026: 19_200}}
+      i: &infant {age: {2026: 1}, wa_cash_verified_care: 250, is_tax_unit_dependent: {2026: true}}
+      c: &child {<<: *infant, age: {2026: 2}}
+      a2: *worker
+      i2: *infant
+      c2: *child
+      a3: *worker
+      i3: *infant
+      c3: *child
+      a4: *worker
+      i4: *infant
+      c4: *child
+      a5: *worker
+      i5: *infant
+      c5: *child
+      a6: *worker
+      i6: *infant
+      c6: *child
+      a7: *worker
+      i7: {<<: *infant, wa_cash_verified_care: 20}
+      a8: {age: {2026: 30}}
+      i8: *infant
+      a9: *worker
+      i9: *infant
+    spm_units:
+      a: &approved {members: [a, i, c], wa_cash_approval_month: true, wa_cash_care_work_hours: 40}
+      b: {<<: *approved, members: [a2, i2, c2], wa_cash_care_work_hours: 41}
+      c: {<<: *approved, members: [a3, i3, c3], wa_cash_care_work_hours: 80}
+      d: {<<: *approved, members: [a4, i4, c4], wa_cash_care_work_hours: 81}
+      e: {<<: *approved, members: [a5, i5, c5], wa_cash_care_work_hours: 120}
+      f: {<<: *approved, members: [a6, i6, c6], wa_cash_care_work_hours: 121}
+      g: {<<: *approved, members: [a7, i7]}
+      h: {<<: *approved, members: [a8, i8]}
+      i: {members: [a9, i9], wa_cash_approval_month: true}
+    households:
+      a: {members: [a, i, c], state_code: {2026: WA}}
+      b: {members: [a2, i2, c2], state_code: {2026: WA}}
+      c: {members: [a3, i3, c3], state_code: {2026: WA}}
+      d: {members: [a4, i4, c4], state_code: {2026: WA}}
+      e: {members: [a5, i5, c5], state_code: {2026: WA}}
+      f: {members: [a6, i6, c6], state_code: {2026: WA}}
+      g: {members: [a7, i7], state_code: {2026: WA}}
+      h: {members: [a8, i8], state_code: {2026: WA}}
+      i: {members: [a9, i9], state_code: {2026: WA}}
+  output:
+    # ($1,600 - $500) / 2 = $550. Deduct $50 + $43.75,
+    # $100 + $87.50, $150 + $131.25 or $200 + $175.
+    # Actual cost, available earnings and unknown hours limit the last three.
+    wa_tanf_countable_income: [456.25, 362.5, 362.5, 268.75, 268.75, 175, 530, 0, 550]
+
+- name: Verified care in one full approval month across Washington cash programs
+  period: 2026
+  input:
+    people:
+      adult: &refugee {age: 32, immigration_status: REFUGEE, years_since_us_entry: 0, employment_income_before_lsr: 19_200}
+      child:
+        <<: *refugee
+        age: 1
+        employment_income_before_lsr: 0
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-10: 200}
+    spm_units:
+      family:
+        members: [adult, child]
+        wa_cash_approval_month: {2026-10: true}
+        wa_cash_care_work_hours: {2026-10: 121}
+        wa_show_all_cash_assistance_programs: {2026-10: true}
+    households:
+      home: {members: [adult, child], state_code: WA}
+  output:
+    # $570 - ($550 - $200) = $220 once. Eleven other months pay $20 each.
+    wa_tanf: 440
+    wa_tanf_countable_income:
+      2026-10: 350
+      2026-11: 550
+    wa_sfa_countable_income:
+      2026-10: 350
+    wa_sfa:
+      2026-10: 220
+    wa_rca:
+      2026-10: 220

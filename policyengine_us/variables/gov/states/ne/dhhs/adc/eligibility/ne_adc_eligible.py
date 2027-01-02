@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility._pregnancy import (
+    dependent_child,
+    qualifying_pregnancy,
+)
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
     monthly_qualification,
 )
@@ -12,6 +16,8 @@ class ne_adc_eligible(Variable):
     reference = (
         "https://dhhs.ne.gov/Pages/TANF.aspx",
         "https://nebraskalegislature.gov/laws/statutes.php?statute=43-504",
+        # 468 NAC 2-007
+        "https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=31",
         # PDF pages 1, 4 and 6
         "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=1",
     )
@@ -34,25 +40,14 @@ class ne_adc_eligible(Variable):
             & resources_eligible
         )
 
-    def formula_2015_07_01(spm_unit, period, parameters):
+    def formula_2015_01_01(spm_unit, period, parameters):
         members = spm_unit.members
-        p = parameters(period).gov
-        age = members("age_in_month", period)
-        is_student = members("is_in_secondary_school", period)
-        age_limits = p.hhs.tanf.cash.eligibility.age_limit
-        dependent_child = age < where(
-            is_student, age_limits.student, age_limits.non_student
-        )
-        pregnancy_month = members("current_pregnancy_month", period)
-        qualifying_pregnancy = members("is_pregnant", period.this_year) & (
-            pregnancy_month >= p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
-        )
+        child = dependent_child(members, period, parameters)
+        pregnancy = qualifying_pregnancy(members, period, parameters)
         immigration_eligible = monthly_qualification(
             members, period, parameters, grant=True
         )
-        has_qualifying_member = spm_unit.any(
-            immigration_eligible & (dependent_child | qualifying_pregnancy)
-        )
+        has_qualifying_member = spm_unit.any(immigration_eligible & (child | pregnancy))
         income_eligible = spm_unit("ne_adc_income_eligible", period)
         resources_eligible = spm_unit("ne_adc_resources_eligible", period)
         return has_qualifying_member & income_eligible & resources_eligible

@@ -173,3 +173,93 @@
     # below it and $10,000 above.
     co_ccap_eligible:
       2015-01: [true, false]
+
+- name: Monthly care cannot reverse an income closure, even without a separate approval.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_high: *parent_rise
+      child_high: &continuing
+        <<: *child_rise
+        co_ccap_child_has_authorized_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      parent_review: *parent_rise
+      child_review: *continuing
+      parent_below: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.20}}
+      child_below: *continuing
+      parent_at: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.32}}
+      child_at: *continuing
+      parent_above: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.44}}
+      child_above: *continuing
+      parent_care: *parent_rise
+      child_care: *continuing
+    spm_units:
+      high: {<<: *family_rise, members: &high [parent_high, child_high]}
+      reviewed: {<<: *family_review, members: &review [parent_review, child_review]}
+      below: {<<: *family_rise, members: &below [parent_below, child_below]}
+      at: {<<: *family_rise, members: &at [parent_at, child_at]}
+      above: {<<: *family_rise, members: &above [parent_above, child_above]}
+      care: {members: &care [parent_care, child_care]}
+    households:
+      high: {<<: *home_rise, members: *high}
+      reviewed: {<<: *home_rise, members: *review}
+      below: {<<: *home_rise, members: *below}
+      at: {<<: *home_rise, members: *at}
+      above: {<<: *home_rise, members: *above}
+      care: {<<: *home_rise, members: *care}
+  output:
+    # $6,800 and $6,683.62 exceed $6,683.61. Only the October review
+    # restores 3 x ($1,000 - $767). At or below, 9 x $245 + 3 x $250.
+    co_ccap_eligible:
+      2026-01: [false, false, true, true, false, false]
+      2026-10: [false, true, true, true, false, false]
+    co_child_care_subsidies: [0, 699, 2_955, 2_955, 0, 0]
+
+- name: The August 14 edition applies to authorized care from September 2023.
+  period: 2023
+  input:
+    people:
+      adult: {age: 35, employment_income: 120_000}
+      child:
+        age: 4
+        co_ccap_child_has_authorized_care: {2023-08: true, 2023-09: true}
+    households:
+      home: {members: [adult, child], state_code: CO}
+  output:
+    co_ccap_eligible: {2023-08: true, 2023-09: false}
+
+- name: One family's February application cannot start the other family's income history.
+  period: 2026
+  input:
+    people:
+      early: *parent_rise
+      early_child: *continuing
+      late: *parent_rise
+      late_child:
+        <<: *child_rise
+        co_ccap_child_has_authorized_care: {2026-10: true, 2026-11: true}
+    spm_units:
+      early_case:
+        members: &early [early, early_child]
+        co_ccap_is_in_entry_process: {2026-02: true, 2026-10: true}
+      late_case:
+        members: &late [late, late_child]
+    households:
+      early_home: {<<: *home_rise, members: *early}
+      late_home: {<<: *home_rise, members: *late}
+  output:
+    # $6,800 exceeds the entry limit but is below October's $6,992.69
+    # continuation limit. Only the first family had care before October.
+    co_ccap_eligible: {2026-10: [false, true], 2026-11: [false, true]}

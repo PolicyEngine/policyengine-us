@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def ar_main_income_tax(taxable_income, p):
@@ -87,3 +90,158 @@ def marginal_tax(rate_scale, income):
         upper = thresholds[i + 1] if i + 1 < len(thresholds) else np.inf
         tax += rate * np.clip(income - lower, 0, upper - lower)
     return tax
+
+
+def own_choice(tax_unit, period, parameters, name, formula):
+    """Each tax unit's own answer, or the formula's choice where it gave none.
+
+    Once one tax unit enters a choice, Core stores false for every other one in
+    the simulation. Those haven't answered, so the formula still chooses for them.
+    """
+    choice = tax_unit(name, period)
+    if not has_input_for_period(tax_unit.simulation, name, period):
+        return choice
+    answered = reported(tax_unit, name, period)
+    return where(answered, choice, formula(tax_unit, period, parameters))
+
+
+def low_income_table_income(tax_unit, period):
+    """Adjusted gross income of a return that uses the low income tax table.
+
+    Whoever uses the exemption for military or employment related retirement
+    income doesn't qualify for the table. A filer may leave the exemption out to
+    use the table, so the table reads income without it. A spouse's loss can make
+    the total negative; the tax base cannot be.
+    """
+    person = tax_unit.members
+    exemption = person(
+        "ar_capped_retirement_or_disability_benefits_exemption_person", period
+    )
+    # Add back only what was subtracted. Entered exemptions can leave it out.
+    subtracted = min_(exemption, max_(person("ar_exemptions", period), 0))
+    income = tax_unit.sum(person("ar_agi_joint", period)) + tax_unit.sum(subtracted)
+    return max_(income, 0)
+
+
+def lists_additional_tax_credit(period, parameters):
+    """Whether Arkansas has the additional tax credit, on its list from 2022."""
+    credits = parameters(period).gov.states.ar.tax.income.credits
+    # Early years have no list.
+    listed = getattr(credits, "non_refundable", None)
+    name = "ar_additional_tax_credit_for_qualified_individuals"
+    return listed is not None and name in listed
+
+
+def is_entered(tax_unit, period, names):
+    """Whether anyone in the simulation entered one of these amounts.
+
+    An entered credit is the same for every choice. Core then stores zero for
+    everyone who left it blank, so no choice may count on the credit.
+    """
+    simulation = tax_unit.simulation
+    return any(has_input_for_period(simulation, name, period) for name in names)
+
+
+def additional_tax_credit_is_entered(tax_unit, period):
+    name = "ar_additional_tax_credit_for_qualified_individuals"
+    names = [f"{name}_person", f"{name}_potential", name, "ar_non_refundable_credits"]
+    return is_entered(tax_unit, period, names)
+
+
+def joint_additional_tax_credit(tax_unit, period, parameters, income):
+    """Additional tax credit for qualified individuals at this joint net income."""
+    p = parameters(
+        period
+    ).gov.states.ar.tax.income.credits.additional_tax_credit_for_qualified_individuals
+    filing_status = tax_unit("filing_status", period)
+    joint = filing_status == filing_status.possible_values.JOINT
+    multiplier = where(joint, p.joint_multiplier, 1)
+    excess = max_(income - p.reduction.start, 0)
+    increments = np.ceil(excess / max_(p.reduction.increment, 1))
+    reduction = increments * p.reduction.amount
+    return max_(p.max_amount - reduction, 0) * multiplier
+
+
+def low_income_table_is_cheaper(tax_unit, period, parameters, regular, low):
+    """Compare tax after credits without reading the elected table's credits."""
+    credits = parameters(period).gov.states.ar.tax.income.credits
+    listed = getattr(credits, "non_refundable", None)
+    personal = "ar_personal_credits"
+    if listed is None or personal not in listed:
+        return regular > low
+
+    base, extra = personal_credits_by_table(tax_unit, period, parameters)
+    common = base + add(
+        tax_unit,
+        period,
+        ["ar_personal_credit_dependent", "ar_personal_credit_disabled_dependent"],
+    )
+    # In 2022-23 inflation relief comes first. Both tables are below its
+    # phaseout wherever the low income table is available.
+    if "ar_inflation_relief_credit" in listed[: listed.index(personal)]:
+        status = tax_unit("filing_status", period)
+        common = common + credits.inflationary_relief.max_amount[status]
+
+    regular_due = np.rint(max_(regular - common, 0) * 100)
+    low_due = np.rint(max_(low - common - extra, 0) * 100)
+    # When both bills are equal, take the table with less tax after the additional credit.
+    return (regular_due > low_due) | ((regular_due == low_due) & (regular > low))
+
+
+def personal_credits_by_table(tax_unit, period, parameters):
+    """Base credits and the extra 65 Special credits from waiving line 18."""
+    person = tax_unit.members
+    # Only head and spouse are eligible for the personal credit amounts
+    head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+    p = parameters(period).gov.states.ar.tax.income.credits.personal
+    aged = person("age", period) >= p.age_threshold
+    # Arkansas provides an additional "aged special" credit for people who
+    # do not receive retirement or disability benefit exemptions.
+    claims_pension_exemption = (
+        person("ar_retirement_or_disability_benefits_exemption_person", period) > 0
+    )
+    # Before 2018, military retirement was reported on the same line as
+    # pensions and claimed the same exemption.
+    p_retirement = parameters(
+        period
+    ).gov.states.ar.tax.income.exemptions.retirement_or_disability_benefits
+    claims_military_retirement_on_pension_line = (
+        person("ar_military_retirement_income_person", period) > 0
+    ) & (not p_retirement.military_retirement_fully_exempt)
+    receives_retirement_or_disability_exemption = (
+        claims_pension_exemption | claims_military_retirement_on_pension_line
+    )
+    aged_special = aged & ~receives_retirement_or_disability_exemption
+    # Blind filers get an additional personal tax credit amount
+    blind = person("is_blind", period)
+    # Deaf filers get an additional personal tax credit amount
+    deaf = person("is_deaf", period)
+    # surviving spouse and head of household filers receive an additional credit amount
+    filing_status = tax_unit("filing_status", period)
+    statuses = filing_status.possible_values
+    surviving_spouse = filing_status == statuses.SURVIVING_SPOUSE
+    hoh = filing_status == statuses.HEAD_OF_HOUSEHOLD
+    filing_status_eligible = surviving_spouse | hoh
+
+    personal_credit_count = tax_unit.sum(
+        head_or_spouse
+        * (
+            1
+            + aged.astype(int)
+            + blind.astype(int)
+            + deaf.astype(int)
+            + aged_special.astype(int)
+        )
+    ) + filing_status_eligible.astype(int)
+    extra = tax_unit.sum(
+        head_or_spouse & aged & receives_retirement_or_disability_exemption
+    )
+    names = [
+        "ar_personal_credits_base",
+        "ar_personal_credits_potential",
+        "ar_personal_credits",
+        "ar_non_refundable_credits",
+    ]
+    if is_entered(tax_unit, period, names):
+        extra = np.zeros_like(extra)
+    return personal_credit_count * p.amount.base, extra * p.amount.base

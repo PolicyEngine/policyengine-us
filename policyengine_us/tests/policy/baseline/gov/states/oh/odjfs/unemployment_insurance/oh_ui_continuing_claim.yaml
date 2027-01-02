@@ -1,0 +1,466 @@
+# ORC 4141.29(B) and 4141.30(D). $30,000 / 30 x 50% = $500 weekly.
+# The maximum for the entire benefit year is 26 x $500 = $13,000.
+
+# The waiting week was served. 10 x $500 = $5,000, below $13,000 - $3,000.
+- name: Continuing claim pays all ten weeks
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 5_000.0000
+
+# min(20 x $500, $13,000 - $9,000) = $4,000.
+- name: Prior payments reduce the balance but leave the full maximum unchanged
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 9_000
+    weeks_unemployed: 20
+  output:
+    oh_ui_maximum_benefit_amount: 13_000.0000
+    oh_ui: 4_000.0000
+
+# $13,000 - $13,000 = $0 remaining.
+- name: Claim exhausted before January
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 13_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 0.0000
+
+# min(5 x $500, $13,000 - $12,500) = $500.
+- name: Exactly one weekly payment remains
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 12_500
+    weeks_unemployed: 5
+  output:
+    oh_ui: 500.0000
+
+# $13,000 - $12,501 = $499, payable even though less than a full week.
+- name: Final payment uses the remaining dollars
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 12_501
+    weeks_unemployed: 5
+  output:
+    oh_ui: 499.0000
+
+# 1 x $500 = $500 because the waiting week was served last year.
+- name: First week in January is payable
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 500
+    weeks_unemployed: 1
+  output:
+    oh_ui: 500.0000
+
+# $500 - ($300 - 20% x $500) = $300. min(20 x $300, $13,000 - $9,000) = $4,000.
+- name: Partial payments share the same dollar maximum
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 9_000
+    oh_ui_gross_weekly_earnings: 300
+    weeks_unemployed: 20
+  output:
+    oh_ui: 4_000.0000
+
+# 0 x $500 = $0 despite the $10,000 balance.
+- name: No weeks claimed this year
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 0
+  output:
+    oh_ui: 0.0000
+
+# No payment establishes a served waiting week. (10 - 1) x $500 = $4,500.
+- name: Zero paid leaves waiting week in place
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    unemployment_insurance_benefits_already_paid: 0
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Missing payment defaults to -1. (10 - 1) x $500 = $4,500.
+- name: Earlier start without payment history
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: -180
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Missing start defaults to day 0. (10 - 1) x $500 = $4,500.
+- name: Payment without start day
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Day 1 falls in the current year. (10 - 1) x $500 = $4,500.
+- name: Payment on a claim starting after January 1
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 30_000
+    oh_ui_qualifying_weeks: 30
+    unemployment_insurance_benefit_year_start_day: 1
+    unemployment_insurance_benefits_already_paid: 3_000
+    weeks_unemployed: 10
+  output:
+    oh_ui: 4_500.0000
+
+# Continuing claim gets 10 x $500 = $5,000. New claim gets 9 x $500 = $4,500.
+- name: Continuing claimant first in separate households
+  period: 2027
+  input:
+    people:
+      continuing:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_benefits_already_paid: 3_000
+        weeks_unemployed: 10
+      new:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        weeks_unemployed: 10
+    tax_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    spm_units:
+      first: {members: [continuing]}
+      second: {members: [new]}
+    households:
+      first: {members: [continuing], state_code: OH}
+      second: {members: [new], state_code: OH}
+  output:
+    people:
+      continuing:
+        oh_ui: 5_000.0000
+      new:
+        oh_ui: 4_500.0000
+
+# New claim gets 9 x $500 = $4,500. Continuing claim gets 10 x $500 = $5,000.
+- name: Continuing claimant second in separate households
+  period: 2027
+  input:
+    people:
+      new:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        weeks_unemployed: 10
+      continuing:
+        age: 35
+        oh_ui_base_period_wages: 30_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_benefits_already_paid: 3_000
+        weeks_unemployed: 10
+    tax_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    spm_units:
+      first: {members: [new]}
+      second: {members: [continuing]}
+    households:
+      first: {members: [new], state_code: OH}
+      second: {members: [continuing], state_code: OH}
+  output:
+    people:
+      new:
+        oh_ui: 4_500.0000
+      continuing:
+        oh_ui: 5_000.0000
+
+# The cases below join the two rules: the maximums of the day the claim starts
+# (ORC 4141.30(B)(3)) and one waiting week and one maximum in dollars for the
+# benefit year. In 2027, -180 is July 5, 2026 and -194 is June 21, 2026. In
+# 2026, -193 is June 22, 2025. $60,000 / 30 = $2,000 a week, and half of it is
+# above every maximum.
+
+- name: A claim from July 2026 keeps the 2026 maximum and has one waiting week
+  period: 2027
+  input:
+    state_code: [OH, OH, OH]
+    oh_ui_base_period_wages: [60_000, 60_000, 60_000]
+    oh_ui_qualifying_weeks: [30, 30, 30]
+    unemployment_insurance_benefit_year_start_day: [-180, -180, -180]
+    unemployment_insurance_benefits_already_paid: [624, 624, 624]
+    weeks_unemployed: [21, 25, 26]
+  output:
+    # 21 x $624. The maximum is 26 x $624 = $16,224, so $15,600 is left, which
+    # 25 weeks use up.
+    oh_ui: [13_104, 15_600, 15_600]
+
+- name: Claims from December 20 and December 27 of 2026 and a claim without a day
+  period: 2027
+  input:
+    state_code: [OH, OH, OH]
+    oh_ui_base_period_wages: [60_000, 60_000, 60_000]
+    oh_ui_qualifying_weeks: [30, 30, 30]
+    unemployment_insurance_benefit_year_start_day: [-12, -5, 0]
+    weeks_unemployed: [10, 10, 10]
+  output:
+    # Nothing was paid, so each has a waiting week: 9 x $624, then 9 x $648.
+    oh_ui: [5_616, 5_832, 5_832]
+
+- name: Claims from June 2025 in 2026, without other pay and with part-time pay
+  period: 2026
+  input:
+    state_code: [OH, OH]
+    oh_ui_base_period_wages: [57_600, 33_600]
+    oh_ui_qualifying_weeks: [36, 21]
+    unemployment_insurance_benefit_year_start_day: [-193, -193]
+    unemployment_insurance_benefits_already_paid: [600, 9_000]
+    oh_ui_gross_weekly_earnings: [0, 300]
+    weeks_unemployed: [25, 10]
+  output:
+    # $1,600 a week each, and half of it is above the 2025 maximum of $600.
+    # 25 x $600, and 26 x $600 - $600 = $15,000 is left.
+    # $600 x 1.2 - $300 = $420 a week, but 21 x $600 - $9,000 = $3,600 is left.
+    oh_ui: [15_000, 3_600]
+
+- name: Claims from 2026 with part-time pay, one payment left and too much pay
+  period: 2027
+  input:
+    state_code: [OH, OH, OH]
+    oh_ui_base_period_wages: [57_600, 60_000, 60_000]
+    oh_ui_qualifying_weeks: [36, 30, 30]
+    oh_ui_dependents_count: [0, 3, 3]
+    unemployment_insurance_benefit_year_start_day: [-180, -194, -194]
+    unemployment_insurance_benefits_already_paid: [624, 21_050, 842]
+    oh_ui_gross_weekly_earnings: [312, 0, 842]
+    weeks_unemployed: [23, 2, 12]
+  output:
+    # $624 x 1.2 - $312 = $436.80, rounded down: 23 x $436.
+    # Three dependents: 26 x $842 - $21,050 = $842.
+    # Pay of $842 isn't below the weekly benefit of $842.
+    oh_ui: [10_028, 842, 0]
+
+- name: A child who turns 18 in the year after the claim began still counts
+  period: 2028
+  input:
+    people:
+      parent:
+        age: 45
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -202
+        unemployment_insurance_benefits_already_paid: 16_848
+        weeks_unemployed: 6
+      child: {age: 18, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # The claim began June 13, 2027, when the child was at most 17. One dependent:
+    # 26 x $786 - $16,848 = $3,588, less than 6 x $786.
+    oh_ui: [3_588, 0]
+
+- name: A child who turned 18 in the year the claim began doesn't count
+  period: 2028
+  input:
+    people:
+      parent:
+        age: 45
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -202
+        unemployment_insurance_benefits_already_paid: 16_848
+        weeks_unemployed: 6
+      child: {age: 19, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # No dependent: 26 x $648 - $16,848 = $0. The entries don't show whether the
+    # birthday came before June 13.
+    oh_ui: [0, 0]
+
+- name: A continuing claim beside a new claim, each with a child who turns 18
+  period: 2027
+  input:
+    people:
+      continuing: &continuing
+        age: 45
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 30
+        unemployment_insurance_benefit_year_start_day: -194
+        unemployment_insurance_benefits_already_paid: 16_654
+        weeks_unemployed: 6
+      child_1: &child {age: 18, is_tax_unit_dependent: true}
+      new: &new
+        age: 45
+        oh_ui_base_period_wages: 60_000
+        oh_ui_qualifying_weeks: 30
+        weeks_unemployed: 6
+      child_2: *child
+    tax_units:
+      first: {members: [continuing, child_1]}
+      second: {members: [new, child_2]}
+    households:
+      first: {members: [continuing, child_1], state_code: OH}
+      second: {members: [new, child_2], state_code: OH}
+  output:
+    people:
+      # One dependent: 26 x $757 - $16,654 = $3,028, less than 6 x $757.
+      continuing: {oh_ui: 3_028}
+      # No dependent, and a waiting week: 5 x $648.
+      new: {oh_ui: 3_240}
+
+- name: The same two claims in reverse order
+  period: 2027
+  input:
+    people:
+      new: *new
+      child_2: *child
+      continuing: *continuing
+      child_1: *child
+    tax_units:
+      second: {members: [new, child_2]}
+      first: {members: [continuing, child_1]}
+    households:
+      second: {members: [new, child_2], state_code: OH}
+      first: {members: [continuing, child_1], state_code: OH}
+  output:
+    people:
+      new: {oh_ui: 3_240}
+      continuing: {oh_ui: 3_028}
+
+# ORC 4141.30(E)(3): only one spouse may have more than the class A maximum.
+# $36,400 / 26 = $1,400 and $33,280 / 26 = $1,280, half is $700 and $640.
+- name: Spouses with claims from December 20 beside spouses with claims from December 27
+  period: 2027
+  input:
+    people:
+      a1: &a1
+        age: 40
+        employment_income: 36_400
+        oh_ui_base_period_wages: 36_400
+        oh_ui_qualifying_weeks: 26
+        unemployment_insurance_benefit_year_start_day: -12
+        weeks_unemployed: 10
+      a2: &a2
+        age: 40
+        employment_income: 33_280
+        oh_ui_base_period_wages: 33_280
+        oh_ui_qualifying_weeks: 26
+        unemployment_insurance_benefit_year_start_day: -12
+        weeks_unemployed: 10
+      a3: &a3 {age: 7}
+      b1: &b1
+        age: 40
+        employment_income: 36_400
+        oh_ui_base_period_wages: 36_400
+        oh_ui_qualifying_weeks: 26
+        unemployment_insurance_benefit_year_start_day: -5
+        weeks_unemployed: 10
+      b2: &b2
+        age: 40
+        employment_income: 33_280
+        oh_ui_base_period_wages: 33_280
+        oh_ui_qualifying_weeks: 26
+        unemployment_insurance_benefit_year_start_day: -5
+        weeks_unemployed: 10
+      b3: &b3 {age: 7}
+    marital_units:
+      a: {members: [a1, a2]}
+      a_child: {members: [a3]}
+      b: {members: [b1, b2]}
+      b_child: {members: [b3]}
+    tax_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+    households:
+      a: {members: [a1, a2, a3], state_code: OH}
+      b: {members: [b1, b2, b3], state_code: OH}
+  output:
+    people:
+      # Both halves are above $624, so the child counts for the first spouse only:
+      # 9 x $700 and 9 x $624.
+      a1: {oh_ui_dependents_count: 1, oh_ui: 6_300}
+      a2: {oh_ui_dependents_count: 0, oh_ui: 5_616}
+      # $640 isn't above $648, so the second spouse needs no dependent: 9 x $640.
+      b1: {oh_ui_dependents_count: 1, oh_ui: 6_300}
+      b2: {oh_ui_dependents_count: 1, oh_ui: 5_760}
+
+- name: The same two couples in reverse order
+  period: 2027
+  input:
+    people:
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      a1: *a1
+      a2: *a2
+      a3: *a3
+    marital_units:
+      b: {members: [b1, b2]}
+      b_child: {members: [b3]}
+      a: {members: [a1, a2]}
+      a_child: {members: [a3]}
+    tax_units:
+      b: {members: [b1, b2, b3]}
+      a: {members: [a1, a2, a3]}
+    households:
+      b: {members: [b1, b2, b3], state_code: OH}
+      a: {members: [a1, a2, a3], state_code: OH}
+  output:
+    people:
+      b1: {oh_ui_dependents_count: 1, oh_ui: 6_300}
+      b2: {oh_ui_dependents_count: 1, oh_ui: 5_760}
+      a1: {oh_ui_dependents_count: 1, oh_ui: 6_300}
+      a2: {oh_ui_dependents_count: 0, oh_ui: 5_616}

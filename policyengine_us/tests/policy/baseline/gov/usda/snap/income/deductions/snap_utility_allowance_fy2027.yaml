@@ -1,7 +1,8 @@
 # Allowances that states published for fiscal year 2027 (October 1, 2026 to
-# September 30, 2027). North Carolina's limited allowances and North Dakota's
-# amounts match the June CPI-U projections (333.952 / 322.561), rounded to the
-# dollar. Each other case has at least one published amount that differs.
+# September 30, 2027). North Carolina's limited allowances and the amounts of
+# Florida, New Hampshire and North Dakota match the June CPI-U projections
+# (333.952 / 322.561), rounded to the dollar. Each other case has at least one
+# published amount that differs.
 # Every household's allowance type is given, so these cases test amounts, not
 # which allowance a household gets.
 
@@ -47,6 +48,19 @@
     snap_utility_allowance:
       2026-09: [384, 348]
       2026-10: [397, 360]
+
+- name: Florida publishes the projected amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [FL, FL, FL]
+    phone_expense: [0, 0, 600]
+  output:
+    # Appendix A-1: https://ffic.myflfamilies.com/manual/essfiles/31176.pdf#page=1
+    snap_utility_allowance:
+      2026-09: [430, 348, 56]
+      2026-10: [445, 360, 58]
 
 - name: Illinois publishes $472 for the limited allowance and $80 for one utility
   period: 2026
@@ -130,6 +144,35 @@
     snap_utility_allowance:
       2026-09: [799, 267, 116]
       2026-10: [826, 276, 121]
+
+- name: New Hampshire publishes the projected amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA, IUA]
+    snap_utility_region_str: [NH, NH, NH, NH]
+    pre_subsidy_electricity_expense: [0, 0, 0, 600]
+    phone_expense: [0, 0, 600, 0]
+  output:
+    # He-W 700, Appendix B: https://gc.nh.gov/rules/state_agencies/he-w700.html
+    snap_utility_allowance:
+      2026-09: [1_018, 373, 39, 217]
+      2026-10: [1_054, 386, 40, 225]
+
+- name: New Jersey publishes $934 for heating, less than the year before
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: SUA
+    snap_utility_region_str: NJ
+  output:
+    # Medicaid Communication 26-07 gives the amount that the Division of Family
+    # Development set for SNAP from October 1, 2026:
+    # https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-07%20Post-Eligibility%20Treatment%20of%20Income%20-%202026%20Adjusted%20Utillity%20Allowance.pdf#page=1
+    # Projected: $1,012.
+    snap_utility_allowance:
+      2026-09: 977
+      2026-10: 934
 
 - name: North Carolina publishes heating allowances by household size
   period: 2026

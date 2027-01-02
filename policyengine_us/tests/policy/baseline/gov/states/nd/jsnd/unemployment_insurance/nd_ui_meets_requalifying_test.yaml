@@ -9089,3 +9089,832 @@
       - 9_780
       - 9_780
     nd_ui: [0, 4_410, 0, 4_410, 0, 4_410, 0, 4_410]
+
+- name: Case 57, 1.5 x the highest quarter to the cent on wages left above $131,072.
+  period: 2026
+  input:
+    people:
+      a_half_cent_short_unpaid:
+        nd_ui_high_quarter_wages: 101_000.01
+        nd_ui_second_high_quarter_wages: 50_000
+        nd_ui_base_period_wages: 151_000.01
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.01
+        nd_ui_second_high_quarter_wages_after_removal: 50_000
+        nd_ui_base_period_wages_after_removal: 150_000.01
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      at_unpaid:
+        nd_ui_high_quarter_wages: 101_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 151_000.21
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.14
+        nd_ui_second_high_quarter_wages_after_removal: 50_000.07
+        nd_ui_base_period_wages_after_removal: 150_000.21
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      at_1_5_million_unpaid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.01
+        nd_ui_base_period_wages: 1_501_000.03
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.01
+        nd_ui_base_period_wages_after_removal: 1_500_000.03
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      below_1_5_million_unpaid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000
+        nd_ui_base_period_wages: 1_501_000.02
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000
+        nd_ui_base_period_wages_after_removal: 1_500_000.02
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      above_1_5_million_unpaid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.02
+        nd_ui_base_period_wages: 1_501_000.04
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.02
+        nd_ui_base_period_wages_after_removal: 1_500_000.04
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+      a_half_cent_short_both:
+        nd_ui_high_quarter_wages: 101_000.01
+        nd_ui_second_high_quarter_wages: 50_000
+        nd_ui_base_period_wages: 151_000.01
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.01
+        nd_ui_second_high_quarter_wages_after_removal: 50_000
+        nd_ui_base_period_wages_after_removal: 150_000.01
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      at_both:
+        nd_ui_high_quarter_wages: 101_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 151_000.21
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.14
+        nd_ui_second_high_quarter_wages_after_removal: 50_000.07
+        nd_ui_base_period_wages_after_removal: 150_000.21
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      at_1_5_million_both:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.01
+        nd_ui_base_period_wages: 1_501_000.03
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.01
+        nd_ui_base_period_wages_after_removal: 1_500_000.03
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      below_1_5_million_both:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000
+        nd_ui_base_period_wages: 1_501_000.02
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000
+        nd_ui_base_period_wages_after_removal: 1_500_000.02
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      above_1_5_million_both:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.02
+        nd_ui_base_period_wages: 1_501_000.04
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.02
+        nd_ui_base_period_wages_after_removal: 1_500_000.04
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+      a_half_cent_short_paid:
+        nd_ui_high_quarter_wages: 101_000.01
+        nd_ui_second_high_quarter_wages: 50_000
+        nd_ui_base_period_wages: 151_000.01
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.01
+        nd_ui_second_high_quarter_wages_after_removal: 50_000
+        nd_ui_base_period_wages_after_removal: 150_000.01
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+      at_paid:
+        nd_ui_high_quarter_wages: 101_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 151_000.21
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.14
+        nd_ui_second_high_quarter_wages_after_removal: 50_000.07
+        nd_ui_base_period_wages_after_removal: 150_000.21
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+      at_1_5_million_paid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.01
+        nd_ui_base_period_wages: 1_501_000.03
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.01
+        nd_ui_base_period_wages_after_removal: 1_500_000.03
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+      below_1_5_million_paid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000
+        nd_ui_base_period_wages: 1_501_000.02
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000
+        nd_ui_base_period_wages_after_removal: 1_500_000.02
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+      above_1_5_million_paid:
+        nd_ui_high_quarter_wages: 1_001_000.02
+        nd_ui_second_high_quarter_wages: 500_000.02
+        nd_ui_base_period_wages: 1_501_000.04
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 1_000_000.02
+        nd_ui_second_high_quarter_wages_after_removal: 500_000.02
+        nd_ui_base_period_wages_after_removal: 1_500_000.04
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members:
+          - a_half_cent_short_unpaid
+          - at_unpaid
+          - at_1_5_million_unpaid
+          - below_1_5_million_unpaid
+          - above_1_5_million_unpaid
+          - a_half_cent_short_both
+          - at_both
+          - at_1_5_million_both
+          - below_1_5_million_both
+          - above_1_5_million_both
+          - a_half_cent_short_paid
+          - at_paid
+          - at_1_5_million_paid
+          - below_1_5_million_paid
+          - above_1_5_million_paid
+        state_code: ND
+  output:
+    # Late commissions in October-December 2024 and January 2025 for work done by
+    # September 2024 are kept. Another 1,000 was earned in October 2024 and is lost.
+    # Only 100 was earned since, in October 2025, below 8,150. First claimant: 1.5 x
+    # 100,000.01 = 150,000.015, half a cent more than the 150,000.01 left, so nothing.
+    # Second: 1.5 x 100,000.14 = 150,000.21, exactly what is left: 12 weeks, held to
+    # 815, and 9 x 815 = 7,335. In single precision the two totals would read as
+    # 150,000.02 and 150,000.20, and both answers would turn around. The last three have
+    # 1,000,000.02 and 500,000.01, 500,000.00 or 500,000.02: 1.5 x 1,000,000.02 =
+    # 1,500,000.03 is met by the first and third.
+    nd_ui_meets_requalifying_test:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    nd_ui_monetarily_eligible:
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+    nd_ui_weekly_benefit_amount:
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+      - 815
+    nd_ui_max_weeks: [0, 12, 12, 0, 12, 0, 12, 12, 0, 12, 0, 12, 12, 0, 12]
+    nd_ui_weekly_payable:
+      - 0
+      - 815
+      - 815
+      - 0
+      - 815
+      - 0
+      - 815
+      - 815
+      - 0
+      - 815
+      - 0
+      - 815
+      - 815
+      - 0
+      - 815
+    nd_ui:
+      - 0
+      - 7_335
+      - 7_335
+      - 0
+      - 7_335
+      - 0
+      - 7_335
+      - 7_335
+      - 0
+      - 7_335
+      - 0
+      - 7_335
+      - 7_335
+      - 0
+      - 7_335
+
+- name: Case 58, a total left that is the full total settles any other figure left blank.
+  period: 2026
+  input:
+    people:
+      all_entered:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      high_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      second_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      third_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      count_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      four_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_base_period_wages_after_removal: 24_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      dollar_less_entered:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 23_999
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      dollar_less_third_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_base_period_wages_after_removal: 23_999
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      dollar_less_count_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_base_period_wages_after_removal: 23_999
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      dollar_less_four_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_base_period_wages_after_removal: 23_999
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      other_second:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 7_000
+        nd_ui_base_period_wages_after_removal: 24_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      total_blank:
+        nd_ui_high_quarter_wages: 10_000
+        nd_ui_second_high_quarter_wages: 8_000
+        nd_ui_third_high_quarter_wages: 4_000
+        nd_ui_base_period_wages: 24_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 10_000
+        nd_ui_second_high_quarter_wages_after_removal: 8_000
+        nd_ui_third_high_quarter_wages_after_removal: 4_000
+        nd_ui_quarters_with_wages_after_removal: 4
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - all_entered
+          - high_blank
+          - second_blank
+          - third_blank
+          - count_blank
+          - four_blank
+          - dollar_less_entered
+          - dollar_less_third_blank
+          - dollar_less_count_blank
+          - dollar_less_four_blank
+          - other_second
+          - total_blank
+        state_code: ND
+  output:
+    # (10,000 + 8,000 + 4,000 / 2) / 65 = 307.69, so 307, and 100 is below 10 x 307. The
+    # first six lose nothing: 24,000 of 24,000 is left, so the quarters are the same
+    # four. 24,000 is above 1.5 x 10,000, and nine of the ten weeks are paid: 9 x 307 =
+    # 2,763. The seventh lost a dollar of the lowest quarter and entered what is left:
+    # the same 307. With a dollar lost and a figure blank, the model does not work out
+    # what is left, even where it could, and the claim gets nothing. Nor does it with
+    # 7,000 as the second quarter of the same total, which would leave more in the
+    # lowest quarter than was there, or with no total.
+    nd_ui_meets_requalifying_test:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    nd_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - false
+      - false
+      - false
+      - false
+      - false
+    nd_ui: [2_763, 2_763, 2_763, 2_763, 2_763, 2_763, 2_763, 0, 0, 0, 0, 0]
+
+- name: Case 59, a total left that is a cent short does not settle a blank figure.
+  period: 2026
+  input:
+    people:
+      all_entered:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_second_high_quarter_wages_after_removal: 29_999.99
+        nd_ui_base_period_wages_after_removal: 89_999.99
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      count_blank:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_second_high_quarter_wages_after_removal: 29_999.99
+        nd_ui_base_period_wages_after_removal: 89_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      second_blank:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_base_period_wages_after_removal: 89_999.99
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      only_the_total:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_base_period_wages_after_removal: 89_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      lost_from_the_high_quarter:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 59_999.99
+        nd_ui_second_high_quarter_wages_after_removal: 30_000
+        nd_ui_base_period_wages_after_removal: 89_999.99
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_count_blank:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_second_high_quarter_wages_after_removal: 30_000
+        nd_ui_base_period_wages_after_removal: 90_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_only_the_total:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0
+        nd_ui_base_period_wages: 90_000
+        nd_ui_quarters_with_wages: 2
+        nd_ui_base_period_wages_after_removal: 90_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - all_entered
+          - count_blank
+          - second_blank
+          - only_the_total
+          - lost_from_the_high_quarter
+          - nothing_lost_count_blank
+          - nothing_lost_only_the_total
+        state_code: ND
+  output:
+    # 1.5 x 60,000 = 90,000 is needed. The first four have 89,999.99 left, and the
+    # entries of the first three show that the highest quarter is still 60,000: a cent
+    # short, so nothing. The fourth enters only the total, which does not say which
+    # quarter lost the cent. The fifth lost it from the highest quarter: 1.5 x 59,999.99
+    # = 89,999.985 is met. The weekly amount is held to 815, and 9 x 815 = 7,335. The
+    # last two lost nothing, so the blank figures are those of the full record.
+    nd_ui_meets_requalifying_test: [false, false, false, false, false, false, false]
+    nd_ui_monetarily_eligible: [false, false, false, false, true, true, true]
+    nd_ui: [0, 0, 0, 0, 7_335, 7_335, 7_335]
+
+- name: Case 60, a quarter of a few cents that is lost does not come back.
+  period: 2026
+  input:
+    people:
+      cent:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0.01
+        nd_ui_base_period_wages: 90_000.01
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_second_high_quarter_wages_after_removal: 30_000
+        nd_ui_third_high_quarter_wages_after_removal: 0
+        nd_ui_base_period_wages_after_removal: 90_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      ten_cents:
+        nd_ui_high_quarter_wages: 1_000_000
+        nd_ui_second_high_quarter_wages: 500_000
+        nd_ui_third_high_quarter_wages: 0.1
+        nd_ui_base_period_wages: 1_500_000.1
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 1_000_000
+        nd_ui_second_high_quarter_wages_after_removal: 500_000
+        nd_ui_third_high_quarter_wages_after_removal: 0
+        nd_ui_base_period_wages_after_removal: 1_500_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_blank:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 150_000.21
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.14
+        nd_ui_second_high_quarter_wages_after_removal: 50_000.07
+        nd_ui_base_period_wages_after_removal: 150_000.21
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - cent
+          - ten_cents
+          - nothing_lost_blank
+        state_code: ND
+  output:
+    # The third quarter of the first two is lost, so its zero is not a blank. 1.5 x
+    # 60,000 = 90,000 and 1.5 x 1,000,000 = 1,500,000 are met exactly. The last lost
+    # nothing and left the number of quarters blank: 1.5 x 100,000.14 = 150,000.21,
+    # exactly the total. Each is paid 9 x 815 = 7,335.
+    nd_ui_meets_requalifying_test: [false, false, false]
+    nd_ui_monetarily_eligible: [true, true, true]
+    nd_ui: [7_335, 7_335, 7_335]
+
+- name: Case 61, first claims at 1.5 x the highest quarter above $131,072.
+  period: 2026
+  input:
+    people:
+      at:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 150_000.21
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      below:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.06
+        nd_ui_base_period_wages: 150_000.2
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      half_a_cent_short:
+        nd_ui_high_quarter_wages: 100_000.01
+        nd_ui_second_high_quarter_wages: 50_000
+        nd_ui_base_period_wages: 150_000.01
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members:
+          - at
+          - below
+          - half_a_cent_short
+        state_code: ND
+  output:
+    # All the wages count to the cent too. 1.5 x 100,000.14 = 150,000.21: met by the
+    # first and a cent too much for the second. 1.5 x 100,000.01 = 150,000.015 is half a
+    # cent more than the third has. 9 x 815 = 7,335.
+    nd_ui_meets_requalifying_test: [true, true, true]
+    nd_ui_monetarily_eligible: [true, false, false]
+    nd_ui: [7_335, 0, 0]
+
+- name: Case 62, a lost quarter with one cent and a blank figure when wages carry into 2027.
+  period: 2027
+  input:
+    people:
+      quarter_lost:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0
+        nd_ui_base_period_wages_after_removal:
+          2026: 31_999.99
+        nd_ui_quarters_with_wages_after_removal:
+          2026: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_count_blank:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0.01
+        nd_ui_base_period_wages_after_removal:
+          2026: 32_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      cent_lost_count_blank:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0
+        nd_ui_base_period_wages_after_removal:
+          2026: 31_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - quarter_lost
+          - nothing_lost_count_blank
+          - cent_lost_count_blank
+        state_code:
+          2026: ND
+          2027: ND
+  output:
+    # The wages are entered for 2026 only and grow with incomes in 2027, both records
+    # alike. 20,000 and 11,999.99 become about 20,623 and 12,374, and (20,623 + 12,374) /
+    # 65 = 507.6, so 507. The first lost the quarter of a cent and has two quarters left.
+    # The second lost nothing, so the number of quarters is that of the full record. Each
+    # is paid 9 x 507 = 4,563. The last lost a cent and left the number blank: nothing.
+    nd_ui_monetarily_eligible: [true, true, false]
+    nd_ui_weekly_benefit_amount: [507, 507, 507]
+    nd_ui: [4_563, 4_563, 0]

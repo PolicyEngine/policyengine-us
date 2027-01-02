@@ -1,14 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+)
 
 
 def _with_registration_fee(spm_unit, subsidy, period):
-    # A registration payment applies only in the month it was entered
-    # (Minnesota CCAP Policy Manual section 9.3.6).
-    fee_name = "mn_ccap_registration_fee"
-    registration_fee = spm_unit(fee_name, period)
-    if has_input_for_period(spm_unit.simulation, fee_name, period):
-        return subsidy + registration_fee
-    return subsidy
+    # The payment variable handles the month of the charge and the fee limits.
+    return subsidy + spm_unit("mn_ccap_registration_fee_paid", period)
 
 
 class mn_ccap(Variable):
@@ -46,6 +47,19 @@ class mn_ccap(Variable):
         # Itemized bills are part of the annual expense. Preserve the
         # monthly split where possible. Where a bill exceeds its month's
         # share, reduce the other months' unused shares proportionally.
+        # The annual expense also holds the cost of a sibling's care
+        # elsewhere. Yearly costs entered by child show it. With only a
+        # total, a sibling with days or hours of care can have a part of it.
+        # Core stores 0 weekly hours once somebody else's are entered.
+        costs = person("pre_subsidy_childcare_expenses", period.this_year)
+        itemizes = itemizes_childcare_charges(spm_unit, period.this_year)
+        schedule = [
+            "childcare_hours_per_week",
+            "childcare_days_per_week",
+            "childcare_hours_per_day",
+            "childcare_attending_days_per_month",
+        ]
+        has_schedule = add(person, period.this_year, schedule) > 0
         total_charges = 0
         total_unused = 0
         unused = 0
@@ -53,11 +67,33 @@ class mn_ccap(Variable):
             bills = person("mn_ccap_childcare_charge", month)
             charges = spm_unit.sum(max_(bills, 0))
             total_charges += charges
-            # A zero bill also settles a child's charge. Keep the usual
-            # share for months with no eligible child or any missing bill.
+            # A zero rate alone can mean missing hours. Exclude only a
+            # child with all three no-care entries for this provider month.
             eligible = person("mn_ccap_eligible_child", month)
-            fully_billed = spm_unit.any(eligible) & ~spm_unit.any(
-                eligible & (bills < 0)
+            outside_care = person("mn_ccap_max_rate", month) == 0
+            for name in (
+                "mn_ccap_provider_attending_days_per_month",
+                "mn_ccap_provider_hours_per_week",
+                "mn_ccap_provider_hours_per_day",
+            ):
+                outside_care &= reported(person, name, month) & (
+                    person(name, month) == 0
+                )
+            # If everyone is outside care, all eligible children still
+            # need explicit bills to settle the month. A zero bill counts.
+            needs_bill = eligible & ~outside_care
+            missing_bill = bills < 0
+            pays_elsewhere = where(
+                itemizes,
+                annual_expenses - spm_unit.sum(needs_bill * costs) > 0.5,
+                spm_unit.any(eligible & outside_care & has_schedule),
+            )
+            fully_billed = (
+                spm_unit.any(eligible) & ~spm_unit.any(eligible & missing_bill)
+            ) | (
+                spm_unit.any(needs_bill)
+                & ~spm_unit.any(needs_bill & missing_bill)
+                & ~pays_elsewhere
             )
             share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
             total_unused += share

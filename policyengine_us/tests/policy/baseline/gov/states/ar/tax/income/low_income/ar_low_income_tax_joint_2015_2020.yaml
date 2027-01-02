@@ -1,5 +1,5 @@
 # DFA Low Income Tax Tables for 2015-2020. PolicyEngine previously used the 2021
-# tables for these years (backdate_parameters), which have higher zero-tax
+# tables for these years (first_parameter_instant), which have higher zero-tax
 # ceilings and higher tops.
 
 - name: AR 2015 low income tax tables at the zero-tax ceiling, the first taxed row and the top row

@@ -1,0 +1,479 @@
+# 24 CFR 5.603(b) and 5.611(a)(4). Annual amounts in dollars.
+# TTP is 30% of adjusted income. Aid is rent ($10,800) less TTP.
+- name: A family bill for a 14-year-old does not qualify.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &single
+    people:
+      parent: &parent
+        age: 35
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 30
+        pre_subsidy_rent: 10_800
+      child: {age: 14}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: &pooled
+        members: [parent, child]
+        receives_housing_assistance: true
+        spm_unit_pre_subsidy_childcare_expenses: 2_400
+    households:
+      family: &ny
+        members: [parent, child]
+        state_code: NY
+        county_fips: "36061"
+        pha_payment_standard: 12_000
+        tenant_pays_utilities: false
+  # 30,000 - 500 = 29,500. 30% = 8,850. 10,800 - 8,850 = 1,950.
+  output: &excluded
+    hud_adjusted_income: 29_500.0000
+    hud_ttp: 8_850.0000
+    housing_assistance: 1_950.0000
+
+- name: The only child is 14 and reports the charge.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 14, pre_subsidy_childcare_expenses: 2_400}
+    spm_units: &individual
+      family: {members: [parent, child], receives_housing_assistance: true}
+  # 30,000 - 500 = 29,500. 30% = 8,850. Aid = 10,800 - 8,850.
+  output: *excluded
+
+- name: The parent pays for the only child aged 14.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: &payer {<<: *parent, pre_subsidy_childcare_expenses: 2_400}
+      child: {age: 14}
+    spm_units: *individual
+  # 30,000 - 500 = 29,500. 30% = 8,850. Aid = 10,800 - 8,850.
+  output: *excluded
+
+- name: Care of a four-year-old qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 4}
+  # 30,000 - 500 - 2,400 = 27,100. 30% = 8,130. 10,800 - 8,130 = 2,670.
+  output: &allowed
+    hud_adjusted_income: 27_100.0000
+    hud_ttp: 8_130.0000
+    housing_assistance: 2_670.0000
+
+- name: Care still qualifies at age 12.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 12}
+  # 30,000 - 500 - 2,400 = 27,100. 30% = 8,130. Aid = 10,800 - 8,130.
+  output: *allowed
+
+- name: Care stops qualifying at age 13.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 13}
+  # 30,000 - 500 = 29,500. 30% = 8,850. Aid = 10,800 - 8,850.
+  output: *excluded
+
+- name: A shared bill can cover just the younger child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      parent: *parent
+      young: {age: 4}
+      older: {age: 14}
+    tax_units:
+      family: {members: [parent, young, older]}
+    spm_units:
+      family: {<<: *pooled, members: [parent, young, older]}
+    households:
+      family: {<<: *ny, members: [parent, young, older]}
+  # 30,000 - 2 * 500 - 2,400 = 26,600. 30% = 7,980. 10,800 - 7,980 = 2,820.
+  output: &shared
+    hud_adjusted_income: 26_600.0000
+    hud_ttp: 7_980.0000
+    housing_assistance: 2_820.0000
+
+- name: A parent's charge can also cover just the younger child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      parent: *payer
+      young: {age: 4}
+      older: {age: 14}
+    spm_units:
+      family: &siblings {members: [parent, young, older], receives_housing_assistance: true}
+  # 30,000 - 1,000 - 2,400 = 26,600. 30% = 7,980. Aid = 10,800 - 7,980.
+  output: *shared
+
+- name: Only the four-year-old's itemized care qualifies.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &itemized
+    <<: *mixed
+    people:
+      parent: *parent
+      young: &younger {age: 4, pre_subsidy_childcare_expenses: 6_000}
+      older: &teen {age: 14, pre_subsidy_childcare_expenses: 2_400}
+    spm_units:
+      family: *siblings
+  # 30,000 - 1,000 - 6,000 = 23,000. 30% = 6,900. 10,800 - 6,900 = 3,900.
+  output:
+    hud_adjusted_income: 23_000.0000
+    hud_ttp: 6_900.0000
+    housing_assistance: 3_900.0000
+
+- name: The younger child receives free care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *itemized
+    people:
+      parent: *parent
+      young: {age: 4, pre_subsidy_childcare_expenses: 0}
+      older: *teen
+  # 30,000 - 1,000 - 0 = 29,000. 30% = 8,700. 10,800 - 8,700 = 2,100.
+  output:
+    hud_adjusted_income: 29_000.0000
+    hud_ttp: 8_700.0000
+    housing_assistance: 2_100.0000
+
+- name: An unassigned balance leaves room for the family's full payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      parent: *parent
+      young: {age: 4}
+      older: *teen
+    spm_units:
+      family: {<<: *siblings, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 8,400 - 2,400 = 6,000 exceeds the 2,400 payment. 29,000 - 2,400 = 26,600.
+  # 30% = 7,980. Aid = 10,800 - 7,980.
+  output: *shared
+
+- name: Earnings cap the deduction below even the younger child's bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *itemized
+    people:
+      parent: {<<: *parent, employment_income: 5_000}
+      young: *younger
+      older: *teen
+    spm_units:
+      family: {<<: *siblings, hud_annual_income: 30_000}
+  # 30,000 - 1,000 - min(6,000, 5,000) = 24,000.
+  output: {hud_adjusted_income: 24_000.0000}
+
+- name: A 14-year-old cannot care for themselves.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 14, is_incapable_of_self_care: true}
+  # Preserve potential attendant care. 29,500 - 2,400 = 27,100.
+  # 30% = 8,130. Aid = 10,800 - 8,130.
+  output: *allowed
+
+- name: A 14-year-old has a reported disability.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {age: 14, is_disabled: true}
+    spm_units:
+      family: {<<: *pooled, hud_annual_income: 30_000}
+  # Preserve potential attendant care. 30,000 - 500 - 2,400 = 27,100.
+  output: {hud_adjusted_income: 27_100.0000}
+
+- name: A teen identified by the baby's parent ID can pay for the baby's care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {<<: *parent, age: 45, person_id: 1}
+      teen: {age: 16, person_id: 2, pre_subsidy_childcare_expenses: 2_400}
+      baby: {age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      family: {members: [grandmother, teen, baby]}
+    spm_units:
+      family: {members: [grandmother, teen, baby], receives_housing_assistance: true}
+    households:
+      family: {<<: *ny, members: [grandmother, teen, baby]}
+  # 30,000 - 2 * 500 - 2,400 = 26,600.
+  output: {hud_adjusted_income: 26_600.0000}
+
+- name: The same age limit applied in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *single
+  # 30,000 - 480 = 29,520 with no deduction for care at 14.
+  output: {hud_adjusted_income: 29_520.0000}
+
+- name: Separate family bills for a teen and a preschooler.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pair
+    people:
+      parent: *parent
+      child: {age: 14}
+      adult: *parent
+      other_child: {age: 4}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult, other_child]}
+    spm_units:
+      first: *pooled
+      second: {<<: *pooled, members: [adult, other_child]}
+    households:
+      first: *ny
+      second: {<<: *ny, members: [adult, other_child]}
+  # 30,000 - 500 = 29,500 for the teen. 29,500 - 2,400 = 27,100 for the preschooler.
+  output:
+    hud_adjusted_income: [29_500.0000, 27_100.0000]
+
+- name: Separate family bills with the preschooler first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {age: 4}
+      adult: *parent
+      other_child: {age: 14}
+  # 29,500 - 2,400 = 27,100 first. 30,000 - 500 = 29,500 second.
+  output:
+    hud_adjusted_income: [27_100.0000, 29_500.0000]
+
+- name: One family's itemized teen charge leaves another family's deduction intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      young: *younger
+      older: *teen
+      adult: *parent
+      child: &small {age: 4, pre_subsidy_childcare_expenses: 2_400}
+    tax_units:
+      first: {members: [parent, young, older]}
+      second: {members: [adult, child]}
+    spm_units:
+      first: *siblings
+      second: &other {members: [adult, child], receives_housing_assistance: true}
+    households:
+      first: {<<: *ny, members: [parent, young, older]}
+      second: {<<: *ny, members: [adult, child]}
+  # 29,000 - 6,000 = 23,000 first. 29,500 - 2,400 = 27,100 second.
+  output:
+    hud_adjusted_income: [23_000.0000, 27_100.0000]
+
+- name: Itemized care with the one-child family first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *parent
+      child: *small
+      parent: *parent
+      young: *younger
+      older: *teen
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, young, older]}
+    spm_units:
+      first: *other
+      second: *siblings
+    households:
+      first: {<<: *ny, members: [adult, child]}
+      second: {<<: *ny, members: [parent, young, older]}
+  # 29,500 - 2,400 = 27,100 first. 29,000 - 6,000 = 23,000 second.
+  output:
+    hud_adjusted_income: [27_100.0000, 23_000.0000]
+
+- name: Monthly ages limit a family bill to the six months before July.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: &july
+        age: 13
+        monthly_age: &half
+          2026-01: 12
+          2026-02: 12
+          2026-03: 12
+          2026-04: 12
+          2026-05: 12
+          2026-06: 12
+          2026-07: 13
+          2026-08: 13
+          2026-09: 13
+          2026-10: 13
+          2026-11: 13
+          2026-12: 13
+  # 30,000 - 500 - 2,400 * 6/12 = 28,300. 30% = 8,490. Aid = 10,800 - 8,490.
+  output: &six_months
+    hud_adjusted_income: 28_300.0000
+    hud_ttp: 8_490.0000
+    housing_assistance: 2_310.0000
+
+- name: Monthly ages limit the child's own charge to the six months before July.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {<<: *july, pre_subsidy_childcare_expenses: 2_400}
+    spm_units: *individual
+  # 29,500 - 2,400 * 6/12 = 28,300. 30% = 8,490. Aid = 10,800 - 8,490.
+  output: *six_months
+
+- name: Monthly ages show only January qualifies.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age:
+          <<: *half
+          2026-02: 13
+          2026-03: 13
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+  # 30,000 - 500 - 2,400 * 1/12 = 29,300.
+  output: {hud_adjusted_income: 29_300.0000}
+
+- name: Monthly ages show all but December qualify.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age: &eleven
+          <<: *half
+          2026-07: 12
+          2026-08: 12
+          2026-09: 12
+          2026-10: 12
+          2026-11: 12
+  # 30,000 - 500 - 2,400 * 11/12 = 27,300.
+  output: {hud_adjusted_income: 27_300.0000}
+
+- name: Monthly ages show the child is 12 all year despite yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age: {<<: *eleven, 2026-12: 12}
+  # 30,000 - 500 - 2,400 * 12/12 = 27,100.
+  output: {hud_adjusted_income: 27_100.0000}
+
+- name: Monthly ages stop care in October despite yearly age 12.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 12
+        monthly_age: {<<: *half, 2026-07: 12, 2026-08: 12, 2026-09: 12}
+  # 30,000 - 500 - 2,400 * 9/12 = 27,700.
+  output: {hud_adjusted_income: 27_700.0000}
+
+- name: Monthly ages identify an eight-year-old beside a teen without a yearly age for the younger child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      parent: *parent
+      older: {age: 14}
+      young:
+        pre_subsidy_childcare_expenses: 6_000
+        monthly_age:
+          2026-01: 8
+          2026-02: 8
+          2026-03: 8
+          2026-04: 8
+          2026-05: 8
+          2026-06: 8
+          2026-07: 8
+          2026-08: 8
+          2026-09: 8
+          2026-10: 8
+          2026-11: 8
+          2026-12: 8
+    spm_units:
+      family: *siblings
+  # Only the teen gets the yearly dependent deduction. 30,000 - 500 - 6,000 = 23,500.
+  output: {hud_adjusted_income: 23_500.0000}
+
+- name: Monthly ages in the first home leave the second home at yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *july
+      adult: *parent
+      other_child: {age: 13}
+  # 29,500 - 2,400 * 6/12 = 28,300 first. 29,500 - 0 second.
+  output:
+    hud_adjusted_income: [28_300.0000, 29_500.0000]
+
+- name: Monthly ages in the second home leave the first home at yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {age: 13}
+      adult: *parent
+      other_child: *july
+  # 29,500 - 0 first. 29,500 - 2,400 * 6/12 = 28,300 second.
+  output:
+    hud_adjusted_income: [29_500.0000, 28_300.0000]

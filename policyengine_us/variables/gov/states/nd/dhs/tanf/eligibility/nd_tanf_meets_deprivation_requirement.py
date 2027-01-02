@@ -147,8 +147,8 @@ def is_grandchild_by_entry(person, period):
     accounted = (own > 0) & (own == linked)
     # Somebody else at home who reports a child whom no id names can be the parent.
     open_count = ~is_caretaker & (own > linked)
-    # Support for a child who names both caretakers shows that one of them isn't
-    # the parent. So the counts don't account for every own child.
+    # Support may be arrears if the same linked child is explicitly
+    # identified as living with both able parents throughout the year.
     names_both = (
         qualifies
         & ~is_caretaker
@@ -157,6 +157,9 @@ def is_grandchild_by_entry(person, period):
         & is_caretaker[first]
         & is_caretaker[second]
     )
+    confirmed = names_both.copy()
+    for month in year.get_subperiods(MONTH):
+        confirmed &= entered_left_out_child(person, month)
     relative = (
         no_parent
         & ~has_parent_ids(person, year)
@@ -164,10 +167,12 @@ def is_grandchild_by_entry(person, period):
         & (person.tax_unit.sum(is_caretaker & accounted) == 2)
         & ~person.household.any(
             entered_stepparent(person, period)
-            | entered_left_out_child(person, period)
+            | (entered_left_out_child(person, period) & ~confirmed)
             | open_count
         )
-        & ~person.tax_unit.any(names_both & gets_support_in_year(person, year))
+        & ~person.tax_unit.any(
+            names_both & ~confirmed & gets_support_in_year(person, year)
+        )
     )
     if np.any(relative):
         age = person("age", year)

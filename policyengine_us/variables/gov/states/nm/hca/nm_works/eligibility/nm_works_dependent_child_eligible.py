@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class nm_works_dependent_child_eligible(Variable):
@@ -16,15 +17,23 @@ class nm_works_dependent_child_eligible(Variable):
         age = person("age_in_month", period)
         previous_age = person("age_in_month", period.offset(-1))
         # Candidate: us-nm:nm-works-standalone-vocational-training
-        stated = person("nm_works_high_school_enrolled", period)
-        in_school = person("is_in_secondary_school", period.this_year)
-        # Below zero means not stated.
-        enrolled = where(stated < 0, in_school, stated > 0)
+        # Read dated answers only. Core can carry December into January,
+        # or replace a pupil's answer when another pupil reports a change.
+        school = "nm_works_high_school_enrolled"
+        year = period.this_year
+        enrolled = person("is_in_secondary_school", year)
+        if has_input_for_period(person.simulation, school, year):
+            annual = person(school, year)
+            enrolled = where(annual < 0, enrolled, annual > 0)
+        for month in year.get_subperiods(MONTH)[: period.start.month]:
+            if has_input_for_period(person.simulation, school, month):
+                stated = person(school, month)
+                enrolled = where(stated < 0, enrolled, stated > 0)
         turns_19 = (age >= 19) & (age < 20) & (previous_age < 19)
         ordinary_student = enrolled & (((age >= 18) & (age < 19)) | turns_19)
+        # 27-2B-3(E)(3) NMSA asks for the services, not for high school.
         special_education = (
-            enrolled
-            & (age >= 18)
+            (age >= 18)
             & (age < 22)
             & person("nm_works_receives_special_education", period)
             & person("has_individualized_education_program", period.this_year)

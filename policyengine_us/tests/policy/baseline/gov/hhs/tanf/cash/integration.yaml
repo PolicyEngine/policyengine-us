@@ -60,7 +60,7 @@
         members: [parent, child]
         state_code_str: DC
   output:
-    tanf: 6_585  # Actual DC TANF for family of 2 with no income
+    tanf: 6_669  # 9 * 545 + 3 * 588 after the October 2023 CPI-U increase.
 
 - name: Test demographic eligibility
   period: 2023-01  # Use month period for demographic test

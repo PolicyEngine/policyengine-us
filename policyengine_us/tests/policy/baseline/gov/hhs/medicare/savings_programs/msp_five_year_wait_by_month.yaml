@@ -1,0 +1,155 @@
+# 8 USC 1613(a). Texas SLMB income is $17,400 / 12 - $20 = $1,430,
+# between $1,330 and $1,596 in 2026. The annual test still uses January 1.
+# 4 years 11 months plus one month gives February, 11 x $202.90 = $2,231.90.
+- name: A February anniversary opens SLMB in February but leaves yearly Medicaid barred
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &texas
+    state_code: TX
+    age: 71
+    medicare_enrolled: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    social_security_retirement: 17_400
+    years_since_us_entry: 4.9166667
+  output:
+    msp_part_b_premium_coverage: 2_231.9000
+    is_slmb_eligible:
+      2026-01: false
+      2026-02: true
+    is_federal_medicaid_immigration_status_eligible: false
+
+# Six months remain on January 1, so July through December pay 6 x $202.90.
+- name: A July anniversary opens six months of coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &july
+    <<: *texas
+    years_since_us_entry: 4.5
+  output:
+    msp_part_b_premium_coverage: 1_217.4000
+
+# 4 years 1 month plus 11 months reaches five on December 1, 1 x $202.90.
+- name: A December anniversary opens the final month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *texas
+    years_since_us_entry: 4.0833333
+  output:
+    msp_part_b_premium_coverage: 202.9000
+
+# 4.08 + 11/12 = 4.9967 on December 1, so 0 x $202.90.
+- name: A wait ending inside December opens no month this year
+  period: 2026
+  input:
+    <<: *texas
+    years_since_us_entry: 4.08
+  output:
+    msp_part_b_premium_coverage: 0.0000
+
+# Four full years leaves twelve months to wait, 0 x $202.90.
+- name: Four years keeps the full year barred
+  period: 2026
+  input:
+    <<: *texas
+    years_since_us_entry: 4
+  output:
+    msp_part_b_premium_coverage: 0.0000
+
+# Five full years qualifies on January 1, 12 x $202.90 = $2,434.80.
+- name: Five years opens the full year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *texas
+    years_since_us_entry: 5
+  output:
+    msp_part_b_premium_coverage: 2_434.8000
+
+# The person's false answer bars even July through December, 0 x $202.90.
+- name: A negative yearly answer overrides the July anniversary
+  period: 2026
+  input:
+    <<: *july
+    is_federal_medicaid_immigration_status_eligible: false
+  output:
+    msp_part_b_premium_coverage: 0.0000
+
+# The person's true answer includes January through June, 12 x $202.90.
+- name: A positive yearly answer overrides the July anniversary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *july
+    is_federal_medicaid_immigration_status_eligible: true
+  output:
+    msp_part_b_premium_coverage: 2_434.8000
+
+# $12,000 / 12 - $20 = $980. The wait ends in July and 42 USC 1396b(v)(5)
+# excludes this status from October 1, so July to September pay 3 x $202.90.
+- name: Washington parolee qualifies between the July anniversary and October restriction
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *july
+    state_code: WA
+    age: 70
+    immigration_status: PAROLED_ONE_YEAR
+    social_security_retirement: 12_000
+  output:
+    msp_part_b_premium_coverage: 608.7000
+
+# February through December at the 2025 premium, 11 x $185 = $2,035.
+- name: The February anniversary also opens coverage in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *texas
+  output:
+    msp_part_b_premium_coverage: 2_035.0000
+
+# The first home gets 11 x $202.90 and the second reports a bar, 0 x $202.90.
+- name: A separate home's negative answer leaves the first resident eligible from February
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &resident
+        age: 71
+        medicare_enrolled: true
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        social_security_retirement: 17_400
+        years_since_us_entry: 4.9166667
+      barred: &barred
+        <<: *resident
+        is_federal_medicaid_immigration_status_eligible: false
+    households:
+      a: {members: [resident], state_code: TX}
+      b: {members: [barred], state_code: TX}
+    families: &separate
+      a: {members: [resident]}
+      b: {members: [barred]}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *separate
+  output:
+    msp_part_b_premium_coverage: [2_231.9000, 0.0000]
+
+# Reversing the homes gives 0 x $202.90 then 11 x $202.90.
+- name: A separate home's negative answer leaves the second resident eligible from February
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      barred: *barred
+      resident: *resident
+    households:
+      a: {members: [barred], state_code: TX}
+      b: {members: [resident], state_code: TX}
+    families: &reversed
+      a: {members: [barred]}
+      b: {members: [resident]}
+    tax_units: *reversed
+    marital_units: *reversed
+    spm_units: *reversed
+  output:
+    msp_part_b_premium_coverage: [0.0000, 2_231.9000]

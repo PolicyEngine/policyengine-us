@@ -1,0 +1,352 @@
+# The 2014 filing thresholds are $3,950 + $6,200 = $10,150 for a single worker,
+# $3,950 + $9,100 = $13,050 for a head of household, 2 x $3,950 + $12,400 =
+# $20,300 for a couple and $3,950 for a separate filer. The payment is the larger
+# of $95 for each uncovered adult, half that for a child, at most $285, and 1% of
+# the household income above the threshold. Below the threshold it is $0.
+
+- name: A parent and child without an entered filing status
+  # The child makes the parent a head of household:
+  # 1% x ($30,000 - $13,050) = $169.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 35, employment_income: 30000, lacks_required_health_coverage: true}
+      child1: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+    households:
+      home1: {members: [parent1, child1], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: 30000
+    individual_shared_responsibility_payment: 169.5
+
+- name: A relative's wages decide the filing status at the $3,950 exemption
+  # IRC 152(d)(1)(B) needs gross income below $3,950. A sister with $3,949.99
+  # makes a head of household: $169.50. With $3,950 or $3,950.01 the filer is
+  # single: 1% x ($30,000 - $10,150) = $198.50. She doesn't have to file, so
+  # her wages aren't household income.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head1: {age: 35, employment_income: 30000, lacks_required_health_coverage: true}
+      sister1: {age: 30, is_tax_unit_dependent: true, employment_income: 3949.99}
+      head2: {age: 35, employment_income: 30000, lacks_required_health_coverage: true}
+      sister2: {age: 30, is_tax_unit_dependent: true, employment_income: 3950}
+      head3: {age: 35, employment_income: 30000, lacks_required_health_coverage: true}
+      sister3: {age: 30, is_tax_unit_dependent: true, employment_income: 3950.01}
+    tax_units:
+      unit1: {members: [head1, sister1]}
+      unit2: {members: [head2, sister2]}
+      unit3: {members: [head3, sister3]}
+    households:
+      home1: {members: [head1, sister1], state_code: TX}
+      home2: {members: [head2, sister2], state_code: TX}
+      home3: {members: [head3, sister3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [30000, 30000, 30000]
+    individual_shared_responsibility_payment: [169.5, 198.5, 198.5]
+
+- name: Care benefits in Alaska and Texas without an entered filing status
+  # The $2,000 of benefits leave wages of $28,000 and are within the $5,000
+  # exclusion: 1% x ($28,000 - $13,050) = $149.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 2000, lacks_required_health_coverage: true}
+      child1: {age: 8, is_tax_unit_dependent: true}
+      parent2: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 2000, lacks_required_health_coverage: true}
+      child2: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit1: {members: [parent1, child1], dependent_care_assistance_qualified_expenses: 2000}
+      unit2: {members: [parent2, child2], dependent_care_assistance_qualified_expenses: 2000}
+    households:
+      home1: {members: [parent1, child1], state_code: AK}
+      home2: {members: [parent2, child2], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [28000, 28000]
+    individual_shared_responsibility_payment: [149.5, 149.5]
+
+- name: Care benefits at and above the $5,000 exclusion
+  # $30,000 - $5,000 = $25,000. With $6,000, $1,000 is taxable again:
+  # $30,000 - $6,000 + $1,000 = $25,000. 1% x ($25,000 - $13,050) = $119.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 5000, lacks_required_health_coverage: true}
+      child1: {age: 8, is_tax_unit_dependent: true}
+      parent2: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 6000, lacks_required_health_coverage: true}
+      child2: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit1: {members: [parent1, child1], dependent_care_assistance_qualified_expenses: 5000}
+      unit2: {members: [parent2, child2], dependent_care_assistance_qualified_expenses: 6000}
+    households:
+      home1: {members: [parent1, child1], state_code: TX}
+      home2: {members: [parent2, child2], state_code: AK}
+  output:
+    individual_shared_responsibility_household_income: [25000, 25000]
+    individual_shared_responsibility_payment: [119.5, 119.5]
+
+- name: Student loan interest around the filing threshold
+  # $11,300 - $1,750 = $9,550 and $11,899.99 - $1,750 = $10,149.99 are below
+  # $10,150, so $0. $11,900 - $1,750 = $10,150 isn't, so the flat $95.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 11300, student_loan_interest: 1750, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 11899.99, student_loan_interest: 1750, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 11900, student_loan_interest: 1750, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [9550, 10149.99, 10150]
+    individual_shared_responsibility_payment: [0, 0, 95]
+
+- name: Student loan interest up to the $2,500 cap
+  # 1% x ($30,000 - $2,000 - $10,150) = $178.50. Interest of $2,500 and of
+  # $3,000 both leave 1% x ($30,000 - $2,500 - $10,150) = $173.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 30000, student_loan_interest: 2000, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 30000, student_loan_interest: 2500, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 30000, student_loan_interest: 3000, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [28000, 27500, 27500]
+    individual_shared_responsibility_payment: [178.5, 173.5, 173.5]
+
+- name: Student loan interest phases out from $65,000 to $80,000
+  # At $65,000 all $2,500 counts: 1% x ($62,500 - $10,150) = $523.50. At
+  # $72,500 half does: 1% x ($71,250 - $10,150) = $611. At $80,000 none does:
+  # 1% x ($80,000 - $10,150) = $698.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 65000, student_loan_interest: 2500, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 72500, student_loan_interest: 2500, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 80000, student_loan_interest: 2500, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [62500, 71250, 80000]
+    individual_shared_responsibility_payment: [523.5, 611, 698.5]
+
+- name: Student loan interest on joint and separate returns
+  # A couple share one $2,500 cap: 1% x ($60,000 - $2,500 - $20,300) = $372.
+  # At $145,000, halfway from $130,000 to $160,000, $1,250 counts:
+  # 1% x ($143,750 - $20,300) = $1,234.50. A separate filer deducts nothing:
+  # 1% x ($30,000 - $3,950) = $260.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000, student_loan_interest: 1500, lacks_required_health_coverage: true}
+      spouse1: {age: 35, student_loan_interest: 1500, lacks_required_health_coverage: true}
+      head2: {age: 35, employment_income: 145000, student_loan_interest: 1500, lacks_required_health_coverage: true}
+      spouse2: {age: 35, student_loan_interest: 1500, lacks_required_health_coverage: true}
+      head3: {age: 35, employment_income: 30000, student_loan_interest: 2000, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [head1, spouse1], filing_status: JOINT}
+      unit2: {members: [head2, spouse2], filing_status: JOINT}
+      unit3: {members: [head3], filing_status: SEPARATE}
+    households:
+      home1: {members: [head1, spouse1], state_code: TX}
+      home2: {members: [head2, spouse2], state_code: TX}
+      home3: {members: [head3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [57500, 143750, 30000]
+    individual_shared_responsibility_payment: [372, 1234.5, 260.5]
+
+- name: An entered student loan deduction beside entered interest
+  # $11,300 - $1,750 = $9,550 with or without the entered deduction, so $0.
+  # An entered $2,000 alone leaves 1% x ($28,000 - $10,150) = $178.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 11300, student_loan_interest: 1750, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 11300, student_loan_interest: 1750, student_loan_interest_ald: 1750, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 30000, student_loan_interest_ald: 2000, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [9550, 9550, 28000]
+    individual_shared_responsibility_payment: [0, 0, 178.5]
+
+- name: Entered interest beside an entered student loan deduction
+  # The same three workers in the other order.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 30000, student_loan_interest_ald: 2000, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 11300, student_loan_interest: 1750, student_loan_interest_ald: 1750, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 11300, student_loan_interest: 1750, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [28000, 9550, 9550]
+    individual_shared_responsibility_payment: [178.5, 0, 0]
+
+- name: A penalty on an early withdrawal of savings
+  # $10,200 - $150 = $10,050 and $10,299.99 - $150 = $10,149.99 are below
+  # $10,150, so $0. $10,300 - $150 = $10,150 isn't, so $95.
+  # 1% x ($30,000 - $150 - $10,150) = $197.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 10200, early_withdrawal_penalty: 150, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 10299.99, early_withdrawal_penalty: 150, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 10300, early_withdrawal_penalty: 150, lacks_required_health_coverage: true}
+      worker4: {age: 35, employment_income: 30000, early_withdrawal_penalty: 150, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+      unit4: {members: [worker4]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+      home4: {members: [worker4], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [10050, 10149.99, 10150, 29850]
+    individual_shared_responsibility_payment: [0, 0, 95, 197]
+
+- name: A dependent's penalty on an early withdrawal of savings
+  # The teenager has to file. $6,000 + $7,200 - $400 = $12,800 is below $13,050,
+  # so $0. A penalty of $150 leaves $13,050. The family then owes for one adult
+  # and four children: $95 x 3 = $285.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 35, employment_income: 20000, lacks_required_health_coverage: true}
+      teen1: {age: 16, is_tax_unit_dependent: true, employment_income: 7200, early_withdrawal_penalty: 400, lacks_required_health_coverage: true}
+      second1: {age: 10, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+      third1: {age: 8, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+      fourth1: {age: 6, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+      parent2: {age: 35, employment_income: 20000, lacks_required_health_coverage: true}
+      teen2: {age: 16, is_tax_unit_dependent: true, employment_income: 7200, early_withdrawal_penalty: 150, lacks_required_health_coverage: true}
+      second2: {age: 10, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+      third2: {age: 8, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+      fourth2: {age: 6, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [parent1, teen1, second1, third1, fourth1], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 6000}
+      unit2: {members: [parent2, teen2, second2, third2, fourth2], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 6000}
+    households:
+      home1: {members: [parent1, teen1, second1, third1, fourth1], state_code: TX}
+      home2: {members: [parent2, teen2, second2, third2, fourth2], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [12800, 13050]
+    individual_shared_responsibility_payment: [0, 285]
+
+- name: A worker's 401(k) beside an entered payroll total
+  # $11,300 - $2,000 = $9,300 is below $10,150, so $0. $12,150 - $2,000 = $10,150
+  # isn't, so $95. The other worker owes 1% x ($30,000 - $1,000 - $10,150) =
+  # $188.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 11300, traditional_401k_contributions: 2000, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 12150, traditional_401k_contributions: 2000, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 30000, pre_tax_contributions: 1000, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [9300, 10150, 29000]
+    individual_shared_responsibility_payment: [0, 95, 188.5]
+
+- name: An entered payroll total beside a worker's 401(k)
+  # The same three workers in the other order.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker1: {age: 35, employment_income: 30000, pre_tax_contributions: 1000, lacks_required_health_coverage: true}
+      worker2: {age: 35, employment_income: 12150, traditional_401k_contributions: 2000, lacks_required_health_coverage: true}
+      worker3: {age: 35, employment_income: 11300, traditional_401k_contributions: 2000, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [worker1]}
+      unit2: {members: [worker2]}
+      unit3: {members: [worker3]}
+    households:
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [29000, 10150, 9300]
+    individual_shared_responsibility_payment: [188.5, 95, 0]
+
+- name: A child's gains count before losses in the filing test
+  # The child's $7,000 of gains is more than $6,200, so the child has to file. A
+  # $9,000 loss leaves $14,000 - $2,000 = $12,000, below $13,050, so $0, with or
+  # without an entered amount. A $7,400 loss leaves $14,000 - $400 = $13,600, so
+  # the flat amounts apply: $95 + $47.50 = $142.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: {age: 35, employment_income: 14000, lacks_required_health_coverage: true}
+      child1: {age: 12, is_tax_unit_dependent: true, short_term_capital_gains: 7000, long_term_capital_gains: -9000, lacks_required_health_coverage: true}
+      parent2: {age: 35, employment_income: 14000, lacks_required_health_coverage: true}
+      child2: {age: 12, is_tax_unit_dependent: true, short_term_capital_gains: 7000, long_term_capital_gains: -9000, medicaid_magi_person: -2000, lacks_required_health_coverage: true}
+      parent3: {age: 35, employment_income: 14000, lacks_required_health_coverage: true}
+      child3: {age: 12, is_tax_unit_dependent: true, short_term_capital_gains: 7000, long_term_capital_gains: -7400, lacks_required_health_coverage: true}
+    tax_units:
+      unit1: {members: [parent1, child1], filing_status: HEAD_OF_HOUSEHOLD}
+      unit2: {members: [parent2, child2], filing_status: HEAD_OF_HOUSEHOLD}
+      unit3: {members: [parent3, child3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home1: {members: [parent1, child1], state_code: TX}
+      home2: {members: [parent2, child2], state_code: TX}
+      home3: {members: [parent3, child3], state_code: TX}
+  output:
+    individual_shared_responsibility_household_income: [12000, 12000, 13600]
+    individual_shared_responsibility_payment: [0, 0, 142.5]

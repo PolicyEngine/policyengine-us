@@ -17,11 +17,13 @@ class de_tanf_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.de.dhss.tanf.eligibility
         person = spm_unit.members
-        # DSSM 3027 and 3027.1: a child under 18, or an 18-year-old student who
-        # will graduate before 19.
+        # DSSM 3027 and 3027.1: a child under 18, or an 18-year-old full-time
+        # student who will graduate before 19.
         # Candidate: us-de:tanf-student-child-age
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", period.this_year)
+        student = person("is_in_secondary_school", period.this_year) & person(
+            "de_tanf_meets_student_rule", period
+        )
         age_limit = where(student, limit.student, limit.non_student)
         eligible_child = person("age_in_month", period) < age_limit
         # An applicant without children qualifies from the ninth month. The

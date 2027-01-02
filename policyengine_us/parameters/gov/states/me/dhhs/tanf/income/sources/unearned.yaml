@@ -4,6 +4,7 @@ values:
     - veterans_benefits
     - survivor_benefits
     - rental_income
+    - me_tanf_farm_rent_and_disability_pay
     # Chapter III, Section B(2)(a) excludes the first $50 of child support
     # per month; the exclusion is applied downstream
     - child_support_received

@@ -1,0 +1,87 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def credit_limit(tax_unit, period, parameters):
+    """The largest credit that the return's income leaves."""
+    p = parameters(period).gov.states.mn.tax.income.credits.plan_529
+    agi = tax_unit("adjusted_gross_income", period)
+    status = tax_unit("filing_status", period)
+    joint = status == status.possible_values.JOINT
+    rate = p.reduction_rate[status]
+    maximum = p.maximum - rate * max_(0, agi - p.reduction_start)
+    # Through 2018 subd. 2(d)(1) reduces up to an income of its own, and only
+    # above it is the maximum $250. Since 2019 the reduction stops at $250.
+    floored = max_(p.joint_minimum, maximum)
+    first = where(agi > p.joint_floor_start, floored, maximum)
+    second = rate * max_(0, agi - p.second_reduction_start)
+    return max_(0, where(joint, first - second, maximum))
+
+
+def own_dependents(tax_unit, period):
+    """Keep another return's role flags from excluding a spouse's payment."""
+    person = tax_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    flags = ("is_tax_unit_head", "is_tax_unit_spouse", "is_tax_unit_dependent")
+    entries = [reported(person, flag, period) for flag in flags]
+    entered = np.any(entries, axis=0)
+    if not entered.any():
+        return dependent
+    # A true head or spouse flag identifies a filer even if the partner is blank.
+    filer = (entries[0] & person("is_tax_unit_head", period)) | (
+        entries[1] & person("is_tax_unit_spouse", period)
+    )
+    named = tax_unit.project(tax_unit.any(filer))
+    # Core fills blank flags with false when another return supplies one.
+    # Keep explicit roles for anyone outside the named filers.
+    blank = (
+        ~tax_unit.project(tax_unit.any(entered & ~filer))
+        & ~person.tax_unit("tax_unit_roles_supplied", period)
+        & ~person("is_separated", period)
+    )
+    marital_unit = person.marital_unit
+    unit = tax_unit.members_entity_id
+    couple = (
+        (marital_unit.nb_persons() == 2)
+        & (marital_unit.sum(blank) == 2)
+        & (marital_unit.min(unit) == marital_unit.max(unit))
+        & (~named | (marital_unit.sum(filer) > 0))
+    )
+    return dependent & ~couple
+
+
+def net_529_contributions(tax_unit, period):
+    # Schedule M1529, line 1 counts only what the filer and spouse paid.
+    person = tax_unit.members
+    payments = person("investment_in_529_plan_indv", period)
+    dependent = own_dependents(tax_unit, period)
+    total = tax_unit("investment_in_529_plan", period)
+    # A total below the sum of the personal payments can't include them all:
+    # it leaves the dependents' out, or only another home entered a total.
+    includes_dependents = total > tax_unit.sum(payments) - 0.5
+    own = where(
+        includes_dependents,
+        total - tax_unit.sum(payments * dependent),
+        max_(total, tax_unit.sum(payments * ~dependent)),
+    )
+    # Subd. 1(b)(1): contributions count less the year's withdrawals.
+    return max_(0, own - tax_unit("withdrawals_from_529_plans", period))
+
+
+class mn_529_contribution_credit(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Minnesota 529 contribution credit"
+    unit = USD
+    definition_period = YEAR
+    reference = "https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2"
+    defined_for = StateCode.MN
+
+    def formula_2017(tax_unit, period, parameters):
+        p = parameters(period).gov.states.mn.tax.income.credits.plan_529
+        claims = tax_unit("mn_claims_529_credit", period)
+        contributions = net_529_contributions(tax_unit, period)
+        limit = credit_limit(tax_unit, period, parameters)
+        return claims * min_(p.rate * contributions, limit)

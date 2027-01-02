@@ -1,9 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    claim_waiting_weeks,
     continues_last_years_claim,
     has_weeks_entered,
     leaves_out_last_years_weeks,
     read_last_year,
+    valid_paid_weeks,
+    weekly_earnings,
 )
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
     fewest_weeks_paid,
@@ -18,7 +21,12 @@ class ks_ui_weeks_already_paid(Variable):
     in a benefit year" (K.S.A. 44-704(j)(2)), so ks_ui takes these off
     ks_ui_max_weeks. It is zero if ks_ui_benefits_already_paid is.
 
-    The model counts the weeks it paid itself the year before, when that year's
+    Enter ks_ui_weeks_already_paid_reported this year with actual dollars
+    to count partial weeks directly. Exclude an unpaid waiting week. The count
+    must fit the claim limit, the weeks available after waiting when known,
+    and the full weekly rate. Otherwise the model estimates the count.
+
+    Without such a count the model counts the weeks it paid itself the year before, when that year's
     inputs describe the same claim. If a smaller amount is entered in
     ks_ui_benefits_already_paid_reported, it counts only the weeks that paid it.
     With an entered amount, this is at least the fewest weeks that can have paid
@@ -80,7 +88,7 @@ class ks_ui_weeks_already_paid(Variable):
             p = parameters(last_year).gov.states.ks.dol.unemployment_insurance
             reduced = weekly_payable(
                 weekly_benefit_amount,
-                person("ks_ui_gross_weekly_earnings", last_year),
+                weekly_earnings(person, last_year, parameters),
                 p.partial.disregard_rate,
             )
         if np.any(lacks_weeks):
@@ -119,6 +127,13 @@ class ks_ui_weeks_already_paid(Variable):
             # paid weeks than weeks out of work after the waiting week.
             has_weeks = same_claim & has_weeks_entered(person, last_year)
             weeks_out = person("weeks_unemployed", last_year)
-            most_weeks = max_(weeks_out - p.waiting_weeks, full_weeks)
+            waiting = claim_waiting_weeks(person, last_year, parameters)
+            most_weeks = max_(weeks_out - waiting, full_weeks)
             weeks = where(has_weeks, min_(weeks, most_weeks), weeks)
-        return where(already_paid > 0, weeks, 0)
+        count = person("ks_ui_weeks_already_paid_reported", period)
+        valid = valid_paid_weeks(person, period, already_paid)
+        if np.any(same_claim):
+            # A count can include a waiting week that Kansas paid later.
+            unpaid = claim_waiting_weeks(person, last_year, parameters, weeks_out)
+            valid = valid & (~has_weeks | (count <= weeks_out - unpaid))
+        return where(valid, count, where(already_paid > 0, weeks, 0))

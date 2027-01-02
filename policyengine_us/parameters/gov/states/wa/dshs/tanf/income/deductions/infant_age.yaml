@@ -1,0 +1,10 @@
+description: Washington applies the higher dependent care deduction caps below this age for TANF, SFA and RCA.
+values:
+  2024-08-01: 2
+metadata:
+  unit: year
+  period: month
+  label: Washington cash assistance infant care age limit
+  reference:
+    - title: WAC 388-450-0170(4)(a)(iii) - Dependent care maximum deductions
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0170

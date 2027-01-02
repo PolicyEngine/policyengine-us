@@ -1121,3 +1121,28 @@
   output:
     # $300 - $180 = $120.
     nm_property_tax_rebate: 120
+
+- name: A Texas spouse’s own and trust carryovers do not reduce their gross gain
+  period: 2025
+  input:
+    people:
+      first: {age: 65, employment_income: 9_000, takes_up_ssi_if_eligible: false, real_estate_taxes: 300}
+      second:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        long_term_capital_gains: 2_000
+        own_long_term_capital_loss_carryover: 400
+        estate_or_trust_long_term_capital_loss_carryover: 600
+        partnership_income: 4_000
+        s_corp_income: -2_000
+    tax_units:
+      first_return: {members: [first], filing_status: SEPARATE}
+      second_return: {members: [second], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first], state_code: NM}
+      other: {members: [second], state_code: TX}
+  output:
+    # $9,000 + ($2,000 + $400 + $600) + $4,000 = $16,000. ($300 - $180) / 2 = $60.
+    nm_property_tax_rebate: [60, 0]

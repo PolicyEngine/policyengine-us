@@ -786,7 +786,8 @@
     # 9-3-4.1 and 9-4-3.1. Only the parent's $2,000 exceeds $336.
     ca_ala_general_assistance_case_counts:
       2025-01: [false, true]
-    ca_ala_general_assistance: 4_032
+    # 9-2-4.1. The grown child's three months pay 3 x $336.
+    ca_ala_general_assistance: 1_008
 
 - name: Case 19, CalWORKs supports the parent and pupil only when taken up
   period: 2025
@@ -845,7 +846,8 @@
   output:
     # 9-1-1.1. $930 x 12 replaces two $336 grants for the paid pair only.
     tanf: [11_160, 0]
-    ca_ala_general_assistance: [0, 8_064]
+    # 9-2-4.1. Without take-up, two cases each get 3 x $336.
+    ca_ala_general_assistance: [0, 2_016]
 
 - name: Case 20, an entered grant supports neither a housemate nor another household
   period: 2025
@@ -907,10 +909,10 @@
       five:
         members: [minor]
   output:
-    # One unaided adult in each home gets $336 x 12.
+    # 9-2-4.1. One unaided adult in each home gets $336 x 3.
     ca_ala_general_assistance_eligible_person:
       2025-01: [false, false, true, true, false]
-    ca_ala_general_assistance: [4_032, 4_032]
+    ca_ala_general_assistance: [1_008, 1_008]
 
 - name: Case 21, a month without a payable grant in a paid year
   period: 2025
@@ -935,3 +937,417 @@
     # 9-1-1.1. Eleven paid months leave January's $336.
     tanf: 10_230
     ca_ala_general_assistance: 336
+
+- name: Case 22, entered CalWORKs months take precedence only for the family reporting them
+  period: 2025
+  input:
+    people:
+      january_parent:
+        age: 45
+        person_id: 1
+      january_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      quarter_parent:
+        age: 45
+        person_id: 3
+      quarter_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      annual_parent:
+        age: 45
+        person_id: 5
+      annual_pupil:
+        age: 18
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      zero_parent:
+        age: 45
+        person_id: 7
+      zero_pupil:
+        age: 18
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      january:
+        members: [january_parent, january_pupil]
+        county_fips: "06001"
+        state_code: CA
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        county_fips: "06001"
+        state_code: CA
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+      zero:
+        members: [zero_parent, zero_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      january:
+        members: [january_parent, january_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 2790
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 930
+          2025-03: 930
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      zero:
+        members: [zero_parent, zero_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 0
+    tax_units:
+      january:
+        members: [january_parent, january_pupil]
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+      annual:
+        members: [annual_parent, annual_pupil]
+      zero:
+        members: [zero_parent, zero_pupil]
+    marital_units:
+      january_parent:
+        members: [january_parent]
+      january_pupil:
+        members: [january_pupil]
+      quarter_parent:
+        members: [quarter_parent]
+      quarter_pupil:
+        members: [quarter_pupil]
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+      zero_parent:
+        members: [zero_parent]
+      zero_pupil:
+        members: [zero_pupil]
+  output:
+    # 9-1-1.1 and 9-2-4.1. Two $336 cases for at most three months each.
+    ca_ala_general_assistance:
+      2025-01: [0, 0, 0, 672]
+      2025: [2_016, 2_016, 0, 2_016]
+
+- name: Case 23, an annual CalWORKs total alone cannot identify the paid months
+  period: 2025
+  input:
+    people:
+      annual_parent:
+        age: 45
+        person_id: 1
+      annual_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+    marital_units:
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+  output:
+    ca_ala_general_assistance: 0
+
+- name: Case 24, CalWORKs supports pupils alone, with a spouse or with a parent and no minor
+  period: 2025
+  input:
+    people:
+      full_parent:
+        age: 45
+        person_id: 1
+      full_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+      solo_pupil:
+        age: 18
+        person_id: 5
+        is_in_secondary_school: true
+        is_full_time_student: true
+      married_spouse:
+        age: 20
+        person_id: 6
+        is_full_time_student: false
+      married_pupil:
+        age: 18
+        person_id: 7
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      full:
+        members: [full_parent, full_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+      solo:
+        members: [solo_pupil]
+        county_fips: "06001"
+        state_code: CA
+      married:
+        members: [married_spouse, married_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      full:
+        members: [full_parent, full_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      solo:
+        members: [solo_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      married:
+        members: [married_spouse, married_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      full:
+        members: [full_parent, full_pupil]
+      part:
+        members: [part_parent, part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+    marital_units:
+      full_parent:
+        members: [full_parent]
+      full_pupil:
+        members: [full_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+  output:
+    # GA 9-1-1.1. No younger child explains the annual aid. All 12 months pay $0.
+    ca_ala_general_assistance: [0, 0, 0, 0]
+
+- name: Case 25, both pupils are aided when neither home has a younger child
+  period: 2025
+  input:
+    people:
+      inferred_parent:
+        age: 45
+        person_id: 1
+      inferred_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+    households:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+      part:
+        members: [part_parent, part_pupil]
+    marital_units:
+      inferred_parent:
+        members: [inferred_parent]
+      inferred_pupil:
+        members: [inferred_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+  output:
+    # GA 9-1-1.1. Both parents and pupils are supported, giving 12 x $0.
+    ca_ala_general_assistance: [0, 0]
+
+- name: Case 26, a pupil unable to work reports a child who names only the other parent
+  period: 2025
+  input: &family
+    people:
+      a: &parent {age: 22, person_id: 1, own_children_in_household: 1}
+      child: &baby {age: 1, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      b:
+        <<: &coparent
+          <<: &pupil
+            age: 18
+            person_id: 3
+            is_in_secondary_school: true
+            is_full_time_student: false
+          own_children_in_household: 1
+        ca_ala_general_assistance_unable_to_work: true
+    households:
+      home: &home {members: [a, child, b], county_fips: "06001", state_code: CA}
+    spm_units:
+      paid: &paid {members: [a, child, b], takes_up_tanf_if_eligible: true, ca_tanf: 11_160}
+    tax_units: &returns
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units: &unmarried
+      a: {members: [a]}
+      child: {members: [child]}
+      b: {members: [b]}
+  # GA 9-1-1.1. CalWORKs supports both parents all year, even if B is exempt.
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 27, an able pupil reports a child who names only the other parent
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 28, the pupil leaves the child count blank
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *pupil}
+  # The entries fit either a housemate or a co-parent who omitted the count.
+  # Keep the housemate result under GA 9-2-4.1 and 9-5-0.11, 3 x $336.
+  output: {ca_ala_general_assistance: 1_008}
+
+- name: Case 29, both parent IDs establish support without the pupil's count
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: &both {<<: *baby, parent_2_id: 3}, b: *pupil}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 30, the pupil's count matches the child naming both parents
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *both, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 31, a pupil's count affects only their own home
+  period: 2025
+  input:
+    people:
+      a: *parent
+      child: *baby
+      b: {<<: *coparent, ca_ala_general_assistance_unable_to_work: true}
+      other_a: {<<: *parent, person_id: 4}
+      other_child: {<<: *baby, person_id: 5, parent_1_id: 4}
+      other_b: {<<: *pupil, person_id: 6}
+    households:
+      home: *home
+      other: {<<: *home, members: [other_a, other_child, other_b]}
+    spm_units:
+      paid: *paid
+      other: {<<: *paid, members: [other_a, other_child, other_b]}
+    tax_units:
+      <<: *returns
+      third: {members: [other_a, other_child]}
+      fourth: {members: [other_b]}
+    marital_units:
+      <<: *unmarried
+      other_a: {members: [other_a]}
+      other_child: {members: [other_child]}
+      other_b: {members: [other_b]}
+  output: {ca_ala_general_assistance: [0, 1_008]}

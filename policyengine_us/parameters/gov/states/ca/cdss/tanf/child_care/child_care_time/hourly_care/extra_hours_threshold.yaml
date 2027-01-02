@@ -1,0 +1,11 @@
+description: California pays by the hour for care beyond this number of hours a week that the provider's full-time rate leaves out, under the CalWORKs Child Care program.
+values:
+  2018-10-18: 52.5
+
+metadata:
+  unit: hour
+  period: week
+  label: California CalWORKs weekly child care hours above which extra hours are paid hourly
+  reference:
+    - title: 5 CCR 18075(a)(3)
+      href: https://www.law.cornell.edu/regulations/california/5-CCR-18075

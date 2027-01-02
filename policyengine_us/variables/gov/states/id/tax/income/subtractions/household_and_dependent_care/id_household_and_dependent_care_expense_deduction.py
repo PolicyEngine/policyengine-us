@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 
 
 class id_household_and_dependent_care_expense_deduction(Variable):
@@ -35,9 +36,10 @@ class id_household_and_dependent_care_expense_deduction(Variable):
         # IRC § 129 employer-provided dependent care benefits ("excluded
         # benefits from Part III of Form 2441"), mirroring the § 21(c) reduction
         # the federal credit's base applies.
-        exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        exclusion = credit_exclusion(tax_unit, period, parameters)
         limit = max_(limit - exclusion, 0)
-        eligible_capped_expenses = min_(expenses, limit)
+        # Worksheet line 1 also excludes employer-paid or untaxed amounts.
+        eligible_capped_expenses = min_(max_(expenses - exclusion, 0), limit)
         # The deduction needs a household member who is an IRC 21(b)(1)
         # qualifying individual. A child under 13 is not one when the filer
         # (or, if joint, either spouse) can be claimed as a dependent; a

@@ -1,0 +1,14 @@
+description: Maine provides state-funded Temporary Assistance for Needy Families to people with these immigration statuses who meet a hardship condition.
+values:
+  2019-10-01:
+    - ASYLUM_APPLICANT
+    - TPS
+metadata:
+  unit: list
+  period: month
+  label: Maine TANF state-funded immigration statuses
+  reference:
+    - title: 22 M.R.S. § 3762(3)(B)(2)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.pdf
+    - title: Maine TANF Rule 124A, chapter II C(4)(b)(ii)-(iii) and (c)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=22

@@ -1,0 +1,178 @@
+# ARSD 67:10:01:05(6), 67:10:03:06 and 67:10:05:01(5).
+- name: Child on SSI has survivor benefits and no parent entries
+  period: 2024-01
+  input: &home
+    people: &people
+      a: &adult1 {age: 35}
+      b: &adult2 {age: 34}
+      c: &older {age: 8}
+      d: &survivor {age: 6, receives_ssi: true, social_security_survivors: 3_600}
+    tax_units:
+      tax: &unit {members: [a, b, c, d]}
+    spm_units:
+      unit: *unit
+    households:
+      home: &sd {<<: *unit, state_code: SD}
+  # Open relationships keep four people and $775 - $3,600 / 12 = $475.
+  output: &independent
+    sd_tanf_is_shared_living: false
+    sd_tanf_payment_standard: 775.0000
+    sd_tanf: 475.0000
+
+- name: Both parents identified for both children
+  period: 2024-01
+  input:
+    <<: *home
+    people:
+      a: {<<: *adult1, person_id: 1}
+      b: {<<: *adult2, person_id: 2}
+      c: {<<: *older, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      d: {<<: *survivor, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+  # Exclude the SSI child and their income. Three shared, $507 - $0 = $507.
+  output:
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 507.0000
+    sd_tanf: 507.0000
+
+- name: Child on SSI has no other income
+  period: 2024-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      d: &ssi {age: 6, receives_ssi: true}
+  # Four shared, $581 - $0 = $581.
+  output: &shared
+    sd_tanf_is_shared_living: true
+    sd_tanf_payment_standard: 581.0000
+    sd_tanf: 581.0000
+
+- name: One dollar a month of survivor benefits for the child on SSI
+  period: 2024-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      d: {<<: *ssi, social_security_survivors: 12}
+  # Even $12 / 12 leaves income unsettled, $775 - $1 = $774.
+  output:
+    <<: *independent
+    sd_tanf: 774.0000
+
+- name: Child on SSI receives child support only besides SSI
+  period: 2024-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      d: {<<: *ssi, child_support_received: 3_600}
+  # Exclude child support, $581 - $0 = $581.
+  output: *shared
+
+- name: Older child receives survivor benefits in public housing without SSI
+  period: 2024-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      c: &paid {<<: *older, social_security_survivors: 3_600}
+      d: &younger {age: 6}
+    households: &public
+      home: {<<: *sd, is_in_public_housing: true}
+  # Four shared, $581 - $3,600 / 12 = $281.
+  output: &reduced
+    <<: *shared
+    sd_tanf: 281.0000
+
+- name: Child on SSI has survivor benefits in public housing
+  period: 2024-01
+  input:
+    <<: *home
+    households: *public
+  # Income remains unsettled, $775 - $3,600 / 12 = $475.
+  output: *independent
+
+- name: Homeless family with a child on SSI receiving survivor benefits
+  period: 2024-01
+  input:
+    <<: *home
+    households:
+      home: {<<: *sd, is_homeless: true}
+  # Homelessness keeps the independent rate, $775 - $3,600 / 12 = $475.
+  output: *independent
+
+- name: Explicit shared living with a child on SSI receiving survivor benefits
+  period: 2024-01
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, sd_tanf_is_shared_living: true}
+  # The entry controls, $581 - $3,600 / 12 = $281.
+  output: *reduced
+
+- name: June 2026 survivor benefits for the child on SSI
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      a: {age: {2026: 35}}
+      b: {age: {2026: 34}}
+      c: {age: {2026: 8}}
+      d:
+        age: {2026: 6}
+        receives_ssi: {2026-06: true}
+        social_security_survivors: {2026: 3_600}
+    households:
+      home: {<<: *unit, state_code: {2026: SD}}
+  # Four independent, $698 - $3,600 / 12 = $398.
+  output:
+    sd_tanf_is_shared_living: false
+    sd_tanf_payment_standard: 698.0000
+    sd_tanf: 398.0000
+
+- name: Survivor benefits for a child on SSI, SSI alone and public housing without SSI
+  period: 2024-01
+  input: &mixed
+    people:
+      <<: *people
+      e: *adult1
+      f: *adult2
+      g: *older
+      h: *ssi
+      i: *adult1
+      j: *adult2
+      k: *paid
+      l: *younger
+    tax_units: &units
+      one: *unit
+      three: &three {members: [e, f, g, h]}
+      six: &six {members: [i, j, k, l]}
+    spm_units: *units
+    households:
+      first: *sd
+      second: &second {<<: *three, state_code: SD}
+      third: &third {<<: *six, state_code: SD, is_in_public_housing: true}
+  # $775 - $300 = $475, $581 - $0 = $581, $581 - $300 = $281.
+  output:
+    sd_tanf_is_shared_living: [false, true, true]
+    sd_tanf_payment_standard: [775.0000, 581.0000, 581.0000]
+    sd_tanf: [475.0000, 581.0000, 281.0000]
+
+- name: The same three homes in reverse order
+  period: 2024-01
+  input:
+    <<: *mixed
+    tax_units: &reversed
+      six: *six
+      three: *three
+      one: *unit
+    spm_units: *reversed
+    households:
+      third: *third
+      second: *second
+      first: *sd
+  # $581 - $300 = $281, $581 - $0 = $581, $775 - $300 = $475.
+  output:
+    sd_tanf_is_shared_living: [true, true, false]
+    sd_tanf_payment_standard: [581.0000, 581.0000, 775.0000]
+    sd_tanf: [281.0000, 581.0000, 475.0000]

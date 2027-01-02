@@ -79,7 +79,8 @@ Person, YEAR variable without a formula.
 
 Fixtures. Each program's eligible claimant comes from its own YAML tests. A
 case qualifies if it expects a positive benefit, sets no variable its program
-computes and describes one person. Among those, the test prefers a case that
+computes, enters no value by year and describes one person. Among those, the
+test prefers a case that
 sets high-quarter wages, then a flat input mapping over a one-person
 people/households structure, then the latest period, then file order (the
 benefit's own file, then integration.yaml, then the rest). FIXTURE_OVERRIDES
@@ -278,6 +279,9 @@ def find_fixture(benefit, directory, computed, high_quarter, override):
                 continue
             inputs, person = found
             if benefit in inputs or computed & set(inputs):
+                continue
+            # The tests change inputs of one year, not values entered by year.
+            if any(isinstance(value, dict) for value in inputs.values()):
                 continue
             expected = expected_benefit(case.get("output") or {}, benefit, int(period))
             margin = float(case.get("absolute_error_margin") or 0)

@@ -1,0 +1,67 @@
+# NMSA 7-2-14(A): spouses who file separately each get half of the rebate of
+# the joint return. A return that says its spouses live together shows a couple,
+# although the two were entered in two families.
+
+- name: Spouses in two entered families whose joint income is over the limit
+  period: 2026
+  input:
+    people:
+      a: {age: 65}
+      b: {age: 65}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_500}
+      b: {members: [b], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_500}
+    families:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # $18,500 + $18,500 = $37,000, over $36,000.
+    nm_low_income_comprehensive_tax_rebate: [0, 0]
+
+- name: Joint income at the limit and one cent over it
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 65}
+      b: {age: 65}
+      c: {age: 65}
+      d: {age: 65}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_000}
+      b: {members: [b], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_000}
+      c: {members: [c], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_000}
+      d: {members: [d], filing_status: SEPARATE, cohabitating_spouses: true, nm_modified_gross_income: 18_000.01}
+    families:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    households:
+      at: {members: [a, b], state_code: NM}
+      over: {members: [c, d], state_code: NM}
+  output:
+    # 2 people + 2 x 2 for age are six exemptions. $36,000 gives $75 / 2 each,
+    # and $36,000.01 gives $0.
+    nm_low_income_comprehensive_tax_rebate: [37.50, 37.50, 0, 0]
+
+- name: Spouses in two homes with an entered marital unit
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 45}
+      b: {age: 45}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, nm_modified_gross_income: 800}
+      b: {members: [b], filing_status: SEPARATE, nm_modified_gross_income: 800}
+    households:
+      first: {members: [a], state_code: NM}
+      second: {members: [b], state_code: NM}
+  output:
+    # $1,600 with two exemptions gives $195 / 2 each in the table before 2021.
+    nm_low_income_comprehensive_tax_rebate: [97.50, 97.50]

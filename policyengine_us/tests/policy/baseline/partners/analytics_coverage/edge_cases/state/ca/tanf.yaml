@@ -412,8 +412,8 @@
   output:
     spm_units:
       spm_unit:
-        # Undocumented parent is not an eligible status (CITIZEN, LPR, ASYLEE,
-        # PAROLED_ONE_YEAR, REFUGEE): grant prorated by eligible share 1/2.
-        # Full MAP size 2: $930 x 12 = $11,160; x 0.5 = $5,580.
-        ca_tanf: 5_605.5  # half of the household amount, with the October 2026 increase
-        tanf: 5_605.5
+        # Despite the case name, MPP 44-133.54 and 44-315.38 do not prorate.
+        # The child's MAP caps both outputs at 9 x min(930, 734)
+        # + 3 x min(947, 747) = $8,847 (ACL 26-66).
+        ca_tanf: 8_847.0
+        tanf: 8_847.0

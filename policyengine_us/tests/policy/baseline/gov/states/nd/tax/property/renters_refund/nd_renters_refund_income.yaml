@@ -1533,3 +1533,76 @@
   output:
     nd_renters_refund_income: [29_000, 29_000, 29_000, 30_000, 30_000]
     nd_renters_refund: [40, 45, 600, 400, 400]
+
+- name: Taxable cancellations, refunds and conversions count once each.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &senior {age: 70, social_security_retirement: 34_000, rent: 9_000, debt_relief: 0, salt_refund_income: 0, taxable_roth_conversions: 0}
+      b: {<<: *senior, debt_relief: 5_000}
+      c: {<<: *senior, salt_refund_income: 5_000}
+      d: {<<: *senior, taxable_roth_conversions: 5_000}
+      e: {<<: *senior, taxable_roth_conversions: 20_000}
+      f: {<<: *senior, debt_relief: 1_000, salt_refund_income: 2_000, taxable_roth_conversions: 3_000}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    households:
+      a: {members: [a], state_code: ND}
+      b: {members: [b], state_code: ND}
+      c: {members: [c], state_code: ND}
+      d: {members: [d], state_code: ND}
+      e: {members: [e], state_code: ND}
+      f: {members: [f], state_code: ND}
+  output:
+    # $34,000 less $2,434.80 Part B plus each taxable amount.
+    nd_renters_refund_income: [31_565.20, 36_565.20, 36_565.20, 36_565.20, 51_565.20, 37_565.20]
+    # 20% of $9,000 less 4% of income. No refund at or above $45,000.
+    nd_renters_refund: [537.39, 337.39, 337.39, 337.39, 0, 297.39]
+
+- name: Taxable income affects the refund ceiling, cap and minimum from 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &renter {age: 70, rent: 18_000, social_security_retirement: 65_000, salt_refund_income: 5_000}
+      b: {<<: *renter, salt_refund_income: 5_001}
+      c: {<<: *renter, rent: 14_010}
+    tax_units:
+      a: {members: [a], itemized_medical_expenses: 0}
+      b: {members: [b], itemized_medical_expenses: 0}
+      c: {members: [c], itemized_medical_expenses: 0}
+    households:
+      a: {members: [a], state_code: ND}
+      b: {members: [b], state_code: ND}
+      c: {members: [c], state_code: ND}
+  output:
+    # $3,600 - $2,800 caps at $600. $70,001 exceeds the income limit.
+    # $2,802 - $2,800 = $2, raised to the $5 minimum.
+    nd_renters_refund_income: [70_000, 70_001, 70_000]
+    nd_renters_refund: [600, 0, 5]
+
+- name: A taxable Roth conversion leaves the 2024 refund unchanged.
+  period: 2024
+  input: &conversion_home
+    people:
+      renter: {age: 71, employment_income_before_lsr: 29_000, rent: 8_000, taxable_roth_conversions: 11_600}
+    tax_units:
+      return: {members: [renter], itemized_medical_expenses: 0}
+    households:
+      home: {members: [renter], state_code: ND}
+  output:
+    # 20% of $8,000 less 4% of $29,000 is $440, capped at $400.
+    nd_renters_refund: 400
+
+- name: A taxable Roth conversion counts in the 2025 refund.
+  period: 2025
+  input: *conversion_home
+  output:
+    # 4% of $40,600 is $1,624, more than the $1,600 rent share.
+    nd_renters_refund: 0

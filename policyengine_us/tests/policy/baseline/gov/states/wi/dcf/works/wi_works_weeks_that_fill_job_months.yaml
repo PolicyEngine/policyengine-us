@@ -1,0 +1,343 @@
+# W-2 Manual 7.4.1.5 pays by weekly hours of unsubsidized work: $653 under 10
+# hours, $435 from 10, $327 from 15, $218 from 20 and nothing from 30.
+
+- name: A job of 30 hours for 30 weeks fills seven months
+  period: 2026
+  input:
+    people:
+      # 30 weeks in 7 x 52 / 12 = 30.33. 30 hours give $0, then 5 x $653.
+      thirtyParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      thirtyChild: {age: 5}
+    marital_units:
+      thirtyParent: {members: [thirtyParent]}
+      thirtyChild: {members: [thirtyChild]}
+    tax_units:
+      thirty: {members: [thirtyParent, thirtyChild]}
+    spm_units:
+      thirty: {members: [thirtyParent, thirtyChild]}
+    households:
+      thirty: {members: [thirtyParent, thirtyChild], state_code: WI}
+  output:
+    wi_works:
+      2026: [3265]
+      2026-07: [0]
+      2026-08: [653]
+
+- name: Weeks that fill the job months keep the usual hours
+  period: 2026
+  input:
+    people:
+      # 30 weeks in 7 x 52 / 12 = 30.33. 30 hours give $0, then 5 x $653.
+      thirtyParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      thirtyChild: {age: 5}
+      # 31 weeks in 30.33. 30 hours give $0, then 5 x $653.
+      roundedUpParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 31
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      roundedUpChild: {age: 5}
+      # 29.99 hours give 7 x $218, then 5 x $653.
+      belowParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 29.99
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      belowChild: {age: 5}
+      # 20 hours give 7 x $218, then 5 x $653.
+      twentyParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 20
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      twentyChild: {age: 5}
+      # 15 hours give 7 x $327, then 5 x $653.
+      fifteenParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fifteenChild: {age: 5}
+      # 10 hours give 7 x $435, then 5 x $653.
+      tenParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      tenChild: {age: 5}
+      # 29 weeks leave over a week open. 30 x 29 / 30.33 = 28.7 hours stay.
+      fewerParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 29
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fewerChild: {age: 5}
+      # 32 weeks run 1.67 past 7 x 52 / 12 = 30.33, less than a month.
+      # 30 hours give $0, then 5 x $653.
+      moreParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 32
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      moreChild: {age: 5}
+      # All twelve months are answered. $0, then 5 x $653.
+      answeredParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      answeredChild: {age: 5}
+      # No month is marked. 30 x 30 / 52 = 17.3 hours stay, 12 x $327.
+      unmarkedParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+      unmarkedChild: {age: 5}
+      # 22 weeks in 5 x 52 / 12 = 21.67. 40 hours give $0, then 7 x $653.
+      fiveMonthsParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 22
+        wi_works_in_unsubsidized_employment: {2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fiveMonthsChild: {age: 5}
+    marital_units:
+      thirtyParent: {members: [thirtyParent]}
+      thirtyChild: {members: [thirtyChild]}
+      roundedUpParent: {members: [roundedUpParent]}
+      roundedUpChild: {members: [roundedUpChild]}
+      belowParent: {members: [belowParent]}
+      belowChild: {members: [belowChild]}
+      twentyParent: {members: [twentyParent]}
+      twentyChild: {members: [twentyChild]}
+      fifteenParent: {members: [fifteenParent]}
+      fifteenChild: {members: [fifteenChild]}
+      tenParent: {members: [tenParent]}
+      tenChild: {members: [tenChild]}
+      fewerParent: {members: [fewerParent]}
+      fewerChild: {members: [fewerChild]}
+      moreParent: {members: [moreParent]}
+      moreChild: {members: [moreChild]}
+      answeredParent: {members: [answeredParent]}
+      answeredChild: {members: [answeredChild]}
+      unmarkedParent: {members: [unmarkedParent]}
+      unmarkedChild: {members: [unmarkedChild]}
+      fiveMonthsParent: {members: [fiveMonthsParent]}
+      fiveMonthsChild: {members: [fiveMonthsChild]}
+    tax_units:
+      thirty: {members: [thirtyParent, thirtyChild]}
+      roundedUp: {members: [roundedUpParent, roundedUpChild]}
+      below: {members: [belowParent, belowChild]}
+      twenty: {members: [twentyParent, twentyChild]}
+      fifteen: {members: [fifteenParent, fifteenChild]}
+      ten: {members: [tenParent, tenChild]}
+      fewer: {members: [fewerParent, fewerChild]}
+      more: {members: [moreParent, moreChild]}
+      answered: {members: [answeredParent, answeredChild]}
+      unmarked: {members: [unmarkedParent, unmarkedChild]}
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild]}
+    spm_units:
+      thirty: {members: [thirtyParent, thirtyChild]}
+      roundedUp: {members: [roundedUpParent, roundedUpChild]}
+      below: {members: [belowParent, belowChild]}
+      twenty: {members: [twentyParent, twentyChild]}
+      fifteen: {members: [fifteenParent, fifteenChild]}
+      ten: {members: [tenParent, tenChild]}
+      fewer: {members: [fewerParent, fewerChild]}
+      more: {members: [moreParent, moreChild]}
+      answered: {members: [answeredParent, answeredChild]}
+      unmarked: {members: [unmarkedParent, unmarkedChild]}
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild]}
+    households:
+      thirty: {members: [thirtyParent, thirtyChild], state_code: WI}
+      roundedUp: {members: [roundedUpParent, roundedUpChild], state_code: WI}
+      below: {members: [belowParent, belowChild], state_code: WI}
+      twenty: {members: [twentyParent, twentyChild], state_code: WI}
+      fifteen: {members: [fifteenParent, fifteenChild], state_code: WI}
+      ten: {members: [tenParent, tenChild], state_code: WI}
+      fewer: {members: [fewerParent, fewerChild], state_code: WI}
+      more: {members: [moreParent, moreChild], state_code: WI}
+      answered: {members: [answeredParent, answeredChild], state_code: WI}
+      unmarked: {members: [unmarkedParent, unmarkedChild], state_code: WI}
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild], state_code: WI}
+  output:
+    wi_works:
+      2026: [3265, 3265, 4791, 4791, 5554, 6310, 4791, 3265, 3265, 3924, 4571]
+      2026-07: [0, 0, 218, 218, 327, 435, 218, 0, 0, 327, 653]
+      2026-08: [653, 653, 653, 653, 653, 653, 653, 653, 653, 327, 653]
+
+- name: Weeks that fill the job months keep the usual hours in the other order
+  period: 2026
+  input:
+    people:
+      # 22 weeks in 5 x 52 / 12 = 21.67. 40 hours give $0, then 7 x $653.
+      fiveMonthsParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 22
+        wi_works_in_unsubsidized_employment: {2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fiveMonthsChild: {age: 5}
+      # No month is marked. 30 x 30 / 52 = 17.3 hours stay, 12 x $327.
+      unmarkedParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+      unmarkedChild: {age: 5}
+      # All twelve months are answered. $0, then 5 x $653.
+      answeredParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      answeredChild: {age: 5}
+      # 32 weeks run 1.67 past 7 x 52 / 12 = 30.33, less than a month.
+      # 30 hours give $0, then 5 x $653.
+      moreParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 32
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      moreChild: {age: 5}
+      # 29 weeks leave over a week open. 30 x 29 / 30.33 = 28.7 hours stay.
+      fewerParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 29
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fewerChild: {age: 5}
+      # 10 hours give 7 x $435, then 5 x $653.
+      tenParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      tenChild: {age: 5}
+      # 15 hours give 7 x $327, then 5 x $653.
+      fifteenParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      fifteenChild: {age: 5}
+      # 20 hours give 7 x $218, then 5 x $653.
+      twentyParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 20
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      twentyChild: {age: 5}
+      # 29.99 hours give 7 x $218, then 5 x $653.
+      belowParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 29.99
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      belowChild: {age: 5}
+      # 31 weeks in 30.33. 30 hours give $0, then 5 x $653.
+      roundedUpParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 31
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      roundedUpChild: {age: 5}
+      # 30 weeks in 7 x 52 / 12 = 30.33. 30 hours give $0, then 5 x $653.
+      thirtyParent:
+        age: 34
+        employment_income: 10_400
+        weekly_hours_worked_before_lsr: 30
+        weeks_worked: 30
+        wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      thirtyChild: {age: 5}
+    marital_units:
+      fiveMonthsParent: {members: [fiveMonthsParent]}
+      fiveMonthsChild: {members: [fiveMonthsChild]}
+      unmarkedParent: {members: [unmarkedParent]}
+      unmarkedChild: {members: [unmarkedChild]}
+      answeredParent: {members: [answeredParent]}
+      answeredChild: {members: [answeredChild]}
+      moreParent: {members: [moreParent]}
+      moreChild: {members: [moreChild]}
+      fewerParent: {members: [fewerParent]}
+      fewerChild: {members: [fewerChild]}
+      tenParent: {members: [tenParent]}
+      tenChild: {members: [tenChild]}
+      fifteenParent: {members: [fifteenParent]}
+      fifteenChild: {members: [fifteenChild]}
+      twentyParent: {members: [twentyParent]}
+      twentyChild: {members: [twentyChild]}
+      belowParent: {members: [belowParent]}
+      belowChild: {members: [belowChild]}
+      roundedUpParent: {members: [roundedUpParent]}
+      roundedUpChild: {members: [roundedUpChild]}
+      thirtyParent: {members: [thirtyParent]}
+      thirtyChild: {members: [thirtyChild]}
+    tax_units:
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild]}
+      unmarked: {members: [unmarkedParent, unmarkedChild]}
+      answered: {members: [answeredParent, answeredChild]}
+      more: {members: [moreParent, moreChild]}
+      fewer: {members: [fewerParent, fewerChild]}
+      ten: {members: [tenParent, tenChild]}
+      fifteen: {members: [fifteenParent, fifteenChild]}
+      twenty: {members: [twentyParent, twentyChild]}
+      below: {members: [belowParent, belowChild]}
+      roundedUp: {members: [roundedUpParent, roundedUpChild]}
+      thirty: {members: [thirtyParent, thirtyChild]}
+    spm_units:
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild]}
+      unmarked: {members: [unmarkedParent, unmarkedChild]}
+      answered: {members: [answeredParent, answeredChild]}
+      more: {members: [moreParent, moreChild]}
+      fewer: {members: [fewerParent, fewerChild]}
+      ten: {members: [tenParent, tenChild]}
+      fifteen: {members: [fifteenParent, fifteenChild]}
+      twenty: {members: [twentyParent, twentyChild]}
+      below: {members: [belowParent, belowChild]}
+      roundedUp: {members: [roundedUpParent, roundedUpChild]}
+      thirty: {members: [thirtyParent, thirtyChild]}
+    households:
+      fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild], state_code: WI}
+      unmarked: {members: [unmarkedParent, unmarkedChild], state_code: WI}
+      answered: {members: [answeredParent, answeredChild], state_code: WI}
+      more: {members: [moreParent, moreChild], state_code: WI}
+      fewer: {members: [fewerParent, fewerChild], state_code: WI}
+      ten: {members: [tenParent, tenChild], state_code: WI}
+      fifteen: {members: [fifteenParent, fifteenChild], state_code: WI}
+      twenty: {members: [twentyParent, twentyChild], state_code: WI}
+      below: {members: [belowParent, belowChild], state_code: WI}
+      roundedUp: {members: [roundedUpParent, roundedUpChild], state_code: WI}
+      thirty: {members: [thirtyParent, thirtyChild], state_code: WI}
+  output:
+    wi_works:
+      2026: [4571, 3924, 3265, 3265, 4791, 6310, 5554, 4791, 4791, 3265, 3265]
+      2026-07: [653, 327, 0, 0, 218, 435, 327, 218, 218, 0, 0]
+      2026-08: [653, 327, 653, 653, 653, 653, 653, 653, 653, 653, 653]

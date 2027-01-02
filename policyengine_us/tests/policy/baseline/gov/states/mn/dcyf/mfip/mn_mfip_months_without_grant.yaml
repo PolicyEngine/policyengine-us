@@ -1,0 +1,174 @@
+# A family can be above the family wage level until September and on MFIP from October,
+# when the standards rise. It has a month without MFIP cash, so it keeps regular SNAP for
+# the whole year and gets no housing assistance grant. A family that keeps regular SNAP
+# beside cash in every month has the grant counted as SNAP income.
+
+# Four people. Earnings of $41,385 less a loss of $3,000 count as ($38,385 - $780) / 24
+# = $1,566.88 a month for MFIP, above the family wage level of $1,405.80. From October
+# the level is $1,571.90, which leaves food only. SNAP in January: $3,448.75 - 20% - $181
+# = $2,578, 30% is $774, $782 - $774 = $8, and the emergency allotment adds $774. From
+# October it brings SNAP to the maximum of $835.
+- name: Case 1, a family without MFIP cash keeps the SNAP and the emergency allotments of 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 36, employment_income: 41_385, self_employment_income: -3_000, rent: 4_800}
+      child1: {age: 8}
+      child2: {age: 6}
+      child3: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2, child3]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2, child3], spm_unit_cash_assets: 100}
+    households:
+      household: {members: [parent, child1, child2, child3], state_code: MN, household_vehicles_value: 5_000}
+  output:
+    mn_mfip_food_assistance: {2021-01: 0, 2021-09: 0, 2021-10: 0}
+    mn_mfip_housing_assistance_grant: {2021-01: 0, 2021-09: 0, 2021-10: 0}
+    snap_normal_allotment: {2021-01: 8}
+    snap_emergency_allotment: {2021-01: 774}
+    snap:
+      2021-01: 782
+      2021-02: 782
+      2021-03: 782
+      2021-04: 782
+      2021-05: 782
+      2021-06: 782
+      2021-07: 782
+      2021-08: 782
+      2021-09: 782
+      2021-10: 835
+      2021-11: 835
+      2021-12: 835
+    tanf: 0
+
+# Four people with wages of $45,809 and $3,000 of child support paid. MFIP counts
+# ($45,809 - $780) / 24 - $250 = $1,626.21 a month. That is above the family wage level
+# until September. From October the level is 110% of $1,570 = $1,727, which leaves food
+# only. Until August the gross income of $3,817 is above Minnesota's SNAP limit of 165%
+# of the poverty guideline, $3,644, so there is no SNAP. From September the limit is
+# 200%, and the emergency allotment brings SNAP to the maximum of $835 and $939.
+- name: Case 2, a family without MFIP cash has no SNAP in the months of 2022 above the income limit.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 36, employment_income: 45_809, child_support_expense: 3_000}
+      child1: {age: 8}
+      child2: {age: 6}
+      child3: {age: 4}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2, child3]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2, child3], spm_unit_cash_assets: 100}
+    households:
+      household: {members: [parent, child1, child2, child3], state_code: MN, household_vehicles_value: 5_000}
+  output:
+    mn_mfip_food_assistance: {2022-01: 0, 2022-09: 0, 2022-10: 0}
+    mn_mfip_housing_assistance_grant: {2022-01: 0, 2022-09: 0, 2022-10: 0}
+    is_snap_eligible: {2022-01: false, 2022-08: false, 2022-09: true, 2022-10: true}
+    snap:
+      2022-01: 0
+      2022-02: 0
+      2022-03: 0
+      2022-04: 0
+      2022-05: 0
+      2022-06: 0
+      2022-07: 0
+      2022-08: 0
+      2022-09: 835
+      2022-10: 939
+      2022-11: 939
+      2022-12: 939
+    tanf: 0
+
+# A parent with temporary protected status and two citizen children, and unemployment
+# benefits of $785 a month. Until September that uses up the $778 of cash, so the family
+# gets no housing assistance grant. From October it has $14 of cash. SNAP counts two
+# thirds of the benefits, $523.33, and a twelfth of the year's MFIP cash of 3 x $14:
+# $523.33 + $3.50 - $209 = $318, 30% is $96, $546 - $96 = $450. From October $523.33 +
+# $3.50 - $217 = $310, 30% is $93, $562 - $93 = $469.
+- name: Case 3, a family with temporary protected status and cash from October only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: TPS, unemployment_compensation: 9_420}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-01: 0, 2026-09: 0, 2026-10: 14}
+    mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-09: 0, 2026-10: 0}
+    snap: {2026-01: 450, 2026-09: 450, 2026-10: 469, 2026-12: 469}
+    tanf: 42
+
+# The same family without income. It has MFIP cash and the grant in every month, and SNAP
+# counts a twelfth of both: 9 x ($778 + $117) + 3 x ($799 + $120) = $10,812, or $901 a
+# month. $901 - $209 = $692, 30% is $208, $546 - $208 = $338. From October $901 - $217 =
+# $684, 30% is $206, $562 - $206 = $356.
+- name: Case 4, a family with temporary protected status has the grant counted in the months with the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, immigration_status: TPS}
+      child1: {age: 5}
+      child2: {age: 7}
+    tax_units:
+      tax_unit: {members: [parent, child1, child2]}
+    spm_units:
+      spm_unit: {members: [parent, child1, child2]}
+    households:
+      household: {members: [parent, child1, child2], state_code: MN}
+  output:
+    mn_mfip: {2026-01: 778, 2026-09: 778, 2026-10: 799}
+    mn_mfip_housing_assistance_grant: {2026-01: 117, 2026-09: 117, 2026-10: 120}
+    snap: {2026-01: 338, 2026-09: 338, 2026-10: 356, 2026-12: 356}
+    tanf: 10_812
+
+# A parent and a child with wages of $48,000 and child support paid in December only. MFIP
+# counts ($48,000 - $780) / 24 = $1,967.50 a month, above the family wage level all year.
+# In December $709 of support comes off: $1,258.50, and the level is 110% of $1,145 =
+# $1,259.50. That leaves $1 of food and no cash. The gross income of $4,000 is above
+# SNAP's limit of 200% of the poverty guideline, so there is no SNAP either.
+- name: Case 5, a parent and a child whose income leaves only $1 of MFIP food in December.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 48_000
+        mn_mfip_child_support_expense: {2026-12: 709}
+      child: {age: 8}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MN}
+  output:
+    mn_mfip_food_assistance: {2026-01: 0, 2026-11: 0, 2026-12: 0}
+    mn_mfip_housing_assistance_grant: {2026-01: 0, 2026-11: 0, 2026-12: 0}
+    is_snap_eligible: {2026-01: false, 2026-11: false, 2026-12: false}
+    snap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+    tanf: 0

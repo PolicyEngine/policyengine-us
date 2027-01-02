@@ -1,0 +1,524 @@
+# LAC 28:CLXV.103 counts the head and spouse for mandatory participation.
+- name: The grandfather's entered spouse has no work requirement beside an able mother.
+  period: 2026
+  input:
+    people: &first
+      mother: &mother
+        person_id: {2026: 1}
+        age: {2026: 25}
+        parent_1_id: {2026: 4}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      claimed: &wife
+        person_id: {2026: 3}
+        age: {2026: 50}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        is_household_spouse: {2026: true}
+      grandfather: &heading
+        person_id: {2026: 4}
+        age: {2026: 50}
+        employment_income: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_household_head: {2026: true}
+      child: &child
+        person_id: {2026: 2}
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      other: &brother
+        person_id: {2026: 5}
+        age: {2026: 12}
+        parent_1_id: {2026: 4}
+    <<: &five
+      marital_units: &separate
+        a: {members: [mother]}
+        b: {members: [claimed]}
+        c: {members: [grandfather]}
+        d: {members: [child]}
+        e: {members: [other]}
+      tax_units:
+        a: {members: [mother]}
+        b: {members: [grandfather, claimed, child, other]}
+      spm_units:
+        home: &home {members: [mother, claimed, grandfather, child, other]}
+      households:
+        home: {<<: *home, state_code: {2026: LA}}
+  output:
+    # No fee. 12 months x 22 days x $31.50.
+    la_ccap: 8316.0000
+    # Only one parent is named, so the grandfather remains a possible head.
+    la_ccap_household_role:
+      2026-02: [HEAD_OR_SPOUSE, OTHER_MEMBER, POSSIBLE_SPOUSE, OTHER_MEMBER, OTHER_MEMBER]
+
+- name: The same spouse entry beside the mother as household head requires work.
+  period: 2026
+  input:
+    <<: *five
+    people:
+      <<: *first
+      mother: {<<: *mother, is_household_head: {2026: true}}
+      grandfather: &grandfather {<<: *heading, is_household_head: {2026: false}}
+  output:
+    # The mother's spouse works 0 of the required 20 hours.
+    la_ccap: 0.0000
+
+- name: The grandfather can head the family when the mother cannot care for herself.
+  period: 2026
+  input:
+    <<: *five
+    people:
+      <<: *first
+      mother: &incapable
+        <<: *mother
+        is_disabled: {2026: true}
+        is_incapable_of_self_care: {2026: true}
+  output:
+    # His spouse works 0 of 20 hours.
+    la_ccap: 0.0000
+
+- name: Both married parents of the infant work and the older child's mother need not.
+  period: 2026
+  input: &couple
+    people: &third
+      mother: &married_mother
+        <<: *mother
+        age: {2026: 30}
+        parent_1_id: {2026: 0}
+      husband: &husband
+        person_id: {2026: 4}
+        age: {2026: 32}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      claimed: &former
+        person_id: {2026: 3}
+        age: {2026: 34}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      child: &infant
+        <<: *child
+        age: {2026: 0}
+        parent_2_id: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 24_000}
+      other: &older {<<: *brother, age: {2026: 8}}
+    marital_units:
+      a: {members: [mother, husband]}
+      b: {members: [claimed]}
+      d: {members: [child]}
+      e: {members: [other]}
+    tax_units:
+      a: &married {members: [mother, husband, claimed, child, other]}
+    spm_units:
+      home: *married
+    households:
+      home: {<<: *married, state_code: {2026: LA}}
+  output:
+    # No fee. 12 x 22 x $68.
+    la_ccap: 17952.0000
+    # The couple and both children count. The former partner is outside.
+    la_ccap_household_role:
+      2026-02: [HEAD_OR_SPOUSE, HEAD_OR_SPOUSE, NON_MEMBER, OTHER_MEMBER, OTHER_MEMBER]
+
+- name: Naming the older child's mother accounts for her one child.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      other: {<<: *older, parent_2_id: {2026: 3}}
+  output:
+    # 12 x 22 x $68.
+    la_ccap: 17952.0000
+
+- name: A count shows no further partner when the infant names only the mother.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      child: &mother_only {<<: *infant, parent_2_id: {2026: 0}}
+  output:
+    # Section 103 counts one spouse. Both parents work 30 hours. 12 x 22 x $68.
+    la_ccap: 17952.0000
+
+- name: An explicit partner entry still counts beside the married couple.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, is_household_head: {2026: true}}
+      claimed: {<<: *former, is_unmarried_partner_of_household_head: {2026: true}}
+  output:
+    # Entered partner works 0 of 20 hours.
+    la_ccap: 0.0000
+
+- name: The infant's father must work.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      husband:
+        <<: *husband
+        employment_income: {2026: 0}
+        weekly_hours_worked_before_lsr: {2026: 0}
+  output:
+    # Husband works 0 of 20 hours.
+    la_ccap: 0.0000
+
+- name: The mother's own parent ID places the grandmother despite her second child.
+  period: 2026
+  input: &grandparents
+    <<: *five
+    tax_units:
+      a: {members: [mother, claimed]}
+      b: {members: [grandfather, child, other]}
+    people: &fifth
+      mother: &daughter {<<: *mother, parent_1_id: {2026: 3}}
+      claimed: &grandmother
+        <<: *wife
+        is_household_spouse: {2026: false}
+        own_children_in_household: {2026: 2}
+      grandfather: &earner {<<: *grandfather, employment_income: {2026: 90_000}}
+      child: &both {<<: *child, parent_2_id: {2026: 9}}
+      other: *brother
+  output:
+    # Exclude the grandfather's $90,000. 12 x 22 x $31.50.
+    la_ccap: 8316.0000
+    # The grandparents and their son are outside the mother's CCAP household.
+    la_ccap_household_role:
+      2026-02: [HEAD_OR_SPOUSE, NON_MEMBER, NON_MEMBER, OTHER_MEMBER, NON_MEMBER]
+
+- name: The grandmother's son names both parents.
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      <<: *fifth
+      other: {<<: *brother, parent_2_id: {2026: 3}}
+  output:
+    # Both children accounted for. 12 x 22 x $31.50.
+    la_ccap: 8316.0000
+
+- name: A grown child can explain the count when the mother names no parent.
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      <<: *fifth
+      mother: {<<: *daughter, parent_1_id: {2026: 0}}
+  output:
+    # The 25-year age gap allows a grown child. 12 x 22 x $31.50.
+    la_ccap: 8316.0000
+
+- name: The grandfather's earnings still count when the mother cannot provide care.
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      <<: *fifth
+      mother: {<<: *incapable, parent_1_id: {2026: 3}}
+  output:
+    # The grandfather's $90,000 plus $24,000 exceeds the limit.
+    la_ccap: 0.0000
+
+- name: The three exclusions leave an unrelated inactive partner subject to work.
+  period: 2026
+  input: &mixed
+    people:
+      <<: *first
+      m3: *married_mother
+      h3: *husband
+      d3: *former
+      c3: *infant
+      o3: *older
+      m5: *daughter
+      d5: *grandmother
+      g5: *earner
+      c5: *both
+      o5: *brother
+      mp: *mother
+      dp: &partner {<<: *grandmother, age: {2026: 30}}
+      gp: *grandfather
+      cp: *child
+      op: &six {<<: *brother, age: {2026: 6}, parent_1_id: {2026: 3}}
+    marital_units:
+      <<: *separate
+      m3: {members: [m3, h3]}
+      d3: {members: [d3]}
+      c3: {members: [c3]}
+      o3: {members: [o3]}
+      m5: {members: [m5]}
+      d5: {members: [d5]}
+      g5: {members: [g5]}
+      c5: {members: [c5]}
+      o5: {members: [o5]}
+      mp: {members: [mp]}
+      dp: {members: [dp]}
+      gp: {members: [gp]}
+      cp: {members: [cp]}
+      op: {members: [op]}
+    tax_units:
+      a: {members: [mother]}
+      b: {members: [grandfather, claimed, child, other]}
+      couple: &three {members: [m3, h3, d3, c3, o3]}
+      daughter: {members: [m5, d5]}
+      earner: {members: [g5, c5, o5]}
+      partners: {members: [mp, dp]}
+      grandfather: {members: [gp, cp, op]}
+    spm_units:
+      first: *home
+      third: *three
+      fifth: &five_members {members: [m5, d5, g5, c5, o5]}
+      partner: &last {members: [mp, dp, gp, cp, op]}
+    households:
+      first: &la1 {<<: *home, state_code: {2026: LA}}
+      third: &la3 {<<: *three, state_code: {2026: LA}}
+      fifth: &la5 {<<: *five_members, state_code: {2026: LA}}
+      partner: &lap {<<: *last, state_code: {2026: LA}}
+  output:
+    # 264 days x ($31.50, $68, $31.50, $0 for the inactive partner).
+    la_ccap: [8316.0000, 17952.0000, 8316.0000, 0.0000]
+
+- name: Reversing the households leaves the same partner subject to work.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      mp: *mother
+      dp: *partner
+      gp: *grandfather
+      cp: *child
+      op: *six
+      m5: *daughter
+      d5: *grandmother
+      g5: *earner
+      c5: *both
+      o5: *brother
+      m3: *married_mother
+      h3: *husband
+      d3: *former
+      c3: *infant
+      o3: *older
+      mother: *mother
+      claimed: *wife
+      grandfather: *heading
+      child: *child
+      other: *brother
+    spm_units:
+      partner: *last
+      fifth: *five_members
+      third: *three
+      first: *home
+    households:
+      partner: *lap
+      fifth: *la5
+      third: *la3
+      first: *la1
+  output:
+    # 264 days x ($0 for the inactive partner, $31.50, $68, $31.50).
+    la_ccap: [0.0000, 8316.0000, 17952.0000, 8316.0000]
+
+- name: Married applicants with a preschooler whose father lives elsewhere.
+  period: 2026
+  input:
+    people:
+      <<: *third
+      preschooler: &preschooler
+        person_id: {2026: 6}
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 9}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+    marital_units:
+      a: {members: [mother, husband]}
+      b: {members: [claimed]}
+      d: {members: [child]}
+      e: {members: [other]}
+      f: {members: [preschooler]}
+    tax_units:
+      a: &two_children {members: [mother, husband, claimed, child, other, preschooler]}
+    spm_units:
+      home: *two_children
+    households:
+      home: &two_la {<<: *two_children, state_code: {2026: LA}}
+  output:
+    # One spouse under §103. No fee. 12 x 22 x ($68 + $31.50).
+    la_ccap: 26268.0000
+
+- name: Married applicants at 20 hours beside a father working 19.99 hours.
+  period: 2026
+  input: &pair
+    people: &pair_people
+      <<: *third
+      husband: &at_limit {<<: *husband, weekly_hours_worked_before_lsr: {2026: 20}}
+      preschooler: *preschooler
+      m: *married_mother
+      h: &below_limit {<<: *husband, weekly_hours_worked_before_lsr: {2026: 19.99}}
+      d: *former
+      c: *mother_only
+      o: *older
+    marital_units:
+      a: {members: [mother, husband]}
+      b: {members: [claimed]}
+      d: {members: [child]}
+      e: {members: [other]}
+      f: {members: [preschooler]}
+      g: {members: [m, h]}
+      h: {members: [d]}
+      i: {members: [c]}
+      j: {members: [o]}
+    tax_units:
+      two: *two_children
+      one: &one_child {members: [m, h, d, c, o]}
+    spm_units:
+      two: *two_children
+      one: *one_child
+    households:
+      two: *two_la
+      one: &one_la {<<: *one_child, state_code: {2026: LA}}
+  output:
+    # §509 requires 20 hours. 264 x ($68 + $31.50) and $0 below 20.
+    la_ccap: [26268.0000, 0.0000]
+
+- name: Married applicants at 19.99 hours first and 20 hours second.
+  period: 2026
+  input: &reverse_pair
+    <<: *pair
+    people: &reverse_people
+      m: *married_mother
+      h: *below_limit
+      d: *former
+      c: *mother_only
+      o: *older
+      mother: *married_mother
+      husband: *at_limit
+      claimed: *former
+      child: *infant
+      other: *older
+      preschooler: *preschooler
+    tax_units:
+      one: *one_child
+      two: *two_children
+    spm_units:
+      one: *one_child
+      two: *two_children
+    households:
+      one: *one_la
+      two: *two_la
+  output:
+    # $0 below 20 hours, then 264 x ($68 + $31.50).
+    la_ccap: [0.0000, 26268.0000]
+
+- name: Married applicants one hour below and above 20 hours.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      husband: &nineteen {<<: *husband, weekly_hours_worked_before_lsr: {2026: 19}}
+      h: &twenty_one {<<: *husband, weekly_hours_worked_before_lsr: {2026: 21}}
+  output:
+    # $0 below 20 hours, then 264 x $68.
+    la_ccap: [0.0000, 17952.0000]
+
+- name: Married applicants one hour above and below 20 hours.
+  period: 2026
+  input:
+    <<: *reverse_pair
+    people:
+      <<: *reverse_people
+      h: *twenty_one
+      husband: *nineteen
+  output:
+    # 264 x $68, then $0 below 20 hours.
+    la_ccap: [17952.0000, 0.0000]
+
+- name: Married applicants with both families meeting the work requirement.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      husband: &above_limit {<<: *husband, weekly_hours_worked_before_lsr: {2026: 20.01}}
+      h: *at_limit
+  output:
+    # 264 x ($68 + $31.50) and 264 x $68.
+    la_ccap: [26268.0000, 17952.0000]
+
+- name: Married applicants meeting the work requirement in reverse order.
+  period: 2026
+  input:
+    <<: *reverse_pair
+    people:
+      <<: *reverse_people
+      h: *at_limit
+      husband: *above_limit
+  output:
+    # 264 x $68 and 264 x ($68 + $31.50).
+    la_ccap: [17952.0000, 26268.0000]
+
+- name: Family of four with a former partner filing separately.
+  period: 2026
+  input: &separate_return
+    <<: *couple
+    people: &separate_people
+      <<: *third
+      claimed: {<<: *former, is_tax_unit_dependent: {2026: false}}
+    tax_units:
+      a: {members: [mother, husband, child, other]}
+      b: {members: [claimed]}
+  output:
+    # For four, $36,000 / 12 = $3,000 incurs no fee. 12 x 22 x $68.
+    la_ccap: 17952.0000
+
+- name: Family of four with a separate filer and a husband working 19.99 hours.
+  period: 2026
+  input:
+    <<: *separate_return
+    people:
+      <<: *separate_people
+      husband: *below_limit
+  output:
+    # For four, $36,000 / 12 = $3,000 incurs no fee, but 19.99 < 20
+    # hours under §509.A.5, so no months qualify.
+    la_ccap: 0.0000
+
+- name: Family of four claiming the former partner at $6,000 a month.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 60_000}}
+  output:
+    # For four, $72,000 / 12 = $6,000 costs $8 a day in January and
+    # $3 from February. 22 x ($68 - $8) + 11 x 22 x ($68 - $3).
+    la_ccap: 17050.0000
+
+- name: Family of four claiming the former partner at the February income limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 71_412}}
+  output:
+    # For four, $83,412 / 12 = $6,951 exceeds January's $6,786 but equals
+    # February's rounded 85% x $98,137 / 12. 11 x 22 x ($68 - $10).
+    la_ccap: 14036.0000
+
+- name: Family of four claiming the former partner one cent over the monthly limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *third
+      mother: {<<: *married_mother, employment_income: {2026: 71_412.12}}
+  output:
+    # For four, $83,412.12 / 12 = $6,951.01 exceeds both January's $6,786
+    # and February's $6,951 under §509.A.3. No months qualify.
+    la_ccap: 0.0000

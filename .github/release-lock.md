@@ -91,7 +91,9 @@ runtime lock. Both builds use those same pins and the frontend version in
 `uv.lock`. `Publish` verifies its own receipt before publishing. Registry wheel
 comparison and downstream qualification remain separate release checks.
 
-`ReleaseLockTests` has no dependency on a model job or the country lock check.
+After a merge, the versioning job runs the guard's tests itself, before it changes
+anything, so that it waits for a runner only once. On a version commit they run as
+`ReleaseLockTests`, which has no dependency on a model job or the country lock check.
 It uses only the Python standard library and uv, so it tests the guard without
 resolving or installing the country dependency graph:
 

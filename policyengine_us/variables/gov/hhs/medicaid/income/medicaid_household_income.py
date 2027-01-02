@@ -57,8 +57,11 @@ class medicaid_household_income(Variable):
         "are each counted only when positive. Without parent links, two "
         "listed dependents on different returns in a two-person marital unit "
         "share a household if they live together and are not separated. "
-        "Entering dependent_lives_with_spouse anywhere defaults missing "
-        "entries to false for the whole run (policyengine-core #810). "
+        "Each person's dependent_lives_with_spouse answer decides who shares "
+        "the household, including false. For an omitted answer, use that "
+        "person's marital unit and separation status. The taxable part of a "
+        "dependent's Social Security still reads an omitted answer as false "
+        "once anyone in the run enters one. "
         "Each counted recipient adds twelve times the taxable Alaska lump "
         "sum only when "
         "ak_energy_relief_received_in_medicaid_assessment_month is true."
@@ -146,7 +149,7 @@ def calculated_medicaid_household_income(person, period, parameters):
         + person.tax_unit.sum(head_or_spouse * separate_spouse_income),
         tax_household_income,
     )
-    # With parent links, add the co-resident spouse outside the unit whom
+    # Add the co-resident spouse outside the unit whom
     # medicaid_household_size adds to the unit's tax household.
     tax_household_income = tax_household_income + person.tax_unit.sum(
         medicaid_filer_spouse_sum(person, period, member_income)

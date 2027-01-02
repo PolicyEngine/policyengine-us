@@ -1,0 +1,572 @@
+# 55 Pa. Code §§ 183.2, 183.12, 183.22, 183.31, 183.91 and 183.94.
+# Philadelphia is in county group 2. Every tanf output is an annual grant.
+- name: Ten weeks of unemployment starting in May
+  period: 2026
+  input: &three
+    people: &people
+      parent: &claim
+        age: 35
+        unemployment_compensation: 6_000
+        weeks_unemployed: 10
+        unemployment_compensation_start_month: 5
+      child1: {age: 8}
+      child2: {age: 6}
+    tax_units: {unit: &members {members: [parent, child1, child2]}}
+    spm_units: {unit: *members}
+    households:
+      home: &home
+        <<: *members
+        state_code: PA
+        county_str: PHILADELPHIA_COUNTY_PA
+  # May through July pay 2,000 each. The other nine months pay 9 * 403.
+  output: {tanf: 3_627}
+
+- name: Ten weeks of unemployment for a couple with four children
+  period: 2026
+  input: &six
+    people:
+      first: {<<: *claim, age: 43, unemployment_compensation: 5_338}
+      second: {age: 49}
+      a: {age: 8}
+      b: {age: 17}
+      c: {age: 6}
+      d: {age: 8}
+    tax_units: {unit: &large {members: [first, second, a, b, c, d]}}
+    spm_units: {unit: *large}
+    households:
+      home: {<<: *home, members: [first, second, a, b, c, d]}
+  # 5,338 / 3 exceeds 670 in May through July. 9 * 670 = 6,030.
+  output: {tanf: 6_030}
+
+- name: Six months of unemployment from January
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent: {age: 35, unemployment_compensation: 4_000, weeks_unemployed: 26, unemployment_compensation_start_month: 1}
+  # 4,000 / 6 exceeds 403 through June. 6 * 403 = 2,418.
+  output: {tanf: 2_418}
+
+- name: Military retirement pay reduces each grant
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: &pension {age: 35, military_retirement_pay: 2_400}}
+  # 12 * (403 - 200) = 2,436.
+  output: {tanf: 2_436}
+
+- name: Pension leaves the minimum grant
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 4_716}}
+  # 12 * (403 - 393) = 120.
+  output: {tanf: 120}
+
+- name: Ten cents more per month takes the grant below the minimum
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 4717.20}}
+  # floor(403 - 393.10) = 9, below 10.
+  output: {tanf: 0}
+
+- name: Pension equals the maximum grant
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 4_836}}
+  # 403 - 4,836 / 12 = 0.
+  output: {tanf: 0}
+
+- name: Military retirement total beside wages
+  period: 2027
+  input:
+    <<: *six
+    people:
+      first: {age: 37, employment_income: 5_440, military_retirement_income: 17_612}
+      second: {age: 45}
+      a: {age: 14}
+      b: {age: 4}
+      c: {age: 3}
+      d: {age: 4}
+  # The pension alone exceeds 670 per month.
+  output: {tanf: 0}
+
+- name: Partnership profit receives earned income deductions
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, partnership_income: 7_200}}
+  # 600 - 90 < 587. 12 * (403 - (300 - 200)) = 3,636.
+  output: {tanf: 3_636}
+
+- name: S corporation profit receives the same deductions
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, s_corp_income: 7_200}}
+  # 600 - 90 < 587. 12 * (403 - (300 - 200)) = 3,636.
+  output: {tanf: 3_636}
+
+- name: Profit one dollar below the need threshold after work expenses
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, partnership_income: 8_112}}
+  # 676 - 90 = 586. 12 * (403 - (338 - 200)) = 3,180.
+  output: {tanf: 3_180}
+
+- name: Profit exactly at the need threshold after work expenses
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, partnership_income: 8_124}}
+  # 677 - 90 = 587. All 677 counts, exceeding 403.
+  output: {tanf: 0}
+
+- name: Partnership profit alongside wages for a family of four
+  period: 2027
+  input:
+    people:
+      first: {age: 43, employment_income: 6_800, partnership_income: 32_900}
+      second: {age: 35}
+      a: {age: 13}
+      b: {age: 14}
+    tax_units: {unit: &four {members: [first, second, a, b]}}
+    spm_units: {unit: *four}
+    households:
+      home: {<<: *home, members: [first, second, a, b]}
+  # 39,700 / 12 - 90 exceeds 724. Gross income exceeds 497.
+  output: {tanf: 0}
+
+- name: Unrelated claim and pension families
+  period: 2026
+  input: &pair
+    people: &pair_people
+      <<: *people
+      other: *pension
+      a: {age: 8}
+      b: {age: 6}
+    tax_units: &units
+      one: *members
+      two: {members: [other, a, b]}
+    spm_units: *units
+    families: *units
+    marital_units: &adults
+      one: {members: [parent]}
+      two: {members: [other]}
+    households: &homes
+      one: *home
+      two: {<<: *home, members: [other, a, b]}
+  # 9 * 403 and 12 * 203, as when calculated alone.
+  output: {tanf: [3_627, 2_436]}
+
+- name: Pension family first
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, parent: *pension, other: *claim}
+  # 12 * 203 and 9 * 403.
+  output: {tanf: [2_436, 3_627]}
+
+- name: Another family's pension total does not hide pension components
+  period: 2026
+  input: &trio
+    people: &trio_people
+      <<: *pair_people
+      third: &total {age: 35, military_retirement_income: 2_400}
+      c: {age: 8}
+      d: {age: 6}
+    tax_units: &three_units
+      <<: *units
+      three: {members: [third, c, d]}
+    spm_units: *three_units
+    families: *three_units
+    marital_units: {<<: *adults, three: {members: [third]}}
+    households:
+      <<: *homes
+      three: {<<: *home, members: [third, c, d]}
+  # 9 * 403 and two grants of 12 * (403 - 200).
+  output: {tanf: [3_627, 2_436, 2_436]}
+
+- name: Pension total first and claim last
+  period: 2026
+  input:
+    <<: *trio
+    people: {<<: *trio_people, parent: *total, third: *claim}
+  # Two grants of 12 * 203 followed by 9 * 403.
+  output: {tanf: [2_436, 2_436, 3_627]}
+
+- name: Ten weeks without a start month
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, unemployment_compensation: 6_000, weeks_unemployed: 10}}
+  # 6,000 / 12 = 500 exceeds 403.
+  output: {tanf: 0}
+
+- name: Half a year without a start month
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, unemployment_compensation: 4_000, weeks_unemployed: 26}}
+  # 12 * floor(403 - 4,000 / 12) = 828.
+  output: {tanf: 828}
+
+- name: Yearly wages keep unemployment averaged
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *claim, unemployment_compensation: 2_400, employment_income: 2_400}}
+  # Half the wages is below 200. 12 * (403 - 200) = 2,436.
+  output: {tanf: 2_436}
+
+- name: Full year of unemployment
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent: {age: 35, unemployment_compensation: 4_000, weeks_unemployed: 52, unemployment_compensation_start_month: 1}
+  # 12 * floor(403 - 4,000 / 12) = 828.
+  output: {tanf: 828}
+
+- name: A partnership loss gives no negative earnings
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, partnership_income: -6_000}}
+  # No profit, so 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: A partnership loss leaves wages intact
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, partnership_income: -6_000, employment_income: 4_800}}
+  # 400 / 2 - 200 = 0. All 12 grants pay 403.
+  output:
+    tanf: 4_836
+    pa_tanf_gross_earned_income: [4_800, 0, 0]
+
+- name: Undated prize stays out of monthly income
+  period: 2027
+  input:
+    <<: *six
+    people:
+      first: {age: 34, miscellaneous_income: 5_000, gambling_winnings: 1_613}
+      second: {age: 39}
+      a: {age: 13}
+      b: {age: 6}
+      c: {age: 14}
+      d: {age: 8}
+  # 12 * floor(670 - 5,000 / 12) = 3,036.
+  output: {tanf: 3_036}
+
+- name: Private disability benefits of unknown duration
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, disability_benefits: 2_400}}
+  # No counted income, so 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Workers compensation of unknown duration
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, workers_compensation: 6_000}}
+  # No counted income, so 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Entered monthly unearned income already includes the pension
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent:
+        <<: *pension
+        tanf_gross_unearned_income:
+          2026-01: 200
+          2026-02: 200
+          2026-03: 200
+          2026-04: 200
+          2026-05: 200
+          2026-06: 200
+          2026-07: 200
+          2026-08: 200
+          2026-09: 200
+          2026-10: 200
+          2026-11: 200
+          2026-12: 200
+  # Count 200 once. 12 * 203 = 2,436.
+  output: {tanf: 2_436}
+
+- name: Annual pension with no payment dates
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, military_retirement_pay: 9_000}}
+  # 9,000 / 12 = 750 exceeds 403 every month for a full-year pension.
+  output: {tanf: 0}
+
+- name: Monthly totals identify a pension starting in July
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent:
+        age: 35
+        military_retirement_pay: 9_000
+        tanf_gross_unearned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1_500
+          2026-08: 1_500
+          2026-09: 1_500
+          2026-10: 1_500
+          2026-11: 1_500
+          2026-12: 1_500
+  # 6 * 403 before July, then 1,500 exceeds 403.
+  output: {tanf: 2_418}
+
+- name: Ohio keeps its own treatment of military retirement pay
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: *pension}
+    households:
+      home: {<<: *members, state_code: OH}
+  # Ohio pays its three-person standard, 12 * 640 = 7,680.
+  output: {tanf: 7_680}
+
+# Cash Assistance Handbook 137.41-42 (2019-1), one payment per working family.
+- name: Philadelphia work expenses for partnership income
+  period: 2019
+  input: &owner_home
+    <<: *three
+    people: {<<: *people, parent: &owner {age: 35, partnership_income: 1_200}}
+  # 12 * (403 - 100 / 2 + 50) = 4,836.
+  output: {tanf: 4_836}
+
+- name: Philadelphia work expenses for S corporation income
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, s_corp_income: 1_200}}
+  # 12 * (403 - 100 / 2 + 50) = 4,836.
+  output: {tanf: 4_836}
+
+- name: Philadelphia work expenses for higher partnership profit
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *owner, partnership_income: 7_200}}
+  # 600 - 90 < 587. 12 * (403 - 300 + 50) = 1,836.
+  output: {tanf: 1_836}
+
+- name: Philadelphia work expenses on one dollar of monthly profit
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *owner, partnership_income: 12}}
+  # 12 * (floor(403 - 0.50) + 50) = 5,424.
+  output: {tanf: 5_424}
+
+- name: Philadelphia partnership loss brings no work payment
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *owner, partnership_income: -6_000}}
+  # No earnings. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Philadelphia work payment ends after September
+  period: 2020
+  input: *owner_home
+  # 9 * (403 - 50 + 50) + 3 * 403 = 4,836.
+  output:
+    tanf: 4_836
+    pa_tanf_work_expense_reimbursement:
+      2020-09: 50
+      2020-10: 0
+      2020-11: 0
+
+- name: Philadelphia deduction replaces the work payment
+  period: 2021
+  input: *owner_home
+  # 100 / 2 < 200. 12 * 403 = 4,836.
+  output: {tanf: 4_836}
+
+- name: Philadelphia wages still bring the work payment
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, employment_income: 1_200}}
+  # 12 * (403 - 50 + 50) = 4,836.
+  output: {tanf: 4_836}
+
+- name: Philadelphia wages and profit bring one work payment
+  period: 2019
+  input:
+    <<: *three
+    people: {<<: *people, parent: {age: 35, employment_income: 2_400, partnership_income: 4_800}}
+  # 12 * (403 - (200 + 400) / 2 + 50) = 1,836.
+  output: {tanf: 1_836}
+
+- name: Philadelphia partnership component before another family's total
+  period: 2019
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      parent: *owner
+      other: &business_total {age: 35, partnership_s_corp_income: 7_200}
+  # 12 * (403 - 50 + 50) and 12 * (403 - 300 + 50).
+  output: {tanf: [4_836, 1_836]}
+
+- name: Philadelphia partnership total before another family's component
+  period: 2019
+  input:
+    <<: *pair
+    people: {<<: *pair_people, parent: *business_total, other: *owner}
+  # 12 * (403 - 300 + 50) and 12 * (403 - 50 + 50).
+  output: {tanf: [1_836, 4_836]}
+
+- name: Philadelphia unemployment record for May through July
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent: &record
+        age: 35
+        unemployment_compensation: 3_600
+        monthly_unemployment_compensation: &payments
+          <<: &through_november
+            2026-01: 0
+            2026-02: 0
+            2026-03: 0
+            2026-04: 0
+            2026-05: 1_200
+            2026-06: 1_200
+            2026-07: 1_200
+            2026-08: 0
+            2026-09: 0
+            2026-10: 0
+            2026-11: 0
+          2026-12: 0
+  # 1,200 exceeds 403 in three months. 9 * 403 = 3,627.
+  output: {tanf: 3_627}
+
+- name: Philadelphia unemployment record with a partial first month
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent:
+        age: 35
+        unemployment_compensation: 1_196
+        monthly_unemployment_compensation:
+          <<: *payments
+          2026-04: 92
+          2026-05: 368
+          2026-06: 368
+          2026-07: 368
+  # (403 - 92) + 3 * (403 - 368) + 8 * 403 = 3,640.
+  output: {tanf: 3_640}
+
+- name: Philadelphia unemployment record within 99 cents of the total
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *record, unemployment_compensation: 3600.99}}
+  # The record counts. 9 * 403 = 3,627.
+  output: {tanf: 3_627}
+
+- name: Philadelphia unemployment record exactly one dollar below the total
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *record, unemployment_compensation: 3_601}}
+  # The dollar is allowed. 9 * 403 = 3,627.
+  output: {tanf: 3_627}
+
+- name: Philadelphia unemployment record one cent outside the limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *record, unemployment_compensation: 3601.01}}
+  # 12 * floor(403 - 3,601.01 / 12) = 1,224.
+  output: {tanf: 1_224}
+
+- name: Philadelphia unemployment record missing December
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *people
+      parent: {<<: *record, monthly_unemployment_compensation: *through_november}
+  # Incomplete record. 12 * (403 - 300) = 1,236.
+  output: {tanf: 1_236}
+
+- name: Philadelphia unemployment record alongside yearly wages
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *people, parent: {<<: *record, employment_income: 2_400}}
+  # 200 / 2 < 200. Averaged unemployment leaves 12 * (403 - 300) = 1,236.
+  output: {tanf: 1_236}
+
+- name: Philadelphia unemployment record missing for everyone
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent:
+        <<: *record
+        monthly_unemployment_compensation: &missing
+          2026-01: -1
+          2026-02: -1
+          2026-03: -1
+          2026-04: -1
+          2026-05: -1
+          2026-06: -1
+          2026-07: -1
+          2026-08: -1
+          2026-09: -1
+          2026-10: -1
+          2026-11: -1
+          2026-12: -1
+      child1: {age: 8, monthly_unemployment_compensation: *missing}
+      child2: {age: 6, monthly_unemployment_compensation: *missing}
+  # Missing entries leave 12 * (403 - 3,600 / 12) = 1,236.
+  output: {tanf: 1_236}
+
+- name: Philadelphia unemployment record before another family's yearly total
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      parent: *record
+      other: &year_only {age: 35, unemployment_compensation: 3_600}
+  # 9 * 403 and 12 * (403 - 300).
+  output: {tanf: [3_627, 1_236]}
+
+- name: Philadelphia yearly total before another family's unemployment record
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *pair_people, parent: *year_only, other: *record}
+  # 12 * (403 - 300) and 9 * 403.
+  output: {tanf: [1_236, 3_627]}

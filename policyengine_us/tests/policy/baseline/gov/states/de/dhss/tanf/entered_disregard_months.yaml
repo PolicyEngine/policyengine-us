@@ -1,0 +1,273 @@
+# DSSM 4004.2 (the four months of the one-third disregard) and 4004.4 (a denied month):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5
+
+- name: After a denied month the four months run on, and after a month without work they start again
+  period: 2026
+  input:
+    people:
+      parent_a:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 80, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+        de_tanf_earned_income_disregard_denied: {2026-04: true}
+      child_a: {age: 9}
+      parent_b:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 80, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+      child_b: {age: 9}
+      parent_c:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 90, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+        de_tanf_earned_income_disregard_denied: {2026-04: true}
+      child_c: {age: 9}
+      parent_d:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 90.01, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+      child_d: {age: 9}
+      parent_e:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 0, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+      child_e: {age: 9}
+      parent_f:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 0, 2026-05: 1_200, 2026-06: 1_200, 2026-07: 1_200, 2026-08: 1_200, 2026-09: 1_200, 2026-10: 1_200, 2026-11: 1_200, 2026-12: 1_200}
+        de_tanf_earned_income_disregard_month: {2026-04: 4}
+        de_tanf_earned_income_disregard_denied: {2026-04: true}
+      child_f: {age: 9}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], receives_tanf: true}
+      unit_b: {members: [parent_b, child_b], receives_tanf: true}
+      unit_c: {members: [parent_c, child_c], receives_tanf: true}
+      unit_d: {members: [parent_d, child_d], receives_tanf: true}
+      unit_e: {members: [parent_e, child_e], receives_tanf: true}
+      unit_f: {members: [parent_f, child_f], receives_tanf: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, child_e], state_code: DE}
+      home_f: {members: [parent_f, child_f], state_code: DE}
+  output:
+    # April is entered as month 4. DSSM 4004.4: the month in which the disregards are
+    # denied "counts as one of the four (4) consecutive months". So May is month 5 for
+    # the first, third and sixth family. The fourth earns $90.01, more than $90, so its
+    # May is month 5 too. DSSM 4004.2 starts the months again for the second ($80) and
+    # the fifth (no work).
+    # January to April: $270 each. Month 5: $1,200 - $90 - $30 = $1,080, and
+    # ($1,352.50 - $1,080) / 2 = $136.25, paid as $136. October to December:
+    # ($1,353 - $1,080) / 2 = $136.50, paid as $136. 4 * $270 + 8 * $136 = $2,168.
+    # Months 1 to 4: $1,080 * 2/3 = $720, and ($1,352.50 - $720) / 2 is above $270.
+    # 8 * $270 + 4 * $136 = $2,704.
+    de_tanf_countable_earned_income: {2026-05: [1_080, 720, 1_080, 1_080, 720, 1_080]}
+    de_tanf: [2_168, 2_704, 2_168, 2_168, 2_704, 2_168]
+
+- name: The same months without a history of receipt
+  period: 2026-05
+  input:
+    people:
+      denied_low: {age: {2026: 35}, tanf_gross_earned_income: {2026-04: 80, 2026-05: 1_200}, de_tanf_earned_income_disregard_month: {2026-04: 4}, de_tanf_earned_income_disregard_denied: {2026-04: true}}
+      low: {age: {2026: 35}, tanf_gross_earned_income: {2026-04: 80, 2026-05: 1_200}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      no_work: {age: {2026: 35}, tanf_gross_earned_income: {2026-04: 0, 2026-05: 1_200}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      blank: {age: {2026: 35}, tanf_gross_earned_income: {2026-05: 1_200}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+    spm_units:
+      unit_1: {members: [denied_low]}
+      unit_2: {members: [low]}
+      unit_3: {members: [no_work]}
+      unit_4: {members: [blank]}
+    households:
+      home_1: {members: [denied_low], state_code: {2026: DE}}
+      home_2: {members: [low], state_code: {2026: DE}}
+      home_3: {members: [no_work], state_code: {2026: DE}}
+      home_4: {members: [blank], state_code: {2026: DE}}
+  output:
+    # The last one has no entry for April. The zero there comes from the other homes'
+    # entries (PolicyEngine/policyengine-core#810), so it shows nothing.
+    de_tanf_earned_income_disregard_month: [5, 1, 1, 5]
+
+- name: A month without work beside a grown child on SSI
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 51}
+        tanf_gross_earned_income: {2026-08: 1_130, 2026-09: 0, 2026-10: 1_130}
+        de_tanf_earned_income_disregard_month: {2026-09: 4}
+      grown: {age: {2026: 18}, receives_ssi: {2026: true}}
+      child: {age: {2026: 9}}
+    spm_units:
+      family: {members: [parent, grown, child], receives_tanf: {2026-08: true, 2026-09: true}}
+    households:
+      home: {members: [parent, grown, child], state_code: {2026: DE}}
+  output:
+    # Two people. October is month 1: ($1,130 - $90 - $30) * 2/3 = $673.3333, and
+    # ($1,353 - $673.3333) / 2 = $339.8333, above the $324 payment standard.
+    de_tanf_assistance_unit_size: 2
+    de_tanf: 324
+
+- name: Another family's entry for April doesn't change who is in the unit
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-01: 2}}
+      adult_a: {age: 38}
+      left_school_a: {age: 18}
+      child_a: {age: 9}
+      parent_b: {age: 40, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-01: 1}}
+      adult_b: {age: 38}
+      left_school_b: {age: 18}
+      child_b: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-04: 2}}
+      child_c: {age: 10}
+    tax_units:
+      tax_a1: {members: [parent_a, left_school_a, child_a]}
+      tax_a2: {members: [adult_a]}
+      tax_b1: {members: [parent_b, left_school_b, child_b]}
+      tax_b2: {members: [adult_b]}
+      tax_c1: {members: [parent_c, child_c]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_adult_a: {members: [adult_a]}
+      marital_left_school_a: {members: [left_school_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_adult_b: {members: [adult_b]}
+      marital_left_school_b: {members: [left_school_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_child_c: {members: [child_c]}
+    spm_units:
+      unit_a: {members: [parent_a, adult_a, left_school_a, child_a]}
+      unit_b: {members: [parent_b, adult_b, left_school_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+    households:
+      home_a: {members: [parent_a, adult_a, left_school_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, adult_b, left_school_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+  output:
+    # The one of 38 can be the other parent or not. So from month 2 on, everybody counts,
+    # also the one of 18. $300 a month is below every limit.
+    # First family, month 2 in January: 9 * $407 + 3 * $488 = $5,127, as on its own.
+    # Second family, month 1 in January: $338 for three people, then 8 * $407 + 3 * $488,
+    # together $5,058. If the one of 38 is the other parent, the right amount is
+    # 9 * $338 + 3 * $405 = $4,257 for both. An entry for that parent gives it.
+    # Third family: 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: [5_127, 5_058, 3_402]
+
+- name: The same three families in the other order
+  period: 2026
+  input:
+    people:
+      parent_c: {age: 35, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-04: 2}}
+      child_c: {age: 10}
+      parent_b: {age: 40, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-01: 1}}
+      adult_b: {age: 38}
+      left_school_b: {age: 18}
+      child_b: {age: 9}
+      parent_a: {age: 40, employment_income_before_lsr: 3_600, de_tanf_earned_income_disregard_month: {2026-01: 2}}
+      adult_a: {age: 38}
+      left_school_a: {age: 18}
+      child_a: {age: 9}
+    tax_units:
+      tax_c1: {members: [parent_c, child_c]}
+      tax_b1: {members: [parent_b, left_school_b, child_b]}
+      tax_b2: {members: [adult_b]}
+      tax_a1: {members: [parent_a, left_school_a, child_a]}
+      tax_a2: {members: [adult_a]}
+    marital_units:
+      marital_parent_c: {members: [parent_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_b: {members: [parent_b]}
+      marital_adult_b: {members: [adult_b]}
+      marital_left_school_b: {members: [left_school_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_a: {members: [parent_a]}
+      marital_adult_a: {members: [adult_a]}
+      marital_left_school_a: {members: [left_school_a]}
+      marital_child_a: {members: [child_a]}
+    spm_units:
+      unit_c: {members: [parent_c, child_c]}
+      unit_b: {members: [parent_b, adult_b, left_school_b, child_b]}
+      unit_a: {members: [parent_a, adult_a, left_school_a, child_a]}
+    households:
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, adult_b, left_school_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, adult_a, left_school_a, child_a], state_code: DE}
+  output:
+    de_tanf: [3_402, 5_058, 5_127]
+
+- name: Child care charges don't stop a count of the months before 2015
+  period: 2012-04
+  input:
+    people:
+      parent_a: {age: {2012: 30}, employment_income_before_lsr: {2012: 8_400}, de_tanf_earned_income_disregard_month: {2012-03: 2}}
+      child_a: {age: {2012: 2}, pre_subsidy_childcare_expenses: {2012: 1_200}}
+      parent_b: {age: {2012: 30}, employment_income_before_lsr: {2012: 8_400}, de_tanf_earned_income_disregard_month: {2012-03: 2}}
+      child_b: {age: {2012: 2}, pre_subsidy_childcare_expenses: {2012: 1_200}}
+      sibling_b: {age: {2012: 8}, pre_subsidy_childcare_expenses: {2012: 1_200}, receives_ssi: {2012: true}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b, sibling_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2012: DE}}
+      home_b: {members: [parent_b, child_b, sibling_b], state_code: {2012: DE}}
+  output:
+    # The model has no list of care subsidies for 2012, and nobody enters a payment.
+    # $700 is above $90, so April is month 3.
+    de_tanf_earned_income_disregard_month: [3, 0, 3, 0, 0]
+    de_tanf_assistance_unit_size: [2, 2]
+
+- name: An entered payment below the charges still counts before 2015
+  period: 2012-04
+  input:
+    people:
+      parent: {age: {2012: 30}, employment_income_before_lsr: {2012: 8_400}, de_tanf_earned_income_disregard_month: {2012-03: 2}}
+      child: {age: {2012: 2}, pre_subsidy_childcare_expenses: {2012: 1_200}}
+      sibling: {age: {2012: 8}, pre_subsidy_childcare_expenses: {2012: 1_200}, receives_ssi: {2012: true}}
+    spm_units:
+      family: {members: [parent, child, sibling], childcare_expenses: {2012: 1_200}}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2012: DE}}
+  output:
+    # $1,200 for charges of $2,400 doesn't show whose care it pays, so three people count.
+    de_tanf_assistance_unit_size: 3
+    de_tanf_earned_income_disregard_month: [3, 0, 0]
+
+- name: From 2015 the model works out the payment for shared charges
+  period: 2015-02
+  input:
+    people:
+      parent: {age: {2015: 30}, employment_income_before_lsr: {2015: 8_400}, de_tanf_earned_income_disregard_month: {2015-01: 2}}
+      child: {age: {2015: 2}, pre_subsidy_childcare_expenses: {2015: 1_200}}
+      sibling: {age: {2015: 8}, pre_subsidy_childcare_expenses: {2015: 1_200}, receives_ssi: {2015: true}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2015: DE}}
+  output:
+    de_tanf_earned_income_disregard_month: [3, 0, 0]
+
+- name: An entry for March 2012 doesn't stop a year of renewed receipt
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2012: 30, 2026: 44}
+        employment_income_before_lsr: {2012: 8_400, 2026: 8_400}
+        de_tanf_earned_income_disregard_month: {2012-03: 2}
+      child:
+        age: {2012: 2, 2026: 16}
+        pre_subsidy_childcare_expenses: {2012: 1_200}
+    spm_units:
+      family: {members: [parent, child], receives_tanf: {2026: true}}
+    households:
+      home: {members: [parent, child], state_code: {2012: DE, 2026: DE}}
+  output:
+    # After twelve months without TANF the disregards start anew. $700 - $90 - $30 = $580
+    # at most, and ($1,352.50 - $580) / 2 is above $270 and, from October, $324.
+    # 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: 3_402

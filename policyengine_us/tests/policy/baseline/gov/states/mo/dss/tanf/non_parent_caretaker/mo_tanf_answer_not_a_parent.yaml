@@ -1,0 +1,185 @@
+# 13 CSR 40-2.300(5)(C)-(D), 40-2.310(13)-(14) and DSS 0210.005.15:
+# keep the larger payable grant, $136 monthly for the child alone or
+# $234 less countable income with the aunt. $2,000/month exceeds the limit.
+- name: Aunt reporting no parenthood can exclude her farm profit
+  period: 2026
+  input: &home
+    people: &people
+      aunt: &farmer {age: 35, mo_tanf_is_parent_of_dependent_child: false, farm_operations_income: 24_000}
+      child: &child {age: 8}
+    tax_units: &unit
+      unit: {members: &members [aunt, child]}
+    spm_units: *unit
+    households:
+      home: {members: *members, state_code: MO}
+  output: &alone {mo_tanf: 1_632}  # 12 x 136
+
+- name: Aunt can exclude wages as well as farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, aunt: {age: 35, mo_tanf_is_parent_of_dependent_child: false, employment_income: 24_000}}}
+  output: *alone
+
+- name: Needy aunt with no earnings is included
+  period: 2026
+  input: {<<: *home, people: {<<: *people, aunt: &aunt {age: 35, mo_tanf_is_parent_of_dependent_child: false}}}
+  output: {mo_tanf: 2_808}  # 12 x 234
+
+- name: Aunt whose inclusion reduces the grant is excluded
+  period: 2026
+  input: {<<: *home, people: {<<: *people, aunt: {<<: *aunt, employment_income: 3_600}}}
+  output: *alone  # 234 - (300 - 90 - 30) x 2/3 = 114 < 136
+
+- name: Without an answer the aunt remains a presumed parent
+  period: 2026
+  input: {<<: *home, people: {<<: *people, aunt: &silent {age: 35, farm_operations_income: 24_000}}}
+  output: {mo_tanf: 0}
+
+- name: Both relatives deny parenthood and the uncle earns too much for caretaker need
+  period: 2026
+  input: &couple
+    people: &pair
+      aunt: *aunt
+      uncle: {<<: *aunt, age: 37, employment_income: 24_000}
+      child: *child
+    tax_units: &three
+      unit: {members: &family [aunt, uncle, child]}
+    spm_units: *three
+    households:
+      home: {members: *family, state_code: MO}
+  output: *alone
+
+- name: With a mother present the husband's wages still count without child links
+  period: 2026
+  input: {<<: *couple, people: {<<: *pair, aunt: {age: 35, mo_tanf_is_parent_of_dependent_child: true}}}
+  output: {mo_tanf: 0}
+
+- name: A separate caretaker mark agrees with the aunt's answer
+  period: 2026
+  input: {<<: *home, people: {<<: *people, aunt: {<<: *farmer, mo_tanf_is_non_parent_caretaker: true}}}
+  output: *alone
+
+- name: The first aunt's answer does not apply to the second household
+  period: 2026
+  input: &two
+    people: &both {aunt: *farmer, child: *child, other: *silent, second: *child}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [other, second]}
+    spm_units: *units
+    households:
+      first: {members: *members, state_code: MO}
+      second: {members: *others, state_code: MO}
+  output: {mo_tanf: [1_632, 0]}
+
+- name: The second aunt's answer does not apply to the first household
+  period: 2026
+  input: {<<: *two, people: {<<: *both, aunt: *silent, other: *farmer}}
+  output: {mo_tanf: [0, 1_632]}
+
+- name: Known absent parents leave the child alone in the unit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, child: {age: 8, parent_1_id: 98, parent_2_id: 99}}}
+  output: *alone
+
+# 13 CSR 40-2.300(5)(C)-(D) looks for a parent in the home, even on
+# another return. Under 40-2.310(11),(13), $15,600 / 12 = $1,300 counts
+# before the ordinary earned income disregards.
+- name: A parent filing separately lives with the grandparent and two children
+  period: 2026
+  input:
+    people:
+      grandparent: &grandparent {age: 55, mo_tanf_is_parent_of_dependent_child: false, employment_income: 30_000}
+      parent: &parent {age: 29, mo_tanf_is_parent_of_dependent_child: true, employment_income: 15_600}
+      child: *child
+      younger: {age: 4}
+    tax_units:
+      claiming: {members: [grandparent, child, younger]}
+      own: {members: [parent]}
+    spm_units:
+      home: {members: &four [grandparent, parent, child, younger]}
+    households:
+      home: {members: *four, state_code: MO}
+  output: {mo_tanf: 0.0000}  # Parent and two children: $1,300 exceeds $846.
+
+- name: A parent filing separately lives with the grandparent and one child
+  period: 2026
+  input:
+    people: {grandparent: *grandparent, parent: *parent, child: *child}
+    tax_units:
+      claiming: &claiming {members: [grandparent, child]}
+      own: &own {members: [parent]}
+    spm_units:
+      home: {members: &residents [grandparent, parent, child]}
+    households:
+      home: {members: *residents, state_code: MO}
+  output: {mo_tanf: 0.0000}  # Parent and child: $1,300 exceeds $678.
+
+- name: A dependent adult parent on the same return belongs with her child
+  period: 2026
+  input:
+    people:
+      grandparent: *grandparent
+      parent: {age: 20, is_tax_unit_dependent: true, mo_tanf_is_parent_of_dependent_child: true}
+      child: {age: 3}
+    tax_units: &shared
+      home: {members: *residents}
+    spm_units: *shared
+    households:
+      home: {members: *residents, state_code: MO}
+  output: {mo_tanf: 2_808.0000}  # Parent and child without income: 12 x $234.
+
+- name: A separately filing parent does not affect an unrelated aunt in another home
+  period: 2026
+  input:
+    people: {grandparent: *grandparent, parent: *parent, child: *child, aunt: *farmer, niece: *child}
+    tax_units:
+      claiming: *claiming
+      own: *own
+      aunt: &relatives {members: &pair_members [aunt, niece]}
+    spm_units:
+      home: &generations {members: *residents}
+      aunt: *relatives
+    households:
+      home: &grand_home {members: *residents, state_code: MO}
+      aunt: &aunt_home {members: *pair_members, state_code: MO}
+  output: {mo_tanf: [0.0000, 1_632.0000]}  # $1,300 exceeds $678. Niece alone: 12 x $136.
+
+- name: The unrelated aunt comes before the separately filing parent in the other home
+  period: 2026
+  input:
+    people: {aunt: *farmer, niece: *child, grandparent: *grandparent, parent: *parent, child: *child}
+    tax_units: {aunt: *relatives, claiming: *claiming, own: *own}
+    spm_units: {aunt: *relatives, home: *generations}
+    households: {aunt: *aunt_home, home: *grand_home}
+  output: {mo_tanf: [1_632.0000, 0.0000]}  # Niece alone: 12 x $136. $1,300 exceeds $678.
+
+# Own-child counts show the child's father on his own return, as in
+# mo_tanf_second_parent_by_counts.yaml. The aunt adopted the adult, which the
+# eleven years between them hide.
+- name: A father found by his count receives aid while the aunt's wages stay out
+  period: 2026
+  input: &counted
+    people: &adopted
+      aunt: {<<: *aunt, age: 31, own_children_in_household: 1, employment_income: 24_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+      father: {age: 30, own_children_in_household: 1}
+      adult: {age: 20}
+    tax_units:
+      claiming: {members: [aunt, child]}
+      father: {members: [father]}
+      adult: {members: [adult]}
+    spm_units:
+      home: {members: &everyone [aunt, child, father, adult]}
+    households:
+      home: {members: *everyone, state_code: MO}
+  output: {mo_tanf: 2_808}  # Father and child without income: 12 x $234.
+
+- name: The wages of a father found by his count still end the grant
+  period: 2026
+  input:
+    <<: *counted
+    people:
+      <<: *adopted
+      aunt: {<<: *aunt, age: 31, own_children_in_household: 1}
+      father: {age: 30, own_children_in_household: 1, employment_income: 24_000}
+  output: {mo_tanf: 0}  # Father and child: $2,000 exceeds $678.

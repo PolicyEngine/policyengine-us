@@ -1,0 +1,327 @@
+- name: Only the dependent mother's wages count
+  period: 2026
+  input: &home
+    people: &people
+      head: &head
+        age: 43
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 17_000
+      daughter: &daughter
+        age: 18
+        person_id: 2
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        employment_income: 15_300
+      child: &child
+        age: 4
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      first_return: &members
+        members: [head, daughter, child]
+    spm_units:
+      first_unit: &unit
+        <<: *members
+        il_tanf: 0
+    households:
+      first_home: &house
+        <<: *members
+        state_code: IL
+  # First birth at 18 - 4 = 14. $15,300 <= $27,320 qualifies for either place.
+  output: &both
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 8_500]
+    il_pfa: [0, 0, 3_900]
+
+- name: An absent second parent leaves the grandparent link intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 99}
+  # Still $15,300 <= $27,320 with first birth at 14.
+  output: *both
+
+- name: Teenage first birth at the three-person guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, employment_income: 27_320}
+  # $27,320 equals the inclusive limit.
+  output:
+    il_pfae_countable_income: 27_320
+    il_pfae: [0, 0, 8_500]
+
+- name: Teenage first birth one cent above the guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, employment_income: 27_320.01}
+  # $27,320.01 > $27,320.
+  output:
+    il_pfae_countable_income: 27_320.01
+    il_pfae: [0, 0, 0]
+
+- name: Adult first birth at half the guideline
+  period: 2026
+  input:
+    <<: *home
+    people: &older
+      <<: *people
+      head: {<<: *head, age: 50}
+      daughter: &adult {<<: *daughter, age: 24, employment_income: 13_660}
+  # First birth at 20. $27,320 / 2 = $13,660 qualifies.
+  output:
+    il_pfae_countable_income: 13_660
+    il_pfae: [0, 0, 8_500]
+
+- name: Adult first birth one cent above half the guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *older
+      daughter: {<<: *adult, employment_income: 13_660.01}
+  # $13,660.01 > $13,660.
+  output:
+    il_pfae_countable_income: 13_660.01
+    il_pfae: [0, 0, 0]
+
+- name: A grandparent's loss cannot offset the mother's wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      head: {<<: *head, employment_income: 0, self_employment_income: -5_000}
+      daughter: {<<: *daughter, employment_income: 29_000}
+  # Excluding the $5,000 loss leaves $29,000 > $27,320.
+  output:
+    il_pfae_countable_income: 29_000
+    il_pfae: [0, 0, 0]
+
+- name: Both grandparents on a joint return are identified
+  period: 2026
+  input: &joint
+    people: &joint_people
+      <<: *people
+      daughter: {<<: *daughter, parent_2_id: 4}
+      spouse: {age: 45, person_id: 4, is_tax_unit_spouse: true, employment_income: 20_000}
+    tax_units:
+      joint_return: {members: [head, daughter, child, spouse]}
+    spm_units:
+      family: {members: [head, daughter, child, spouse], il_tanf: 0}
+    households:
+      home: {members: [head, daughter, child, spouse], state_code: IL}
+  # $52,300 - $17,000 - $20,000 = $15,300 <= $33,000.
+  output:
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 8_500, 0]
+
+- name: The head's spouse is left out when only the head is identified
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      <<: *joint_people
+      daughter: *daughter
+  # $52,300 - $17,000 - $20,000 = $15,300 <= $33,000.
+  output:
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 8_500, 0]
+
+- name: A brother filing with his baby shares the preschooler's parent
+  period: 2026
+  input: &siblings
+    people: &siblings_people
+      parent: &parent {<<: *head, age: 45, employment_income: 11_900}
+      child: {age: 4, person_id: 3, parent_1_id: 1}
+      brother: &brother {age: 24, person_id: 2, parent_1_id: 1, employment_income: 32_000, is_tax_unit_head: true}
+      baby: {age: 1, person_id: 4, parent_1_id: 2}
+    tax_units:
+      family_return: {members: [parent, child]}
+      own_return: {members: [brother, baby]}
+    spm_units:
+      family: {members: [parent, child, brother, baby], il_tanf: 0}
+    households:
+      home: {members: [parent, child, brother, baby], state_code: IL}
+  # $43,900 - $32,000 = $11,900 <= $33,000 / 2.
+  output:
+    il_pfae_countable_income: 11_900
+    il_pfae: [0, 8_500, 0, 0]
+
+- name: A brother's loss cannot offset the parent's wages
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      parent: {<<: *parent, employment_income: 17_500}
+      brother: {<<: *brother, employment_income: 0, self_employment_income: -8_000}
+  # $9,500 + $8,000 = $17,500 > $16,500.
+  output:
+    il_pfae_countable_income: 17_500
+    il_pfae: [0, 0, 0, 0]
+
+- name: A grandparent entered as guardian counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      head: {<<: *head, il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN}
+  # Guardian and mother earn $17,000 + $15,300 = $32,300 > $27,320.
+  output: &over
+    il_pfae_countable_income: 32_300
+    il_pfae: [0, 0, 0]
+
+- name: No link from the daughter to the head
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: &unlinked {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 15_300}
+  # Unidentified head stays. $17,000 + $15,300 > $27,320.
+  output: *over
+
+- name: The child also names the head as a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 1}
+  # Both named parents count. $17,000 + $15,300 > $27,320.
+  output: *over
+
+- name: Another preschool child names the head
+  period: 2026
+  input:
+    people:
+      <<: *people
+      son: {age: 5, person_id: 4, parent_1_id: 1}
+    tax_units:
+      family_return: {members: [head, daughter, child, son]}
+    spm_units:
+      family: {members: [head, daughter, child, son], il_tanf: 0}
+    households:
+      home: {members: [head, daughter, child, son], state_code: IL}
+  # Each adult parents a preschooler. $17,000 + $15,300 = $32,300.
+  output:
+    il_pfae_countable_income: 32_300
+
+- name: The brother's own child reaches preschool age
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      baby: {age: 3, person_id: 4, parent_1_id: 2}
+  # Both parents stay. $11,900 + $32,000 = $43,900 > $33,000.
+  output:
+    il_pfae_countable_income: 43_900
+    il_pfae: [0, 0, 0, 0]
+
+- name: Only the head has an is_parent entry
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      head: {<<: *head, is_parent: true}
+  # The daughter does not count. Keep $17,000 to avoid falling back to $32,300.
+  output:
+    il_pfae_countable_income: 17_000
+
+- name: The daughter is explicitly excluded
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, il_pfae_parent_or_guardian_status: NEITHER}
+  # $32,300 - $15,300 = $17,000 for the head alone.
+  output:
+    il_pfae_countable_income: 17_000
+
+- name: Linked family followed by an unrelated family without the link
+  period: 2026
+  input:
+    people:
+      <<: *people
+      other_head: &other_head {<<: *head, person_id: 11}
+      other_daughter: &other_daughter {<<: *unlinked, person_id: 12}
+      other_child: &other_child {<<: *child, person_id: 13, parent_1_id: 12}
+    tax_units:
+      first_return: *members
+      second_return: &others {members: [other_head, other_daughter, other_child]}
+    spm_units:
+      first_unit: *unit
+      second_unit: &other_unit {<<: *others, il_tanf: 0}
+    households:
+      first_home: *house
+      second_home: &other_house {<<: *others, state_code: IL}
+  # Only the second family adds $17,000 to $15,300.
+  output:
+    il_pfae_countable_income: [15_300, 32_300]
+
+- name: Unlinked family followed by the linked family
+  period: 2026
+  input:
+    people:
+      other_head: *other_head
+      other_daughter: *other_daughter
+      other_child: *other_child
+      head: *head
+      daughter: *daughter
+      child: *child
+    tax_units:
+      second_return: *others
+      first_return: *members
+    spm_units:
+      second_unit: *other_unit
+      first_unit: *unit
+    households:
+      second_home: *other_house
+      first_home: *house
+  # Only the first family adds $17,000 to $15,300.
+  output:
+    il_pfae_countable_income: [32_300, 15_300]
+
+- name: An unrelated adult's is_parent answer leaves the linked family alone
+  period: 2026
+  input: &separate
+    people: &separate_people
+      <<: *people
+      child: {<<: *child, parent_2_id: 99}
+      other: {age: 40, person_id: 9, is_parent: false}
+    tax_units:
+      first_return: *members
+      separate_return: {members: [other]}
+    spm_units:
+      first_unit: *unit
+      separate_unit: {members: [other], il_tanf: 0}
+    households:
+      first_home: *house
+      separate_home: {members: [other], state_code: IL}
+  # The mother's $15,300 is below $27,320. The other adult earns $0.
+  output: &separate_output
+    il_pfae_countable_income: [15_300, 0]
+    il_pfae: [0, 0, 8_500, 0]
+
+- name: Explicitly excluding the head gives the same result beside another adult
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *separate_people
+      head: {<<: *head, il_pfae_parent_or_guardian_status: NEITHER}
+  # $32,300 - $17,000 = $15,300 <= $27,320, with $0 in the other unit.
+  output: *separate_output

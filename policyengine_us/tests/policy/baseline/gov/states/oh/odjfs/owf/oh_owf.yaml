@@ -98,7 +98,7 @@
     # 12 x (640 - (900 - 250) / 2)
     oh_owf: 3780
 
-- name: An adult child who parents the minor remains in the group
+- name: An adult child who parents the minor remains in the group without the grandparent
   period: 2026
   input:
     people:
@@ -110,8 +110,9 @@
     households:
       home: {members: [parent, child, older], state_code: OH}
   output:
-    # 12 x (640 - (900 - 250) / 2)
-    oh_owf: 3780
+    # Through June 900 exceeds the initial limit for two, 21,150 / 12 / 2 = 881.25.
+    # From July it doesn't, 21,640 / 12 / 2 = 901.67. 6 x (521 - (900 - 250) / 2)
+    oh_owf: 1176
 
 - name: January 1 return after an exit on September 1
   period: 2026

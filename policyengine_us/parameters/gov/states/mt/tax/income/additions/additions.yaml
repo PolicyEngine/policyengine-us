@@ -2,6 +2,9 @@ description: Montana counts these sources as additions.
 
 values:
   2017-01-01:
+    - net_operating_loss_deduction_person
+    - mt_other_additions
+  2024-01-01:
     - mt_other_additions
 
 metadata:

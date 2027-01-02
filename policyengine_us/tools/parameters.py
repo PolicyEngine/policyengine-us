@@ -63,9 +63,7 @@ def add_to_list_parameter(parameter, names) -> None:
 
     Every call marks the parameter, and each node above it, modified, even a
     call that adds nothing. Core's macro cache reads the flag as "differs from
-    current law". ``CountryTaxBenefitSystem`` clears every flag below the root
-    before it applies a reform it is given for the second time, and that
-    second call finds each name present.
+    current law".
     """
     names = list(dict.fromkeys(names))
     _change_list_parameter(
@@ -112,20 +110,3 @@ def _change_list_parameter(parameter, change) -> None:
                 parameter.values_list[index].metadata = value_at_instant.metadata.copy()
         newer_start = value_at_instant.instant_str
     parameter.mark_as_modified()
-
-
-def backdate_parameters(root: str = None, first_instant: str = "2021-01-01") -> Reform:
-    first_instant = str_to_instant(first_instant)
-    node = root
-    for param in node.get_descendants():
-        if hasattr(param, "values_list"):
-            earliest = param.values_list[-1]
-            earliest_value = earliest.value
-            earliest_instant = str_to_instant(earliest.instant_str)
-            if first_instant < earliest_instant:
-                num_days = (earliest_instant.date - first_instant.date).days
-                param.update(
-                    period=periods.Period(("day", first_instant, num_days)),
-                    value=earliest_value,
-                )
-    return root

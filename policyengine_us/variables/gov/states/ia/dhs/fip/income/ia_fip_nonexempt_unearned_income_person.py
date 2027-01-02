@@ -20,8 +20,8 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
         "https://hhs.iowa.gov/media/3970/download#page=43",
     )
     documentation = (
-        "Child support is income of the child it is for, so enter it on that "
-        "child. What is entered on a parent or other caretaker outside the "
+        "Child support is income of the child it is for. After assigning any "
+        "identified payments, support left on a parent or caretaker outside the "
         "eligible group counts here for the children in it. Where "
         "ia_fip_support_counts_as_entered says that it may be for someone else, the "
         "grant leaves it with the person it is entered on. For a parent whom "
@@ -32,6 +32,8 @@ class ia_fip_nonexempt_unearned_income_person(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.income
-        other = [source for source in p.unearned if source != "child_support_received"]
+        other = [
+            source for source in p.unearned if source != "tanf_child_support_income"
+        ]
         unearned = sum(monthly_amount(person, source, period) for source in other)
         return unearned + support_by_recipient(person, period)

@@ -1,0 +1,9 @@
+description: Minnesota reduces eligible student loan payments by this share of excess adjusted gross income.
+values:
+  2017-01-01: 0.1
+metadata:
+  unit: /1
+  label: Minnesota student loan credit income reduction rate
+  reference:
+    - title: Minnesota Statutes 290.0682, subd. 2(b)(1)
+      href: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.2

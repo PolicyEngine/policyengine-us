@@ -271,3 +271,53 @@
     # Only the filer counts. min(2_000, 1_700) + 0 = 1_700.
     federal_scholarship_tax_credit_person: [1_700, 0]
     federal_scholarship_tax_credit_potential: 1_700
+
+- name: A minor filing alone qualifies like an adult, while a dependent's gift stays off the parent's return.
+  period: 2027
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      adult:
+        age: 18
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      parent:
+        age: 40
+        tax_unit_role_input: HEAD
+      child:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+    tax_units:
+      minor_return:
+        members: [minor]
+        federal_scholarship_tax_credit_credit_limit: 1_500
+      adult_return:
+        members: [adult]
+        federal_scholarship_tax_credit_credit_limit: 1_500
+      parent_return:
+        members: [parent, child]
+        federal_scholarship_tax_credit_credit_limit: 1_500
+    households:
+      minor_home:
+        members: [minor]
+        state_code: TX
+      adult_home:
+        members: [adult]
+        state_code: TX
+      family_home:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Each sole donor gets min(1_700, min(1_000, 1_000) - 0) = 1_000.
+    # Both returns use min(1_500, 1_000), leaving no deductible cash.
+    federal_scholarship_qualified_contributions_eligible: [1_000, 1_000, 0, 0]
+    federal_scholarship_tax_credit_person: [1_000, 1_000, 0, 0]
+    federal_scholarship_tax_credit: [1_000, 1_000, 0]
+    federal_scholarship_charitable_cash_donations: [0, 0, 0, 1_000]

@@ -1667,3 +1667,88 @@
   output:
     # 7,735 + 7,735 = 15,470, equal to the couple limit.
     is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: Minnesota seniors just below, at and above the individual and couple asset limits
+  period: 2026
+  input:
+    people:
+      single_below:
+        age: 70
+        ssi_countable_resources: 2_999
+      single_at:
+        age: 70
+        ssi_countable_resources: 3_000
+      single_above:
+        age: 70
+        ssi_countable_resources: 3_001
+      below1:
+        age: 70
+        ssi_countable_resources: 2_999
+      below2:
+        age: 70
+        ssi_countable_resources: 3_000
+      at1:
+        age: 70
+        ssi_countable_resources: 3_000
+      at2:
+        age: 70
+        ssi_countable_resources: 3_000
+      above1:
+        age: 70
+        ssi_countable_resources: 3_001
+      above2:
+        age: 70
+        ssi_countable_resources: 3_000
+    tax_units:
+      t1:
+        members: [single_below]
+      t2:
+        members: [single_at]
+      t3:
+        members: [single_above]
+      t4:
+        members: [below1, below2]
+        tax_unit_is_joint: true
+      t5:
+        members: [at1, at2]
+        tax_unit_is_joint: true
+      t6:
+        members: [above1, above2]
+        tax_unit_is_joint: true
+    marital_units:
+      s1:
+        members: [single_below]
+      s2:
+        members: [single_at]
+      s3:
+        members: [single_above]
+      c1:
+        members: [below1, below2]
+      c2:
+        members: [at1, at2]
+      c3:
+        members: [above1, above2]
+    households:
+      h1:
+        members: [single_below]
+        state_code: MN
+      h2:
+        members: [single_at]
+        state_code: MN
+      h3:
+        members: [single_above]
+        state_code: MN
+      h4:
+        members: [below1, below2]
+        state_code: MN
+      h5:
+        members: [at1, at2]
+        state_code: MN
+      h6:
+        members: [above1, above2]
+        state_code: MN
+  output:
+    # Minn. Stat. § 256B.056, subd. 3(a) allows up to $3,000 individually.
+    # Adding the spouse's $3,000 gives $5,999, $6,000 and $6,001.
+    # Both spouses pass when their total is at most $6,000.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, false, true, true, true, true, false, false]

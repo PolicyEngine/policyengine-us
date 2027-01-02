@@ -1,0 +1,273 @@
+# HAR 17-798.3-2, -10(a) and -14. Naming absent parent 99 for each
+# small child rules out the other adults as that child's second parent.
+# Without that entry, a resident father could report the same count,
+# so the $0 result for a caretaker without activity stays.
+# 12 x ($600 - 7% x $39,000 / 12) = $4,470.
+# 12 x ($600 - 7% x $38,400 / 12) = $4,512.
+- name: Fourteen year gap beside father reporting one child
+  period: 2026
+  input: &pair
+    people: &people
+      worker: &worker
+        age: 24
+        person_id: 1
+        parent_1_id: 91
+        parent_2_id: 92
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: 39_000
+      child: &child
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      woman: &woman
+        age: 55
+        person_id: 3
+        tax_unit_role_input: HEAD
+        own_children_in_household: 1
+      man: &man {age: 41, person_id: 4, tax_unit_role_input: HEAD}
+      caretaker: &caretaker
+        <<: *worker
+        person_id: 5
+        parent_1_id: 7
+        parent_2_id: 8
+        employment_income_before_lsr: 38_400
+      infant: &infant {<<: *child, person_id: 6, parent_1_id: 5, parent_2_id: 99}
+      mother: &mother {<<: *woman, person_id: 7}
+      husband: &husband {<<: *man, age: 54, person_id: 8}
+      father: &father {<<: *woman, person_id: 9}
+    tax_units:
+      a: {members: [worker, child]}
+      b: {members: [woman]}
+      c: {members: [man]}
+      d: {members: [caretaker, infant]}
+      e: {members: [mother]}
+      f: {members: [husband]}
+      g: {members: [father]}
+    marital_units:
+      a: {members: [worker]}
+      b: {members: [child]}
+      c: {members: [woman]}
+      d: {members: [man]}
+      e: {members: [caretaker]}
+      f: {members: [infant]}
+      g: {members: [mother, husband]}
+      h: {members: [father]}
+    families:
+      first: &first {members: [worker, child, woman, man]}
+      second: &second {members: [caretaker, infant, mother, husband, father]}
+    spm_units:
+      first: &one
+        <<: *first
+        takes_up_tanf_if_eligible: false
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+      second: &two {<<: [*second, *one]}
+    households:
+      first: &home1 {<<: *first, state_code: HI}
+      second: &home2 {<<: *second, state_code: HI}
+  output: &forward
+    hi_child_care_subsidies: [4470.0000, 4512.0000]
+    hi_ccap_family_size: [2, 2]
+
+- name: Father reporting one child beside fourteen year gap
+  period: 2026
+  input: &back
+    <<: *pair
+    people: &reversed
+      caretaker: *caretaker
+      infant: *infant
+      mother: *mother
+      husband: *husband
+      father: *father
+      worker: *worker
+      child: *child
+      woman: *woman
+      man: *man
+    families: {second: *second, first: *first}
+    spm_units: {second: *two, first: *one}
+    households: {second: *home2, first: *home1}
+  output: &reverse
+    hi_child_care_subsidies: [4512.0000, 4470.0000]
+    hi_ccap_family_size: [2, 2]
+
+- name: Fifteen year gap beside father reporting no children
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      man: &younger {<<: *man, age: 40}
+      father: &none {<<: *father, own_children_in_household: 0}
+  output: *forward
+
+- name: Father reporting no children beside fifteen year gap
+  period: 2026
+  input:
+    <<: *back
+    people: {<<: *reversed, father: *none, man: *younger}
+  output: *reverse
+
+# HAR 17-798.3-2 and -10(a). The father's count links him to the child.
+# Two parents plus one child = 3. No activity for the father means $0.
+- name: Father reports one child and has no work
+  period: 2026
+  input: &three
+    people: &parents
+      mom: &mom {<<: *worker, employment_income_before_lsr: 38_400}
+      kid: &kid {<<: *child, parent_2_id: 0}
+      dad: &dad {<<: *woman, age: 40}
+    tax_units: &returns
+      mom: {members: [mom, kid]}
+      dad: &alone {members: [dad]}
+    marital_units: &single
+      mom: {members: [mom]}
+      kid: {members: [kid]}
+      dad: *alone
+    families:
+      three: &family {members: [mom, kid, dad]}
+    spm_units:
+      three: &bill {<<: [*family, *one]}
+    households:
+      three: &house {<<: *family, state_code: HI}
+  output: &no_work
+    hi_child_care_subsidies: 0.0000
+    hi_ccap_family_size: 3
+
+# HAR 17-798.3-14 and Exhibit II. ($39,000 + $18,000) / 12 = $4,750.
+# For three people, 12 x ($600 - 9% x $4,750) = $2,070.
+- name: Working father raises family income to the nine percent tier
+  period: 2026
+  input:
+    <<: *three
+    people:
+      mom: *worker
+      kid: *kid
+      dad: &working
+        <<: *dad
+        employment_income_before_lsr: 18_000
+        weekly_hours_worked_before_lsr: 40
+  output:
+    hi_child_care_subsidies: 2070.0000
+    hi_ccap_family_size: 3
+
+# ($57,600 + $9,600) / 12 = $5,600, within the limit for three.
+# 12 x ($600 - 9% x $5,600) = $1,152.
+- name: Working father brings family size to three for the income limit
+  period: 2026
+  input:
+    <<: *three
+    people:
+      mom: {<<: *mom, employment_income_before_lsr: 57_600}
+      kid: *kid
+      dad: {<<: *working, employment_income_before_lsr: 9_600}
+  output:
+    hi_child_care_subsidies: 1152.0000
+    hi_ccap_family_size: 3
+
+# Both parents count even on one return. The father has no activity, so $0.
+- name: Father without work is a dependent on the mother's return
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *parents, dad: {<<: *dad, tax_unit_role_input: DEPENDENT}}
+    tax_units: {joint: *family}
+  output: *no_work
+
+# The child names both parents. The father has no activity, so $0.
+- name: Child names the father without work
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *parents, kid: {<<: *kid, parent_2_id: 3}}
+  output: *no_work
+
+# Three adults and two children = 5. The daughter's parent entries do
+# not excuse the younger child's father from activity, so aid is $0.
+- name: Adult daughter names both parents and has a baby outside care
+  period: 2026
+  input:
+    people:
+      mom: {<<: *mom, age: 42, parent_1_id: 0, parent_2_id: 0}
+      kid: *kid
+      dad: {<<: *dad, age: 45}
+      daughter:
+        <<: *worker
+        age: 22
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 99
+        employment_income_before_lsr: 12_000
+      baby:
+        age: 1
+        person_id: 5
+        parent_1_id: 4
+        tax_unit_role_input: DEPENDENT
+        childcare_hours_per_week: 0
+    tax_units: {<<: *returns, daughter: {members: [daughter, baby]}}
+    marital_units:
+      <<: *single
+      daughter: {members: [daughter]}
+      baby: {members: [baby]}
+    families:
+      five: &five {members: [mom, kid, dad, daughter, baby]}
+    spm_units: {five: {<<: [*five, *one]}}
+    households: {five: {<<: *five, state_code: HI}}
+  output:
+    hi_child_care_subsidies: 0.0000
+    hi_ccap_family_size: 5
+
+# No activity gives $0 beside 12 x ($600 - 7% x $3,250) = $4,470.
+- name: Father without work before a child naming an absent second parent
+  period: 2026
+  input: &mixed
+    people:
+      mom: &other_mom {<<: *mom, person_id: 5}
+      kid: &other_kid {<<: *kid, person_id: 6, parent_1_id: 5}
+      dad: &other_dad {<<: *dad, person_id: 7}
+      worker: *worker
+      child: *child
+      woman: *woman
+      man: *man
+    tax_units:
+      <<: *returns
+      a: {members: [worker, child]}
+      b: {members: [woman]}
+      c: {members: [man]}
+    marital_units:
+      <<: *single
+      a: {members: [worker]}
+      b: {members: [child]}
+      c: {members: [woman]}
+      d: {members: [man]}
+    families: {three: *family, first: *first}
+    spm_units: {three: *bill, first: *one}
+    households: {three: *house, first: *home1}
+  output:
+    hi_child_care_subsidies: [0.0000, 4470.0000]
+    hi_ccap_family_size: [3, 2]
+
+# 12 x ($600 - 7% x $3,250) = $4,470 beside $0 for no activity.
+- name: Child naming an absent second parent before a father without work
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      worker: *worker
+      child: *child
+      woman: *woman
+      man: *man
+      mom: *other_mom
+      kid: *other_kid
+      dad: *other_dad
+    families: {first: *first, three: *family}
+    spm_units: {first: *one, three: *bill}
+    households: {first: *home1, three: *house}
+  output:
+    hi_child_care_subsidies: [4470.0000, 0.0000]
+    hi_ccap_family_size: [2, 3]

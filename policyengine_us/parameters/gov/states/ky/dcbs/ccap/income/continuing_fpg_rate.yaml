@@ -1,0 +1,16 @@
+description: Kentucky limits Child Care Assistance Program income at renewal to this multiple of the federal poverty guideline.
+# Zero selects the other income limits.
+values:
+  2015-01-01: 0
+  2019-06-01: 2
+  2022-01-01: 0
+
+metadata:
+  unit: /1
+  period: month
+  label: Kentucky CCAP continuing poverty guideline rate
+  reference:
+    - title: 922 KAR 2:160 Section 8(1)(b), effective May 31, 2019
+      href: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/10239/
+    - title: 922 KAR 2:160 former Section 8(1), through December 31, 2021
+      href: https://apps.legislature.ky.gov/law/kar/titles/922/002/160/12441/

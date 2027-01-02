@@ -1,0 +1,350 @@
+# Clark County, 2026. Each $7,200 bill is $600/month, below the rate.
+# The fee is zero for protection, placement, TANF or homelessness, and
+# for an ordinary two-person home at $18,000 / 12 = $1,500 per month.
+
+- name: A foster teenager attends school while the foster parent works.
+  period: 2026
+  input: &teen_home
+    people:
+      adult: &worker {person_id: 1, age: 35, employment_income: 18_000, is_licensed_foster_parent: true}
+      teen: &student {person_id: 2, age: 16, is_in_foster_care: true, is_in_k12_school: true, is_tax_unit_dependent: true}
+      toddler: &baby {person_id: 3, age: 2, parent_1_id: 2, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {t: &three {members: [adult, teen, toddler]}}
+    spm_units: {s: *three}
+    households: {h: &teen_house {<<: *three, state_code: NV, county: CLARK_COUNTY_NV}}
+  output:
+    # MS 216.4.3.1 and 450.1 cover both activities, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: The student's foster parent has no activity.
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      adult: &idle {<<: *worker, employment_income: 0}
+      teen: *student
+      toddler: *baby
+  output:
+    # MS 216.4.3.1 requires the foster parent's activity, zero months.
+    nv_ccdp: 0.0000
+
+- name: The teenager neither studies nor works.
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      adult: *worker
+      teen: &out {<<: *student, is_in_k12_school: false}
+      toddler: *baby
+  output:
+    # No purpose of care for the minor parent, zero months.
+    nv_ccdp: 0.0000
+
+- name: The teenager and foster parent both work.
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      adult: *worker
+      teen: &employed {<<: *out, employment_income: 5_000}
+      toddler: *baby
+  output:
+    # Work covers both caretakers, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: Only the foster teenager works.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {adult: *idle, teen: *employed, toddler: *baby}
+  output:
+    # The teenager's wages cannot cover the foster parent, zero months.
+    nv_ccdp: 0.0000
+
+- name: No own-child count distinguishes a parent from a relative.
+  period: 2026
+  input: &pair
+    people:
+      parent: &high {person_id: 4, age: 35, employment_income: 72_000}
+      child: &protected {person_id: 5, age: 2, immigration_status: CITIZEN, parent_1_id: 99, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {t: &two {members: [parent, child]}}
+    spm_units: {s: *two}
+    households: {h: &pair_house {<<: *two, state_code: NV, county: CLARK_COUNTY_NV}}
+  output:
+    # Only an absent ID is known, so placement income is $0, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: The resident parent reports one own child and earns below the limit.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *high, employment_income: 18_000, own_children_in_household: 1}
+      child: *protected
+  output:
+    # $1,500 monthly passes and protective services waive the fee, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: A relative has a preschooler of their own.
+  period: 2026
+  input: &extended
+    people:
+      parent: &relative {<<: *high, age: 45, own_children_in_household: 1}
+      child: *protected
+      other: &own {age: 4, person_id: 6, parent_1_id: 4}
+    tax_units: {t: &family {members: [parent, child, other]}}
+    spm_units: {s: *family}
+    households: {h: {<<: *family, state_code: NV, county: CLARK_COUNTY_NV}}
+  output:
+    # One own child among two leaves the placement intact, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: A relative's adult child files separately.
+  period: 2026
+  input:
+    <<: *extended
+    people: {parent: *relative, child: *protected, other: {<<: *own, age: 20}}
+    tax_units: {t: *two, u: {members: [other]}}
+  output:
+    # The count still covers only one of two other members, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: A protected child at home has an approved activity waiver.
+  period: 2026
+  input: &waived_home
+    people:
+      parent: &parent {person_id: 1, age: 35}
+      child: &waived
+        <<: *protected
+        parent_1_id: 1
+        nv_ccdp_protective_care_activity_waiver: &monthly
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units: {t: *two}
+    spm_units: {s: *two}
+    households: {h: *pair_house}
+  output:
+    # State plan 2.2.2(h) covers all twelve months, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: Protective services at home without a waiver.
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: *parent, child: {<<: *protected, parent_1_id: 1}}
+  output:
+    # No activity or waiver, zero months.
+    nv_ccdp: 0.0000
+
+- name: A waiver alone does not establish protective services.
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: *parent, child: {<<: *waived, receives_or_needs_protective_services: false}}
+  output:
+    # No protective services, so zero months qualify without work.
+    nv_ccdp: 0.0000
+
+- name: An activity waiver leaves the income test in place.
+  period: 2026
+  input:
+    <<: *pair
+    people: {parent: {<<: *parent, employment_income: 72_000}, child: *waived}
+  output:
+    # $72,000 / 12 = $6,000 exceeds the two-person limit.
+    nv_ccdp: 0.0000
+
+- name: The waiver covers only the protected sibling.
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      parent: *parent
+      child: *waived
+      other: {age: 4, person_id: 6, parent_1_id: 1, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+  output:
+    # The brother has no waiver, 12 x ($600 + $0).
+    nv_ccdp: 7200.0000
+
+- name: A relative has no purpose of care.
+  period: 2026
+  input: &placement
+    <<: *pair
+    people: {parent: &carer {person_id: 7, age: 45}, child: *protected}
+  output:
+    # No work, plan or referral, zero months.
+    nv_ccdp: 0.0000
+
+- name: A relative has a homeless self-sufficiency plan.
+  period: 2026
+  input:
+    <<: *placement
+    households: {h: {<<: *pair_house, is_homeless: true}}
+  output:
+    # MS 440 covers the placement, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: TANF cash aid alone does not establish a referral for a placement.
+  period: 2026
+  input:
+    <<: *placement
+    spm_units: {s: &cash {<<: *two, is_tanf_enrolled: *monthly}}
+  output:
+    # MS 410.1 requires a NEON referral. Cash aid alone covers zero months.
+    nv_ccdp: 0.0000
+
+- name: A licensed foster parent has a homeless self-sufficiency plan.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *idle
+      child: {age: 2, person_id: 5, immigration_status: CITIZEN, is_in_foster_care: true, pre_subsidy_childcare_expenses: 7_200}
+    households: {h: {<<: *pair_house, is_homeless: true}}
+  output:
+    # MS 400 and 440 include foster homes, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: A working relative claims the child separately from the licensed spouse.
+  period: 2026
+  input: &shared
+    <<: *extended
+    people:
+      parent: &working_relative {<<: *carer, employment_income: 18_000}
+      child: *protected
+      other: &licensed {person_id: 8, age: 40, is_licensed_foster_parent: true}
+    marital_units:
+      couple: &couple {members: [parent, other]}
+      child: &single {members: [child]}
+    tax_units:
+      t: &claim {<<: *two, cohabitating_spouses: true}
+      u: &spouse {members: [other], cohabitating_spouses: true}
+  output:
+    # MS 216.4.3.1 requires the licensed spouse's activity, zero months.
+    nv_ccdp: 0.0000
+
+- name: A foster placement requires the licensed adult's activity.
+  period: 2026
+  input:
+    <<: *shared
+    people: {parent: *working_relative, child: {<<: *protected, is_in_foster_care: true}, other: *licensed}
+  output:
+    # MS 216.4.3 requires the inactive license holder, zero months.
+    nv_ccdp: 0.0000
+
+- name: The licensed adult is the relative's spouse on a joint return.
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      parent: {<<: *working_relative, is_tax_unit_head: true}
+      child: *protected
+      other: {<<: *licensed, is_tax_unit_spouse: true}
+  output:
+    # MS 216.4.4.1 requires both spouses, zero months.
+    nv_ccdp: 0.0000
+
+- name: Ordinary working parent at the zero fee level.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: &ordinary {age: 35, person_id: 10, employment_income: 18_000}
+      child: &ordinary_child {age: 2, person_id: 11, parent_1_id: 10, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+  output:
+    # $1,500 per month gives a zero fee, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: School, a resident parent, waiver, homelessness and ordinary work in one calculation.
+  period: 2026
+  input:
+    people:
+      adult: *worker
+      teen: *student
+      toddler: *baby
+      high: *high
+      protected: &at_home {<<: *protected, parent_1_id: 4}
+      low: &low {<<: *parent, person_id: 6}
+      waived: &low_child {<<: *waived, person_id: 8, parent_1_id: 6}
+      carer: *carer
+      placed: &placed {<<: *protected, person_id: 9}
+      ordinary: *ordinary
+      last: *ordinary_child
+    tax_units: &forward
+      a: *three
+      b: &b {members: [high, protected]}
+      c: &c {members: [low, waived]}
+      d: &d {members: [carer, placed]}
+      e: &e {members: [ordinary, last]}
+    spm_units: *forward
+    households:
+      a: *teen_house
+      b: &hb {<<: *b, state_code: NV, county: CLARK_COUNTY_NV}
+      c: &hc {<<: *c, state_code: NV, county: CLARK_COUNTY_NV}
+      d: &hd {<<: *d, state_code: NV, county: CLARK_COUNTY_NV, is_homeless: true}
+      e: &he {<<: *e, state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Only the $6,000/month parent fails. Each other unit gets 12 x $600.
+    nv_ccdp: [7200.0000, 0.0000, 7200.0000, 7200.0000, 7200.0000]
+
+- name: The same five households in reverse order.
+  period: 2026
+  input:
+    people:
+      ordinary: *ordinary
+      last: *ordinary_child
+      carer: *carer
+      placed: *placed
+      low: *low
+      waived: *low_child
+      high: *high
+      protected: *at_home
+      adult: *worker
+      teen: *student
+      toddler: *baby
+    tax_units: &reverse {e: *e, d: *d, c: *c, b: *b, a: *three}
+    spm_units: *reverse
+    households: {e: *he, d: *hd, c: *hc, b: *hb, a: *teen_house}
+  output:
+    # The fourth unit alone exceeds the limit. All others get 12 x $600.
+    nv_ccdp: [7200.0000, 7200.0000, 7200.0000, 0.0000, 7200.0000]
+
+- name: A relative has TANF cash aid and a verified work referral throughout the year.
+  period: 2026
+  input:
+    <<: *placement
+    spm_units: {s: {<<: *cash, meets_ccdf_activity_test: true}}
+  output:
+    # MS 410.1 covers all twelve months with a referral, 12 x $600.
+    nv_ccdp: 7200.0000
+
+- name: A licensed spouse without an activity prevents payment for both placements.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *working_relative, employment_income: 15_600}
+      child: &first {<<: *protected, age: 3, parent_1_id: 9, pre_subsidy_childcare_expenses: 6_000}
+      other: *licensed
+      second: {<<: *first, person_id: 6, age: 4, pre_subsidy_childcare_expenses: 4_800}
+    marital_units:
+      couple: *couple
+      child: *single
+      second: {members: [second]}
+    tax_units:
+      t: {<<: *claim, members: [parent, child, second]}
+      u: *spouse
+    spm_units: {s: &four {members: [parent, child, other, second]}}
+    households: {h: {<<: *four, state_code: NV, county: CLARK_COUNTY_NV}}
+  output:
+    # MS 216.4.3.1 requires the licensed spouse's activity, 0 x ($500 + $400).
+    nv_ccdp: 0.0000

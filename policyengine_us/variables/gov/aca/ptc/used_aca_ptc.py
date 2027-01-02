@@ -2,16 +2,55 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     used_coverage_month_credit,
 )
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
+    coverage_family_selected_plan_premium,
+)
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_for_marketplace_months import (
+    matched_monthly_credits,
+)
 
 
-def annual_used_credit(tax_unit, period, parameters):
+def used_credit_for_marketplace_months(
+    tax_unit, period, parameters, annual_minimum=None
+):
+    """Apply the enrollment premium cap after assignment, once per plan month."""
+    available = tax_unit("aca_ptc_for_marketplace_months", period)
     # The credit cannot exceed the enrollment premiums of the coverage
     # family (26 CFR 1.36B-3(d)(1)(i)); an enrollee outside the tax family
     # pays their own share of the policy.
-    return min_(
-        tax_unit("aca_ptc_for_marketplace_months", period),
-        max_(0, tax_unit("aca_ptc_coverage_family_premium", period)),
+    premium = max_(0, tax_unit("aca_ptc_coverage_family_premium", period))
+    minimum = 0
+    if annual_minimum is not None:
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+        premium = max_(0, premium - annual_minimum * share)
+        minimum = annual_minimum / MONTHS_IN_YEAR
+    fallback = min_(available, premium)
+    # Annual overrides do not tell us how to split the amount across months.
+    # Return before the Medicaid share, whose rules have no parameters before 2015.
+    if any(
+        has_input_for_period(tax_unit.simulation, name, period)
+        for name in (
+            "aca_ptc_coverage_family_premium",
+            "aca_ptc_for_marketplace_months",
+        )
+    ):
+        return fallback
+
+    matches, credits = matched_monthly_credits(
+        tax_unit,
+        period,
+        tax_unit("aca_ptc", period),
+        tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
     )
+    if not credits:
+        return fallback
+    premiums = coverage_family_selected_plan_premium(
+        tax_unit, period, parameters, monthly=True
+    )
+    used = np.zeros(tax_unit.count)
+    for month, credit in credits.items():
+        used += min_(credit, max_(0, premiums[month] - minimum))
+    return where(matches, used, fallback)
 
 
 class used_aca_ptc(Variable):
@@ -23,11 +62,16 @@ class used_aca_ptc(Variable):
         "California from 2027 sums monthly credits capped by the family's "
         "premium. A negative price means missing and permits an estimate. "
         "Zero is a free month. Stored non-enrollment excludes estimated "
-        "prices but allows supplied premiums. Elsewhere the annual cap "
-        "treats a missing premium as zero and the credit "
-        "is the lesser of aca_ptc and the coverage family's selected "
-        "Marketplace plan premium (aca_ptc_coverage_family_premium), modeling "
-        "the enrollment-premium cap in 26 CFR 1.36B-3(d)(1). The calculated "
+        "prices but allows supplied premiums. Elsewhere, "
+        "when positive entered plan months match the months left after family "
+        "Medicaid, sum the lesser of each month's coverage-family premium and "
+        "benchmark less one twelfth of the required contribution, floored at zero "
+        "(26 USC 36B(b)(1)-(2), 26 CFR 1.36B-3(d)(1)). Otherwise, or if the "
+        "year's aca_ptc, aca_ptc_for_marketplace_months or "
+        "aca_ptc_coverage_family_premium "
+        "is supplied, cap the available credit at the annual family premium "
+        "(aca_ptc_coverage_family_premium), where a missing premium counts as zero. "
+        "The calculated "
         "selected premium is zero without modeled Marketplace enrollment. "
         "A supplied enrollment premium can still apply. Household net income "
         "and household tax count this credit through premium_tax_credit_in_force. "
@@ -39,9 +83,9 @@ class used_aca_ptc(Variable):
     reference = "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(d)(1)"
 
     def formula(tax_unit, period, parameters):
-        return annual_used_credit(tax_unit, period, parameters)
+        return used_credit_for_marketplace_months(tax_unit, period, parameters)
 
     def formula_2027(tax_unit, period, parameters):
         return used_coverage_month_credit(
-            tax_unit, period, parameters, annual_used_credit
+            tax_unit, period, parameters, used_credit_for_marketplace_months
         )

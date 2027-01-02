@@ -351,3 +351,16 @@ def ui_wage_record_fits(
             fits = fits & ((s != 0) | (q <= 1)) & (short | (q != 1) | (s == 0))
 
     return np.asarray(fits, dtype=bool)
+
+
+def reaches_multiple_as_stored(wages, multiple, other_wages):
+    """Whether wages are at least a multiple of other wages, both in dollars.
+
+    For inputs in double precision. When wages carry into a later year, all of them
+    grow by the same factor, so growth doesn't change the answer. Rounding each grown
+    amount to its nearest cent first could. The allowance of a hundred-thousandth of a
+    cent only covers float64 noise.
+    """
+    wage_cents = np.asarray(wages, dtype=np.float64) * 100
+    other_wage_cents = np.asarray(other_wages, dtype=np.float64) * 100
+    return wage_cents - multiple * other_wage_cents >= -1e-5

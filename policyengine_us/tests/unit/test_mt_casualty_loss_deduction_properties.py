@@ -19,10 +19,11 @@ simulation:
 - the deduction ends in 2024, when Montana discontinued its Itemized
   Deductions Schedule.
 
-The model has no input that distinguishes federally declared disaster losses,
-so, like the federal deduction, it allows no personal casualty loss from 2018
-unless gov.irs.deductions.itemized.casualty.active is on; a reform switches it
-on so the properties are not vacuous. These properties cover ordinary
+From 2018 Montana's formulas count only the part entered in
+casualty_loss_from_declared_disaster unless
+gov.irs.deductions.itemized.casualty.active is on. No unit here states that
+part, so a reform switches the flag on and the properties are not vacuous.
+mt_casualty_loss_declared_disaster.yaml covers the entry. These properties cover ordinary
 losses under the model's one-event convention. They do not cover qualified
 disaster losses or casualty-gain netting.
 """

@@ -33,7 +33,7 @@
     nv_tanf_eligible: [false, true]
     nv_tanf: [0, 254]
 
-- name: A pregnancy without a reported month keeps the grant
+- name: Pregnancy alone without a reported month does not qualify
   period: 2026-01
   input:
     people:
@@ -57,9 +57,10 @@
         members: [default_month_filled_in]
         state_code: NV
   output:
-    # Nobody reported a month, so nothing shows the pregnancy is too early.
-    nv_tanf_demographic_eligible: [true, true]
-    nv_tanf: [254, 254]
+    # A-322 requires month six. Both a blank and an explicit zero
+    # are below six, so neither unit receives the $254 grant.
+    nv_tanf_demographic_eligible: [false, false]
+    nv_tanf: [0, 0]
 
 - name: An early pregnancy does not end aid that rests on a child
   period: 2026-01

@@ -82,7 +82,9 @@ class hi_temporary_disability_insurance_qualified(Variable):
         "hours, and there zero weeks or zero hours mean the value went "
         "unreported, so that part of the test passes. The second tests the "
         "previous year's wages, weeks worked and usual weekly hours, and it "
-        "needs all three on file. A single year of inputs leaves the previous "
+        "needs all three on file. "
+        "Current NOT_COVERED overrides both tests. "
+        "A single year of inputs leaves the previous "
         "year at zero, so a worker with a short year and no history on file "
         "does not pass. The previous year's wages leave out what the wage "
         "definition leaves out, such as military basic pay. The previous-year "
@@ -130,4 +132,10 @@ class hi_temporary_disability_insurance_qualified(Variable):
             & (weeks_last_year >= p.minimum_weeks)
             & (hours_last_year >= p.minimum_weekly_hours)
         )
-        return passes_in_year | passes_last_year
+        qualified = passes_in_year | passes_last_year
+        coverage = "hi_temporary_disability_insurance_covered_employment"
+        if p.minimum_weeks > 0 and has_input(person.simulation, coverage, period):
+            return qualified & (
+                person(coverage, period) != HawaiiTDIEmploymentCoverage.NOT_COVERED
+            )
+        return qualified

@@ -41,7 +41,8 @@ class meets_tanf_non_cash_asset_test(Variable):
             0,
         )
         tx_vehicle_value = max_(vehicle_value - vehicle_exemption, 0)
-        assets = assets + where(state == "TX", tx_vehicle_value, 0)
+        # Totals are stored as float32, so compare whole cents with the limit.
+        assets = round_to_cents(assets + where(state == "TX", tx_vehicle_value, 0))
         # Nebraska's limit covers cash and deposit accounts only. Adding those up
         # keeps the cents that subtracting stocks from the total would lose.
         person = spm_unit.members
@@ -72,4 +73,11 @@ class meets_tanf_non_cash_asset_test(Variable):
         ne_assets = where(spm_unit.all(excluded), 0, ne_assets)
         assets = where(state == "NE", ne_assets, assets)
         asset_limit = limits.asset_limit[state]
-        return assets <= asset_limit
+        # Louisiana (from November 15, 2026) applies the federal SNAP resource
+        # limits, which depend on whether the household has an elderly or
+        # disabled member, to BBCE households.
+        return where(
+            (state == "LA") & limits.la.uses_snap_asset_limit,
+            spm_unit("meets_snap_asset_test", period),
+            assets <= asset_limit,
+        )

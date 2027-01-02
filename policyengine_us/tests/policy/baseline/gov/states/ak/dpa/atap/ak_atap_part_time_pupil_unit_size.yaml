@@ -1,0 +1,375 @@
+# AS 47.27.900(9)(A)(ii) requires full-time attendance at age 18.
+# 7 AAC 45.523 and 45.525 cap the grant and discard cents.
+- name: A part-time pupil of 18 beside a younger child
+  period: 2026-01
+  input: &home
+    people: &people
+      parent: &parent {age: 35, person_id: 1, pre_subsidy_rent: 12_000, is_tax_unit_head: true}
+      child: &child {age: 10, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      pupil: &part_time
+        <<: &pupil {age: 18, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, is_in_secondary_school: true}
+        is_full_time_student: false
+    tax_units: &units
+      unit: &members {members: [parent, child, pupil]}
+    spm_units: *units
+    households:
+      home: &household {<<: *members, state_code: AK}
+  output: &two
+    # Parent and child only. 1,908 x 821 / 1,908 = 821.
+    ak_atap_assistance_unit_size: 2
+    ak_atap: 821
+
+- name: Annual grant with a part-time pupil
+  period: 2026
+  input: *home
+  output:
+    # One parent and one qualifying child receive 12 x 821 = 9,852.
+    ak_atap: 9_852
+
+- name: A full-time pupil qualifies at 18
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: &full_time {<<: *pupil, is_full_time_student: true}
+  output: &three
+    # Parent plus two children. Cap = 821 + 102 = 923.
+    ak_atap_assistance_unit_size: 3
+    ak_atap: 923
+
+- name: Assume full-time attendance when the pupil has no entry
+  period: 2026-01
+  input:
+    <<: *home
+    people: {<<: *people, pupil: *pupil}
+  # Two qualifying children keep the cap at 821 + 102 = 923.
+  output: *three
+
+- name: A parent's answer does not supply the pupil's answer
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, is_full_time_student: true}
+      child: *child
+      pupil: *pupil
+  # The pupil's blank keeps all three people. 821 + 102 = 923.
+  output: *three
+
+- name: A part-time pupil still qualifies at 17
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *part_time, age: 17}
+  # Both children are under 18. The three-person cap is 821 + 102 = 923.
+  output: *three
+
+- name: A pupil of 19 is over the age limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *part_time, age: 19}
+  # Only the younger child qualifies. The two-person cap is 821.
+  output: *two
+
+- name: Only the full-time pupil of two 18-year-olds qualifies
+  period: 2026-01
+  input: &siblings
+    people:
+      <<: *people
+      other: {<<: *full_time, person_id: 4}
+    tax_units: &four
+      unit: &four_members {members: [parent, child, pupil, other]}
+    spm_units: *four
+    households:
+      home: {<<: *four_members, state_code: AK}
+  # Parent, younger child and full-time pupil. 821 + 102 = 923.
+  output: *three
+
+- name: Two part-time pupils of 18 beside a younger child
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      <<: *people
+      other: {<<: *part_time, person_id: 4}
+  # Only the parent and younger child count. Cap = 821.
+  output: *two
+
+- name: Parent receives 500 a month in unemployment compensation
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, unemployment_compensation: 6_000}
+  output:
+    # Two people. Floor((1,908 - 6,000 / 12) x 821 / 1,908) = 605.
+    ak_atap_assistance_unit_size: 2
+    ak_atap: 605
+
+- name: Parent's unemployment compensation exceeds need for two
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, unemployment_compensation: 24_000}
+  output:
+    # 24,000 / 12 = 2,000 exceeds 1,908 for two, leaving no grant.
+    ak_atap_assistance_unit_size: 2
+    ak_atap: 0
+
+- name: Keep the pupil while the model counts the pupil's wages
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *part_time, employment_income: 6_000}
+  output:
+    # 6,000 / 12 = 500 in wages. Retain parent + child + pupil = 3.
+    ak_atap_assistance_unit_size: 3
+
+- name: Both parents count when one is disabled
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      other: {age: 36, person_id: 4, is_permanently_and_totally_disabled: true}
+      child: {<<: *child, parent_2_id: 4}
+      pupil: {<<: *part_time, parent_2_id: 4}
+  output:
+    # Two parents + one qualifying child = 3.
+    ak_atap_assistance_unit_size: 3
+
+- name: Two able parents share the July grant for one qualifying child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      spouse: {age: 33, person_id: 2, immigration_status: CITIZEN}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 2, immigration_status: CITIZEN}
+      pupil: {<<: *part_time, parent_2_id: 2, immigration_status: CITIZEN}
+    tax_units: &july
+      unit: &july_members {members: [parent, spouse, child, pupil]}
+    spm_units: *july
+    households:
+      home: {<<: *july_members, state_code: AK}
+  output:
+    # One included adult and one child. Floor(821 / 2) = 410.
+    ak_atap_assistance_unit_size: {2026-07: 2}
+    ak_atap: {2026-07: 410}
+
+- name: The pupil is a parent of a baby in the home
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 45}
+      other: {<<: *child, age: 0, person_id: 4, parent_1_id: 3}
+  output:
+    # One included adult + the ten-year-old + the baby = 3.
+    ak_atap_assistance_unit_size: 3
+
+- name: A false answer for the current year applies
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *pupil, is_full_time_student: {2026: false}}
+  # Parent and younger child only. Two-person cap = 821.
+  output: *two
+
+- name: A false answer for last year does not carry forward
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *pupil, is_full_time_student: {2025: false}}
+  # Both children count in 2026. Three-person cap = 821 + 102 = 923.
+  output: *three
+
+- name: A part-time entry affects only the first of three families
+  period: 2026-01
+  input:
+    people:
+      <<: *people
+      parent_b: &pb {<<: *parent, person_id: 5}
+      child_b: &cb {<<: *child, person_id: 6, parent_1_id: 5}
+      pupil_b: &sb {<<: *pupil, person_id: 7, parent_1_id: 5}
+      parent_c: &pc {<<: *parent, person_id: 8}
+      five: &five {<<: *child, age: 5, person_id: 9, parent_1_id: 8}
+      seven: &seven {<<: *child, age: 7, person_id: 10, parent_1_id: 8}
+    tax_units: &forward
+      a: *members
+      b: &b {members: [parent_b, child_b, pupil_b]}
+      c: &c {members: [parent_c, five, seven]}
+    spm_units: *forward
+    households:
+      a: *household
+      b: &home_b {<<: *b, state_code: AK}
+      c: &home_c {<<: *c, state_code: AK}
+  output:
+    # A gets 821 for two. B and C each get 821 + 102 = 923 for three.
+    ak_atap_assistance_unit_size: [2, 3, 3]
+    ak_atap: [821, 923, 923]
+
+- name: A part-time entry affects only the last family in reverse order
+  period: 2026-01
+  input:
+    people:
+      parent_c: *pc
+      five: *five
+      seven: *seven
+      parent_b: *pb
+      child_b: *cb
+      pupil_b: *sb
+      parent: *parent
+      child: *child
+      pupil: *part_time
+    tax_units: &reverse
+      c: *c
+      b: *b
+      a: *members
+    spm_units: *reverse
+    households:
+      c: *home_c
+      b: *home_b
+      a: *household
+  output:
+    # C and B each get 821 + 102 = 923 for three. A gets 821 for two.
+    ak_atap_assistance_unit_size: [3, 3, 2]
+    ak_atap: [923, 923, 821]
+
+- name: A chart that varies the pupil's entered part-time answer
+  period: 2026
+  input:
+    <<: *home
+    axes:
+      - - name: is_full_time_student
+          index: 2
+          period: 2026
+          count: 2
+          min: 0
+          max: 1
+  output:
+    # Part time, two people, 12 x 821 = 9,852. Full time, three, 12 x (821 + 102) = 11,076.
+    ak_atap: [9_852, 11_076]
+
+- name: The pupil turns 18 in December
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil:
+        <<: *part_time
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+  output:
+    # Three people for eleven months and two in December. 11 x 923 + 821 = 10,974.
+    ak_atap_assistance_unit_size: {2026-11: 3, 2026-12: 2}
+    ak_atap: 10_974
+
+- name: A pupil with a yearly age of 17 turns 18 in July
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil:
+        <<: *part_time
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  output:
+    # Three people until June and two from July. 6 x 923 + 6 x 821 = 10,464.
+    ak_atap_assistance_unit_size: {2026-06: 3, 2026-07: 2}
+    ak_atap: 10_464
+
+- name: One of two part-time pupils of 18 earns 570 a month
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *people
+      other: {<<: *part_time, person_id: 4, employment_income: 6_840}
+  output:
+    # By law two people and none of the wages, 12 x 821 = 9,852. The wages count here, so all
+    # four stay in. 6,840 / 12 - 90 = 480 and (2,388 - 480) x 821 / 1,908 = 821 a month.
+    ak_atap_assistance_unit_size: {2026-01: 4}
+    ak_atap: 9_852
+
+- name: One of two part-time pupils of 18 earns 570 in March only
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *people
+      other: {<<: *part_time, person_id: 4, tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 570, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+  output:
+    # Both pupils stay out in the months without wages.
+    ak_atap_assistance_unit_size: {2026-02: 2, 2026-03: 4, 2026-04: 2}
+
+- name: A pupil's wages and monthly age count only in the first family
+  period: 2026-01
+  input:
+    people:
+      parent_d: &pd {<<: *parent, person_id: 11}
+      child_d: &cd {<<: *child, person_id: 12, parent_1_id: 11}
+      pupil_d: &sd {<<: *part_time, person_id: 13, parent_1_id: 11, employment_income: 6_840}
+      parent_e: &pe {<<: *parent, person_id: 14}
+      child_e: &ce {<<: *child, person_id: 15, parent_1_id: 14}
+      pupil_e: &se {<<: *part_time, person_id: 16, parent_1_id: 14, monthly_age: 17}
+      parent: *parent
+      child: *child
+      pupil: *part_time
+    tax_units: &wages_first
+      d: &d {members: [parent_d, child_d, pupil_d]}
+      e: &e {members: [parent_e, child_e, pupil_e]}
+      a: *members
+    spm_units: *wages_first
+    households:
+      d: &home_d {<<: *d, state_code: AK}
+      e: &home_e {<<: *e, state_code: AK}
+      a: *household
+  output:
+    # D keeps three people, (2,149 - 480) x 821 / 1,908 = 718.16, so 718. E's pupil is 17
+    # in the month, 821 + 102 = 923. A's pupil has neither entry and stays out, 821.
+    ak_atap_assistance_unit_size: [3, 3, 2]
+    ak_atap: [718, 923, 821]
+
+- name: A pupil's wages and monthly age count only in the last families
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      pupil: *part_time
+      parent_e: *pe
+      child_e: *ce
+      pupil_e: *se
+      parent_d: *pd
+      child_d: *cd
+      pupil_d: *sd
+    tax_units: &wages_last
+      a: *members
+      e: *e
+      d: *d
+    spm_units: *wages_last
+    households:
+      a: *household
+      e: *home_e
+      d: *home_d
+  output:
+    # The same homes in reverse order, 821, 923 and 718.
+    ak_atap_assistance_unit_size: [2, 3, 3]
+    ak_atap: [821, 923, 718]

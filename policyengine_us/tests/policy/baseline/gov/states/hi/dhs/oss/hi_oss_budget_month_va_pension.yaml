@@ -1,0 +1,186 @@
+# 20 CFR 416.1124(c)(12) and SI 00830.302 B.1 count the VA pension
+# in full. SI 02005.001 E.2 uses November and December for continuing
+# claims. In 2026 the individual rates are $994 federal and $829 state.
+- name: Profit starts in January alongside a need-based VA pension
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: &hawaii {2025: HI, 2026: HI}
+    age: &age {2025: 69, 2026: 70}
+    hi_oss_care_facility_type: &care {2025-01: DOMICILIARY_CARE_I}
+    veterans_benefits: &benefits {2025: 13_200, 2026: 13_200}
+    receives_veterans_pension: &pension {2025: true, 2026: true}
+    self_employment_income: &starts {2025: 0, 2026: 8_220}
+  output:
+    # $1,823 - $1,100 = $723. From March deduct another
+    # ($685 x 0.9235 - $85) / 2 = $273.79875. Round up to cents.
+    hi_oss:
+      2026-01: 723.0000
+      2026-02: 723.0000
+      2026-03: 449.2100
+      2026: 5_938.1000
+
+- name: Profit ends in January alongside a need-based VA pension
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: *hawaii
+    age: *age
+    hi_oss_care_facility_type: *care
+    veterans_benefits: *benefits
+    receives_veterans_pension: *pension
+    self_employment_income: {2025: 8_220, 2026: 0}
+  output:
+    # Two months at $449.21 and ten at $723.
+    hi_oss:
+      2026-01: 449.2100
+      2026-02: 449.2100
+      2026-03: 723.0000
+      2026: 8_128.4200
+
+- name: A pension with a fractional monthly cent counts at a twelfth of yearly cents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: *hawaii
+    age: *age
+    hi_oss_care_facility_type: *care
+    veterans_benefits: {2025: 13_201, 2026: 13_201}
+    receives_veterans_pension: *pension
+    self_employment_income: *starts
+  output:
+    # $1,823 - $13,201 / 12 = $722.91666... before the $273.79875 deduction.
+    hi_oss:
+      2026-01: 722.9200
+      2026-02: 722.9200
+      2026-03: 449.1200
+      2026: 5_937.0400
+
+- name: One eligible spouse has the pension and the other starts a business
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      veteran:
+        age: *age
+        hi_oss_care_facility_type: *care
+        veterans_benefits: {2025: 19_200, 2026: 19_200}
+        receives_veterans_pension: *pension
+      owner:
+        age: *age
+        hi_oss_care_facility_type: *care
+        self_employment_income: {2025: 0, 2026: 12_000}
+    marital_units:
+      couple: {members: [veteran, owner]}
+    tax_units:
+      couple: {members: [veteran, owner]}
+    households:
+      couple: {members: [veteran, owner], state_code: *hawaii}
+  output:
+    # Each gets ($1,491 + $1,995 - $1,600) / 2 until March.
+    # Then count ($1,600 + ($923.50 - $85) / 2) / 2 per spouse.
+    ssi_countable_income_monthly:
+      2026-03: [1_009.6250, 1_009.6250]
+    hi_oss:
+      2026-01: [943.0000, 943.0000]
+      2026-02: [943.0000, 943.0000]
+      2026-03: [733.3800, 733.3800]
+      2026: [9_219.8000, 9_219.8000]
+
+- name: Steady business profit leaves all twelve awards equal
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: *hawaii
+    age: *age
+    hi_oss_care_facility_type: *care
+    veterans_benefits: *benefits
+    receives_veterans_pension: *pension
+    self_employment_income: {2025: 8_220, 2026: 8_220}
+  output:
+    hi_oss: 5_390.5200
+
+- name: Annual wages do not settle the November budget
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: *hawaii
+    age: *age
+    hi_oss_care_facility_type: *care
+    veterans_benefits: *benefits
+    receives_veterans_pension: *pension
+    employment_income: *starts
+  output:
+    # $723 - ($685 - $85) / 2 = $423 each month.
+    hi_oss: 5_076.0000
+
+- name: First care payment in January uses current profit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: *hawaii
+    age: *age
+    hi_oss_care_facility_type: {2026-01: DOMICILIARY_CARE_I}
+    veterans_benefits: *benefits
+    receives_veterans_pension: *pension
+    self_employment_income: *starts
+  output:
+    hi_oss: 5_390.5200
+
+- name: VA pension followed by unrelated VA compensation
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      pensioner: &recipient
+        age: *age
+        hi_oss_care_facility_type: *care
+        veterans_benefits: *benefits
+        receives_veterans_pension: *pension
+        self_employment_income: *starts
+      other: &compensation
+        age: *age
+        hi_oss_care_facility_type: *care
+        veterans_benefits: *benefits
+        receives_veterans_pension: {2025: false, 2026: false}
+        self_employment_income: *starts
+    marital_units:
+      first: {members: [pensioner]}
+      second: {members: [other]}
+    tax_units:
+      first: {members: [pensioner]}
+      second: {members: [other]}
+    households:
+      first: {members: [pensioner], state_code: *hawaii}
+      second: {members: [other], state_code: *hawaii}
+  output:
+    # Compensation gets $20 off. $743 - ($685 x 0.9235 - $65) / 2
+    # leaves $459.21 from March.
+    hi_oss:
+      2026-01: [723.0000, 743.0000]
+      2026-02: [723.0000, 743.0000]
+      2026-03: [449.2100, 459.2100]
+      2026: [5_938.1000, 6_078.1000]
+
+- name: Unrelated VA compensation followed by a VA pension
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *compensation
+      pensioner: *recipient
+    marital_units:
+      first: {members: [other]}
+      second: {members: [pensioner]}
+    tax_units:
+      first: {members: [other]}
+      second: {members: [pensioner]}
+    households:
+      first: {members: [other], state_code: *hawaii}
+      second: {members: [pensioner], state_code: *hawaii}
+  output:
+    hi_oss:
+      2026-01: [743.0000, 723.0000]
+      2026-02: [743.0000, 723.0000]
+      2026-03: [459.2100, 449.2100]
+      2026: [6_078.1000, 5_938.1000]

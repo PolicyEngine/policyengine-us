@@ -20,7 +20,17 @@ class il_tanf_adult_in_filing_unit(Variable):
         "names the sibling as a parent. Apply the same safeguards to the "
         "sibling's spouse in the same SPM unit. Leave the spouse out too "
         "when a marital unit, joint return or spouse role identifies the "
-        "couple. Ages alone do not establish a marriage."
+        "couple. Ages alone do not establish a marriage. When every child "
+        "names the same caretaker, leave out the caretaker's separately "
+        "filing parent if the caretaker is their only linked child and "
+        "own_children_in_household is zero or one. If that grandparent "
+        "reports the caretaker there, a zero is an answer for the others too, "
+        "and every other adult who files apart leaves. If not, only "
+        "the grandparent's spouse leaves, identified by the same marriage "
+        "entries. Keep an adult who is pregnant, married to the caretaker, "
+        "named by a case child, sharing a tax unit with the caretaker or a "
+        "case child, entered as is_parent when no child at home names them "
+        "or their spouse, or reporting more children than name them or their spouse."
     )
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=13482",  # PM 04-01-02
@@ -55,9 +65,10 @@ class il_tanf_adult_in_filing_unit(Variable):
             age >= limits.minor_child,
         )
         linked_children = linked_child_count(person, period)
+        own_children = person("own_children_in_household", period.this_year)
         no_own_child = (
             ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
+            & (own_children == 0)
             & (linked_children == 0)
         )
         grown_sibling = (
@@ -99,25 +110,44 @@ class il_tanf_adult_in_filing_unit(Variable):
                 & (second[index] != rows)
             )
             parent_of_caretaker[index[linked]] = True
-        grandparent = (
+        couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+            "is_couple_inferred_from_ages", period.this_year
+        )
+        # Both spouses may report a child who names only one of them.
+        named_children = where(
+            couple, person.marital_unit.max(linked_children), linked_children
+        )
+        # With no count or link, only an explicit entry can make is_parent true.
+        marked_parent = person("is_parent", period.this_year) & (named_children == 0)
+        apart = (
             adult
             & past_child_age
             & ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
-            & (linked_children == 1)
-            & parent_of_caretaker
+            & (own_children <= named_children)
+            & ~marked_parent
+            & (linked_child_count(person, period, child) == 0)
             & ~person.tax_unit.any(child)
             & ~person.tax_unit.any(caretaker)
             & ~person.marital_unit.any(caretaker)
         )
-        couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
-            "is_couple_inferred_from_ages", period.this_year
-        )
+        grandparent = apart & (linked_children == 1) & parent_of_caretaker
         sibling_unit = person.marital_unit.max(where(grown_sibling, units, -1))
         siblings_spouse = adult & couple & (sibling_unit == units) & no_own_child
+        grandparent_unit = person.marital_unit.max(where(grandparent, units, -1))
+        # A grandparent who reports the caretaker shows that this home enters
+        # own children, so a partner or grown stepchild has no case child.
+        # Otherwise only a spouse without any child is sure to have none.
+        grandparents_relative = apart & (
+            person.spm_unit.any(grandparent & (own_children > 0))
+            | (couple & (grandparent_unit == units) & no_own_child)
+        )
         adult = where(
             pregnancy_only,
             person.marital_unit.any(pregnant_adult),
-            adult & ~grown_sibling & ~siblings_spouse & ~grandparent,
+            adult
+            & ~grown_sibling
+            & ~siblings_spouse
+            & ~grandparent
+            & ~grandparents_relative,
         )
         return adult & ~excluded

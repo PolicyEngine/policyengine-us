@@ -24,3 +24,20 @@
     state_code: MA
   output:
     ma_eaedc_eligible_elderly_present: false
+
+- name: Age attainment in March with a supplied birth month.
+  period: 2026
+  input:
+    state_code: MA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # Too young through February, then SSI eligible from March.
+    is_ssi_eligible:
+      2026-02: false
+      2026-03: true
+    ma_eaedc_eligible_elderly_present:
+      2026-01: false
+      2026-02: false
+      2026-03: false

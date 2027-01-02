@@ -226,10 +226,29 @@ class meets_snap_non_parent_student_exception(Variable):
                         vt_birthday & person("vt_reach_up_dependent_child", period)
                     )
             receives_tanf = (paid & paid_member) | (withheld & ~excluded)
-        # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
-        # parent or caretaker, unless only a child applied, but no grown child.
+        # 7 CFR 273.5(b)(3) requires the student to receive aid. A calculated
+        # per-capita share of a child's Arizona grant does not establish receipt.
         filer = person("is_tax_unit_head_or_spouse", year)
         with_child = person.tax_unit.any(person("az_tanf_dependent_child", period))
+        in_az = person.household("state_code", period) == StateCode.AZ
+        if in_az.any():
+            child_only = in_az & person.spm_unit(
+                "az_tanf_child_only_application", period
+            )
+            # An amount entered for the person stands, whether paid or zero.
+            modeled = in_az & ~entered & (person.spm_unit("tanf", year) > 0)
+            if child_only.any() and not _payment_decides(
+                person.spm_unit.reference_entity,
+                year,
+                {"tanf", "tanf_if_takes_up"},
+                parameters,
+            ):
+                outside = child_only & ~person(
+                    "az_tanf_child_only_payment_member", period
+                )
+                receives_tanf = receives_tanf & ~(modeled & outside)
+        # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
+        # parent or caretaker, unless only a child applied, but no grown child.
         receives_tanf = receives_tanf | (
             person.spm_unit("az_tanf_withheld_aid", year)
             & ~person.spm_unit("az_tanf_child_only_application", period)
