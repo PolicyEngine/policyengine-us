@@ -61,6 +61,11 @@ class snap_earned_rental_income(Variable):
                             * rent[project]
                             / total[project]
                         )
+                    else:
+                        # Keep at least the recorded profit when rent falls.
+                        grow = prior & (stored > 0) & has_rent & (total > 0)
+                        profit = stored[grow].astype(np.float64)
+                        latest[grow] = max_(profit, profit * rent[grow] / total[grow])
                     cents = np.rint(stored.astype(np.float64) * 100)
                     rent_cents = np.rint(total.astype(np.float64) * 100)
                     full |= prior & (cents > 0) & (cents >= rent_cents)

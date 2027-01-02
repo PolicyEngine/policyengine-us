@@ -542,3 +542,159 @@
     # 7 CFR 273.9(b)(1)(ii) excludes 19 hours. At 20 or 21 assume full
     # coverage after a loss, zero after zero and uprate .01 by 1.04704.
     snap_earned_rental_income: [0.0000, 9600.0000, 0.0000, 0.0105, 9600.0000]
+
+- name: Nebraska managed share with rent rising to 10,000.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 10_000}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 4_800}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # 7 CFR 273.9(b)(1)(ii) and (d)(2). At 20 hours, assume 4,800 / 9,600
+    # still qualifies. Count (10,000 - .20 * 5,000) / 12 = 750 monthly.
+    # 298 - ceil(.30 * (750 - 209)) = 135, 306 - ceil(.30 * (750 - 217)) = 146.
+    # 9 * 135 + 3 * 146 = 1,653.
+    snap: 1_653
+
+- name: Nebraska managed share with unchanged rent.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 4_800}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # Half qualifies. Count (9,600 - .20 * 4,800) / 12 = 720 monthly.
+    # 298 - ceil(.30 * (720 - 209)) = 144, 306 - ceil(.30 * (720 - 217)) = 155.
+    # 9 * 144 + 3 * 155 = 1,761.
+    snap: 1_761
+
+- name: Nebraska managed share with rent rising to 10,800.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 10_800}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 4_800}
+    households:
+      home: {members: [owner], state_code: NE}
+    spm_units:
+      unit: {members: [owner], tanf: 0}
+  output:
+    # Half qualifies. Count (10,800 - .20 * 5,400) / 12 = 810 monthly.
+    # 298 - ceil(.30 * (810 - 209)) = 117, 306 - ceil(.30 * (810 - 217)) = 128.
+    # 9 * 117 + 3 * 128 = 1,437.
+    snap: 1_437
+
+- name: Nebraska managed share beside another household reporting zero.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 10_000}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 4_800}
+      other:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2026: 10_000}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2026: 0}
+    households:
+      first: {members: [owner], state_code: NE}
+      second: {members: [other], state_code: NE}
+    spm_units:
+      one: {members: [owner], tanf: 0}
+      two: {members: [other], tanf: 0}
+  output:
+    # Count (10,000 - .20 * 5,000) / 12 = 750 and 10,000 / 12 respectively.
+    # Subtract ceil(.30 * (counted - 209)) from 298, then use 217 and 306.
+    # 9 * 135 + 3 * 146 = 1,653 and 9 * 110 + 3 * 121 = 1,353.
+    snap: [1_653, 1_353]
+
+- name: Nebraska managed share one cent around unchanged rent.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      below:
+        rental_income: {2025: 100, 2026: 99.99}
+        managed_rental_income: {2025: 50}
+        rental_management_hours_per_week: 20
+      equal:
+        rental_income: {2025: 100, 2026: 100}
+        managed_rental_income: {2025: 50}
+        rental_management_hours_per_week: 20
+      above:
+        rental_income: {2025: 100, 2026: 100.01}
+        managed_rental_income: {2025: 50}
+        rental_management_hours_per_week: 20
+    households:
+      home: {members: [below, equal, above], state_code: NE}
+  output:
+    # Keep at least 50. Half of 100.01 is 50.005.
+    snap_earned_rental_income: [50.0000, 50.0000, 50.0050]
+
+- name: Nebraska managed share around zero profit, zero total and 20 hours.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      loss:
+        rental_income: {2025: 100, 2026: 200}
+        managed_rental_income: {2025: -0.01}
+        rental_management_hours_per_week: 20
+      zero:
+        rental_income: {2025: 100, 2026: 200}
+        managed_rental_income: {2025: 0}
+        rental_management_hours_per_week: 20
+      profit:
+        rental_income: {2025: 100, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 20
+      below:
+        rental_income: {2025: -0.01, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 20
+      equal:
+        rental_income: {2025: 0, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 20
+      above:
+        rental_income: {2025: 0.01, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 20
+      short:
+        rental_income: {2025: 100, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 19
+      over:
+        rental_income: {2025: 100, 2026: 200}
+        managed_rental_income: {2025: 0.01}
+        rental_management_hours_per_week: 21
+    households:
+      home: {members: [loss, zero, profit, below, equal, above, short, over], state_code: NE}
+  output:
+    # Assume full coverage after a loss or when .01 covered the prior total.
+    # Zero stays zero. At 20 or 21 hours .01 * 200 / 100 = .02, at 19 none qualifies.
+    snap_earned_rental_income: [200.0000, 0.0000, 0.0200, 200.0000, 200.0000, 200.0000, 0.0000, 0.0200]
