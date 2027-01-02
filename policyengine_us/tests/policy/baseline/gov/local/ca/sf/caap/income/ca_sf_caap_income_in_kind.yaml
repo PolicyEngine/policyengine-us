@@ -204,3 +204,51 @@
     # Housing: 560; utilities: 102; food: 493 + 35 = 528; clothing: 137 + 35 = 172.
     # Total: 560 + 102 + 528 + 172 = 1,362.
     ca_sf_caap_income_in_kind: 1_362
+
+- name: Dated aid for a parent receiving food with a separate full-time student
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 62, taxable_ira_distributions: 1200}
+      b: &student {age: 25, employment_income_before_lsr: 3600, is_full_time_college_student: true}
+    households:
+      one: &sf_home {members: [a, b], state_code: CA, county_fips: "06075"}
+    spm_units:
+      one: &food {members: [a, b], ca_sf_caap_food_provided_in_kind: true}
+    marital_units: &separate
+      parent: {members: [a]}
+      child: {members: [b]}
+    tax_units: *separate
+    families: *separate
+  # Only the parent claims. Under the November 2025 food chart, deduct
+  # $1,200 / 12 and $231 from the single grant of $578 in September.
+  output:
+    ca_sf_caap_income_in_kind: {2026-09: 231.0000}
+    ca_sf_caap: {2026-09: 247.0000}
+
+- name: Dated aid for a parent with a student beside a parent with a working nonstudent
+  period: 2026
+  input: &food_pairs
+    people: {a: *parent, b: *student, c: *parent, d: &worker {age: 25, employment_income_before_lsr: 3600}}
+    households:
+      one: *sf_home
+      two: {<<: *sf_home, members: [c, d]}
+    spm_units:
+      one: *food
+      two: {<<: *food, members: [c, d]}
+    marital_units: &four
+      <<: *separate
+      second_parent: {members: [c]}
+      second_child: {members: [d]}
+    tax_units: *four
+    families: *four
+  # The separate ceiling ($578 - $100 + $578 - $300) exceeds the
+  # unit's $1,036 - $300. Deduct $493 for two claimants to get $243.
+  output: {ca_sf_caap: {2026-09: [247.0000, 243.0000]}}
+
+- name: Dated aid for a parent with a working nonstudent first
+  period: 2026
+  input:
+    <<: *food_pairs
+    people: {a: *parent, b: *worker, c: *parent, d: *student}
+  output: {ca_sf_caap: {2026-09: [243.0000, 247.0000]}}
