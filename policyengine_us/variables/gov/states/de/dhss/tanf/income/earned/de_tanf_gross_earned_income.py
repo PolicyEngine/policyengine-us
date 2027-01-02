@@ -31,11 +31,27 @@ def _parents_farm_profit(person, period):
     linked = linked_child_count(person, year, child) > 0
     own = person("own_children_in_household", year)
     entered = reported(person, "own_children_in_household", year)
-    ruled_out = reported(person, "is_parent", year) & ~person("is_parent", year)
+    parent_answer = reported(person, "is_parent", year)
+    is_parent = person("is_parent", year)
+    ruled_out = parent_answer & ~is_parent
+    declared_parent = parent_answer & is_parent
     # A count can refer to a grown child who is the children's parent.
     grown = linked_child_count(person, year, ~child)
     identified = adult & (linked | (own > grown))
     nonparent = ruled_out | (entered & (own == 0))
+    # A marriage answer identifies this pair only when they are the
+    # reporting unit's only two adults. A calculated answer can reflect
+    # the very same age pairing we are trying to check.
+    marriages = []
+    for unit, name in (
+        (person.spm_unit.reference_entity, "spm_unit_is_married"),
+        (person.tax_unit.reference_entity, "tax_unit_married"),
+    ):
+        answer = reported(unit, name, year)
+        if np.any(answer):
+            married = answer & unit(name, year) & (unit.sum(~child) == 2)
+            ids = unit.members_entity_id
+            marriages.append((ids, married[ids]))
     for other in group_member_indices(person.marital_unit):
         shares_parent = (
             (parent_1 != 0)
@@ -44,15 +60,18 @@ def _parents_farm_profit(person, period):
             (parent_2 != 0)
             & ((parent_2 == parent_1[other]) | (parent_2 == parent_2[other]))
         )
-        # Spouses can share a stepparent. Even for a pair inferred from
-        # ages, the shared ID alone cannot tell us whose children these are.
-        couple &= ~(
+        separate = (
             inferred
+            & ~declared_parent
             & (other >= 0)
             & (other != indices)
             & shares_parent
             & (identified[other] | nonparent)
         )
+        # Spouses and co-parents can share a stepparent.
+        for ids, married in marriages:
+            separate &= ~(married & ~child & ~child[other] & (ids == ids[other]))
+        couple &= ~separate
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     has_ids = has_parent_ids(person, year)
     names_two = (parent_1 != 0) & (parent_2 != 0)

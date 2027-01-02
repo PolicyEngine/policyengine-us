@@ -1,0 +1,128 @@
+# DSSM 3028.1-2, 4004 and 4008. For either marriage entry or two
+# reported parents, 19,200 / 12 - 90 = 1,510 exceeds 407 and 488
+# for four people or 338 and 405 for three. All twelve months pay zero.
+- name: Marriage reported by the SPM unit despite a shared stepparent
+  period: 2026
+  input: &spm
+    people: &family
+      f: &farmer {age: 40, person_id: 1, parent_1_id: 71, farm_operations_income: 19_200}
+      p: &parent {age: 36, person_id: 2, parent_1_id: 71, own_children_in_household: 2}
+      c: {age: 10, person_id: 3, parent_1_id: 2, parent_2_id: 72}
+      d: {age: 3, person_id: 4, parent_1_id: 2, parent_2_id: 72}
+    spm_units: {a: {members: [f, p, c, d], spm_unit_is_married: true}}
+    tax_units: &four {a: &unit {members: [f, p, c, d]}}
+    households: {a: &home {<<: *unit, state_code: DE}}
+  output: {de_tanf: 0.0000}
+
+- name: Marriage reported on the joint return despite a shared stepparent
+  period: 2026
+  input: &tax
+    <<: *spm
+    spm_units: *four
+    tax_units: {a: {<<: *unit, tax_unit_married: true}}
+  output: {de_tanf: 0.0000}
+
+- name: Without a marriage entry only the nonfarmer is identified
+  period: 2026
+  input: &unknown
+    <<: *spm
+    spm_units: *four
+  # The model includes four people, 9 * 407 + 3 * 488 = 5,127.
+  # An outside sibling would leave three, 9 * 338 + 3 * 405 = 4,257.
+  output: {de_tanf: 5_127.0000}
+
+- name: Both report parenthood but only the nonfarmer counts two children
+  period: 2026
+  input: &two
+    <<: *unknown
+    people: &parents
+      f: &dad {<<: *farmer, is_parent: true}
+      p: &mom {<<: *parent, is_parent: true}
+      c: {age: 10, person_id: 3, is_parent: false}
+      d: {age: 3, person_id: 4, is_parent: false}
+  output: {de_tanf: 0.0000}
+
+- name: Both report parenthood but the only child names the nonfarmer
+  period: 2026
+  input: &one
+    people: &trio
+      f: *dad
+      p: {<<: *mom, own_children_in_household: 1}
+      c: {age: 6, person_id: 3, parent_1_id: 2, is_parent: false}
+    spm_units: &three {a: &small {members: [f, p, c]}}
+    tax_units: *three
+    households: {a: &little {<<: *small, state_code: DE}}
+  output: {de_tanf: 0.0000}
+
+# In the other home the farmer reports being a nonparent. As above,
+# the existing four-person calculation pays 9 * 407 + 3 * 488 = 5,127.
+- name: Two reported parents with two children before a farming sibling
+  period: 2026
+  input: &first
+    people:
+      <<: *parents
+      x: &sibling {<<: *farmer, person_id: 5, is_parent: false}
+      y: &other {<<: *mom, person_id: 6}
+      z: &older {age: 10, person_id: 7, parent_1_id: 6, is_parent: false}
+      w: &younger {age: 3, person_id: 8, parent_1_id: 6, is_parent: false}
+    spm_units: &ab {a: *unit, b: &b {members: [x, y, z, w]}}
+    tax_units: *ab
+    households: {a: *home, b: &hb {<<: *b, state_code: DE}}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+- name: Farming sibling before two reported parents with two children
+  period: 2026
+  input:
+    people:
+      <<: &neighbors {x: *sibling, y: *other, z: *older, w: *younger}
+      f: *dad
+      p: *mom
+      c: {age: 10, person_id: 3, is_parent: false}
+      d: {age: 3, person_id: 4, is_parent: false}
+    spm_units: &ba {b: *b, a: *unit}
+    tax_units: *ba
+    households: {b: *hb, a: *home}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Two reported parents with one child before a farming sibling
+  period: 2026
+  input:
+    people: {<<: *trio, x: *sibling, y: *other, z: *older, w: *younger}
+    spm_units: &sb {a: *small, b: *b}
+    tax_units: *sb
+    households: {a: *little, b: *hb}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+- name: Farming sibling before two reported parents with one child
+  period: 2026
+  input:
+    people:
+      <<: *neighbors
+      f: *dad
+      p: {<<: *mom, own_children_in_household: 1}
+      c: {age: 6, person_id: 3, parent_1_id: 2, is_parent: false}
+    spm_units: &bs {b: *b, a: *small}
+    tax_units: *bs
+    households: {b: *hb, a: *little}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+# In 2027, 1,510 > 488 for four or 405 for three, so 12 * 0 = 0.
+- name: SPM marriage in 2027
+  period: 2027
+  input: *spm
+  output: {de_tanf: 0.0000}
+
+- name: Joint return marriage in 2027
+  period: 2027
+  input: *tax
+  output: {de_tanf: 0.0000}
+
+- name: Two reported parents with two children in 2027
+  period: 2027
+  input: *two
+  output: {de_tanf: 0.0000}
+
+- name: Two reported parents with one child in 2027
+  period: 2027
+  input: *one
+  output: {de_tanf: 0.0000}
