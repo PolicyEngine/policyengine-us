@@ -20,13 +20,35 @@ class lifeline_first_month(Variable):
     documentation = (
         "January is 1. Income, a yearly benefit or entered eligibility counts "
         "from January. Enter 1 if enrolled in January before the reported "
-        "benefit began. If one household enters a month, supply it for every "
-        "household because blanks then count as January."
+        "benefit began. Discounts infer the start for each blank household."
     )
     reference = (
         "https://www.ecfr.gov/current/title-47/section-54.409#p-54.409(a)(2)",
         "https://www.ecfr.gov/current/title-47/section-54.405#p-54.405(a)",
     )
+
+    def formula(spm_unit, period, parameters):
+        return spm_unit("lifeline_inferred_first_month", period)
+
+
+def coverage_start(spm_unit, period):
+    """A supplied array includes January defaults for households with no entry."""
+    name = "lifeline_first_month"
+    first = spm_unit(name, period)
+    if has_input_for_period(spm_unit.simulation, name, period):
+        own = reported(spm_unit, name, period)
+        if not own.all():
+            return where(own, first, spm_unit("lifeline_inferred_first_month", period))
+    return first
+
+
+class lifeline_inferred_first_month(Variable):
+    value_type = int
+    entity = SPMUnit
+    definition_period = YEAR
+    default_value = 1
+    label = "First month of Lifeline eligibility from income or program participation"
+    reference = "https://www.ecfr.gov/current/title-47/section-54.409"
 
     def formula(spm_unit, period, parameters):
         january = np.ones(spm_unit.count, dtype=int)
