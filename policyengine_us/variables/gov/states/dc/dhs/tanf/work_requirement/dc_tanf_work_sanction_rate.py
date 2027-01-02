@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
     dc_tanf_earlier_sanction_rate,
@@ -56,8 +57,17 @@ class dc_tanf_work_sanction_rate(Variable):
         related_child = child & ~unrelated_child
         age = person("age", period.this_year)
         youngest_age = spm_unit.min(where(related_child, age, np.inf))
+        # A reported parent can be less than 15 years older than the child.
+        # Keep the age proxy when the child identifies two other parents.
+        old_enough, parent, others_named, _ = dc_tanf_parent_entries(
+            person, period, related_child
+        )
+        reported_parent = reported(person, "is_parent", period.this_year) & person(
+            "is_parent", period.this_year
+        )
         grown_child = (
             other_adult
+            & ~(reported_parent & ~others_named)
             & spm_unit.project(spm_unit.any(related_child))
             & (age < spm_unit.project(youngest_age) + PARENT_AGE_GAP)
         )
@@ -84,9 +94,6 @@ class dc_tanf_work_sanction_rate(Variable):
             "dc_tanf_countable_income", period
         )
         after_cut = np.round(payment.astype(np.float64) * (1 - earlier_rate), 2)
-        old_enough, parent, others_named, _ = dc_tanf_parent_entries(
-            person, period, related_child
-        )
         possible_second_parent = (
             spm_unit.any(parent & receives_ssi)
             & ~spm_unit.any(parent & ~receives_ssi)

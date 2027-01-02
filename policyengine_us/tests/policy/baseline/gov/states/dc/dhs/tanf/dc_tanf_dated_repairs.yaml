@@ -1,0 +1,34 @@
+- name: A parent twelve years older than the child files separately beside an unidentified adult
+  period: 2026
+  input: &parents
+    people:
+      mother: &mother {age: 35, is_parent: true}
+      father: {age: 23, is_parent: true}
+      child: &child {age: 11, is_tax_unit_dependent: true}
+      filer: *mother
+      adult: {age: 23}
+      sibling: *child
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [father]}
+      third: {members: [filer, sibling]}
+      fourth: {members: [adult]}
+    spm_units:
+      family: &family {members: [mother, father, child], is_tanf_enrolled: true, dc_tanf_work_sanction: IMPOSED}
+      other: &other {<<: *family, members: [filer, adult, sibling]}
+    households:
+      home: &home {members: [mother, father, child], state_code: DC}
+      away: &away {members: [filer, adult, sibling], state_code: DC}
+  output:
+    # § 4-205.19f(g) keeps 6% through September 2027. 12 x floor(803 x .94).
+    # Without a parent entry retain 9 x 754 + 3 x floor(803 x .75).
+    dc_tanf: [9_048, 8_592]
+
+- name: An unidentified adult beside a separately filing young parent
+  period: 2026
+  input:
+    <<: *parents
+    spm_units: {other: *other, family: *family}
+    households: {away: *away, home: *home}
+  output:
+    dc_tanf: [8_592, 9_048]
