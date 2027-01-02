@@ -22,7 +22,11 @@ class ut_homeowners_credit(Variable):
     defined_for = "ut_homeowner_renter_relief_eligible"
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        income = payer_income(tax_unit, period.last_year, real_estate_taxes)
-        return min_(real_estate_taxes, p.maximum.calc(income))
+        return homeowner_amount(tax_unit, period, parameters, real_estate_taxes)
+
+
+def homeowner_amount(tax_unit, period, parameters, real_estate_taxes):
+    p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
+    income = payer_income(tax_unit, period.last_year, real_estate_taxes)
+    return min_(real_estate_taxes.astype(np.float64), p.maximum.calc(income))

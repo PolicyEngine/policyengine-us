@@ -33,15 +33,20 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             return tax_unit.value_from_first_person(person.household(name, period))
 
         income = person("ut_homeowner_renter_relief_member_income", period)
-        filer = person("is_tax_unit_head_or_spouse", period)
-        parent_flag = person("is_parent_of_filer_or_spouse", period)
-        flagged = parent_flag | person("is_grandparent_of_filer_or_spouse", period)
-        parents = co_resident_parent_indices(person, period)
-        if not np.any(flagged | (parents[0] >= 0) | (parents[1] >= 0)):
-            return claimant_income(
-                tax_unit, period, entered, person.household.sum(income)
-            )
+        total = person.household.sum(income.astype(np.float64))
+        for member, excluded in ancestor_exclusions(tax_unit, period, parameters):
+            total = total - income[member] * excluded
+        return claimant_income(tax_unit, period, entered, total)
 
+
+def ancestor_exclusions(tax_unit, period, parameters):
+    """Yield resident rows and the candidates who exclude each resident."""
+    person = tax_unit.members
+    filer = person("is_tax_unit_head_or_spouse", period)
+    parent_flag = person("is_parent_of_filer_or_spouse", period)
+    flagged = parent_flag | person("is_grandparent_of_filer_or_spouse", period)
+    parents = co_resident_parent_indices(person, period)
+    if np.any(flagged | (parents[0] >= 0) | (parents[1] >= 0)):
         # Resolve two generations, keeping missing links out of both steps.
         ancestors = list(parents)
         for parent in parents:
@@ -61,14 +66,28 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             & ~person.marital_unit.any(paired_with_parent)
         )
         children = person("own_children_in_household", period)
+        open_slot = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
+        )
+        # A named grandparent cannot fill a vacant parent slot. For an
+        # unrelated resident also rule out the return's filers' parents.
+        blocked = ancestors[2:]
+        unrelated = ~person("is_related_to_head_or_spouse", period)
+        if np.any(unrelated):
+            for role in ("is_tax_unit_head", "is_tax_unit_spouse"):
+                for slot in parents:
+                    named = person.tax_unit.max(where(person(role, period), slot, -1))
+                    blocked.append(where(unrelated, named, -1))
         known_children = np.zeros(person.count, dtype=int)
         all_children_known = np.zeros(person.count, dtype=bool)
-        if np.any(parent_flag & (children > 0)):
+        if np.any(flagged & (children > 0)):
             age = person("age", period)
             possible_children = np.zeros(person.count, dtype=int)
             younger_children = np.zeros(person.count, dtype=int)
             for member in household_member_indices(person):
-                possible = possible_child(rows, member, marriages, couple, parents)
+                possible = possible_child(
+                    rows, member, marriages, couple, parents, open_slot, blocked
+                )
                 possible_children += possible
                 younger_children += possible & (age - age[member] >= PARENT_AGE_GAP)
                 known_children += (member >= 0) & (
@@ -85,7 +104,9 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             for member in household_member_indices(person):
                 inferred = (
                     all_children_known[member]
-                    & possible_child(member, rows, marriages, couple, parents)
+                    & possible_child(
+                        member, rows, marriages, couple, parents, open_slot, blocked
+                    )
                     & (~use_age[member] | (age[member] - age >= PARENT_AGE_GAP))
                 )
                 if np.any(inferred):
@@ -95,21 +116,21 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
         linked = np.isin(rows, np.concatenate([a[filer] for a in ancestors]))
         # Another filer's link alone cannot distinguish siblings from
         # unrelated filers. An absent parent ID leaves a second slot open.
-        partial = parent_flag & np.isin(
+        partial = flagged & np.isin(
             rows, np.concatenate([slot[filer] for slot in parents])
         )
         ambiguous = partial & (
             ~reported(person, "own_children_in_household", period)
+            | (children == 0)
             | ((children > known_children) & ~all_children_known)
-        )
-        open_slot = (person("parent_1_id", period) == 0) | (
-            person("parent_2_id", period) == 0
         )
         for member in household_member_indices(person):
             sibling = (
                 ambiguous[member]
                 & open_slot
-                & possible_child(member, rows, marriages, couple, parents)
+                & possible_child(
+                    member, rows, marriages, couple, parents, open_slot, blocked
+                )
             )
             if np.any(sibling):
                 ancestors.append(where(sibling, member, -1))
@@ -119,7 +140,15 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
                         where(sibling & flagged[grandparent], grandparent, -1)
                     )
         units = tax_unit.members_entity_id
-        total = np.zeros(person.count)
+        # An older parent can be inferred as head when roles are missing.
+        # An owner's income year precedes the claim year by one year.
+        p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
+        dependent = reported(person, "is_tax_unit_dependent", period) & person(
+            "is_tax_unit_dependent", period
+        )
+        alternative = person.tax_unit.any(
+            ~flagged & ~dependent & (person("age", period) >= p.age_threshold - 1)
+        )
         for member in household_member_indices(person):
             related = np.zeros(person.count, dtype=bool)
             for ancestor in ancestors:
@@ -128,21 +157,21 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             related = person.tax_unit.any(filer & related)
             same_unit = units == units[member]
             excluded = related | (flagged[member] & (same_unit | ~linked[member]))
-            own_filer = same_unit & filer[member]
-            counted = (member >= 0) & (own_filer | ~excluded)
-            total = total + income[member] * counted
-        return claimant_income(tax_unit, period, entered, total)
+            own_filer = same_unit & filer[member] & ~(flagged[member] & alternative)
+            yield member, (member >= 0) & excluded & ~own_filer
 
 
-def possible_child(parent, child, marriages, couple, parents):
-    return (
-        (parent >= 0)
-        & (child >= 0)
-        & (parent != child)
+def possible_child(parent, child, marriages, couple, parents, open_slot, blocked):
+    named = (parents[0][child] == parent) | (parents[1][child] == parent)
+    possible = (
+        open_slot[child]
         & ~(couple[parent] & (marriages[parent] == marriages[child]))
         & (parents[0][parent] != child)
         & (parents[1][parent] != child)
     )
+    for relative in blocked:
+        possible = possible & (relative[child] != parent)
+    return (parent >= 0) & (child >= 0) & (parent != child) & (named | possible)
 
 
 def claimant_income(tax_unit, period, entered, calculated):
