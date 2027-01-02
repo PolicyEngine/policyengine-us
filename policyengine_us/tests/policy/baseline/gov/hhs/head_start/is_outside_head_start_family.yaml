@@ -1,5 +1,7 @@
 # Ohio, 2026. The guideline is $15,960 + $5,680 per additional person.
-# Annual Head Start spending per slot is $332,594,078.6347 / 21,315.
+# Annual places use FY 2024 spending and enrollment with the model's CPI adjustment.
+# Head Start = $308,591,400 * 328.4 / 304.7 / 21,315 = $15,603.7569.
+# Early Head Start = $120,657,354 * 328.4 / 304.7 / 6,081 = $21,385.0115.
 - name: A grown child supports themselves on a separate return
   period: 2026
   input: &home
@@ -15,7 +17,8 @@
     households:
       home: {members: [parent, child, relative], state_code: OH}
   output: &place
-    # $40,000 > $15,960 leaves $17,000 <= $21,640.
+    # $40,000 > $15,960 leaves $17,000 <= $21,640. Only the 3-year-old
+    # gets $332,594,078.6347 / 21,315 = $15,603.7569.
     is_outside_head_start_family: [false, false, true]
     head_start_gross_income: 17_000.0000
     is_head_start_income_eligible: [true, true, true]
@@ -94,7 +97,7 @@
       child: *child
       relative: &grandmother {age: 48, person_id: 4, employment_income: 45_000}
   output: &young_place
-    # $59,000 - $45,000 = $14,000 <= $21,640.
+    # $59,000 - $45,000 = $14,000 <= $21,640 for one $332,594,078.6347 / 21,315 place.
     <<: *place
     head_start_gross_income: 14_000.0000
 
@@ -143,6 +146,7 @@
       home: {members: [parent, child, relative, spouse], state_code: OH}
   output:
     # $40,000 + $0 > $21,640 leaves two people with $17,000 <= $21,640.
+    # One preschooler gets $332,594,078.6347 / 21,315 = $15,603.7569.
     is_outside_head_start_family: [false, false, true, true]
     head_start_gross_income: 17_000.0000
     is_head_start_income_eligible: [true, true, true, true]
@@ -306,7 +310,8 @@
       three: {members: [g, h, i], state_code: OH}
       four: {members: [j, k], state_code: OH}
   output:
-    # Only $57,000 exceeds its limit ($27,320). The other three are below $21,640.
+    # $17,000 + $40,000 > $27,320. The other three have $17,000, $14,000
+    # and $17,000 <= $21,640, each with one $332,594,078.6347 / 21,315 place.
     is_outside_head_start_family: [false, false, true, false, false, false, false, false, true, false, false]
     head_start_gross_income: [17_000.0000, 57_000.0000, 14_000.0000, 17_000.0000]
     is_head_start_income_eligible: [true, true, true, false, false, false, true, true, true, true, true]
@@ -347,6 +352,7 @@
       one: {members: [a, b, c], state_code: OH}
   output:
     # $17,000, $14,000 and $17,000 <= $21,640. Only $57,000 > $27,320.
+    # Each qualifying child gets $332,594,078.6347 / 21,315 = $15,603.7569.
     is_outside_head_start_family: [false, false, false, false, true, false, false, false, false, false, true]
     head_start_gross_income: [17_000.0000, 14_000.0000, 57_000.0000, 17_000.0000]
     is_head_start_income_eligible: [true, true, true, true, true, false, false, false, true, true, true]

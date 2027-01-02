@@ -1,0 +1,199 @@
+# 45 CFR 1305.2 and 1302.12(c). The 2026 guideline is $15,960
+# plus $5,680 per additional person in the contiguous states.
+- name: Washington guardian IDs stay within the child's household
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 26, person_id: 1, parent_1_id: 4, employment_income: 15_000}
+      b: &child {age: 3, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 4}
+      c: {<<: *child, age: 1, person_id: 3}
+      d: &grandparent {age: 56, person_id: 4, employment_income: 68_000}
+      e: *parent
+      f: {<<: *child, wa_eceap_parent_or_guardian_2_id: 0}
+      g: {age: 1, person_id: 3, parent_1_id: 1}
+      h: *grandparent
+    tax_units:
+      first: {members: [a, b, c]}
+      guardian: {members: [d]}
+      second: {members: [e, f, g]}
+      independent: {members: [h]}
+    spm_units:
+      one: {members: [a, b, c, d], snap: 0, tanf: 0}
+      two: {members: [e, f, g, h], snap: 0, tanf: 0}
+    households:
+      one: {members: [a, b, c, d], state_code: WA}
+      two: {members: [e, f, g, h], state_code: WA}
+  output:
+    # $15,000 + $68,000 > $33,000. In the other home $15,000 <= $27,320.
+    # $120,059,507 * 328.4 / 304.7 / 5,719 and $74,431,945 * 328.4 / 304.7 / 3,140.
+    is_outside_head_start_family: [false, false, false, false, false, false, false, true]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 22_625.9672, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 25_548.2063, 0.0000]
+
+- name: The first Washington guardian entry also keeps a grandparent
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, wa_eceap_parent_or_guardian_1_id: 4, wa_eceap_parent_or_guardian_2_id: 1}
+      grandparent: *grandparent
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, child, grandparent], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, grandparent], state_code: WA}
+  output:
+    # $15,000 + $68,000 > $27,320.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: A pregnant separate filer cannot use her parent's lower income
+  period: 2026
+  input: &home
+    people: &people
+      parent: &earner {age: 42, person_id: 1, employment_income: 15_000}
+      child: &sibling {age: 9, person_id: 2, parent_1_id: 1}
+      applicant: &adult {age: 22, person_id: 3, parent_1_id: 1, employment_income: 85_000, is_pregnant: true}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [applicant]}
+    spm_units:
+      unit: &unit {members: [parent, child, applicant], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, applicant], state_code: OH}
+  output:
+    # $15,000 <= $21,640, but $85,000 > $15,960.
+    is_head_start_income_eligible: [true, true, false]
+    early_head_start: [0.0000, 0.0000, 0.0000]
+
+- name: California Tribal residence cannot confer a gas discount through an ineligible applicant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      # Medicaid enrollment would qualify the household for CARE independently.
+      parent: {<<: *earner, takes_up_medicaid_if_eligible: false}
+      child: {<<: *sibling, takes_up_medicaid_if_eligible: false}
+      applicant: {<<: *adult, employment_income: 105_000}
+    spm_units:
+      unit: {<<: *unit, gas_expense: 600}
+    households:
+      home: {members: [parent, child, applicant], state_code: CA, is_on_tribal_land: true}
+  output:
+    # $105,000 > $15,960. No place, so no $600 * 20% discount.
+    early_head_start: [0.0000, 0.0000, 0.0000]
+    ca_care_gas_discount: 0.0000
+
+- name: The pregnant daughter earning 12000 gets an Ohio place
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      applicant: {<<: *adult, employment_income: 12_000}
+  output:
+    # $12,000 <= $15,960. $120,657,354 * 328.4 / 304.7 / 6,081.
+    early_head_start: [0.0000, 0.0000, 21_385.0115]
+
+- name: Ohio cannot distinguish an independent grown child from one with omitted support
+  period: 2026
+  input: &ohio
+    people: &family
+      parent: *earner
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      baby: {age: 1, person_id: 3, parent_1_id: 1}
+      relative: &grown {age: 20, person_id: 4, parent_1_id: 1, employment_income: 48_000}
+    tax_units:
+      family: {members: [parent, child, baby]}
+      separate: {members: [relative]}
+    spm_units:
+      unit: {members: [parent, child, baby, relative], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, baby, relative], state_code: OH}
+  output: &places
+    # $15,000 <= $27,320. This overstates eligibility if support was omitted.
+    # $308,591,400 * 328.4 / 304.7 / 21,315 and $120,657,354 * 328.4 / 304.7 / 6,081.
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 21_385.0115, 0.0000]
+
+- name: Reporting parental support keeps the grown child in the Ohio family
+  period: 2026
+  input:
+    <<: *ohio
+    people:
+      <<: *family
+      relative: {<<: *grown, parent_provides_over_half_of_support: true}
+  output:
+    # $15,000 + $48,000 = $63,000 > $33,000.
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Ohio has no entry to distinguish a guardian from an independent grandparent
+  period: 2026
+  input:
+    <<: *ohio
+    people:
+      <<: *family
+      parent: *parent
+      relative: {<<: *grandparent, employment_income: 48_000}
+  # $15,000 <= $27,320 gives the same two places. A guardian would put
+  # the family at $15,000 + $48,000 > $33,000.
+  output: *places
+
+# Supply membership directly to test the applicant's limit independently
+# of the income proxy that ordinarily keeps low earners in the family.
+- name: Pregnant applicants one cent below, at and one cent above their own guideline
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, employment_income: 50_000, is_outside_head_start_family: false}
+      a: &outside {age: 22, is_pregnant: true, is_outside_head_start_family: true, employment_income: 15_959.99}
+      b: {<<: *outside, employment_income: 15_960}
+      c: {<<: *outside, employment_income: 15_960.01}
+    tax_units: &units
+      family: {members: [parent]}
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      unit: {members: [parent, a, b, c]}
+    households: &households
+      home: {members: [parent, a, b, c], state_code: OH}
+  output:
+    # $50,000 > $15,960. Section 1302.12(c) includes equality.
+    is_head_start_income_eligible: [false, true, true, false]
+
+- name: Pregnant applicants one cent below, at and one cent above the discretionary limit
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, is_outside_head_start_family: false}
+      a: {<<: *outside, employment_income: 20_747.99}
+      b: {<<: *outside, employment_income: 20_748}
+      c: {<<: *outside, employment_income: 20_748.01}
+    tax_units: *units
+    spm_units:
+      unit: {members: [parent, a, b, c], head_start_uses_discretionary_income_limit: true}
+    households: *households
+  output:
+    # $15,960 * 1.30 = $20,748. Section 1302.12(d) excludes equality.
+    is_head_start_income_eligible: [true, true, false, false]
+
+- name: The pregnant applicant counts her spouse and the spouse's income
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, employment_income: 50_000, is_outside_head_start_family: false}
+      applicant: {<<: *outside, employment_income: 17_000}
+      spouse: {age: 24, employment_income: 4_640, is_outside_head_start_family: true}
+    tax_units:
+      family: {members: [parent]}
+      couple: {members: [applicant, spouse], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, applicant, spouse]}
+    households:
+      home: {members: [parent, applicant, spouse], state_code: OH}
+  output:
+    # $17,000 + $4,640 = $15,960 + $5,680. Only the applicant uses this test.
+    is_head_start_income_eligible: [false, true, false]
