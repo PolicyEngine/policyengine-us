@@ -1016,8 +1016,10 @@
     marital_units:
       parents: {members: [head, spouse]}
       children: {members: [child, partner]}
-    tax_unit: {<<: *joint_election, adjusted_gross_income: 66_000}
-    household: {state_code: MN}
+    tax_units:
+      joint: {<<: *joint_election, members: [head, spouse, child, partner], adjusted_gross_income: 66_000}
+    households:
+      home: {members: [head, spouse, child, partner], state_code: MN}
   output:
     # M1529 excludes the dependent's $900, leaving 50% x $0.
     mn_529_contribution_credit: 0.0000
