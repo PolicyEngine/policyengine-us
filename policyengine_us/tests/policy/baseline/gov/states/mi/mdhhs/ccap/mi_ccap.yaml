@@ -522,3 +522,193 @@
     # BEM 710. 20 x 2 + 10 authorizes 60 hours. 60 x $7.15 x 26.
     mi_ccap_authorized_hours: 60
     mi_child_care_subsidies: {2027: 11154.0000}
+
+- name: CDC family links keep the filer for a parent under 18 all year
+  period: *november
+  input:
+    people:
+      grandmother: {<<: *filer27, age: {2027: 45}, employment_income: {2027: 45000}, weekly_hours_worked_before_lsr: {2027: 40}}
+      mother: &minor27
+        person_id: {2027: 2}
+        age: {2027: 17}
+        parent_1_id: {2027: 1}
+        parent_2_id: {2027: 97}
+        tax_unit_role_input: {2027: DEPENDENT}
+        employment_income: {2027: 6000}
+        weekly_hours_worked_before_lsr: {2027: 20}
+        is_full_time_student: {2027: false}
+      brother:
+        person_id: {2027: 3}
+        age: {2027: 18}
+        parent_1_id: {2027: 1}
+        parent_2_id: {2027: 97}
+        tax_unit_role_input: {2027: DEPENDENT}
+        employment_income: {2027: 18000}
+        is_full_time_student: {2027: false}
+      baby: {<<: *baby27, person_id: {2027: 4}}
+    tax_units: &kin27 {a: &kin_members27 {members: [grandmother, mother, brother, baby]}}
+    spm_units: *kin27
+    marital_units: &singles27
+      g: {members: [grandmother]}
+      m: {members: [mother]}
+      b: {members: [brother]}
+      c: {members: [baby]}
+    households: {a: {<<: *kin_members27, state_code: {2027: MI}}}
+  output:
+    # BEM 205 excludes the adult brother. The filer fallback retains
+    # $4,250/month and a $15 contribution, (60 x $7.15 - $15) x 26.
+    # Excluding the grandmother too would pay 60 x $7.15 x 26 = $11,154.
+    mi_ccap_program_group_size: 3
+    mi_child_care_subsidies: {2027: 10764.0000}
+
+- name: CDC family links exclude the preschooler's uncle before his birthday
+  period: 2027-06
+  input: &uncle27
+    people:
+      grandmother: {<<: *worker27, age: {2027: 47}, employment_income: {2027: 54000}}
+      brother: &uncle_teen27
+        person_id: {2027: 4}
+        tax_unit_role_input: {2027: DEPENDENT}
+        parent_1_id: {2027: 1}
+        parent_2_id: {2027: 97}
+        age: {2027: 18}
+        monthly_age: &nov_birthday27
+          2027-01: 17.166667
+          2027-02: 17.25
+          2027-03: 17.333333
+          2027-04: 17.416667
+          2027-05: 17.5
+          2027-06: 17.583333
+          2027-07: 17.666667
+          2027-08: 17.75
+          2027-09: 17.833333
+          2027-10: 17.916667
+          2027-11: 18
+          2027-12: 18.083333
+      mother: &adult27
+        <<: *worker27
+        person_id: {2027: 2}
+        parent_1_id: {2027: 1}
+        parent_2_id: {2027: 97}
+        age: {2027: 24}
+        employment_income: {2027: 24000}
+      baby: &four_year27 {<<: *baby27, person_id: {2027: 3}, age: {2027: 4}}
+    tax_units: {a: {members: [grandmother, brother]}, b: {members: [mother, baby]}}
+    spm_units: *kin27
+    marital_units: *singles27
+    households: {a: {<<: *kin_members27, state_code: {2027: MI}}}
+  output:
+    # BEM 205 includes mother and child. RFT 270 (60 x $5.05 - $15) x 26.
+    mi_ccap_program_group_size: 2
+    mi_child_care_subsidies: {2027: 7488.0000}
+
+- name: CDC family links exclude the guardian and her son
+  period: 2027-06
+  input:
+    people:
+      guardian: {<<: *worker27, age: {2027: 52}, employment_income: {2027: 60000}}
+      child: {<<: *four_year27, person_id: {2027: 2}, parent_1_id: {2027: 98}}
+      son: {<<: *uncle_teen27, person_id: {2027: 3}}
+    tax_units: &guardian27 {a: &wards27 {members: [guardian, child, son]}}
+    spm_units: *guardian27
+    marital_units: {g: {members: [guardian]}, c: {members: [child]}, s: {members: [son]}}
+    households: {a: {<<: *wards27, state_code: {2027: MI}}}
+  output:
+    # BEM 205 p. 2 leaves the child alone. No contribution, 60 x $5.05 x 26.
+    mi_ccap_program_group_size: 1
+    mi_child_care_subsidies: {2027: 7878.0000}
+
+- name: CDC family links allow a possible sibling without keeping the grandmother
+  period: 2027-06
+  input:
+    <<: *uncle27
+    tax_units: *kin27
+    people:
+      mother: {<<: *adult27, age: {2027: 34}, employment_income: {2027: 36000}}
+      grandmother: {person_id: {2027: 1}, age: {2027: 60}, tax_unit_role_input: {2027: DEPENDENT}, employment_income: {2027: 36000}}
+      baby: *four_year27
+      brother: {age: {2027: 18}, monthly_age: *nov_birthday27, tax_unit_role_input: {2027: DEPENDENT}}
+  output:
+    # BEM 205 retains the possible sibling until 18. Both sizes give
+    # (60 x $5.05 - $15) x 26 under RFT 270.
+    mi_ccap_program_group_size: {2027-06: 3, 2027-12: 2}
+    mi_child_care_subsidies: {2027: 7488.0000}
+
+- name: CDC family links limit preschool care to the grandmother's five work hours plus travel
+  period: *november
+  input: &two_care27
+    people: &generations27
+      grandmother: {<<: *filer27, age: {2027: 47}, employment_income: {2027: 18000}}
+      mother: {<<: *minor27, employment_income: {2027: 15000}}
+      infant: &short27
+        <<: *baby27
+        person_id: {2027: 3}
+        childcare_hours_per_week: {2027: 10}
+        mi_ccap_star_rating:
+          2027-01: STAR_3
+          2027-02: STAR_3
+          2027-03: STAR_3
+          2027-04: STAR_3
+          2027-05: STAR_3
+          2027-06: STAR_3
+          2027-07: STAR_3
+          2027-08: STAR_3
+          2027-09: STAR_3
+          2027-10: STAR_3
+          2027-11: STAR_3
+          2027-12: STAR_3
+      preschooler: &long27
+        <<: *short27
+        person_id: {2027: 4}
+        age: {2027: 4}
+        parent_1_id: {2027: 1}
+        parent_2_id: {2027: 98}
+        childcare_hours_per_week: {2027: 20}
+    tax_units: &care_units27 {a: &care_members27 {members: [grandmother, mother, infant, preschooler]}}
+    spm_units: *care_units27
+    marital_units:
+      g: {members: [grandmother]}
+      m: {members: [mother]}
+      i: {members: [infant]}
+      p: {members: [preschooler]}
+    households: {a: {<<: *care_members27, state_code: {2027: MI}}}
+  output:
+    # BEM 710 and 706. Both bill 20 hours (10 x 2 and 5 x 2 + 10).
+    # RFT 270 pays 26 x (30 x $8.40 + 30 x $6.30).
+    mi_ccap_authorized_hours: 60
+    mi_child_care_subsidies: {2027: 11466.0000}
+
+- name: CDC family links give different authorizations for equal care hours
+  period: *november
+  input: &equal27
+    <<: *two_care27
+    people: &equal_people27
+      <<: *generations27
+      infant: {<<: *short27, childcare_hours_per_week: {2027: 20}}
+  output:
+    # BEM 710 authorizes 60 and 20. BEM 706 rounds bills of 40 and 20
+    # to blocks of 60 and 30. RFT 270 pays 26 x (60 x $8.40 + 30 x $6.30).
+    mi_child_care_subsidies: {2027: 18018.0000}
+
+- name: CDC family links preserve the infant's longer care schedule
+  period: *november
+  input:
+    <<: *equal27
+    people:
+      <<: *equal_people27
+      preschooler: {<<: *long27, childcare_hours_per_week: {2027: 10}}
+  output:
+    # BEM 706 and RFT 270. The same blocks pay 26 x (60 x $8.40 + 30 x $6.30).
+    mi_child_care_subsidies: {2027: 18018.0000}
+
+- name: CDC family links with an absent second parent on the older dependent
+  period: *november
+  input:
+    <<: *ambiguous27
+    people:
+      <<: *four27
+      older: {<<: *older27, parent_1_id: {2027: 1}, parent_2_id: {2027: 99}}
+  output:
+    # The gap is under 180 months. BEM 703 waives the contribution
+    # for the preschooler all year, 60 x $5.05 x 26.
+    mi_child_care_subsidies: {2027: 7878.0000}
