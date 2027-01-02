@@ -41,7 +41,7 @@
       parent: {<<: *owner, partnership_income: 12_000, s_corp_income: 12_000, passive_partnership_s_corp_income: 23_999.99}
       child: *child
   output:
-    ak_child_care_subsidies: 10_080.0000  # All profit counts for the fee. 12 × 840.
+    ak_child_care_subsidies: 0.0000  # 24,000 - 23,999.99 = 0.01 but zero hours, so no work.
 
 - name: Passive amount one cent above profit cannot establish activity
   period: 2027
@@ -61,13 +61,13 @@
       parent: {age: 40, immigration_status: CITIZEN, partnership_income: 24_000}
       child: *child
   output:
-    ak_child_care_subsidies: 10_080.0000  # 12 × 840.
+    ak_child_care_subsidies: 0.0000  # Without hours or a classification, work is unknown. With work, 12 × 840.
 
 - name: Passive owner omitting the classification has identical entries
   period: 2027
   input: *unclassified
   output:
-    ak_child_care_subsidies: 10_080.0000  # 12 × 840 inferred, legally zero without work.
+    ak_child_care_subsidies: 0.0000  # No evidence of work, so all 12 months pay zero.
 
 # With no links the three-person schedule gives 900 - 3% × 2,000 = 840
 # through October and 900 - 2% × 2,000 = 860 thereafter.
@@ -269,7 +269,7 @@
       parent: {<<: *owner, partnership_income: 0, partnership_s_corp_income: 24_000, passive_partnership_s_corp_income: 12_000}
       child: *child
   output:
-    ak_child_care_subsidies: 10_080.0000  # 12 × (900 - 3% × 2,000).
+    ak_child_care_subsidies: 0.0000  # 24,000 - 12,000 = 12,000 but zero hours, so no work.
 
 - name: Passive profit does not cancel work reported in hours
   period: 2026-01
@@ -286,3 +286,79 @@
   input: *business
   output:
     ak_ccap: 0.0000  # 24,000 - 24,000 = 0 active profit.
+
+- name: Activity evidence for two unrelated owners with zero and omitted hours
+  period: 2027
+  input: &owners
+    people:
+      parent: &classified {<<: *owner, passive_partnership_s_corp_income: 0}
+      child: *child
+      worker: &working {age: 40, immigration_status: CITIZEN, partnership_income: 24_000, passive_partnership_s_corp_income: 0}
+      kid: *child
+    tax_units: &returns {first: &first {members: [parent, child]}, second: *second}
+    families: *returns
+    marital_units: {a: *a, b: *b, d: *d, e: *e}
+    spm_units: {u: *bill, v: *v}
+    households: {h: *home, i: *i}
+  output:
+    # Zero hours bar work. Blank hours and 24,000 - 0 active give 12 × (900 - 60).
+    ak_child_care_subsidies: [0.0000, 10_080.0000]
+
+- name: Activity evidence with zero hours and a missing classification
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {age: 40, partnership_income: 24_000, weekly_hours_worked_before_lsr: 0}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # Zero hours and no other activity, 12 × 0.
+
+- name: Activity evidence when both the profit and the loss are passive
+  period: 2027
+  input: &net_home
+    <<: *business
+    people:
+      parent: &net {<<: *working, s_corp_income: -12_000, passive_partnership_s_corp_income: 12_000}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # 24,000 - 12,000 - 12,000 = 0 evidence of work.
+
+- name: Activity evidence for a worker with the same net passive entry
+  period: 2027
+  input: *net_home
+  output:
+    ak_child_care_subsidies: 0.0000  # Same net zero. With proof of work, 12 × (900 - 60).
+
+- name: Activity evidence with one hour and a separate business loss
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *net, weekly_hours_worked_before_lsr: 1}
+      child: *child
+  output:
+    ak_child_care_subsidies: 10_080.0000  # 12 × (900 - 3% × 24,000 / 12), ignoring the loss.
+
+- name: Activity evidence with zero hours and a passive partnership loss
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *net, partnership_income: -12_000, s_corp_income: 24_000, weekly_hours_worked_before_lsr: 0}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # 24,000 - 12,000 = 12,000 passive and zero hours.
+
+- name: Activity evidence one cent below and above net profit
+  period: 2027
+  input:
+    <<: *owners
+    people:
+      parent: {<<: *net, passive_partnership_s_corp_income: 11_999.99}
+      child: *child
+      worker: {<<: *net, passive_partnership_s_corp_income: 12_000.01}
+      kid: *child
+  output:
+    # 12,000 - 11,999.99 = 0.01 active gives 12 × (900 - 60). Negative remainder gives zero.
+    ak_child_care_subsidies: [10_080.0000, 0.0000]

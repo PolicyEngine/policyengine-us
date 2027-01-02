@@ -449,7 +449,7 @@
       parent: &partner {age: 30, partnership_income: 24_000, s_corp_income: -24_000}
       child: *child
   output:
-    ak_ccap: 820.0000  # 900 - 80, without offsetting the profit.
+    ak_ccap: 0.0000  # 24,000 - 24,000 = 0 net and no hours or classification to show work.
 
 - name: Business activity from an S corporation without reported hours
   period: 2026-01
@@ -459,7 +459,7 @@
       parent: &owner {age: 30, s_corp_income: 24_000}
       child: *child
   output:
-    ak_ccap: 820.0000  # 900 - 80.
+    ak_ccap: 0.0000  # No hours or classification to establish work under §4070-3 D.
 
 - name: Business activity from a combined K-1 entry alone
   period: 2026-01
@@ -469,7 +469,7 @@
       parent: &combined {age: 30, partnership_s_corp_income: 24_000}
       child: *child
   output:
-    ak_ccap: 820.0000  # 900 - 80.
+    ak_ccap: 0.0000  # No hours or classification to establish work under §4070-3 D.
 
 - name: Business activity absent with zero practice profit and a farm loss
   period: 2026-01
@@ -555,8 +555,8 @@
       he: &home_e {<<: *anchorage, members: [e, ec]}
       hf: &home_f {<<: *anchorage, members: [f, fc]}
   output:
-    # Each working family gets 900 - 80. The loss alone shows no work.
-    ak_ccap: [820.0000, 820.0000, 820.0000, 820.0000, 820.0000, 0.0000]
+    # Practice and farm get 900 - 80. Unclassified K-1s and losses alone show no work.
+    ak_ccap: [820.0000, 820.0000, 0.0000, 0.0000, 0.0000, 0.0000]
 
 - name: Business activity with the family reporting losses first
   period: 2026-01
@@ -578,5 +578,5 @@
     spm_units: {f1: *f1, e1: *e1, d1: *d1, c1: *c1, b1: *b1, a1: *a1}
     households: {hf: *home_f, he: *home_e, hd: *hd, hc: *hc, hb: *hb, ha: *ha}
   output:
-    # No award for the loss, then 900 - 80 for each working family.
-    ak_ccap: [0.0000, 820.0000, 820.0000, 820.0000, 820.0000, 820.0000]
+    # Loss and three unclassified K-1s show no work. Farm and practice get 900 - 80.
+    ak_ccap: [0.0000, 0.0000, 0.0000, 0.0000, 820.0000, 820.0000]

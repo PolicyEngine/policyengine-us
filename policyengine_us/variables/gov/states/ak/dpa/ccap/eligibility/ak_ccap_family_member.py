@@ -27,18 +27,24 @@ def ccap_parent_activity(person, period):
         corporation = person("s_corp_income", year).astype(np.float64)
         # As for countable earnings, use the total only without separate amounts.
         combined_only = (partnership == 0) & (corporation == 0)
-        profit = where(
+        # Passive income is reported net. A loss in the other business can
+        # explain the entire difference between gross gains and that entry.
+        net = where(
             combined_only,
             person("partnership_s_corp_income", year),
-            max_(partnership, 0) + max_(corporation, 0),
+            partnership + corporation,
         )
         # The passive subset is income but does not establish work. Compare
         # annual cents before dividing the income into monthly amounts.
         passive = person("passive_partnership_s_corp_income", year).astype(np.float64)
-        business = (
+        active_share = reported(person, "passive_partnership_s_corp_income", year) & (
+            np.rint(net * 100) > np.rint(max_(passive, 0) * 100)
+        )
+        # Zero hours rule out inferring work from profit. A blank does not.
+        business = ~reported(person, "weekly_hours_worked", year) & (
             (person("sstb_self_employment_income", period) > 0)
             | (person("farm_operations_income", period) > 0)
-            | (np.rint(profit * 100) > np.rint(max_(passive, 0) * 100))
+            | active_share
         )
         if np.any(business & ~activity):
             inactive = ~(activity | business)
