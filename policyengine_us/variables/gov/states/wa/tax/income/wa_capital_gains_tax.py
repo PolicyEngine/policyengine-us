@@ -20,8 +20,15 @@ def capital_gains_filers(person, period, federal):
     filer = federal & (
         head | (spouse & (with_head | person("is_related_to_head_or_spouse", period)))
     )
-    status = person.tax_unit("filing_status", period)
-    joint = status == status.possible_values.JOINT
+    # JOINT is the first filing_status condition. Use it directly for
+    # blanks to avoid evaluating unrelated filing tests in earlier years.
+    tax_unit = person.tax_unit.reference_entity
+    joint = tax_unit("tax_unit_married", period)
+    entered = reported(tax_unit, "filing_status", period)
+    if entered.any():
+        status = tax_unit("filing_status", period)
+        joint = where(entered, status == status.possible_values.JOINT, joint)
+    joint = tax_unit.project(joint)
     if not joint.any():
         return filer
 
