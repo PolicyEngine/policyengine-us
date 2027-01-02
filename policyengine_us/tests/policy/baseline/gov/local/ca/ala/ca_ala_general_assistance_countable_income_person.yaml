@@ -83,3 +83,71 @@
     # 9-5-1.2. January leaves 336 - 336. WIC 18938 leaves the child
     # (4,032 - 336) / 11 = 336 in each remaining month, also no grant.
     ca_ala_general_assistance: 0.0000
+
+- name: A couple reports only a family total without payment months
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      elder: *resident
+      spouse: &spouse
+        age: 40
+        ca_ala_general_assistance_unable_to_work: {2026: true}
+    tax_units: &married {tax: {members: [elder, spouse]}}
+    marital_units: *married
+    spm_units: {family: &joint {members: [elder, spouse], ca_capi: 7_200}}
+    households: {home: {<<: *home, members: [elder, spouse]}}
+  output:
+    # Unknown schedule, retain the other spouse's 12 x 336. Under
+    # 9-4-1.1 and 9-5-1.2, 12 x 600 leaves 0 but 6 x 1,200 leaves 6 x 548.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: A couple reports the same total paid in January through June
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      elder:
+        <<: *resident
+        ca_capi_person: {2026-01: 1_200, 2026-02: 1_200, 2026-03: 1_200, 2026-04: 1_200, 2026-05: 1_200, 2026-06: 1_200}
+      spouse: *spouse
+  output:
+    # 9-5-1.2. 6 x 1,200 exhausts 7,200. July to December pay 6 x 548.
+    ca_ala_general_assistance: 3_288.0000
+
+- name: A couple reports the same total paid evenly
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people: {elder: {<<: *resident, ca_capi_person: 7_200}, spouse: *spouse}
+  output:
+    # 9-4-1.1. 7,200 / 12 = 600 exceeds 548 in every month.
+    ca_ala_general_assistance: 0.0000
+
+- name: A couple explicitly reports a denial
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    spm_units: {family: {<<: *joint, ca_capi: 0}}
+  output:
+    # 9-4-1.1. No income for either spouse, 12 x 548.
+    ca_ala_general_assistance: 6_576.0000
+
+- name: Another family's personal CAPI entry leaves the couple's total alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {elder: *resident, spouse: *spouse, other: *recipient}
+    tax_units: &both {<<: *married, other: *alone}
+    marital_units: *both
+    spm_units: {family: *joint, other: *alone}
+    households:
+      home: {<<: *home, members: [elder, spouse]}
+      separate: {<<: *home, members: [other]}
+  output:
+    # Schedule still unknown, retain 12 x 336. In the other case,
+    # 14,807.28 / 12 = 1,233.94 exceeds 336 every month (9-5-1.6).
+    ca_ala_general_assistance: [4_032.0000, 0.0000]

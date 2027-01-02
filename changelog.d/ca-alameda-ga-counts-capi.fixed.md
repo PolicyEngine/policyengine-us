@@ -1,1 +1,3 @@
 Alameda County General Assistance now counts Cash Assistance Program for Immigrants (CAPI) payments as income for the recipient and their spouse. A couple with one 70-year-old spouse receiving full CAPI no longer gets $1,008 a year when the other spouse is subject to the three-month limit or $4,032 a year when the other spouse is exempt. Partial CAPI recipients can now receive a reduced General Assistance grant instead of $0.
+
+When a couple with one possible recipient reports only a yearly family total, the other spouse keeps the single grant. In 2026, an exempt spouse keeps $4,032 if the family reports only $7,200. Entering six monthly payments of $1,200 gives the couple $3,288. Entering twelve payments of $600 gives $0.

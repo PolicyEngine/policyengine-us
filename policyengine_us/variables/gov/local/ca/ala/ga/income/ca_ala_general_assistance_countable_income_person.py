@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.ala.ga.eligibility.ca_ala_general_assistance_eligible_person import (
+    capi_spouse_without_schedule,
+)
 from policyengine_us.variables.gov.states.ca.cdss.capi.ca_capi_person import (
     ca_capi_person,
 )
@@ -134,7 +137,12 @@ class ca_ala_general_assistance_countable_income_person(Variable):
         income = add(person, period, p.sources)
         # Remove each rental loss before combining the income of a couple.
         income = income - min_(person("rental_income", period), 0)
-        income = income + capi_received(person, period, parameters)
+        # The annual-only fallback already excludes the recipient from GA.
+        income = income + where(
+            capi_spouse_without_schedule(person, period),
+            0,
+            capi_received(person, period, parameters),
+        )
         receives_ssi_or_ssp = (
             (person("ssi", period) > 0)
             | person("receives_ssi", period)

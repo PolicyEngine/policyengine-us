@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
@@ -103,6 +104,36 @@ def supported_by_calworks(person, period, parameters):
     )
 
 
+def capi_spouse_without_schedule(person, period):
+    """Keep the single grant for the other spouse when only a total is known."""
+    year = period.this_year
+    unit = person.spm_unit.reference_entity
+    total_only = reported(unit, "ca_capi", year)
+    if not np.any(total_only):
+        return unit.project(total_only)
+    candidate = unit.project(total_only & (unit("ca_capi", year) > 0)) & (
+        spouse_in_case(person, period) >= 0
+    )
+    if not np.any(candidate):
+        return candidate
+    # The annual total cannot distinguish a few large payments from
+    # smaller payments throughout the year (GA 9-5-1.2). Retain the
+    # full-year recipient exclusion only for this ambiguous couple.
+    for month in year.get_subperiods(MONTH):
+        candidate &= ~person.spm_unit.any(
+            reported(person, "ca_capi_person", month)
+            | reported(person, "monthly_age", month)
+        )
+    # A personal payment in a different home can suppress calculated
+    # payments for the entire month. Identify the sole possible recipient
+    # from eligibility, independently of the other home's payment history.
+    status = person("immigration_status", year)
+    recipient = person("ca_capi_eligible_person", year) & (
+        status != status.possible_values.UNDOCUMENTED
+    )
+    return candidate & recipient & (person.spm_unit.sum(recipient) == 1)
+
+
 class ca_ala_general_assistance_eligible_person(Variable):
     value_type = bool
     entity = Person
@@ -145,6 +176,7 @@ class ca_ala_general_assistance_eligible_person(Variable):
             # for both spouses (9-4-1.1) and deny aid when income exceeds
             # the maximum grant (9-5-1.6).
             & ~receives_ssi_or_ssp
+            & ~capi_spouse_without_schedule(person, period)
             & ~supported_by_calworks(person, period, parameters)
             & can_apply
         )
