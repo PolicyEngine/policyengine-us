@@ -538,3 +538,59 @@
   # II A and E. Shared parent IDs 99 and 7 leave 9 * 686 + 3 * 705.
   # Only the middle home has a possible child, for 9 * 917 + 3 * 943.
   output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000]}
+
+- name: Maine sole holder - child leaves in April 2025
+  period: 2025
+  input:
+    people:
+      a: &payee {age: 43, child_support_received: 4_800}
+      b: &april25 {age: 18, monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17}, is_in_secondary_school: false, child_support_for_beneficiary: 4_800}
+      c: &younger_nine {age: 9}
+    household: *abc_me
+  # Rule 120A IV D(7). Only January to March count 4,800 / 12 - 50 = 350.
+  # 3 * (1,030 - 350) + 6 * 669 + 3 * 686 = 8,112.
+  output: {me_tanf: 8_112.0000}
+
+- name: Maine sole holder - April 2026 beside two possible holders and no beneficiary
+  period: 2026
+  input:
+    people:
+      a: *payee
+      b: &april {<<: *april25, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17}}
+      c: *younger_nine
+      d: *payee
+      e: *april
+      f: {age: 9, child_support_received: 4_800}
+      g: *payee
+      h: {<<: *april, child_support_for_beneficiary: 0}
+      i: *younger_nine
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). 4,800 / 12 - 50 = 350. Only the first home identifies both parties.
+  # 3 * (1,052 - 350) + 6 * 686 + 3 * 705 = 8,337.
+  # Two possible holders keep 9,600 / 12 - 50 = 750 countable.
+  # 3 * (1,052 - 750) + 6 * (786 - 750) + 3 * (805 - 750) = 1,287.
+  # No beneficiary: 3 * 702 + 6 * (786 - 350) + 3 * (805 - 350) = 6,087.
+  output: {me_tanf: [8_337.0000, 1_287.0000, 6_087.0000]}
+
+- name: Maine sole holder - available support one annual cent below, at and above the share
+  period: 2026
+  input:
+    people:
+      a: {<<: *payee, child_support_retained: 0.02}
+      b: &share {<<: *april, child_support_for_beneficiary: 4_799.99}
+      c: *younger_nine
+      d: {<<: *payee, child_support_retained: 0.01}
+      e: *share
+      f: *younger_nine
+      g: *payee
+      h: *share
+      i: *younger_nine
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). Available receipts are 4,799.98, 4,799.99 and 4,800.00.
+  # An overdrawn share stays put: 3 * 702 + 6 * 436 + 3 * 455 = 6,087.
+  # Otherwise 0.01 / 12 is below 50: 3 * 702 + 6 * 686 + 3 * 705 = 8,337.
+  output: {me_tanf: [6_087.0000, 8_337.0000, 8_337.0000]}

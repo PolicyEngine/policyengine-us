@@ -202,25 +202,31 @@ def annual_child_support(spm_unit, period):
     # overdrawn claims with the payee, including any retained receipts.
     share = person("child_support_for_beneficiary", year).astype(float)
     holder_id = person("child_support_holder_id", year)
-    named = (share > 0) & (holder_id != 0)
-    if np.any(named & ~member):
+    share_cents = np.rint(share * 100)
+    if np.any((share_cents > 0) & ~member):
+        retained = person("child_support_retained", year).astype(float)
+        available = np.rint(support * 100) - np.maximum(np.rint(retained * 100), 0)
         ids = person("person_id", year)
         holder = np.zeros(person.count, dtype=int)
         matches = np.zeros(person.count, dtype=int)
+        # With no ID, only a single co-resident able to cover the share
+        # can be identified. Check all claims together before moving any.
         for other in group_member_indices(person.household):
             match = (
-                named
+                (share_cents > 0)
                 & (other >= 0)
-                & (ids[other] == holder_id)
                 & (other != np.arange(person.count))
+                & np.where(
+                    holder_id == 0,
+                    available[other] >= share_cents,
+                    ids[other] == holder_id,
+                )
             )
             holder[match] = other[match]
             matches += match
-        cents = np.where(matches == 1, np.rint(share * 100), 0)
+        cents = np.where(matches == 1, share_cents, 0)
         total = np.bincount(holder, weights=cents, minlength=person.count)
         excluded = np.bincount(holder, weights=cents * ~member, minlength=person.count)
-        retained = person("child_support_retained", year).astype(float)
-        available = np.rint(support * 100) - np.maximum(np.rint(retained * 100), 0)
         support -= np.where(total <= available, excluded / 100, 0)
     child = person("me_tanf_is_dependent_child", period)
     # A student may also be a parent. Only look for an included child on
