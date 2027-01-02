@@ -188,8 +188,8 @@ def test_publish_waits_for_every_release_suite():
 
 def test_formatting_and_the_certificate_guard_fail_releases_separately():
     # Each job shows its own name and ends with the one check it is named for,
-    # on the release commit, beside the other and with pull requests' command.
-    pr = {step["name"]: step.get("run") for step in action("pr-validation")}
+    # on the release commit, beside the other, with pull requests' uv and command.
+    pr = {step["name"]: step for step in action("pr-validation")}
     for job, shown, check, command in (
         ("Lint", "Lint", "Check formatting", "ruff format --check ."),
         (
@@ -203,13 +203,13 @@ def test_formatting_and_the_certificate_guard_fail_releases_separately():
         assert needs(PUSH_JOBS[job]) == ["ReleaseLock"]
         checkout, uv, install, last = PUSH_JOBS[job]["steps"]
         assert checkout == {"uses": "actions/checkout@v6"}
-        assert set(uv) == {"name", "uses", "with"}
+        assert uv == pr["Install uv"]
         assert install == {
             "name": "Install dependencies",
             "run": "uv sync --locked --extra dev",
         }
         assert last == {"name": check, "run": f"uv run --no-sync {command}"}
-        assert pr[check] == last["run"]
+        assert pr[check]["run"] == last["run"]
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():
