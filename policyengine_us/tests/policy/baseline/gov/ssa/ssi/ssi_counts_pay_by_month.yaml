@@ -759,3 +759,71 @@
   output:
     ssi: 8487.0000 # 9 x 943, since 3416 - 20 exceeds 943 in May-July
     snap: 612 # 6 x 67 through September plus 3 x 70
+
+- name: Dated SSI for a worker earning 500 in each of the last two months
+  period: 2024
+  input:
+    people:
+      adult: &lower_winter
+        <<: *winter_worker
+        employment_income: 1000
+        monthly_employment_income: {<<: *winter_pay, 2024-11: 500, 2024-12: 500}
+    households: *ks
+  output:
+    ssi: 11316.0000 # 12 x 943, both (500 - 85)/2 reductions fall in 2025
+
+- name: Dated SSI for a worker after the last two wage checks of 700
+  period: 2025
+  input:
+    people:
+      adult: &next_year
+        age: {2024: 70, 2025: 71}
+        employment_income: {2024: 1400, 2025: 0}
+        monthly_employment_income: &next_pay
+          <<: *winter_pay
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households: *ks
+  output:
+    # January and February each pay 967 - (700 - 85)/2, then 10 x 967.
+    ssi: {2025-01: 659.5000, 2025-02: 659.5000, 2025: 10989.0000}
+
+- name: Dated SSI after winter wages beside a worker whose December ended SSI
+  period: 2025
+  input:
+    people:
+      first: *next_year
+      second: &stopped
+        <<: *next_year
+        employment_income: {2024: 2671, 2025: 0}
+        monthly_employment_income: {<<: *next_pay, 2024-12: 1971}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    # (1971 - 85)/2 = 943 ends the spell. January restarts at 12 x 967.
+    ssi: [10989.0000, 11604.0000]
+
+- name: Dated SSI after a December stop beside a worker with continuous eligibility
+  period: 2025
+  input:
+    people: {first: *stopped, second: *next_year}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi: [11604.0000, 10989.0000] # same budgets in reverse order
