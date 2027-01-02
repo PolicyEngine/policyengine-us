@@ -28,12 +28,17 @@ class ma_tafdc_countable_earned_income(Variable):
         duration = p.full_disregard.applicable_months
         available = where(months < 0, duration, min_(months, duration))
         full_disregard_share = available / MONTHS_IN_YEAR
-        # Under 704.281(A), a parent joining after the teen's separate
-        # unit starts the year does not use up disregard months while out.
+        # Under 704.281(A), a partner first included through the sibling
+        # starts the disregard on joining. Keep the annual convention for
+        # parents whose income was already subject to deeming.
         excluded = "ma_tafdc_excluded_from_teen_parent_unit"
         if period.start.year >= 2022 and period.start.month > 1:
-            joining = person(excluded, period.this_year.first_month) & ~person(
-                excluded, period
+            year = period.this_year
+            joining = (
+                person(excluded, year.first_month)
+                & ~person(excluded, period)
+                & ~person("ma_tafdc_teen_parent_deeming_parent", year)
+                & person.spm_unit.any(person("ma_tafdc_teen_parent_sibling", year))
             )
             if joining.any():
                 elapsed = period.this_year.get_subperiods(MONTH)[: period.start.month]
