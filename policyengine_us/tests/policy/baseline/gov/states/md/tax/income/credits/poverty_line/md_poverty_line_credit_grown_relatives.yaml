@@ -490,3 +490,66 @@
   output:
     md_income_tax: [0.0000, 607.7500]
     md_local_income_tax_before_refundable_credits: [0.0000, 444.8000]
+
+- name: Baltimore parents with blank gross and reported gross of 6300, 6500 or 5199
+  keywords: [dated_repairs]
+  # IRC 152(d): $7,000 fails even when blank. Only $5,199 < $5,200
+  # preserves HoH under IRC 2(b). Single taxable amounts are wages less
+  # $3,350 + $3,200, or $18,450 and $73,450. HoH has $25,000 - $6,700
+  # - $6,400 = $11,900. State $90 + 4.75% above $3,000, city 3.2%.
+  period: 2025
+  input:
+    people:
+      a: &low_wage {<<: *worker, employment_income: 25_000}
+      b: &unreported {<<: *child, age: 27, employment_income: 7_000}
+      c: &reported63 {<<: *child, age: 25, employment_income: 6_300, dependent_gross_income: 6_300}
+      d: &high_wage {<<: *worker, employment_income: 80_000}
+      e: *unreported
+      f: &reported65 {<<: *child, age: 25, employment_income: 6_500, dependent_gross_income: 6_500}
+      g: *low_wage
+      h: *unreported
+      i: &below_limit {<<: *child, age: 25, employment_income: 5_199, dependent_gross_income: 5_199}
+    marital_units: &individuals
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+    tax_units:
+      low: &low_unit {members: [a, b, c]}
+      high: &high_unit {members: [d, e, f]}
+      eligible: &eligible_unit {members: [g, h, i]}
+    households:
+      low: &low_city {<<: *city, members: [a, b, c]}
+      high: &high_city {<<: *city, members: [d, e, f]}
+      eligible: &eligible_city {<<: *city, members: [g, h, i]}
+  output:
+    md_minimum_filing_level: [15_750.0000, 15_750.0000, 23_625.0000]
+    md_standard_deduction: [3_350.0000, 3_350.0000, 6_700.0000]
+    md_income_tax: [823.8750, 3_436.3750, 512.7500]
+    md_local_income_tax_before_refundable_credits: [590.4000, 2_350.4000, 380.8000]
+
+- name: Baltimore qualifying relative before two families with no qualifying relatives
+  keywords: [dated_repairs]
+  period: 2025
+  input:
+    people:
+      g: *low_wage
+      h: *unreported
+      i: *below_limit
+      d: *high_wage
+      e: *unreported
+      f: *reported65
+      a: *low_wage
+      b: *unreported
+      c: *reported63
+    marital_units: *individuals
+    tax_units: {eligible: *eligible_unit, high: *high_unit, low: *low_unit}
+    households: {eligible: *eligible_city, high: *high_city, low: *low_city}
+  output:
+    md_income_tax: [512.7500, 3_436.3750, 823.8750]
+    md_local_income_tax_before_refundable_credits: [380.8000, 2_350.4000, 590.4000]
