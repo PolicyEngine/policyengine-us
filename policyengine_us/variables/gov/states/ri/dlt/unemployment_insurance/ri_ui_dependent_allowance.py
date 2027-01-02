@@ -4,7 +4,11 @@ from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     parent_id_links,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
     group_member_indices,
+    household_member_indices,
+    linked_child_count,
     tax_unit_parent_indices,
 )
 
@@ -50,32 +54,56 @@ class ri_ui_dependent_allowance(Variable):
         separate = tax_unit.any(person("is_tax_unit_spouse", period)) & (
             ~filers_share_marital_unit(person, period)
         )
-        adults = where(
-            separate & (reported == 0), direct_adults, tax_unit.sum(own_adult)
-        )
-        # Both natural parents can be named for stepchildren. The reported
-        # count must explain all possible children, excluding older relatives.
+        # The reported count spans returns and ages. An entered ward
+        # qualifies independently and never uses an own-child report.
         first = person("parent_1_id", period)
         second = person("parent_2_id", period)
         both_named = (first != 0) & (second != 0) & (first != second)
-        # A shared parent identifies a sibling. A child's own dependent
-        # parent can identify another generation in the same return.
-        candidates = dependent & minor & both_named & names_others & ~ward
-        for slot in parents:
-            candidates &= ~((slot >= 0) & dependent[slot])
-        possible = np.zeros(person.count, dtype=int)
-        steps = np.zeros(person.count, dtype=int)
-        for member in group_member_indices(tax_unit):
-            present = (member >= 0) & dependent[member]
-            possible += present & (minor[member] | (person_age[member] < person_age))
-            sibling = (
+        known = linked_child_count(person, period, ~ward)
+        row = np.arange(person.count)
+
+        def sibling(member):
+            return (
                 (first != 0) & ((first == first[member]) | (first == second[member]))
             ) | (
                 (second != 0) & ((second == first[member]) | (second == second[member]))
             )
-            steps += present & candidates[member] & ~sibling
-        add_steps = (reported == possible) & (possible == steps)
-        count_in_unit = tax_unit.sum(own_minor) + adults + where(add_steps, steps, 0)
+
+        home_first, home_second = co_resident_parent_indices(person, period)
+        open_adult = ~minor & ~both_named & ~ward
+        for member in household_member_indices(person):
+            known += (
+                (member >= 0)
+                & open_adult[member]
+                & (person_age[member] + PARENT_AGE_GAP <= person_age)
+                & (home_first[member] != row)
+                & (home_second[member] != row)
+                & ~sibling(member)
+            )
+
+        # A dependent parent identifies another generation in this return.
+        candidates = dependent & minor & both_named & names_others & ~ward
+        for slot in parents:
+            candidates &= ~((slot >= 0) & dependent[slot])
+        open_minor = own_minor & ~both_named & ~ward
+        steps = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(tax_unit):
+            known += (
+                (member >= 0)
+                & open_minor[member]
+                & (parents[0][member] != row)
+                & (parents[1][member] != row)
+            )
+            steps += (member >= 0) & candidates[member] & ~sibling(member)
+        rest = max_(reported - known, 0)
+        add_steps = min_(rest, steps)
+        all_adults = tax_unit.sum(own_adult)
+        adults = where(
+            separate,
+            direct_adults + min_(rest - add_steps, all_adults - direct_adults),
+            all_adults,
+        )
+        count_in_unit = tax_unit.sum(own_minor) + adults + add_steps
         # § 28-44-6(b)(1) pays the allowance to an individual to whom benefits
         # are payable, for that individual's own children, and (b)(5) lets
         # only one claimant take each dependent. A person claims when

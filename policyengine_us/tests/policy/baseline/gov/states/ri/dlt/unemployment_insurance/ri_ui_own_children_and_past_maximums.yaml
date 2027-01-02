@@ -564,8 +564,9 @@
       home: {members: [claimant, partner, adult], state_code: RI}
   output: {ri_ui: [19_370, 0, 0]}
 
-# Neither count establishes that both nieces are stepchildren. Under
-# (b)(1) neither niece qualifies, so each aunt receives 26 * 745 = 19,370.
+# § 28-44-6(b)(1): one report covers one of two possible stepchildren,
+# 26 * (745 + floor(.05 * 745)) = 20,332. Three reports cover at most
+# two candidates, 26 * (745 + floor(2 * .05 * 745)) = 21,294.
 - name: RI relationship - one below and above the two possible children
   period: 2026
   input:
@@ -582,7 +583,7 @@
     households:
       one: {<<: *steps, state_code: RI}
       two: {<<: *aunts, state_code: RI}
-  output: {ri_ui: [19_370, 0, 0, 19_370, 0, 0]}
+  output: {ri_ui: [20_332, 0, 0, 21_294, 0, 0]}
 
 # § 28-44-6(b)(1): both appointments count, 26 * (745 + floor(74.50)) = 21,294.
 - name: RI relationship - two court-appointed wards
@@ -608,3 +609,311 @@
       d: {<<: *ward, person_id: 5}
       e: {<<: *ward, person_id: 6}
   output: {ri_ui: [24_206, 0, 0, 0, 0, 0]}
+
+# § 28-44-6(a),(b): min(floor(.0385 * 21,000), 777) = 777.
+# 27 weeks less one waiting week gives 26 paid weeks. Each qualifying
+# child adds .05 * 777 = 38.85 before flooring the combined allowance.
+# One named child plus four steps: 26 * (777 + floor(5 * 38.85)) = 25,246.
+- name: RI remainder - named minor and four stepchildren
+  period: 2027
+  input:
+    <<: *five
+    people: &mixed_people
+      claimant: &five_claim
+        <<: *claim
+        age: 50
+        ri_ui_high_quarter_wages: 21_000
+        ri_ui_second_high_quarter_wages: 21_000
+        ri_ui_base_period_wages: 84_000
+        own_children_in_household: 5
+      a: &step {<<: *niece, age: 9}
+      b: {<<: *step, person_id: 3}
+      c: {<<: *step, person_id: 4}
+      d: {<<: *step, person_id: 5}
+      e: &named {<<: *own, person_id: 6, age: 9}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# The adult uses one of six reports. Five steps give 26 * (777 + 194) = 25,246.
+- name: RI remainder - dependent adult and five stepchildren
+  period: 2027
+  input: &with_adult
+    people: &grown_people
+      <<: *mixed_people
+      claimant: {<<: *five_claim, own_children_in_household: 6}
+      e: {<<: *step, person_id: 6}
+      adult: &grown_child {<<: *own, person_id: 7, age: 20}
+    tax_units:
+      unit: &seven {members: [claimant, a, b, c, d, e, adult]}
+    households:
+      home: {<<: *seven, state_code: RI}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# The adult still lives at home. Six less one gives 26 * (777 + 194) = 25,246.
+- name: RI remainder - adult on another return and five stepchildren
+  period: 2027
+  input: &other_return
+    <<: *with_adult
+    people:
+      <<: *grown_people
+      adult: {<<: *grown_child, is_tax_unit_dependent: false}
+    tax_units:
+      unit: &six {members: [claimant, a, b, c, d, e]}
+      other: {members: [adult]}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# The sibling uses no report. Five steps give 26 * (777 + 194) = 25,246.
+- name: RI remainder - younger adult sibling and five stepchildren
+  period: 2027
+  input:
+    <<: *with_adult
+    people:
+      <<: *grown_people
+      claimant: {<<: *five_claim, parent_1_id: 300}
+      adult: {<<: *grown_child, age: 49, parent_1_id: 300}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# Only four steps qualify, 26 * (777 + floor(4 * 38.85)) = 24,232.
+- name: RI remainder - minor sibling and four stepchildren
+  period: 2027
+  input:
+    <<: *five
+    people:
+      <<: *mixed_people
+      claimant: {<<: *five_claim, parent_1_id: 300, own_children_in_household: 4}
+      e: {<<: *named, parent_1_id: 300, parent_2_id: 301}
+  output: {ri_ui: [24_232, 0, 0, 0, 0, 0]}
+
+# Only the named minor qualifies, 26 * (777 + floor(38.85)) = 21,190.
+- name: RI remainder - own minor and unmarried partner's adult child
+  period: 2027
+  input: &partners
+    people: &partner_people
+      filer: &one_claim {<<: *five_claim, person_id: 11, own_children_in_household: 1}
+      partner: {person_id: 12, age: 45, own_children_in_household: 1}
+      minor: &minor_child {<<: *named, person_id: 13, parent_1_id: 11}
+      disabled: &incapable {<<: *grown_child, person_id: 14, age: 21, parent_1_id: 12, is_permanently_and_totally_disabled: true}
+    marital_units: &unmarried
+      first: {members: [filer]}
+      second: {members: [partner]}
+      third: {members: [minor]}
+      fourth: {members: [disabled]}
+    tax_units:
+      unit: &four {members: [filer, partner, minor, disabled]}
+    households:
+      home: {<<: *four, state_code: RI}
+  output: {ri_ui: [21_190, 0, 0, 0]}
+
+# Under (b)(2) only the filer's own adult qualifies, 26 * (777 + 38) = 21,190.
+- name: RI remainder - each unmarried partner has an incapacitated adult child
+  period: 2027
+  input:
+    <<: *partners
+    people:
+      <<: *partner_people
+      minor: {<<: *minor_child, age: 21, is_permanently_and_totally_disabled: true}
+  output: {ri_ui: [21_190, 0, 0, 0]}
+
+# One report covers one stepchild, 26 * (777 + 38) = 21,190.
+- name: RI remainder - one stepchild and a niece
+  period: 2027
+  input: &one_of_two
+    <<: *three
+    people:
+      claimant: &one {<<: *five_claim, own_children_in_household: 1}
+      daughter: *step
+      baby: {<<: *step, person_id: 3, parent_1_id: 301, parent_2_id: 302}
+  output: {ri_ui: [21_190, 0, 0]}
+
+# No qualifying child, 26 * 777 = 20,202.
+- name: RI remainder - niece alone without a count
+  period: 2027
+  input:
+    <<: *pair
+    people:
+      claimant: &no_count {<<: *claim, ri_ui_high_quarter_wages: 21_000, ri_ui_second_high_quarter_wages: 21_000, ri_ui_base_period_wages: 84_000}
+      child: *step
+  output: {ri_ui: [20_202, 0]}
+
+# The open links use the only report, 26 * (777 + 38) = 21,190.
+- name: RI remainder - own minor without IDs and a niece
+  period: 2027
+  input:
+    <<: *one_of_two
+    people:
+      claimant: *one
+      daughter: {<<: *unknown, age: 9}
+      baby: {<<: *step, person_id: 3}
+  output: {ri_ui: [21_190, 0, 0]}
+
+# Four reported steps give 26 * (777 + 155) = 24,232. The missing
+# appointment would add the fifth child, 26 * (777 + 194) = 25,246.
+- name: RI remainder - four stepchildren and an unreported ward
+  period: 2027
+  input:
+    <<: *five
+    people:
+      <<: *mixed_people
+      claimant: &four_claim {<<: *five_claim, own_children_in_household: 4}
+      e: {<<: *step, person_id: 6}
+  output: {ri_ui: [24_232, 0, 0, 0, 0, 0]}
+
+# The appointment counts independently, 26 * (777 + 194) = 25,246.
+- name: RI remainder - four stepchildren and an entered ward
+  period: 2027
+  input:
+    <<: *five
+    people:
+      <<: *mixed_people
+      claimant: *four_claim
+      e: {<<: *ward, person_id: 6, age: 9}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
+
+# Five and one respectively, 26 * (777 + 194) = 25,246 and 26 * (777 + 38) = 21,190.
+- name: RI remainder - mixed family beside unmarried partners
+  period: 2027
+  input:
+    people:
+      <<: *mixed_people
+      filer: *one_claim
+      partner: {person_id: 12, age: 45, own_children_in_household: 1}
+      minor: *minor_child
+      disabled: *incapable
+    marital_units: &both_units
+      <<: *unmarried
+      family: *six
+    tax_units: {family: *six, partners: *four}
+    households:
+      family: &family_home {<<: *six, state_code: RI}
+      partners: &partners_home {<<: *four, state_code: RI}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 21_190, 0, 0, 0]}
+
+# One and five respectively, 26 * (777 + 38) = 21,190 and 26 * (777 + 194) = 25,246.
+- name: RI remainder - unmarried partners beside mixed family
+  period: 2027
+  input:
+    people:
+      <<: *partner_people
+      claimant: *five_claim
+      a: *step
+      b: {<<: *step, person_id: 3}
+      c: {<<: *step, person_id: 4}
+      d: {<<: *step, person_id: 5}
+      e: *named
+    marital_units: *both_units
+    tax_units: {partners: *four, family: *six}
+    households: {partners: *partners_home, family: *family_home}
+  output: {ri_ui: [21_190, 0, 0, 0, 25_246, 0, 0, 0, 0, 0]}
+
+# At an 11-year gap all five reports remain, 26 * (777 + 194) = 25,246.
+- name: RI remainder - adult eleven years younger on another return
+  period: 2027
+  input:
+    <<: *other_return
+    people:
+      <<: *grown_people
+      claimant: *five_claim
+      adult: &open_adult {person_id: 7, age: 39, is_tax_unit_dependent: false}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# At twelve years the adult uses one report, 26 * (777 + 155) = 24,232.
+- name: RI remainder - adult twelve years younger on another return
+  period: 2027
+  input:
+    <<: *other_return
+    people:
+      <<: *grown_people
+      claimant: *five_claim
+      adult: {<<: *open_adult, age: 38}
+  output: {ri_ui: [24_232, 0, 0, 0, 0, 0, 0]}
+
+# At thirteen years four reports remain, 26 * (777 + 155) = 24,232.
+- name: RI remainder - adult thirteen years younger on another return
+  period: 2027
+  input:
+    <<: *other_return
+    people:
+      <<: *grown_people
+      claimant: *five_claim
+      adult: {<<: *open_adult, age: 37}
+  output: {ri_ui: [24_232, 0, 0, 0, 0, 0, 0]}
+
+# A shared parent rules out that adult even at twelve years, 26 * (777 + 194) = 25,246.
+- name: RI remainder - sibling twelve years younger on another return
+  period: 2027
+  input:
+    <<: *other_return
+    people:
+      <<: *grown_people
+      claimant: {<<: *five_claim, parent_1_id: 300}
+      adult: {<<: *open_adult, age: 38, parent_2_id: 300}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# One report remains after the minor for the adult stepchild, 26 * (777 + 77) = 22,204.
+- name: RI remainder - second report covers partner's incapacitated adult child
+  period: 2027
+  input:
+    <<: *partners
+    people:
+      <<: *partner_people
+      filer: {<<: *one_claim, own_children_in_household: 2}
+      disabled: {<<: *incapable, parent_2_id: 301}
+  output: {ri_ui: [22_204, 0, 0, 0]}
+
+# Spouses share both children, 26 * (777 + 77) = 22,204.
+- name: RI remainder - married filers share the adult child
+  period: 2027
+  input:
+    <<: *partners
+    marital_units:
+      couple: {members: [filer, partner]}
+      third: {members: [minor]}
+      fourth: {members: [disabled]}
+  output: {ri_ui: [22_204, 0, 0, 0]}
+
+# Without reports or appointments these five look like nieces, 26 * 777 = 20,202.
+# Five actual stepchildren or wards would give 26 * (777 + 194) = 25,246.
+- name: RI remainder - five stepchildren or wards with neither entry
+  period: 2027
+  input:
+    <<: *five
+    people:
+      <<: *mixed_people
+      claimant: *no_count
+      e: {<<: *step, person_id: 6}
+  output: {ri_ui: [20_202, 0, 0, 0, 0, 0]}
+
+# Without the appointment, 26 * 777 = 20,202 instead of 26 * (777 + 38) = 21,190.
+- name: RI remainder - sibling ward without an appointment entry
+  period: 2027
+  input:
+    <<: *pair
+    people:
+      claimant: {<<: *no_count, parent_1_id: 201}
+      child: *step
+  output: {ri_ui: [20_202, 0]}
+
+# Without the appointment, 26 * 777 = 20,202 instead of 26 * (777 + 38) = 21,190.
+- name: RI remainder - grandchild ward without an appointment entry
+  period: 2027
+  input:
+    <<: *three
+    people:
+      claimant: *no_count
+      daughter: {<<: *own, age: 21}
+      baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2}
+  output: {ri_ui: [20_202, 0, 0]}
+
+# The proxy pays 26 * (777 + 194) = 25,246. If all five can work,
+# (b)(2) instead gives 26 * 777 = 20,202 even without earnings.
+- name: RI remainder - five permanently disabled adult children with no wages
+  period: 2027
+  input:
+    <<: *five
+    people:
+      claimant: *no_count
+      a: &adult_child {<<: *own, age: 21, is_permanently_and_totally_disabled: true}
+      b: {<<: *adult_child, person_id: 3}
+      c: {<<: *adult_child, person_id: 4}
+      d: {<<: *adult_child, person_id: 5}
+      e: {<<: *adult_child, person_id: 6}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0]}
