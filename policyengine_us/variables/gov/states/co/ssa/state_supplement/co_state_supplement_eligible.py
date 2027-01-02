@@ -22,6 +22,8 @@ class co_state_supplement_eligible(Variable):
         age = person("age", period.this_year)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
+        # 9 CCR 2503-5 3.520.61(B) excludes inmates from Adult Financial.
+        incarcerated = person("is_incarcerated", period)
         # 3.548(D), (F): a resident of a hospital or nursing home can get only a
         # personal needs allowance of at most $79, which isn't modeled, not the
         # grant that would fill the standard above SSI's $30. The grant stays
@@ -38,4 +40,10 @@ class co_state_supplement_eligible(Variable):
                 | (person("age_in_month", period) < 18)
             )
         )
-        return disabled_or_blind & receives_ssi & in_age_range & ~child_in_facility
+        return (
+            disabled_or_blind
+            & receives_ssi
+            & in_age_range
+            & ~incarcerated
+            & ~child_in_facility
+        )

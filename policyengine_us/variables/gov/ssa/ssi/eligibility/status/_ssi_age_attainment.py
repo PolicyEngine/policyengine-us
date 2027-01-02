@@ -12,7 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 FIRST_AGE_LIMIT_YEAR = 1975
 
 
-def _entered_status(person, period, name="is_ssi_aged_blind_disabled"):
+def _entered_status(person, period, name="is_ssi_aged_blind_disabled", whole_year=True):
     """Core fills omitted people with false when a household supplies status."""
     simulation = person.simulation
     # Record the same dependency as annual_input so a later override
@@ -36,7 +36,7 @@ def _entered_status(person, period, name="is_ssi_aged_blind_disabled"):
         # A yearly entry covers each month of a monthly variable. Core accepts more than
         # one spelling of a month, and reads the first day of a month as that month.
         known = to_period(str(key))
-        return known == period.this_year or (
+        return (whole_year and known == period.this_year) or (
             known.unit != YEAR and known.start == period.start
         )
 
@@ -50,7 +50,9 @@ def _entered_status(person, period, name="is_ssi_aged_blind_disabled"):
             )
         )
     if not any(entered):
-        return True
+        # Without whole_year, a yearly entry such as the website's default is no answer
+        # for the month.
+        return whole_year or all(row.get(name) is None for row in people.values())
     # Axes repeat the original population in situation order.
     return np.tile(entered, person.count // len(entered))
 

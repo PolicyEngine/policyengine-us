@@ -1,0 +1,212 @@
+# 20 CFR 416.211(a). A year of custody bars 12 x $994. The same
+# answers for a Jan 10 to Dec 20 stay also bar two partial months.
+- name: Full-year custody leaves an unrelated household's 12 x $994 intact.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      free: {age: 72}
+    families:
+      a: {members: [jailed]}
+      b: {members: [free]}
+    tax_units:
+      a: {members: [jailed]}
+      b: {members: [free]}
+    marital_units:
+      a: {members: [jailed]}
+      b: {members: [free]}
+    spm_units:
+      a: {members: [jailed]}
+      b: {members: [free]}
+    households:
+      a: {members: [jailed], state_code: AZ}
+      b: {members: [free], state_code: AZ}
+  output:
+    ssi: [0, 11_928]
+    ssi_in_public_institution_full_month:
+      2026-01: [false, false]
+
+- name: Explicit full months and custody together exclude all twelve payments.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: true
+  output:
+    ssi: 0
+
+# Custody in ten months doesn't show which of them were full.
+- name: Custody from February to November leaves every month payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+      2026-10: 994
+      2026-11: 994
+      2026-12: 994
+      2026: 11_928 # 12 x $994
+
+- name: March alone cannot establish a full month.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: {2026-03: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+      2026-12: 994
+      2026: 11_928 # 12 x $994
+
+- name: Neither of two consecutive months is an interior month.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: {2026-03: true, 2026-04: true}
+  output:
+    ssi: 11_928 # 12 x $994
+
+- name: The spouse at home receives the individual rate for the whole year.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [0, 11_928] # 12 x $994
+
+- name: December 2027 counts without a January 2028 entry.
+  period: 2027
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi:
+      2027-12: [0, 1_029]
+      2027: [0, 12_348] # 12 x $1,029
+
+# In custody from February 1 until the release on December 1.
+- name: Ten months with custody, each entered as full.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2026-01: false
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: false
+    ssi_in_public_institution_full_month:
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 0
+      2026-12: 994
+      2026: 1_988 # 2 x $994
+
+# December 1 to February 10 and two short stays give the same three entries.
+- name: Three months across the turn of the year leave January payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: {2025-12: true, 2026-01: true, 2026-02: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-12: 994
+      2026: 11_928 # 12 x $994
+
+- name: Six months across the turn of the year leave January payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026-01: true
+      2026-02: true
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-12: 994
+      2026: 11_928 # 12 x $994
+
+- name: Custody from December to May leaves January to April payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      2025-12: true
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+  output:
+    ssi:
+      2026-01: 994
+      2026-04: 994
+      2026-05: 994
+      2026: 11_928 # 12 x $994
+
+- name: The medical rate still applies during reported custody.
+  period: 2026-01
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: {2026: true}
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    ssi: 30
+    ssi_public_institution_exclusion_applies: false

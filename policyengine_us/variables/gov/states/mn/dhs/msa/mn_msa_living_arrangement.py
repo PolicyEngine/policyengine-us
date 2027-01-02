@@ -94,19 +94,22 @@ def household_arrangement(person, period, in_medicaid_facility):
     # The spouse of somebody in a Medicaid facility keeps the standard for one
     # person at home.
     federal_arrangement = person("ssi_federal_living_arrangement", period)
+    at_home = ~in_medicaid_facility & ~person(
+        "ssi_public_institution_exclusion_applies", period
+    )
     both_qualify = (
         msa_couple_total(
             person,
             period.this_year,
-            (qualifies & ~in_medicaid_facility).astype(int),
+            (qualifies & at_home).astype(int),
         )
         == 2
     )
     # Subd. 3(c) and (d) set lower standards for a person or couple who
     # resides with others. Combined Manual 0020.21 counts "minor children
     # but excluding spouse", and SSI's arrangement B, another person's
-    # household. Whoever is in a Medicaid facility is not in the home.
-    at_home = (~in_medicaid_facility).astype(int)
+    # household. Count only people at home in both totals.
+    at_home = at_home.astype(int)
     self_and_spouse = msa_couple_total(person, period.this_year, at_home)
     shares_home = person.household.sum(at_home) > self_and_spouse
     if period.start.year >= 2019:
@@ -375,11 +378,13 @@ class mn_msa_living_arrangement(Variable):
         "Without an entry for the month or an earlier one, spouses who live "
         "together are a couple if both are aged, blind or disabled, both are "
         "citizens or qualified noncitizens, and neither is in a Medicaid "
-        "facility. Everyone else is an individual. A person or couple lives "
+        "facility or barred from SSI by public institution residence. "
+        "Everyone else is an individual. A person or couple lives "
         "with others if anybody except the spouse shares the household, their "
         "own minor children included, or if the federal SSI living "
         "arrangement is another person's household. Somebody in a Medicaid "
-        "facility does not count as sharing the household. From 2019, people "
+        "facility or barred from SSI by public institution residence does "
+        "not count as sharing the household. From 2019, people "
         "with SSI of their own count as living alone if homeless (is_homeless) "
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless SSI places them in another person's "

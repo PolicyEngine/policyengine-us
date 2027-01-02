@@ -1,0 +1,78 @@
+# 18 NYCRR 398-4.5(a). Living alone pays 12 x $87 = $1,044.
+- name: Spouse in jail with full months reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Spouse in jail with custody alone reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Adult son in jail with full months reported.
+  period: 2026
+  input:
+    people:
+      son: {age: 40, is_incarcerated: true, ssi_in_public_institution_full_month: true}
+      parent: {age: 70}
+    marital_units:
+      a: {members: [son]}
+      b: {members: [parent]}
+    households:
+      household: {members: [son, parent], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+- name: Adult son in jail with custody alone reported.
+  period: 2026
+  input:
+    people:
+      son: {age: 40, is_incarcerated: true}
+      parent: {age: 70}
+    marital_units:
+      a: {members: [son]}
+      b: {members: [parent]}
+    households:
+      household: {members: [son, parent], state_code: NY}
+  output:
+    ny_ssp: [0, 1_044]
+
+# A friend in a protected medical stay is still a member of the home (POMS SI
+# 00835.020 B.10), the son in jail isn't. With others 3 x $23 = $69. After the
+# protection ends, alone 9 x $87 = $783.
+- name: Adult son in jail and a friend in a protected medical stay until March.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      son: {age: 40, is_incarcerated: true}
+      parent: {age: 70}
+      friend:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_temporary_institutionalization_applies: {2026-01: true, 2026-02: true, 2026-03: true}
+    marital_units:
+      a: {members: [son]}
+      b: {members: [parent]}
+      c: {members: [friend]}
+    households:
+      household: {members: [son, parent, friend], state_code: NY}
+  output:
+    ny_ssp:
+      2026-01: [0, 23, 23]
+      2026-03: [0, 23, 23]
+      2026-04: [0, 87, 25]
+      2026-12: [0, 87, 25]

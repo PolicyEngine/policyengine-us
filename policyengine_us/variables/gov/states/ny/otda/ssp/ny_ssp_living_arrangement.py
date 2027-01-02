@@ -60,6 +60,7 @@ def calculated_living_arrangement(person, period, parameters):
     housemate = (
         ~person("is_in_foster_care", period)
         & ~in_facility
+        & ~person("ssi_public_institution_exclusion_applies", period)
         & ((care == NYSSPCareSetting.NONE) | (designated & protected))
     )
     housemates = person.household.sum(housemate) - housemate

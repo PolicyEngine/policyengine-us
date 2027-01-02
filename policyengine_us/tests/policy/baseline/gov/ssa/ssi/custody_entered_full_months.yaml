@@ -1,0 +1,581 @@
+# 20 CFR 416.211(a)(1)-(2). January 10 to December 20: the model pays 2 x $994 = $1,988.
+# By law it is $994 + $994 x 12/31 = $1,378.77.
+# The model pays the whole month of release, here and in the cases below. By law
+# only the days from the release on are paid, 12 of 31 for December 20 (20 CFR 416.421).
+- name: Entered full months leave both partial months payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: &interior
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    ssi: &both_ends
+      2026-01: 994.0000
+      2026-02: 0.0000
+      2026-11: 0.0000
+      2026-12: 994.0000
+      2026: 1_988.0000
+
+# With no full months entered, twelve reports exclude 12 x $994.
+- name: Twelve custody reports alone still imply a full year.
+  period: 2026
+  input: &custody
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+  output:
+    ssi: &none
+      2026-01: 0.0000
+      2026-12: 0.0000
+      2026: 0.0000
+
+# The website enters one false for the year, so 0 x $994 is payable. People are
+# named as on the website: a bare vector doesn't show that the entry is yearly.
+- name: A false for the whole year counts as a blank.
+  period: 2026
+  input:
+    people:
+      person: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: false}
+    households:
+      home: {members: [person], state_code: AZ}
+  output:
+    ssi: *none
+
+# Twelve entered full months leave 0 x $994.
+- name: All twelve months are explicitly full.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: true
+  output:
+    ssi: *none
+
+# January through November are full, leaving December alone at 1 x $994.
+- name: Only December is partial.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *interior
+      2026-01: true
+  output:
+    ssi:
+      2026-01: 0.0000
+      2026-11: 0.0000
+      2026-12: 994.0000
+      2026: 994.0000
+
+# February through December are full, leaving January alone at 1 x $994.
+- name: Only January is partial.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *interior
+      2026-12: true
+  output:
+    ssi:
+      2026-01: 994.0000
+      2026-02: 0.0000
+      2026-12: 0.0000
+      2026: 994.0000
+
+# In jail from June 1 to July 1 and for one day in each other month. The entered full
+# month settles the year, so 11 x $994 is payable.
+- name: June entered as the only full month leaves the other eleven payable.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: {2026-06: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-06: 0
+      2026-11: 994
+      2026: 10_934
+
+# In jail from December 20 to January 3 and from January 25 to December 20. January
+# isn't full and isn't entered: 2 x $994.
+- name: Custody in the December before leaves an unentered January payable.
+  period: 2026
+  input:
+    <<: *custody
+    is_incarcerated: {2025-12: true, 2026: true}
+    ssi_in_public_institution_full_month: *interior
+  output:
+    ssi: *both_ends
+
+# One stay from February 10 to November 20 and ten stays of one day give the same
+# entries. They show no full month: 12 x $994.
+- name: Ten months in a row without an answer leave every month payable.
+  period: 2026
+  input: &short
+    state_code: AZ
+    age: 72
+    is_incarcerated: *interior
+  output:
+    ssi:
+      2026-02: 994
+      2026-03: 994
+      2026-10: 994
+      2026-11: 994
+      2026: 11_928
+
+# February 10 to November 20 with its eight full months entered: 4 x $994.
+- name: Eight entered full months of a shorter stay are excluded.
+  period: 2026
+  input:
+    <<: *short
+    ssi_in_public_institution_full_month:
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+  output:
+    ssi:
+      2026-01: 994.0000
+      2026-02: 994.0000
+      2026-03: 0.0000
+      2026-10: 0.0000
+      2026-11: 994.0000
+      2026-12: 994.0000
+      2026: 3_976.0000
+
+# Each household separately receives 2, 0 or 12 payments of $994.
+- name: Only the first household enters full months.
+  period: 2026
+  input:
+    people:
+      partial: &partial
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *interior
+      whole: &whole {age: 72, is_incarcerated: true}
+      free: &free {age: 72}
+    families: &units
+      a: {members: [partial]}
+      b: {members: [whole]}
+      c: {members: [free]}
+    tax_units: *units
+    marital_units: *units
+    spm_units: *units
+    households:
+      a: {members: [partial], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+      c: {members: [free], state_code: AZ}
+  output:
+    ssi:
+      2026-01: [994.0000, 0.0000, 994.0000]
+      2026-12: [994.0000, 0.0000, 994.0000]
+      2026: [1_988.0000, 0.0000, 11_928.0000]
+
+# Reversing the order gives 12, 0 and 2 payments of $994.
+- name: Only the last household enters full months.
+  period: 2026
+  input:
+    people:
+      free: *free
+      whole: *whole
+      partial: *partial
+    families: &reverse
+      a: {members: [free]}
+      b: {members: [whole]}
+      c: {members: [partial]}
+    tax_units: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households:
+      a: {members: [free], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+      c: {members: [partial], state_code: AZ}
+  output:
+    ssi:
+      2026-01: [994.0000, 0.0000, 994.0000]
+      2026-12: [994.0000, 0.0000, 994.0000]
+      2026: [11_928.0000, 0.0000, 1_988.0000]
+
+# January and December pay 2 x $1,029 at the 2027 rate.
+- name: Partial months use the new year's rate.
+  period: 2027
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      2027-02: true
+      2027-03: true
+      2027-04: true
+      2027-05: true
+      2027-06: true
+      2027-07: true
+      2027-08: true
+      2027-09: true
+      2027-10: true
+      2027-11: true
+  output:
+    ssi:
+      2027-01: 1_029.0000
+      2027-02: 0.0000
+      2027-11: 0.0000
+      2027-12: 1_029.0000
+      2027: 2_058.0000
+
+# January and December pay $1,491 / 2 = $745.50 each. The spouse at home gets
+# 10 x $994 more.
+- name: The spouse at home is single only in the ten entered full months.
+  period: 2026
+  input:
+    people:
+      jailed:
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *interior
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [1_491, 11_431]
+
+# 20 CFR 416.211(a) bars only a month "throughout which" somebody is a resident.
+# Twelve stays of one day leave 12 x $994.
+- name: A false answer for each month stands in a year with custody in every month.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: &no_full_month
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+  output:
+    ssi: 11_928
+
+# One short stay in each month from January to November leaves 12 x $994.
+- name: False answers for eleven months stand.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      <<: *interior
+      2026-01: true
+    ssi_in_public_institution_full_month:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+  output:
+    ssi: 11_928
+
+# June is the only full month, so 11 x $994 is payable.
+- name: One full month among eleven false answers bars that month alone.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *no_full_month
+      2026-06: true
+  output:
+    ssi:
+      2026-05: 994
+      2026-06: 0
+      2026-07: 994
+      2026: 10_934
+
+# Ten months stay blank, and custody all year makes them full. 2 x $994.
+- name: False answers for January and December alone leave ten full months.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: {2026-01: false, 2026-12: false}
+  output:
+    ssi: *both_ends
+
+# No month is full, so the couple rate of $1,491 / 2 holds for 12 months each.
+- name: False answers keep a couple together in three months with custody.
+  period: 2026
+  input:
+    people:
+      jailed:
+        age: 72
+        is_incarcerated: {2026-04: true, 2026-05: true, 2026-06: true}
+        ssi_in_public_institution_full_month: {2026-04: false, 2026-05: false, 2026-06: false}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [8_946, 8_946]
+
+# Answers reach only the person they were entered for: 12 x $994 and 0 x $994.
+- name: False answers do not reach the next household, first order.
+  period: 2026
+  input:
+    people:
+      short: &short_stays
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *no_full_month
+      whole: *whole
+    families: &pair
+      a: {members: [short]}
+      b: {members: [whole]}
+    tax_units: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households:
+      a: {members: [short], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+  output:
+    ssi: [11_928, 0]
+
+- name: False answers do not reach the next household, second order.
+  period: 2026
+  input:
+    people:
+      whole: *whole
+      short: *short_stays
+    families: &reversed_pair
+      b: {members: [whole]}
+      a: {members: [short]}
+    tax_units: *reversed_pair
+    marital_units: *reversed_pair
+    spm_units: *reversed_pair
+    households:
+      b: {members: [whole], state_code: AZ}
+      a: {members: [short], state_code: AZ}
+  output:
+    ssi: [0, 11_928]
+
+# The second person has the website's yearly false, which counts as a blank.
+- name: A false for the year stays a blank beside another home's monthly answers.
+  period: 2026
+  input:
+    people:
+      short: *short_stays
+      whole: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: false}
+    families: *pair
+    tax_units: *pair
+    marital_units: *pair
+    spm_units: *pair
+    households:
+      a: {members: [short], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+  output:
+    ssi: [11_928, 0]
+
+# In jail January 20 to February 3 and February 25 to March 5. No month is full, so
+# 12 x $994 is payable.
+- name: Two short stays in three months in a row leave every month payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: &three_months {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+      2026: 11_928
+
+# In jail January 20 to March 5 without a break. February alone is full: 11 x $994.
+# By law March pays 27 of its 31 days.
+- name: An entered full month settles three months in a row.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: *three_months
+    ssi_in_public_institution_full_month: {2026-02: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 0
+      2026-03: 994
+      2026: 10_934
+
+# Five months in a row can still be several short stays: 12 x $994.
+- name: Five months in a row leave every month payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true}
+  output:
+    ssi: 11_928
+
+# One stay from January 20 to June 5 and six short ones give the same entries: 12 x $994.
+- name: Six months in a row without an answer leave every month payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: &six_months {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-05: 994
+      2026-06: 994
+      2026: 11_928
+
+# No month counts as full, so the couple rate of $1,491 / 2 holds for 12 months each.
+- name: Three months in a row without an answer keep a couple together.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: *three_months}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: AZ}
+  output:
+    ssi: [8_946, 8_946]
+
+- name: Three months in a row beside another home's six, first order.
+  period: 2026
+  input:
+    people:
+      three: &three {age: 72, is_incarcerated: *three_months}
+      six: &six {age: 72, is_incarcerated: *six_months}
+    families: &three_six
+      a: {members: [three]}
+      b: {members: [six]}
+    tax_units: *three_six
+    marital_units: *three_six
+    spm_units: *three_six
+    households:
+      a: {members: [three], state_code: AZ}
+      b: {members: [six], state_code: AZ}
+  output:
+    ssi: [11_928, 11_928]
+
+- name: Three months in a row beside another home's six, second order.
+  period: 2026
+  input:
+    people:
+      six: *six
+      three: *three
+    families: &six_three
+      b: {members: [six]}
+      a: {members: [three]}
+    tax_units: *six_three
+    marital_units: *six_three
+    spm_units: *six_three
+    households:
+      b: {members: [six], state_code: AZ}
+      a: {members: [three], state_code: AZ}
+  output:
+    ssi: [11_928, 11_928]
+
+# In jail January 20 to June 5. February through May are full: 8 x $994.
+- name: Six months in a row with four entered full months bar those four.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: *six_months
+    ssi_in_public_institution_full_month: {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true}
+  output:
+    ssi:
+      2026-01: 994
+      2026-02: 0
+      2026-05: 0
+      2026-06: 994
+      2026: 7_952
+
+# In jail January 20 to March 1 and April 20 to June 1. February and May are full, and
+# nobody is in jail for most of March and April: 10 x $994.
+- name: Two stays with both full months entered leave the months between payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: *six_months
+    ssi_in_public_institution_full_month: &two_full {2026-02: true, 2026-05: true}
+  output:
+    ssi:
+      2026-02: 0
+      2026-03: 994
+      2026-04: 994
+      2026-05: 0
+      2026: 9_940
+
+# One month short of a full year, no answer: 12 x $994.
+- name: Eleven months in a row without an answer leave every month payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated:
+      <<: *interior
+      2026-12: true
+  output:
+    ssi:
+      2026-03: 994
+      2026-12: 994
+      2026: 11_928
+
+- name: Two entered full months beside another home's whole year, first order.
+  period: 2026
+  input:
+    people:
+      two: &two {age: 72, is_incarcerated: *six_months, ssi_in_public_institution_full_month: *two_full}
+      whole: *whole
+    families: &two_whole
+      a: {members: [two]}
+      b: {members: [whole]}
+    tax_units: *two_whole
+    marital_units: *two_whole
+    spm_units: *two_whole
+    households:
+      a: {members: [two], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+  output:
+    ssi: [9_940, 0]
+
+- name: Two entered full months beside another home's whole year, second order.
+  period: 2026
+  input:
+    people:
+      whole: *whole
+      two: *two
+    families: &whole_two
+      b: {members: [whole]}
+      a: {members: [two]}
+    tax_units: *whole_two
+    marital_units: *whole_two
+    spm_units: *whole_two
+    households:
+      b: {members: [whole], state_code: AZ}
+      a: {members: [two], state_code: AZ}
+  output:
+    ssi: [0, 9_940]
