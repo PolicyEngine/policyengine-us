@@ -13,8 +13,8 @@ from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region im
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_time_category import (
     category_from_hours,
 )
-from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
-    reports_childcare_charge,
+from policyengine_us.variables.gov.states.me.dhhs.ccap.me_ccap import (
+    reports_own_care,
 )
 
 
@@ -40,7 +40,7 @@ def _outside_care(person, period, entered_category):
         entered_zero |= reported(person, name, year) & (amount == 0)
         shows_care |= amount > 0
     charge = person("pre_subsidy_childcare_expenses", year)
-    shows_care |= reports_childcare_charge(person, year) & (charge > 0)
+    shows_care |= reports_own_care(person, year) & (charge > 0)
     shares = "shares_childcare_bill"
     shows_care |= reported(person, shares, year) & person(shares, year)
     # A sibling can receive care even if too old for assistance.

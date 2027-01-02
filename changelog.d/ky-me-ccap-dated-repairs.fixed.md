@@ -1,0 +1,1 @@
+Correct Kentucky child care assistance for annual wages near the poverty guideline and joint filers claiming a parent and child. Preserve Maine's part-time default for unscheduled siblings beside an entered category, limit itemized assistance to eligible children’s charges, and recognize family bills paid by a parent.

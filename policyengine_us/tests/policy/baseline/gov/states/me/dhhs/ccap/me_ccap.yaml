@@ -405,3 +405,36 @@
     me_ccap:
       2024-07: [1_140.0133, 433.3333, 0.0000]
       2024-08: [1_300.0000, 433.3333, 0.0000]
+
+- name: Cumberland parent paying the family bill beside a preschooler with an individual charge.
+  keywords: [dated_five]
+  period: 2026
+  input: &payer
+    people:
+      p: {<<: *worker, employment_income: 20_000, pre_subsidy_childcare_expenses: 20_000}
+      c: &young {<<: *daily, childcare_hours_per_day: 0, childcare_days_per_week: 0}
+      b: &older {<<: *young, age: 8}
+      q: {<<: *worker, employment_income: 20_000}
+      d: {<<: *young, pre_subsidy_childcare_expenses: 20_000}
+      e: *older
+    tax_units: {a: *one, b: *two}
+    spm_units:
+      a: &parent_bill {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 20_000}
+      b: &child_bill {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 20_000}
+    households:
+      a: *county
+      b: {<<: *county, members: [q, d, e]}
+  output:
+    # The parent pays for care. (225 + 171.76) x 52 exceeds 20,000,
+    # so pay 20,000/12. An individual preschool bill leaves only 225 x 52/12.
+    me_ccap: {2026-01: [1_666.6667, 975.0000]}
+
+- name: Preschooler with an individual charge before the family with a parent billing entry.
+  keywords: [dated_five]
+  period: 2026
+  input:
+    <<: *payer
+    spm_units: {b: *child_bill, a: *parent_bill}
+  output:
+    # Preschool rate x 52/12 and the family bill divided by 12.
+    me_ccap: {2026-01: [975.0000, 1_666.6667]}
