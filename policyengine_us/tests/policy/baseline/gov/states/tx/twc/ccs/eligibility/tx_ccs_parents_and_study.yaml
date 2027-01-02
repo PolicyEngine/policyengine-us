@@ -463,7 +463,7 @@
       a: &bill {members: *group, spm_unit_pre_subsidy_childcare_expenses: 7_200}
     households: {a: &dallas {<<: *home, members: *group}}
   output:
-    # §809.50(a)(1): 40 >= 25. With four members, subtract nine
+    # §809.50(a)(2): 40 >= 25. With four members, subtract nine
     # fees at SMI 108,284 and three at 112,239 using the formula above.
     tx_ccs: 5_713.6453
 
@@ -533,7 +533,7 @@
         tx_ccs_fee_set_at_review: {2026-01: 29.72}
   output:
     # The same entries fit an adoptive grandmother. With no other child
-    # naming her, retain one parent under §809.50(a)(1): 35 >= 25.
+    # naming her, retain one parent under §809.50(a)(2): 35 >= 25.
     # §809.19(a)(2)(B): 6,000 - 12 × 29.72 = 5,643.36.
     tx_ccs: 5_643.3600
 
@@ -543,7 +543,7 @@
     <<: *notice
     people: {<<: *close_ages, worker: {<<: *working, parent_1_id: 2}}
   output:
-    # §809.50(a)(1): 35 >= 25. §809.19(a)(2)(B): 6,000 - 12 × 29.72.
+    # §809.50(a)(2): 35 >= 25. §809.19(a)(2)(B): 6,000 - 12 × 29.72.
     tx_ccs: 5_643.3600
 
 - name: Dallas care days and a possible grandmother twelve years older
@@ -616,7 +616,7 @@
       child: *preschool
     spm_units: {a: {<<: *review, members: *members}}
   output:
-    # With no link to resolve the tie, §809.50(a)(1): 35 >= 25.
+    # With no link to resolve the tie, §809.50(a)(2): 35 >= 25.
     # §809.19(a)(2)(B): 12 × (300 - 29.72).
     tx_ccs: 3_243.3600
 
@@ -629,7 +629,7 @@
       worker: {<<: *sole, weekly_hours_worked: 20}
       other: {<<: *older_adult, weekly_hours_worked: 30, self_employment_income: 1_800}
   output:
-    # §809.50(a)(1): 20 < 25 without a link to the child in care.
+    # §809.50(a)(2): 20 < 25 without a link to the child in care.
     tx_ccs: 0.0000
 
 - name: Dallas count with a ten year gap still identifies a second parent
