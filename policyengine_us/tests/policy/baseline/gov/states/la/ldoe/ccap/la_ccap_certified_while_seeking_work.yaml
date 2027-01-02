@@ -1,0 +1,66 @@
+- name: A parent seeking work reports all four months of paid days for a preschooler attending five days a week
+  period: 2024
+  input: &home
+    people:
+      parent: &parent
+        age: 26
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 0
+      child: &paid
+        <<: &child
+          age: 4
+          tax_unit_role_input: DEPENDENT
+          childcare_hours_per_week: 40
+          childcare_days_per_week: 5
+          pre_subsidy_childcare_expenses: 15_600
+        la_ccap_monthly_days: {2024-06: 9, 2024-07: 22, 2024-08: 22, 2024-09: 10}
+    tax_units: {unit: &members {members: [parent, child]}}
+    spm_units:
+      unit: &certified
+        <<: *members
+        la_ccap_certified_while_seeking_work: {2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true}
+    households: {home: &la {<<: *members, state_code: LA}}
+  # LAC 28:CLXV.509.A.5.e and 515.A. The $15,600 / 12 bill exceeds
+  # 22 x $31.50 each month. (9 + 22 + 22 + 10) x $31.50 = $1,984.50.
+  output:
+    la_ccap: {2024-06: 283.5000, 2024-07: 693.0000, 2024-08: 693.0000, 2024-09: 315.0000, 2024: 1_984.5000}
+
+- name: A five-day schedule estimates July and August when only June and September have paid days
+  period: 2024
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, la_ccap_monthly_days: {2024-06: 9, 2024-09: 10}}
+  # (9 + 2 x 5 x 52 / 12 + 10) x $31.50 = $1,963.50.
+  output:
+    la_ccap: {2024-07: 682.5000, 2024-08: 682.5000, 2024: 1_963.5000}
+
+- name: An uncertified parent seeking work receives no aid
+  period: 2024
+  input:
+    <<: *home
+    people: {parent: *parent, child: *child}
+    spm_units: {unit: *members}
+  output:
+    la_ccap: 0.0000
+
+- name: The certified family comes before an unrelated family without certification
+  period: 2024
+  input:
+    people: {parent: *parent, child: *paid, other: *parent, preschooler: *child}
+    tax_units: {unit: *members, second: &second {members: [other, preschooler]}}
+    spm_units: {unit: *certified, second: *second}
+    households: {home: *la, neighbor: &neighbor {<<: *second, state_code: LA}}
+  output:
+    la_ccap: [1_984.5000, 0.0000]
+
+- name: The certified family comes after an unrelated family without certification
+  period: 2024
+  input:
+    people: {other: *parent, preschooler: *child, parent: *parent, child: *paid}
+    tax_units: {second: *second, unit: *members}
+    spm_units: {second: *second, unit: *certified}
+    households: {neighbor: *neighbor, home: *la}
+  output:
+    la_ccap: [0.0000, 1_984.5000]

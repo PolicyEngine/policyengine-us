@@ -1,4 +1,4 @@
-- name: Case 1, lowest income bracket receives the maximum standard rebate.
+- name: Case 1, lowest income bracket receives the maximum rebate including the supplement.
   period: 2025
   input:
     people:
@@ -16,7 +16,8 @@
         members: [person1]
         state_code: PA
   output:
-    pa_property_tax_or_rent_rebate: 1_000
+    # $2,000 > 15% of $8,550. $1,000 + min($500, $1,000) = $1,500.
+    pa_property_tax_or_rent_rebate: 1_500
 
 - name: Case 2, rebate follows the second income bracket.
   period: 2025
@@ -36,7 +37,8 @@
         members: [person1]
         state_code: PA
   output:
-    pa_property_tax_or_rent_rebate: 770
+    # $2,000 > 15% of $8,551. $770 + min($385, $1,230) = $1,155.
+    pa_property_tax_or_rent_rebate: 1_155
 
 - name: Case 3, rebate follows the top income bracket.
   period: 2025
@@ -153,10 +155,9 @@
   period: 2026
   input:
     people:
-      # Property tax of 1,300 is above every maximum rebate, so the income band
+      # Property tax of 1,300 is above every standard rebate, so the income band
       # decides each result. It is under 15% of each income, so outside
-      # Philadelphia, Pittsburgh and Scranton no supplemental rebate, which the
-      # model leaves out, is due.
+      # Philadelphia, Pittsburgh and Scranton no supplemental rebate is due.
       band_1_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
       band_2_first: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}
       band_2_last: {age: 65, ssi: 0, pa_ssp: 0, real_estate_taxes: 1_300}

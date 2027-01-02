@@ -1,24 +1,1121 @@
 - name: Four exemptions in 2021
   period: 2021
   input:
-    tax_unit_size: 4
-    state_code: NE
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
   output:
+    # Two filers and two dependents eligible for federal credits.
     ne_exemptions: 142 * 4
 
 - name: Two exemptions in 2022
   period: 2022
   input:
-    tax_unit_size: 2
-    state_code: NE
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse], state_code: NE}}
   output:
     ne_exemptions: 146 * 2
 
-- name: Four exemptions in 2026
-  period: 2026
+- name: A household size alone doesn't raise the credit
+  period: 2021
   input:
     tax_unit_size: 4
     state_code: NE
   output:
-    # 2026 Form 1040N-ES, page 6: "Include $176 for each Nebraska personal exemption".
+    # The statute counts filers and the dependents whose federal credit is taken.
+    # One filer and nobody else on the return is 1 x $142, whatever size is entered.
+    ne_exemptions: 142
+
+- name: Four exemptions in 2026
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
+  output:
+    # Form 1040N-ES, page 6. $176 each for two filers and two eligible dependents.
     ne_exemptions: 176 * 4
+
+- name: An unclaimed single filer eligible for a federal dependent credit elsewhere gets no exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        ne_claimable_for_federal_child_or_dependent_credit: true
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 0 eligible filers × $171 under Neb. Rev. Stat. § 77-2716.01(1)(b).
+    ne_exemptions: 0
+
+- name: A claimable filer ineligible for either federal credit keeps the own exemption
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        claimable_as_dependent_on_another_return: true
+        ne_claimable_for_federal_child_or_dependent_credit: false
+    households: {household: {members: [filer], state_code: NE}}
+  output:
+    # 1 eligible filer × $171. Credit-specific eligibility controls the exclusion.
+    ne_exemptions: 171
+
+- name: The general claimability default and dependent-taxpayer rule apply when credit-specific facts are absent
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 20
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      child1: {age: 2, is_tax_unit_dependent: true}
+      child2: {age: 4, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [filer, child1, child2]}}
+    households: {household: {members: [filer, child1, child2], state_code: NE}}
+  output:
+    # 0 eligible filers + 0 federal child or dependent credits outside the filing exception.
+    ne_exemptions: 0
+
+- name: A joint return counts the independent spouse and only the dependent eligible for a federal credit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 80_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      spouse: {age: 24, is_tax_unit_spouse: true}
+      child: {age: 2, is_tax_unit_dependent: true, has_tin: true}
+      older_dependent: {age: 17, is_tax_unit_dependent: true, has_tin: false}
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child, older_dependent]
+        filing_status: JOINT
+    households: {household: {members: [head, spouse, child, older_dependent], state_code: NE}}
+  output:
+    # $171 for the independent spouse + $171 for the child + $0 for the
+    # dependent without a TIN. The filing exception restores the child credit.
+    ne_exemptions: 342
+
+- name: A fully phased-out federal child credit adds no Nebraska exemption
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 1_000_000, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: NE}}
+  output:
+    # Schedule 8812: max($2,200 - 800 × $50, $0) = $0.
+    # Nebraska: (1 filer + 0 dependent credits taken) × $171 = $171.
+    ctc: 0
+    ne_exemptions: 171
+
+- name: A positive CTC entitlement adds no Nebraska exemption if no credit is taken
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 0, is_tax_unit_head: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, child], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {household: {members: [head, child], state_code: NE}}
+  output:
+    # $0 applied CTC + $0 ACTC = $0 taken. One filer × $171 = $171.
+    ctc: 2_200
+    ctc_value: 0
+    ne_exemptions: 171
+
+- name: A claimable filer with no TIN keeps the own Nebraska exemption
+  period: 2025
+  input:
+    age: 20
+    state_code: NE
+    claimable_as_dependent_on_another_return: true
+    has_tin: false
+    ssn_card_type: NONE
+  output:
+    # No TIN means no federal credit elsewhere. One filer × $171 = $171.
+    ne_exemptions: 171
+
+- name: Another return that enters its own size changes nobody else's exemptions
+  period: 2025
+  input:
+    people:
+      parent: &parent {age: 35, employment_income: 50_000, is_tax_unit_head: true}
+      child: &child {age: 8, is_tax_unit_dependent: true}
+      student: &student {age: 20, employment_income: 20_000, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      other: &other {age: 40, employment_income: 30_000, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], tax_unit_size: 1}
+    households: &three_homes
+      family_home: {members: [parent, child], state_code: NE}
+      student_home: {members: [student], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # Family: 1 filer + 1 child whose federal credit is taken = 2 × $171.
+    # Student: the parents can claim a credit, so $0. Other: 1 × $171.
+    ctc_value: [2_200, 0, 0]
+    ne_exemptions: [342, 0, 171]
+
+- name: Another return that enters its number of filers changes nobody else's exemptions
+  period: 2025
+  input:
+    people: &three_returns {parent: *parent, child: *child, student: *student, other: *other}
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], head_spouse_count: 1}
+    households: *three_homes
+  output:
+    # As above. The student's count is 1 - 1 = 0, never below zero.
+    ne_exemptions: [342, 0, 171]
+
+- name: Another return that enters the federal credit it takes changes nobody else's exemptions
+  period: 2025
+  input:
+    people: *three_returns
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], ctc_value: 0}
+    households: *three_homes
+  output:
+    # The family's $2,200 is far below the phase-out, and its tax uses it up.
+    ne_exemptions: [342, 0, 171]
+
+- name: Another return that enters its federal credit before the limit changes nobody else's exemptions
+  period: 2025
+  input:
+    people: *three_returns
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], ctc: 0}
+    households: *three_homes
+  output:
+    ne_exemptions: [342, 0, 171]
+
+- name: Beside a return that enters its federal credit, every dependent counts
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 300_000, is_tax_unit_head: true}
+      child: *child
+      idle: {age: 30, is_tax_unit_head: true}
+      toddler: {age: 2, is_tax_unit_dependent: true}
+      other: *other
+    tax_units:
+      family: {members: [parent, child]}
+      idle_return: {members: [idle, toddler]}
+      other_return: {members: [other], ctc_value: 0}
+    households:
+      family_home: {members: [parent, child], state_code: NE}
+      idle_home: {members: [idle, toddler], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # As on main, everybody in the families counts, 2 × $171 each: Core stores a
+    # credit of 0 for both (policyengine-core#810).
+    # By law $171 each. Family: $2,200 - 100 × $50 < $0. Idle parent: no tax and
+    # no earnings, so nothing of the $2,200 is taken.
+    ne_exemptions: [342, 342, 171]
+
+- name: A head role that another return's entry hides takes nobody's exemption away
+  period: 2025
+  input:
+    # Once one return enters is_tax_unit_head, Core stores false for everybody
+    # who has no entry. These are the stored values.
+    people:
+      parent: {age: 35, employment_income: 50_000, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      child: {age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      student: {age: 20, employment_income: 20_000, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true}
+      other: *other
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other]}
+    households: *three_homes
+  output:
+    ne_exemptions: [342, 0, 171]
+
+- name: A dependent role that another return's entry hides takes nobody's exemption away
+  period: 2025
+  input:
+    # The value that Core stores for a child without an entry of their own.
+    people:
+      parent: *parent
+      child: {age: 8, is_tax_unit_dependent: false}
+      student: *student
+      other: *other
+    tax_units:
+      family: {members: [parent, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other]}
+    households: *three_homes
+  output:
+    ne_exemptions: [342, 0, 171]
+
+- name: Another return that enters its filing status takes no exemption from a couple
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 250_000, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      child: *child
+      other: *other
+    tax_units:
+      family: {members: [head, spouse, child]}
+      other_return: {members: [other], filing_status: SINGLE}
+    households:
+      family_home: {members: [head, spouse, child], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # 2 filers + 1 child, whose credit starts to phase out at $400,000.
+    ne_exemptions: [513, 171]
+
+- name: Another return that enters who can be claimed doesn't hide a claim that is entered
+  period: 2025
+  input:
+    people:
+      student: *student
+      other: {age: 40, employment_income: 30_000, is_tax_unit_head: true, claimable_as_dependent_on_another_return: false}
+    tax_units:
+      student_return: {members: [student]}
+      other_return: {members: [other]}
+    households:
+      student_home: {members: [student], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    ne_exemptions: [0, 171]
+
+- name: A head of household keeps the exemption of a relative without a role
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 50_000}
+      grandmother: {age: 70}
+    tax_units: {family: {members: [parent, grandmother], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {home: {members: [parent, grandmother], state_code: NE}}
+  output:
+    # Nothing says that she isn't the dependent whom the filing status implies:
+    # 1 filer + 1 credit for other dependents = 2 × $171.
+    ne_exemptions: 342
+
+- name: A separate return doesn't count the spouse it lists
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 50_000, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    tax_units: {couple: {members: [filer, spouse], filing_status: SEPARATE}}
+    households: {home: {members: [filer, spouse], state_code: NE}}
+  output:
+    # "plus one for any other return": 1 × $171.
+    ne_exemptions: 171
+
+- name: A joint return that lists one spouse still has two filers
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 50_000, is_tax_unit_head: true}
+    tax_units: {couple: {members: [filer], filing_status: JOINT}}
+    households: {home: {members: [filer], state_code: NE}}
+  output:
+    # "plus two for a married filing jointly return": 2 × $171.
+    ne_exemptions: 342
+
+- name: Through 2017 a dependent of 17 counts as a federal exemption
+  period: 2017
+  input:
+    people:
+      head: &head_80 {age: 45, employment_income: 80_000, is_tax_unit_head: true}
+      spouse: &spouse {age: 43, is_tax_unit_spouse: true}
+      dependent: &teenager {age: 17, is_tax_unit_dependent: true}
+    tax_units: {family: {members: [head, spouse, dependent]}}
+    households: {home: {members: [head, spouse, dependent], state_code: NE}}
+  output:
+    # 2017 Form 1040N, line 4: the federal exemptions, 2 + 1. The federal child
+    # credit ends at 17. 3 × $132.
+    ctc_value: 0
+    exemptions_count: 3
+    ne_exemptions: 396
+
+- name: Through 2017 a child counts after the federal child credit has phased out
+  period: 2017
+  input:
+    people:
+      head: {age: 45, employment_income: 150_000, is_tax_unit_head: true}
+      spouse: *spouse
+      child: *child
+      student: *student
+      other: *other
+    tax_units:
+      family: {members: [head, spouse, child]}
+      student_return: {members: [student]}
+      other_return: {members: [other], head_spouse_count: 1, ctc_value: 0}
+    households:
+      family_home: {members: [head, spouse, child], state_code: NE}
+      student_home: {members: [student], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # $1,000 - 40 × $50 < $0, and the federal return still has 3 exemptions.
+    # 3 × $132. The student can be claimed elsewhere and has no federal exemption.
+    ne_exemptions: [396, 0, 132]
+
+- name: The first year of the federal exemption count in the model
+  period: 2015
+  input:
+    people: {head: *head_80, spouse: *spouse, dependent: *teenager}
+    tax_units: {family: {members: [head, spouse, dependent]}}
+    households: {home: {members: [head, spouse, dependent], state_code: NE}}
+  output:
+    # 3 × $130.
+    ne_exemptions: 390
+
+- name: From 2018 a dependent of 17 counts through the credit for other dependents
+  period: 2018
+  input:
+    people: {head: *head_80, spouse: *spouse, dependent: *teenager}
+    tax_units: {family: {members: [head, spouse, dependent]}}
+    households: {home: {members: [head, spouse, dependent], state_code: NE}}
+  output:
+    # 2 filers + 1 credit of $500 = 3 × $134.
+    ctc_value: 500
+    ne_exemptions: 402
+
+- name: Another return that enters its refundable credit changes nobody else's exemptions
+  period: 2025
+  input:
+    people:
+      parent: {age: 46, employment_income: 3_000, is_tax_unit_head: true}
+      child: *child
+      other: *other
+    tax_units:
+      family: {members: [parent, child]}
+      other_return: {members: [other], refundable_ctc: 0}
+    households:
+      family_home: {members: [parent, child], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # No federal tax, but 15% × ($3,000 - $2,500) = $75 is refundable: 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Another return that enters that it isn't married takes no exemption from a couple
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 409_000, is_tax_unit_head: true}
+      spouse: *spouse
+      dependent: *teenager
+      other: *other
+    tax_units:
+      family: {members: [head, spouse, dependent]}
+      other_return: {members: [other], tax_unit_married: false}
+    households:
+      family_home: {members: [head, spouse, dependent], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # On a joint return $500 - 9 × $50 = $50 is left: 3 × $171.
+    ne_exemptions: [513, 171]
+
+- name: A return on its own that enters a federal credit of 0 has one credit
+  period: 2025
+  input:
+    people: {parent: *parent, child: *child}
+    tax_units: {family: {members: [parent, child], ctc_value: 0}}
+    households: {home: {members: [parent, child], state_code: NE}}
+  output:
+    # "plus the number of credits taken": 1 filer + no credit taken = 1 × $171.
+    ne_exemptions: 171
+
+- name: Through 2017 another return that enters its size or its exemptions changes nobody else's
+  period: 2017
+  input:
+    people:
+      head: *head_80
+      spouse: *spouse
+      dependent: *teenager
+      mother: {age: 21, employment_income: 20_000, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      other: *other
+    tax_units:
+      family: {members: [head, spouse, dependent]}
+      young_family: {members: [mother, baby]}
+      other_return: {members: [other], tax_unit_size: 1, exemptions_count: 1}
+    households:
+      family_home: {members: [head, spouse, dependent], state_code: NE}
+      young_home: {members: [mother, baby], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # 3 × $132. A claimable filer has no federal exemption and no dependents
+    # (26 U.S.C. 151(d)(2), 152(b)(1)): $0. The other return: 1 × $132.
+    ne_exemptions: [396, 0, 132]
+
+- name: Through 2017 a boarder who can't be claimed is no exemption beside a return that enters its size
+  period: 2017
+  input:
+    people:
+      parent: {age: 46, employment_income: 80_000, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      child: *child
+      boarder: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false}
+      other: *other
+    tax_units:
+      family: {members: [parent, child, boarder]}
+      other_return: {members: [other], tax_unit_size: 1, exemptions_count: 1}
+    households:
+      family_home: {members: [parent, child, boarder], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # An unrelated person counts only after living with the filer all year
+    # (26 U.S.C. 152(d)(2)(H)): 2 × $132. The other return: 1 × $132.
+    ne_exemptions: [264, 132]
+
+- name: Joint filers under repeal alone in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_0
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+    tax_units:
+      family: {members: [filer, partner]}
+    households:
+      home: {members: [filer, partner], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171.
+    ne_exemptions: 342
+
+- name: Joint filers under repeal before a return entering tax_unit_is_joint in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_1
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [filer, partner]}
+      neighbor_return: {members: [neighbor], tax_unit_is_joint: false}
+    households:
+      home: {members: [filer, partner], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: Joint filers under repeal after a return entering tax_unit_is_joint in 2025
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: &ne0_2
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      neighbor: {age: 36}
+      filer: {age: 40, employment_income: 50_000}
+      partner: {age: 38}
+    tax_units:
+      neighbor_return: {members: [neighbor], tax_unit_is_joint: false}
+      family: {members: [filer, partner]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, partner], state_code: NE}
+  output:
+    # Two joint filers survive repeal: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: Joint filers under repeal alone in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_0
+  output:
+    # Two joint filers survive repeal: 2 × $176.
+    ne_exemptions: 352
+
+- name: Joint filers under repeal before a return entering tax_unit_is_joint in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_1
+  output:
+    # Two joint filers survive repeal: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: Joint filers under repeal after a return entering tax_unit_is_joint in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input: *ne0_2
+  output:
+    # Two joint filers survive repeal: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent with a refundable child credit alone in 2025
+  period: 2025
+  input: &ne1_0
+    people:
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [filer, child]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171.
+    ne_exemptions: 342
+
+- name: A parent with a refundable child credit before a return entering is_tax_unit_head_or_spouse in 2025
+  period: 2025
+  input: &ne1_1
+    people:
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+      neighbor: {age: 36, is_tax_unit_head_or_spouse: true}
+    tax_units:
+      family: {members: [filer, child]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent with a refundable child credit after a return entering is_tax_unit_head_or_spouse in 2025
+  period: 2025
+  input: &ne1_2
+    people:
+      neighbor: {age: 36, is_tax_unit_head_or_spouse: true}
+      filer: {age: 40, employment_income: 3_000}
+      child: {age: 4}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, child]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent with a refundable child credit alone in 2026
+  period: 2026
+  input: *ne1_0
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176.
+    ne_exemptions: 352
+
+- name: A parent with a refundable child credit before a return entering is_tax_unit_head_or_spouse in 2026
+  period: 2026
+  input: *ne1_1
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent with a refundable child credit after a return entering is_tax_unit_head_or_spouse in 2026
+  period: 2026
+  input: *ne1_2
+  output:
+    # 15% × ($3,000 − $2,500) = $75 refundable, so filer and child count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent supporting a mother aged 70 alone in 2025
+  period: 2025
+  input: &ne2_0
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      family: {members: [filer, mother]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171.
+    ne_exemptions: 342
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_head in 2025
+  period: 2025
+  input: &ne2_1
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_head in 2025
+  period: 2025
+  input: &ne2_2
+    people:
+      neighbor: {age: 36, is_tax_unit_head: true}
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, mother]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent supporting a mother aged 70 alone in 2026
+  period: 2026
+  input: *ne2_0
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176.
+    ne_exemptions: 352
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_head in 2026
+  period: 2026
+  input: *ne2_1
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_head in 2026
+  period: 2026
+  input: *ne2_2
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_spouse in 2025
+  period: 2025
+  input: &ne3_1
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer, mother]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, mother], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_spouse in 2025
+  period: 2025
+  input: &ne3_2
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 50_000}
+      mother: {age: 70}
+    tax_units:
+      neighbor_return: {members: [neighbor]}
+      family: {members: [filer, mother]}
+    households:
+      neighbor_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, mother], state_code: NE}
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $171. Neighbor: 1 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent supporting a mother aged 70 before a return entering is_tax_unit_spouse in 2026
+  period: 2026
+  input: *ne3_1
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [352, 176]
+
+- name: A parent supporting a mother aged 70 after a return entering is_tax_unit_spouse in 2026
+  period: 2026
+  input: *ne3_2
+  output:
+    # Tax on $50,000 covers the $500 other dependent credit, so both count: 2 × $176. Neighbor: 1 × $176.
+    ne_exemptions: [176, 352]
+
+- name: Fully refundable child credit without earnings alone
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    ne_exemptions: 284
+
+- name: Fully refundable child credit without earnings before a return entering ctc
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering ctc
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Fully refundable child credit without earnings before a return entering ctc_value
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], ctc_value: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering ctc_value
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc_value: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Fully refundable child credit without earnings before a return entering refundable_ctc
+  period: 2021
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], refundable_ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [284, 142]
+
+- name: Fully refundable child credit without earnings after a return entering refundable_ctc
+  period: 2021
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], refundable_ctc: 0}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # The $3,000 child credit needs no tax or earnings. Two credits of $142.
+    # The single neighbor gets one credit of $142.
+    ne_exemptions: [142, 284]
+
+- name: Section 911 exclusion with no tax liability alone
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # $10,000 less $4,000 leaves no taxable income after deductions.
+    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
+    ne_exemptions: 171
+
+- name: Section 911 exclusion with no tax liability before a return entering ctc
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering ctc
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
+
+- name: Section 911 exclusion with no tax liability before a return entering ctc_value
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], ctc_value: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering ctc_value
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], ctc_value: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
+
+- name: Section 911 exclusion with no tax liability before a return entering refundable_ctc
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+      neighbor: {age: 36}
+    tax_units:
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+      other: {members: [neighbor], refundable_ctc: 0}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
+
+- name: Section 911 exclusion with no tax liability after a return entering refundable_ctc
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36}
+      parent: {age: 40, employment_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], refundable_ctc: 0}
+      family: {members: [parent, child], foreign_earned_income_exclusion: 4_000}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
+
+- name: Joint filer listing a child and omitting the spouse alone
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+    tax_units:
+      family: {members: [filer, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    ne_exemptions: 513
+    ne_income_tax_before_refundable_credits: 1825.11
+
+- name: Joint filer listing a child and omitting the spouse before a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer, child], filing_status: JOINT}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [513, 171]
+    ne_income_tax_before_refundable_credits: [1825.11, 0]
+
+- name: Joint filer listing a child and omitting the spouse after a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 80_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [filer, child], filing_status: JOINT}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer, child], state_code: NE}
+  output:
+    # Two filers plus one child × $171. On $80,000 less $17,200, tax is
+    # 2.46% × $8,040 + 3.51% × $40,210 + 5.01% × $14,550 − $513.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 513]
+    ne_income_tax_before_refundable_credits: [0, 1825.11]
+
+- name: Joint filer omitting the spouse without children alone
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+    tax_units:
+      family: {members: [filer], filing_status: JOINT}
+    households:
+      home: {members: [filer], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    ne_exemptions: 342
+
+- name: Joint filer omitting the spouse without children before a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 80_000}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [filer], filing_status: JOINT}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [filer], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [342, 171]
+
+- name: Joint filer omitting the spouse without children after a return entering is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+      filer: {age: 40, employment_income: 80_000}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [filer], filing_status: JOINT}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [filer], state_code: NE}
+  output:
+    # Two filers × $171, even though only one is listed.
+    # The single neighbor gets one credit of $171.
+    ne_exemptions: [171, 342]

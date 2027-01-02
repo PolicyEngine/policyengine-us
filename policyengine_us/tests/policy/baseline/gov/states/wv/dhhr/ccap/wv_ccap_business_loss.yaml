@@ -1,0 +1,169 @@
+# From December 2026 §4.3.7 counts losses as zero. Appendix A sets a $3,151 limit
+# for two. Tier II center cost is min(8,520 / 12, 20 x 38) = $710.
+- name: A business loss stops bringing high wages into eligibility in December.
+  period: 2026
+  input: &home
+    people:
+      mother: &business
+        person_id: 1
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 42_000
+        self_employment_income: -12_000
+      child: &child
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units: &unit {one: {members: [mother, child]}}
+    spm_units: *unit
+    households: {one: {members: [mother, child], state_code: WV}}
+  # (42,000 - 12,000) / 12 = 2,500, then 42,000 / 12 = 3,500 > 3,151.
+  # 11 x (710 - 20 x 7.25) + 0 = 6,215.
+  output: &high_award
+    wv_ccap: {2026-11: 565.0000, 2026-12: 0.0000, 2026: 6_215.0000}
+
+- name: A business loss stops lowering the fee on moderate wages in December.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &moderate {<<: *business, employment_income: 30_000}
+      child: *child
+  # (30,000 - 12,000) / 12 = 1,500, then 30,000 / 12 = 2,500.
+  # 11 x (710 - 20 x 4.25) + (710 - 20 x 7.25) = 7,440.
+  output: &moderate_award
+    wv_ccap: {2026-11: 625.0000, 2026-12: 565.0000, 2026: 7_440.0000}
+
+- name: A farm loss stops bringing high wages into eligibility in December.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &farm {<<: *business, self_employment_income: 0, farm_operations_income: -12_000}
+      child: *child
+  # §5.2.3 then §4.3.7 give the same 11 x 565 + 0 as for a business.
+  output: *high_award
+
+- name: A farm loss stops lowering the fee on moderate wages in December.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &small_farm {<<: *farm, employment_income: 30_000}
+      child: *child
+  # §5.2.3 then §4.3.7 give the same 11 x 625 + 565 as for a business.
+  output: *moderate_award
+
+- name: Business and farm profits both count at the limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &profit {<<: *moderate, self_employment_income: 6_000, farm_operations_income: 1_812}
+      child: *child
+  # (30,000 + 6,000 + 1,812) / 12 = 3,151. (710 - 20 x 9.25) x 12.
+  output:
+    wv_ccap: {2026-11: 525.0000, 2026-12: 525.0000, 2026: 6_300.0000}
+
+- name: In December a farm loss leaves income one dollar above the monthly limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *small_farm, self_employment_income: 7_824}
+      child: *child
+  # (30,000 + 7,824 - 12,000) / 12 = 2,152, then 3,152 > 3,151.
+  # 11 x (710 - 20 x 6.25) + 0 = 6,435.
+  output:
+    wv_ccap: {2026-11: 585.0000, 2026-12: 0.0000, 2026: 6_435.0000}
+
+- name: Business and farm losses retain their earlier treatment in 2025.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      mother: {<<: *business, farm_operations_income: -6_000}
+      child: *child
+  # (42,000 - 12,000 - 6,000) / 12 = 2,000. 12 x (710 - 20 x 5.75).
+  output:
+    wv_ccap_countable_income: {2025-11: 2_000.0000, 2025-12: 2_000.0000}
+    wv_ccap: {2025-11: 595.0000, 2025-12: 595.0000, 2025: 7_140.0000}
+
+- name: Business and farm losses beside an unrelated profitable family.
+  period: 2026
+  input: &batch
+    people: {a: *business, b: *child, c: *moderate, d: *child, e: *profit, f: *child, g: *farm, h: *child, i: *small_farm, j: *child}
+    tax_units: &units
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+    spm_units: *units
+    households:
+      one: {members: [a, b], state_code: WV}
+      two: {members: [c, d], state_code: WV}
+      three: {members: [e, f], state_code: WV}
+      four: {members: [g, h], state_code: WV}
+      five: {members: [i, j], state_code: WV}
+  # As above, 11 x 565, 11 x 625 + 565 and 12 x 525 for the profit case.
+  output:
+    wv_ccap:
+      2026-11: [565.0000, 625.0000, 525.0000, 565.0000, 625.0000]
+      2026-12: [0.0000, 565.0000, 525.0000, 0.0000, 565.0000]
+      2026: [6_215.0000, 7_440.0000, 6_300.0000, 6_215.0000, 7_440.0000]
+
+- name: The same five families in reverse order retain their separate awards.
+  period: 2026
+  input:
+    <<: *batch
+    people: {a: *small_farm, b: *child, c: *farm, d: *child, e: *profit, f: *child, g: *moderate, h: *child, i: *business, j: *child}
+  # Reverse the same 11 x November + December awards.
+  output:
+    wv_ccap:
+      2026-11: [625.0000, 565.0000, 525.0000, 625.0000, 565.0000]
+      2026-12: [565.0000, 0.0000, 525.0000, 565.0000, 0.0000]
+      2026: [7_440.0000, 6_215.0000, 6_300.0000, 7_440.0000, 6_215.0000]
+
+- name: From December 2026 both losses stop offsetting the same wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *business, farm_operations_income: -6_000}
+      child: *child
+  # §§5.2.2–3 give (42,000 - 12,000 - 6,000) / 12 = 2,000.
+  # §4.3.7 leaves 3,500 > 3,151. 11 x (710 - 20 x 5.75) + 0 = 6,545.
+  output:
+    wv_ccap_countable_income: {2026-11: 2_000.0000, 2026-12: 3_500.0000}
+    wv_ccap: {2026-11: 595.0000, 2026-12: 0.0000, 2026: 6_545.0000}
+
+- name: From December 2026 wages set the fee after a loss larger than wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *business, employment_income: 13_200, self_employment_income: -17_400}
+      child: {<<: *child, pre_subsidy_childcare_expenses: 7_920}
+  # (13,200 - 17,400) / 12 = -350. The 7% cap cannot make the fee negative.
+  # In December 13,200 / 12 = 1,100. Fee = 20 x 3. Aid = 11 x 660 + 600.
+  output:
+    wv_ccap_countable_income: {2026-11: -350.0000, 2026-12: 1_100.0000}
+    wv_ccap_copay: {2026-11: 0.0000, 2026-12: 60.0000}
+    wv_ccap: {2026-11: 660.0000, 2026-12: 600.0000, 2026: 7_860.0000}
+
+- name: The fee is zero around zero income before December 2026.
+  period: 2025-11
+  input:
+    state_code: [WV, WV, WV]
+    wv_ccap_countable_income: [-0.01, 0, 0.01]
+    wv_ccap_family_size: [2, 2, 2]
+    wv_ccap_fpg: [1703.33, 1703.33, 1703.33]
+  # Appendix A's first row charges zero. The 7% cap cannot reduce that fee.
+  output:
+    wv_ccap_copay: [0.0000, 0.0000, 0.0000]

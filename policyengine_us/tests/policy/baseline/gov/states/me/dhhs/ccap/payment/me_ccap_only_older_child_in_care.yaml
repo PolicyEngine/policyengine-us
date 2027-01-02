@@ -1,0 +1,335 @@
+- name: Only the ineligible teenager receives care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: {2026: 30}
+        employment_income: {2026: 20_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      teen: &teen
+        age: {2026: 13}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+      child: &zero
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: &members [parent, teen, child]
+    spm_units:
+      unit: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 20_000}
+    households:
+      household: &maine
+        members: *members
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output:
+    # Chapter 6 §§4.C and 6.A.1.a exclude the teenager by age and the child without care.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+    # min(20,000, 0 x 52) / 12 = 0.
+    me_ccap: 0.0000
+
+- name: The younger child's hours and days are blank.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &blank
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+  output: &part_time
+    # Only the younger child qualifies at the Region 1 school-age part-time rate.
+    me_ccap_market_rate: [0.0000, 0.0000, 171.7600]
+
+- name: Both children have zero hours and days.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: {<<: *zero, age: {2026: 13}}
+  # Nobody has hours, so the younger child keeps $171.76.
+  output: *part_time
+
+- name: Attendance confirms the younger child's care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *zero, childcare_attending_days_per_month: {2026: 1}}
+  # One day of attendance preserves the $171.76 part-time rate.
+  output: *part_time
+
+- name: The younger child shares the bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *zero, shares_childcare_bill: {2026: true}}
+  # Sharing the bill preserves the $171.76 part-time rate.
+  output: *part_time
+
+- name: The younger child has a separate charge despite zero hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *zero, pre_subsidy_childcare_expenses: {2026: 10_000}}
+  # A positive charge preserves the $171.76 part-time rate.
+  output: *part_time
+
+- name: The older child is still eligible at twelve.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: {<<: *teen, age: {2026: 12}}
+  output:
+    # 8 x 5 = 40 hours gives the Region 1 school-age full-time rate, plus zero for the sibling.
+    me_ccap_market_rate: [0.0000, 214.0000, 0.0000]
+
+- name: November 2019 precedes the first full month of the rule.
+  period: 2019-11
+  absolute_error_margin: 0.001
+  input: &old_home
+    <<: *home
+    people:
+      parent:
+        age: {2019: 30}
+        employment_income: {2019: 20_000}
+        weekly_hours_worked_before_lsr: {2019: 40}
+      teen:
+        age: {2019: 13}
+        is_tax_unit_dependent: {2019: true}
+        immigration_status: {2019: CITIZEN}
+        childcare_hours_per_day: {2019: 8}
+        childcare_days_per_week: {2019: 5}
+      child:
+        age: {2019: 8}
+        is_tax_unit_dependent: {2019: true}
+        immigration_status: {2019: CITIZEN}
+        childcare_hours_per_day: {2019: 0}
+        childcare_days_per_week: {2019: 0}
+    spm_units:
+      unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 20_000}
+    households:
+      household:
+        members: *members
+        state_code: {2019: ME}
+        county_str: {2019: CUMBERLAND_COUNTY_ME}
+  output:
+    # Preserve the Cumberland school-age quarter-time rate, 180 / 4 = 45.
+    me_ccap_market_rate: [0.0000, 0.0000, 45.0000]
+
+- name: December 2019 is the first full month of the rule.
+  period: 2019-12
+  absolute_error_margin: 0.001
+  input: *old_home
+  output:
+    # Section 5.A excludes the child without care, leaving 45 - 45 = 0.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+
+- name: A second home has two children with blank hours and days.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      p1: *parent
+      a1: *teen
+      b1: *zero
+      p2: *parent
+      a2: &older_blank {<<: *blank, age: {2026: 12}}
+      b2: *blank
+    tax_units:
+      t1: {members: &first [p1, a1, b1]}
+      t2: {members: &second [p2, a2, b2]}
+    spm_units:
+      s1: {<<: *unit, members: *first}
+      s2: {<<: *unit, members: *second}
+    households:
+      h1: {<<: *maine, members: *first}
+      h2: {<<: *maine, members: *second}
+  output:
+    # No payable care in the first home. Both blank children keep $171.76 each.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000, 0.0000, 171.7600, 171.7600]
+
+- name: The home with two blank children comes first.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      p1: *parent
+      a1: *older_blank
+      b1: *blank
+      p2: *parent
+      a2: *teen
+      b2: *zero
+  output:
+    # The first home keeps 2 x $171.76. The second has no payable care.
+    me_ccap_market_rate: [0.0000, 171.7600, 171.7600, 0.0000, 0.0000, 0.0000]
+
+- name: Zero days with both hours fields blank still indicates no care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *blank, childcare_days_per_week: {2026: 0}}
+  output:
+    # The teenager is too old and zero days excludes the younger child under §6.A.1.a.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+
+# Sections 4.C and 6.A.1.a: the 13-year-old is too old, the 8-year-old
+# receives no care. The other home has two full-time schoolchildren.
+# Region 1: min(20,000, 2 x 214 x 52) / 12 = 1,666.6667 with no fee.
+- name: Only the teenager has weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &weekly {<<: *blank, age: {2026: 13}, childcare_hours_per_week: {2026: 40}}
+  output: &none
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+    me_ccap: 0.0000
+
+- name: Only the teenager has a bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &billed
+        <<: *blank
+        age: {2026: 13}
+        pre_subsidy_childcare_expenses: {2026: 20_000}
+  output: *none
+
+- name: Only the teenager has a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &category
+        <<: *blank
+        age: {2026: 13}
+        me_ccap_time_category: {2026-06: FULL_TIME}
+  output: *none
+
+- name: Only the teenager has hours, a bill and a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: &all {<<: [*weekly, *billed, *category]}
+  output: *none
+
+- name: Teenager with weekly hours first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: &teen_first
+      p1: *parent
+      a1: *weekly
+      b1: *zero
+      p2: *parent
+      a2: &twelve {<<: *teen, age: {2026: 12}}
+      b2: &eight {<<: *teen, age: {2026: 8}}
+  output: &first_unpaid
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000, 0.0000, 214.0000, 214.0000]
+    me_ccap: [0.0000, 1_666.6667]
+
+- name: Two children in care first, then a teenager with weekly hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: &teen_last
+      p1: *parent
+      a1: *twelve
+      b1: *eight
+      p2: *parent
+      a2: *weekly
+      b2: *zero
+  output: &last_unpaid
+    me_ccap_market_rate: [0.0000, 214.0000, 214.0000, 0.0000, 0.0000, 0.0000]
+    me_ccap: [1_666.6667, 0.0000]
+
+- name: Teenager with a bill first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *billed}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with a bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *billed}
+  output: *last_unpaid
+
+- name: Teenager with a time category first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *category}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with a time category.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *category}
+  output: *last_unpaid
+
+- name: Teenager with all three entries first, then two children in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_first, a1: *all}
+  output: *first_unpaid
+
+- name: Two children in care first, then a teenager with all three entries.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *teen_last, a2: *all}
+  output: *last_unpaid

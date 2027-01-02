@@ -12,7 +12,7 @@ make test-yaml-structural                            # contrib-reform YAML tests
 # The YAML suites are sharded; there is no single test-yaml-no-structural
 # target. Examples (see the Makefile for all shards):
 make test-yaml-no-structural-states                  # baseline state YAML tests
-make test-yaml-no-structural-other-irs               # other shards: household, ssa-usda, rest-a, rest-b, hhs, ...
+make test-yaml-no-structural-other-irs               # other groups: household, ssa-usda, rest, ...
 uv run policyengine-core test policyengine_us/tests/path/to/test.yaml -c policyengine_us
 uv run pytest policyengine_us/tests/path/to/test_file.py::test_name -v
 ```

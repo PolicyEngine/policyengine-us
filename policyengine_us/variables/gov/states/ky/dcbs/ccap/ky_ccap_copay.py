@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
     care_family_size,
     family_care_days,
     family_total,
+    protection_marks,
 )
 
 
@@ -111,9 +112,7 @@ class ky_ccap_copay(Variable):
         # copayment for a child participating in CCAP through a child
         # protective services authorization (Protection and Permanency).
         person = spm_unit.members
-        marked = person("is_in_foster_care", period) | person(
-            "receives_or_needs_protective_services", period.this_year
-        )
+        marked = protection_marks(person, period)
         is_protection_permanency = family_total(spm_unit, period, marked) > 0
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(

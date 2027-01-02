@@ -1,12 +1,11 @@
-description: Qualifying non-Marketplace health coverage sources reported at interview.
+description: Health coverage sources other than a Marketplace plan that count as qualifying coverage for the premium tax credit.
 values:
   2014-01-01:
     - has_esi
     - medicaid_enrolled
     - receives_medicaid
-    - has_medicaid_health_coverage_at_interview
-    - has_chip_health_coverage_at_interview
     - is_chip_eligible
+    - receives_chip
     - medicare_enrolled
     - has_other_means_tested_health_coverage_at_interview
     - has_tricare_health_coverage_at_interview

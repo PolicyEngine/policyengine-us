@@ -1,0 +1,48 @@
+- name: Idaho deducts the full loss before credits
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    employment_income: 50_000
+    id_net_operating_loss_carryforward: 10_000
+  output:
+    id_net_operating_loss_deduction: 10_000.0000
+    # (50,000 - 15,750 - 10,000 - 4,811) * 5.3%, then +10 -155.
+    id_income_tax_before_refundable_credits: 1_030.2670
+    id_income_tax: 885.2670
+
+- name: Idaho combines spouses after excluding negatives and a dependent's loss
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        id_net_operating_loss_carryforward: -500
+      spouse:
+        age: 40
+        id_net_operating_loss_carryforward: 8_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        id_net_operating_loss_carryforward: 20_000
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        id_taxable_income: 9_000
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: ID
+  output:
+    id_net_operating_loss_deduction: 8_000.0000
+
+- name: Idaho allows all taxable income without a percentage cap
+  period: 2025
+  input:
+    state_code: ID
+    age: 40
+    employment_income: 50_000
+    id_net_operating_loss_carryforward: 60_000
+  output:
+    id_net_operating_loss_deduction: 34_250.0000
+    id_taxable_income: 0.0000

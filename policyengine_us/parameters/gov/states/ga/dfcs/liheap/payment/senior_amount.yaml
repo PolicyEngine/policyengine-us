@@ -1,7 +1,9 @@
 description: Georgia pays households with a senior this amount for each heating or cooling benefit under the Low Income Home Energy Assistance Program.
 # The FY2024 matrix removed this vulnerable population category.
 values:
-  2020-10-01: 400
+  # Federal LIHEAP tables, FY2015-19: heating maximum, no cooling.
+  2014-10-01: 350
+  2019-10-01: 400
   2021-10-01: 500
   2023-10-01: 0
 metadata:

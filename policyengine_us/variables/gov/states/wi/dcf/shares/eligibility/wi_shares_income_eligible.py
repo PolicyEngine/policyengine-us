@@ -32,7 +32,9 @@ class wi_shares_income_eligible(Variable):
             state_code = spm_unit.household("state_code_str", year)
             group_smi = smi(size, state_code, year, parameters) / MONTHS_IN_YEAR
             monthly_smi = where(outside > 0, group_smi, monthly_smi)
-        initial_limit = monthly_fpg * p.initial_fpg_rate
-        ongoing_limit = monthly_smi * p.ongoing_smi_rate
+        # Sections 6.1.1 and 6.1.2 publish whole-dollar monthly limits.
+        # Keep the family's income unrounded for the inclusive comparison.
+        initial_limit = np.floor(monthly_fpg * p.initial_fpg_rate + 0.5)
+        ongoing_limit = np.floor(monthly_smi * p.ongoing_smi_rate + 0.5)
         income_limit = where(enrolled, ongoing_limit, initial_limit)
         return countable_income <= income_limit

@@ -18,4 +18,5 @@ class ky_taxable_income_joint(Variable):
         total_agi = is_head * person.tax_unit.sum(ky_agi)
         deductions = add(person.tax_unit, period, ["ky_deductions_joint"])
 
-        return max_(0, total_agi - deductions)
+        loss = person("ky_net_operating_loss_deduction_joint", period)
+        return max_(0, total_agi - deductions - loss)

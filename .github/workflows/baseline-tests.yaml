@@ -19,28 +19,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # One state per batch subprocess, over four runners. The job's
+          # Balance state batches by time across five runners. The job's
           # POLICYENGINE_BATCH_WORKERS overrides --workers 1, and runner memory
           # decides whether two run at once. The former NY/OH/OK process peaked
           # at 15.1 GB (run 36930199045).
           - group: states-shard-1
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 1/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 1/5
           - group: states-shard-2
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 2/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 2/5
           - group: states-shard-3
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 3/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 3/5
           - group: states-shard-4
-            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 4/4
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 4/5
+          - group: states-shard-5
+            cmd: python policyengine_us/tests/test_batched.py policyengine_us/tests/policy/baseline/gov/states --mode per-subdir --workers 1 --shard 5/5
           - group: irs
             cmd: make test-yaml-no-structural-other-irs
           - group: household
             cmd: make test-yaml-no-structural-other-household
           - group: ssa-usda
             cmd: make test-yaml-no-structural-other-ssa-usda
-          - group: rest-a
-            cmd: make test-yaml-no-structural-other-rest-a
-          - group: rest-b
-            cmd: make test-yaml-no-structural-other-rest-b
+          - group: rest
+            cmd: make test-yaml-no-structural-other-rest
           - group: contrib-hhs
             cmd: make test-yaml-contrib-hhs
           - group: reform

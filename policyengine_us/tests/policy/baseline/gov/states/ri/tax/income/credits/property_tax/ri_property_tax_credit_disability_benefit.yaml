@@ -1,0 +1,925 @@
+- name: Disabled renter under 65 with wages alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 20% of $12,000 - 6% of $20,000 = $1,200 before the cap.
+    # No disability benefit under 44-33-3(2), so no credit.
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled homeowner under 65 with wages alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 0
+    real_estate_taxes: 1_500
+  output:
+    # $1,500 - 6% of $20,000 = $300, excluded by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled renter receiving Social Security disability benefits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 5_000
+    social_security_disability: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # min(20% of $12,000 - 6% of ($5,000 + $15,000), $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Social Security disability benefit establishes disability without a flag
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    employment_income: 5_000
+    social_security_disability: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 44-33-3(2) applies. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Early retirement payments do not establish disability
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 63
+    is_disabled: true
+    employment_income: 5_000
+    social_security_retirement: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # $2,400 - 6% of $20,000 = $1,200, excluded by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Disabled survivor retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 55
+    is_disabled: true
+    employment_income: 5_000
+    social_security_survivors: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # The payment may be for disability. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disabled renter reporting only a Social Security total retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 63
+    is_disabled: true
+    employment_income: 5_000
+    social_security: 15_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # Benefit type unknown. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disabled SSI recipient retains relief
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    ssi: 6_000
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # Preserve SSI treatment. min($2,400 - 3% of $6,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: At 64 the disability flag alone is insufficient
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 64
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # $2,400 - 6% of $20,000 = $1,200, but neither test in 44-33-3 is met.
+    ri_property_tax_credit: 0.0000
+
+- name: At 65 age alone qualifies the renter
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 65
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # 44-33-3(1) applies. min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: The spouse with the disability payment qualifies the joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 50
+        is_tax_unit_head: true
+        is_disabled: true
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      spouse:
+        age: 48
+        is_tax_unit_spouse: true
+        social_security_disability: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: RI
+  output:
+    # Two people. min($2,400 - 5% of $12,000, $695) = $695.
+    ri_property_tax_credit: 695.0000
+
+- name: Disability benefit required in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 50
+    is_disabled: true
+    employment_income: 20_000
+    ssi: 0
+    ri_ssp: 0
+    rent: 12_000
+  output:
+    # min($2,400 - 6% of $20,000, $415) = $415 before exclusion by 44-33-3(2).
+    ri_property_tax_credit: 0.0000
+
+- name: Only the second household receives a disability benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      recipient:
+        age: 50
+        is_disabled: true
+        employment_income: 5_000
+        social_security_disability: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [recipient]}
+    households:
+      first: {members: [worker], state_code: RI}
+      second: {members: [recipient], state_code: RI}
+  output:
+    # Only the recipient gets min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: [0.0000, 695.0000]
+
+- name: Only the first household receives a disability benefit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient:
+        age: 50
+        is_disabled: true
+        employment_income: 5_000
+        social_security_disability: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      worker:
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [recipient]}
+      second: {members: [worker]}
+    households:
+      first: {members: [recipient], state_code: RI}
+      second: {members: [worker], state_code: RI}
+  output:
+    # Only the recipient gets min($2,400 - 6% of $20,000, $695) = $695.
+    ri_property_tax_credit: [695.0000, 0.0000]
+
+- name: Another home's total leaves a disabled survivor's relief intact, survivor first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      survivor:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_survivors: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [survivor]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [survivor], state_code: RI}
+      second: {members: [retiree], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $20,000 and $15,000 gives $1,200 and $1,500, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled survivor's relief intact, retiree first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      survivor:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_survivors: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [survivor]}
+    households:
+      first: {members: [retiree], state_code: RI}
+      second: {members: [survivor], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $15,000 and $20,000 gives $1,500 and $1,200, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled adult child's relief intact, child first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_dependents: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [child]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [child], state_code: RI}
+      second: {members: [retiree], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $20,000 and $15,000 gives $1,200 and $1,500, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Another home's total leaves a disabled adult child's relief intact, retiree first
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 70
+        social_security: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+      child:
+        age: 55
+        is_disabled: true
+        employment_income: 5_000
+        social_security_dependents: 15_000
+        rent: 12_000
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [child]}
+    households:
+      first: {members: [retiree], state_code: RI}
+      second: {members: [child], state_code: RI}
+  output:
+    # 20% of $12,000 less 6% of $15,000 and $20,000 gives $1,500 and $1,200, both capped at $695.
+    ri_property_tax_credit: [695.0000, 695.0000]
+
+- name: Receipt history with zero net payment first
+  period: 2027
+  input:
+    people:
+      current: &current
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        social_security_disability: 0
+        months_receiving_social_security_disability: {2026: 0, 2027: 12}
+        ssi: 0
+        ri_ssp: 0
+      unknown: &unknown
+        <<: *current
+        months_receiving_social_security_disability: {2027: 12}
+    tax_units:
+      a: {members: [current]}
+      b: {members: [unknown]}
+    households:
+      a: {members: [current], state_code: RI}
+      b: {members: [unknown], state_code: RI}
+  output:
+    # Section 44-33-3(2) requires receipt. Only the increase proves it.
+    # Section 44-33-9 gives min(20% x 12,000 - 6% x 20,000, 750) = 750.
+    ri_property_tax_credit: [750.0000, 0.0000]
+
+- name: Receipt history with zero net payment second
+  period: 2027
+  input:
+    people:
+      unknown: *unknown
+      current: *current
+    tax_units:
+      a: {members: [unknown]}
+      b: {members: [current]}
+    households:
+      a: {members: [unknown], state_code: RI}
+      b: {members: [current], state_code: RI}
+  output:
+    # Only the second establishes current receipt. min(2,400 - 1,200, 750) = 750.
+    ri_property_tax_credit: [0.0000, 750.0000]
+
+- name: Receipt history with omitted amount and dated entitlement
+  period: 2025
+  input:
+    people:
+      renter:
+        age: 50
+        is_disabled: true
+        employment_income: 20_000
+        rent: 12_000
+        social_security_disability_entitlement_year: 2024
+        social_security_disability_entitlement_month: 12
+        months_receiving_social_security_disability: {2024: 1, 2025: 13}
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      unit: {members: [renter]}
+    households:
+      home: {members: [renter], state_code: RI}
+  output:
+    # Twelve additional months establish receipt. min(2,400 - 1,200, 695) = 695.
+    ri_property_tax_credit: 695.0000
+
+- name: Receipt by nonowner spouse with sole owner first
+  period: 2027
+  input:
+    people:
+      owner: &owner {age: 50, is_tax_unit_head: true, employment_income: 10_000, real_estate_taxes: 2_400, rent: 0, ssi: 0, ri_ssp: 0}
+      spouse: &spouse {age: 48, is_tax_unit_spouse: true, social_security_disability: 12_000, rent: 0, ssi: 0, ri_ssp: 0, medicaid_ltss_home_ownership_share: 0}
+    tax_units:
+      joint: {members: [owner, spouse], filing_status: JOINT}
+    households:
+      home: {members: [owner, spouse], state_code: RI}
+  output:
+    # Section 44-33-3(1)-(2): the sole owner receives no SSDI.
+    # 2,400 - 6% x 22,000 = 1,080 before exclusion.
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0.0000
+
+- name: Receipt by nonowner spouse with sole owner second
+  period: 2027
+  input:
+    people:
+      spouse: *spouse
+      owner: *owner
+    tax_units:
+      joint: {members: [spouse, owner], filing_status: JOINT}
+    households:
+      home: {members: [spouse, owner], state_code: RI}
+  output:
+    # The only beneficiary is not the owner, so section 44-33-3 excludes the claim.
+    # 2,400 - 6% x (10,000 + 12,000) = 1,080 before exclusion.
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0.0000
+
+- name: Receipt by co-owner spouse
+  period: 2027
+  input:
+    people:
+      owner: {<<: *owner, real_estate_taxes: 1_200}
+      spouse: {<<: *spouse, real_estate_taxes: 1_200, medicaid_ltss_home_ownership_share: 0.5}
+    tax_units:
+      joint: {members: [owner, spouse], filing_status: JOINT}
+    households:
+      home: {members: [owner, spouse], state_code: RI}
+  output:
+    # The spouse owns too. min(2,400 - 6% x 22,000, 750) = 750.
+    ri_property_tax_credit: 750.0000
+
+- name: Receipt with dependent partner first
+  period: 2025
+  input:
+    people:
+      partner: &partner
+        age: 48
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_unmarried_partner_of_household_head: true
+        employment_income: 1_000
+        ssi: 0
+        ri_ssp: 0
+      filer: &filer
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 6_000
+        social_security_disability: 15_000
+        rent: 6_600
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      unit: {members: [partner, filer]}
+    households:
+      home: {members: [partner, filer], state_code: RI}
+  output:
+    # Section 44-33-3(6): 6,000 + 15,000 + 1,000 = 22,000.
+    # Section 44-33-9: 20% x 6,600 - 6% x 22,000 = 0.
+    ri_property_tax_household_income: 22_000.0000
+    ri_property_tax_credit: 0.0000
+
+- name: Receipt with dependent partner second
+  period: 2025
+  input:
+    people:
+      filer: *filer
+      partner: *partner
+    tax_units:
+      unit: {members: [filer, partner]}
+    households:
+      home: {members: [filer, partner], state_code: RI}
+  output:
+    # All three amounts count once. 20% x 6,600 - 6% x (21,000 + 1,000) = 0.
+    ri_property_tax_household_income: 22_000.0000
+    ri_property_tax_credit: 0.0000
+
+- name: Receipt history one month below, at and above the prior count
+  period: 2027
+  input:
+    people:
+      lower: {<<: *current, months_receiving_social_security_disability: {2026: 12, 2027: 11}}
+      same: {<<: *current, months_receiving_social_security_disability: {2026: 12, 2027: 12}}
+      higher: {<<: *current, months_receiving_social_security_disability: {2026: 12, 2027: 13}}
+    tax_units:
+      a: {members: [lower]}
+      b: {members: [same]}
+      c: {members: [higher]}
+    households:
+      a: {members: [lower], state_code: RI}
+      b: {members: [same], state_code: RI}
+      c: {members: [higher], state_code: RI}
+  output:
+    # Only the one-month increase shows receipt. min(2,400 - 1,200, 750) = 750.
+    ri_property_tax_credit: [0.0000, 0.0000, 750.0000]
+
+- name: Receipt by a spouse with property tax one cent below, at and above zero
+  period: 2027
+  input:
+    people:
+      a: *owner
+      b: {<<: *spouse, real_estate_taxes: -0.01}
+      c: *owner
+      d: {<<: *spouse, real_estate_taxes: 0}
+      e: *owner
+      f: {<<: *spouse, real_estate_taxes: 0.01, medicaid_ltss_home_ownership_share: 0.5}
+    tax_units:
+      below: {members: [a, b], filing_status: JOINT}
+      at: {members: [c, d], filing_status: JOINT}
+      above: {members: [e, f], filing_status: JOINT}
+    households:
+      below: {members: [a, b], state_code: RI}
+      at: {members: [c, d], state_code: RI}
+      above: {members: [e, f], state_code: RI}
+  output:
+    # Only the last beneficiary owns a share. min(2,400.01 - 1,320, 750) = 750.
+    ri_property_tax_credit: [0.0000, 0.0000, 750.0000]
+
+- name: Receipt of SSDI without a flag alongside another household's entered total
+  period: 2027
+  input:
+    people:
+      recipient: {age: 50, employment_income: 5_000, social_security_disability: 15_000, rent: 12_000, ssi: 0, ri_ssp: 0}
+      other: {age: 50, social_security: 20_000, rent: 12_000, ssi: 0, ri_ssp: 0}
+    tax_units:
+      first: {members: [recipient]}
+      second: {members: [other]}
+    households:
+      first: {members: [recipient], state_code: RI}
+      second: {members: [other], state_code: RI}
+  output:
+    # Only the first establishes disability. min(2,400 - 6% x 20,000, 750) = 750.
+    ri_property_tax_credit: [750.0000, 0.0000]
+
+- name: Shared home costs for co-owners, movers, a nonowner and a parent tenant
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      a: &payer {age: 60, employment_income: 18_500, real_estate_taxes: 2_600, is_tax_unit_head: true, ssi: 0, ri_ssp: 0}
+      b: &older {age: 67, is_tax_unit_spouse: true, ssi: 0, ri_ssp: 0}
+      c: {<<: *payer, real_estate_taxes: 2_400}
+      d: {<<: *older, rent: 4_100}
+      e: {<<: *payer, age: 43, employment_income: 8_800, real_estate_taxes: 2_300}
+      f: {<<: *older, age: 41, social_security_disability: 12_000, real_estate_taxes: 395, medicaid_ltss_home_ownership_share: 0}
+      g: {age: 67, is_tax_unit_head: true, employment_income: 22_000, rent: 0, ssi: 0, ri_ssp: 0}
+      h: {age: 20, is_tax_unit_dependent: true, employment_income: 4_000, rent: 11_800, ssi: 0, ri_ssp: 0}
+      i: *payer
+      j: {<<: *older, medicaid_ltss_home_ownership_share: 0.5}
+    tax_units:
+      shared: {members: [a, b], filing_status: JOINT}
+      moved: {members: [c, d], filing_status: JOINT}
+      cottage: {members: [e, f], filing_status: JOINT, ri_property_tax_outside_homestead: 395}
+      tenant: {members: [g, h]}
+      half: {members: [i, j], filing_status: JOINT}
+    households:
+      shared: {members: [a, b], state_code: RI}
+      moved: {members: [c, d], state_code: RI}
+      cottage: {members: [e, f], state_code: RI}
+      tenant: {members: [g, h], state_code: RI}
+      half: {members: [i, j], state_code: RI}
+  output:
+    # Sections 44-33-3 and 44-33-9. Both $2,600 and $2,400 + 20% x
+    # $4,100 exceed 6% x $18,500 + $695. The cottage payer owns no home
+    # share. The tenant gets min($2,360 - 6% x $26,000, $695) = $695.
+    ri_property_tax_credit: [695.0000, 695.0000, 0.0000, 695.0000, 695.0000]
+
+- name: Related child wages put SSDI household above the ceiling
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      parent: {age: 46, is_tax_unit_head: true, employment_income: 24_000, social_security_disability: 15_000, rent: 20_000, ssi: 0, ri_ssp: 0}
+      child: {age: 16, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true, employment_income: 3_000, ssi: 0, ri_ssp: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: RI}
+  output:
+    # Sections 44-33-3(6) and 44-33-9. $24,000 + $15,000 + $3,000 > $40,220.
+    ri_property_tax_household_income: 42_000.0000
+    ri_property_tax_credit: 0.0000
+
+- name: Entitlement year around claim year with one reported count
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      before: &dated
+        age: 47
+        is_disabled: true
+        employment_income: 13_500
+        rent: 14_000
+        social_security_disability: 0
+        social_security_disability_entitlement_month: 1
+        social_security_disability_entitlement_year: 2024
+        months_receiving_social_security_disability: {2025: 12}
+        ssi: 0
+        ri_ssp: 0
+      current: {<<: *dated, social_security_disability_entitlement_year: 2025}
+      after: {<<: *dated, social_security_disability_entitlement_year: 2026}
+    tax_units:
+      a: {members: [before]}
+      b: {members: [current]}
+      c: {members: [after]}
+    households:
+      a: {members: [before], state_code: RI}
+      b: {members: [current], state_code: RI}
+      c: {members: [after], state_code: RI}
+  output:
+    # All 12 months could precede 2025 for the January 2024 start.
+    # Only the 2025 start proves receipt. A future start cannot qualify.
+    # Section 44-33-9 gives min(20% x $14,000 - 5% x $13,500, $695) = min($2,125, $695).
+    ri_property_tax_credit: [0.0000, 695.0000, 0.0000]
+
+- name: Homestead tax one cent below, at and above excluded tax
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      a: &senior {age: 67, real_estate_taxes: 394.99, ssi: 0, ri_ssp: 0}
+      b: {<<: *senior, real_estate_taxes: 395}
+      c: {<<: *senior, real_estate_taxes: 395.01}
+    tax_units:
+      a: {members: [a], ri_property_tax_outside_homestead: 395}
+      b: {members: [b], ri_property_tax_outside_homestead: 395}
+      c: {members: [c], ri_property_tax_outside_homestead: 395}
+    households:
+      a: {members: [a], state_code: RI}
+      b: {members: [b], state_code: RI}
+      c: {members: [c], state_code: RI}
+  output:
+    # Section 44-33-3(8). Subtract $395 to get -$0.01, $0 and $0.01.
+    # Only C has positive homestead tax.
+    ri_property_tax_credit_eligible: [false, false, true]
+
+- name: Older co-owner with all 2027 property tax on the younger spouse
+  keywords: [ri_relief]
+  period: 2027
+  input:
+    people:
+      payer: *payer
+      claimant: *older
+    tax_units:
+      unit: {members: [payer, claimant], filing_status: JOINT}
+    households:
+      home: {members: [payer, claimant], state_code: RI}
+  output:
+    # Section 44-33-9. Even at 6%, $2,600 - $1,110 exceeds the $750 cap.
+    ri_property_tax_credit: 750.0000
+
+- name: First year of entitlement needs a positive month count
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      a: {<<: *dated, social_security_disability_entitlement_year: 2025, months_receiving_social_security_disability: -1}
+      b: {<<: *dated, social_security_disability_entitlement_year: 2025, months_receiving_social_security_disability: 0}
+      c: {<<: *dated, social_security_disability_entitlement_year: 2025, months_receiving_social_security_disability: 1}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    households:
+      a: {members: [a], state_code: RI}
+      b: {members: [b], state_code: RI}
+      c: {members: [c], state_code: RI}
+  output:
+    # Section 44-33-3(2). Only the positive count establishes receipt.
+    ri_property_tax_credit_eligible: [false, false, true]
+
+- name: Mixed totals with SSDI renters first
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      low: &low {age: 50, employment_income: 5_000, social_security_disability: 15_000, rent: 6_000, ssi: 0, ri_ssp: 0}
+      high: &high {<<: *low, employment_income: 28_000, rent: 12_000}
+      total: &total {age: 50, social_security: 20_000, rent: 12_000, ssi: 0, ri_ssp: 0}
+    tax_units:
+      a: {members: [low]}
+      b: {members: [high]}
+      c: {members: [total]}
+    households:
+      a: {members: [low], state_code: RI}
+      b: {members: [high], state_code: RI}
+      c: {members: [total], state_code: RI}
+  output:
+    # Sections 44-33-3(6)-(7), 44-33-9. Add $15,000 to each wage.
+    # 20% x $6,000 - 6% x $20,000 = $0. $43,000 exceeds $40,220.
+    # The third renter has no evidence of disability.
+    ri_property_tax_household_income: [20_000.0000, 43_000.0000, 20_000.0000]
+    ri_property_tax_credit_eligible: [true, false, false]
+    ri_property_tax_credit: [0.0000, 0.0000, 0.0000]
+
+- name: Mixed totals with SSDI renters last
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      total: *total
+      high: *high
+      low: *low
+    tax_units:
+      c: {members: [total]}
+      b: {members: [high]}
+      a: {members: [low]}
+    households:
+      c: {members: [total], state_code: RI}
+      b: {members: [high], state_code: RI}
+      a: {members: [low], state_code: RI}
+  output:
+    # Same calculation in reverse order. $43,000 exceeds the ceiling
+    # and the last renter's $1,200 rent allowance equals the threshold.
+    ri_property_tax_household_income: [20_000.0000, 43_000.0000, 20_000.0000]
+    ri_property_tax_credit_eligible: [false, false, true]
+    ri_property_tax_credit: [0.0000, 0.0000, 0.0000]
+
+- name: SSDI co-owner without a stated share when the other spouse pays the tax
+  keywords: [ri_relief]
+  period: 2027
+  input:
+    people:
+      owner: *owner
+      spouse: {age: 48, is_tax_unit_spouse: true, social_security_disability: 12_000, rent: 0, ssi: 0, ri_ssp: 0}
+    tax_units:
+      joint: {members: [owner, spouse], filing_status: JOINT}
+    households:
+      home: {members: [owner, spouse], state_code: RI}
+  output:
+    # Section 44-33-9. min($2,400 - 6% x $22,000, $750) = $750.
+    # A nonowner with the same payments must enter a zero ownership share.
+    ri_property_tax_credit: 750.0000
+
+- name: Prior entitlement beginning in December and a January owner who sold
+  keywords: [ri_months_closing]
+  period: 2027
+  input:
+    people:
+      renter: &recipient
+        age: 45
+        is_disabled: true
+        employment_income: 18_000
+        rent: 13_500
+        social_security_disability: 0
+        social_security_disability_entitlement_year: 2026
+        social_security_disability_entitlement_month: 12
+        months_receiving_social_security_disability: 13
+        ssi: 0
+        ri_ssp: 0
+      seller:
+        age: 70
+        employment_income: 20_000
+        real_estate_taxes: 2_800
+        medicaid_ltss_home_ownership_share: {2027-01: 1, 2027-12: 0}
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [seller]}
+    households:
+      a: {members: [renter], state_code: RI}
+      b: {members: [seller], state_code: RI}
+  output:
+    # Section 44-33-3. Only one of 13 months can predate 2027. The seller owned in January.
+    # Section 44-33-9. 20% x 13,500 - 6% x 18,000 = 1,620 and
+    # 2,800 - 6% x 20,000 = 1,600. Both are capped at 750.
+    ri_property_tax_credit: [750.0000, 750.0000]
+
+- name: Cumulative months below, at and above the possible prior duration
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      january: &prior
+        <<: *recipient
+        age: 51
+        employment_income: 19_000
+        social_security_disability_entitlement_year: 2024
+        social_security_disability_entitlement_month: 1
+      below: &june
+        <<: *prior
+        social_security_disability_entitlement_month: 6
+        months_receiving_social_security_disability: 6
+      equal: {<<: *june, months_receiving_social_security_disability: 7}
+      above: {<<: *june, months_receiving_social_security_disability: 8}
+      december: {<<: *prior, social_security_disability_entitlement_month: 12, months_receiving_social_security_disability: 2}
+      undated: {<<: *prior, social_security_disability_entitlement_year: 0}
+    tax_units:
+      a: {members: [january]}
+      b: {members: [below]}
+      c: {members: [equal]}
+      d: {members: [above]}
+      e: {members: [december]}
+      f: {members: [undated]}
+    households:
+      a: {members: [january], state_code: RI}
+      b: {members: [below], state_code: RI}
+      c: {members: [equal], state_code: RI}
+      d: {members: [above], state_code: RI}
+      e: {members: [december], state_code: RI}
+      f: {members: [undated], state_code: RI}
+  output:
+    # Section 44-33-3(2). Only 13 > 12, 8 > 7 and 2 > 1 prove current receipt.
+    # Section 44-33-9. min(20% x 13,500 - 6% x 19,000, 695) = min(1,560, 695).
+    ri_property_tax_credit: [695.0000, 0.0000, 0.0000, 695.0000, 695.0000, 0.0000]
+
+- name: First half ownership and a single June share
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      mover: &seller
+        age: 68
+        employment_income: 21_000
+        real_estate_taxes: 1_850
+        rent: 5_200
+        ssi: 0
+        ri_ssp: 0
+        medicaid_ltss_home_ownership_share:
+          2025-01: 1
+          2025-02: 1
+          2025-03: 1
+          2025-04: 1
+          2025-05: 1
+          2025-06: 1
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      tax_only: {<<: *seller, real_estate_taxes: 2_350, rent: 0}
+      june_only: {<<: *seller, medicaid_ltss_home_ownership_share: {2025-06: 1}}
+    tax_units:
+      a: {members: [mover]}
+      b: {members: [tax_only]}
+      c: {members: [june_only]}
+    households:
+      a: {members: [mover], state_code: RI}
+      b: {members: [tax_only], state_code: RI}
+      c: {members: [june_only], state_code: RI}
+  output:
+    # Sections 44-33-3(8) and 44-33-9. Each owned in June. Deduct 6% x 21,000 = 1,260.
+    # 1,850 + 20% x 5,200 - 1,260 = 1,630 and 2,350 - 1,260 = 1,090, capped at 695.
+    ri_property_tax_credit: [695.0000, 695.0000, 695.0000]
+
+- name: Full ownership leaves no share for a spouse with a blank entry
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      a: &sole {<<: *owner, age: 46, employment_income: 12_000, medicaid_ltss_home_ownership_share: 1}
+      b: &blank {age: 48, is_tax_unit_spouse: true, social_security_disability: 11_000, rent: 0, ssi: 0, ri_ssp: 0}
+      c: {<<: *sole, medicaid_ltss_home_ownership_share: 0.99}
+      d: *blank
+      e: {<<: *sole, medicaid_ltss_home_ownership_share: 1.01}
+      f: *blank
+    tax_units:
+      full: {members: [a, b], filing_status: JOINT}
+      partial: {members: [c, d], filing_status: JOINT}
+      excess: {members: [e, f], filing_status: JOINT}
+    households:
+      full: {members: [a, b], state_code: RI}
+      partial: {members: [c, d], state_code: RI}
+      excess: {members: [e, f], state_code: RI}
+  output:
+    # Section 44-33-3(1). Only 99% leaves room for assumed joint ownership.
+    # Section 44-33-9. min(2,400 - 6% x (12,000 + 11,000), 695) = min(1,020, 695).
+    ri_property_tax_credit: [0.0000, 695.0000, 0.0000]

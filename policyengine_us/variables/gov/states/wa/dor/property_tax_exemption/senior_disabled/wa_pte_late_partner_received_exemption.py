@@ -8,6 +8,6 @@ class wa_pte_late_partner_received_exemption(Variable):
     definition_period = YEAR
     documentation = (
         "Counts only with wa_pte_partner_death_year and wa_pte_owner_occupant. "
-        "Enter all three for every collection year."
+        "The survivor test carries this person's last answer forward until replaced."
     )
     reference = "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.381"

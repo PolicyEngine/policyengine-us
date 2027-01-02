@@ -149,3 +149,360 @@
     # Spouse: min($20,000, max($10,000, $15,000)) = $15,000
     # Child: dependent = $0 (would otherwise be $10,000)
     ok_military_retirement_exclusion: 8_000 + 15_000
+
+- name: Oklahoma excludes the taxable part of military disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    adjusted_gross_income: 12_000
+    ok_military_retirement_exclusion: 12_000
+
+# 75% of 12,000 is 9,000, so the 10,000 minimum applies.
+- name: In 2021 Oklahoma's limit holds for regular and disability retired pay together
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 8_000
+        disability_benefits_from_military_plan: 8_000
+        military_retirement_pay: 4_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 10_000
+
+- name: A dependent's military disability pay isn't excluded from the filer's Oklahoma income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+      dependent:
+        is_tax_unit_dependent: true
+        age: 20
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 0
+
+# Without disability_benefits the pay isn't in federal income either.
+- name: Oklahoma subtracts nothing for a military part entered without the total
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    adjusted_gross_income: 50_000
+    ok_military_retirement_exclusion: 0
+
+- name: Oklahoma counts regular and disability military retired pay once each
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    adjusted_gross_income: 72_000
+    ok_military_retirement_exclusion: 22_000
+
+- name: Oklahoma treats a blank total the same beside a household that enters it
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      blank_total:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+      entered_total:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit_1:
+        members: [blank_total]
+      tax_unit_2:
+        members: [entered_total]
+    households:
+      household_1:
+        members: [blank_total]
+        state_code: OK
+      household_2:
+        members: [entered_total]
+        state_code: OK
+  output:
+    adjusted_gross_income: [50_000, 80_000]
+    ok_military_retirement_exclusion: [0, 10_000]
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income still holds the filer's wages only.
+- name: Oklahoma excludes nothing for a dependent parent of a filer under 18
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        disability_benefits: 3_000
+        disability_benefits_from_military_plan: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: OK
+  output:
+    adjusted_gross_income: 50_000
+    ok_military_retirement_exclusion: 0
+
+- name: Oklahoma's exclusion doesn't cover Public Health Service and NOAA disability retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    adjusted_gross_income: 60_000
+    ok_military_retirement_exclusion: 0
+
+# 75% of 20,000 is 15,000. 70,000 less 15,000, the 6,350 standard deduction and the 1,000 exemption is 47,650.
+- name: In 2021 Oklahoma exempts 75% of regular and disability retired pay together
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 8_000
+        disability_benefits_from_military_plan: 8_000
+        employment_income: 50_000
+        military_retirement_pay: 12_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_agi: 70_000
+    ok_military_retirement_exclusion: 15_000
+    ok_adjustments: 15_000
+    ok_taxable_income: 47_650
+
+# 75% of 20,000 is 15,000, and federal income holds 12,000 of the pay. 62,000 less 12,000, 6,350 and 1,000 is 42,650.
+- name: In 2021 Oklahoma takes the 75% of the whole disability retired pay, exempt part included
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_agi: 62_000
+    ok_military_retirement_exclusion: 12_000
+    ok_taxable_income: 42_650
+
+# 75% of the 20,000 in disability_benefits.
+- name: In 2021 a military part above the total doesn't raise Oklahoma's 75%
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 40_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_agi: 70_000
+    ok_military_retirement_exclusion: 15_000
+
+- name: In 2021 Oklahoma's $10,000 minimum doesn't cover Public Health Service and NOAA disability retired pay
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_agi: 60_000
+    ok_military_retirement_exclusion: 0
+
+# 75% of the annuity's 20,000.
+- name: In 2021 Public Health Service disability retired pay doesn't raise the 75% of an armed forces survivor annuity
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_survivors: 20_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_agi: 80_000
+    ok_military_retirement_exclusion: 15_000
+
+- name: Before the federal income list starts, wages alone give no exclusion in 2006
+  period: 2006
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+  output:
+    ok_military_retirement_exclusion: 0.0000
+
+- name: Before the federal income list starts, wages alone give no exclusion in 2009
+  period: 2009
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+  output:
+    ok_military_retirement_exclusion: 0.0000
+
+- name: Before the federal income list starts, Oklahoma excludes 75% of $24,000 in 2008
+  period: 2008
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+    military_retirement_income: 24_000
+  output:
+    # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
+    ok_military_retirement_exclusion: 18_000.0000
+
+- name: When the federal income list starts in 2010, Oklahoma still excludes 75% of $24,000
+  period: 2010
+  input:
+    state_code: OK
+    age: 45
+    employment_income: 40_000
+    military_retirement_income: 24_000
+  output:
+    # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
+    ok_military_retirement_exclusion: 18_000.0000
