@@ -5,3 +5,41 @@
     state_code: VT
   output:
     vt_elderly_or_disabled_credit: 240 # 1000*0.24
+
+- name: Vermont elderly or disabled credit reduces non-refundable credits and tax, 2021
+  period: 2021
+  input:
+    people:
+      person:
+        age: 68
+        taxable_interest_income: 16_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        elderly_disabled_credit: 112.5
+    households:
+      household:
+        members: [person]
+        state_code: VT
+  output:
+    vt_elderly_or_disabled_credit: 27 # 112.5*0.24
+    vt_non_refundable_credits: 27
+
+- name: Vermont elderly or disabled credit reduces non-refundable credits, 2025
+  period: 2025
+  input:
+    people:
+      person:
+        age: 68
+        employment_income: 25_000
+    tax_units:
+      tax_unit:
+        members: [person]
+        elderly_disabled_credit: 500
+    households:
+      household:
+        members: [person]
+        state_code: VT
+  output:
+    vt_elderly_or_disabled_credit: 120 # 500*0.24
+    vt_non_refundable_credits: 120
