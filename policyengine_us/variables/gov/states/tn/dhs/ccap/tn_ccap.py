@@ -59,15 +59,17 @@ def other_adults(person, year, group):
     filing_apart = reports_spouse & (unit.sum(reports_spouse) == 2)
     head = person("is_household_head", year)
     possible_head = head | ~person.household.any(head)
-    partner = person("is_household_spouse", year) | person(
-        "is_unmarried_partner_of_household_head", year
-    )
+    unmarried = person("is_unmarried_partner_of_household_head", year)
+    partner = person("is_household_spouse", year) | unmarried
 
     own = np.arange(person.count)
     for member in group_member_indices(group):
         other = (member >= 0) & (member != own)
         spouse = couple & (marital_id == marital_id[member])
         spouse |= filing_apart & reports_spouse[member] & (tax_id != tax_id[member])
+        # An explicit partner of the head is not a caretaker, even when
+        # the youth also has a spouse in a known marital unit.
+        spouse |= (head & unmarried[member]) | (unmarried & head[member])
         # A household role cannot give a youth in a known couple another spouse.
         spouse |= ~couple & (
             (possible_head & partner[member]) | (partner & possible_head[member])

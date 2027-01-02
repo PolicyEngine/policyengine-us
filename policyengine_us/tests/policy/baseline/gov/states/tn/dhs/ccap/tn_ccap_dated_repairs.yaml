@@ -203,3 +203,80 @@
     households: {pair: *pair_home, family: *youth_home}
   output:
     tn_ccap: [0.0000, 3582.0000]
+
+# Under 45 CFR 98.20(a)(3) and 98.2, neither a spouse nor a partner
+# supplies the missing caretaker. With both parents absent, aid is zero.
+- name: Dated partner, married eighteen-year-old head living with spouse and partner
+  period: 2025
+  input: &partner_home
+    people: &partner_people
+      young: &young {age: 18, is_disabled: true, is_under_court_supervision: true, is_in_k12_school: false, is_household_head: true, parent_1_id: 100082, parent_2_id: 100083, childcare_hours_per_week: 32}
+      worker: &worker {age: 20, employment_income: 39_000, weekly_hours_worked: 36, is_household_head: false}
+      student: &student {age: 22, is_full_time_student: true, employment_income: 0, is_household_head: false, is_unmarried_partner_of_household_head: true}
+    marital_units:
+      married: &married {members: [young, worker]}
+      individual: &individual {members: [student]}
+    tax_units:
+      home: &three {members: [young, worker, student]}
+    spm_units:
+      home: &scheduled {<<: *three, meets_ccdf_activity_test: true, is_tanf_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 3_600}
+    households:
+      home: &davidson {<<: *three, state_code: TN, county_str: DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap: 0.0000
+
+- name: Dated partner, married youth is the student head's partner
+  period: 2025
+  input:
+    <<: *partner_home
+    people:
+      young: &reverse_youth {<<: *young, is_household_head: false, is_unmarried_partner_of_household_head: true}
+      worker: *worker
+      student: &reverse_student {<<: *student, is_household_head: true, is_unmarried_partner_of_household_head: false}
+  output:
+    tn_ccap: 0.0000
+
+- name: Dated partner, youth head and student head families before a resident caretaker
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &three_homes
+    people:
+      <<: *partner_people
+      young2: *reverse_youth
+      worker2: *worker
+      student2: *reverse_student
+      young3: *young
+      worker3: *worker
+      student3: {<<: *student, is_unmarried_partner_of_household_head: false}
+    marital_units:
+      married: *married
+      individual: *individual
+      married2: {members: [young2, worker2]}
+      individual2: {members: [student2]}
+      married3: {members: [young3, worker3]}
+      individual3: {members: [student3]}
+    tax_units:
+      home: *three
+      reverse: &reverse {members: [young2, worker2, student2]}
+      caretaker: &caretaker {members: [young3, worker3, student3]}
+    spm_units:
+      home: *scheduled
+      reverse: &reverse_bill {<<: [*reverse, *scheduled]}
+      caretaker: &caretaker_bill {<<: [*caretaker, *scheduled]}
+    households:
+      home: *davidson
+      reverse: {<<: [*reverse, *davidson]}
+      caretaker: {<<: [*caretaker, *davidson]}
+  output:
+    # Unrelated adult can care. Oct-Dec fee = 3 x floor(162 / 4.3)
+    # x 4.3 = 477.30, where floor(39,000 / 12 x 5%) = 162.
+    tn_ccap: [0.0000, 0.0000, 3_122.7000]
+
+- name: Dated partner, resident caretaker before student head and youth head families
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *three_homes
+    spm_units: {caretaker: *caretaker_bill, reverse: *reverse_bill, home: *scheduled}
+  output:
+    tn_ccap: [3_122.7000, 0.0000, 0.0000]
