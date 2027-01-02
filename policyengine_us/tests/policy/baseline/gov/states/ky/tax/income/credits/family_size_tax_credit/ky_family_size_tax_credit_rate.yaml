@@ -7,7 +7,7 @@
   input:
     state_code: KY
     ky_modified_agi: 0
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 1
 
@@ -16,7 +16,7 @@
   input:
     state_code: KY
     ky_modified_agi: 13_590
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 1
 
@@ -25,7 +25,7 @@
   input:
     state_code: KY
     ky_modified_agi: 33_000
-    tax_unit_size: 7
+    ky_family_size_tax_credit_family_size: 7
   output:
     ky_family_size_tax_credit_rate: 0.5
 
@@ -34,7 +34,7 @@
   input:
     state_code: KY
     ky_modified_agi: 50_000
-    tax_unit_size: 3
+    ky_family_size_tax_credit_family_size: 3
   output:
     ky_family_size_tax_credit_rate: 0
 
@@ -45,7 +45,7 @@
   input:
     state_code: KY
     ky_modified_agi: 19_876
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 0.3
 
@@ -54,7 +54,7 @@
   input:
     state_code: KY
     ky_modified_agi: 19_877
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 0.2
 
@@ -63,7 +63,7 @@
   input:
     state_code: KY
     ky_modified_agi: 26_861
-    tax_unit_size: 2
+    ky_family_size_tax_credit_family_size: 2
   output:
     ky_family_size_tax_credit_rate: 0.3
 
@@ -72,7 +72,7 @@
   input:
     state_code: KY
     ky_modified_agi: 26_862
-    tax_unit_size: 2
+    ky_family_size_tax_credit_family_size: 2
   output:
     ky_family_size_tax_credit_rate: 0.2
 
@@ -81,7 +81,7 @@
   input:
     state_code: KY
     ky_modified_agi: 33_846
-    tax_unit_size: 3
+    ky_family_size_tax_credit_family_size: 3
   output:
     ky_family_size_tax_credit_rate: 0.3
 
@@ -90,7 +90,7 @@
   input:
     state_code: KY
     ky_modified_agi: 33_847
-    tax_unit_size: 3
+    ky_family_size_tax_credit_family_size: 3
   output:
     ky_family_size_tax_credit_rate: 0.2
 
@@ -99,7 +99,7 @@
   input:
     state_code: KY
     ky_modified_agi: 40_831
-    tax_unit_size: 4
+    ky_family_size_tax_credit_family_size: 4
   output:
     ky_family_size_tax_credit_rate: 0.3
 
@@ -108,7 +108,7 @@
   input:
     state_code: KY
     ky_modified_agi: 40_832
-    tax_unit_size: 4
+    ky_family_size_tax_credit_family_size: 4
   output:
     ky_family_size_tax_credit_rate: 0.2
 
@@ -117,7 +117,7 @@
   input:
     state_code: KY
     ky_modified_agi: 20_815
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 0.1
 
@@ -126,7 +126,7 @@
   input:
     state_code: KY
     ky_modified_agi: 20_816
-    tax_unit_size: 1
+    ky_family_size_tax_credit_family_size: 1
   output:
     ky_family_size_tax_credit_rate: 0
 
@@ -135,7 +135,7 @@
   input:
     state_code: KY
     ky_modified_agi: 28_130
-    tax_unit_size: 2
+    ky_family_size_tax_credit_family_size: 2
   output:
     ky_family_size_tax_credit_rate: 0.1
 
@@ -144,7 +144,7 @@
   input:
     state_code: KY
     ky_modified_agi: 28_131
-    tax_unit_size: 2
+    ky_family_size_tax_credit_family_size: 2
   output:
     ky_family_size_tax_credit_rate: 0
 
@@ -153,7 +153,7 @@
   input:
     state_code: KY
     ky_modified_agi: 35_445
-    tax_unit_size: 3
+    ky_family_size_tax_credit_family_size: 3
   output:
     ky_family_size_tax_credit_rate: 0.1
 
@@ -162,7 +162,7 @@
   input:
     state_code: KY
     ky_modified_agi: 35_446
-    tax_unit_size: 3
+    ky_family_size_tax_credit_family_size: 3
   output:
     ky_family_size_tax_credit_rate: 0
 
@@ -171,7 +171,7 @@
   input:
     state_code: KY
     ky_modified_agi: 42_759.88
-    tax_unit_size: 4
+    ky_family_size_tax_credit_family_size: 4
   output:
     ky_family_size_tax_credit_rate: 0.1
 
@@ -180,7 +180,7 @@
   input:
     state_code: KY
     ky_modified_agi: 42_760
-    tax_unit_size: 4
+    ky_family_size_tax_credit_family_size: 4
   output:
     ky_family_size_tax_credit_rate: 0.1
 
@@ -189,7 +189,7 @@
   input:
     state_code: KY
     ky_modified_agi: 42_761
-    tax_unit_size: 4
+    ky_family_size_tax_credit_family_size: 4
   output:
     ky_family_size_tax_credit_rate: 0
 
