@@ -391,9 +391,9 @@
     tax_units: *gaps
     spm_units: *gaps
     households: *gap_homes
-  # II A and E. The sibling and the 11-year gap leave two members.
-  # 9 * 686 + 3 * 705 = 8,289. At 12 years, 9 * 917 + 3 * 943 = 11,082.
-  output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000]}
+  # Rule 124A II A and E. A shared parent or gaps of 12 and 11 years
+  # leave two members in each home. 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [8_289.0000, 8_289.0000, 8_289.0000]}
 
 - name: Maine review - blank school answers beside a baby with an absent father
   period: 2026
@@ -535,9 +535,9 @@
     tax_units: *gaps
     spm_units: *gaps
     households: *gap_homes
-  # II A and E. Shared parent IDs 99 and 7 leave 9 * 686 + 3 * 705.
-  # Only the middle home has a possible child, for 9 * 917 + 3 * 943.
-  output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000]}
+  # Rule 124A II A and E. Shared IDs 99 and 7 identify siblings. The
+  # middle gap is below 15. All three get 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [8_289.0000, 8_289.0000, 8_289.0000]}
 
 - name: Maine sole holder - child leaves in April 2025
   period: 2025
@@ -567,12 +567,12 @@
     tax_units: *gaps
     spm_units: *gaps
     households: *gap_homes
-  # IV D(7). 4,800 / 12 - 50 = 350. Only the first home identifies both parties.
+  # IV D(7). 4,800 / 12 - 50 = 350. The first home has one holder.
   # 3 * (1,052 - 350) + 6 * 686 + 3 * 705 = 8,337.
-  # Two possible holders keep 9,600 / 12 - 50 = 750 countable.
-  # 3 * (1,052 - 750) + 6 * (786 - 750) + 3 * (805 - 750) = 1,287.
+  # Both possible holders share a grant. Count 750 through March, then 350.
+  # 3 * (1,052 - 750) + 6 * (786 - 350) + 3 * (805 - 350) = 4,887.
   # No beneficiary: 3 * 702 + 6 * (786 - 350) + 3 * (805 - 350) = 6,087.
-  output: {me_tanf: [8_337.0000, 1_287.0000, 6_087.0000]}
+  output: {me_tanf: [8_337.0000, 4_887.0000, 6_087.0000]}
 
 - name: Maine sole holder - available support one annual cent below, at and above the share
   period: 2026
@@ -594,3 +594,141 @@
   # An overdrawn share stays put: 3 * 702 + 6 * 436 + 3 * 455 = 6,087.
   # Otherwise 0.01 / 12 is below 50: 3 * 702 + 6 * 686 + 3 * 705 = 8,337.
   output: {me_tanf: [6_087.0000, 8_337.0000, 8_337.0000]}
+
+- name: Maine closing - compensation withholding around the annual support expense
+  period: 2026
+  input:
+    people:
+      a: &comp
+        age: 35
+        workers_compensation: 12_000
+        me_tanf_workers_compensation_withholding: {2026-01: 250, 2026-02: 250, 2026-03: 250, 2026-04: 250, 2026-05: 250, 2026-06: 250, 2026-07: 250, 2026-08: 250, 2026-09: 250, 2026-10: 250, 2026-11: 250, 2026-12: 250}
+        child_support_expense: 2_999.99
+      b: *eight
+      c: *five
+      d: {<<: *comp, child_support_expense: 3_000}
+      e: *eight
+      f: *five
+      g: {<<: *comp, child_support_expense: 3_000.01}
+      h: *eight
+      i: *five
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rules 126A III B and 120A IV B(4). Count 1,000 - 250 once.
+  # Only the last payer has another 0.01 / 12 to deduct.
+  # 9 * (1,052 - 750) + 3 * (1,078 - 750) = 3,702.
+  output:
+    me_tanf_countable_unearned_income:
+      2026-01: [750.0000, 750.0000, 749.9992]
+
+- name: Maine closing - compensation already net of support
+  period: 2026
+  input:
+    people:
+      a: {<<: *comp, child_support_expense: 3_000}
+      b: *eight
+      c: *five
+    household: *abc_me
+  # Rule 126A III B. 9 * (1,052 - 750) + 3 * (1,078 - 750).
+  output: {me_tanf: 3_702.0000}
+
+- name: Maine closing - siblings thirteen years apart beside a reported child
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: *seven
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, is_parent: true, own_children_in_household: 1}
+      f: *seven
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true, own_children_in_household: 0}
+      i: *seven
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rule 124A II A and E. Only the reported parent with a child here
+  # gets 9 * 917 + 3 * 943. Two members get 9 * 686 + 3 * 705.
+  output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000]}
+
+- name: Maine closing - linked adults fourteen fifteen and sixteen years older
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {age: 6}
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, is_parent: true}
+      f: *five
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true}
+      i: {age: 4}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A and E. The 15-year proxy gives two members below the gap
+  # (9 * 686 + 3 * 705) and three otherwise (9 * 917 + 3 * 943).
+  output: {me_tanf: [8_289.0000, 11_082.0000, 11_082.0000]}
+
+- name: Maine closing - household zeros beside individual zero and blank
+  period: 2026
+  input:
+    people:
+      a: {age: 42, own_children_in_household: 0}
+      b: &no_child {<<: *turning, own_children_in_household: 0}
+      c: {age: 1, own_children_in_household: 0}
+      d: *forty_two
+      e: *no_child
+      f: *one
+      g: *forty_two
+      h: *turning
+      i: *one
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A and E. Only the individual zero gives 917 + 8 * 686 + 3 * 705.
+  # The other homes keep three members for 9 * 917 + 3 * 943.
+  output: {me_tanf: [11_082.0000, 8_520.0000, 11_082.0000]}
+
+- name: Maine closing - support on a departing child beside two holders and a pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 45}
+      b: {<<: *april, child_support_for_beneficiary: 0, child_support_received: 4_200}
+      c: *eight
+      d: {age: 45, child_support_received: 4_200}
+      e: {<<: *april, child_support_for_beneficiary: 4_200}
+      f: {age: 8, child_support_received: 4_200}
+      g: *forty_two
+      h: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 4_800, self_employment_income_before_lsr: 9_600, child_support_expense: 2_400}
+      i: *eight
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). One receipt counts 350 - 50, two count 700 - 50.
+  # 3 * (1,052 - 300) + 6 * 686 + 3 * 705 = 8,487.
+  # 3 * (1,052 - 650) + 6 * (786 - 300) + 3 * (805 - 300) = 5,637.
+  # IV E(4). Exclude pupil wages. (800 - 108) / 2 = 346.
+  # 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+  output: {me_tanf: [8_487.0000, 5_637.0000, 8_550.0000]}
+
+- name: Maine closing - minor siblings beside a home with a maintenance answer
+  period: 2026
+  input:
+    people:
+      teen: {<<: *teen, is_parent: false}
+      baby: {age: 1, is_parent: false, is_tax_unit_dependent: true}
+      other: *other
+      infant: *little
+    tax_units: *teens
+    spm_units: *teens
+    households:
+      first: *blank_me
+      second: *answered_me
+  # II E(3)(b). Neither has a minor maintaining the home. The child-only
+  # chart gives 9 * 495 + 3 * 509 pending a separate caretaker test.
+  output: {me_tanf: [5_982.0000, 5_982.0000]}
