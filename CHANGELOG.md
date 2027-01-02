@@ -1,3 +1,11 @@
+## [2.306.66] - 2027-01-02
+
+### Fixed
+
+- Deduct verified dependent care costs from countable income for Washington TANF, SFA and RCA in a full approval month from August 2024, subject to each recipient's age and the hours worked. Unmarried parents need the child's parent ids for it. Families with another adult, with somebody on SSI or without a status for TANF or SFA, and some with a business or other loss, don't get it yet.
+  Round Washington TANF and RCA grants down to whole dollars and apply the $10 minimum once verified approval costs are deducted, and in the months after an approval in the same year. A grant can still keep its cents, or stay below $10, where verified costs or child support that the family pays can't be deducted yet, or where a business loss leaves the grant open.
+
+
 ## [2.306.65] - 2027-01-02
 
 ### Fixed
