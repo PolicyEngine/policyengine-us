@@ -272,13 +272,18 @@ def countable_support_receipts(person, period):
     """Remove support held for SSI recipients before sharing exclusions."""
     year = period.this_year
     receipts = person("child_support_received", year).astype(np.float64)
-    held = person("child_support_for_beneficiary", year).astype(np.float64)
-    if not np.any(held > 0):
+    if not np.any(receipts > 0):
         return receipts / 12
+    on_ssi = receives_ssi_or_supplement(person, period)
+    if not np.any(on_ssi):
+        return receipts / 12
+    held = person("child_support_for_beneficiary", year).astype(np.float64)
+    receipt_cents = np.rint(receipts * 100)
+    held_cents = np.rint(held * 100)
 
     # 106 CMR 704.250(A) excludes the beneficiary's income even if a
     # co-resident collects it. Without an ID require a single possible payee.
-    beneficiary = (held > 0) & receives_ssi_or_supplement(person, period)
+    beneficiary = (held_cents > 0) & on_ssi
     holder = person("child_support_holder_id", year)
     ids = person("person_id", year)
     rows = np.arange(person.count)
@@ -289,24 +294,29 @@ def countable_support_receipts(person, period):
             beneficiary
             & (member >= 0)
             & (member != rows)
-            & (receipts[member] > 0)
+            & (receipt_cents[member] >= held_cents)
             & ((holder == 0) | (holder == ids[member]))
         )
         matches += match
         payee[match] = member[match]
     unique = matches == 1
     excluded = np.bincount(payee[unique], weights=held[unique], minlength=person.count)
-    return max_(receipts - excluded, 0) / 12
+    # A blank amount leaves ownership open, unlike an explicit zero.
+    # Retain the prior exclusion only in the affected household.
+    missing = on_ssi & ~reported(person, "child_support_for_beneficiary", year)
+    unresolved = person.household.any(missing | (matches > 1))
+    return where(unresolved, 0, max_(receipts - excluded, 0) / 12)
 
 
 def eaedc_unearned_income(person, period, parameters, *, in_unit, total=None):
     """106 CMR 704.210(B) and 704.240(A)(3)(a), for EAEDC only."""
-    unearned = person("ma_tcap_gross_unearned_income", period)
-    compensation = person("workers_compensation", period)
-    other = unearned + compensation
+    other = person("ma_tcap_gross_unearned_income", period)
+    # Retain TCAP income before the January 2022 EAEDC standards.
+    if period.start < (2022, 1, 1):
+        return other if total is None else total(other)
     support = countable_support_receipts(person, period)
     if not in_unit:
-        return other + support
+        return other + person("workers_compensation", period) + support
     # 704.250(GG): apply each child's exclusion to their own support first.
     # Only support reported by adults can use the remaining exclusions.
     p = parameters(period).gov.states.ma.dta.tcap

@@ -926,8 +926,9 @@
       one: {members: [a], state_code: MA}
       two: {members: [b], state_code: MA}
   output:
-    # 704.210(B): 12 x ($441.10 - $3,600 / 12), then 12 x $441.10.
-    ma_eaedc: [1693.2000, 5293.2000]
+    # The TCAP list for 704.210(B) omits workers' compensation.
+    # Both applicants have $0 countable income: 12 x ($441.10 - $0).
+    ma_eaedc: [5293.2000, 5293.2000]
     ma_tcap_gross_unearned_income: [0, 0]
 
 - name: EAEDC unearned income in reverse order with annual defaults
@@ -939,8 +940,8 @@
       a: {<<: *no_pay, child_support_received: 0}
       b: {<<: *worker, child_support_received: 0}
   output:
-    # 12 x $441.10 without compensation, then $5,293.20 - $3,600.
-    ma_eaedc: [5293.2000, 1693.2000]
+    # Neither has TCAP income or support. Both get 12 x $441.10.
+    ma_eaedc: [5293.2000, 5293.2000]
 
 - name: EAEDC unearned income one cent around the one-person standard
   period: 2026-05
@@ -965,9 +966,9 @@
       three: {members: [c], state_code: {2026: MA}}
   output:
     # Annual amounts / 12 = $441.09, $441.10, $441.11.
-    # Subtract each from $441.10 and floor at $0. Only the last exceeds the limit.
-    ma_eaedc_income_eligible: [true, true, false]
-    ma_eaedc: [0.0100, 0, 0]
+    # None enters TCAP income. $0 <= $441.10 and $441.10 - $0 for each.
+    ma_eaedc_income_eligible: [true, true, true]
+    ma_eaedc: [441.1000, 441.1000, 441.1000]
 
 - name: EAEDC unearned income for wards around the child support exclusion
   period: 2025-05
