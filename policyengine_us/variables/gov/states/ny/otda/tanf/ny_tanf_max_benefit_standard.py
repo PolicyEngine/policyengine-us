@@ -25,7 +25,7 @@ class ny_tanf_max_benefit_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ny.otda.tanf.need_standard.shelter
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ny_tanf_household_size", period)
         capped_size = min_(size, p.max_table_size)
         max_shelter = p.maximum[capped_size]
         non_shelter = add(

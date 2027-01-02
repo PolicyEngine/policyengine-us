@@ -476,7 +476,8 @@
       brother: {members: [brother0, brother1, brother2], state_code: NY, county: NEW_YORK_COUNTY_NY}
   output:
     ny_safety_net_assistance_for_benefits: 4776
-    tanf: 9468
+    # 18 NYCRR 352.32(e)(2): the family's need for two, floor(291.50 + 283) = $574
+    tanf: 6888
 
 - name: Brother names his own payment with TANF and SSI declined
   period: 2026
@@ -829,7 +830,7 @@
       adultOff: {ny_safety_net_assistance_for_benefits: 4776, hud_countable_unearned_income: 4776}
       unknown: {ny_safety_net_assistance_for_benefits: 0, tanf: 9468}
       unknownOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
-      brother: {ny_safety_net_assistance_for_benefits: 4776, tanf: 9468}
+      brother: {ny_safety_net_assistance_for_benefits: 4776, tanf: 6888}
       brotherOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
       mother: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
       motherOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}

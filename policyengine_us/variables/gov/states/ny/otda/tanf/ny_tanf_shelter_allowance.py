@@ -80,7 +80,7 @@ class ny_tanf_shelter_allowance(Variable):
         # Per 18 NYCRR 352.3(a): shelter allowance equals actual rental
         # obligation up to the local agency maximum schedule.
         p = parameters(period).gov.states.ny.otda.tanf.need_standard.shelter
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ny_tanf_household_size", period)
         capped_size = min_(size, p.max_table_size)
         shelter_max = p.maximum[capped_size]
 

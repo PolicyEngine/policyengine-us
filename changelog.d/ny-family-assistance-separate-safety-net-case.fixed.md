@@ -1,0 +1,1 @@
+New York Family Assistance now leaves out a grown relative who is named as the recipient of their own Safety Net Assistance and isn't a parent or caretaker, along with that relative's income. In New York City, a mother and one child whose brother has his own case get $6,888 for 2026 instead of $9,468.

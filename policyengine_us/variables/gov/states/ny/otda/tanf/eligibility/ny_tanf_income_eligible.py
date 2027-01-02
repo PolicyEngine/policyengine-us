@@ -41,7 +41,7 @@ class ny_tanf_income_eligible(Variable):
         gross_earned = spm_unit.members("ny_tanf_gross_earned_income", period)
         work_expense = p.income.earned_income_deduction.flat
         earned_after_work_expense = spm_unit.sum(max_(gross_earned - work_expense, 0))
-        unearned_income = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        unearned_income = add(spm_unit, period, ["ny_tanf_gross_unearned_income"])
         income = where(
             spm_unit("ny_tanf_has_recent_assistance", period),
             spm_unit("ny_tanf_countable_income", period),
