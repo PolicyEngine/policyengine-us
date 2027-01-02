@@ -1,0 +1,1 @@
+From July 2016 through June 2021, Wyoming's SSI supplement now uses the individual rate when a recipient's spouse is aged, blind or disabled but not eligible for SSI, for example because of immigration status. For a full year, that changes $333.60 to $300 in the recipient's own household and $366.84 to $344.64 in another person's household.
