@@ -2254,7 +2254,46 @@
       zero: {members: [zero], state_code: DE}
       paid: {members: [paid], state_code: DE}
   output:
-    # 10,299.99 and 10,300 exceed the 10,195 band 2 ceiling (band 3).
-    # Positive wages retain the estimate, about 10,300.01 - 145.95
-    # = 10,154.06 (band 2), even when mostly interest.
-    de_liheap: [934, 934, 1_560]
+    # Only positive wages can fund estimated withholding. The correction
+    # leaves 10,300 - 0.01, zero leaves 10,300, and the paycheck leaves
+    # 10,300 + 0.01 - 0.01. All exceed 10,195 but stay below 15,243,
+    # so the FY2027 oil matrix pays band 3 (934) for each.
+    de_liheap_countable_income: [10_299.9900, 10_300.0000, 10_300.0000]
+    de_liheap: [934, 934, 934]
+
+- name: Paycheck test - only excluded members earn wages beside a reported withholding
+  period: 2026
+  input:
+    people:
+      parent1: {age: 48, taxable_interest_income: 20_000, employment_income: 0}
+      minor: {age: 17, employment_income: 5_000}
+      parent2: {age: 48, taxable_interest_income: 20_000, employment_income: 0}
+      student:
+        age: 20
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+        employment_income: 10_000
+        self_employment_income: -10_000
+      worker: {age: 48, employment_income: 22_000}
+    tax_units:
+      family: {members: [parent1, minor]}
+      parent: {members: [parent2]}
+      filer: {members: [student]}
+      single: {members: [worker]}
+    spm_units:
+      first: {members: [parent1, minor], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      second: {members: [parent2, student], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      third: {members: [worker], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 2_000}
+    households:
+      first: {members: [parent1, minor], state_code: DE}
+      second: {members: [parent2, student], state_code: DE}
+      third: {members: [worker], state_code: DE}
+  output:
+    # Manual 418 excludes the minor's wages and 429.2 excludes the dependent
+    # student's income. Neither parent has a paycheck, so all 20,000 of
+    # interest counts. FY2026 oil band 4 pays 853 between the ceilings
+    # floor(51,448 x .3774995) = 19,421 and floor(51,448 x .5024995) = 25,852.
+    # The single worker has 22,000 - 2,000 = 20,000, above the one-person
+    # band 4 ceiling of 19,769, so band 5 pays 570.
+    de_liheap_countable_income: [20_000.0000, 20_000.0000, 20_000.0000]
+    de_liheap: [853, 853, 570]
