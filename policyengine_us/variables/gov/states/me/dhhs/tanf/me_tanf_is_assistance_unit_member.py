@@ -10,9 +10,6 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP as SMALLEST_AGE_GAP,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
@@ -119,7 +116,7 @@ class me_tanf_is_assistance_unit_member(Variable):
                 (other >= 0)
                 & candidate[other]
                 & ~sibling
-                & (age - age[other] >= SMALLEST_AGE_GAP)
+                & (age - age[other] >= PARENT_AGE_GAP)
             )
         parent_here = (
             is_parent_of_child_in_spm_unit(person, year, has_ids)
