@@ -27,7 +27,7 @@ class ma_part_b_gross_income(Variable):
         # Subtracting Part A and Part C gross income instead would leave the
         # difference between their loss netting and irs_gross_income's in Part B.
         person = tax_unit.members
-        is_dependent = person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         dividends = max_(0, person("dividend_income", period))
         capital_gains = max_(0, person_schedule_d_gains(person, period))
         # Capital gain distributions reported without a federal Schedule D
@@ -37,10 +37,6 @@ class ma_part_b_gross_income(Variable):
         distributions = max_(0, person("non_sch_d_capital_gains", period))
         form_4797_gains = person("other_net_gain_gross_income", period)
         filer_dividends_and_gains = tax_unit.sum(
-            where(
-                is_dependent,
-                0,
-                dividends + capital_gains + distributions + form_4797_gains,
-            )
+            on_return * (dividends + capital_gains + distributions + form_4797_gains)
         )
         return max_(0, ma_gross_income - filer_dividends_and_gains)
