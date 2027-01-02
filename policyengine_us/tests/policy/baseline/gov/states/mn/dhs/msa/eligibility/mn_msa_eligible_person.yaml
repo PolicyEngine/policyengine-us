@@ -342,3 +342,18 @@
     ssi: [0, 994]
     # 256D.425 subd. 1: only excess income leaves a person without SSI eligible.
     mn_msa_eligible_person: [false, true]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Attains 65 on July 14. SSI starts in August under 20 CFR 416.501.
+    # The July wait is outside the excess-income exception in § 256D.425 subd. 1.
+    mn_msa_eligible_person:
+      2026-06: false
+      2026-07: false
+      2026-08: true

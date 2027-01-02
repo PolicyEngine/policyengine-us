@@ -556,3 +556,110 @@
   output:
     # SNAP alone would cover June through December, 7 months.
     head_start_qualifying_months: [12, 12]
+
+- name: Delaware TANF below the $10 minimum grant qualifies a child for Head Start
+  period: 2025
+  input:
+    people:
+      parent_a: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_a: {age: 4}
+      parent_b: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_b: {age: 1}
+      parent_c: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_c: {age: 4}
+      parent_d: {age: 38, employment_income_before_lsr: 24_480, unemployment_compensation: 360}
+      child_d: {age: 4}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], de_tanf_eligible: {2025-12: true}, takes_up_snap_if_eligible: false}
+      unit_b: {members: [parent_b, child_b], de_tanf_eligible: {2025-12: true}, takes_up_snap_if_eligible: false}
+      unit_c: {members: [parent_c, child_c], de_tanf_eligible: {2025-12: false}, takes_up_snap_if_eligible: false}
+      unit_d: {members: [parent_d, child_d], de_tanf_eligible: {2025-12: true}, takes_up_snap_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+  output:
+    # ($2,040 - $90 - $30) * 2/3 + $30 = $1,310. The standard of need is $1,321.875.
+    # $11.875 / 2 = $5.94, so Delaware issues no grant. DSSM 2006 keeps the family
+    # a recipient for other purposes. Its income of $24,840 is above the $21,150
+    # poverty guideline.
+    # The third family is an applicant: $2,040 - $90 + $30 = $1,980, above $270.
+    # The fourth doesn't take up TANF.
+    # An entry of is_tanf_enrolled for December would qualify a family by itself, so
+    # the case enters eligibility for that month.
+    de_tanf: {2025-12: [0, 0, 0, 0]}
+    tanf: [0, 0, 0, 0]
+    is_head_start_categorically_eligible: [true, true, true, true, false, false, false, false]
+    is_head_start_eligible: [false, true, false, false, false, false, false, false]
+    is_early_head_start_eligible: [false, false, false, true, false, false, false, false]
+    # December only.
+    head_start_qualifying_months: [1, 1, 1, 1, 12, 12, 12, 12]
+
+- name: Entered program amounts still settle the answer for a Delaware family before 2015
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, ssi: 0}
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family: {members: [parent, child], tanf: 0, snap: 0}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    # The check for a Delaware grant below $10 starts in 2015.
+    is_head_start_categorically_eligible: [false, false]
+
+- name: Delaware TANF below the $10 minimum grant when a second adult lives in the home
+  period: 2027
+  input:
+    people:
+      parent_a: {age: 40, employment_income_before_lsr: 32_040}
+      adult_a: {age: 38}
+      child_a: {age: 4}
+      parent_b: {age: 40, employment_income_before_lsr: 32_040, own_children_in_household: 1}
+      other_parent_b: {age: 38, own_children_in_household: 1}
+      child_b: {age: 4}
+      parent_c: {age: 40, employment_income_before_lsr: 32_040, de_tanf_is_assistance_unit_member: {2027-01: 1}}
+      partner_c: {age: 38, de_tanf_is_assistance_unit_member: {2027-01: 0}}
+      child_c: {age: 4, de_tanf_is_assistance_unit_member: {2027-01: 1}}
+      parent_d: {age: 40, employment_income_before_lsr: 25_740, de_tanf_is_assistance_unit_member: {2027-01: 1}}
+      partner_d: {age: 38, de_tanf_is_assistance_unit_member: {2027-01: 0}}
+      child_d: {age: 4, de_tanf_is_assistance_unit_member: {2027-01: 1}}
+      parent_e: {age: 40, employment_income_before_lsr: 32_040}
+      adult_e: {age: 38}
+      child_e: {age: 4}
+      left_school_e: {age: 18}
+    spm_units:
+      unit_a: {members: [parent_a, adult_a, child_a], is_tanf_enrolled: {2026-09: true}, takes_up_snap_if_eligible: false}
+      unit_b: {members: [parent_b, other_parent_b, child_b], is_tanf_enrolled: {2026-09: true}, takes_up_snap_if_eligible: false}
+      unit_c: {members: [parent_c, partner_c, child_c], is_tanf_enrolled: {2026-09: true}, takes_up_snap_if_eligible: false, de_tanf_unit_is_unsettled: {2027-01: 0}}
+      unit_d: {members: [parent_d, partner_d, child_d], is_tanf_enrolled: {2026-09: true}, takes_up_snap_if_eligible: false, de_tanf_unit_is_unsettled: {2027-01: 0}}
+      unit_e: {members: [parent_e, adult_e, child_e, left_school_e], is_tanf_enrolled: {2026-09: true}, takes_up_snap_if_eligible: false}
+    households:
+      home_a: {members: [parent_a, adult_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, other_parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, partner_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, partner_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, adult_e, child_e, left_school_e], state_code: DE}
+  output:
+    # TANF in September 2026, four months before January, gives the recipient test. An
+    # entry of enrollment in 2027 would qualify a family by itself. Delaware's amounts
+    # run from October 2026 through September 2027.
+    # ($2,670 - $90 - $30) * 2/3 = $1,700. Three people: ($1,708 - $1,700) / 2 = $4, so
+    # Delaware issues no grant. Two people: $1,700 is above $1,353.
+    # The first family has no entry that shows who the one of 38 is. As a partner who
+    # isn't a parent, that person would be outside the unit (DSSM 3028.1). So the $4
+    # don't show that the family is a recipient.
+    # The second family enters both adults as parents.
+    # The third and fourth enter that the partner is outside the unit. The fourth earns
+    # $2,145: ($2,145 - $90 - $30) * 2/3 = $1,350, and ($1,353 - $1,350) / 2 = $1.50.
+    # The fifth is the first family with a child of 18 who left school. That child is
+    # outside the unit, so the grant for three people is the $4. A family of four without
+    # that rule would get ($2,063 - $1,700) / 2 = $181. So the family stays a recipient
+    # until an entry shows that the one of 38 isn't a parent.
+    de_tanf_eligible: {2027-01: [true, true, false, true, true]}
+    de_tanf_assistance_unit_size: {2027-01: [3, 3, 2, 2, 3]}
+    de_tanf: {2027-01: [0, 0, 0, 0, 0]}
+    is_head_start_categorically_eligible:
+      [false, false, false, true, true, true, false, false, false, true, true, true, true, true, true, true]

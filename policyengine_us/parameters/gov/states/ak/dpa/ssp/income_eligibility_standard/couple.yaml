@@ -1,8 +1,9 @@
 description: Alaska sets this amount as the 7 AAC 40.310 income eligibility standard for a couple, which Medicaid uses as the income limit for aged and disabled people who are eligible for but do not receive cash assistance.
 values:
-  # The 2018 and 2019 amounts are the Adult Public Assistance need standard.
+  # The 2017 through 2019 amounts are the Adult Public Assistance need standard.
   # Since January 2020, Medicaid disregards income between the Adult Public
   # Assistance payment standard and this amount (ADLTC 530 C; AK-26-0001).
+  2017-01-01: 2_023
   2018-01-01: 2_063
   2019-01-01: 2_121
   2020-01-01: 2_155
@@ -27,6 +28,8 @@ metadata:
       type: nearest
       interval: 1
   reference:
+    - title: Alaska DPA Adult Public Assistance Need and Maximum Payment Standards, 2017–2020
+      href: https://www.akleg.gov/basis/get_documents.asp?session=31&docid=60171#page=1
     - title: 7 AAC 40.310(a) and (c) - Income Eligibility Standards ($1,047 for an individual and $1,551 for a couple, raised each January by the Social Security cost-of-living percentage)
       href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.310&secEnd=7.40.310
     - title: Alaska DPA, Adult Public Assistance Need and Maximum Payment Standards, 2018-2021 (need standards for 2018 and 2019)

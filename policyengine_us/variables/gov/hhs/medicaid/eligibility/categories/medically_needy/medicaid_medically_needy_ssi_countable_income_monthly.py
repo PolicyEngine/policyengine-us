@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
     applies_ssi_support_rule,
 )
@@ -17,6 +18,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_inc
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_deemed_income import (
     ssi_parental_deemed_income,
     ssi_parental_deeming_recipients,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
     medicaid_senior_or_disabled_in_kind_support,
@@ -45,13 +49,38 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     )
 
     def formula(person, period, parameters):
-        supplied = annual_input(person, period, "ssi_countable_income")
+        name, when = "ssi_countable_income", period.this_year
+        supplied = annual_input(person, period, name)
         if supplied is not None:
-            return supplied / MONTHS_IN_YEAR
-        # A month's supplied SSI budget is used as given, as SSI uses it.
-        supplied_month = monthly_input(person, period, "ssi_countable_income_monthly")
-        if supplied_month is not None:
-            return supplied_month
+            supplied = supplied / MONTHS_IN_YEAR
+        else:
+            # A month's supplied SSI budget is used as given, as SSI uses it.
+            name, when = "ssi_countable_income_monthly", period
+            supplied = monthly_input(person, period, name)
+        if supplied is not None:
+            # Core stores zero for everyone else once one person's budget is
+            # supplied. A couple's budget can stand on one spouse's row.
+            entered = person.marital_unit.any(reported(person, name, when))
+            # Before the first modeled year, the parameters needed to
+            # calculate missing budgets are unavailable. Keep supplied values.
+            if (
+                np.all(entered)
+                or not np.any(entered)
+                or period.start.year < FIRST_MODELED_YEAR
+            ):
+                return supplied
+            if name == "ssi_countable_income":
+                # Other marital units may have supplied this month's budget,
+                # including an explicit zero. Keep yearly entries first.
+                month_name = "ssi_countable_income_monthly"
+                monthly = monthly_input(person, period, month_name)
+                if monthly is not None:
+                    supplied = where(entered, supplied, monthly)
+                    entered = entered | person.marital_unit.any(
+                        reported(person, month_name, period)
+                    )
+                    if np.all(entered):
+                        return supplied
 
         unearned_income = medicaid_senior_or_disabled_marital_unearned_income(
             person, period
@@ -158,7 +187,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                     ),
                     parent_deemed,
                 )
-        return ssi_countable_income(
+        countable_income = ssi_countable_income(
             person,
             period,
             parameters,
@@ -171,3 +200,6 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 person, period, parameters
             ),
         )
+        if supplied is None:
+            return countable_income
+        return where(entered, supplied, countable_income)

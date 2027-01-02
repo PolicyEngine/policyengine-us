@@ -1,5 +1,8 @@
 description: Kansas provides this amount as the monthly cash payment under the State Supplemental Payment Program.
 values:
+  # SSA reports $32 by January 2009. The later Medicaid protected
+  # income standard of $62 is consistent with $30 SSI plus $32 SSPP.
+  # It does not independently establish the cash supplement.
   2009-01-01: 32
 
 metadata:
@@ -8,6 +11,14 @@ metadata:
   label: Kansas SSPP monthly payment amount
   reference:
     - title: K.S.A. 39-972(b) - State Supplemental Payment Program
-      href: https://ksrevisor.gov/statutes/chapters/ch39/039_009_0072.html
-    - title: KHPA Policy No. 2007-05-01 Section IV - State Supplemental Payment Program Benefits
-      href: https://khap.kdhe.ks.gov/kfmam/policydocs/state%20supplemental%20payment%20program%20policy%20memo.pdf#page=2
+      href: https://www.kslegislature.gov/b2025_26/laws/039_000_0000_chapter/039_009_0000_article/039_009_0072_section/039_009_0072_k/
+    - title: SSA State Assistance Programs for SSI Recipients, January 2009, Kansas Table 1
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2009/ks.html
+    - title: SSA State Assistance Programs for SSI Recipients, January 2011, Kansas Table 1
+      href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/ks.html
+    - title: Kansas Medical KEESM 8160(2), August 2017, institutional protected income standard
+      href: https://khap.kdhe.ks.gov/KEESM/Aug_2017_Output/ROBO_Output/keesm8160.htm
+    - title: Kansas Medical KEESM 8160(2), April 2024, institutional protected income standard
+      href: https://khap.kdhe.ks.gov/KEESM/Apr_2024_Output/8000_Institutional_and_Home_and_Community_Based_Services_Living_Arrangements/8160_Income_Standards/8160__Income_Standards.htm
+    - title: Kansas Medical KEESM 8160(2), October 2026, institutional protected income standard
+      href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/8000/8100/8160-Income-Standards.htm

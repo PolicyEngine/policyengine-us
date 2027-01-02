@@ -25,4 +25,6 @@ class va_eap_cooling_income_limit(Variable):
         # established for the Heating Assistance component", with the
         # guideline year adopted each June.
         p = parameters(period).gov.states.va.dss.eap.cooling
-        return va_eap_annual_income_limit(spm_unit, period, parameters, p.fpg_year_lag)
+        return va_eap_annual_income_limit(
+            spm_unit, period, parameters, p.fpg_year_lag, p.fpg_rate
+        )

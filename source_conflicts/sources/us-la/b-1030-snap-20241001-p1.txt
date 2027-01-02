@@ -1,0 +1,58 @@
+Source: https://public.powerdms.com/LADCFS/documents/398860
+Page 1, text extracted with pdftotext -layout (poppler) from the PDF PowerDMS served for B-1030-SNAP, Effective Date October 1, 2024, when the Axiom corpus fetched it on July 17, 2026 (corpus version 2026-07-17-la-snap-manual). PowerDMS now serves a later version at the same address. "***" is the manual's own mark for deleted text.
+PDF SHA256: a65d85b80d7a5f96878d5be978c7c94280c7293aa98fc3ab1f973125f29c2278
+
+                       Division/Section      Family Support
+                       Chapter No./Name      4 – Economic Stability (ES)
+                       Part No./Name         B – Eligibility Factors
+                       Section No./Name      B-1000-FITAP-SNAP Resources
+                       Document No./Name     B-1030-SNAP Resource Limits
+                       Effective Date        October 1, 2024
+
+I.        STATEMENT OF POLICY
+
+The maximum allowable resources of all members of the household shall not exceed.
+
+•      * $4,500 for households which include at least one member age 60 or over or a member who is
+       disabled.
+
+•      $3,000 for all other households.
+
+The resource test is not applied to SNAP households that are traditional or Broad-Based categorically
+eligible. (Refer to policy at E-280-SNAP.)
+
+Count only the equity value of countable resources. The equity value is the fair market value less
+encumbrances (liens or claims).
+
+Countable resources are the resources that are available:
+
+•      At the time of the application interview, or
+
+•      When the household submits the redetermination.
+
+II.       PROCEDURES
+
+Allow the following maximum resources:
+
+•      $4,500 for households which include at least one member age 60 or over or a member who is
+       disabled.
+
+•      $3,000 ** for all other households.
+
+Do not apply the resource test to SNAP households which are traditional or Broad-Based
+categorically eligible. (Refer to policy at E-280-SNAP.)
+
+Count only the equity value of countable resources.
+
+III.      FORMS AND INSTRUCTIONS
+
+There are no forms and instructions associated with this policy.
+
+IV.       REFERENCES
+
+7 CFR 273.8(a)(b)(c)(2)
+LAC 67:III: Subpart 3 Supplemental Nutrition Assistance Program, Chapter 19, Subchapter H
+
+
+                                                                                                1 of 2
+

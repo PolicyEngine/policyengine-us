@@ -6,7 +6,7 @@ metadata:
   period: year
   label: Maine State income tax rates for surviving spouse filers
   reference:
-    - title: Maine §5111. Imposition and rate of tax 3-F
+    - title: Maine §5111. Imposition and rate of tax 3-D, 3-E and 3-F
       href: https://www.mainelegislature.org/legis/statutes/36/title36sec5111.html
     - title: §5403. Annual adjustments for inflation 1(A)
       href: https://legislature.maine.gov/statutes/36/title36sec5403.html
@@ -26,11 +26,17 @@ metadata:
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
 brackets:
   - threshold:
+      2015-01-01: 0
+      2016-01-01: 0
       2017-01-01: 0
     rate:
+      2015-01-01: 0
+      2016-01-01: 0.058
       2017-01-01: 0.058
   - threshold:
       values:
+        2015-01-01: 10_450
+        2016-01-01: 42_100
         2017-01-01: 42_100
         2021-01-01: 44_950
         2022-01-01: 46_000
@@ -45,9 +51,13 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.065
+      2016-01-01: 0.0675
       2017-01-01: 0.0675
   - threshold:
       values:
+        2015-01-01: 41_850
+        2016-01-01: 75_000
         2017-01-01: 100_000
         2021-01-01: 106_350
         2022-01-01: 108_900
@@ -62,4 +72,6 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.0795
+      2016-01-01: 0.0715
       2017-01-01: 0.0715

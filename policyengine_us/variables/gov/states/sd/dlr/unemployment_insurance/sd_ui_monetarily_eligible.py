@@ -3,8 +3,12 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    read_wages_left,
+    ui_wages_left_fit,
+)
 from policyengine_us.variables.gov.states.sd.dlr.unemployment_insurance._wages_used import (
+    claim_wages,
     wages_used,
 )
 
@@ -46,16 +50,10 @@ class sd_ui_monetarily_eligible(Variable):
     could not happen. They compare the wages left with the full record and do
     not check whether the full record itself is possible.
 
-    Limits of the model:
-    - With all the wages in, the 20-times test compares amounts as they are
-      stored, in single precision. A claim with exactly 20 times the weekly
-      benefit amount outside the highest quarter can be refused if the wages
-      have cents. Wages left are compared in whole cents.
-    - When a total is above $131,072, single precision does not hold every
-      cent, with all the wages in or on the wages left. A claimant within a few
-      cents of 20 times the weekly benefit amount can then land on either side
-      of it: a cent or two just above $131,072, and about 12 cents at $2
-      million.
+    The 20-times test is exact to the cent. A claim that began last year, entered
+    with a negative start day, keeps last year's wages. Without that day, wages that
+    carry into a later year grow with incomes, while the weekly amount has a fixed
+    maximum. So wages just short of the limit can then reach it.
     """
 
     value_type = bool
@@ -74,28 +72,29 @@ class sd_ui_monetarily_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dlr.unemployment_insurance
         meets_test = person("sd_ui_meets_requalifying_test", period)
+        wages = claim_wages(person)
         high_quarter_wages = wages_used(person, period, "sd_ui_high_quarter_wages")
-        base_period_wages = wages_used(person, period, "sd_ui_base_period_wages")
+        total_left, high_quarter_left = read_wages_left(
+            wages, period, "sd_ui_base_period_wages", "sd_ui_high_quarter_wages"
+        )
         wba = person("sd_ui_weekly_benefit_amount", period)
-        wages_outside_high_quarter = where(
-            meets_test,
-            max_(base_period_wages - high_quarter_wages, 0),
-            # Subtract whole cents, so that wages left exactly at the limit meet it.
-            # Totals above $131,072 have already lost some cents in storage.
-            (whole_cents(base_period_wages) - whole_cents(high_quarter_wages)) / 100,
+        total = wages("sd_ui_base_period_wages", period)
+        high_quarter = wages("sd_ui_high_quarter_wages", period)
+        # Rounding to a millionth of a dollar removes float64 noise, so that wages
+        # exactly at the limit meet it.
+        wages_outside_high_quarter = np.round(
+            where(
+                meets_test,
+                max_(total - high_quarter, 0),
+                total_left - high_quarter_left,
+            ),
+            6,
         )
         # These checks compare sums and multiples as stored, and one amount against
         # another to the nearest cent.
-        high_quarter_left = person("sd_ui_high_quarter_wages_after_removal", period)
-        total_left = person("sd_ui_base_period_wages_after_removal", period)
         wages_left_are_possible = ui_wage_record_fits(
             total_left, high_quarter_left
-        ) & ui_wages_left_fit(
-            person("sd_ui_base_period_wages", period),
-            total_left,
-            (person("sd_ui_high_quarter_wages", period),),
-            (high_quarter_left,),
-        )
+        ) & ui_wages_left_fit(total, total_left, (high_quarter,), (high_quarter_left,))
         # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
         pay_since = max_(
             person(

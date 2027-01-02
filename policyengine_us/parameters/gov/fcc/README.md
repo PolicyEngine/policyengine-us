@@ -7,11 +7,20 @@ Emergency Broadband Benefit (EBB), and the Affordable Connectivity Program (ACP)
 The January 15, 2027 commitment covers lines that start, end or change price.
 For each SPM unit, enter `fcc_monthly_broadband_cost` in dollars before
 Lifeline for each known month. Enter zero before service starts or after it
-ends. Each nonnegative bill replaces only that month's estimate. The model
-rounds the bill to cents, subtracts 1/12 of annual Lifeline and floors at zero.
-For a blank or −1 (including the annual website default), it uses 1/12 of
-nonnegative annual cost after Lifeline, retaining fractional cents. It neither
-carries a bill forward nor redistributes the balance across missing months.
+ends. The model rounds each entered bill to cents. Blank months and −1 entries
+share the remaining annual cost equally, retaining fractional cents. If bills
+exceed the annual cost, blank months get zero. Bills never carry forward.
+With no entered bills, each month keeps 1/12 of nonnegative annual cost after
+Lifeline. If only the annual cost after Lifeline is entered, the model adds
+annual Lifeline back before it subtracts the bills.
+
+When any bill is entered, only months with a positive bill (entered or
+estimated) share annual Lifeline. Each deduction is limited to the bill and
+the larger of the federal monthly benefit ($9.25 under 47 CFR §54.403, or
+$34.25 on Tribal lands) and 1/12 of annual Lifeline. For example, six $9.95
+bills and six zeros in 2023 leave 6 × ($9.95 − $9.25) = $4.20 for ACP. Enter
+all twelve bills when prices vary, especially if the lower price falls outside
+funded months.
 
 For example, a $400 annual bill in 2021 gives 8 × $400 / 12 = $266.67.
 With zero through April and $50 thereafter, EBB pays $400. With $10 through

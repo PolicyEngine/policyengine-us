@@ -24,9 +24,10 @@ class tn_ff(Variable):
         # Calculate countable income
         countable_income = spm_unit("tn_ff_countable_income", period)
 
-        p = parameters(period).gov.states.tn.dhs.ff.payment
+        ff = parameters(period).gov.states.tn.dhs.ff
+        p = ff.payment
         unit_size = assistance_unit_size(spm_unit, period)
-        capped_size = min_(unit_size, p.max_family_size)
+        capped_size = min_(unit_size, ff.income.max_group_size)
 
         deficit = max_(p.consolidated_need_standard[capped_size] - countable_income, 0)
         calculated_benefit = min_(payment_standard, deficit)

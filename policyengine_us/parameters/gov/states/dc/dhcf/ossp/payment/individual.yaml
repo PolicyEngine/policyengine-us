@@ -12,6 +12,8 @@ metadata:
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.49
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - District of Columbia Table 1
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/dc.pdf#page=1
+    - title: POMS SI 01415.049 D.2.a, District of Columbia individual payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#d2a
     - title: SSA POMS SI 01415.050 - Coding and Monthly Payment Levels for the District of Columbia, January 2018
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415050#d
     - title: SSA POMS SI 01415.055 - Coding and Monthly Payment Levels for the District of Columbia, January 2023
@@ -25,21 +27,18 @@ metadata:
 
 OS_A:
   2011-01-01: 485
-  2018-01-01: 640
-  2023-01-01: 640
+  2017-01-01: 640
   2024-01-01: 674.16
   2025-01-01: 678
   2026-01-01: 681
 OS_B:
   2011-01-01: 595
-  2018-01-01: 750
-  2023-01-01: 750
+  2017-01-01: 750
   2024-01-01: 784.16
   2025-01-01: 788
   2026-01-01: 791
 OS_G:
   2011-01-01: 40
-  2018-01-01: 40
   2023-02-01: 70
   2024-01-01: 73.20
   2025-01-01: 76

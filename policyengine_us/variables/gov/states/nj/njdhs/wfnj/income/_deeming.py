@@ -22,12 +22,12 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 MIN_YEARS_OLDER = 12
 
 
-def entered_for(person, name, year):
+def entered_for(person, name, year, *, require_rows=False):
     """Who has an entry of their own for a yearly variable.
 
     An entry for one person fills in the rows of everybody else. The situation still
     shows who has one. Data without such rows doesn't, so there an entry counts for
-    everybody.
+    everybody unless the caller requires individual rows.
     """
     sim = person.simulation
     if not has_input_for_period(sim, name, year):
@@ -37,7 +37,7 @@ def entered_for(person, name, year):
     )
     people = (situation or {}).get("people", {})
     if not people:
-        return person.filled_array(True)
+        return person.filled_array(not require_rows)
     entered = []
     for row in people.values():
         value = row.get(name)

@@ -345,7 +345,8 @@
   input:
     <<: *raw_charge
     employment_income: {2026: 0}
-    self_employment_income: {2026: 7200}
+    # SSI counts 92.35% of the profit: $7,796.43 × 0.9235 = $7,200.
+    self_employment_income: {2026: 7_796.43}
     medicaid_ltss_irwe_monthly_payments: 0
     medicaid_ltss_irwe_nonrecurring_payment: 300
     nc_sa_irwe_nonrecurring_basic_cost: 100

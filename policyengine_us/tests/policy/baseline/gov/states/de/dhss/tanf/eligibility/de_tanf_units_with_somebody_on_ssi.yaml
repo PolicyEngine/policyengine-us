@@ -1,0 +1,223 @@
+# DSSM 3028.1 and 3028.2(6), assistance unit membership:
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=38
+# Payment standards change in October:
+# https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=12
+
+- name: A, only the identified caretaker counts
+  period: 2026
+  input: &A
+    people: &family
+      parent: &parent {age: 40, person_id: 1}
+      child: &child {age: 8, receives_ssi: true, survivor_benefits: 6_000, parent_1_id: 1, parent_2_id: 9}
+      aunt: &aunt {age: 38, person_id: 2}
+    tax_units: {t: {members: [parent, child]}, u: {members: [aunt]}}
+    marital_units: {m: {members: [parent]}, n: {members: [child]}, o: {members: [aunt]}}
+    spm_units: {s: {members: [parent, child, aunt]}}
+    households: {h: {members: [parent, child, aunt], state_code: DE}}
+  # The child's survivor benefits are excluded. One person gets 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: A, parent gets 300 a month
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, parent: {<<: *parent, unemployment_compensation: 3_600}}
+  # 3,600 / 12 = 300 exceeds both 201 and 241.
+  output: {de_tanf: 0}
+
+- name: A, parent gets just under the three-person standard
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, parent: {<<: *parent, unemployment_compensation: 4_000}}
+  # 4,000 / 12 exceeds 201 and 241 even though it is below 338.
+  output: {de_tanf: 0}
+
+- name: A, parent one dollar below the January standard
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, parent: {<<: *parent, unemployment_compensation: 2_400}}
+  # 2,400 / 12 = 200 < 201, so 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: A, parent at the January standard
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, parent: {<<: *parent, unemployment_compensation: 2_412}}
+  # 2,412 / 12 = 201. Only October through December qualify, 3 * 241.
+  output: {de_tanf: 723}
+
+- name: A, aunt gets 300 a month
+  period: 2026
+  input:
+    <<: *A
+    people: &with_aunt {<<: *family, aunt: {<<: *aunt, unemployment_compensation: 3_600}}
+  # Exclude the aunt's 300, leaving 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: A, aunt gets 500 a month
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, aunt: {<<: *aunt, unemployment_compensation: 6_000}}
+  # Even 500 > 405 does not disqualify the parent. Pay 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: A, missing second parent ID
+  period: 2026
+  input:
+    <<: *A
+    people:
+      <<: *with_aunt
+      child: {age: 8, receives_ssi: true, survivor_benefits: 6_000, parent_1_id: 1}
+  # Unresolved with income, so everybody counts with the child's 500 too. 300 + 500 > 405.
+  output: {de_tanf: 0}
+
+- name: A, no IDs or adult income
+  period: 2026
+  input:
+    <<: *A
+    people:
+      parent: {age: 40}
+      child: &ssi_child {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      aunt: {age: 38}
+  # Both adults still count, 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402}
+
+- name: A, married adults
+  period: 2026
+  input:
+    <<: *A
+    marital_units: {m: {members: [parent, aunt]}, n: {members: [child]}}
+  # A spouse's place remains open, 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402}
+
+- name: A, both parents at home
+  period: 2026
+  input:
+    <<: *A
+    people: {<<: *family, child: {<<: *child, parent_2_id: 2}}
+  # Two named parents retain 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402}
+
+- name: B, partner is the parent of only the grown child
+  period: 2026
+  input: &B
+    people: &Bpeople
+      parent: {<<: *parent, receives_ssi: true}
+      child: &supported {age: 8, parent_1_id: 1, parent_2_id: 9, child_support_received: 3_600}
+      partner: {age: 38, person_id: 2}
+      grown: {age: 20, parent_1_id: 2, parent_2_id: 8}
+    tax_units: {t: {members: [parent, child]}, u: {members: [partner, grown]}}
+    marital_units: {m: {members: [parent]}, n: {members: [child]}, o: {members: [partner]}, q: {members: [grown]}}
+    spm_units: {s: {members: [parent, child, partner, grown]}}
+    households: {h: {members: [parent, child, partner, grown], state_code: DE}}
+  # DSSM 4005.1 excludes the first 50. 3,600 / 12 - 50 = 250 exceeds 201 and 241.
+  output: {de_tanf: 0}
+
+- name: B, no support
+  period: 2026
+  input:
+    <<: *B
+    people: {<<: *Bpeople, child: {<<: *supported, child_support_received: 0}}
+  # Only the younger child counts, 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: B, support one cent below the January standard after disregard
+  period: 2026
+  input:
+    <<: *B
+    people: {<<: *Bpeople, child: {<<: *supported, child_support_received: 3_011.88}}
+  # 3,011.88 / 12 - 50 = 200.99 < 201, so 9 * 201 + 3 * 241.
+  output: {de_tanf: 2_532}
+
+- name: B, support at the January standard after disregard
+  period: 2026
+  input:
+    <<: *B
+    people: {<<: *Bpeople, child: {<<: *supported, child_support_received: 3_012}}
+  # 3,012 / 12 - 50 = 201, so only 3 * 241 from October.
+  output: {de_tanf: 723}
+
+- name: B, partner also named by the younger child
+  period: 2026
+  input:
+    <<: *B
+    people: {<<: *Bpeople, child: {<<: *supported, parent_2_id: 2}}
+  # 300 - 50 = 250 < 270 for two people, so 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402}
+
+- name: B, married adults
+  period: 2026
+  input:
+    <<: *B
+    marital_units: {m: {members: [parent, partner]}, n: {members: [child]}, q: {members: [grown]}}
+  # The spouse counts, 250 < 270, so 9 * 270 + 3 * 324.
+  output: {de_tanf: 3_402}
+
+- name: C, an open place cannot add the child on SSI
+  period: 2026
+  input: &C
+    people: &Cpeople
+      parent: &worker {age: 40, employment_income_before_lsr: 10_800}
+      older: {age: 9}
+      child: *ssi_child
+      partner: {age: 38}
+    tax_units: {t: {members: [parent, older, child]}, u: {members: [partner]}}
+    marital_units: {m: {members: [parent]}, n: {members: [child]}, o: {members: [partner]}, q: {members: [older]}}
+    spm_units: {s: {members: [parent, older, child, partner], receives_tanf: true}}
+    households: {h: {members: [parent, older, child, partner], state_code: DE}}
+  # The partner still counts. Three people all year get 9 * 338 + 3 * 405.
+  output: {de_tanf: 4_257}
+
+- name: C, no partner
+  period: 2026
+  input:
+    people: {parent: *worker, older: {age: 9}, child: *ssi_child}
+    tax_units: {t: {members: [parent, older, child]}}
+    marital_units: {m: {members: [parent]}, n: {members: [child]}, q: {members: [older]}}
+    spm_units: {s: {members: [parent, older, child], receives_tanf: true}}
+    households: {h: {members: [parent, older, child], state_code: DE}}
+  # From October floor((1,353 - (900 - 90 - 30)) / 2) = 286. Pay 9 * 270 + 3 * 286.
+  output: {de_tanf: 3_288}
+
+- name: C, neither child on SSI
+  period: 2026
+  input:
+    <<: *C
+    people: {<<: *Cpeople, child: {age: 8}}
+  # All four count, 9 * 407 + 3 * 488.
+  output: {de_tanf: 5_127}
+
+- name: A, only the first family identifies both parents
+  period: 2026
+  input: &two
+    people:
+      <<: *with_aunt
+      x: {age: 40}
+      y: *ssi_child
+      z: {age: 38, unemployment_compensation: 3_600}
+    tax_units: {t: {members: [parent, child]}, u: {members: [aunt]}, v: {members: [x, y]}, w: {members: [z]}}
+    marital_units: {m: {members: [parent]}, n: {members: [child]}, o: {members: [aunt]}, r: {members: [x]}, s: {members: [y]}, q: {members: [z]}}
+    spm_units: {first: {members: [parent, child, aunt]}, second: {members: [x, y, z]}}
+    households: {h: {members: [parent, child, aunt], state_code: DE}, i: {members: [x, y, z], state_code: DE}}
+  # Identified caretaker gets 9 * 201 + 3 * 241. No IDs count everybody, 300 + 500 > 405.
+  output: {de_tanf: [2_532, 0]}
+
+- name: A, only the second family identifies both parents
+  period: 2026
+  input:
+    <<: *two
+    people:
+      x: {age: 40}
+      y: *ssi_child
+      z: {age: 38, unemployment_compensation: 3_600}
+      parent: *parent
+      child: *child
+      aunt: {<<: *aunt, unemployment_compensation: 3_600}
+    spm_units: {first: {members: [x, y, z]}, second: {members: [parent, child, aunt]}}
+    households: {i: {members: [x, y, z], state_code: DE}, h: {members: [parent, child, aunt], state_code: DE}}
+  # No IDs count everybody, 300 + 500 > 405. Identified caretaker gets 9 * 201 + 3 * 241.
+  output: {de_tanf: [0, 2_532]}

@@ -1,0 +1,317 @@
+# 20 CFR 416.1202(b)(1), 416.1165 and 416.1205. POMS SI 01330.200 B.
+# https://www.ssa.gov/oact/cola/SSIamts.html
+- name: Annual age 18 with a June birthday counts savings through June
+  period: 2026
+  input: &home
+    people:
+      parent: &parent {age: 43, person_id: 1, ssi_countable_resources: 4_500}
+      child: &june
+        <<: &child
+          age: 18
+          person_id: 2
+          parent_1_id: 1
+          meets_ssi_disability_criteria: true
+          is_full_time_student: false
+          ssi_countable_resources: 0
+        monthly_age: &ages
+          <<: &early {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17}
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output: &half
+    ssi: [0.0000, 5_964.0000]  # $4,500 - $2,000 > $2,000 through June, then 6 x $994.
+    is_ssi_resource_deeming_child: &through_june
+      2026-05: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, false]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_500.0000]
+      2026-06: [0.0000, 2_500.0000]
+      2026-07: [0.0000, 0.0000]
+
+- name: Annual age 17 with the same June birthday
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *june, age: 17}
+  output: *half  # $2,500 through June, then 6 x $994.
+
+- name: Annual age 18 without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: *parent, child: *child}
+  output: &full
+    ssi: [0.0000, 11_928.0000]  # No deeming, 12 x $994.
+    is_ssi_resource_deeming_child:
+      2026-05: [false, false]
+      2026-06: [false, false]
+      2026-07: [false, false]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 0.0000]
+      2026-06: [0.0000, 0.0000]
+      2026-07: [0.0000, 0.0000]
+
+- name: Annual age 17 without monthly ages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, age: 17}
+  output: &none
+    ssi: [0.0000, 0.0000]  # $2,500 > $2,000 all twelve months.
+    is_ssi_resource_deeming_child:
+      2026-05: [false, true]
+      2026-06: [false, true]
+      2026-07: [false, true]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_500.0000]
+      2026-06: [0.0000, 2_500.0000]
+      2026-07: [0.0000, 2_500.0000]
+
+- name: Age 18 every month leaves the birthday unknown
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        monthly_age: &adult
+          <<: *ages
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+  output: *full  # No observed transition, 12 x $994.
+
+- name: December birthday counts savings all year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        monthly_age:
+          <<: *early
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 18
+  output: *none  # $2,500 > $2,000 through December, 0 x $994.
+
+- name: February birthday counts savings only through February
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, monthly_age: {<<: *adult, 2026-01: 17}}
+  output:
+    <<: *full
+    ssi: [0.0000, 9_940.0000]  # $2,500 through February, then 10 x $994.
+
+- name: One parent at the child resource limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, ssi_countable_resources: 4_000}
+      child: *june
+  output:
+    ssi: [0.0000, 11_928.0000]  # $4,000 - $2,000 = $2,000 allowed, 12 x $994.
+    is_ssi_resource_deeming_child: *through_june
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_000.0000]
+      2026-06: [0.0000, 2_000.0000]
+      2026-07: [0.0000, 0.0000]
+
+- name: One parent one dollar above the child resource limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, ssi_countable_resources: 4_001}
+      child: *june
+  output:
+    <<: *half  # $4,001 - $2,000 = $2,001 through June, then 6 x $994.
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_001.0000]
+      2026-06: [0.0000, 2_001.0000]
+      2026-07: [0.0000, 0.0000]
+
+- name: Annual age 18 takes over after five entries of 17
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, monthly_age: *early}
+  output: *half  # May is 17, so June still counts $2,500, then 6 x $994.
+
+- name: Both named parents have savings above the combined limit
+  period: 2026
+  input: &two
+    people:
+      parent: *parent
+      child: &both {<<: *june, parent_2_id: 3}
+      other: &other {age: 42, person_id: 3, ssi_countable_resources: 1_000}
+    tax_units:
+      unit: {members: [parent, child, other]}
+    marital_units:
+      adults: {members: [parent, other]}
+      youth: {members: [child]}
+    households:
+      home: {members: [parent, child, other], state_code: NM}
+  output:
+    ssi: [0.0000, 5_964.0000, 0.0000]  # $5,500 - $3,000 = $2,500, then 6 x $994.
+    is_ssi_resource_deeming_child: &two_flags
+      2026-05: [false, true, false]
+      2026-06: [false, true, false]
+      2026-07: [false, false, false]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_500.0000, 0.0000]
+      2026-06: [0.0000, 2_500.0000, 0.0000]
+      2026-07: [0.0000, 0.0000, 0.0000]
+
+- name: Both named parents leave exactly the allowed resources
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {<<: *parent, ssi_countable_resources: 4_000}
+      child: *both
+      other: *other
+  output:
+    ssi: [0.0000, 11_928.0000, 0.0000]  # $5,000 - $3,000 = $2,000, 12 x $994.
+    is_ssi_resource_deeming_child: *two_flags
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 2_000.0000, 0.0000]
+      2026-06: [0.0000, 2_000.0000, 0.0000]
+      2026-07: [0.0000, 0.0000, 0.0000]
+
+- name: Disabled siblings share the excess through June
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: *parent
+      child: *june
+      other: {<<: *child, age: 10, person_id: 3}
+    marital_units:
+      adult: {members: [parent]}
+      youth: {members: [child]}
+      brother: {members: [other]}
+  output:
+    # $2,500 / 2 = $1,250 each through June, then $2,500 for the brother alone.
+    ssi: [0.0000, 11_928.0000, 5_964.0000]  # 12 x $994 and 6 x $994.
+    is_ssi_resource_deeming_child:
+      2026-05: [false, true, true]
+      2026-06: [false, true, true]
+      2026-07: [false, false, true]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 1_250.0000, 1_250.0000]
+      2026-06: [0.0000, 1_250.0000, 1_250.0000]
+      2026-07: [0.0000, 0.0000, 2_500.0000]
+
+- name: Married claimant living with a spouse excludes parental savings
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: *parent
+      child: *june
+      other: {age: 19, person_id: 3}
+    marital_units:
+      adult: {members: [parent]}
+      couple: {members: [child, other]}
+  output:
+    ssi: [0.0000, 11_928.0000, 0.0000]  # No parental deeming, 12 x $994.
+    is_ssi_resource_deeming_child:
+      2026-05: [false, false, false]
+      2026-06: [false, false, false]
+      2026-07: [false, false, false]
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-05: [0.0000, 0.0000, 0.0000]
+      2026-06: [0.0000, 0.0000, 0.0000]
+      2026-07: [0.0000, 0.0000, 0.0000]
+
+- name: Household head excludes parental savings even before June
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, is_household_head: false}
+      child: {<<: *june, is_household_head: true}
+  output: *full  # No parental deeming, 12 x $994.
+
+- name: Monthly ages affect only their own household
+  period: 2026
+  input: &mixed
+    people:
+      p1: *parent
+      c1: *june
+      p2: &p2 {<<: *parent, person_id: 4}
+      c2: &c2 {<<: *child, person_id: 5, parent_1_id: 4}
+      p3: &p3 {<<: *parent, person_id: 7}
+      c3: &c3 {<<: *june, age: 17, person_id: 8, parent_1_id: 7}
+      p4: &p4 {<<: *parent, person_id: 10}
+      c4: &c4 {<<: *child, age: 17, person_id: 11, parent_1_id: 10}
+    tax_units:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+      d: {members: [p4, c4]}
+    marital_units:
+      p1: {members: [p1]}
+      c1: {members: [c1]}
+      p2: {members: [p2]}
+      c2: {members: [c2]}
+      p3: {members: [p3]}
+      c3: {members: [c3]}
+      p4: {members: [p4]}
+      c4: {members: [c4]}
+    households:
+      a: {members: [p1, c1], state_code: NM}
+      b: {members: [p2, c2], state_code: NM}
+      c: {members: [p3, c3], state_code: NM}
+      d: {members: [p4, c4], state_code: NM}
+  output:
+    # $2,500 blocks 6, 0, 6 and 12 months, leaving 6, 12, 6 and 0 x $994.
+    ssi: [0.0000, 5_964.0000, 0.0000, 11_928.0000, 0.0000, 5_964.0000, 0.0000, 0.0000]
+
+- name: Reverse person order preserves all four households
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      p4: *p4
+      c4: *c4
+      p3: *p3
+      c3: *c3
+      p2: *p2
+      c2: *c2
+      p1: *parent
+      c1: *june
+  output:
+    # $2,500 blocks 12, 6, 0 and 6 months, leaving 0, 6, 12 and 6 x $994.
+    ssi: [0.0000, 0.0000, 0.0000, 5_964.0000, 0.0000, 11_928.0000, 0.0000, 5_964.0000]

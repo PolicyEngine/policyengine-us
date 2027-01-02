@@ -1,0 +1,222 @@
+- name: Unverified custody leaves an elderly or disabled applicant alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &guardian_home
+    people:
+      adult: &elder {age: {2026: 70}, is_ssi_eligible: false}
+      child: &ward {age: {2026: 6}, is_tafdc_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      family: {members: &pair [adult, child]}
+    spm_units:
+      family: {members: *pair, ma_eaedc_living_arrangement: A}
+    households:
+      family: {members: *pair, state_code: {2026: MA}}
+  output: &alone
+    # 704.310, arrangement A, one person. $441.10 - $0 = $441.10.
+    ma_eaedc: 441.10
+    ma_eaedc_assistance_unit_member: [true, false]
+    ma_eaedc_net_income: 0
+    ma_eaedc_eligible_caretaker_family: false
+
+- name: The unverified ward's $700 monthly survivor benefit stays out
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: *elder
+      child: {<<: *ward, social_security_survivors: {2026: 8_400}}
+  output: *alone
+
+- name: A disabled guardian without custody qualifies individually
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: {age: {2026: 40}, is_disabled: {2026: true}, is_ssi_eligible: false}
+      child: *ward
+  output: *alone
+
+- name: Failed custody with the qualifying spouse first and last in separate homes
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older1: *elder
+      younger1: &younger {age: {2026: 40}, is_ssi_eligible: false}
+      child1: *ward
+      younger2: *younger
+      older2: *elder
+      child2: *ward
+    tax_units:
+      first: {members: &first [older1, younger1, child1], filing_status: {2026: JOINT}}
+      last: {members: &last [younger2, older2, child2], filing_status: {2026: JOINT}}
+    spm_units:
+      first: {members: *first, ma_eaedc_living_arrangement: A}
+      last: {members: *last, ma_eaedc_living_arrangement: A}
+    households:
+      first: {members: *first, state_code: {2026: MA}}
+      last: {members: *last, state_code: {2026: MA}}
+  output:
+    # Each elder gets row one less zero deemed income.
+    ma_eaedc: [441.10, 441.10]
+    ma_eaedc_assistance_unit_member: [true, false, false, false, true, false]
+
+- name: Both spouses qualify with $600 on either spouse or no income
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &couples
+    people:
+      a: &paid {<<: *elder, ma_tcap_gross_unearned_income: 600}
+      b: *elder
+      c: *elder
+      d: *paid
+      e: *elder
+      f: *elder
+    tax_units:
+      first: {members: &ab [a, b], filing_status: {2026: JOINT}}
+      second: {members: &cd [c, d], filing_status: {2026: JOINT}}
+      third: {members: &ef [e, f], filing_status: {2026: JOINT}}
+    spm_units:
+      first: {members: *ab, ma_eaedc_living_arrangement: A}
+      second: {members: *cd, ma_eaedc_living_arrangement: A}
+      third: {members: *ef, ma_eaedc_living_arrangement: A}
+    households:
+      first: {members: *ab, state_code: {2026: MA}}
+      second: {members: *cd, state_code: {2026: MA}}
+      third: {members: *ef, state_code: {2026: MA}}
+  output:
+    # With $600 on one spouse the other applies alone in arrangement A.
+    # $441.10 - ($600 - $294.10) = $135.20. Without income each spouse has a
+    # grant in arrangement H, 704.435(A)(3)(a). $294.10 + $294.10 = $588.20.
+    ma_eaedc: [135.20, 135.20, 588.20]
+    ma_eaedc_net_income: [305.90, 305.90, 0]
+    ma_eaedc_assistance_unit_member: [false, true, true, false, true, true]
+
+- name: The spouse with $100 applies alone beside a larger pension
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *couples
+    people:
+      a: &hundred {<<: *elder, ma_tcap_gross_unearned_income: 100}
+      b: {<<: *elder, ma_tcap_gross_unearned_income: 473.89}
+      c: *hundred
+      d: {<<: *elder, ma_tcap_gross_unearned_income: 473.90}
+      e: *hundred
+      f: {<<: *elder, ma_tcap_gross_unearned_income: 473.91}
+  output:
+    # The larger pension is over $294.10 and $441.10, so that spouse cannot apply
+    # and deems $473.89 - $294.10 = $179.79 in the first home, then $0.01 more
+    # in each. $441.10 - $100 - $179.79 / $179.80 / $179.81.
+    ma_eaedc: [161.31, 161.30, 161.29]
+    ma_eaedc_eligible: [true, true, true]
+
+- name: An SSI recipient with custody can care for a ward who applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: {<<: *elder, is_ssi_eligible: true}
+      child: &verified {<<: *ward, ma_eaedc_caretaker_custody_eligible: true}
+  output: &ward_only
+    # 704.310(A), the ward alone receives $441.10 - $0.
+    ma_eaedc: 441.10
+    ma_eaedc_assistance_unit_member: [false, true]
+    ma_eaedc_eligible_caretaker_family: true
+    ma_eaedc_immigration_status_eligible: true
+
+- name: A caretaker who stays out can care for a ward who applies alone
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *guardian_home
+    people:
+      adult: &excluded {<<: *younger, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      child: *verified
+  output: *ward_only
+
+- name: Immigration eligibility follows the ward who applies alone
+  period: 2026-05
+  input:
+    <<: *guardian_home
+    people:
+      adult: *excluded
+      child: {<<: *verified, immigration_status: {2026: UNDOCUMENTED}}
+  output:
+    # No eligible member, so the grant is zero.
+    ma_eaedc_immigration_status_eligible: false
+    ma_eaedc: 0
+
+- name: Both guardian and ward are excluded
+  period: 2026-05
+  input:
+    <<: *guardian_home
+    people:
+      adult: *excluded
+      child: {<<: *verified, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+  output:
+    # No applicants, so no standard or payment.
+    ma_eaedc_assistance_unit_member: [false, false]
+    ma_eaedc_standard_assistance: 0
+    ma_eaedc: 0
+
+- name: An elder with an unrelated working roommate in either order
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      elder1: *elder
+      worker1: &worker {age: {2026: 40}, employment_income_before_lsr: {2026: 40_000}}
+      worker2: *worker
+      elder2: *elder
+    tax_units:
+      a: {members: [elder1]}
+      b: {members: [worker1]}
+      c: {members: [worker2]}
+      d: {members: [elder2]}
+    marital_units:
+      a: {members: [elder1]}
+      b: {members: [worker1]}
+      c: {members: [worker2]}
+      d: {members: [elder2]}
+    spm_units:
+      one: {members: &one [elder1, worker1], ma_eaedc_living_arrangement: A}
+      two: {members: &two [worker2, elder2], ma_eaedc_living_arrangement: A}
+    households:
+      one: {members: *one, state_code: {2026: MA}}
+      two: {members: *two, state_code: {2026: MA}}
+  output:
+    # The roommate contributes $0. Each elder gets $441.10.
+    ma_eaedc: [441.10, 441.10]
+
+- name: An elder's own income around the individual ceiling
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *elder, ma_tcap_gross_unearned_income: 441.09}
+      exact: {<<: *elder, ma_tcap_gross_unearned_income: 441.10}
+      above: {<<: *elder, ma_tcap_gross_unearned_income: 441.11}
+      dollar: {<<: *elder, ma_tcap_gross_unearned_income: 442.10}
+    tax_units:
+      a: {members: &a [below]}
+      b: {members: &b [exact]}
+      c: {members: &c [above]}
+      d: {members: &d [dollar]}
+    spm_units:
+      a: {members: *a, ma_eaedc_living_arrangement: A}
+      b: {members: *b, ma_eaedc_living_arrangement: A}
+      c: {members: *c, ma_eaedc_living_arrangement: A}
+      d: {members: *d, ma_eaedc_living_arrangement: A}
+    households:
+      a: {members: *a, state_code: {2026: MA}}
+      b: {members: *b, state_code: {2026: MA}}
+      c: {members: *c, state_code: {2026: MA}}
+      d: {members: *d, state_code: {2026: MA}}
+  output:
+    # $441.10 less own income. Equality passes with a zero grant.
+    ma_eaedc: [0.01, 0, 0, 0]
+    ma_eaedc_eligible: [true, true, false, false]

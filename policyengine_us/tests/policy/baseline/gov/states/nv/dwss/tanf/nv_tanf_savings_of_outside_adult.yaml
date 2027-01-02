@@ -1,0 +1,233 @@
+# A-520 limits resources to $10,000 per assistance unit. With no income,
+# C-140 pays $320 for two people or $254 for one each month.
+- name: Outside grandmother owns the bank account
+  period: 2026-01
+  input: &home
+    people: &family
+      mother: &mother {age: 34, person_id: 1, parent_1_id: 3}
+      child: &child {age: 8, person_id: 2, parent_1_id: 1, parent_2_id: 4}
+      grandmother: &saver
+        age: 60
+        person_id: 3
+        nv_tanf_is_assistance_unit_member: false
+        bank_account_assets: {"2026": 15_000}
+    spm_units:
+      unit: {members: &members [mother, child, grandmother]}
+    households:
+      home: {members: *members, state_code: NV}
+  # $15,000 - $15,000 outside = $0, so two receive $320.
+  output: &two
+    nv_tanf_resources_eligible: true
+    nv_tanf: 320.0000
+
+- name: Outside grandmother owns stocks and bonds
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandmother:
+        age: 60
+        person_id: 3
+        nv_tanf_is_assistance_unit_member: false
+        stock_assets: {"2026": 9_000}
+        bond_assets: {"2026": 6_000}
+  # All $9,000 + $6,000 is outside, leaving $0 and a $320 grant.
+  output: *two
+
+- name: Mother owns exactly the resource limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {<<: *mother, bank_account_assets: {"2026": 10_000}}
+  # $25,000 - $15,000 = $10,000, allowed for the $320 grant.
+  output: *two
+
+- name: Mother owns one dollar over the resource limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {<<: *mother, bank_account_assets: {"2026": 10_001}}
+  # $25,001 - $15,000 = $10,001, so no grant.
+  output: &denied
+    nv_tanf_resources_eligible: false
+    nv_tanf: 0.0000
+
+- name: Combined accounts equal the limit
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: &small {<<: *mother, bank_account_assets: {"2026": 1_000}}
+      grandmother: &nine {<<: *saver, bank_account_assets: {"2026": 9_000}}
+  # $10,000 - $9,000 = $1,000, so two receive $320.
+  output: *two
+
+- name: Only the unit total is known
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandmother: {age: 60, person_id: 3, nv_tanf_is_assistance_unit_member: false}
+    spm_units:
+      unit: {members: *members, spm_unit_cash_assets: {"2026": 15_000}}
+  # No identified outside share, so $15,000 exceeds $10,000 by $5,000.
+  output: *denied
+
+- name: Grandmother has no membership or support entry
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandmother: {age: 60, person_id: 3, bank_account_assets: {"2026": 15_000}}
+  # Count all $15,000 > $10,000, so no grant.
+  output: *denied
+
+- name: Nonmember with no established relationship
+  period: 2026-01
+  input:
+    <<: *home
+    people: &unlinked
+      <<: *family
+      mother: {age: 34, person_id: 1}
+  # Nonmembership alone leaves $15,000 > $10,000, so no grant.
+  output: *denied
+
+- name: Support decision establishes outside status without parent link
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *unlinked
+      grandmother: {<<: *saver, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+  # $15,000 - $15,000 = $0, so two receive $320.
+  output: *two
+
+- name: Outside grandmother saves and only child qualifies
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: &excluded {<<: *mother, immigration_status: UNDOCUMENTED, nv_tanf_is_assistance_unit_member: false}
+  # $15,000 - $15,000 = $0, so the child receives $254.
+  output:
+    nv_tanf_resources_eligible: true
+    nv_tanf: 254.0000
+
+- name: Ineligible parent owns the account
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {<<: *excluded, bank_account_assets: {"2026": 15_000}}
+      grandmother: {age: 60, person_id: 3, nv_tanf_is_assistance_unit_member: false}
+  # Parent's $15,000 > $10,000, so no child grant.
+  output: *denied
+
+- name: Aunt who only receives the aid owns the account
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: 41, nv_tanf_support_status: OUTSIDE_NO_DUTY, bank_account_assets: {"2026": 15_000}}
+      child: {age: 8}
+    spm_units:
+      unit: {members: [aunt, child]}
+    households:
+      home: {members: [aunt, child], state_code: NV}
+  # A-332 leaves out a payee's savings. The model keeps the aunt in the size
+  # and pays $320 for two instead of C-140's $418.
+  output: *two
+
+- name: Unit real property still exceeds the limit
+  period: 2026-01
+  input:
+    <<: *home
+    spm_units:
+      unit: {members: *members, nv_tanf_annual_real_property_equity: {"2026": 10_001}}
+  # $0 inside cash + $10,001 equity > $10,000, so no grant.
+  output: *denied
+
+- name: July keeps the full bank balance
+  period: 2025-07
+  input: &prior
+    <<: *home
+    people:
+      mother: {age: {"2025": 34}, person_id: {"2025": 1}, parent_1_id: {"2025": 3}}
+      child: {age: {"2025": 8}, person_id: {"2025": 2}, parent_1_id: {"2025": 1}, parent_2_id: {"2025": 4}}
+      grandmother:
+        age: {"2025": 60}
+        person_id: {"2025": 3}
+        nv_tanf_is_assistance_unit_member: {2025-07: false, 2025-08: false}
+        bank_account_assets: {"2025": 15_000}
+    households:
+      home: {members: *members, state_code: {"2025": NV}}
+  # Before the outside status applies, $15,000 > $10,000, so no grant.
+  output: *denied
+
+- name: August excludes the outside bank balance
+  period: 2025-08
+  input: *prior
+  # $15,000 - $15,000 = $0, so two receive $320.
+  output: *two
+
+- name: Mother and child alone with mother's savings
+  period: 2026-01
+  input:
+    people:
+      mother: &owner {age: 34, person_id: 1, bank_account_assets: {"2026": 15_000}}
+      child: *child
+    spm_units:
+      unit: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: NV}
+  # $15,000 inside > $10,000, so no grant.
+  output: *denied
+
+- name: Three independent cases with different savings owners
+  period: 2026-01
+  input:
+    people: &people
+      m1: *mother
+      c1: *child
+      g1: *saver
+      m2: *owner
+      c2: *child
+      m3: *small
+      c3: *child
+      g3: *nine
+    spm_units:
+      first: &first {members: &a [m1, c1, g1]}
+      second: &second {members: &b [m2, c2]}
+      third: &third {members: &c [m3, c3, g3]}
+    households:
+      h1: &h1 {members: *a, state_code: NV}
+      h2: &h2 {members: *b, state_code: NV}
+      h3: &h3 {members: *c, state_code: NV}
+  # $0, $15,000 and $1,000 respectively. Only the middle case exceeds $10,000.
+  output: &mixed
+    nv_tanf_resources_eligible: [true, false, true]
+    nv_tanf: [320.0000, 0.0000, 320.0000]
+
+- name: Three independent cases in reverse order
+  period: 2026-01
+  input:
+    people: *people
+    spm_units:
+      third: *third
+      second: *second
+      first: *first
+    households:
+      h3: *h3
+      h2: *h2
+      h1: *h1
+  # $1,000, $15,000 and $0 respectively. Only the middle case exceeds $10,000.
+  output: *mixed

@@ -158,3 +158,26 @@
     ca_ui_base_period_wages: 1_162.574
   output:
     ca_ui_monetarily_eligible: true
+
+# In binary floating point, 100 times this amount is not a whole number of cents. $1,500
+# is below 1.25 times the high quarter, so only this test can be met.
+- name: High quarter equal to a reformed minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.ca.edd.unemployment_insurance.eligibility.high_quarter_minimum: 1_300.13
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_300.13, 1_300.12]
+    ca_ui_base_period_wages: [1_500, 1_500]
+  output:
+    ca_ui_monetarily_eligible: [true, false]
+
+# In binary floating point, 100 times this amount is not a whole number of cents.
+- name: High quarter equal to a reformed lower minimum in cents, and a cent less
+  period: 2026
+  input:
+    gov.states.ca.edd.unemployment_insurance.eligibility.alternative_high_quarter_minimum: 1_024.13
+    state_code: [CA, CA]
+    ca_ui_high_quarter_wages: [1_024.13, 1_024.12]
+    ca_ui_base_period_wages: [3_000, 3_000]
+  output:
+    ca_ui_monetarily_eligible: [true, false]

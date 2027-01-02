@@ -8,24 +8,33 @@ description: Idaho provides this base natural gas heating benefit by heating are
 1:
   1:
     2025-10-01: 122
+    2026-10-01: 128
   2:
     2025-10-01: 127
+    2026-10-01: 134
   3:
     2025-10-01: 132
+    2026-10-01: 139
 2:
   1:
     2025-10-01: 141
+    2026-10-01: 148
   2:
     2025-10-01: 147
+    2026-10-01: 154
   3:
     2025-10-01: 152
+    2026-10-01: 160
 3:
   1:
     2025-10-01: 159
+    2026-10-01: 168
   2:
     2025-10-01: 166
+    2026-10-01: 175
   3:
     2025-10-01: 173
+    2026-10-01: 181
 
 metadata:
   propagate_metadata_to_children: true
@@ -41,3 +50,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

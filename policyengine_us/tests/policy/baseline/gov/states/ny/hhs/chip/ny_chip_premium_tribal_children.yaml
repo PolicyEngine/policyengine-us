@@ -1,0 +1,162 @@
+# $115,000 / $33,000 ≈ 348%. Under 42 CFR 457.535, 12 x 0 x $45.
+- name: Both children are exempt above the state income limit.
+  period: 2026
+  input: &home
+    people: &people
+      a: &earner {age: 40, employment_income: 115_000}
+      b: &spouse {age: 38}
+      c: &eight {age: 8, is_american_indian_or_alaska_native_for_chip: true}
+      d: &ten {age: 10, is_american_indian_or_alaska_native_for_chip: true}
+    families: &family {all: &four {members: [a, b, c, d]}}
+    marital_units: &units {ab: {members: [a, b]}, c: {members: [c]}, d: {members: [d]}}
+    tax_units: *family
+    households: {all: &ny {<<: *four, state_code: NY}}
+  output: {ny_chip_premium: 0.0000}
+
+# At 348%, only the older child pays 12 x $45.
+- name: One child is exempt.
+  period: 2026
+  input: {<<: *home, people: {<<: *people, d: {age: 10}}}
+  output: {ny_chip_premium: 540.0000}
+
+# At 348%, both pay 12 x 2 x $45.
+- name: No exemption entered.
+  period: 2026
+  input:
+    <<: *home
+    people: &ordinary {<<: *people, c: {age: 8}, d: {age: 10}}
+  output: {ny_chip_premium: 1080.0000}
+
+# A parent's status leaves both children paying 12 x 2 x $45.
+- name: Only the earning parent has the entry.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *ordinary
+      a: {<<: *earner, is_american_indian_or_alaska_native_for_chip: true}
+  output: {ny_chip_premium: 1080.0000}
+
+# $135,380 / $38,680 = 350%. Two children pay 12 x 2 x $45.
+- name: One of three children is exempt at 350 percent.
+  period: 2026
+  input:
+    people: &three
+      <<: *people
+      a: {age: 40, employment_income: 135_380}
+      d: {age: 10}
+      e: {age: 12}
+    families: &five {all: &group5 {members: [a, b, c, d, e]}}
+    marital_units: &units5 {<<: *units, e: {members: [e]}}
+    tax_units: *five
+    households: {all: {<<: *group5, state_code: NY}}
+  output: {ny_chip_premium: 1080.0000}
+
+# $177,440 / $44,360 = 400%. Three payments reach the cap, 12 x $180.
+- name: One exempt child leaves three paying at the family maximum.
+  period: 2026
+  input: &large
+    people: &children
+      <<: *three
+      a: {age: 40, employment_income: 177_440}
+      f: {age: 14}
+    families: &six {all: &group6 {members: [a, b, c, d, e, f]}}
+    marital_units: {<<: *units5, f: {members: [f]}}
+    tax_units: *six
+    households: {all: {<<: *group6, state_code: NY}}
+  output: {ny_chip_premium: 2160.0000}
+
+# At 400%, two payments fall below the cap, 12 x 2 x $60.
+- name: Two exempt children leave two paying below the family maximum.
+  period: 2026
+  input: {<<: *large, people: {<<: *children, d: *ten}}
+  output: {ny_chip_premium: 1440.0000}
+
+# $82,500 / $33,000 = 250%. Both exempt, 12 x 0 x $15.
+- name: Below the state exemption limit.
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 40, employment_income: 82_500}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $85,800 / $33,000 = 260%. Federal exemption gives 12 x 0 x $30.
+- name: Above the state exemption limit.
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 40, employment_income: 85_800}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $73,260 / $33,000 = 222%. Even without the exemption, 12 x 2 x $0.
+- name: Coverage already costs nothing.
+  period: 2026
+  input: {<<: *home, people: {<<: *people, a: {age: 40, employment_income: 73_260}}}
+  output: {ny_chip_premium: 0.0000}
+
+# $60,950 / $26,500 = 230%. Both exempt under the older schedule, 12 x 0 x $15.
+- name: Exemption before the October 2022 schedule change.
+  period: 2021
+  input: {<<: *home, people: {<<: *people, a: {age: 40, employment_income: 60_950}}}
+  output: {ny_chip_premium: 0.0000}
+
+# At 348%, 12 x $45 times 0, 2 and 1 paying children respectively.
+- name: Three unrelated families with different exemptions.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      e: *earner
+      f: *spouse
+      g: {age: 8}
+      h: {age: 10}
+      i: *earner
+      j: *spouse
+      k: *eight
+      l: {age: 10}
+    families: &groups
+      both: *four
+      neither: &none {members: [e, f, g, h]}
+      one: &one {members: [i, j, k, l]}
+    marital_units:
+      <<: *units
+      ef: &ef {members: [e, f]}
+      g: &g {members: [g]}
+      h: &h {members: [h]}
+      ij: &ij {members: [i, j]}
+      k: &k {members: [k]}
+      l: &l {members: [l]}
+    tax_units: *groups
+    households:
+      both: *ny
+      neither: &ny_none {<<: *none, state_code: NY}
+      one: &ny_one {<<: *one, state_code: NY}
+  output: {ny_chip_premium: [0.0000, 1080.0000, 540.0000]}
+
+# Reverse the families, 12 x $45 times 1, 2 and 0 paying children.
+- name: Exemptions stay with each family in reverse order.
+  period: 2026
+  input:
+    people:
+      i: *earner
+      j: *spouse
+      k: *eight
+      l: {age: 10}
+      e: *earner
+      f: *spouse
+      g: {age: 8}
+      h: {age: 10}
+      a: *earner
+      b: *spouse
+      c: *eight
+      d: *ten
+    families: &reverse {one: *one, neither: *none, both: *four}
+    marital_units:
+      ij: *ij
+      k: *k
+      l: *l
+      ef: *ef
+      g: *g
+      h: *h
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units: *reverse
+    households: {one: *ny_one, neither: *ny_none, both: *ny}
+  output: {ny_chip_premium: [540.0000, 1080.0000, 0.0000]}

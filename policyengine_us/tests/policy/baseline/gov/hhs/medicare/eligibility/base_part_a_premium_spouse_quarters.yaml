@@ -1,0 +1,297 @@
+- name: A spouse with 30 quarters qualifies both spouses for the reduced premium
+  period: 2026
+  input: &couple
+    people:
+      a: &first
+        age: 70
+        medicare_enrolled: true
+        bank_account_assets: 50_000
+        medicare_quarters_of_coverage: 29
+      b: &second
+        age: 69
+        medicare_enrolled: true
+        bank_account_assets: 50_000
+        medicare_quarters_of_coverage: 30
+    tax_units:
+      joint: {members: [a, b]}
+    marital_units:
+      couple: {members: [a, b]}
+    households: &home
+      tx: {members: [a, b], state_code: TX}
+  # 42 USC 1395i-2(d)(4)(B)(i)-(ii) gives each $311 x 12 = $3,732.
+  # These inputs also represent a first-year marriage. In that case a owes
+  # $565 x 12 = $6,780 by law, which can be entered as base_part_a_premium.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+    medicare_part_a_premium: [3_732, 3_732]
+
+- name: The spouse with 30 quarters comes first
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: *second, b: *first}
+  # Each owes $311 x 12 = $3,732 regardless of order.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Spouses file separate returns
+  period: 2026
+  input:
+    <<: *couple
+    tax_units: &separate
+      one: {members: [a]}
+      two: {members: [b]}
+  # Marriage still qualifies both for $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Neither spouse reaches 30 quarters
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *first
+      b: {<<: *second, medicare_quarters_of_coverage: 29}
+  # Each owes $565 x 12 = $6,780.
+  output:
+    base_part_a_premium: [6_780, 6_780]
+
+- name: A spouse with 39 quarters qualifies someone with none
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, medicare_quarters_of_coverage: 0}
+      b: &upper {<<: *second, medicare_quarters_of_coverage: 39}
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: A spouse with 40 quarters is indistinguishable from the default
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *first
+      b: {<<: *second, medicare_quarters_of_coverage: 40}
+  # Retain $565 x 12 = $6,780 for a and premium-free coverage for b.
+  output:
+    base_part_a_premium: [6_780, 0]
+
+- name: Missing spouse quarters leave the full premium unchanged
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *first
+      b: &blank
+        age: 69
+        medicare_enrolled: true
+        bank_account_assets: 50_000
+  # a owes $565 x 12 = $6,780 and b defaults to 40 quarters ($0).
+  output:
+    base_part_a_premium: [6_780, 0]
+
+- name: Both spouses qualify on their own records
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, medicare_quarters_of_coverage: 30}
+      b: *upper
+  # Both 30 and 39 give $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Premium-free coverage takes precedence over a spouse's reduction
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, medicare_quarters_of_coverage: 40}
+      b: *second
+  # 40 gives $0 and 30 gives $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [0, 3_732]
+
+- name: A younger spouse can qualify the enrollee without being on Medicare
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *first
+      b:
+        age: 60
+        bank_account_assets: 50_000
+        medicare_quarters_of_coverage: 35
+  # a owes $311 x 12 = $3,732 and b is ineligible ($0).
+  output:
+    base_part_a_premium: [3_732, 0]
+
+- name: Unmarried housemates have separate marital units
+  period: 2026
+  input:
+    <<: *couple
+    tax_units: *separate
+    marital_units: *separate
+  # Own records give $565 x 12 = $6,780 and $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [6_780, 3_732]
+
+- name: A spouse in another household qualifies the enrollee
+  period: 2026
+  input:
+    <<: *couple
+    households:
+      one: {members: [a], state_code: TX}
+      two: {members: [b], state_code: TX}
+  # 42 USC 1395i-2(d)(4)(B)(ii) asks for a marriage, not for a shared home.
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Spousal reduction in 2015
+  period: 2015
+  input: *couple
+  # 79 FR 61312 gives $224 x 12 = $2,688 each instead of $407 x 12 = $4,884 for a.
+  output:
+    base_part_a_premium: [2_688, 2_688]
+
+- name: Spousal reduction in 2025
+  period: 2025
+  input: *couple
+  # CMS gives $285 x 12 = $3,420 each instead of $518 x 12 = $6,216 for a.
+  output:
+    base_part_a_premium: [3_420, 3_420]
+
+- name: A parent link rules out marriage when marital units are omitted
+  period: 2026
+  input:
+    people:
+      a: {<<: *first, age: 90, person_id: 1, medicare_quarters_of_coverage: 20}
+      b: {<<: *second, age: 66, person_id: 2, parent_1_id: 1, medicare_quarters_of_coverage: 35}
+    tax_units: *separate
+    households: *home
+  # Mother owes $565 x 12 = $6,780 and daughter owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [6_780, 3_732]
+
+- name: Only the first couple reports qualifying spouse quarters
+  period: 2026
+  input: &two_couples
+    people: {a: *first, b: *second, c: *first, d: *blank}
+    tax_units: &pairs
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    marital_units: *pairs
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  # $311 x 12 = $3,732 each, then $565 x 12 = $6,780 and $0.
+  output:
+    base_part_a_premium: [3_732, 3_732, 6_780, 0]
+
+- name: Only the second couple reports qualifying spouse quarters
+  period: 2026
+  input:
+    <<: *two_couples
+    people: {a: *first, b: *blank, c: *first, d: *second}
+  # $565 x 12 = $6,780 and $0, then $311 x 12 = $3,732 each.
+  output:
+    base_part_a_premium: [6_780, 0, 3_732, 3_732]
+
+- name: A tax role entered for only one spouse doesn't stop the calculation
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, tax_unit_role_input: HEAD}
+      b: *second
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Spouses who lived apart all year are still married
+  period: 2026
+  input:
+    <<: *couple
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Relatives and partners on one return without marital units aren't married
+  period: 2026
+  input:
+    people:
+      mother: {<<: *first, age: 88, medicare_quarters_of_coverage: 20, own_children_in_household: 1}
+      daughter: {<<: *second, age: 66, medicare_quarters_of_coverage: 35}
+      sibling: *first
+      other_sibling: {<<: *second, medicare_quarters_of_coverage: 35}
+      head: *first
+      partner: {<<: *second, medicare_quarters_of_coverage: 35, is_unmarried_partner_of_household_head: true}
+    tax_units: &three_homes
+      one: {members: [mother, daughter]}
+      two: {members: [sibling, other_sibling]}
+      three: {members: [head, partner]}
+    spm_units: *three_homes
+    households:
+      one: {members: [mother, daughter], state_code: TX}
+      two: {members: [sibling, other_sibling], state_code: TX}
+      three: {members: [head, partner], state_code: TX}
+  # Own records give $565 x 12 = $6,780 to the first and $311 x 12 = $3,732 to
+  # the second person of each home.
+  output:
+    base_part_a_premium: [6_780, 3_732, 6_780, 3_732, 6_780, 3_732]
+
+- name: A joint return shows the marriage when marital units are omitted
+  period: 2026
+  input:
+    people: {a: *first, b: *second}
+    tax_units:
+      joint: {members: [a, b], filing_status: JOINT}
+    households: *home
+  # Each owes $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732]
+
+- name: Entered head and spouse roles qualify only the first home
+  period: 2026
+  input: &roles_and_ages
+    people:
+      a: &head {<<: *first, is_tax_unit_head: true}
+      b: &spouse {<<: *second, is_tax_unit_spouse: true}
+      c: *first
+      d: *second
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  # Marital units are omitted, and only ages suggest the second couple. It keeps
+  # $565 x 12 = $6,780 and $311 x 12 = $3,732, as it does alone. A marital unit
+  # would give the first of them $3,732.
+  output:
+    base_part_a_premium: [3_732, 3_732, 6_780, 3_732]
+
+- name: Entered head and spouse roles qualify only the second home
+  period: 2026
+  input:
+    <<: *roles_and_ages
+    people: {a: *first, b: *second, c: *head, d: *spouse}
+  # The same amounts in the other order.
+  output:
+    base_part_a_premium: [6_780, 3_732, 3_732, 3_732]
+
+- name: The home without roles has the same premiums alone
+  period: 2026
+  input:
+    people: {a: *first, b: *second}
+    tax_units:
+      one: {members: [a, b]}
+    households: *home
+  # $565 x 12 = $6,780 and $311 x 12 = $3,732.
+  output:
+    base_part_a_premium: [6_780, 3_732]

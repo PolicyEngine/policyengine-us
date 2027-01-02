@@ -9,6 +9,13 @@ values:
     - interest_income
     - miscellaneous_income
     - pension_income
+    # D.C. Code 4-205.05(4) counts pensions, retirement benefits and annuities.
+    # The ESA Policy Manual counts other disability benefits as unearned income
+    # for TANF and General Assistance for Children (Part VI, Section 4.10). It
+    # subtracts a premium the person pays to keep them, and Section 4.38 leaves
+    # out a share of a pension that a divorce decree gives to an ex-spouse. No
+    # input shows either.
+    - dc_tanf_countable_disability_benefits
     - total_unemployment_compensation
     - gi_cash_assistance
     # D.C. Code 4-205.05(4) counts District and federal public assistance payments
@@ -22,3 +29,5 @@ metadata:
   reference:
     - title: Code of the District of Columbia | § 4205.05. Definitions. (4)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)
+    - title: DC ESA Policy Manual, Part VI, Section 4.10 (Disability Benefits)
+      href: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=261

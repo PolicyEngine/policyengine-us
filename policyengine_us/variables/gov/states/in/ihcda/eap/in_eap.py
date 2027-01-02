@@ -1,16 +1,19 @@
 from policyengine_us.model_api import *
 
 
-def pays_largest_bill(spm_unit, payer, bill):
+def pays_largest_bill(spm_unit, payer, bill, *tie_rules):
     """Return the one paying SPM unit with the residence's largest bill.
 
-    A tie goes to the unit that comes first in the simulation's person order.
+    Among equal bills, the largest value of each tie rule in turn decides. Then the
+    unit that comes first in the simulation's person order gets the same award.
     """
     person = spm_unit.members
-    amount = spm_unit.project(where(payer, bill, -np.inf))
-    tied = spm_unit.project(payer) & (amount == person.household.max(amount))
+    chosen = spm_unit.project(payer)
+    for rule in (bill, *tie_rules):
+        value = where(chosen, spm_unit.project(rule), -np.inf)
+        chosen = chosen & (value == person.household.max(value))
     order = np.arange(person.count)
-    return spm_unit.any(person.get_rank(person.household, order, condition=tied) == 0)
+    return spm_unit.any(person.get_rank(person.household, order, condition=chosen) == 0)
 
 
 class in_eap(Variable):
@@ -96,13 +99,6 @@ class in_eap(Variable):
         separate_awards = separate & (not shared_awards)
         eligible = spm_unit("in_eap_eligible", period)
         pays_heating = eligible & heating_burden
-        gets_heating = where(
-            separate_awards,
-            pays_heating,
-            pays_largest_bill(
-                spm_unit, pays_heating, where(heat_in_rent, 0, heating_expense)
-            ),
-        )
         income_points = select(
             [heat_in_rent & (not p.benefit.income_in_rent_by_band), low, middle],
             [
@@ -117,7 +113,7 @@ class in_eap(Variable):
         # which has the most points, so another type reported by any unit decides.
         reported_points = p.benefit.dwelling_points[dwelling]
         residence_points = spm_unit.household.min(spm_unit.project(reported_points))
-        dwelling_points = where(separate, reported_points, residence_points)
+        dwelling_points = where(separate_awards, reported_points, residence_points)
         # Section 8.4 awards zero dwelling points whenever heat is included in rent.
         dwelling_points = where(heat_in_rent, 0, dwelling_points)
         uncertain_fuel = (
@@ -161,6 +157,22 @@ class in_eap(Variable):
             spm_unit.any(vulnerable_member),
             spm_unit.household.any(vulnerable_member),
         )
+        # With equal bills, or heat in the rent of several units, the order of the people
+        # must not change the award. Section 3.4 gives the vulnerability points once per
+        # household and Section 3.2 counts every roommate's income, so a unit with a
+        # vulnerable member comes first, then one with a costlier or reported fuel, then
+        # one in a higher income band.
+        tie_rules = (vulnerable, fuel_points, -(low * 1 + middle))
+        gets_heating = where(
+            separate_awards,
+            pays_heating,
+            pays_largest_bill(
+                spm_unit,
+                pays_heating,
+                where(heat_in_rent, 0, heating_expense),
+                *tie_rules,
+            ),
+        )
         points = (
             income_points
             + dwelling_points
@@ -179,7 +191,7 @@ class in_eap(Variable):
         gets_electric = where(
             separate_awards,
             pays_electric,
-            pays_largest_bill(spm_unit, pays_electric, electricity_expense),
+            pays_largest_bill(spm_unit, pays_electric, electricity_expense, *tie_rules),
         )
         electric = (
             select(

@@ -94,9 +94,9 @@ DC:
 DE:
   0000-01-01: false
   # 85 Del. Laws c. 65, § 33 moved implementation up from July 1, 2026 to
-  # July 1, 2025. Not modeled: public schools in the School Breakfast Program
-  # only; § 4137C(d) excludes community eligibility provision and Provision 1,
-  # 2 and 3 schools.
+  # July 1, 2025. The model excludes families whose pupils all attend private
+  # schools. It does not model School Breakfast Program participation or the
+  # § 4137C(d) exclusions for community eligibility and Provision 1, 2 and 3 schools.
   2025-07-01:
     value: true
     metadata:

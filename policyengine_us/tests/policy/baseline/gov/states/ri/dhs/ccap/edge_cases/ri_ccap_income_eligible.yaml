@@ -105,9 +105,8 @@
         members: [person1, person2]
         state_code: RI
   output:
-    # enrolled: 63_450.01 / 12 is under a tenth of a cent above 5_287.50, and an
-    # excess of less than half a cent a month counts as none -> eligible
-    ri_ccap_income_eligible: true
+    # $63,450.01 > $21,150 × 3 = $63,450.
+    ri_ccap_income_eligible: false
 
 - name: Case 6, enrolled family income one cent below 300 percent FPL.
   period: 2025-01

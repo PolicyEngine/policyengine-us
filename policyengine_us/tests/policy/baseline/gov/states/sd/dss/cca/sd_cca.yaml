@@ -2,7 +2,7 @@
 # DSS caps a family's payment at billed expenses and summed eligible-child
 # reimbursement ceilings, subtracts the co-payment, and floors the result at zero.
 # Before August 2026, the model multiplies hourly county rates by
-# ceil(weekly care hours * 4.3). The hourly schedules start July 1, 2024.
+# ceil(weekly care hours * 4.3). The hourly schedules start October 1, 2022.
 # From August 2026, weekly rates convert to months with 52 / 12.
 # sd_child_care_subsidies aggregates monthly payments over the year.
 
@@ -554,7 +554,7 @@
     # The weekly infant rate gives $180 * 52 / 12 = $780.
     sd_cca: 780
 
-- name: Case 20, The model starts calculating hourly payments in July 2024.
+- name: Case 20, June 2024 pays the hourly rate of July 2022.
   period: 2024-06
   absolute_error_margin: 0.01
   input:
@@ -585,11 +585,12 @@
         county_str:
           2024: MINNEHAHA_COUNTY_SD
   output:
-    # June 2024 has a rate ceiling, and the payment gate remains false.
+    # DSS Reimbursement Guide (December 2023, p. 6) pays hourly.
+    # Only the infant receives the July 2022 rate. 40 * 4.3 * $3.20 = $550.40.
     sd_cca_hourly_rate: [0, 3.2]
-    sd_cca: 0
+    sd_cca: 550.4000
 
-- name: Case 21, DSS pays hourly rates from July 2024.
+- name: Case 21, DSS pays hourly rates in July 2024.
   period: 2024-07
   absolute_error_margin: 0.01
   input:

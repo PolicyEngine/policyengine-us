@@ -523,3 +523,638 @@
     is_aca_ptc_eligible: [true, true]
     wa_cascade_care_savings_eligible: true
     wa_cascade_care_savings: 1_320
+
+- name: Scenario 15, state premiums include members excluded from the federal benchmark.
+  # Each age-40 quote is 12 * $400 * 1.6706 = $8,018.88. Under sections
+  # 4(3) and 5, even the separate filer gets min($8,018.88, 12 * $185).
+  period: 2027
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      authorized: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, employment_income: 30_000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 30_000}
+    tax_units:
+      visa_return: {members: [visa]}
+      authorized_return: {members: [authorized], filing_status: SEPARATE}
+      undocumented_return: {members: [undocumented]}
+    households:
+      visa_home: {members: [visa], state_code: WA, slcsp_age_0: 4_800}
+      authorized_home: {members: [authorized], state_code: WA, slcsp_age_0: 4_800}
+      undocumented_home: {members: [undocumented], state_code: WA, slcsp_age_0: 4_800}
+  output:
+    pays_aca_premium: [false, false, false]
+    slcsp: [0, 0, 0]
+    aca_ptc: [0, 0, 0]
+    wa_cascade_care_savings: [2_220, 2_220, 2_220]
+
+- name: Scenario 16, January's $50 is the first return's entire annual benchmark.
+  # Section 5(1)(d) caps the first award at $50 + 11 * $0 less $0 credit.
+  # Only the unpriced second return gets 12 * $100 * 1.6706 = $2,004.72.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      second: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      covered: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000, is_aca_eshi_eligible: true}
+    tax_units:
+      partial: {members: [first], slcsp: {2027-01: 50}}
+      modeled: {members: [second]}
+      employer: {members: [covered]}
+    households:
+      first_home: {members: [first], state_code: WA, slcsp_age_0: 1_200}
+      second_home: {members: [second], state_code: WA, slcsp_age_0: 1_200}
+      covered_home: {members: [covered], state_code: WA, slcsp_age_0: 4_800}
+  output:
+    slcsp: [50, 0, 0]
+    aca_ptc: [0, 0, 0]
+    wa_cascade_care_savings: [50, 2_004.72, 0]
+
+- name: Scenario 17, undocumented adult without Apple Health in 2026.
+  # Section 5 caps 12 * $250 at 12 * $400 * 1.6706 = $8,018.88.
+  period: 2026
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 30_000
+    slcsp_age_0: 4_800
+  output:
+    wa_apple_health_expansion_eligible: false
+    aca_ptc: 0
+    wa_cascade_care_savings: 3_000
+
+- name: Scenario 18, the citizen's benchmark less the credit caps the couple's aid.
+  # Only the citizen is priced. Section 5(1)(d) limits 12 * ($35 + $185)
+  # to 12 * $100 * 1.6706 - $1,500 = $504.72.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 40, immigration_status: CITIZEN, employment_income: 20_000, is_tax_unit_head: true}
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 20_000, is_tax_unit_spouse: true}
+    tax_units:
+      couple: {members: [citizen, visa], filing_status: JOINT, aca_ptc: 1_500}
+    households:
+      home: {members: [citizen, visa], state_code: WA, slcsp_age_0: 1_200}
+  output:
+    slcsp: 2_004.72
+    wa_cascade_care_savings: 504.72
+
+- name: An undocumented adult without a benchmark receives twelve monthly awards of $250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &adult
+    state_code: WA
+    age: 35
+    immigration_status: UNDOCUMENTED
+    employment_income: 30_000
+    slcsp_age_0: 5_040
+  output: {wa_cascade_care_savings: 3_000, enrolls_in_aca_marketplace: true}
+
+- name: The monthly award without federal subsidies falls to $185 in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *adult
+  output: {wa_cascade_care_savings: 2_220}
+
+- name: The annual plan price caps the 2026 award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &low_plan
+    <<: *adult
+    selected_marketplace_plan_premium_proxy: 900
+  output: {wa_cascade_care_savings: 900}
+
+- name: The annual plan price caps the 2027 award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *low_plan
+  output: {wa_cascade_care_savings: 900}
+
+- name: Twelve monthly premiums of $75 cap the award at $900.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &monthly_plan
+    <<: *adult
+    monthly_selected_marketplace_plan_premium_proxy: &months
+      2026-01: 75
+      2026-02: 75
+      2026-03: 75
+      2026-04: 75
+      2026-05: 75
+      2026-06: 75
+      2026-07: 75
+      2026-08: 75
+      2026-09: 75
+      2026-10: 75
+      2026-11: 75
+      2026-12: 75
+  output: {wa_cascade_care_savings: 900}
+
+- name: A missing December price uses the benchmark only for December.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    monthly_selected_marketplace_plan_premium_proxy: {<<: *months, 2026-12: -1}
+  # PY2026 Section 5(1)(c)-(d): 11 * $75 + min($250, $420 * 1.5974).
+  output: {wa_cascade_care_savings: 1075.0000}
+
+- name: The annual plan price takes precedence over monthly prices.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *monthly_plan, selected_marketplace_plan_premium_proxy: 1_500}
+  output: {wa_cascade_care_savings: 1_500}
+
+- name: A zero premium leaves nothing to pay.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 0}
+  output: {wa_cascade_care_savings: 0}
+
+- name: A negative price one cent below zero means no entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: -0.01}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: A one-cent premium limits aid to one cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 0.01}
+  output: {wa_cascade_care_savings: 0.01}
+
+- name: The plan costs one cent less than the annual maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 2_999.99}
+  output: {wa_cascade_care_savings: 2_999.99}
+
+- name: The plan costs exactly the annual maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 3_000}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: The plan costs one cent more than the annual maximum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 3_000.01}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: Bronze does not qualify for a state price in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &bronze {<<: *adult, selected_marketplace_plan_category: BRONZE}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Bronze qualifies without federal subsidies from 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *bronze
+  output: {wa_cascade_care_savings: 2_220}
+
+- name: Bronze remains eligible in the following year.
+  period: 2028
+  absolute_error_margin: 0.01
+  input: *bronze
+  output: {wa_cascade_care_savings: 2_220}
+
+- name: Employer coverage prevents state pricing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, has_esi: true}
+  output: {wa_cascade_care_savings: 0}
+
+- name: A reported payer keeps the federal benchmark.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, pays_aca_premium: true}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: A reported nonpayer receives no aid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, pays_aca_premium: false}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Annual plan prices and bronze selection apply only to their own returns.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker {age: 35, immigration_status: UNDOCUMENTED, employment_income: 30_000}
+      b: *worker
+      c: *worker
+      d: *worker
+    tax_units:
+      unpriced: {members: [a]}
+      low: {members: [b], selected_marketplace_plan_premium_proxy: 900}
+      free: {members: [c], selected_marketplace_plan_premium_proxy: 0}
+      bronze: {members: [d], selected_marketplace_plan_category: BRONZE}
+    households:
+      first: &home {members: [a], state_code: WA, slcsp_age_0: 5_040}
+      second: {<<: *home, members: [b]}
+      third: {<<: *home, members: [c]}
+      fourth: {<<: *home, members: [d]}
+  output: {wa_cascade_care_savings: [3_000, 900, 0, 0]}
+
+- name: A payer entry leaves an unrelated undocumented adult's award unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *worker
+      b: {<<: *worker, pays_aca_premium: true}
+    tax_units:
+      omitted: {members: [a]}
+      payer: {members: [b]}
+    households:
+      first: *home
+      second: {<<: *home, members: [b]}
+  # PY2026 Section 5(1)(c)-(d): both premiums exceed $250 each month.
+  # Each household receives 12 * $250, whether inferred or reported.
+  output: {wa_cascade_care_savings: [3000.0000, 3000.0000]}
+
+- name: Two undocumented spouses receive two annual awards in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_adults
+    people:
+      head: {<<: *worker, employment_income: 42_000, tax_unit_role_input: HEAD}
+      spouse: {age: 33, immigration_status: UNDOCUMENTED, tax_unit_role_input: SPOUSE}
+    tax_units: &joint
+      couple: {members: [head, spouse], filing_status: JOINT}
+    households: &couple_home
+      home: {<<: *home, members: [head, spouse]}
+  output: {wa_cascade_care_savings: 6_000}
+
+- name: Two undocumented spouses receive two annual awards in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *two_adults
+  output: {wa_cascade_care_savings: 4_440}
+
+- name: Without payer entries the citizen benchmark limits the 2026 joint award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      head: &citizen {age: 40, immigration_status: CITIZEN, employment_income: 33_500, tax_unit_role_input: HEAD}
+      spouse: &spouse {age: 40, immigration_status: UNDOCUMENTED, tax_unit_role_input: SPOUSE}
+    tax_units: *joint
+    households: *couple_home
+  output: {wa_cascade_care_savings: 1_534.30}
+
+- name: Without payer entries the citizen benchmark limits the 2027 joint award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *mixed
+  output: {wa_cascade_care_savings: 1_507.50}
+
+- name: Only the citizen buys coverage in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &one_payer
+    <<: *mixed
+    people:
+      head: &buyer {<<: *citizen, pays_aca_premium: true}
+      spouse: {<<: *spouse, pays_aca_premium: false}
+  # PY2026 Section 5(1)(c)-(d): min(12 * $55, $33,500 * 4.58% = $1,534.30).
+  output: {wa_cascade_care_savings: 660.0000}
+
+- name: Only the citizen buys coverage in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *one_payer
+  # PY2027 Sections 4(1)(d), 5(1)(c)-(d): min(12 * $35, $33,500 * 4.50% = $1,507.50).
+  output: {wa_cascade_care_savings: 420.0000}
+
+- name: Both spouses buy coverage in 2026 and receive twelve times $55 plus $250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &both_pay
+    <<: *mixed
+    people:
+      head: *buyer
+      spouse: {<<: *spouse, pays_aca_premium: true}
+  output: {wa_cascade_care_savings: 3_660}
+
+- name: Both spouses buy coverage in 2027 and receive twelve times $35 plus $185.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *both_pay
+  output: {wa_cascade_care_savings: 2_640}
+
+- name: A separate visa filer receives the lesser of $720 and twelve times $185.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    immigration_status: NONIMMIGRANT
+    filing_status: SEPARATE
+    slcsp: 8_000
+    selected_marketplace_plan_premium_proxy: 720
+  output: {wa_cascade_care_savings: 720}
+
+- name: A citizen without a plan quote keeps twelve times $55.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &credit
+    <<: *adult
+    age: 40
+    immigration_status: CITIZEN
+    slcsp: 8_000
+    aca_ptc: 6_000
+  output: {wa_cascade_care_savings: 660}
+
+- name: A citizen owes $300 after the available federal credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *credit, selected_marketplace_plan_premium_proxy: 6_300}
+  output: {wa_cascade_care_savings: 300}
+
+- name: The available credit exceeds the citizen's premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *credit, selected_marketplace_plan_premium_proxy: 5_000}
+  output: {wa_cascade_care_savings: 0}
+
+- name: The citizen's price is one cent below the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *credit, selected_marketplace_plan_premium_proxy: 5_999.99}
+  output: {wa_cascade_care_savings: 0}
+
+- name: The citizen's price equals the credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *credit, selected_marketplace_plan_premium_proxy: 6_000}
+  output: {wa_cascade_care_savings: 0}
+
+- name: The citizen's price exceeds the credit by one cent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *credit, selected_marketplace_plan_premium_proxy: 6_000.01}
+  output: {wa_cascade_care_savings: 0.01}
+
+- name: A visa holder with an undocumented partner keeps the federal cap without parent IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &parents
+    people:
+      filer: &parent {age: 41, immigration_status: NONIMMIGRANT, employment_income: 46_461, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      partner: &partner {age: 37, immigration_status: UNDOCUMENTED, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      child: &child {age: 2, immigration_status: CITIZEN, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      first: {members: [filer]}
+      second: {members: [partner]}
+      third: {members: [child]}
+    tax_units: {unit: &unit {members: [filer, partner, child]}}
+    families: {family: *unit}
+    spm_units: {unit: *unit}
+    households:
+      home: {<<: *unit, state_code: WA, slcsp_age_0: 5_568}
+  output: {wa_cascade_care_savings: 2_485.66}
+
+- name: An asylum applicant with a citizen partner keeps the 2026 federal cap without parent IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      filer: &applicant {<<: *parent, age: 44, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: false, employment_income: 51_602}
+      partner: &dependent {<<: *partner, age: 42, immigration_status: CITIZEN}
+      child: {<<: *child, age: 7}
+    households:
+      home: {<<: *unit, state_code: WA, slcsp_age_0: 5_088}
+  output: {wa_cascade_care_savings: 3_230.29}
+
+- name: An asylum applicant with a citizen partner keeps the 2027 federal cap without parent IDs.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *parents
+    people:
+      filer: {<<: *applicant, age: 43, employment_income: 46_231}
+      partner: {<<: *dependent, age: 36}
+      child: {<<: *child, age: 4}
+    households:
+      home: {<<: *unit, state_code: WA, slcsp_age_0: 6_492}
+  output: {wa_cascade_care_savings: 2_422.50}
+
+- name: With both payers entered scenario 18 has two premiums less the $1,500 credit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 40, immigration_status: CITIZEN, employment_income: 20_000, is_tax_unit_head: true, pays_aca_premium: true}
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 20_000, is_tax_unit_spouse: true, pays_aca_premium: true}
+    tax_units:
+      couple: {members: [citizen, visa], filing_status: JOINT, aca_ptc: 1_500}
+    households:
+      home: {members: [citizen, visa], state_code: WA, slcsp_age_0: 1_200}
+  output:
+    slcsp: 4_009.44
+    wa_cascade_care_savings: 2_509.44
+
+- name: A $1,500 annual premium alone limits the 2026 award.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &medium_plan {<<: *adult, selected_marketplace_plan_premium_proxy: 1_500}
+  output: {wa_cascade_care_savings: 1_500}
+
+- name: A $1,500 annual premium alone limits the 2027 award.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *medium_plan
+  output: {wa_cascade_care_savings: 1_500}
+
+- name: A free plan leaves no premium due in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *adult, selected_marketplace_plan_premium_proxy: 0}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Twelve monthly premiums of $75 cap the 2027 award at $900.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    monthly_selected_marketplace_plan_premium_proxy:
+      2027-01: 75
+      2027-02: 75
+      2027-03: 75
+      2027-04: 75
+      2027-05: 75
+      2027-06: 75
+      2027-07: 75
+      2027-08: 75
+      2027-09: 75
+      2027-10: 75
+      2027-11: 75
+      2027-12: 75
+  output: {wa_cascade_care_savings: 900}
+
+- name: A visa holder without a benchmark owes only the selected $900 premium.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *low_plan, immigration_status: NONIMMIGRANT}
+  output: {wa_cascade_care_savings: 900}
+
+- name: Employer coverage also prevents state pricing in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *adult, has_esi: true}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Three months of family Medicaid leave nine months of aid.
+  # The age-40 benchmark is 12 * $357 * 1.6706 = $7,156.85. $35,000 is 1.65
+  # times $21,150, so the credit is $7,156.85 - $35,000 * 0.0491 = $5,438.35
+  # a year and $4,078.76 for nine months. first: $4,950 - $4,078.76 = $871.24
+  # exceeds 9 * $55 = $495. second: 0.75 * $7,156.85 - $4,078.76 = $1,288.88
+  # does, too. third: twelve months, $6,600 - $5,438.35 = $1,161.65 exceeds
+  # 12 * $55 = $660. The child has Apple Health and doesn't buy a plan.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &leaver {age: 40, immigration_status: CITIZEN, employment_income: 35_000, medicaid_transitional_coverage_months: 3}
+      a_child: &pupil {age: 8, immigration_status: CITIZEN}
+      b: *leaver
+      b_child: *pupil
+      c: {<<: *leaver, medicaid_transitional_coverage_months: 0}
+      c_child: *pupil
+    tax_units:
+      first: {members: [a, a_child], selected_marketplace_plan_premium_proxy: 4_950}
+      second: {members: [b, b_child]}
+      third: {members: [c, c_child], selected_marketplace_plan_premium_proxy: 6_600}
+    households:
+      first: {members: [a, a_child], state_code: WA, slcsp_age_0: 4_284}
+      second: {members: [b, b_child], state_code: WA, slcsp_age_0: 4_284}
+      third: {members: [c, c_child], state_code: WA, slcsp_age_0: 4_284}
+  output: {wa_cascade_care_savings: [495, 495, 660]}
+
+- name: Three months of family Medicaid leave nine months of aid in 2027.
+  # $35,000 is below 200% of $21,640, so 9 * $35 = $315. The plan's nine
+  # months cost $6,000 - 0.75 * $6,000 = $1,500 after the credit.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *leaver
+      child: *pupil
+    tax_units:
+      unit: {members: [parent, child], slcsp: 8_000, aca_ptc: 6_000, selected_marketplace_plan_premium_proxy: 6_000}
+    households:
+      home: {members: [parent, child], state_code: WA, slcsp_age_0: 4_284}
+  output: {wa_cascade_care_savings: 315}
+
+- name: Nine months of premiums exceed nine months of credit by $300.
+  # $4,800 - 0.75 * $6,000 = $300, below 9 * $55 = $495.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &nine_months {<<: *credit, medicaid_transitional_coverage_months: 3, selected_marketplace_plan_premium_proxy: 4_800}
+  output: {wa_cascade_care_savings: 300}
+
+- name: Nine monthly premiums of $550 leave $450 after nine months of credit.
+  # 9 * ($550 - $500) = $450.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *credit
+    medicaid_transitional_coverage_months: 3
+    monthly_selected_marketplace_plan_premium_proxy: {<<: *months, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 550, 2026-05: 550, 2026-06: 550, 2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+  output: {wa_cascade_care_savings: 450}
+
+- name: Nine months of premiums equal nine months of credit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_500}
+  output: {wa_cascade_care_savings: 0}
+
+- name: Nine months of premiums exceed nine months of credit by one cent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_500.01}
+  output: {wa_cascade_care_savings: 0.01}
+
+- name: Nine months of premiums exceed the credit by one cent more than $495.
+  # $4,995.01 - $4,500 = $495.01, above 9 * $55 = $495.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *nine_months, selected_marketplace_plan_premium_proxy: 4_995.01}
+  output: {wa_cascade_care_savings: 495}
+
+- name: A silver plan entered as an eighth of the benchmark limits the aid.
+  # 12 * $400 * 1.5974 / 8 = $958.44.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *adult, slcsp_age_0: 4_800, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 958.44}
+
+- name: A silver plan entered as an eighth of the benchmark limits the aid in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *adult, slcsp_age_0: 4_800, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 958.44}
+
+- name: A silver plan entered as free leaves nothing to pay, but not in another home.
+  # c's plan costs more than the benchmark of 12 * $420 * 1.5974, which
+  # still leaves 12 * $250.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *worker
+      b: *worker
+      c: *worker
+    tax_units:
+      free: {members: [a], selected_marketplace_plan_benchmark_ratio: 0}
+      blank: {members: [b]}
+      dear: {members: [c], selected_marketplace_plan_benchmark_ratio: 1.5}
+    households:
+      first: *home
+      second: {<<: *home, members: [b]}
+      third: {<<: *home, members: [c]}
+  output: {wa_cascade_care_savings: [0, 3_000, 3_000]}
+
+- name: The benchmark ratio doesn't price a bronze plan.
+  # As in the federal plan price, the ratio is for silver plans.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: {<<: *bronze, selected_marketplace_plan_benchmark_ratio: 0.125}
+  output: {wa_cascade_care_savings: 2_220}
+
+- name: A tribal member without federal subsidies gets a state price on bronze in 2026.
+  # PY2026 definition 15 allows any exchange plan for the member. 12 * $250 =
+  # $3,000 is below 12 * $420 * 1.5974.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *bronze, is_american_indian_or_alaska_native_for_chip: true}
+  output: {wa_cascade_care_savings: 3_000}
+
+- name: Family Medicaid months also count for a parent on Medicaid through a spend-down.
+  # The blind parent's ($36,000 - $1,020) / 2 = $17,490 is above 12 * $994 =
+  # $11,928 until $14,000 of medical costs come off. So the parent can buy a
+  # plan in the nine months without family Medicaid, for 9 * $55 = $495.
+  # Nine months of the $36,000 * 5.15% that the credit leaves cost more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 38, immigration_status: CITIZEN, is_tax_unit_head: true, is_blind: true, is_medicare_eligible: false, employment_income: 36_000, other_medical_expenses: 14_000, medicaid_transitional_coverage_months: 3}
+      child: {age: 4, immigration_status: CITIZEN, is_tax_unit_dependent: true, medicaid_transitional_coverage_months: 3}
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: WA, slcsp_age_0: 4_284}
+  output:
+    is_medicaid_eligible: [true, true]
+    is_aca_marketplace_enrollee: [true, false]
+    marketplace_share_of_year_outside_family_medicaid: 0.75
+    wa_cascade_care_savings: 495

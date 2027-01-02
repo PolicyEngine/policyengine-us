@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_total,
+    protection_marks,
+)
 from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility._limit import (
     cents,
     income_limit,
@@ -27,7 +31,7 @@ class ky_ccap_income_eligible(Variable):
         # Section 8(3): a child eligible under the Protection and Permanency
         # pathway (Section 5) is eligible without regard to the family's income.
         # P&P status covers a child in foster care or one receiving or needing
-        # child protective or preventive services. The waiver applies unit-wide
+        # child protective or preventive services. The waiver applies family-wide
         # because Section 5(1)(a) keys on residing with an applicant who
         # receives or needs the services — every child co-residing with that
         # applicant qualifies, not only the flagged child.
@@ -41,12 +45,18 @@ class ky_ccap_income_eligible(Variable):
             "ky_ccap_child_care_worker_exclusion_applies", period
         )
         eligibility_income = where(exclusion_applies, 0, countable_income)
-        limit = income_limit(spm_unit, period, parameters)
-        within_limit = cents(eligibility_income) <= cents(limit)
+        limit_cents = cents(income_limit(spm_unit, period, parameters))
+        if parameters(period).gov.states.ky.dcbs.ccap.income.continuing_fpg_rate:
+            # Section 8(1)(b): allow two annual cents for rounding when
+            # two float32 monthly wages are added at the guideline.
+            eligibility_income = eligibility_income.astype(np.float64) * MONTHS_IN_YEAR
+            limit_cents = limit_cents + 2
+        within_limit = cents(eligibility_income) <= limit_cents
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
-        )
+        marked = protection_marks(person, period)
+        if (period.start.year, period.start.month) < (2019, 6):
+            is_protection_permanency = spm_unit.any(marked)
+        else:
+            is_protection_permanency = family_total(spm_unit, period, marked) > 0
         return is_tanf | is_protection_permanency | within_limit

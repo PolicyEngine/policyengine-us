@@ -1,0 +1,553 @@
+- name: Unrelated adult over the income limit
+  period: 2025
+  input: &home
+    people:
+      F: &filer
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      U: &resident
+        age: 31
+        taxable_interest_income: 10_000
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      return: {members: [F, U]}
+    households:
+      home: {members: [F, U], state_code: MI}
+  output: &one
+    # Only F qualifies. (60,000 - 5,800) * 4.25%.
+    mi_exemptions: 5_800
+    mi_income_tax: 2_303.50
+
+- name: Parent claims one child alongside two ineligible residents
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      F: {<<: *filer, employment_income: 174_219}
+      C: &child
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      U: {<<: *resident, taxable_interest_income: 11_796}
+      K:
+        <<: *resident
+        age: 11
+        taxable_interest_income: 671
+        lived_with_tax_filer_all_year: false
+    tax_units:
+      return: {members: [F, C, U, K]}
+    households:
+      home: {members: [F, C, U, K], state_code: MI}
+  output:
+    # F and C only. (174,219 - 2 * 5,900) * 4.25%.
+    mi_dependent_exemptions: 5_900
+    mi_exemptions: 11_800
+    mi_income_tax: 6_902.81
+
+- name: One cent below the qualifying relative income limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, taxable_interest_income: 5_199.99}
+  # U can qualify. (60,000 - 2 * 5,800) * 4.25%.
+  output: &two
+    mi_exemptions: 11_600
+    mi_income_tax: 2_057
+
+- name: Income exactly at the limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, taxable_interest_income: 5_200}
+  # Income must be below 5,200. (60,000 - 5,800) * 4.25%.
+  output: *one
+
+- name: Resident did not live with filer all year
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, taxable_interest_income: 0, lived_with_tax_filer_all_year: false}
+  # Residence test fails. (60,000 - 5,800) * 4.25%.
+  output: *one
+
+- name: Filer did not provide over half the support
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, taxable_interest_income: 0, tax_filer_provides_over_half_of_support: false}
+  # Support test fails. (60,000 - 5,800) * 4.25%.
+  output: *one
+
+- name: Deaf resident cannot be claimed
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, is_deaf: true}
+  # No extra 3,400. (60,000 - 5,800) * 4.25%.
+  output: *one
+
+- name: Disabled veteran resident cannot be claimed
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, is_service_connected_disabled_veteran: true}
+  # No extra 500. (60,000 - 5,800) * 4.25%.
+  output: *one
+
+- name: First modeled Michigan exemption year
+  period: 2017
+  input: *home
+  output:
+    # Only F qualifies. (60,000 - 4,000) * 4.25%.
+    mi_exemptions: 4_000
+    mi_income_tax: 2_380
+
+- name: Claimable filer with filing exception keeps own dependent
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      F:
+        <<: *filer
+        age: 26
+        employment_income: 30_000
+        claimed_as_dependent_on_another_return: false
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      C: *child
+      U: *resident
+    tax_units:
+      return: {members: [F, C, U]}
+    households:
+      home: {members: [F, C, U], state_code: MI}
+  output:
+    # 1,500 + 5,800. (30,000 - 7,300) * 4.25% - 30% * (4,328 - 6,650 * 15.98%).
+    mi_exemptions: 7_300
+    mi_income_tax: -14.85
+
+- name: Unrelated resident in the first household
+  period: 2025
+  input:
+    people:
+      F: *filer
+      U: *resident
+      G: *filer
+      X: &eight {<<: *child, age: 8}
+      Y: &ten {<<: *child, age: 10}
+    tax_units:
+      first: {members: [F, U]}
+      second: {members: [G, X, Y]}
+    households:
+      first: {members: [F, U], state_code: MI}
+      second: {members: [G, X, Y], state_code: MI}
+  output:
+    # Subtract 1 or 3 times 5,800 from 60,000, then apply 4.25%.
+    mi_exemptions: [5_800, 17_400]
+    mi_income_tax: [2_303.50, 1_810.50]
+
+- name: Unrelated resident in the second household
+  period: 2025
+  input:
+    people:
+      G: *filer
+      X: *eight
+      Y: *ten
+      F: *filer
+      U: *resident
+    tax_units:
+      first: {members: [G, X, Y]}
+      second: {members: [F, U]}
+    households:
+      first: {members: [G, X, Y], state_code: MI}
+      second: {members: [F, U], state_code: MI}
+  output:
+    # Subtract 3 or 1 times 5,800 from 60,000, then apply 4.25%.
+    mi_exemptions: [17_400, 5_800]
+    mi_income_tax: [1_810.50, 2_303.50]
+
+- name: Missing relationship also leaves interest on the federal return
+  period: 2025
+  input: &blank
+    <<: *home
+    people:
+      F: *filer
+      U:
+        age: 31
+        taxable_interest_income: 10_000
+        lived_with_tax_filer_all_year: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+  output:
+    # Related by default. (60,000 + 10,000 - 2 * 5,800) * 4.25%.
+    adjusted_gross_income: 70_000
+    mi_exemptions: 11_600
+    mi_income_tax: 2_482
+
+- name: Missing relationship with filer AGI supplied separately
+  period: 2025
+  input:
+    <<: *blank
+    tax_units:
+      return: {members: [F, U], adjusted_gross_income: 60_000}
+  # (60,000 - 2 * 5,800) * 4.25%.
+  output: *two
+
+- name: Full-year resident without income or a support entry
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *filer
+      U: {<<: *resident, taxable_interest_income: 0}
+  # U can qualify. (60,000 - 2 * 5,800) * 4.25%.
+  output: *two
+
+- name: Deaf dependent keeps the special exemption
+  period: 2025
+  input:
+    people:
+      F: *filer
+      C: {<<: *child, is_deaf: true}
+    tax_units:
+      return: {members: [F, C]}
+    households:
+      home: {members: [F, C], state_code: MI}
+  output:
+    # 2 * 5,800 + 3,400. (60,000 - 15,000) * 4.25%.
+    mi_exemptions: 15_000
+    mi_income_tax: 1_912.50
+
+- name: Joint filers with two dependents and one stillbirth
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      G: *filer
+      X: *eight
+      Y: *ten
+      S: {age: 40, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+    tax_units:
+      return: {members: [G, X, Y, S], tax_unit_stillborn_children: 1}
+    households:
+      home: {members: [G, X, Y, S], state_code: MI}
+  output:
+    # 5 * 5,800. (60,000 - 29,000) * 4.25% - 30% * (7,152 - 29,530 * 21.06%).
+    mi_exemptions: 29_000
+    mi_income_tax: 1_037.61
+
+- name: Tier three deduction offsets the lost exemption
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, age: 68}
+      U: *resident
+  output:
+    # 20,000 - 5,800 = 14,200. (60,000 - 20,000) * 4.25%.
+    mi_exemptions: 5_800
+    mi_standard_deduction_tier_three: 14_200
+    mi_income_tax: 1_700
+
+- name: Heating A - only the filer qualifies
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: &worker {<<: *filer, employment_income: 11_600}
+      U: &housemate {<<: *resident, taxable_interest_income: 9_000}
+  output:
+    # (604 - 3.5% * 11,600) * 60%. Tax = 246.50 - 172.21 - 118.80.
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 118.8000
+    mi_income_tax: -44.5100
+
+- name: Heating B - neither special exemption belongs to the filer
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U:
+        <<: *housemate
+        is_deaf: true
+        is_service_connected_disabled_veteran: true
+  # One exemption, (604 - 406) * 60%.
+  output: &single_credit
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 118.8000
+
+- name: Heating C - student claimed elsewhere is outside the return
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U:
+        <<: *housemate
+        age: 22
+        is_full_time_student: true
+        claimed_as_dependent_on_another_return: true
+  output:
+    # (604 - 406) * 60% * 1/1.
+    <<: *single_credit
+    mi_home_heating_credit_eligible_rate: 1
+
+- name: Heating D - one cent below the dependent income limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U: {<<: *resident, taxable_interest_income: 5_199.99}
+  # Two exemptions, (815 - 406) * 60%.
+  output: &pair_credit
+    mi_exemptions_count: 2
+    mi_home_heating_credit: 245.4000
+
+- name: Heating E - at the dependent income limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U: {<<: *resident, taxable_interest_income: 5_200}
+  # Income must be below 5,200. (604 - 406) * 60%.
+  output: *single_credit
+
+- name: Heating E - one cent above the dependent income limit
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U: {<<: *resident, taxable_interest_income: 5_200.01}
+  # One exemption, (604 - 406) * 60%.
+  output: *single_credit
+
+- name: Heating F - one cent below the standard ceiling
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 17_242.99}
+      U: *housemate
+  output:
+    # (604 - 3.5% * 17,242.99) * 60% rounds to 30 cents.
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 0.3000
+
+- name: Heating G - at the standard ceiling
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 17_243}
+      U: *housemate
+  # One exemption requires resources strictly below 17,243.
+  output: &no_credit
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 0.0000
+
+- name: Heating H - one cent above the standard ceiling
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 17_243.01}
+      U: *housemate
+  # 17,243.01 exceeds 17,243, so no standard credit.
+  output: *no_credit
+
+- name: Heating I - one cent below the alternate limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &fuel
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 18_591.99}
+      U: *housemate
+    tax_units:
+      return: {members: [F, U], heating_expenses: 3_000}
+  # (3,000 - 11% * 18,591.99) * 70% * 60%.
+  output: &alternate_credit
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 401.0500
+
+- name: Heating I - at the inclusive alternate limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *fuel
+    people:
+      F: {<<: *filer, employment_income: 18_592}
+      U: *housemate
+  # (3,000 - 11% * 18,592) * 70% * 60%.
+  output: *alternate_credit
+
+- name: Heating J - one cent above the alternate limit
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *fuel
+    people:
+      F: {<<: *filer, employment_income: 18_592.01}
+      U: *housemate
+  # 18,592.01 exceeds both 17,243 and 18,592.
+  output: *no_credit
+
+- name: Heating K - a child on the return
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U: *child
+  # Filer and child, (815 - 406) * 60%.
+  output: *pair_credit
+
+- name: Heating L - missing relationship
+  period: 2025
+  input:
+    <<: *home
+    people:
+      F: *worker
+      U:
+        age: 31
+        taxable_interest_income: 9_000
+        lived_with_tax_filer_all_year: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+  output:
+    # Related by default, 1 filer + 1 resident.
+    mi_exemptions_count: 2
+
+- name: Heating M - 2022 allowance and payment rate
+  period: 2022
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 8_000}
+      U: *housemate
+  output:
+    # One exemption, (524 - 3.5% * 8,000) * 90%.
+    mi_exemptions_count: 1
+    mi_home_heating_credit: 219.6000
+
+- name: Heating A before K - housemate first
+  period: 2025
+  input:
+    people: {F: *worker, U: *housemate, G: *worker, C: *child}
+    tax_units:
+      a: {members: [F, U]}
+      k: {members: [G, C]}
+    households:
+      first: {members: [F, U], state_code: MI}
+      second: {members: [G, C], state_code: MI}
+  output:
+    # (604 - 406) * 60% and (815 - 406) * 60%.
+    mi_home_heating_credit: [118.8000, 245.4000]
+
+- name: Heating K before A - child first
+  period: 2025
+  input:
+    people: {G: *worker, C: *child, F: *worker, U: *housemate}
+    tax_units:
+      k: {members: [G, C]}
+      a: {members: [F, U]}
+    households:
+      first: {members: [G, C], state_code: MI}
+      second: {members: [F, U], state_code: MI}
+  output:
+    # (815 - 406) * 60% and (604 - 406) * 60%.
+    mi_home_heating_credit: [245.4000, 118.8000]
+
+- name: Share before 2015
+  period: 2014
+  input:
+    people: {F: *worker, U: *housemate}
+    tax_units:
+      a: {members: [F, U]}
+    households:
+      home: {members: [F, U], state_code: MI}
+  output:
+    # Nobody is left out before 2015: 2 of 2.
+    mi_home_heating_credit_eligible_rate: 1
+
+- name: Share in 2015
+  period: 2015
+  input:
+    people: {F: *worker, U: *housemate}
+    tax_units:
+      a: {members: [F, U]}
+    households:
+      home: {members: [F, U], state_code: MI}
+  output:
+    # The housemate is left out of both counts: 1 of 1.
+    mi_home_heating_credit_eligible_rate: 1
+
+- name: Count before 2015
+  period: 2014
+  input: &four
+    people:
+      F: {<<: *filer, employment_income: 64_000, mi_disabled_exemption_eligible_person: false}
+      C: {<<: *child, age: 4, mi_disabled_exemption_eligible_person: false}
+      D: {<<: *child, age: 9, mi_disabled_exemption_eligible_person: false}
+      U: {<<: *resident, taxable_interest_income: 8_500, mi_disabled_exemption_eligible_person: false}
+    tax_units:
+      return: {members: [F, C, D, U]}
+    households:
+      home: {members: [F, C, D, U], state_code: MI}
+  output:
+    # Nobody is left out before 2015: 4 people.
+    mi_exemptions_count: 4
+
+- name: Count in 2015
+  period: 2015
+  input: *four
+  output:
+    # U's 8,500 is over the limit of 4,000 for a dependent: 4 - 1.
+    mi_exemptions_count: 3
+
+- name: Filer pays over half of the support costs entered
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people:
+      F: {<<: *filer, employment_income: 16_000}
+      U:
+        <<: *resident
+        taxable_interest_income: 5_000
+        care_and_support_payments_from_tax_filer: 7_000
+        care_and_support_costs: 12_000
+  output:
+    # 7,000 is over half of 12,000, and 5,000 is below 5,200. Two exemptions,
+    # 2 * 5,800, and (815 - 3.5% * 16,000) * 60%.
+    mi_exemptions: 11_600
+    mi_home_heating_credit: 153.0000

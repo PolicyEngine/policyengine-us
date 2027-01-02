@@ -1,0 +1,191 @@
+# Virginia TANF Manual §§ 302.7 A, 302.8 B and 304 Appendix 2.
+- name: Each generation has a child in Arlington
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {age: 45, person_id: 1, immigration_status: CITIZEN}
+      daughter: &daughter {age: 21, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN}
+      baby: &baby {age: 2, person_id: 3, parent_2_id: 2, immigration_status: CITIZEN}
+      son: &son {age: 8, person_id: 4, parent_1_id: 1, immigration_status: CITIZEN}
+    tax_units: &four
+      unit: &members {members: [mother, daughter, baby, son]}
+    families: *four
+    spm_units: *four
+    households:
+      home: &arlington {<<: *members, state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    va_tanf_in_second_unit: [false, true, true, false]
+    va_tanf: 11_736  # 12 × (489 + 489)
+
+- name: Both two-person units use group II in Pittsylvania
+  period: 2026
+  input:
+    <<: *home
+    households:
+      home: {<<: *arlington, county_str: PITTSYLVANIA_COUNTY_VA}
+  output:
+    va_tanf: 9_240  # 12 × (385 + 385)
+
+- name: The older parent has two dependent children
+  period: 2026
+  input:
+    people: &five_people
+      <<: *people
+      sibling: &sibling {<<: *son, age: 10, person_id: 5}
+    tax_units: &five
+      unit: &five_members {members: [mother, daughter, baby, son, sibling]}
+    families: *five
+    spm_units: *five
+    households:
+      home: {<<: [*five_members, *arlington]}
+  output:
+    va_tanf: 12_912  # 12 × (587 + 489)
+
+- name: Only the six-person unit reaches the Arlington cap
+  period: 2026
+  input:
+    people:
+      <<: *five_people
+      third: {<<: *sibling, age: 12, person_id: 6}
+      fourth: {<<: *sibling, age: 14, person_id: 7}
+      fifth: {<<: *sibling, age: 16, person_id: 8}
+    tax_units: &eight
+      unit: &eight_members {members: [mother, daughter, baby, son, sibling, third, fourth, fifth]}
+    families: *eight
+    spm_units: *eight
+    households:
+      home: {<<: [*eight_members, *arlington]}
+  output:
+    va_tanf: 16_200  # 12 × (min(887, 861) + 489)
+
+- name: Daughter files separately and claims her child
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      older: {members: [mother, son]}
+      younger: {members: [daughter, baby]}
+  output:
+    va_tanf: 11_736  # 12 × (489 + 489) regardless of filing
+
+- name: No parent IDs
+  period: 2026
+  input:
+    <<: *home
+    people: &unlinked
+      mother: *mother
+      daughter: &adult {<<: *daughter, parent_1_id: 0}
+      baby: &infant {<<: *baby, parent_2_id: 0}
+      son: &boy {<<: *son, parent_1_id: 0}
+  output:
+    va_tanf: 8_172  # 12 × 681 for four
+
+- name: Baby has no parent link
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, baby: *infant}
+  output:
+    va_tanf: 8_172  # 12 × 681 for four
+
+- name: Baby names the daughter twice
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      baby: {<<: *baby, parent_1_id: 2}
+  output:
+    va_tanf: 8_172  # 12 × 681 with ambiguous links
+
+- name: Minor parent stays in the senior parent's unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, age: 17}
+  output:
+    va_tanf: 8_172  # 302.8 B exception, 12 × 681
+
+- name: Grandmother has no dependent child of her own
+  period: 2026
+  input:
+    people: {mother: *mother, daughter: *daughter, baby: *baby}
+    tax_units: &three
+      unit: &three_members {members: [mother, daughter, baby]}
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: [*three_members, *arlington]}
+  output:
+    va_tanf: 5_868  # 12 × 489 for daughter and baby
+
+- name: June earnings prevent a split all year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, tanf_gross_earned_income: {2026-06: 600}}
+  output:
+    # 11 × 681 + floor(681 - (600 - 223) × 0.8) = 7,491 + 379
+    va_tanf: 7_870
+
+- name: Mother receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, ssi: 1_200}
+  output:
+    va_tanf: 7_044  # Exclude mother, 12 × 587 for three
+
+- name: Linked household first
+  period: 2026
+  input:
+    people:
+      <<: *people
+      other: *mother
+      adult: *adult
+      infant: *infant
+      boy: *boy
+    tax_units: &pair
+      linked: *members
+      unlinked: &others {members: [other, adult, infant, boy]}
+    families: *pair
+    spm_units: *pair
+    households:
+      linked: *arlington
+      unlinked: &other_home {<<: [*others, *arlington]}
+  output:
+    va_tanf: [11_736, 8_172]  # 12 × (489 + 489), 12 × 681
+
+- name: Unlinked household first
+  period: 2026
+  input:
+    people:
+      <<: *unlinked
+      other: *mother
+      adult: *daughter
+      infant: *baby
+      boy: *son
+    tax_units: &reverse
+      unlinked: *members
+      linked: *others
+    families: *reverse
+    spm_units: *reverse
+    households:
+      unlinked: *arlington
+      linked: *other_home
+  output:
+    va_tanf: [8_172, 11_736]  # 12 × 681, 12 × (489 + 489)
+
+- name: Separate grants start in October 2018
+  period: 2018
+  input: *home
+  output:
+    va_tanf:
+      2018-09: 487  # floor(589 × 0.8282)
+      2018-10: 698  # 2 × floor(422 × 0.8282)

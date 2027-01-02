@@ -682,3 +682,339 @@
     pell_grant_student_is_parent: [true, true, false]
     pell_grant_min_fpg_percent_limit: [3.5, 3.5, 2.75]
     pell_grant: [740, 0, 0]
+
+- name: A child claimed elsewhere names the head of household as a parent.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        person_id: 1
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+      other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: SINGLE
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # 20 USC 1070a(b)(1)(A) gives the maximum at $30,000 <= 225% of $15,060 = $33,885.
+    people:
+      student:
+        pell_grant_student_is_parent: true
+        pell_grant_max_fpg_percent_limit: 2.25
+        pell_grant_min_fpg_percent_limit: 4
+        pell_grant: 7_395
+
+- name: The student's own child count establishes parenthood without parent IDs.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        own_children_in_household: 1
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+      other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: SINGLE
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # One own child gives the same $33,885 maximum-award limit.
+    people:
+      student:
+        pell_grant_student_is_parent: true
+        pell_grant_max_fpg_percent_limit: 2.25
+        pell_grant_min_fpg_percent_limit: 4
+        pell_grant: 7_395
+
+- name: Head of household alone leaves parenthood unresolved.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+      other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: SINGLE
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # 175% of $15,060 = $26,355 < $30,000 <= $41,415 (275%).
+    # SAI $8,000 exceeds $7,395, leaving the $740 minimum.
+    people:
+      student:
+        pell_grant_student_is_parent: false
+        pell_grant_max_fpg_percent_limit: 1.75
+        pell_grant_min_fpg_percent_limit: 2.75
+        pell_grant: 740
+
+- name: A link in another home leaves the unresolved student's limits unchanged.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+      other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+      linked_student:
+        age: 35
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        person_id: 11
+      linked_child:
+        age: 7
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+      linked_other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: SINGLE
+      linked_student_return:
+        members: [linked_student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      linked_other_parent_return:
+        members: [linked_other_parent, linked_child]
+        filing_status: SINGLE
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+      linked_student_home:
+        members: [linked_student, linked_child]
+        state_code: {2024: CA, 2026: CA}
+      linked_other_parent_home:
+        members: [linked_other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # Only the linked student qualifies at 225% instead of 175%.
+    people:
+      student:
+        pell_grant_student_is_parent: false
+        pell_grant_max_fpg_percent_limit: 1.75
+        pell_grant_min_fpg_percent_limit: 2.75
+        pell_grant: 740
+      linked_student:
+        pell_grant_student_is_parent: true
+        pell_grant_max_fpg_percent_limit: 2.25
+        pell_grant_min_fpg_percent_limit: 4
+        pell_grant: 7_395
+
+- name: A head of household supporting a younger sibling is not a parent.
+  period: 2026
+  input:
+    people:
+      student:
+        age: 25
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        employment_income: 30_000
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      sibling:
+        age: 10
+        is_tax_unit_dependent: true
+      other_parent:
+        age: 34
+        is_tax_unit_head: true
+        employment_income: 62_000
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: HEAD_OF_HOUSEHOLD
+      other_parent_return:
+        members: [other_parent, sibling]
+        filing_status: SINGLE
+    households:
+      student_home:
+        members: [student, sibling]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # 175% of $15,060 = $26,355 < $30,000 <= $41,415 (275%).
+    # SAI $8,000 exceeds $7,395, leaving the $740 minimum.
+    people:
+      student:
+        pell_grant_student_is_parent: false
+        pell_grant_max_fpg_percent_limit: 1.75
+        pell_grant_min_fpg_percent_limit: 2.75
+        pell_grant: 740
+
+- name: The second preceding tax year uses the linked parent's head-of-household status.
+  period: 2026
+  input:
+    people:
+      student:
+        age: {2024: 33, 2026: 35}
+        is_tax_unit_head: {2024: true, 2026: true}
+        is_full_time_college_student: true
+        employment_income: {2024: 30_000, 2026: 30_000}
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        person_id: 1
+      child:
+        age: {2024: 5, 2026: 7}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        parent_1_id: 1
+      other_parent:
+        age: {2024: 32, 2026: 34}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62_000, 2026: 62_000}
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: {2024: HEAD_OF_HOUSEHOLD, 2026: SINGLE}
+        pell_grant_uses_second_preceding_tax_year: true
+        eitc: {2024: 0, 2026: 0}
+        tax_unit_fpg: {2024: 15_060}
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: {2024: SINGLE, 2026: SINGLE}
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # 2024 head of household qualifies at $30,000 <= 225% of $15,060 = $33,885.
+    people:
+      student:
+        pell_grant_student_is_parent: true
+        pell_grant_max_fpg_percent_limit: 2.25
+        pell_grant_min_fpg_percent_limit: 4
+        pell_grant: 7_395
+
+- name: The award-year proxy uses the linked parent's single status.
+  period: 2026
+  input:
+    people:
+      student:
+        age: {2024: 33, 2026: 35}
+        is_tax_unit_head: {2024: true, 2026: true}
+        is_full_time_college_student: true
+        employment_income: {2024: 30_000, 2026: 30_000}
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        person_id: 1
+      child:
+        age: {2024: 5, 2026: 7}
+        is_tax_unit_dependent: {2024: true, 2026: true}
+        parent_1_id: 1
+      other_parent:
+        age: {2024: 32, 2026: 34}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 62_000, 2026: 62_000}
+    tax_units:
+      student_return:
+        members: [student]
+        filing_status: {2024: HEAD_OF_HOUSEHOLD, 2026: SINGLE}
+        pell_grant_uses_second_preceding_tax_year: false
+        eitc: {2024: 0, 2026: 0}
+        tax_unit_fpg: {2024: 15_060}
+      other_parent_return:
+        members: [other_parent, child]
+        filing_status: {2024: SINGLE, 2026: SINGLE}
+    households:
+      student_home:
+        members: [student, child]
+        state_code: {2024: CA, 2026: CA}
+      other_parent_home:
+        members: [other_parent]
+        state_code: {2024: CA, 2026: CA}
+  output:
+    # 2026 SINGLE gives $26,355 < $30,000 <= 350% of $15,060 = $52,710.
+    # SAI $8,000 exceeds $7,395, leaving the $740 minimum.
+    people:
+      student:
+        pell_grant_student_is_parent: true
+        pell_grant_max_fpg_percent_limit: 1.75
+        pell_grant_min_fpg_percent_limit: 3.5
+        pell_grant: 740

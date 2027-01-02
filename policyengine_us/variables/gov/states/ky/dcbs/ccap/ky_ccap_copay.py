@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    care_family_size,
     family_care_days,
     family_total,
+    protection_marks,
 )
 
 
@@ -31,7 +33,7 @@ class ky_ccap_copay(Variable):
         # copay (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("ky_ccap_family_size", period)
+        family_size = care_family_size(spm_unit, period)
 
         person = spm_unit.members
         is_eligible_child = person("ky_ccap_eligible_child", period)
@@ -93,7 +95,7 @@ class ky_ccap_copay(Variable):
         # (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("ky_ccap_family_size", period)
+        family_size = care_family_size(spm_unit, period)
         base = p.base.calc(countable_income)
         escalation = (
             np.floor(max_(countable_income - p.escalation.start, 0) / p.escalation.band)
@@ -110,10 +112,8 @@ class ky_ccap_copay(Variable):
         # copayment for a child participating in CCAP through a child
         # protective services authorization (Protection and Permanency).
         person = spm_unit.members
-        is_protection_permanency = spm_unit.any(
-            person("is_in_foster_care", period)
-            | person("receives_or_needs_protective_services", period.this_year)
-        )
+        marked = protection_marks(person, period)
+        is_protection_permanency = family_total(spm_unit, period, marked) > 0
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year

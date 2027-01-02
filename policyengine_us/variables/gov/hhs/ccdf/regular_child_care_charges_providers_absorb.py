@@ -6,7 +6,9 @@ from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb 
 # The part of each program's write-off that covers child care other than
 # after-school care.
 REGULAR_CARE_WRITE_OFFS = {
-    "co_child_care_subsidies": "co_ccap_childcare_charges_above_rate"
+    "co_child_care_subsidies": "co_ccap_childcare_charges_above_rate",
+    "dc_child_care_subsidies": "dc_ccsp_charges_above_rate",
+    "oh_child_care_subsidies": "oh_ccap_charges_above_rate",
 }
 
 

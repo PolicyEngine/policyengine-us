@@ -1,0 +1,118 @@
+# LAC 28:CLXV.509.A.5.e. October 18 through January 15 is 14 + 30 + 31 + 15 = 90 days.
+# Each child's $15,600 / 12 monthly bill exceeds the full 22 x $31.50 cap.
+- name: A four-month certification starts with ten paid days in October.
+  period: 2024
+  input: &start
+    people:
+      parent: &parent
+        age: {2024: 26}
+        tax_unit_role_input: {2024: HEAD}
+        weekly_hours_worked_before_lsr: {2024: 0}
+      child: &partial
+        <<: &child
+          age: {2024: 4}
+          tax_unit_role_input: {2024: DEPENDENT}
+          childcare_hours_per_week: {2024: 40}
+          pre_subsidy_childcare_expenses: {2024: 15_600}
+        la_ccap_monthly_days: {2024-10: 10}
+    tax_units: {unit: &two {members: [parent, child]}}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: &months
+          2024-10: true
+          2024-11: true
+          2024-12: true
+    households: {home: {<<: *two, state_code: {2024: LA}}}
+  # No September approval. (10 + 22 + 22) x $31.50 = $315 + $693 + $693.
+  output:
+    la_ccap:
+      2024-09: 0.0000
+      2024-10: 315.0000
+      2024-11: 693.0000
+      2024-12: 693.0000
+      2024: 1_701.0000
+
+- name: The same approval ends with ten paid days in January.
+  period: 2025
+  input: &end
+    people:
+      parent: &parent25
+        age: {2025: 26}
+        tax_unit_role_input: {2025: HEAD}
+        weekly_hours_worked_before_lsr: {2025: 0}
+      child:
+        <<: &child25
+          age: {2025: 4}
+          tax_unit_role_input: {2025: DEPENDENT}
+          childcare_hours_per_week: {2025: 40}
+          pre_subsidy_childcare_expenses: {2025: 15_600}
+        la_ccap_monthly_days: {2025-01: 10}
+    tax_units: {unit: *two}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2025-01: true}
+    households: {home: {<<: *two, state_code: {2025: LA}}}
+  # January pays 10 x $31.50 = $315. February falls outside the approval.
+  output:
+    la_ccap: {2025-01: 315.0000, 2025-02: 0.0000}
+
+- name: The three-month estimate omits October and counts November and December in full.
+  period: 2024
+  input:
+    <<: *start
+    people: {parent: *parent, child: *child}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2024-11: true, 2024-12: true}
+  # October pays $0. Each full month pays 22 x $31.50 = $693.
+  output:
+    la_ccap: {2024-10: 0.0000, 2024-11: 693.0000, 2024-12: 693.0000}
+
+- name: The three-month estimate counts January in full.
+  period: 2025
+  input:
+    <<: *end
+    people: {parent: *parent25, child: *child25}
+  # The estimate counts 22 x $31.50 = $693 instead of 10 x $31.50.
+  output:
+    la_ccap: {2025-01: 693.0000}
+
+- name: Both children have ten paid days in October.
+  period: 2024
+  input: &siblings
+    people:
+      parent: *parent
+      child: *partial
+      sibling: {<<: *partial, age: {2024: 5}}
+    tax_units: {unit: &three {members: [parent, child, sibling]}}
+    spm_units: {unit: {<<: *three, la_ccap_certified_while_seeking_work: *months}}
+    households: {home: {<<: *three, state_code: {2024: LA}}}
+  # Two children x 10 days x $31.50 = $630.
+  output:
+    la_ccap: {2024-10: 630.0000}
+
+- name: Entering days for only one child leaves the sibling with zero days.
+  period: 2024
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: *partial
+      sibling: {<<: *child, age: {2024: 5}}
+  # The missing entry counts as zero, so (10 + 0) x $31.50 = $315.
+  output:
+    la_ccap: {2024-10: 315.0000}
+
+- name: Entering all 22 paid days matches the November default.
+  period: 2024
+  input:
+    <<: *start
+    people:
+      parent: *parent
+      child: {<<: *child, la_ccap_monthly_days: {2024-11: 22}}
+  # Explicitly entering 22 days gives 22 x $31.50 = $693.
+  output:
+    la_ccap: {2024-11: 693.0000}

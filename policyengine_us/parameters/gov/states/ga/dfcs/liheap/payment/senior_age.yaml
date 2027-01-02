@@ -1,0 +1,14 @@
+description: Georgia counts household members of this age or older as seniors under the Low Income Home Energy Assistance Program.
+values:
+  2020-10-01: 60
+metadata:
+  unit: year
+  period: year
+  label: Georgia LIHEAP senior age
+  reference:
+    - title: Georgia FY2021 LIHEAP State Plan, sections 2.5 and 2.6
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/GA_Plan_2021.pdf#page=9
+    - title: Georgia LIHEAP Policy Manual, January 2022, section 101.4
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/GA_PolicyManual_2023.pdf#page=5
+    - title: Georgia FY2023 LIHEAP Heating and Cooling Eligibility Guidelines and Payment Assistance Schedule
+      href: https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf

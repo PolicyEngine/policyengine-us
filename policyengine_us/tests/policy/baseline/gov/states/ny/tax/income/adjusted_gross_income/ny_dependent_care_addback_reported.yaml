@@ -1,0 +1,131 @@
+# Tax year 2021. Form IT-558 addition A-022 is the part of tax-free care benefits
+# above $5,000 ($2,500 on a separate return). A reported taxable part (Form 2441,
+# line 26) shows the tax-free part when the qualified costs are blank.
+# https://www.tax.ny.gov/pdf/2021/inc/it558i_2021.pdf#page=3
+# https://www.tax.ny.gov/pdf/2021/inc/it216i_2021.pdf#page=5
+- name: 2021 a reported zero gives the same addition as the qualified costs
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_report: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5200, taxable_dependent_care_benefits_reported: 0}
+      child_reporta: {age: 3}
+      child_reportb: {age: 5}
+      child_reportc: {age: 7}
+      child_reportd: {age: 9}
+      parent_costs: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5200}
+      child_costsa: {age: 3}
+      child_costsb: {age: 5}
+      child_costsc: {age: 7}
+      child_costsd: {age: 9}
+    tax_units:
+      unit_report: {members: [parent_report, child_reporta, child_reportb, child_reportc, child_reportd], tax_unit_childcare_expenses: 15000}
+      unit_costs: {members: [parent_costs, child_costsa, child_costsb, child_costsc, child_costsd], tax_unit_childcare_expenses: 15000, dependent_care_assistance_qualified_expenses: 15000}
+    households:
+      home_report: {members: [parent_report, child_reporta, child_reportb, child_reportc, child_reportd], state_code: NY}
+      home_costs: {members: [parent_costs, child_costsa, child_costsb, child_costsc, child_costsd], state_code: NY}
+  output:
+    ny_dependent_care_addback: [200, 200]  # $5,200 - $5,000.
+    ny_recomputed_federal_agi: [60_100, 60_100]  # $65,100 - $5,200 + $200.
+    ny_cdcc_max: [3_500, 3_500]  # $8,500 for four children - $5,000.
+    # x 20% x 2.322 x (20% + 80% x ($65,000 - $60,100) / $15,000).
+    ny_cdcc: [749.8512, 749.8512]
+
+
+- name: 2021 the same two families in reverse order
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_costs: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5200}
+      child_costsa: {age: 3}
+      child_costsb: {age: 5}
+      child_costsc: {age: 7}
+      child_costsd: {age: 9}
+      parent_report: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5200, taxable_dependent_care_benefits_reported: 0}
+      child_reporta: {age: 3}
+      child_reportb: {age: 5}
+      child_reportc: {age: 7}
+      child_reportd: {age: 9}
+    tax_units:
+      unit_costs: {members: [parent_costs, child_costsa, child_costsb, child_costsc, child_costsd], tax_unit_childcare_expenses: 15000, dependent_care_assistance_qualified_expenses: 15000}
+      unit_report: {members: [parent_report, child_reporta, child_reportb, child_reportc, child_reportd], tax_unit_childcare_expenses: 15000}
+    households:
+      home_costs: {members: [parent_costs, child_costsa, child_costsb, child_costsc, child_costsd], state_code: NY}
+      home_report: {members: [parent_report, child_reporta, child_reportb, child_reportc, child_reportd], state_code: NY}
+  output:
+    ny_dependent_care_addback: [200, 200]
+    ny_cdcc: [749.8512, 749.8512]
+
+
+- name: 2021 reported benefits at the limit, one dollar above it and without a report
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child_ata: {age: 3}
+      child_atb: {age: 5}
+      child_atc: {age: 7}
+      child_atd: {age: 9}
+      parent_above: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5001, taxable_dependent_care_benefits_reported: 0}
+      child_abovea: {age: 3}
+      child_aboveb: {age: 5}
+      child_abovec: {age: 7}
+      child_aboved: {age: 9}
+      parent_blank: {age: 35, employment_income: 65100, dependent_care_employer_benefits: 5200}
+      child_blanka: {age: 3}
+      child_blankb: {age: 5}
+      child_blankc: {age: 7}
+      child_blankd: {age: 9}
+    tax_units:
+      unit_at: {members: [parent_at, child_ata, child_atb, child_atc, child_atd], tax_unit_childcare_expenses: 15000}
+      unit_above: {members: [parent_above, child_abovea, child_aboveb, child_abovec, child_aboved], tax_unit_childcare_expenses: 15000}
+      unit_blank: {members: [parent_blank, child_blanka, child_blankb, child_blankc, child_blankd], tax_unit_childcare_expenses: 15000}
+    households:
+      home_at: {members: [parent_at, child_ata, child_atb, child_atc, child_atd], state_code: NY}
+      home_above: {members: [parent_above, child_abovea, child_aboveb, child_abovec, child_aboved], state_code: NY}
+      home_blank: {members: [parent_blank, child_blanka, child_blankb, child_blankc, child_blankd], state_code: NY}
+  output:
+    # $5,000 - $5,000 and $5,001 - $5,000. Without a report nothing is known to be tax-free.
+    ny_dependent_care_addback: [0, 1, 0]
+    ny_recomputed_federal_agi: [60_100, 60_100, 65_100]
+    ny_cdcc_max: [3_500, 3_500, 8_500]
+
+
+- name: 2021 the whole addition lowers the care credit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_one: {age: 35, employment_income: 35500, dependent_care_employer_benefits: 10500, taxable_dependent_care_benefits_reported: 0}
+      child_onea: {age: 4}
+      child_oneb: {age: 8}
+    tax_units:
+      unit_one: {members: [parent_one, child_onea, child_oneb], tax_unit_childcare_expenses: 20000}
+    households:
+      home_one: {members: [parent_one, child_onea, child_oneb], state_code: NY}
+  output:
+    ny_dependent_care_addback: 5_500  # $10,500 - $5,000.
+    ny_recomputed_federal_agi: 30_500  # $35,500 - $10,500 + $5,500.
+    ny_cdcc_max: 1_000  # $6,000 - $5,000.
+    # x (35% - 8%) x (100% + 10% x ($40,000 - $30,500) / $15,000).
+    ny_cdcc: 287.10
+
+
+- name: 2021 separate return with a reported zero
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_sep: {age: 35, employment_income: 40000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 0}
+      child_sepa: {age: 4}
+      child_sepb: {age: 8}
+    tax_units:
+      unit_sep: {members: [parent_sep, child_sepa, child_sepb], tax_unit_childcare_expenses: 10000, filing_status: SEPARATE}
+    households:
+      home_sep: {members: [parent_sep, child_sepa, child_sepb], state_code: NY}
+  output:
+    ny_dependent_care_addback: 500  # $3,000 - $2,500.
+    ny_cdcc_max: 3_500  # $6,000 - $2,500.
+

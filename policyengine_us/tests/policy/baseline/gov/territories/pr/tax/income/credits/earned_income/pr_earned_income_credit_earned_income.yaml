@@ -1,0 +1,389 @@
+- name: Social Security and interest alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        social_security_retirement: 14000
+        taxable_interest_income: 2000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 0
+    pr_earned_income_credit: 0
+
+- name: Only unemployment compensation
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        total_unemployment_compensation: 5000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 0
+    pr_earned_income_credit: 0
+
+- name: Only IRA withdrawals
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        taxable_ira_distributions: 8000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 0
+    pr_earned_income_credit: 0
+
+- name: Interest does not increase the phase-in
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 30
+        employment_income: 8000
+        taxable_interest_income: 2000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 8000
+    pr_earned_income_credit: 1200
+
+- name: Interest does not trigger the phase-out
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 18000
+        taxable_interest_income: 3000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 18000
+    pr_earned_income_credit: 1794
+
+- name: IRA withdrawals bar the pension credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 70
+        taxable_private_pension_income: 8000
+        taxable_ira_distributions: 40000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 8000
+    pr_earned_income_credit: 0
+
+- name: Dividends of one spouse exceed the joint limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 30000
+      spouse:
+        age: 40
+        qualified_dividend_income: 12000
+      child2:
+        age: 9
+      child3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3]
+    households:
+      home1:
+        members: [head, spouse, child2, child3]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 0
+
+- name: Partnership income exceeds the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 20000
+        partnership_s_corp_income: 50000
+      child1:
+        age: 9
+      child2:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head, child1, child2]
+    households:
+      home1:
+        members: [head, child1, child2]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 0
+
+- name: Child support for a minor is excluded
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15000
+        child_support_received: 10800
+      child1:
+        age: 9
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 4186
+
+- name: Unemployment compensation exceeds the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 22
+        employment_income: 5000
+        total_unemployment_compensation: 14000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 0
+
+- name: Interest one cent below, at and above the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 45
+        employment_income: 12000
+        taxable_interest_income: 9999.99
+      head_2:
+        age: 45
+        employment_income: 12000
+        taxable_interest_income: 10000
+      head_3:
+        age: 45
+        employment_income: 12000
+        taxable_interest_income: 10000.01
+    tax_units:
+      unit1:
+        members: [head_1]
+      unit2:
+        members: [head_2]
+      unit3:
+        members: [head_3]
+    households:
+      home1:
+        members: [head_1]
+        state_code: PR
+      home2:
+        members: [head_2]
+        state_code: PR
+      home3:
+        members: [head_3]
+        state_code: PR
+  output:
+    pr_earned_income_credit: [1794, 1794, 0]
+
+- name: Joint dividends one cent below, at and above the limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1:
+        age: 40
+        employment_income: 30000
+        qualified_dividend_income: 5000
+      spouse_1:
+        age: 40
+        qualified_dividend_income: 4999.99
+      child2_1:
+        age: 9
+      child3_1:
+        age: 8
+      head_2:
+        age: 40
+        employment_income: 30000
+        qualified_dividend_income: 5000
+      spouse_2:
+        age: 40
+        qualified_dividend_income: 5000
+      child2_2:
+        age: 9
+      child3_2:
+        age: 8
+      head_3:
+        age: 40
+        employment_income: 30000
+        qualified_dividend_income: 5000
+      spouse_3:
+        age: 40
+        qualified_dividend_income: 5000.01
+      child2_3:
+        age: 9
+      child3_3:
+        age: 8
+    tax_units:
+      unit1:
+        members: [head_1, spouse_1, child2_1, child3_1]
+      unit2:
+        members: [head_2, spouse_2, child2_2, child3_2]
+      unit3:
+        members: [head_3, spouse_3, child2_3, child3_3]
+    households:
+      home1:
+        members: [head_1, spouse_1, child2_1, child3_1]
+        state_code: PR
+      home2:
+        members: [head_2, spouse_2, child2_2, child3_2]
+        state_code: PR
+      home3:
+        members: [head_3, spouse_3, child2_3, child3_3]
+        state_code: PR
+  output:
+    pr_earned_income_credit: [6541.62, 6541.62, 0]
+
+- name: Circular Letter 22-02 example 2 - periodic pension only
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 63
+        taxable_private_pension_income: 4450
+        social_security_retirement: 15800
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 4450
+    pr_earned_income_credit: 667.5
+
+- name: Circular Letter 22-02 example 4 - joint wages
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 15000
+      spouse:
+        age: 40
+        employment_income: 15500
+      child2:
+        age: 9
+      child3:
+        age: 8
+      child4:
+        age: 7
+    tax_units:
+      unit1:
+        members: [head, spouse, child2, child3, child4]
+    households:
+      home1:
+        members: [head, spouse, child2, child3, child4]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 4618.45
+
+- name: Circular Letter 22-02 example 6 - self-employment with investment income
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        self_employment_income: 19000
+        taxable_interest_income: 150
+        qualified_dividend_income: 650
+        long_term_capital_gains: 1250
+      child1:
+        age: 16
+    tax_units:
+      unit1:
+        members: [head, child1]
+    households:
+      home1:
+        members: [head, child1]
+        state_code: PR
+  output:
+    pr_earned_income_credit: 3230.8
+
+- name: Circular Letter 22-02 example 10 - rent alone
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        rental_income: 9000
+    tax_units:
+      unit1:
+        members: [head]
+    households:
+      home1:
+        members: [head]
+        state_code: PR
+  output:
+    pr_earned_income_credit_earned_income: 0
+    pr_earned_income_credit: 0

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class mi_dependent_exemptions(Variable):
@@ -24,5 +27,9 @@ class mi_dependent_exemptions(Variable):
         dependent_taxpayer = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        own_dependents = max_(tax_unit("tax_unit_size", period) - filers, 0)
+        size = tax_unit("tax_unit_size", period)
+        excluded = tax_unit.sum(
+            unclaimable_unrelated_person(tax_unit.members, period, parameters)
+        )
+        own_dependents = max_(size - filers - excluded, 0)
         return where(dependent_taxpayer, 0, own_dependents) * p.personal

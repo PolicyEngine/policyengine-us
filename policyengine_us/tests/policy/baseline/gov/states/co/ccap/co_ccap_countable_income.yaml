@@ -1,0 +1,57 @@
+- name: Working partners and sole proprietors pay the same Denver fees
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner:
+        age: 30
+        weekly_hours_worked: 40
+        partnership_income: 40_000
+        expenses_deducted_from_business_and_rental_income: 5_000
+      child1: &child
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      proprietor: {age: 30, weekly_hours_worked: 40, self_employment_income: 40_000}
+      child2: *child
+      partner2: {age: 30, weekly_hours_worked: 40, partnership_income: 30_000}
+      child3: *child
+      proprietor2: {age: 30, weekly_hours_worked: 40, self_employment_income: 30_000}
+      child4: *child
+    spm_units: &units
+      a: {members: [partner, child1]}
+      b: {members: [proprietor, child2]}
+      c: {members: [partner2, child3]}
+      d: {members: [proprietor2, child4]}
+    families: *units
+    tax_units: *units
+    households:
+      a: {members: [partner, child1], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [proprietor, child2], state_code: CO, county: DENVER_COUNTY_CO}
+      c: {members: [partner2, child3], state_code: CO, county: DENVER_COUNTY_CO}
+      d: {members: [proprietor2, child4], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # 45,000 receipts less 5,000 expenses already gives 40,000 net.
+    # Monthly fee = floor(1% of net monthly income + 14% above the
+    # two-person guideline of 1,762.50 through September, then 1,803.33).
+    co_ccap_countable_income:
+      2026-09: [3_333.33, 3_333.33, 2_500, 2_500]
+    co_ccap_parent_fee:
+      2026-09: [253, 253, 128, 128]
+      2026-10: [247, 247, 122, 122]
+    # Subtract nine fees at the first rate and three at the second.
+    co_ccap_subsidy: [8_982, 8_982, 10_482, 10_482]
+
+- name: Count net partnership profit once without offsetting wages with losses
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    employment_income: [12_000, 12_000, 12_000, 12_000]
+    partnership_income: [24_000, -6_000, 24_000, 0]
+    s_corp_income: [6_000, 0, 0, 6_000]
+    partnership_s_corp_income: [30_000, -6_000, 24_000, 6_000]
+    passive_partnership_s_corp_income: [0, 0, 24_000, 0]
+  output:
+    # 1,000 wages each month plus 2,000 for the first worker alone.
+    co_ccap_countable_income:
+      2026-10: [3_000, 1_000, 1_000, 1_000]

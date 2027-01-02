@@ -446,3 +446,32 @@
   output:
     # 1.4 * $67,115.51 = $93,961.714, between the two.
     wy_ui_monetarily_eligible: [false, true]
+
+# In binary floating point, 100 times this amount is not a whole number of cents. The
+# first two claimants have exactly $4,900.02, the last two a cent less, and one of each
+# has a start day.
+- name: Wages equal to a reformed floor whose cents don't multiply out, and a cent less
+  period: 2026
+  input:
+    gov.states.wy.dws.unemployment_insurance.eligibility.min_base_period_wages: 4_900.02
+    people:
+      blank_at:
+        wy_ui_base_period_wages: 4_900.02
+        wy_ui_high_quarter_wages: 3_000
+      july_at:
+        wy_ui_base_period_wages: 4_900.02
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+      blank_below:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+      july_below:
+        wy_ui_base_period_wages: 4_900.01
+        wy_ui_high_quarter_wages: 3_000
+        unemployment_insurance_benefit_year_start_day: 186
+    households:
+      household:
+        members: [blank_at, july_at, blank_below, july_below]
+        state_code: WY
+  output:
+    wy_ui_monetarily_eligible: [true, true, false, false]

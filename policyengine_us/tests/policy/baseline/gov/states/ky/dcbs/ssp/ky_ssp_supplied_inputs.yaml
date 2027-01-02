@@ -1,0 +1,134 @@
+# 921 KAR 2:015 §8(3)(b) conserves half of the $994 SSI rate for the applicant
+# and for each minor dependent child. §8(5) takes the child's own income off the
+# child's share. This holds also where SSI's answer on spousal deeming is entered.
+- name: Kentucky conserves income where the spousal deeming answer is entered
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s1: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 24_000}
+      c1: {age: 12, is_tax_unit_dependent: true, employment_income: 1_200, is_full_time_student: false}
+      a2: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s2: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 24_000}
+      c2: {age: 12, is_tax_unit_dependent: true, employment_income: 1_200, is_full_time_student: true}
+      a3: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s3: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 18_000}
+    marital_units:
+      part_time_0: {members: [a1, s1]}
+      part_time_1: {members: [c1]}
+      full_time_0: {members: [a2, s2]}
+      full_time_1: {members: [c2]}
+      childless_0: {members: [a3, s3]}
+    tax_units:
+      part_time: {members: [a1, s1, c1]}
+      full_time: {members: [a2, s2, c2]}
+      childless: {members: [a3, s3]}
+    households:
+      part_time: {members: [a1, s1, c1], state_code: KY}
+      full_time: {members: [a2, s2, c2], state_code: KY}
+      childless: {members: [a3, s3], state_code: KY}
+  output:
+    # ($2,000 - $65) / 2 - $497 - ($497 - $100) = $73.50. A full-time student's
+    # wages don't count, so $967.50 - $497 - $497 leaves nothing.
+    # ($1,500 - $65) / 2 - $497 = $220.50.
+    ky_ssp_countable_income: [73.50, 0, 0, 0, 0, 0, 220.50, 0]
+
+- name: Kentucky's conserved income holds to the cent beside an entered deeming answer
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      a4: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s4: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 12_707.99}
+      a5: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s5: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 12_708}
+      a6: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: true}
+      s6: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 12_708.01}
+      a7: {age: 70, is_tax_unit_head: true, is_ssi_spousal_deeming_applies: false}
+      s7: {age: 40, is_tax_unit_spouse: true, farm_operations_income: 24_000}
+    marital_units:
+      below_0: {members: [a4, s4]}
+      at_0: {members: [a5, s5]}
+      above_0: {members: [a6, s6]}
+      no_deeming_0: {members: [a7, s7]}
+    tax_units:
+      below: {members: [a4, s4]}
+      at: {members: [a5, s5]}
+      above: {members: [a6, s6]}
+      no_deeming: {members: [a7, s7]}
+    households:
+      below: {members: [a4, s4], state_code: KY}
+      at: {members: [a5, s5], state_code: KY}
+      above: {members: [a6, s6], state_code: KY}
+      no_deeming: {members: [a7, s7], state_code: KY}
+  output:
+    # $12,708 / 12 = $1,059, and ($1,059 - $65) / 2 = $497. One cent more a year
+    # leaves $0.01 / 24. The last answer says that nothing is deemed.
+    ky_ssp_countable_income: [0, 0, 0, 0, 0.00041667, 0, 0, 0]
+
+- name: Kentucky counts wages entered only as total SSI earnings
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      total: {age: 70, ssi_earned_income: 12_000}
+      wages: {age: 70, employment_income: 12_000, farm_operations_income: -2_400}
+      nothing: {age: 70}
+      disregard: {age: 70, ssi_earned_income: 780}
+      over: {age: 70, ssi_earned_income: 782.40}
+    marital_units:
+      total_0: {members: [total]}
+      wages_0: {members: [wages]}
+      nothing_0: {members: [nothing]}
+      disregard_0: {members: [disregard]}
+      over_0: {members: [over]}
+    tax_units:
+      total: {members: [total]}
+      wages: {members: [wages]}
+      nothing: {members: [nothing]}
+      disregard: {members: [disregard]}
+      over: {members: [over]}
+    households:
+      total: {members: [total], state_code: KY}
+      wages: {members: [wages], state_code: KY}
+      nothing: {members: [nothing], state_code: KY}
+      disregard: {members: [disregard], state_code: KY}
+      over: {members: [over], state_code: KY}
+  output:
+    # ($1,000 - $65) / 2 = $467.50, from the entered total and from wages that a farm
+    # loss doesn't reduce. $780 / 12 is the $65 disregard. ($65.20 - $65) / 2 = $0.10.
+    ky_ssp_countable_income: [467.50, 467.50, 0, 0, 0.10]
+
+- name: Kentucky counts an entered earnings total whatever the order of families
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      over: {age: 70, ssi_earned_income: 782.40}
+      disregard: {age: 70, ssi_earned_income: 780}
+      nothing: {age: 70}
+      wages: {age: 70, employment_income: 12_000, farm_operations_income: -2_400}
+      total: {age: 70, ssi_earned_income: 12_000}
+    marital_units:
+      over_0: {members: [over]}
+      disregard_0: {members: [disregard]}
+      nothing_0: {members: [nothing]}
+      wages_0: {members: [wages]}
+      total_0: {members: [total]}
+    tax_units:
+      over: {members: [over]}
+      disregard: {members: [disregard]}
+      nothing: {members: [nothing]}
+      wages: {members: [wages]}
+      total: {members: [total]}
+    households:
+      over: {members: [over], state_code: KY}
+      disregard: {members: [disregard], state_code: KY}
+      nothing: {members: [nothing], state_code: KY}
+      wages: {members: [wages], state_code: KY}
+      total: {members: [total], state_code: KY}
+  output:
+    # ($1,000 - $65) / 2 = $467.50, from the entered total and from wages that a farm
+    # loss doesn't reduce.
+    ky_ssp_countable_income: [0.10, 0, 0, 467.50, 467.50]

@@ -891,9 +891,11 @@
         unemployment_insurance_benefit_year_start_day: 193
         ri_ui_consecutive_claim_weeks: true
   output:
+    # The spouse's year began July 12, 2026, with a maximum of 777:
+    # 25 x 777 + 7 x floor(25% x 777) = 19,425 + 7 x 194 = 20,783.
     people:
       head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
-      spouse: {ri_ui: 19_927}
+      spouse: {ri_ui: 20_783}
 
 - name: Simultaneous confirmed starts
   period: 2026
@@ -1051,3 +1053,18 @@
   output:
     # ceil(350001 / 3) cents is still $1,166.67.
     ri_ui_weekly_benefit_amount: 89
+
+- name: RI wage multiple - eight weeks unemployed at exact equality
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.81
+    weeks_unemployed: 8
+  output:
+    # Lowest feasible second quarter = ceil(295427 / 3) cents = $984.76.
+    # Weekly benefit = floor(3.85% x ($5,908.54 + $984.76) / 2) = $132.
+    ri_ui_weekly_benefit_amount: 132
+    # After one waiting week, 7 x $132 = $924, below both the
+    # 26-week limit and floor(33% x $8,862.81) = $2,924.
+    ri_ui: 924

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.ar_files_separately import (
+    files_separately,
+)
 
 
 class ar_inflation_relief_credit_person(Variable):
@@ -12,7 +15,10 @@ class ar_inflation_relief_credit_person(Variable):
     def formula(person, period, parameters):
         # the Arkansas inflationary relief tax credit is calculated based on net taxable income
         # mentioned in individual income tax return form AR1000F line 28
-        filing_separately = person.tax_unit("ar_files_separately", period)
+        tax_unit = person.tax_unit.reference_entity
+        filing_separately = tax_unit.project(
+            files_separately(tax_unit, period, parameters)
+        )
         # When using the low income tax table, the standard deduction is
         # built in, so net taxable income equals AGI. Otherwise it equals
         # AGI minus deductions (the regular taxable income).

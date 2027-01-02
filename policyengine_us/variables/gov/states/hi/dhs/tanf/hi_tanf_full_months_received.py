@@ -14,8 +14,8 @@ class hi_tanf_full_months_received(Variable):
         "Full, unprorated months received before this month, counted from the "
         "month after the work requirements notice. Enter each month separately: "
         "0 in the first full month, 1 in the second and 2 or more thereafter. "
-        "Missing history (-1) counts as past both months except for a new "
-        "applicant qualifying only through pregnancy."
+        "Missing history (-1) counts as past both months except in the month "
+        "after a 0 and for a new applicant qualifying only through pregnancy."
     )
 
     def formula(spm_unit, period, parameters):

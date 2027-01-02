@@ -11,7 +11,7 @@ values:
     - mn_elderly_disabled_subtraction
     - mn_k12_education_subtraction
     - mn_active_duty_military_pay_subtraction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - mn_subtractions_included_in_amt
     - mn_other_subtractions
   2016-01-01:
@@ -21,7 +21,7 @@ values:
     - mn_k12_education_subtraction
     - mn_military_pension_subtraction
     - mn_active_duty_military_pay_subtraction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - mn_subtractions_included_in_amt
     - mn_other_subtractions
   2017-01-01:
@@ -33,7 +33,7 @@ values:
     - mn_military_pension_subtraction
     - mn_active_duty_military_pay_subtraction
     - mn_529_contribution_subtraction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - mn_subtractions_included_in_amt
     - mn_other_subtractions
   2023-01-01:
@@ -46,7 +46,7 @@ values:
     - mn_military_pension_subtraction
     - mn_active_duty_military_pay_subtraction
     - mn_529_contribution_subtraction
-    - salt_refund_income
+    - tax_unit_salt_refund_income
     - mn_subtractions_included_in_amt
     - mn_other_subtractions
 

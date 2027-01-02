@@ -1,22 +1,22 @@
-description: Puerto Rico phases the earned income credit in at this rate of state gross income.
+description: Puerto Rico phases the earned income credit in at this rate of earned gross income.
 # determine phase in rate percentage by number of children
 brackets:
   - threshold:
-      2023-01-01: 0
+      2021-01-01: 0
     amount:
-      2023-01-01: 0.15
+      2021-01-01: 0.15
   - threshold: 
-      2023-01-01: 1
+      2021-01-01: 1
     amount:
-      2023-01-01: 0.3398
+      2021-01-01: 0.3398
   - threshold:
-      2023-01-01: 2
+      2021-01-01: 2
     amount:
-      2023-01-01: 0.4
+      2021-01-01: 0.4
   - threshold:
-      2023-01-01: 3
+      2021-01-01: 3
     amount:
-      2023-01-01: 0.4483
+      2021-01-01: 0.4483
 metadata:
   amount_unit: /1
   threshold_unit: child

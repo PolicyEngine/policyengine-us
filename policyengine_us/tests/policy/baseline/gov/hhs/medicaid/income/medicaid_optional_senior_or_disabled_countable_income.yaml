@@ -1721,3 +1721,42 @@
     # $9,807.40 + $2,000 + $1,200.60 - $240 = $12,768.
     medicaid_optional_senior_or_disabled_income_limit: 12_768
     is_optional_senior_or_disabled_income_eligible: true
+
+- name: California individual budgets deduct only their own family's dependent premiums.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      child: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 12_000, medicare_enrolled: false}
+      married: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      spouse: {age: 50, is_tax_unit_spouse: true, medicare_enrolled: false}
+      dependent: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 12_000, medicare_enrolled: false}
+      control: {age: 67, is_tax_unit_head: true, pension_income: 36_000, medicare_enrolled: false}
+      uninsured: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 0, medicare_enrolled: false}
+      low: {age: 67, is_tax_unit_head: true, pension_income: 33_600, medicare_enrolled: false}
+      insured: {age: 10, is_tax_unit_dependent: true, health_insurance_premiums: 36_000, medicare_enrolled: false}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [married, spouse]}
+      d: {members: [dependent]}
+      e: {members: [control]}
+      f: {members: [uninsured]}
+      g: {members: [low]}
+      h: {members: [insured]}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [married, spouse, dependent]}
+      three: {members: [control, uninsured]}
+      four: {members: [low, insured]}
+    households:
+      one: {members: [parent, child], state_code: CA}
+      two: {members: [married, spouse, dependent], state_code: CA}
+      three: {members: [control, uninsured], state_code: CA}
+      four: {members: [low, insured], state_code: CA}
+  output:
+    # 22 CCR 50555.2(a): 36,000 - 240 - 12,000 = 23,760 with or without
+    # a non-ABD spouse. Zero premiums leave 35,760. 33,600 - 240 - 36,000
+    # floors at zero.
+    medicaid_optional_senior_or_disabled_countable_income: [23_760, 0, 23_760, 0, 0, 35_760, 0, 0, 0]

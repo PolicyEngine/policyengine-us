@@ -14,4 +14,8 @@ class nc_additions(Variable):
     )
     defined_for = StateCode.NC
 
-    adds = ["nc_other_additions", "charitable_contributions_ald"]
+    adds = [
+        "nc_other_additions",
+        "charitable_contributions_ald",
+        "net_operating_loss_deduction",
+    ]

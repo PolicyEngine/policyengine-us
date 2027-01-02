@@ -1,0 +1,27 @@
+description: Puerto Rico excludes these components of gross income from earned gross income for the earned income credit.
+values:
+  2021-01-01:
+    - partnership_s_corp_income
+    - taxable_retirement_distributions
+    - capital_gains
+    - taxable_interest_income
+    - dividend_income
+    - miscellaneous_income
+    - alimony_income
+    - rental_income
+    - taxable_unemployment_compensation
+    - taxable_social_security
+    - illicit_income
+    - estate_income
+    - debt_relief
+metadata:
+  unit: list
+  period: year
+  label: Puerto Rico gross income excluded from earned income for the earned income credit
+  reference:
+    - title: Schedule CT Individual, 2021, Part II, lines 1 and 2
+      href: https://hacienda.pr.gov/sites/default/files/documentos/schedule_ct_rev._dic_13_21_informative_0.pdf#page=1
+    - title: Schedule CT Individual, 2023, Part II, lines 1 and 2
+      href: https://hacienda.pr.gov/sites/default/files/schedule_ct_rev._jul_5_23_informative_-_instructions.pdf#page=1
+    - title: Puerto Rico individual return instructions, 2022, lines 2K and 2F
+      href: https://hacienda.pr.gov/sites/default/files/inst_individuos_2022_10_feb_23_0.pdf#page=18

@@ -7,9 +7,11 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     reports_childcare_charge,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
+    possible_parent,
 )
 from policyengine_us.variables.household.expense.childcare.shares_childcare_bill import (
     older_child_shares_bill,
@@ -35,14 +37,18 @@ def assigned_paid_care(person, period, parameters):
     return assigned & (~special | has_possible_caretaker(person, year))
 
 
-def has_possible_caretaker(person, year):
+def other_adults(person, year, group):
+    """Yield each member's index, other-adult mask and spouse/partner mask."""
     # 45 CFR 98.20(a)(1), (3) and 98.2, TN State Plan 2.2.1(b)-(d).
     # Use the relationship evidence from older_child_shares_bill, comparing
     # each candidate to the child because both can be eighteen.
     unit = person.spm_unit
     marital = person.marital_unit
     marital_id = marital.reference_entity.members_entity_id
-    couple = marital.nb_persons() == 2
+    # A guardian and youth can both be 18. Ages alone do not establish marriage.
+    couple = (marital.nb_persons() == 2) & ~marital(
+        "is_couple_inferred_from_ages", year
+    )
     adult = person("age", year) >= 18
     reports_spouse = (
         adult
@@ -57,20 +63,48 @@ def has_possible_caretaker(person, year):
         "is_unmarried_partner_of_household_head", year
     )
 
-    first, second = co_resident_parent_indices(person, year)
-    unknown_parent = ~has_parent_ids(person, year)
-    capable = ~person("is_incapable_of_self_care", year)
     own = np.arange(person.count)
-    found = np.zeros(person.count, dtype=bool)
-    for member in group_member_indices(unit):
+    for member in group_member_indices(group):
         other = (member >= 0) & (member != own)
         spouse = couple & (marital_id == marital_id[member])
         spouse |= filing_apart & reports_spouse[member] & (tax_id != tax_id[member])
         spouse |= (possible_head & partner[member]) | (partner & possible_head[member])
-        parent = (member == first) | (member == second)
-        caretaker = adult[member] & (capable[member] | unknown_parent)
-        found |= other & (parent | (~spouse & caretaker))
+        yield member, other & adult[member], spouse
+
+
+def has_possible_caretaker(person, year):
+    first, second = co_resident_parent_indices(person, year)
+    found = (first >= 0) | (second >= 0)
+    unknown_parent = ~has_parent_ids(person, year)
+    free_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    age = person("age", year)
+    parent = possible_parent(person, year) & (
+        person("own_children_in_household", year) > 0
+    )
+    capable = ~person("is_incapable_of_self_care", year)
+    for member, other, spouse in other_adults(person, year, person.spm_unit):
+        # An absent parent's ID can leave room for a parent who reports the child.
+        inferred = free_slot & parent[member] & (age[member] >= age + PARENT_AGE_GAP)
+        found |= other & ~spouse & (capable[member] | unknown_parent | inferred)
     return found
+
+
+def lives_without_caretaker(person, period, parameters):
+    """Exclude spouse-only homes and lone adults even with scheduled care."""
+    year = period.this_year
+    p = parameters(period).gov.states.tn.dhs.ccap.eligibility
+    age = person("age", year)
+    youth = (age >= p.child_age_limit) & (age <= p.special_needs_age_limit)
+    if not youth.any():
+        return youth
+    first, second = co_resident_parent_indices(person, year)
+    no_parent = (first < 0) & (second < 0)
+    # A minor entered alone may have a parent missing from the input.
+    has_spouse = np.zeros(person.count, dtype=bool)
+    for _, other, spouse in other_adults(person, year, person.household):
+        has_spouse |= other & spouse
+        no_parent &= ~(other & ~spouse)
+    return youth & no_parent & (has_spouse | (age == 18))
 
 
 class tn_ccap(Variable):
@@ -87,11 +121,11 @@ class tn_ccap(Variable):
         "of care. A yes also means care, at the full-time rate if hours are "
         "blank. Without a yes, blank hours and days mean no care. Do not "
         "enter a yes for a child staying home. At ages 13 through 18, a yes "
-        "without hours or days requires a possible parent or caretaker in "
-        "the same SPM unit. Another 18-year-old can qualify, but the child's "
-        "spouse or partner cannot. With a schedule, the spouse exclusion at "
-        "18 applies only when someone aged 19 or older is present. A lone "
-        "18-year-old with scheduled care can still qualify. "
+        "without hours or days requires a linked parent in the household "
+        "or a possible parent or caretaker in the same SPM unit. Even with "
+        "a schedule, a spouse or partner alone cannot qualify as caretaker, "
+        "and a lone 18-year-old cannot qualify for care. A minor entered "
+        "alone can still qualify with a schedule. "
         "A $0 charge or a no "
         "marks free care. If the answers leave nobody, use the care schedules "
         "again, still excluding children with a $0 charge. Enter each child's "

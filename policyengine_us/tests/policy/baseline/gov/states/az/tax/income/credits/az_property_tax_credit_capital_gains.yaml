@@ -55,3 +55,51 @@
     long_term_capital_gains: -3_000
   output:
     az_property_tax_credit_capital_gains: 0
+
+- name: Arizona applies the loss limit after restoring short-term carryovers
+  period: 2025
+  input:
+    people:
+      below:
+        short_term_capital_gains: -2_001
+        own_short_term_capital_loss_carryover: 500
+      at:
+        short_term_capital_gains: -2_000
+        estate_or_trust_short_term_capital_loss_carryover: 500
+      above:
+        short_term_capital_gains: -1_999
+        own_short_term_capital_loss_carryover: 500
+    households:
+      household:
+        members: [below, at, above]
+        state_code: AZ
+  output:
+    # Adding 500 gives -1,501, -1,500 and -1,499. Line D floors each at -1,500.
+    az_property_tax_credit_capital_gains: [-1_500, -1_500, -1_499]
+
+- name: Two families enter their carryovers in different ways
+  period: 2025
+  input:
+    people:
+      filer:
+        long_term_capital_gains: -2_001
+        long_term_capital_loss_carryover: 500
+      beneficiary:
+        short_term_capital_gains: -2_199
+        own_short_term_capital_loss_carryover: 200
+        estate_or_trust_short_term_capital_loss_carryover: 300
+        own_long_term_capital_loss_carryover: 50
+        estate_or_trust_long_term_capital_loss_carryover: 150
+    families:
+      first: {members: [filer]}
+      second: {members: [beneficiary]}
+    tax_units:
+      first: {members: [filer]}
+      second: {members: [beneficiary]}
+    households:
+      first: {members: [filer], state_code: AZ}
+      second: {members: [beneficiary], state_code: AZ}
+  output:
+    # -2,001 + 500 = -1,501, limited to -1,500.
+    # -2,199 + 200 + 300 + 50 + 150 = -1,499.
+    az_property_tax_credit_capital_gains: [-1_500, -1_499]

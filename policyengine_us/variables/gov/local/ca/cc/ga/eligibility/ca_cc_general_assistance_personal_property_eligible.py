@@ -21,13 +21,19 @@ class ca_cc_general_assistance_personal_property_eligible(Variable):
         # The brochure exempts only money held for property taxes and amounts
         # under $50, so cash counts toward the limit; spm_unit_cash_assets
         # aggregates it, and personal_property covers non-cash items.
-        countable_property = add(
-            spm_unit,
-            period.this_year,
-            [
-                "spm_unit_cash_assets",
-                "personal_property",
-                "ca_cc_general_assistance_countable_vehicle_value",
-            ],
+        cash_and_property = add(
+            spm_unit, period.this_year, ["spm_unit_cash_assets", "personal_property"]
         )
-        return countable_property <= p.limit
+        vehicle_value = spm_unit(
+            "ca_cc_general_assistance_countable_vehicle_value", period.this_year
+        )
+        countable_property = cash_and_property + vehicle_value
+        # Keep fractions of a cent from the average vehicle value.
+        return (
+            where(
+                has_whole_cents(vehicle_value),
+                round_to_cents(countable_property),
+                countable_property,
+            )
+            <= p.limit
+        )

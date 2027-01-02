@@ -52,7 +52,10 @@ class al_tanf_countable_income(Variable):
             monthly = where(complete, 0, monthly)
             if period in entered:
                 supplied = _restore_cents(person(gross, period))
-                monthly = where(supplied != 0, max_(supplied, 0), monthly)
+                # A positive total below $1 cannot include a $1 source.
+                # Keep the actual receipt in posted even when excluded.
+                countable = where(supplied < threshold, 0, supplied)
+                monthly = where(supplied != 0, countable, monthly)
 
         earned = spm_unit("al_tanf_countable_earned_income", period)
         return earned.astype(np.float64) + spm_unit.sum(monthly)

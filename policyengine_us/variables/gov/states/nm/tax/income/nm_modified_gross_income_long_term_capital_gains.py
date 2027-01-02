@@ -14,9 +14,10 @@ class nm_modified_gross_income_long_term_capital_gains(Variable):
         "long_term_capital_gains nets (as Schedule D line 15 does) is added "
         "back. nm_modified_gross_income floors this amount at zero for each "
         "person, apart from short-term gains, so only the gain the carryover "
-        "hid is restored, never the unused loss. Short-term inputs must hold "
-        "only the year's own gains and losses; no short-term carryover memo "
-        "is modeled. Losses netted inside one input cannot be separated."
+        "hid is restored, never the unused loss. A short-term carryover "
+        "(total_short_term_capital_loss_carryover) is not added back yet, so "
+        "it still lowers the short-term gains that modified gross income "
+        "counts. Losses netted inside one input cannot be separated."
     )
     definition_period = YEAR
     reference = (
@@ -32,5 +33,5 @@ class nm_modified_gross_income_long_term_capital_gains(Variable):
         # 9: "Do not reduce them by capital losses." long_term_capital_gains
         # includes the carryover (26 U.S.C. 1212(b)(1)(B)) as a loss, so
         # adding it back gives the year's own long-term gain or loss.
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         return person("long_term_capital_gains", period) + carryover

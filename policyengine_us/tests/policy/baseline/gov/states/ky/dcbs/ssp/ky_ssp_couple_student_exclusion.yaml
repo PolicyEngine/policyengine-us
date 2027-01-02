@@ -1,0 +1,215 @@
+# 921 KAR 2:015 §8 and POMS SI 00820.510 E.2. In 2026 a couple shares
+# one student exclusion of up to $2,410 per month and $9,730 per year.
+- name: Student farm profit at the annual limit is excluded for both spouses.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 9_730
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_tax_unit_spouse: true
+    marital_units:
+      couple: {members: [student, spouse]}
+    tax_units:
+      unit: {members: [student, spouse]}
+    households:
+      home: {members: [student, spouse], state_code: KY}
+  output:
+    # $9,730 / 12 is below the monthly limit in every month.
+    ky_ssp_countable_income: [0.0000, 0.0000]
+
+- name: Student wages exhaust the shared annual exclusion in October.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_tax_unit_spouse: true
+    marital_units:
+      couple: {members: [student, spouse]}
+    tax_units:
+      unit: {members: [student, spouse]}
+    households:
+      home: {members: [student, spouse], state_code: KY}
+  output:
+    ky_ssp_countable_income:
+      # $9,730 - 9 x $1,000 leaves $730. ($1,000 - $730 - $65) / 4.
+      2026-10: [51.2500, 51.2500]
+      # $51.25 + 2 x ($1,000 - $65) / 4 per spouse.
+      2026: [518.7500, 518.7500]
+
+- name: Two students share one exclusion on their combined wages.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_tax_unit_head: true
+      second:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 6_000
+        is_tax_unit_spouse: true
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: KY}
+  output:
+    # $500 + $500 per month. ($270 - $65 + 2 x ($1,000 - $65)) / 4.
+    ky_ssp_countable_income: [518.7500, 518.7500]
+
+- name: Farm profit is fully excluded when the student is second.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 9_730
+        is_tax_unit_spouse: true
+    marital_units:
+      couple: {members: [head, student]}
+    tax_units:
+      unit: {members: [head, student]}
+    households:
+      home: {members: [head, student], state_code: KY}
+  output:
+    # The same $9,730 annual exclusion covers all $9,730 of profit.
+    ky_ssp_countable_income: [0.0000, 0.0000]
+
+- name: A single student keeps the individual budget.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: 19
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    employment_income: 12_000
+    state_code: KY
+  output:
+    # ($270 - $65) / 2 in October plus 2 x ($1,000 - $65) / 2.
+    ky_ssp_countable_income: 1_037.5000
+
+- name: Older spouses pool wages and farm profit without a student exclusion.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {age: 70, employment_income: 6_000, is_tax_unit_head: true}
+      farmer: {age: 70, farm_operations_income: 6_000, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [worker, farmer]}
+    tax_units:
+      unit: {members: [worker, farmer]}
+    households:
+      home: {members: [worker, farmer], state_code: KY}
+  output:
+    # (($6,000 + $6,000) / 12 - $65) / 4.
+    ky_ssp_countable_income: [233.7500, 233.7500]
+
+- name: An ineligible spouse has no income to deem to the student.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        employment_income: 9_600
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        meets_ssi_disability_criteria: false
+        is_tax_unit_spouse: true
+    marital_units:
+      couple: {members: [student, spouse]}
+    tax_units:
+      unit: {members: [student, spouse]}
+    households:
+      home: {members: [student, spouse], state_code: KY}
+  output:
+    # All 12 x $800 fit within the student's $9,730 exclusion.
+    ky_ssp_countable_income: [0.0000, 0.0000]
+
+- name: Student couple first leaves the older couple's budget unchanged.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 9_730
+        is_tax_unit_head: true
+      spouse: {age: 40, meets_ssi_disability_criteria: true, is_tax_unit_spouse: true}
+      worker: {age: 70, employment_income: 6_000, is_tax_unit_head: true}
+      farmer: {age: 70, farm_operations_income: 6_000, is_tax_unit_spouse: true}
+    marital_units:
+      young: {members: [student, spouse]}
+      older: {members: [worker, farmer]}
+    tax_units:
+      first: {members: [student, spouse]}
+      second: {members: [worker, farmer]}
+    households:
+      first: {members: [student, spouse], state_code: KY}
+      second: {members: [worker, farmer], state_code: KY}
+  output:
+    # All $9,730 excluded in the first home. 12 x $233.75 each in the second.
+    ky_ssp_countable_income: [0.0000, 0.0000, 2_805.0000, 2_805.0000]
+
+- name: Older couple first leaves the student couple's exclusion unchanged.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {age: 70, employment_income: 6_000, is_tax_unit_head: true}
+      farmer: {age: 70, farm_operations_income: 6_000, is_tax_unit_spouse: true}
+      student:
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        farm_operations_income: 9_730
+        is_tax_unit_head: true
+      spouse: {age: 40, meets_ssi_disability_criteria: true, is_tax_unit_spouse: true}
+    marital_units:
+      older: {members: [worker, farmer]}
+      young: {members: [student, spouse]}
+    tax_units:
+      first: {members: [worker, farmer]}
+      second: {members: [student, spouse]}
+    households:
+      first: {members: [worker, farmer], state_code: KY}
+      second: {members: [student, spouse], state_code: KY}
+  output:
+    # 12 x ($1,000 - $65) / 4 each in the first home. All profit excluded in the second.
+    ky_ssp_countable_income: [2_805.0000, 2_805.0000, 0.0000, 0.0000]

@@ -7,8 +7,8 @@ class va_eap_income_points(Variable):
     definition_period = YEAR
     label = "Virginia EAP income points"
     documentation = "Benefit points from countable income as a whole percent of the income limit for the household size: 25 points from 0% to 19%, falling to 1 point from 95% to 100%. Income above the limit, reachable only when every member receives SSI, scores 0 points."
-    # The Complete Manual's copy of this page (01/03) still bases the table on
-    # 130% of the guidelines; the 05/21 page in the benefit matrix controls.
+    # Use the Complete Manual's Appendix B (01/03) for benefit years through
+    # 2021 and the benefit matrix's Appendix B (05/21) for later years.
     reference = (
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/VA_BenefitMatrix_2026.pdf#page=6",
         # PDF pages 31, 52

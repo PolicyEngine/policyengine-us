@@ -1,0 +1,267 @@
+- name: Louisville wages beside a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # 50,000 * 2.20% = 1,100 in occupational tax only.
+    ky_jefferson_occupational_tax: 1100.0000
+    local_occupational_tax: 1100.0000
+    local_income_tax: 0.0000
+
+- name: Louisville loss exceeds wages
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -60_000
+  output:
+    # 50,000 * 2.20% = 1,100 even when the loss exceeds wages.
+    ky_jefferson_occupational_tax: 1100.0000
+
+- name: Louisville small loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -100
+  output:
+    # (50,000 + 0) * 2.20% = 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+
+- name: Louisville small profit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: 100
+  output:
+    # (50,000 + 100) * 2.20% = 1,102.20.
+    ky_jefferson_occupational_tax: 1102.2000
+
+- name: Lexington wages beside a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: FAYETTE_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # 50,000 * 2.25% = 1,125.
+    ky_fayette_occupational_tax: 1125.0000
+
+- name: Wilmington wages beside a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    self_employment_income: -10_000
+  output:
+    # 40,000 * 1.25% = 500 in income tax only.
+    de_wilmington_earned_income_tax: 500.0000
+    local_occupational_tax: 0.0000
+    local_income_tax: 500.0000
+
+- name: Wilmington practice profit covers only part of a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    self_employment_income: -30_000
+    sstb_self_employment_income: 10_000
+  output:
+    # (40,000 + max(10,000 - 30,000, 0)) * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+
+- name: Wilmington practice profit exceeds a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    self_employment_income: -10_000
+    sstb_self_employment_income: 30_000
+  output:
+    # (40,000 + 30,000 - 10,000) * 1.25% = 750.
+    de_wilmington_earned_income_tax: 750.0000
+
+- name: Louisville wages and loss on different spouses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {employment_income: 50_000}
+      owner: {self_employment_income: -10_000}
+    tax_units:
+      joint: {members: [worker, owner]}
+    households:
+      home: {members: [worker, owner], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Separate bases of 50,000 and 0 at 2.20% give 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+
+- name: Wilmington business loss alone
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: DE
+    in_wilmington: true
+    self_employment_income: -10_000
+  output:
+    # 0 taxable wages or profit * 1.25% = 0.
+    de_wilmington_earned_income_tax: 0.0000
+
+- name: Franklin County wages beside a business loss
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: FRANKLIN_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # Outside both counties, 0 * either rate = 0.
+    ky_jefferson_occupational_tax: 0.0000
+    ky_fayette_occupational_tax: 0.0000
+
+- name: Louisville retains the pre-2021 calculation
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # Existing model calculation (50,000 - 10,000) * 2.20% = 880.
+    ky_jefferson_occupational_tax: 880.0000
+
+- name: Louisville first year with separate wage base
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # 50,000 * 2.20% = 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+
+- name: Louisville wages remain taxable in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    self_employment_income: -10_000
+  output:
+    # 50,000 * 2.20% = 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+
+- name: Wage taxes for four unrelated households
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {employment_income: 50_000, self_employment_income: -10_000}
+      b: {employment_income: 50_000, self_employment_income: -10_000}
+      c: {employment_income: 40_000, self_employment_income: -10_000}
+      worker: {employment_income: 50_000}
+      owner: {self_employment_income: -10_000}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      joint: {members: [worker, owner]}
+    households:
+      a: {members: [a], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      b: {members: [b], state_code: KY, county_str: FAYETTE_COUNTY_KY}
+      c: {members: [c], state_code: DE, in_wilmington: true}
+      joint: {members: [worker, owner], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # 50,000 at 2.20% and 2.25%, 40,000 at 1.25%, (50,000 + 0) at 2.20%.
+    local_tax: [1100.0000, 1125.0000, 500.0000, 1100.0000]
+
+- name: Wage taxes for four unrelated households in reverse order
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {employment_income: 50_000}
+      owner: {self_employment_income: -10_000}
+      c: {employment_income: 40_000, self_employment_income: -10_000}
+      b: {employment_income: 50_000, self_employment_income: -10_000}
+      a: {employment_income: 50_000, self_employment_income: -10_000}
+    tax_units:
+      joint: {members: [worker, owner]}
+      c: {members: [c]}
+      b: {members: [b]}
+      a: {members: [a]}
+    households:
+      joint: {members: [worker, owner], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      c: {members: [c], state_code: DE, in_wilmington: true}
+      b: {members: [b], state_code: KY, county_str: FAYETTE_COUNTY_KY}
+      a: {members: [a], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # (50,000 + 0) at 2.20%, 40,000 at 1.25%, 50,000 at 2.25% and 2.20%.
+    local_tax: [1100.0000, 500.0000, 1125.0000, 1100.0000]
+
+- name: Delaware LIHEAP excludes a dependent student's wages, business loss and tax
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        is_full_time_college_student: false
+        rent: 0
+        employment_income: 20_000
+      student:
+        age: 20
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        rent: 0
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+        de_withheld_income_tax: 0
+        employment_income: 10_000
+        self_employment_income: -4_000
+    tax_units:
+      unit: {members: [adult, student]}
+    spm_units:
+      family:
+        members: [adult, student]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf: {'2026': 0}
+        spm_unit_paycheck_withholdings: 1_000
+    households:
+      home: {members: [adult, student], state_code: DE, in_wilmington: true}
+  output:
+    # (20,000 + 10,000) * 1.25% = 375, including 125 for the student.
+    de_wilmington_earned_income_tax: 375.0000
+    # Student payroll tax = 10,000 * (6.2% + 1.45% + 0.4%) = 805.
+    # 20,000 - (1,000 - 805) - (375 - 125) = 19,555.
+    de_liheap_countable_income: 19555.0000

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.deductions.itemized.general._limitation import (
+    limited_deductions,
+)
 
 
 class mt_itemized_deductions_joint(Variable):
@@ -57,4 +60,7 @@ class mt_itemized_deductions_joint(Variable):
             ],
         )
         is_head = person("is_tax_unit_head", period)
-        return is_head * (interest_ded + other_deductions + charitable_deduction)
+        total = interest_ded + other_deductions + charitable_deduction
+        return is_head * limited_deductions(
+            person, period, parameters, total, separate=False
+        )

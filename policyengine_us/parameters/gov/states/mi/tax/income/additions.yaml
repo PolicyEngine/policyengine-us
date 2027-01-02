@@ -3,6 +3,7 @@ values:
   2017-01-01: 
     - self_employment_tax_ald
     - mi_other_additions
+    - net_operating_loss_deduction
 
 metadata:
   unit: list  

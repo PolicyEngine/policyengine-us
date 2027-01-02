@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
 from policyengine_us.variables.gov.states.de.dol.unemployment_insurance._weekly_benefit_amount import (
     weekly_benefit_amount,
 )
@@ -24,10 +25,9 @@ class de_ui_unreduced_weekly_benefit_amount(Variable):
     The maximum depends on when the benefit year begins: $330 from January 1,
     2004 (§ 3313(k)), $400 from June 30, 2019 (82 Del. Laws c. 80 as enacted;
     the codified § 3313(s) reads July 1, 2019) and $450 from April 2, 2023
-    (§ 3313(t)). Annual variables read parameters on January 1, so one maximum
-    applies to a whole calendar year. The model uses the one in force for most
-    of its days: $400 for all of 2019 and $450 for all of 2023. de_ui says
-    which claims that gets wrong.
+    (§ 3313(t)). The model uses the one in force on the day in
+    unemployment_insurance_benefit_year_start_day. de_ui says what it uses if
+    no day is entered.
     """
 
     value_type = float
@@ -42,16 +42,24 @@ class de_ui_unreduced_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.de.dol.unemployment_insurance.wba
         meets_test = person("de_ui_meets_requalifying_test", period)
+        _, high_left, second_left = read_wages_left(
+            person,
+            period,
+            "de_ui_base_period_wages",
+            "de_ui_high_quarter_wages",
+            "de_ui_second_high_quarter_wages",
+        )
         high_quarter_wages = where(
             meets_test,
             person("de_ui_high_quarter_wages", period),
-            person("de_ui_high_quarter_wages_after_removal", period),
+            high_left,
         )
         second_high_quarter_wages = where(
             meets_test,
             person("de_ui_second_high_quarter_wages", period),
-            person("de_ui_second_high_quarter_wages_after_removal", period),
+            second_left,
         )
-        return weekly_benefit_amount(high_quarter_wages, second_high_quarter_wages, p)
+        return weekly_benefit_amount(
+            high_quarter_wages, second_high_quarter_wages, person, period, parameters
+        )

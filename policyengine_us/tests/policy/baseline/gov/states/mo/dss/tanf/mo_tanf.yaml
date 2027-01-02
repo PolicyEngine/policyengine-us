@@ -316,3 +316,68 @@
     mo_tanf_income_for_need_test: 200
     mo_tanf_countable_income: 110
     mo_tanf: 124
+
+- name: MO counts support held by a parent on SSI for a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $136 one-person grant.
+    tanf_child_support_income: [0, 13_200]
+    mo_tanf: 0
+
+- name: MO counts the same support paid directly to the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $136 one-person grant.
+    tanf_child_support_income: [0, 13_200]
+    mo_tanf: 0
+
+- name: MO counts support once when neither family member receives SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, child_support_received: 1_200}
+      child: {age: 12, child_support_for_beneficiary: 1_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MO}
+  output:
+    # $234 - $100 = $134.
+    mo_tanf: 134

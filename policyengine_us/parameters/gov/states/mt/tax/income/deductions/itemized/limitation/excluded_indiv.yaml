@@ -1,0 +1,14 @@
+description: Montana excludes these nonmedical deductions from the itemized deduction limitation in each separate column.
+values:
+  2017-01-01:
+    - mt_federal_income_tax_deduction_indiv
+    - investment_interest_expense
+    - mt_casualty_loss_deduction_indiv
+    - mt_wagering_losses_deduction
+metadata:
+  label: Montana separate nonmedical itemized deductions exempt from limitation
+  unit: list
+  period: year
+  reference:
+    - title: Montana 2017 Form 2 instructions, Worksheet VI-IDL line 2
+      href: https://revenuefiles.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2017_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=50

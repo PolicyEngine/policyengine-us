@@ -10,7 +10,8 @@ class wv_heptc_co_owner_over_income_limit(Variable):
     documentation = (
         "A co-owner of the homestead has income above the limit in "
         "W. Va. Code § 11-21-23(g), disqualifying the claimant from the "
-        "homestead excess property tax credit."
+        "homestead excess property tax credit. This bar applies to tax years "
+        "beginning in 2012 or later."
     )
     reference = "https://code.wvlegislature.gov/11-21-23/"
     defined_for = StateCode.WV

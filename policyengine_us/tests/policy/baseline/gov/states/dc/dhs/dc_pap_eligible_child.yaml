@@ -172,3 +172,28 @@
     dc_pap_eligible_child:
       2026-01: [true, true, false]
       2026-02: [false, false, false]
+
+- name: A K-12 pupil of 18 is a full-time secondary student without another entry
+  period: 2026-01
+  input:
+    people:
+      senior: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_k12_school: {2026: true}}
+      older_senior: {age: {2026: 19}, is_tax_unit_dependent: {2026: true}, is_in_k12_school: {2026: true}}
+      out_of_school: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_k12_school: {2026: false}}
+    households:
+      home: {members: [senior, older_senior, out_of_school], state_code: {2026: DC}}
+  output:
+    # 18 < 19 for the pupil. 19 < 19 and, out of school, 18 < 18 are false.
+    dc_pap_eligible_child: [true, false, false]
+
+- name: A part-time K-12 pupil of 18 and one in college full time stay ineligible
+  period: 2026-01
+  input:
+    people:
+      part_time: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_k12_school: {2026: true}, is_full_time_student: {2026: false}}
+      college: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_in_k12_school: {2026: true}, is_full_time_college_student: {2026: true}}
+    households:
+      home: {members: [part_time, college], state_code: {2026: DC}}
+  output:
+    # The ordinary limit applies to both: 18 < 18 is false.
+    dc_pap_eligible_child: [false, false]

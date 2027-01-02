@@ -31,7 +31,7 @@ class wi_shares_copay(Variable):
         # limit are income-ineligible instead.
         enrolled = spm_unit("is_wi_shares_enrolled", period)
         countable_income = spm_unit("wi_shares_countable_income", period)
-        monthly_fpg = spm_unit("spm_unit_fpg", period)
+        monthly_fpg = spm_unit("wi_shares_group_fpg", period)
         initial_limit = monthly_fpg * p.income.limit.initial_fpg_rate
         excess_income = max_(countable_income - initial_limit, 0)
         # Compute and round the product in float64 so float32 noise at an

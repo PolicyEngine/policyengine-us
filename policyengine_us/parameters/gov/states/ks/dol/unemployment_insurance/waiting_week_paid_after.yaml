@@ -1,0 +1,13 @@
+description: Kansas pays the waiting week after this many more weeks out of work in a row under the Unemployment Insurance program.
+
+values:
+  2015-01-01: 3
+  # K.S.A. 44-705(d)(3): not for initial claims effective on and after April 1, 2021.
+  2021-04-01: .inf
+
+metadata:
+  unit: week
+  label: Kansas UI weeks out of work before the waiting week is paid
+  reference:
+    - title: Kansas Statutes Annotated 44-705
+      href: https://www.ksrevisor.gov/statutes/chapters/ch44/044_007_0005.html

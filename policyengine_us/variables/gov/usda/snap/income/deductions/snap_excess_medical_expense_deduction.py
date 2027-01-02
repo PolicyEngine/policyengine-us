@@ -17,9 +17,9 @@ def excess_medical_expense_deduction(spm_unit, period, parameters, rounding):
     person = spm_unit.members
     elderly = person("is_usda_elderly", period.this_year)
     disabled = person("is_usda_disabled", period.this_year)
-    student = person("is_snap_ineligible_student", period)
+    nonmember = person("is_snap_nonhousehold_member", period)
     prorated = person("is_snap_prorated_income_member", period)
-    moop = person("snap_allowable_medical_expenses", period) * ~(student | prorated)
+    moop = person("snap_allowable_medical_expenses", period) * ~(nonmember | prorated)
     elderly_disabled_moop = spm_unit.sum(moop * (elderly | disabled))
     p = parameters(period).gov.usda.snap.income.deductions.excess_medical_expense
     # The states that round keep the cents of each cost and round the total, most
