@@ -86,6 +86,10 @@ class in_tanf_unearned_income(Variable):
         year = period.this_year
         participating = person("in_tanf_is_participating_member", period)
         unearned = person("tanf_gross_unearned_income", period)
+        receipts = person("child_support_received", year).astype(np.float64)
+        unearned = unearned + (
+            person("tanf_child_support_income", period) - receipts / MONTHS_IN_YEAR
+        )
         own = spm_unit.sum(where(participating, unearned, 0))
 
         # SSI recipients neither contribute income nor increase an allowance.

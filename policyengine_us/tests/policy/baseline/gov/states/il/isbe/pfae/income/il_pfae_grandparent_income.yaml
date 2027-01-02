@@ -124,17 +124,17 @@
     il_pfae_countable_income: 15_300
     il_pfae: [0, 0, 8_500, 0]
 
-- name: The spouse stays when only the head is identified
+- name: The head's spouse is left out when only the head is identified
   period: 2026
   input:
     <<: *joint
     people:
       <<: *joint_people
       daughter: *daughter
-  # $15,300 + $20,000 = $35,300 > $33,000.
+  # $52,300 - $17,000 - $20,000 = $15,300 <= $33,000.
   output:
-    il_pfae_countable_income: 35_300
-    il_pfae: [0, 0, 0, 0]
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 8_500, 0]
 
 - name: A brother filing with his baby shares the preschooler's parent
   period: 2026

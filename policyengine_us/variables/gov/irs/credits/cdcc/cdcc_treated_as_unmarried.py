@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class cdcc_treated_as_unmarried(Variable):
@@ -21,13 +22,9 @@ class cdcc_treated_as_unmarried(Variable):
     def formula(tax_unit, period, parameters):
         # IRC 21(e)(4): a married individual filing a separate return is not
         # considered married when living apart from their spouse while
-        # maintaining a home for a qualifying individual. In this model,
-        # is_separated carries the living-apart condition; we don't track
-        # 21(e)(4)(B)'s requirement that the spouse be absent during the last
-        # six months of the year, or 21(e)(4)(A)'s requirements that the home
-        # be the qualifying individual's principal abode for more than half
-        # the year and that the taxpayer furnish over half the cost of
-        # maintaining it, at the moment.
+        # maintaining a home for a qualifying individual. We still assume
+        # the filer pays over half the cost of maintaining the home, and that
+        # it was a child's home for more than half the year.
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         person = tax_unit.members
@@ -45,4 +42,8 @@ class cdcc_treated_as_unmarried(Variable):
             person("is_cdcc_eligible", period)
             & ~person("is_tax_unit_head_or_spouse", period)
         )
-        return separate & separated & qualifying_individual_in_home
+        # 21(e)(4)(B). Keep the separation default for a blank return
+        # even when another return explicitly answers no.
+        name = "eitc_spouses_lived_apart_last_six_months"
+        apart = ~reported(tax_unit, name, period) | tax_unit(name, period)
+        return separate & separated & apart & qualifying_individual_in_home

@@ -1,0 +1,285 @@
+- name: Only one grandparent is named on the joint return
+  period: 2026
+  input: &home
+    people: &people
+      head: &head
+        age: 43
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 17_000
+      daughter: &daughter
+        age: 18
+        person_id: 2
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        employment_income: 15_300
+      child: &child
+        age: 4
+        person_id: 3
+        parent_1_id: 2
+      spouse: &spouse
+        age: 45
+        person_id: 4
+        is_tax_unit_spouse: true
+        employment_income: 20_000
+    tax_units:
+      joint: &four {members: [head, daughter, child, spouse]}
+    spm_units:
+      family: &unit {<<: *four, il_tanf: 0}
+    households:
+      home: &house {<<: *four, state_code: IL}
+  # First birth at 18 - 4 = 14. $52,300 - $37,000 = $15,300 <= $33,000.
+  output:
+    il_pfae_countable_income: 15_300.0000
+    il_pfae: &full [0, 0, 8_500.0000, 0]
+    il_pfa: [0, 0, 3_900.0000, 0]
+
+- name: Both grandparents are named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, parent_2_id: 4}
+  # $52,300 - $17,000 - $20,000 = $15,300 <= $33,000.
+  output: &eligible
+    il_pfae_countable_income: 15_300.0000
+    il_pfae: *full
+
+- name: The mother files separately from the grandparents
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, is_tax_unit_dependent: false, is_tax_unit_head: true}
+    tax_units:
+      grandparents: {members: [head, spouse]}
+      mother: {members: [daughter, child]}
+  # Both returns share a four-person unit. $52,300 - $37,000 = $15,300.
+  output: *eligible
+
+- name: Teenage first birth at the four-person guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, employment_income: 33_000}
+  # $70,000 - $37,000 = $33,000, exactly the inclusive limit.
+  output:
+    il_pfae_countable_income: 33_000.0000
+    il_pfae: *full
+
+- name: Teenage first birth one cent above the guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, employment_income: 33_000.01}
+  # $70,000.01 - $37,000 = $33,000.01 > $33,000.
+  output:
+    il_pfae_countable_income: 33_000.0100
+    il_pfae: &zero [0, 0, 0, 0]
+
+- name: Adult first birth at half the guideline
+  period: 2026
+  input:
+    <<: *home
+    people: &older
+      <<: *people
+      head: {<<: *head, age: 50}
+      daughter: &adult {<<: *daughter, age: 24, employment_income: 16_500}
+      spouse: {<<: *spouse, age: 52}
+  # First birth at 24 - 4 = 20. $53,500 - $37,000 = $16,500 = $33,000 / 2.
+  output:
+    il_pfae_countable_income: 16_500.0000
+    il_pfae: *full
+
+- name: Adult first birth one cent above half the guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *older
+      daughter: {<<: *adult, employment_income: 16_500.01}
+  # $53,500.01 - $37,000 = $16,500.01 > $16,500.
+  output:
+    il_pfae_countable_income: 16_500.0100
+    il_pfae: *zero
+
+- name: The spouse is exactly twelve years older than the mother
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, age: 30}
+  # 30 - 18 = 12, so $52,300 - $37,000 = $15,300.
+  output: *eligible
+
+- name: The spouse could be the other parent at an eleven-year gap
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, age: 29}
+  # 29 - 18 = 11, so $15,300 + $20,000 = $35,300 > $33,000.
+  output: &count_spouse
+    il_pfae_countable_income: 35_300.0000
+    il_pfae: *zero
+
+- name: The child names the spouse as a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 4}
+  # Both parents count. $15,300 + $20,000 = $35,300 > $33,000.
+  output: *count_spouse
+
+- name: The spouse is entered as guardian
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN}
+  # Mother and guardian earn $15,300 + $20,000 = $35,300 > $33,000.
+  output: *count_spouse
+
+- name: The head is entered as guardian and both filers may be guardians
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      head: {<<: *head, il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN}
+  # $17,000 + $15,300 + $20,000 = $52,300 > $33,000.
+  output: &all
+    il_pfae_countable_income: 52_300.0000
+    il_pfae: *zero
+
+- name: Another preschool child has no parent IDs
+  period: 2026
+  input:
+    people:
+      <<: *people
+      son: {age: 4, person_id: 5}
+    tax_units:
+      joint: &five {members: [head, daughter, child, spouse, son]}
+    spm_units:
+      family: {<<: [*five, *unit]}
+    households:
+      home: {<<: [*five, *house]}
+  # Both filers may be parents. $17,000 + $15,300 + $20,000 = $52,300.
+  output:
+    il_pfae_countable_income: 52_300.0000
+    il_pfae: [0, 0, 0, 0, 0]
+
+- name: The spouse's business loss cannot offset the mother's wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *daughter, employment_income: 35_000}
+      spouse: {<<: *spouse, employment_income: 0, self_employment_income: -5_000}
+  # $47,000 - $17,000 - (-$5,000) = $35,000 > $33,000.
+  output:
+    il_pfae_countable_income: 35_000.0000
+    il_pfae: *zero
+
+- name: Child support reported by the spouse still counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      spouse: {<<: *spouse, child_support_received: 1_200}
+  # $15,300 + $1,200 = $16,500 <= $33,000.
+  output:
+    il_pfae_countable_income: 16_500.0000
+    il_pfae: *full
+
+- name: Neither grandparent is named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: &unlinked
+        age: 18
+        person_id: 2
+        is_tax_unit_dependent: true
+        employment_income: 15_300
+  # With no link, $17,000 + $15,300 + $20,000 = $52,300.
+  output: *all
+
+- name: Linked family followed by unlinked family and family with another child
+  period: 2026
+  input:
+    people:
+      <<: *people
+      h2: &h2 {<<: *head, person_id: 11}
+      d2: &d2 {<<: *unlinked, person_id: 12}
+      c2: &c2 {<<: *child, person_id: 13, parent_1_id: 12}
+      s2: &s2 {<<: *spouse, person_id: 14}
+      h3: &h3 {<<: *head, person_id: 21}
+      d3: &d3 {<<: *daughter, person_id: 22, parent_1_id: 21}
+      c3: &c3 {<<: *child, person_id: 23, parent_1_id: 22}
+      s3: &s3 {<<: *spouse, person_id: 24}
+      son: &son {age: 4, person_id: 25}
+    tax_units:
+      first: *four
+      second: &second {members: [h2, d2, c2, s2]}
+      third: &third {members: [h3, d3, c3, s3, son]}
+    spm_units:
+      first: *unit
+      second: &unit2 {<<: *second, il_tanf: 0}
+      third: &unit3 {<<: *third, il_tanf: 0}
+    households:
+      first: *house
+      second: &house2 {<<: *second, state_code: IL}
+      third: &house3 {<<: *third, state_code: IL}
+  # Only the first family excludes $37,000 from $52,300, leaving $15,300.
+  output:
+    il_pfae_countable_income: [15_300.0000, 52_300.0000, 52_300.0000]
+    il_pfae: [0, 0, 8_500.0000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Family with another child followed by unlinked and linked families
+  period: 2026
+  input:
+    people:
+      h3: *h3
+      d3: *d3
+      c3: *c3
+      s3: *s3
+      son: *son
+      h2: *h2
+      d2: *d2
+      c2: *c2
+      s2: *s2
+      head: *head
+      daughter: *daughter
+      child: *child
+      spouse: *spouse
+    tax_units:
+      third: *third
+      second: *second
+      first: *four
+    spm_units:
+      third: *unit3
+      second: *unit2
+      first: *unit
+    households:
+      third: *house3
+      second: *house2
+      first: *house
+  # Only the last family qualifies with $52,300 - $37,000 = $15,300.
+  output:
+    il_pfae_countable_income: [52_300.0000, 52_300.0000, 15_300.0000]
+    il_pfae: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8_500.0000, 0]

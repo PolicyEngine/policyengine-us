@@ -652,13 +652,14 @@
       2026-12: 75
   output: {wa_cascade_care_savings: 900}
 
-- name: A missing December price leaves the annual benchmark in place.
+- name: A missing December price uses the benchmark only for December.
   period: 2026
   absolute_error_margin: 0.01
   input:
     <<: *adult
     monthly_selected_marketplace_plan_premium_proxy: {<<: *months, 2026-12: -1}
-  output: {wa_cascade_care_savings: 3_000}
+  # PY2026 Section 5(1)(c)-(d): 11 * $75 + min($250, $420 * 1.5974).
+  output: {wa_cascade_care_savings: 1075.0000}
 
 - name: The annual plan price takes precedence over monthly prices.
   period: 2026
@@ -759,7 +760,7 @@
       fourth: {<<: *home, members: [d]}
   output: {wa_cascade_care_savings: [3_000, 900, 0, 0]}
 
-- name: A payer entry makes an omitted flag indistinguishable from false in another home.
+- name: A payer entry leaves an unrelated undocumented adult's award unchanged.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -772,7 +773,9 @@
     households:
       first: *home
       second: {<<: *home, members: [b]}
-  output: {wa_cascade_care_savings: [0, 3_000]}
+  # PY2026 Section 5(1)(c)-(d): both premiums exceed $250 each month.
+  # Each household receives 12 * $250, whether inferred or reported.
+  output: {wa_cascade_care_savings: [3000.0000, 3000.0000]}
 
 - name: Two undocumented spouses receive two annual awards in 2026.
   period: 2026
@@ -818,13 +821,15 @@
     people:
       head: &buyer {<<: *citizen, pays_aca_premium: true}
       spouse: {<<: *spouse, pays_aca_premium: false}
-  output: {wa_cascade_care_savings: 1_534.30}
+  # PY2026 Section 5(1)(c)-(d): min(12 * $55, $33,500 * 4.58% = $1,534.30).
+  output: {wa_cascade_care_savings: 660.0000}
 
 - name: Only the citizen buys coverage in 2027.
   period: 2027
   absolute_error_margin: 0.01
   input: *one_payer
-  output: {wa_cascade_care_savings: 1_507.50}
+  # PY2027 Sections 4(1)(d), 5(1)(c)-(d): min(12 * $35, $33,500 * 4.50% = $1,507.50).
+  output: {wa_cascade_care_savings: 420.0000}
 
 - name: Both spouses buy coverage in 2026 and receive twelve times $55 plus $250.
   period: 2026

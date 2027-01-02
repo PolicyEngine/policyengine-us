@@ -1,0 +1,968 @@
+# 20 CFR 416.1160(d), 416.1165(b)-(e). Monthly wages above $85
+# count by half. Deduct the parents' FBR before sharing the remainder.
+- name: One earner and two unmarried parents on separate returns
+  period: 2026
+  input: &home
+    people: &family
+      a: &a {person_id: 1, age: 40, is_tax_unit_head: true, employment_income: 35796}
+      b: &b {person_id: 2, age: 38, is_tax_unit_head: true}
+      child: &child
+        person_id: 3
+        age: 10
+        is_tax_unit_dependent: true
+        is_blind: true
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units: &returns
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units: &units
+      adult_a: {members: [a]}
+      adult_b: {members: [b]}
+      minor: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: TX}
+  # (2983 - 85) / 2 = 1449 < 1491. Medicaid also deems zero.
+  output:
+    people:
+      child:
+        ssi: 11928
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 0
+
+- name: Equal earnings on separate returns
+  period: 2026
+  input: &equal
+    <<: *home
+    people: &earners
+      a: &earning_a {<<: *a, employment_income: 24000}
+      b: &earning_b {<<: *b, employment_income: 24000}
+      child: *child
+  # (4000 - 85) / 2 - 1491 - 20 = 446.50. Pay 12 x 547.50.
+  output: {people: {child: {ssi: 6570}}}
+
+- name: Higher income on the other return eliminates SSI
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 21600}
+      b: {<<: *b, employment_income: 60000}
+      child: *child
+  # (6800 - 85) / 2 - 1491 - 20 = 1846.50 > 994.
+  output: {people: {child: {ssi: 0}}}
+
+- name: One dollar a month below the full payment limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 37272}}
+  # (3106 - 85) / 2 - 1491 = 19.50 < 20. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: At the full payment limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 37284}}
+  # (3107 - 85) / 2 - 1491 = 20. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: One dollar a month above the full payment limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 37296}}
+  # (3108 - 85) / 2 - 1491 - 20 = 0.50. Pay 12 x 993.50.
+  output: {people: {child: {ssi: 11922}}}
+
+- name: At half payment
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 49212}}
+  # (4101 - 85) / 2 - 1491 - 20 = 497. Pay 12 x 497.
+  output: {people: {child: {ssi: 5964}}}
+
+- name: One dollar a month below phaseout
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 61128}}
+  # (5094 - 85) / 2 - 1491 - 20 = 993.50. Pay 12 x 0.50.
+  output: {people: {child: {ssi: 6}}}
+
+- name: At phaseout
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *a, employment_income: 61140}}
+  # (5095 - 85) / 2 - 1491 - 20 = 994. Nothing remains.
+  output: {people: {child: {ssi: 0}}}
+
+- name: Split earnings just above the full payment limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 18648}
+      b: {<<: *b, employment_income: 18648}
+      child: *child
+  # (1554 + 1554 - 85) / 2 - 1491 - 20 = 0.50. Pay 12 x 993.50.
+  output: {people: {child: {ssi: 11922}}}
+
+- name: Brother on the first return
+  period: 2026
+  input: &siblings
+    people:
+      <<: *family
+      a: {<<: *a, employment_income: 47760}
+      brother: &brother {<<: *child, person_id: 4, age: 8, is_blind: false}
+    tax_units:
+      <<: *returns
+      first: {members: [a, child, brother]}
+    marital_units:
+      <<: *units
+      younger: {members: [brother]}
+    households:
+      home: {members: [a, b, child, brother], state_code: TX}
+  # (3980 - 497 - 85) / 2 - 1491 - 20 = 188. Pay 12 x 806.
+  output: {people: {child: {ssi: 9672}}}
+
+- name: Brother on the second return
+  period: 2026
+  input: &split
+    <<: *siblings
+    tax_units:
+      <<: *returns
+      second: {members: [b, brother]}
+  # Same $497 allocation across returns. Pay 12 x (994 - 188).
+  output: {people: {child: {ssi: 9672}}}
+
+- name: Blind siblings on different returns
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *family
+      b: {<<: *b, employment_income: 18000}
+      brother: &blind {<<: *brother, is_blind: true}
+  # ((4483 - 85) / 2 - 1491) / 2 - 20 = 334 each. Pay 12 x 660.
+  output: {people: {child: {ssi: 7920}, brother: {ssi: 7920}}}
+
+- name: One earner just below the 2025 couple rate
+  period: 2025
+  input: *home
+  # 1449 < 1450. Pay 12 x 967.
+  output: {people: {child: {ssi: 11604}}}
+
+- name: One earner above the 2015 couple rate
+  period: 2015
+  input: *home
+  # 1449 - 1100 - 20 = 329. Pay 12 x (733 - 329).
+  output: {people: {child: {ssi: 4848}}}
+
+- name: New Hampshire blind child supplement
+  period: 2026
+  input:
+    <<: *home
+    households:
+      home: {members: [a, b, child], state_code: NH}
+  # 1449 < 1491. Pay 12 x 994 and 12 x 27.
+  output: {people: {child: {ssi: 11928, nh_ssp: 324}}}
+
+- name: Missouri Medicaid combines both incomes
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, employment_income: 48000}
+      b: {<<: *b, employment_income: 30000}
+      child: *child
+    households:
+      home: {members: [a, b, child], state_code: MO}
+  # (78000 - 1020) / 2 - 17892 = 20598 before the child's exclusion.
+  output:
+    people:
+      child:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 20598
+
+- name: Second blind child in Medicaid funded care
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      a: {<<: *a, employment_income: 32460}
+      brother:
+        <<: *blind
+        ssi_lives_in_medical_treatment_facility: &months
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        ssi_medicaid_pays_majority_of_care: *months
+  # (2705 - 85) / 2 = 1310 < 1491. Pay 12 x 994 and 12 x 30.
+  output: {people: {child: {ssi: 11928}, brother: {ssi: 360}}}
+
+- name: Married parents filing separately with one earner
+  period: 2026
+  input:
+    <<: *home
+    marital_units: &married
+      couple: {members: [a, b]}
+      minor: {members: [child]}
+  # 1449 < 1491. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: Married parents filing separately with equal earnings
+  period: 2026
+  input:
+    <<: *equal
+    marital_units: *married
+  # 1957.50 - 1491 - 20 = 446.50. Pay 12 x 547.50.
+  output: {people: {child: {ssi: 6570}}}
+
+- name: Child claimed by the parent without earnings
+  period: 2026
+  input:
+    <<: *home
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b, child]}
+  # 1449 < 1491. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: Both parents on one return
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: {person_id: 2, age: 38, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a, b, child]}
+  # The two halves of 1491 cover 1449. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: Second parent absent and unrelated partner present
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, child: {<<: *child, parent_2_id: 99}}
+  # 1449 - 994 - 20 = 435. Pay 12 x 559.
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Only the first parent named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      child: {person_id: 3, age: 10, is_tax_unit_dependent: true, is_blind: true, parent_1_id: 1}
+  # One known parent. Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: No parent links
+  period: 2026
+  input:
+    <<: *home
+    people:
+      a: {<<: *a, own_children_in_household: 1}
+      b: *b
+      child: {person_id: 3, age: 10, is_tax_unit_dependent: true, is_blind: true}
+  # One reported parent. Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Second parent receives SSI
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *b, is_blind: true}}
+  # No allowance for B under 416.1165(d). Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Second parent in a public institution all year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: {<<: *b, ssi_in_public_institution_full_month: *months}
+  # A alone deems 455. Pay 12 x (994 - 455 + 20).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Second parent in a public institution only in January
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: {<<: *b, ssi_in_public_institution_full_month: {2026-01: true}}
+  # Retain the annual single-parent calculation, 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Blind siblings with different second parents
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      brother: {<<: *blind, parent_2_id: 99}
+  # Retain A's pool. 455 / 2 - 20 = 207.50. Pay 12 x 786.50 each.
+  output: {people: {child: {ssi: 9438}, brother: {ssi: 9438}}}
+
+- name: Two couples then one lone parent with locally reused IDs
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *b
+      child: *child
+      c: *earning_a
+      d: *earning_b
+      other: *child
+      e: *a
+      last: &lone {<<: *child, parent_2_id: 99}
+    tax_units:
+      <<: *returns
+      third: {members: [c, other]}
+      fourth: {members: [d]}
+      fifth: {members: [e, last]}
+    marital_units:
+      <<: *units
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      minor_two: {members: [other]}
+      adult_e: {members: [e]}
+      minor_three: {members: [last]}
+    households:
+      one: {members: [a, b, child], state_code: TX}
+      two: {members: [c, d, other], state_code: TX}
+      three: {members: [e, last], state_code: TX}
+  # Monthly amounts are 994, 994 - 446.50 and 994 - 435.
+  output: {people: {child: {ssi: 11928}, other: {ssi: 6570}, last: {ssi: 6708}}}
+
+- name: Lone parent then two couples in reverse order
+  period: 2026
+  input:
+    people:
+      e: *a
+      last: *lone
+      c: *earning_a
+      d: *earning_b
+      other: *child
+      a: *a
+      b: *b
+      child: *child
+    tax_units:
+      fifth: {members: [e, last]}
+      fourth: {members: [d]}
+      third: {members: [c, other]}
+      second: {members: [b]}
+      first: {members: [a, child]}
+    marital_units:
+      adult_e: {members: [e]}
+      minor_three: {members: [last]}
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      minor_two: {members: [other]}
+      adult_a: {members: [a]}
+      adult_b: {members: [b]}
+      minor: {members: [child]}
+    households:
+      three: {members: [e, last], state_code: TX}
+      two: {members: [c, d, other], state_code: TX}
+      one: {members: [a, b, child], state_code: TX}
+  # Monthly amounts are 994 - 435, 994 - 446.50 and 994.
+  output: {people: {last: {ssi: 6708}, other: {ssi: 6570}, child: {ssi: 11928}}}
+
+# 416.1161(a)(2) leaves out the income of a parent on public income
+# maintenance, and 416.1165(d) gives that parent no allowance.
+- name: Second parent on public income maintenance
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: &assisted {<<: *b, ssi_receives_public_income_maintenance: true}
+  # Only A counts. 1449 - 994 - 20 = 435. Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Assisted second parent with wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: {<<: *assisted, employment_income: 6000}
+  # B's wages figured in the assistance. Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Second parent not on public income maintenance
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      b: {<<: *b, ssi_receives_public_income_maintenance: false}
+  # 1449 < 1491. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: Assisted home first
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *assisted
+      child: *child
+      c: *a
+      d: *b
+      other: *child
+    tax_units: &two_homes
+      first: {members: [a, child]}
+      second: {members: [b]}
+      third: {members: [c, other]}
+      fourth: {members: [d]}
+    marital_units: &two_homes_units
+      adult_a: {members: [a]}
+      adult_b: {members: [b]}
+      minor: {members: [child]}
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      minor_two: {members: [other]}
+    households: &two_households
+      one: {members: [a, b, child], state_code: TX}
+      two: {members: [c, d, other], state_code: TX}
+  # 12 x (994 - 435) and 12 x 994, as for each home alone.
+  output: {people: {child: {ssi: 6708}, other: {ssi: 11928}}}
+
+- name: Assisted home second
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *b
+      child: *child
+      c: *a
+      d: *assisted
+      other: *child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 11928}, other: {ssi: 6708}}}
+
+# Second parents in an institution from January to November. The first
+# parent alone has (2001 - 85) / 2 = 958 < 994. Pay 12 x 994. Both parents
+# together would leave 968 + 1667 - 20 - 1491 - 20 = 1104 > 994.
+- name: One home enters the calculated exclusion and the next the residence
+  period: 2026
+  input:
+    people:
+      a: &low_a {<<: *a, employment_income: 24012}
+      b: &excluded_b
+        <<: *b
+        taxable_private_pension_income: 20004
+        ssi_public_institution_exclusion_applies:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+      child: *child
+      c: *low_a
+      d: &resident_b
+        <<: *b
+        taxable_private_pension_income: 20004
+        ssi_in_public_institution_full_month:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+      other: *child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 11928}, other: {ssi: 11928}}}
+
+- name: One home enters the residence and the next the calculated exclusion
+  period: 2026
+  input:
+    people:
+      a: *low_a
+      b: *resident_b
+      child: *child
+      c: *low_a
+      d: *excluded_b
+      other: *child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 11928}, other: {ssi: 11928}}}
+
+# A claims the couple's child and their grandchild, whose own parents C and
+# D live there. The two returns of A and B are not joined, so both children
+# still share A's income: (4141 - 85) / 2 - 994 = 1034, or 517 each. Pay
+# 12 x (994 - 497) each. By 416.1165 the couple's child gets 0 and the
+# grandchild 12 x 994, because (1500 + 1000 - 85) / 2 = 1207.50 < 1491. The
+# total is the same.
+- name: Children of two couples on one return
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 55, is_tax_unit_head: true, employment_income: 49692}
+      b: {person_id: 2, age: 54, is_tax_unit_head: true, employment_income: 60000}
+      child: *child
+      c: {person_id: 4, age: 28, is_tax_unit_head: true, employment_income: 18000}
+      d: {person_id: 5, age: 29, is_tax_unit_head: true, employment_income: 12000}
+      grandchild:
+        person_id: 6
+        age: 4
+        is_tax_unit_dependent: true
+        is_blind: true
+        parent_1_id: 4
+        parent_2_id: 5
+    tax_units:
+      first: {members: [a, child, grandchild]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    marital_units:
+      <<: *units
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      youngest: {members: [grandchild]}
+    households:
+      home: {members: [a, b, child, c, d, grandchild], state_code: TX}
+  output: {people: {child: {ssi: 5964}, grandchild: {ssi: 5964}}}
+
+# POMS SI 01320.630 B.1 also sets aside the state supplement of a blind
+# parent whose own income rules out SSI, 1708 > 994 + the supplement.
+- name: Blind parent over the income limit in California
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: &blind_parent
+      a: {<<: *a, employment_income: 42012, is_blind: true}
+      b: {<<: *b, employment_income: 12000}
+      child: *child
+    households:
+      home: {members: [a, b, child], state_code: CA}
+  # (3501 + 1000 - 85) / 2 = 2208. 2208 - 1491 - 324.32 - 20 = 372.68.
+  # Pay 12 x 621.32.
+  output: {people: {child: {ssi: 7455.84}}}
+
+- name: Child on the other return in California
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: *blind_parent
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b, child]}
+    households:
+      home: {members: [a, b, child], state_code: CA}
+  output: {people: {child: {ssi: 7455.84}}}
+
+- name: Blind parent over the income limit in NJ
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: *blind_parent
+    households:
+      home: {members: [a, b, child], state_code: NJ}
+  # (3501 + 1000 - 85) / 2 = 2208. 2208 - 1491 - 31.25 - 20 = 665.75.
+  # Pay 12 x 328.25.
+  output: {people: {child: {ssi: 3939}}}
+
+- name: Blind parent over the income limit in VT
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: *blind_parent
+    households:
+      home: {members: [a, b, child], state_code: VT}
+  # (3501 + 1000 - 85) / 2 = 2208. 2208 - 1491 - 55.68 - 20 = 641.32.
+  # Pay 12 x 352.68.
+  output: {people: {child: {ssi: 4232.16}}}
+
+- name: Blind parent over the income limit in TX
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: *blind_parent
+    households:
+      home: {members: [a, b, child], state_code: TX}
+  # (3501 + 1000 - 85) / 2 = 2208. No supplement. 2208 - 1491 - 20 = 697.
+  # Pay 12 x 297.
+  output: {people: {child: {ssi: 3564}}}
+
+# 416.1165(d)(3)(ii) takes the individual rate "if only one parent lives
+# with you". Spouses who lived apart all year can stand in one household.
+- name: Parents who lived apart all year
+  period: 2026
+  input:
+    <<: *home
+    people: &apart_family
+      a: *a
+      b: &away {<<: *b, employment_income: 60000}
+      child: *child
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+      minor: {members: [child]}
+  # Only A counts. 1449 - 994 - 20 = 435. Pay 12 x (994 - 435).
+  output: {people: {child: {ssi: 6708}}}
+
+- name: Each parent who lived apart claims one blind child
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: {<<: *b, employment_income: 24000}
+      child: *child
+      brother: *blind
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b, brother]}
+    marital_units:
+      couple: {members: [a, b], marital_unit_lived_apart: true}
+      minor: {members: [child]}
+      younger: {members: [brother]}
+    households:
+      home: {members: [a, b, child, brother], state_code: TX}
+  # A alone leaves 559 a month. B alone has (2000 - 85) / 2 = 957.50 < 994.
+  output: {people: {child: {ssi: 6708}, brother: {ssi: 11928}}}
+
+- name: First parent lived apart from a spouse and both parents are at home
+  period: 2026
+  input:
+    people:
+      <<: *family
+      c: {person_id: 4, age: 41, is_tax_unit_head: true, employment_income: 60000}
+    tax_units:
+      <<: *returns
+      third: {members: [c]}
+    marital_units:
+      couple: {members: [a, c], marital_unit_lived_apart: true}
+      adult_b: {members: [b]}
+      minor: {members: [child]}
+    households:
+      home: {members: [a, b, child, c], state_code: TX}
+  # A and B live with the child. 1449 < 1491. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: Parents who lived apart before unmarried parents
+  period: 2026
+  input:
+    people:
+      a: *a
+      b: *away
+      child: *child
+      c: *a
+      d: *b
+      other: *child
+    tax_units: *two_homes
+    marital_units:
+      couple: &lived_apart {members: [a, b], marital_unit_lived_apart: true}
+      minor: {members: [child]}
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      minor_two: {members: [other]}
+    households: *two_households
+  # 12 x (994 - 435) and 12 x 994, as for each home alone.
+  output: {people: {child: {ssi: 6708}, other: {ssi: 11928}}}
+
+- name: Parents who lived apart after unmarried parents
+  period: 2026
+  input:
+    people:
+      c: *a
+      d: *b
+      other: *child
+      a: *a
+      b: *away
+      child: *child
+    tax_units:
+      third: {members: [c, other]}
+      fourth: {members: [d]}
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units:
+      adult_c: {members: [c]}
+      adult_d: {members: [d]}
+      minor_two: {members: [other]}
+      couple: *lived_apart
+      minor: {members: [child]}
+    households:
+      two: {members: [c, d, other], state_code: TX}
+      one: {members: [a, b, child], state_code: TX}
+  output: {people: {other: {ssi: 11928}, child: {ssi: 6708}}}
+
+- name: Blind child who turns 18 in November in New Hampshire
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      child:
+        <<: *child
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+    households:
+      home: {members: [a, b, child], state_code: NH}
+  # 1449 < 1491 in every month. Pay 12 x 994 and 12 x 27.
+  output: {people: {child: {ssi: 11928, nh_ssp: 324}}}
+
+# 416.1165(g)(7) deems nothing from the month after the 18th birthday on.
+# Until then (6800 - 85) / 2 - 1491 - 20 = 1846.50 > 994, so nothing is paid.
+- name: Lower earner claims a child who turns 18 in March
+  period: 2026
+  input: &birthday
+    <<: *home
+    people: &march_family
+      a: &lower {<<: *a, employment_income: 21600}
+      b: *away
+      child: &march_child
+        <<: *child
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+  # April to December pay 9 x 994.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Higher earner claims a child who turns 18 in March
+  period: 2026
+  input:
+    <<: *birthday
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b, child]}
+  # Neither income counts from April on. Pay 9 x 994.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Child who turns 18 in November on separate returns
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: &november_child
+        <<: *child
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+  # Only December pays 994.
+  output: {people: {child: {ssi: 994}}}
+
+- name: Only the month of the 18th birthday entered
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 17, monthly_age: {2026-03: 18}}
+  # The later months without an entry don't start the deeming again.
+  output: {people: {child: {ssi: 8946}}}
+
+- name: Yearly age 17 without monthly ages
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 17}
+  # A child all year. 1846.50 > 994 in every month.
+  output: {people: {child: {ssi: 0}}}
+
+- name: Yearly age 18 without monthly ages
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *march_family
+      child: {<<: *child, age: 18}
+  # An adult all year. Pay 12 x 994.
+  output: {people: {child: {ssi: 11928}}}
+
+- name: March birthday before a November birthday in another home
+  period: 2026
+  input:
+    people:
+      <<: *march_family
+      c: *lower
+      d: *away
+      other: *november_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  # 9 x 994 and 1 x 994, as for each home alone.
+  output: {people: {child: {ssi: 8946}, other: {ssi: 994}}}
+
+- name: March birthday after a November birthday in another home
+  period: 2026
+  input:
+    people:
+      a: *lower
+      b: *away
+      child: *november_child
+      c: *lower
+      d: *away
+      other: *march_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 994}, other: {ssi: 8946}}}
+
+# If one home enters the calculated age_in_month, Core stores 0 for the other.
+- name: March birthday before a home that enters the calculated monthly age
+  period: 2026
+  input:
+    people:
+      <<: *march_family
+      c: *earning_a
+      d: *earning_b
+      other: &entered_age
+        <<: *child
+        age_in_month: &age_10
+          2026-01: 10
+          2026-02: 10
+          2026-03: 10
+          2026-04: 10
+          2026-05: 10
+          2026-06: 10
+          2026-07: 10
+          2026-08: 10
+          2026-09: 10
+          2026-10: 10
+          2026-11: 10
+          2026-12: 10
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  # 9 x 994 and 12 x 547.50, as for each home alone.
+  output: {people: {child: {ssi: 8946}, other: {ssi: 6570}}}
+
+- name: March birthday after a home that enters the calculated monthly age
+  period: 2026
+  input:
+    people:
+      a: *earning_a
+      b: *earning_b
+      child: *entered_age
+      c: *lower
+      d: *away
+      other: *march_child
+    tax_units: *two_homes
+    marital_units: *two_homes_units
+    households: *two_households
+  output: {people: {child: {ssi: 6570}, other: {ssi: 8946}}}
+
+- name: Older of two blind siblings turns 18 in March
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *split
+    people:
+      <<: *earners
+      child: *march_child
+      brother: *blind
+  # Until March each bears (1957.50 - 1491) / 2 - 20 = 213.25. From April on
+  # the younger bears 466.50 - 20 = 446.50 alone. The older gets
+  # 3 x 780.75 + 9 x 994, the younger 3 x 780.75 + 9 x 547.50.
+  output: {people: {child: {ssi: 11288.25}, brother: {ssi: 7269.75}}}
+
+- name: Missouri Medicaid after the 18th birthday
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *home
+    people: &missouri_earners
+      a: {<<: *a, employment_income: 48000}
+      b: {<<: *b, employment_income: 30000}
+      child: *march_child
+    households:
+      home: {members: [a, b, child], state_code: MO}
+  # (6500 - 85) / 2 - 1491 = 1716.50 a month until March, then nothing.
+  output:
+    people:
+      child:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 5149.50
+
+# Missouri reads the birth month, so a yearly age of 18 counts to June.
+- name: Missouri Medicaid for an older sibling with a June birth month
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *split
+    people:
+      <<: *missouri_earners
+      child: {<<: *child, age: 18, social_security_birth_month: 6}
+      brother: *blind
+    households:
+      home: {members: [a, b, child, brother], state_code: MO}
+  # 1716.50 / 2 = 858.25 each until June, then 1716.50 for the younger.
+  output:
+    people:
+      child:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 5149.50
+      brother:
+        medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 15448.50

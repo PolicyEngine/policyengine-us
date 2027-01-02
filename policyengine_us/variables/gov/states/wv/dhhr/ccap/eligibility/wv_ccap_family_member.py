@@ -19,4 +19,7 @@ class wv_ccap_family_member(Variable):
         foster = person("is_in_foster_care", period)
         unit = person.spm_unit
         foster_only = unit.any(in_care) & ~unit.any(in_care & ~foster)
-        return where(foster_only, in_care, ~person("wv_ccap_is_relative", period))
+        # Section 3.2.4.3: a foster child in care is a family of their own, so
+        # neither counts in the foster parents' own family.
+        own_family = ~person("wv_ccap_is_relative", period) & ~(in_care & foster)
+        return where(foster_only, in_care, own_family)

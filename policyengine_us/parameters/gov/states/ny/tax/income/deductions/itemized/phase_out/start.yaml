@@ -50,10 +50,13 @@ SEPARATE:
     2026-01-01: 209_850
   metadata:
     uprating:
-      # Scale the $209,850 anchor with the rounded joint threshold to keep it at one-half.
-      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.start.JOINT
-      base: {period: 2026}
-      rounding: {type: nearest, interval: 25}
+      # Half the joint $300,000 base, rounded down to half its $50 multiple, is
+      # half the joint threshold in every projected year. Growing from the index
+      # rather than from the joint threshold keeps this one in place when a
+      # policy changes the joint one.
+      parameter: gov.states.ny.tax.income.deductions.itemized.phase_out.cpi
+      base: {period: 2013, value: 150_000, floor: true}
+      rounding: {type: downwards, interval: 25}
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 310_600

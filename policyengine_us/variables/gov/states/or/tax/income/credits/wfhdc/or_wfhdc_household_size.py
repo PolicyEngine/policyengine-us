@@ -23,11 +23,24 @@ class or_wfhdc_household_size(Variable):
             # 26 USC 21(b)(1) and 152(c)(2), that is someone who can't care for
             # themselves. A partner's child under 13 isn't one.
             person = tax_unit.members
-            left_out = (
-                person("is_tax_unit_dependent", period)
-                & ~person("is_related_to_head_or_spouse", period)
+            excluded = (
+                ~person("is_related_to_head_or_spouse", period)
                 & ~person("is_disabled", period)
                 & ~person("is_incapable_of_self_care", period)
+            )
+            # Schedule OR-WFHDC (2019 line 19, 2024 and 2025 line 14).
+            # tax_unit_size already includes a resident child whose exemption
+            # was released (2025 line 12). Count overlapping exclusions once.
+            resident = person(
+                "eitc_child_lived_with_taxpayer_more_than_half_year", period
+            )
+            released_child = (
+                person("claimed_as_dependent_on_another_return", period)
+                & ~person("is_tax_unit_head_or_spouse", period)
+                & (person("age", period) <= p.child_age_limit)
+            )
+            left_out = (person("is_tax_unit_dependent", period) | released_child) & (
+                excluded | ~resident
             )
             size = size - tax_unit.sum(left_out)
         # ORS 315.264(3)

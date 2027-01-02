@@ -363,7 +363,7 @@
     # $2,000 wages + $600 qualifying pay. The dependent's $300 is excluded.
     ca_eitc_earned_income: 2_600
 
-- name: Pre-retirement disability pay does not enter California earnings in 2025
+- name: Pre-retirement disability pay counts toward California earnings in 2025
   period: 2025
   input:
     state_code: CA
@@ -372,4 +372,5 @@
     disability_benefits: 12_000
     disability_benefits_before_minimum_retirement_age: 12_000
   output:
-    ca_eitc_earned_income: 0
+    # 2025 FTB 3514 line 13: $0 wages + $12,000 qualifying pay = $12,000.
+    ca_eitc_earned_income: 12_000

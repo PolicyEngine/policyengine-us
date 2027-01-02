@@ -19,8 +19,7 @@ class mt_agi_indiv(Variable):
     defined_for = "mt_married_filing_separately_on_same_return_eligible"
 
     def formula(person, period, parameters):
-        # Each spouse's federal AGI, with the return's business and capital
-        # losses divided equally between them (mt_loss_ald_reallocation).
+        # Adjust each spouse's federal AGI for the losses in their Form 2 column.
         agi = person("adjusted_gross_income_person", period) + person(
             "mt_loss_ald_reallocation", period
         )

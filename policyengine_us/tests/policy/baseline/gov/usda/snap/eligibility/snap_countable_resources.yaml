@@ -180,4 +180,55 @@
     # $4,200.20 - $1,200.20 = $3,000, the limit without an elderly or disabled
     # member. $4,200.21 - $1,200.20 = $3,000.01 is a cent above it.
     snap_countable_resources: [3_000, 3_000.01]
+
+# 7 CFR 273.11(d) excludes student accounts. Section 273.11(c) keeps
+# the $400 of a member excluded solely for immigration status.
+- name: Student savings beside the January 2024 limit of $2,750
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 35, bank_account_assets: {2024: 2749.99}}
+      student1: {age: 20, is_full_time_college_student: true, bank_account_assets: {2024: 400}}
+      at: {age: 35, bank_account_assets: {2024: 2750}}
+      student2: {age: 20, is_full_time_college_student: true, bank_account_assets: {2024: 400}}
+      above: {age: 35, bank_account_assets: {2024: 2750.01}}
+      student3: {age: 20, is_full_time_college_student: true, bank_account_assets: {2024: 400}}
+      adult: {age: 35, bank_account_assets: {2024: 2500}}
+      nonstudent: {age: 24, immigration_status: UNDOCUMENTED, bank_account_assets: {2024: 400}}
+      saver: {age: 35, bank_account_assets: {2024: 2700}, stock_assets: {2024: 50.01}}
+      student4: {age: 20, is_full_time_college_student: true, bank_account_assets: {2024: 100000000}}
+    spm_units:
+      u1: {members: [below, student1], tanf: {2024: 0}}
+      u2: {members: [at, student2], tanf: {2024: 0}}
+      u3: {members: [above, student3], tanf: {2024: 0}}
+      u4: {members: [adult, nonstudent], tanf: {2024: 0}}
+      u5: {members: [saver, student4], tanf: {2024: 0}}
+    households:
+      h1: {members: [below, student1], state_code: AR}
+      h2: {members: [at, student2], state_code: AR}
+      h3: {members: [above, student3], state_code: AR}
+      h4: {members: [adult, nonstudent], state_code: AR}
+      h5: {members: [saver, student4], state_code: AR}
+  output:
+    snap_countable_resources: [2749.99, 2750, 2750.01, 2900, 2750.01]
+    meets_snap_asset_test: [true, true, false, false, false]
+
+- name: Only the first unit reports a 2024 total including its student's $400
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult: {age: 35}
+      student: {age: 20, is_full_time_college_student: true, bank_account_assets: {2024: 400}}
+      neighbor: {age: 35, bank_account_assets: {2024: 2750.01}}
+      classmate: {age: 20, is_full_time_college_student: true}
+    spm_units:
+      first: {members: [adult, student], snap_assets: {2024: 2900}, tanf: {2024: 0}}
+      second: {members: [neighbor, classmate], tanf: {2024: 0}}
+    households:
+      h1: {members: [adult, student], state_code: AR}
+      h2: {members: [neighbor, classmate], state_code: AR}
+  output:
+    snap_countable_resources: [2500, 2750.01]
     meets_snap_asset_test: [true, false]

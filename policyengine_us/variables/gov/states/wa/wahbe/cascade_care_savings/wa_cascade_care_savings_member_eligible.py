@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.selected_marketplace_plan_category import (
     MarketplacePlanCategory,
 )
+from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_credit_barred_by_status import (
+    reported_nonbuyer,
+)
 
 
 def ruled_out_by_plan(person, period, parameters):
@@ -69,7 +72,13 @@ class wa_cascade_care_savings_member_eligible(Variable):
         # ~group_1 makes Groups 1 and 3 structurally mutually exclusive.
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
-        group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
+        group_3 = (
+            undocumented
+            & ~apple_health_expansion
+            & ~apple_health_kids
+            & ~group_1
+            & ~reported_nonbuyer(person, period, parameters)
+        )
         # Group 2: QHP-eligible enrollees outside the federal tax family. The
         # PMPM methodology defines Group 2 as QHP-eligible residents "not
         # eligible for APTC Federal subsidies but eligible for CCS", and

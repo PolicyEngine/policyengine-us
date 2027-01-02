@@ -1,0 +1,342 @@
+# ISBE manual, printed page 68: the income of parents and guardians counts.
+# 2026 guidelines: $33,000 for four, $38,680 for five, $50,040 for seven. The
+# limit is the whole guideline after a birth under 20 and half of it otherwise.
+- name: Both parents are named, so a grown brother's wife is left out
+  period: 2026
+  input:
+    people:
+      father: {age: 44, person_id: 1, is_tax_unit_head: true, employment_income: 20_000}
+      mother: {age: 42, person_id: 2, is_tax_unit_spouse: true, employment_income: 12_000}
+      younger: {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      older: {age: 4, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      brother: {age: 24, person_id: 5, parent_1_id: 1, parent_2_id: 2, is_tax_unit_head: true, self_employment_income: -5_000}
+      wife: {age: 25, person_id: 6, is_tax_unit_spouse: true, employment_income: 22_000}
+      baby: {age: 1, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+    tax_units:
+      parents: {members: [father, mother, younger, older]}
+      couple: {members: [brother, wife, baby]}
+    spm_units:
+      family: {members: [father, mother, younger, older, brother, wife, baby], il_tanf: 0}
+    households:
+      home: {members: [father, mother, younger, older, brother, wife, baby], state_code: IL}
+  # First birth at 42 - 24 = 18. $20,000 + $12,000 = $32,000 <= $50,040.
+  output:
+    il_pfae_countable_income: 32_000
+    il_pfae: [0, 0, 8_500, 8_500, 0, 0, 0]
+
+- name: Both parents are named, so a grandparent's younger wife is left out
+  period: 2026
+  input: &blended
+    people: &blended_people
+      grandfather: {age: 55, person_id: 1, is_tax_unit_head: true, self_employment_income: -18_000}
+      wife: &younger_wife {age: 36, person_id: 2, is_tax_unit_spouse: true, employment_income: 18_000}
+      mother: &mother {age: 30, person_id: 3, parent_1_id: 1, is_tax_unit_head: true, employment_income: 9_000}
+      father: {age: 32, person_id: 4, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: &blended_child {age: 4, person_id: 5, parent_1_id: 3, parent_2_id: 4}
+    tax_units:
+      grandparents: {members: [grandfather, wife]}
+      parents: {members: [mother, father, child]}
+    spm_units:
+      family: {members: [grandfather, wife, mother, father, child], il_tanf: 0}
+    households:
+      home: {members: [grandfather, wife, mother, father, child], state_code: IL}
+  # First birth at 30 - 4 = 26. $9,000 + $8,000 = $17,000 <= $38,680 / 2.
+  output:
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0, 0, 8_500]
+
+- name: A younger wife entered as the guardian counts
+  period: 2026
+  input:
+    <<: *blended
+    people:
+      <<: *blended_people
+      wife: {<<: *younger_wife, il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN}
+  # $17,000 + $18,000 = $35,000 > $19,340.
+  output:
+    il_pfae_countable_income: 35_000
+    il_pfae: [0, 0, 0, 0, 0]
+
+- name: The second named parent lives elsewhere
+  period: 2026
+  input: &home
+    people: &people
+      head: &head {age: 43, person_id: 1, is_tax_unit_head: true, employment_income: 17_000}
+      daughter: &daughter {age: 18, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, employment_income: 15_300}
+      child: &child {age: 4, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      spouse: &spouse {age: 29, person_id: 4, is_tax_unit_spouse: true, employment_income: 20_000}
+    tax_units:
+      joint: &four {members: [head, daughter, child, spouse]}
+    spm_units:
+      family: &unit {<<: *four, il_tanf: 0}
+    households:
+      home: &house {<<: *four, state_code: IL}
+  # The spouse, 29 - 18 = 11 years older than the mother, can't be a third
+  # parent. First birth at 14. $15,300 <= $33,000.
+  output: &eligible
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 8_500, 0]
+
+- name: A grandparent's husband counts the mother as his child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_2_id: 0}
+      spouse: {<<: *spouse, age: 45, own_children_in_household: 1}
+  # The mother names only the head, so she can be the one child. $15,300.
+  output: *eligible
+
+- name: The father's child count can only mean the preschool child
+  period: 2026
+  input: &unlinked_father
+    people: &unlinked_people
+      grandmother: {age: 54, person_id: 1}
+      father: &father {age: 38, person_id: 2, own_children_in_household: 1, employment_income: 41_000}
+      mother: {age: 26, person_id: 3, parent_1_id: 1, parent_2_id: 98, employment_income: 10_000}
+      child: {age: 4, person_id: 4, parent_1_id: 3}
+    tax_units:
+      joint: &family {members: [grandmother, father, mother, child]}
+    spm_units:
+      family: {<<: *family, il_tanf: 0}
+    households:
+      home: {<<: *family, state_code: IL}
+  # Without entered roles the model takes the father, 38 - 26 = 12 years older
+  # than the mother, for the grandmother's husband. The mother names two
+  # parents, so only the preschooler can be his. $10,000 + $41,000 = $51,000.
+  output:
+    il_pfae_countable_income: 51_000
+    il_pfae: [0, 0, 0, 0]
+
+- name: No child count tells the same man from the grandmother's husband
+  period: 2026
+  input:
+    <<: *unlinked_father
+    people:
+      <<: *unlinked_people
+      father: {<<: *father, own_children_in_household: 0}
+  # Only the mother's $10,000 counts, below half of $33,000.
+  output:
+    il_pfae_countable_income: 10_000
+    il_pfae: [0, 0, 0, 8_500]
+
+- name: The father files with the child's grown half-sister
+  period: 2026
+  input:
+    people:
+      father: {age: 54, person_id: 1, employment_income: 41_000}
+      sister: {age: 24, person_id: 2, parent_1_id: 3}
+      mother: {age: 42, person_id: 3, employment_income: 10_000}
+      child: {age: 4, person_id: 4, parent_1_id: 3}
+    tax_units:
+      first: {members: [father, sister]}
+      second: {members: [mother, child]}
+    spm_units:
+      family: {members: [father, sister, mother, child], il_tanf: 0}
+    households:
+      home: {members: [father, sister, mother, child], state_code: IL}
+  # Without entered roles the model takes the two on the first return for a
+  # couple. The child names one parent, so the man of 54, 54 - 42 = 12 years
+  # older than the mother, can be the other one. $10,000 + $41,000 = $51,000.
+  output:
+    il_pfae_countable_income: 51_000
+    il_pfae: [0, 0, 0, 0]
+
+- name: Another home's tax role leaves the grandparents a couple
+  period: 2026
+  input: &two_homes
+    people: &two_homes_people
+      grandfather: &grandfather {age: 45, person_id: 1, self_employment_income: -5_000}
+      wife: &wife {age: 43, person_id: 2, own_children_in_household: 1, employment_income: 20_000}
+      daughter: &plain_daughter {age: 18, person_id: 3, parent_1_id: 1, employment_income: 15_300}
+      child: &plain_child {age: 4, person_id: 4, parent_1_id: 3}
+      neighbor: &neighbor {age: 30, person_id: 5, is_tax_unit_spouse: false, employment_income: 10_000}
+      neighbor_child: &neighbor_child {age: 4, person_id: 6, parent_1_id: 5}
+    tax_units:
+      first: &first {members: [grandfather, wife, daughter, child]}
+      second: &second {members: [neighbor, neighbor_child]}
+    spm_units:
+      first: &first_unit {<<: *first, il_tanf: 0}
+      second: &second_unit {<<: *second, il_tanf: 0}
+    households:
+      first: &first_home {<<: *first, state_code: IL}
+      second: &second_home {<<: *second, state_code: IL}
+  # First family: the mother's $15,300 <= $33,000 after a birth at 14.
+  # Second family: $10,000 <= $21,640 / 2 after a birth at 26.
+  output:
+    il_pfae_countable_income: [15_300, 10_000]
+    il_pfae: [0, 0, 0, 8_500, 0, 8_500]
+
+- name: The two homes in the other order
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      neighbor_child: *neighbor_child
+      grandfather: *grandfather
+      wife: *wife
+      daughter: *plain_daughter
+      child: *plain_child
+    tax_units: {second: *second, first: *first}
+    spm_units: {second: *second_unit, first: *first_unit}
+    households: {second: *second_home, first: *first_home}
+  output:
+    il_pfae_countable_income: [10_000, 15_300]
+    il_pfae: [0, 8_500, 0, 0, 0, 8_500]
+
+- name: The grandparents without another home
+  period: 2026
+  input:
+    people:
+      grandfather: *grandfather
+      wife: *wife
+      daughter: *plain_daughter
+      child: *plain_child
+    tax_units: {first: *first}
+    spm_units: {first: *first_unit}
+    households: {first: *first_home}
+  output:
+    il_pfae_countable_income: 15_300
+    il_pfae: [0, 0, 0, 8_500]
+
+- name: The father's remaining child count can only mean the preschool child
+  period: 2026
+  input:
+    people: &five_people
+      <<: *unlinked_people
+      father: {<<: *father, own_children_in_household: 2}
+      older_child: {age: 7, person_id: 7, parent_1_id: 2}
+    tax_units:
+      joint: &five {members: [grandmother, father, mother, child, older_child]}
+    spm_units:
+      family: &five_unit {<<: *five, il_tanf: 0}
+    households:
+      home: &five_home {<<: *five, state_code: IL}
+  # The seven-year-old already names the father. Only the preschooler can
+  # be his second child. Both parents count, $41,000 + $10,000 = $51,000,
+  # above $38,680 / 2 = $19,340 for five.
+  output:
+    il_pfae_countable_income: 51_000.0000
+    il_pfae: [0, 0, 0, 0, 0]
+
+- name: The father's remaining child count with a neighbor filing separately
+  period: 2026
+  input:
+    people:
+      <<: *five_people
+      neighbor: *neighbor
+      neighbor_child: *neighbor_child
+    tax_units: {joint: *five, second: *second}
+    spm_units: {family: *five_unit, second: *second_unit}
+    households: {home: *five_home, second: *second_home}
+  # The same $51,000 exceeds $19,340. The neighbor's $10,000 is below
+  # $21,640 / 2 = $10,820 for two, so the child gets the $8,500 place.
+  output:
+    il_pfae_countable_income: [51_000.0000, 10_000.0000]
+    il_pfae: [0, 0, 0, 0, 0, 0, 8_500.0000]
+
+- name: The father's remaining child count with the neighbor first
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      neighbor_child: *neighbor_child
+      grandmother: {age: 54, person_id: 1}
+      father: {<<: *father, own_children_in_household: 2}
+      mother: {age: 26, person_id: 3, parent_1_id: 1, parent_2_id: 98, employment_income: 10_000}
+      child: {age: 4, person_id: 4, parent_1_id: 3}
+      older_child: {age: 7, person_id: 7, parent_1_id: 2}
+    tax_units: {second: *second, joint: *five}
+    spm_units: {second: *second_unit, family: *five_unit}
+    households: {second: *second_home, home: *five_home}
+  # Reversing the homes leaves $10,000 below $10,820 and $51,000 above $19,340.
+  output:
+    il_pfae_countable_income: [10_000.0000, 51_000.0000]
+    il_pfae: [0, 8_500.0000, 0, 0, 0, 0, 0]
+
+- name: Two possible children - the father needs both to explain his count
+  period: 2026
+  input: &both_children
+    people: &both_people
+      <<: *unlinked_people
+      father: &both_father {<<: *father, own_children_in_household: 2}
+      older_child: {age: 7, person_id: 7, parent_1_id: 3}
+    tax_units: {joint: *five}
+    spm_units: {family: *five_unit}
+    households: {home: *five_home}
+  # Both children name only the mother. Only one is outside preschool age.
+  # Both parents count under ISBE p. 68. $41,000 + $10,000 = $51,000
+  # exceeds $38,680 / 2 = $19,340 and the full $38,680 after a birth at 19.
+  output:
+    il_pfae_countable_income: 51_000.0000
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0, 0]
+
+- name: Two possible children - the higher wage father also counts
+  period: 2026
+  input:
+    <<: *both_children
+    people:
+      <<: *both_people
+      father: {<<: *both_father, employment_income: 44_735}
+      mother: {age: 26, person_id: 3, parent_1_id: 1, parent_2_id: 98, employment_income: 6_993}
+  # $44,735 + $6,993 = $51,728 exceeds both $19,340 and $38,680.
+  output:
+    il_pfae_countable_income: 51_728.0000
+    il_pfae: [0, 0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0, 0]
+
+- name: Two possible children - the grandmother's husband counts the mother and her brother
+  period: 2026
+  input: &step_home
+    people: &step_people
+      grandma: {age: 54, person_id: 11}
+      husband: &husband {age: 52, person_id: 12, own_children_in_household: 2, employment_income: 41_000}
+      daughter: {age: 26, person_id: 13, parent_1_id: 11, employment_income: 10_000}
+      preschooler: {age: 4, person_id: 14, parent_1_id: 13}
+      brother: {age: 22, person_id: 17, parent_1_id: 11}
+    tax_units: {joint: &stepfamily {members: [grandma, husband, daughter, preschooler, brother]}}
+    spm_units: {family: &step_unit {<<: *stepfamily, il_tanf: 0}}
+    households: {home: &step_house {<<: *stepfamily, state_code: IL}}
+  # Two grown children explain his count. Only the mother's $10,000 counts,
+  # below $19,340 for a full-day ($8,500) or half-day ($3,900) place.
+  output: &step_result
+    il_pfae_countable_income: 10_000.0000
+    il_pfae: [0, 0, 0, 8_500.0000, 0]
+    il_pfa: [0, 0, 0, 3_900.0000, 0]
+
+- name: Two possible children - one child is fewer than the two grown children
+  period: 2026
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      husband: {<<: *husband, own_children_in_household: 1}
+  # Either grown child can explain one. The same $10,000 is below $19,340.
+  output: *step_result
+
+- name: Two possible children - the father and the unrelated stepfamily
+  period: 2026
+  input:
+    # PyYAML inserts the last mapping in a merge list first.
+    people: {<<: [*step_people, *both_people]}
+    tax_units: {joint: *five, other: *stepfamily}
+    spm_units: {family: *five_unit, other: *step_unit}
+    households: {home: *five_home, other: *step_house}
+  # $51,000 exceeds $19,340. Only the second home's $10,000 qualifies.
+  output:
+    il_pfae_countable_income: [51_000.0000, 10_000.0000]
+    il_pfae: [0, 0, 0, 0, 0, 0, 0, 0, 8_500.0000, 0]
+
+- name: Two possible children - the unrelated stepfamily first
+  period: 2026
+  input:
+    people: {<<: [*both_people, *step_people]}
+    tax_units: {other: *stepfamily, joint: *five}
+    spm_units: {other: *step_unit, family: *five_unit}
+    households: {other: *step_house, home: *five_home}
+  # $10,000 qualifies in the first home. $51,000 still exceeds $19,340.
+  output:
+    il_pfae_countable_income: [10_000.0000, 51_000.0000]
+    il_pfae: [0, 0, 0, 8_500.0000, 0, 0, 0, 0, 0, 0]

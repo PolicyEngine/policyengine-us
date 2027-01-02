@@ -93,7 +93,19 @@ def de_poc_amounts(spm_unit, period, parameters):
     balance = max_(total_cents - assigned, 0)
     has_hours = spm_unit.any(attending)
     if full_rate:
-        missing = where(spm_unit.project(has_hours), attending, missing)
+        # A reported share fills in missing hours. Positive hours already
+        # establish attendance, and a reported zero rules out this inference.
+        sharer = (
+            reported(person, "shares_childcare_bill", year)
+            & person("shares_childcare_bill", year)
+            & ~(
+                reported(person, "childcare_hours_per_day", year)
+                | reported(person, "childcare_hours_per_week", year)
+            )
+        )
+        missing = where(
+            spm_unit.project(has_hours), missing & (attending | sharer), missing
+        )
     count = spm_unit.sum(missing)
     paid_missing = paid & missing
     share = balance * spm_unit.sum(paid_missing) / max_(count, 1)

@@ -9,7 +9,10 @@ class ar_tea_has_other_family(Variable):
     entity = SPMUnit
     label = "Two Arkansas TEA families live in this SPM unit"
     documentation = (
-        "The entries show two children who can get TEA and belong to separate families: "
+        "Enter true for the year if two separate TEA families share the home. "
+        "For two steady grants, enter their combined annual cash aid as tanf "
+        "so SNAP counts both. The model calculates only one grant. "
+        "Without an entry, two eligible children can show separate families: "
         "their ids name other parents, or their parents in the home aren't the same. "
         "The state gives each family its own grant, and the model has one unit. So one "
         "family's income would end the other's grant. The rules that find a second "

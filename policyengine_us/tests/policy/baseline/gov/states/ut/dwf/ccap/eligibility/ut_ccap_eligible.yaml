@@ -200,3 +200,57 @@
     # care disqualifies the family (R986-700-707), so the boundary stays
     # eligible.
     ut_ccap_eligible: true
+
+- name: Child charge only, single parent with a three-year-old in full-time care.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 34}, own_children_in_household: {2026: 1}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 9_600}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # 36,000 / 12 - 100 - 100 = 2,800. Table 4, size 2, group 4: $74.
+    # R986-700-707(3) and -713: 74 <= 9,600 / 12, min(800, 900) - 74 = 726.
+    ut_ccap_eligible: true
+    ut_ccap: 726.0000
+
+- name: Child charge only, beside a family whose positive bill is below its copay.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 34}, own_children_in_household: {2026: 1}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 9_600}}
+      neighbor: {age: {2026: 30}, own_children_in_household: {2026: 1}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      other_child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 876}}
+    spm_units:
+      unit: {members: [parent, child]}
+      other: {members: [neighbor, other_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 876}}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+      nearby: {members: [neighbor, other_child], state_code: {2026: UT}}
+  output:
+    # 800 - 74 = 726. The neighbor's 876 / 12 = 73 < 74, counted only once.
+    ut_ccap_eligible: [true, false]
+    ut_ccap: [726.0000, 0.0000]
+
+- name: Child charge only, after a family whose positive bill is below its copay.
+  period: 2026-10
+  input:
+    people:
+      neighbor: {age: {2026: 30}, own_children_in_household: {2026: 1}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      other_child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 876}}
+      parent: {age: {2026: 34}, own_children_in_household: {2026: 1}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 9_600}}
+    spm_units:
+      other: {members: [neighbor, other_child], spm_unit_pre_subsidy_childcare_expenses: {2026: 876}}
+      unit: {members: [parent, child]}
+    households:
+      nearby: {members: [neighbor, other_child], state_code: {2026: UT}}
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    # 876 / 12 = 73 < 74. The second family still receives 9,600 / 12 - 74.
+    ut_ccap_eligible: [false, true]
+    ut_ccap: [0.0000, 726.0000]

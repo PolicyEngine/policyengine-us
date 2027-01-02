@@ -1,0 +1,330 @@
+# MCL 206.30(1)(p) and the 2025 MI-1040 booklet, p. 17, worksheet line 3:
+# the limit falls by every retirement deduction on Schedule 1 line 27,
+# pensions and qualifying withdrawals alike. Line 7 counts only income
+# included in AGI, so losses net against fund distributions first
+# (Schedule D line 13) and then reach at most $3,000 of other income.
+
+- name: A pension total beside a larger IRA withdrawal leaves the lawful tax
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: MI
+    age: 80
+    employment_income: 50_000
+    qualified_dividend_income: 20_000
+    taxable_pension_income: 4_000
+    taxable_ira_distributions: 8_000
+  output:
+    # Lines 27 and 28 together are 4,000 + 8,000 + (13,712 - 12,000) = 13,712.
+    # (82,000 - 13,712 - 5,400) x 4.05%
+    mi_income_tax_before_non_refundable_credits: 2_546.96
+
+- name: A pension entered by its parts counts once
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    qualified_dividend_income: 20_000
+    taxable_public_pension_income: 3_000
+    taxable_private_pension_income: 4_000
+  output:
+    # min(14,688 - 3,000 - 4,000, 20,000)
+    mi_interest_dividends_capital_gains_deduction: 7_688.0000
+
+- name: A pension entered as a total and by its parts counts once
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    qualified_dividend_income: 20_000
+    taxable_pension_income: 7_000
+    taxable_public_pension_income: 3_000
+    taxable_private_pension_income: 4_000
+  output:
+    # min(14,688 - 7,000, 20,000)
+    mi_interest_dividends_capital_gains_deduction: 7_688.0000
+
+- name: A pension total in one home leaves a private pension and an IRA in the next
+  period: 2023
+  input:
+    people:
+      parts: &parts
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 20_000
+        taxable_private_pension_income: 4_000
+        taxable_ira_distributions: 8_000
+      total: &total
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 20_000
+        taxable_pension_income: 12_000
+    tax_units:
+      parts: &parts_return {members: [parts], filing_status: SINGLE}
+      total: &total_return {members: [total], filing_status: SINGLE}
+    households:
+      parts: &parts_home {members: [parts], state_code: MI}
+      total: &total_home {members: [total], state_code: MI}
+  output:
+    # 13,712 - 4,000 - 8,000 and 13,712 - 12,000
+    mi_interest_dividends_capital_gains_deduction: [1_712.0000, 1_712.0000]
+
+- name: A private pension and an IRA count after a home with a pension total
+  period: 2023
+  input:
+    people:
+      total: *total
+      parts: *parts
+    tax_units:
+      total: *total_return
+      parts: *parts_return
+    households:
+      total: *total_home
+      parts: *parts_home
+  output:
+    # 13,712 - 12,000 and 13,712 - 4,000 - 8,000
+    mi_interest_dividends_capital_gains_deduction: [1_712.0000, 1_712.0000]
+
+- name: A disabled spouse of 50 takes the IRA deduction off the joint limit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+        non_sch_d_capital_gains: 30_000
+      spouse:
+        age: 50
+        is_disabled: true
+        is_tax_unit_spouse: true
+        taxable_ira_distributions: 10_000
+    tax_unit:
+      members: [head, spouse]
+      filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # MCL 206.30(8)(a)(ii): min(29,376 - 10,000, 30,000)
+    mi_interest_dividends_capital_gains_deduction: 19_376.0000
+
+- name: A loss above the distributions reaches three thousand dollars of dividends
+  period: 2023
+  input: &fund_loss
+    state_code: MI
+    age: 80
+    employment_income: 50_000
+    qualified_dividend_income: 10_000
+    non_sch_d_capital_gains: 4_000
+    long_term_capital_gains: -12_000
+  output:
+    # 50,000 + 10,000 - 3,000
+    adjusted_gross_income: 57_000
+    # 10,000 + 4,000 - 4,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 7_000.0000
+
+- name: A loss below the distributions comes off once
+  period: 2023
+  input:
+    <<: *fund_loss
+    long_term_capital_gains: -1_500
+  output:
+    # 10,000 + 4,000 - 1,500
+    mi_interest_dividends_capital_gains_deduction: 12_500.0000
+
+- name: Losses one cent below, at and above distributions plus the federal allowance
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [80, 80, 80]
+    qualified_dividend_income: [5_000, 5_000, 5_000]
+    non_sch_d_capital_gains: [4_000, 4_000, 4_000]
+    long_term_capital_gains: [-6_999.99, -7_000, -7_000.01]
+  output:
+    # 5,000 + 4,000 - min(loss, 4,000 + 3,000)
+    mi_interest_dividends_capital_gains_deduction: [2_000.0100, 2_000.0000, 2_000.0000]
+
+- name: One spouse's loss nets against the other's distributions first
+  period: 2023
+  input:
+    people:
+      head:
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 5_000
+        non_sch_d_capital_gains: 4_000
+      spouse:
+        age: 80
+        is_tax_unit_spouse: true
+        long_term_capital_gains: -10_000
+    tax_unit:
+      members: [head, spouse]
+      filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # 5,000 + 4,000 - 4,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A repeal of the loss deduction leaves dividends and distributions whole
+  period: 2025
+  input:
+    gov.irs.ald.deductions: []
+    state_code: MI
+    age: 80
+    qualified_dividend_income: 5_000
+    non_sch_d_capital_gains: 4_000
+    long_term_capital_gains: -2_000
+  output:
+    # 5,000 + 4,000, no loss taken off
+    mi_interest_dividends_capital_gains_deduction: 9_000.0000
+
+- name: An unrelated nonfiler's distributions stay off the senior's return
+  period: 2023
+  input:
+    people:
+      senior: {age: 83, is_tax_unit_head: true, qualified_dividend_income: 5_000}
+      partner:
+        age: 42
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        non_sch_d_capital_gains: 4_000
+      child: {age: 9, is_tax_unit_dependent: true}
+    marital_units:
+      senior: {members: [senior]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      family:
+        members: [senior, partner, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      shared: {members: [senior, partner, child], state_code: MI}
+  output:
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A loss total as large as the distributions leaves no deduction
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    employment_income: 50_000
+    non_sch_d_capital_gains: 4_000
+    capital_losses: 4_000
+  output:
+    # Schedule D lines 13 and 16: 4,000 - 4,000
+    adjusted_gross_income: 50_000
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A loss total one cent below, at and above the distributions
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MI, MI, MI]
+    age: [80, 80, 80]
+    qualified_dividend_income: [5_000, 5_000, 5_000]
+    non_sch_d_capital_gains: [4_000, 4_000, 4_000]
+    capital_losses: [3_999.99, 4_000, 4_000.01]
+  output:
+    # 5,000 + 4,000 - min(loss, 4,000)
+    mi_interest_dividends_capital_gains_deduction: [5_000.0100, 5_000.0000, 5_000.0000]
+
+- name: A loss total above the distributions leaves the dividends as they are without distributions
+  period: 2023
+  input: &loss_total
+    state_code: MI
+    age: 80
+    employment_income: 50_000
+    qualified_dividend_income: 5_000
+    non_sch_d_capital_gains: 4_000
+    capital_losses: 10_000
+  output:
+    # 5,000 + 4,000 - 4,000
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A loss total beside a gain and distributions comes off once
+  period: 2023
+  input:
+    <<: *loss_total
+    qualified_dividend_income: 0
+    long_term_capital_gains: 6_000
+    capital_losses: 3_000
+  output:
+    # 6,000 + 4,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 7_000.0000
+
+- name: The part of a loss total already in gains comes off once
+  period: 2023
+  input:
+    <<: *loss_total
+    long_term_capital_gains: -2_000
+  output:
+    # 5,000 - 2,000 as without distributions, whose 4,000 the rest of the loss takes
+    mi_interest_dividends_capital_gains_deduction: 3_000.0000
+
+- name: One spouse's loss total nets against the other's distributions
+  period: 2023
+  input:
+    people:
+      head:
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 5_000
+        non_sch_d_capital_gains: 4_000
+      spouse:
+        age: 80
+        is_tax_unit_spouse: true
+        capital_losses: 3_000
+    tax_unit:
+      members: [head, spouse]
+      filing_status: JOINT
+    household:
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # 5,000 + 4,000 - 3,000
+    mi_interest_dividends_capital_gains_deduction: 6_000.0000
+
+- name: A loss total in one home leaves the next home's distributions whole
+  period: 2025
+  input:
+    people:
+      loss: &loss_senior
+        age: 85
+        is_tax_unit_head: true
+        non_sch_d_capital_gains: 4_000
+        capital_losses: 4_000
+      funds: &funds_senior
+        age: 85
+        is_tax_unit_head: true
+        non_sch_d_capital_gains: 4_000
+    tax_units:
+      loss: &loss_return {members: [loss], filing_status: SINGLE}
+      funds: &funds_return {members: [funds], filing_status: SINGLE}
+    households:
+      loss: &loss_home {members: [loss], state_code: MI}
+      funds: &funds_home {members: [funds], state_code: MI}
+  output:
+    # 4,000 - 4,000 and 4,000
+    mi_interest_dividends_capital_gains_deduction: [0.0000, 4_000.0000]
+
+- name: Distributions stay whole after a home with a loss total
+  period: 2025
+  input:
+    people:
+      funds: *funds_senior
+      loss: *loss_senior
+    tax_units:
+      funds: *funds_return
+      loss: *loss_return
+    households:
+      funds: *funds_home
+      loss: *loss_home
+  output:
+    # 4,000 and 4,000 - 4,000
+    mi_interest_dividends_capital_gains_deduction: [4_000.0000, 0.0000]

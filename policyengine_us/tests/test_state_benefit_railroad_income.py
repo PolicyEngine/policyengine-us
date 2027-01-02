@@ -462,9 +462,9 @@ ME_TANF = (
     "PolicyEngine/policyengine-us#11287 tracks it."
 )
 LA_GENERAL_RELIEF = (
-    "GR 44-101 exempts the income of people who receive public assistance and "
-    "counts a non-aided spouse's income only above the spouse's needs. Railroad "
-    "benefits wait for both. PolicyEngine/policyengine-us#11287 tracks it."
+    "income_sources.yaml retains the original sources for the whole home. "
+    "Under GR 44-101, other_income_sources.yaml beside it counts the "
+    "claimant's railroad benefits."
 )
 NH_CCAP = (
     "He-C 6910.06(c)(1) leaves out a grandparent's income. Railroad benefits wait "
@@ -510,8 +510,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "il/hfs/fpp/il_fpp_income_level.py": (
         "MR 22.28 applies MAGI budgeting, and IRC 86(d)(1)(B) and (d)(4) count "
         "only the Social Security-equivalent share of tier 1, which has no input "
-        "on main. The formula divides medicaid_magi_person's Social Security "
-        "between spouses, so it has that variable's gap in FEDERAL_GAPS."
+        "on main. The formula replaces the Social Security allocation in "
+        "medicaid_magi_person with the applicant's own benefits, so it "
+        "shares that variable's gap in FEDERAL_GAPS."
     ),
     _STATES + "in/fssa/ccdf/income/sources.yaml": UNRESOLVED,
     _STATES + "ma/dta/tcap/gross_income/unearned.yaml": SSI_RECEIPT,
@@ -871,6 +872,12 @@ FEDERAL_GAPS = {
     # Florida reads the list itself to round each source's monthly average.
     "gov.hhs.tanf.cash.income.sources.unearned": "TANF baseline list: Florida TCA",
     "gov.usda.snap.income.sources.unearned": "SNAP unearned list: Nebraska LIHEAP",
+    # SNAP's savings test asks whether a student gets a disability benefit. The list
+    # gov.usda.disabled_programs omits the railroad disability annuity that
+    # 7 CFR 271.2 names.
+    "is_snap_eligible_before_allotment_requirement": (
+        "SNAP eligibility before the allotment: Texas CEAP asks who gets SNAP"
+    ),
     # Under IRC 86(d)(1)(B) and (d)(4), taxpayers treat the Social Security-equivalent
     # share of tier 1 as a Social Security benefit and include its taxable part in
     # gross income. On main, the list names taxable_social_security and omits
@@ -895,6 +902,10 @@ FEDERAL_GAPS = {
     "adjusted_gross_income_person": "Person AGI: IL FPP, IL BAP",
     "medicaid_adjusted_gross_income_person": "Medicaid AGI: IL FPP",
     "charitable_contributions_ald": "Charitable deduction: CA CVRP normal rebate",
+    # For losses after 2017 the deduction can't exceed a share of taxable income,
+    # which counts taxable Social Security and omits the railroad amount.
+    "net_operating_loss_deduction": "Loss carried into the year: IL SCRETD",
+    "net_operating_loss_deduction_person": "A person's share of that loss: IL BAP",
     "tax_unit_is_filer": "Filing requirement: NM premium help",
     "medicaid_person_is_required_to_file": (
         "A person's filing requirement: GA PeachCare premiums"
@@ -992,6 +1003,9 @@ FEDERAL_GAPS = {
     ),
     # The category reads the work requirement, which reads Medicare eligibility.
     "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
+    "is_medicaid_ineligible_due_to_work_requirement": (
+        "Medicaid work requirement: Colorado OmniSalud"
+    ),
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",
