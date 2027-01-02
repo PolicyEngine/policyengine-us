@@ -16,8 +16,12 @@ def _is_supplied(simulation, name, period):
     ``_user_input_keys`` by variable, branch and period. Neither lists a value
     that a formula calculated.
     """
-    if name in simulation.input_variables:
-        return True
+    return name in simulation.input_variables or _set_after_construction(
+        simulation, name, period
+    )
+
+
+def _set_after_construction(simulation, name, period):
     keys = getattr(simulation, "_user_input_keys", None) or ()
     branches = set(simulation._get_visible_branch_names())
     return any(
@@ -84,10 +88,13 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
         generated_desired = desired_traditional + desired_roth
         available = own_limit
     else:
-        own = reported(person, "roth_ira_contributions", period)
-        # An array set after construction covers everybody. If the household
-        # was built with somebody's entry, a $0 set later still reads as blank.
-        blank = own.any() & ~own & (supplied_roth == 0)
+        # A later array supplies every person's amount, including explicit
+        # zeros. Only construction-time entries can leave someone blank.
+        if _set_after_construction(person.simulation, "roth_ira_contributions", period):
+            blank = False
+        else:
+            own = reported(person, "roth_ira_contributions", period)
+            blank = own.any() & ~own & (supplied_roth == 0)
         generated_desired = desired_traditional + desired_roth * blank
         available = max_(own_limit - max_(supplied_roth, 0), 0)
     denominator = where(generated_desired > 0, generated_desired, 1)
