@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant impo
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -37,11 +40,13 @@ class co_ccap_child_activity_eligible(Variable):
         "months were worked. Care also continues between a seasonal worker's "
         "seasons and through at least 13 weeks of job search (8 CCR 1403-1 "
         "3.111(G)(3)(a), 3.112(C)(1)). The county verifies earnings against "
-        "hours. The model takes yearly earnings as work if hours or "
-        "weeks_worked aren't entered, or if a person has both a job and a "
-        "business, because one figure for weekly hours doesn't say how they "
-        "divide. Enter weeks_worked, or the hours and pay of each kind of "
-        "work for the month, to test the minimum wage. "
+        "hours. For a job and a business, enter co_ccap_work_hours, "
+        "co_ccap_work_wages, co_ccap_business_hours and co_ccap_business_profit "
+        "each month to test each activity separately. With only combined "
+        "hours and partnership profit but no separate self-employment earnings, "
+        "the model compares wages with the minimum for all reported hours. "
+        "If hours or weeks are missing or annual earnings show both wages "
+        "and self-employment, the model accepts positive earnings as work. "
         "A partner's profit without partnership_self_employment_net_earnings "
         "shows work only if weekly hours are entered and the person has no job. "
         "With both entries the larger one is the pay. "
@@ -183,7 +188,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     home = person.household.members_entity_id
     row = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
-    age = person("age_in_month", period)
+    age = each_age_in_month(person, period)
     # Without tax units Core puts every household on one return. Its two
     # inferred filers can both live elsewhere. Infer the adults separately
     # in each home in that case, respecting any supplied tax roles.
@@ -193,6 +198,10 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     has_filer = np.zeros(person.count, dtype=bool)
     filer_active = np.zeros_like(has_filer)
     filer_blocking = np.zeros_like(has_filer)
+    other_blocker = np.zeros_like(has_filer)
+    own = person("own_children_in_household", year)
+    rest = own - linked_child_count(person, year)
+    all_named = (own > 0) & (rest == 0)
     teen_count = np.zeros(person.count, dtype=int)
     teen_active = np.zeros_like(has_filer)
     for member in group_member_indices(person.tax_unit):
@@ -207,6 +216,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         has_filer |= claims
         filer_active |= claims & active[member]
         filer_blocking |= claims & blocking[member]
+        other_blocker |= claims & blocking[member] & ~all_named[member]
         teen_count += teen
         teen_active |= teen & active[member]
 
@@ -228,7 +238,6 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     # An own-child count shows a parent if it covers everyone in the home who
     # could be that person's child. It can only add a caretaker's activity. It
     # never asks anyone for one who isn't asked without it.
-    rest = person("own_children_in_household", year) - linked_child_count(person, year)
     possible = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.household):
         possible += (
@@ -240,14 +249,19 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     counted = (rest > 0) & (rest >= possible)
     # Others on the child's return then don't matter, unless they report a
     # child of their own or an entry makes them the counted parent's spouse.
-    asked = (rest > 0) | (person.marital_unit.any(counted) & ~inferred)
+    counted_spouse = person.marital_unit.any(counted) & ~inferred
+    # Under 3.111(D)(1)(c), a spouse cannot supply activity through a
+    # counted parent who can provide care. Keep the parent's own activity
+    # and any activity established independently by a parent ID.
+    blocked_spouse = person.marital_unit.any(counted & blocking) & ~counted
+    asked = (rest > 0) | counted_spouse
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     tax_unit = person.tax_unit.members_entity_id
     counted_active = np.zeros_like(has_filer)
     held = np.zeros_like(has_filer)
-    # If everybody on the child's return is excused or absent, a counted
-    # parent who files apart can supply the activity.
-    excused_return = has_filer & ~filer_active & ~filer_blocking
+    # A counted parent filing apart can also supply activity when the
+    # inactive claimant's entire count identifies other children.
+    excused_return = has_filer & ~filer_active & ~other_blocker
     for member in group_member_indices(person.household):
         spouse = (
             sole_parent
@@ -259,9 +273,9 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         )
         linked_active |= spouse & active[member]
         linked_blocking |= spouse & blocking[member]
-        reports = open_slot & (member >= 0) & counted[member]
+        reports = open_slot & (member >= 0) & (counted | counted_spouse)[member]
         reports &= active[member] & (age[member] >= age + PARENT_AGE_GAP)
-        linked_active |= reports
+        linked_active |= reports & ~blocked_spouse[member]
         same_return = tax_unit[member] == tax_unit
         counted_active |= reports & (same_return | excused_return)
         held |= (member >= 0) & asked[member] & blocking[member]

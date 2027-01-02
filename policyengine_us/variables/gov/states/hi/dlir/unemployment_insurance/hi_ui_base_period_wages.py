@@ -19,8 +19,11 @@ class hi_ui_base_period_wages(Variable):
       with one exception: on a claim based on federal civilian or military
       service, include the service assigned to Hawaii (5 U.S.C. §§ 8502(b) and
       8521). hi_ui says which military amount to enter.
-    - For a claim that continues past January 1, enter the same amount again
-      for the new year. Left out, it grows with incomes.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes. For a
+      53-week claim that runs past two New Years, enter it for the second
+      year too.
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate it through the

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     entered_for,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class mi_ccap_eligible_child(Variable):
@@ -18,7 +21,7 @@ class mi_ccap_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.ccap.eligibility
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         # BEM 703 pp.1-2: a child under 13 is eligible; a child 13 to under 18
         # is eligible if they require constant care due to a physical, mental
         # or psychological condition (is_disabled proxy) or "supervision has
@@ -57,15 +60,23 @@ class mi_ccap_eligible_child(Variable):
         graduating_student = (
             high_school_student & full_time_student & (enrolled | ~part_time)
         )
+        # BEM 703 p. 2 protects a child turning 13 during certification.
+        # Enrollment is reported for the unit. With multiple dependent
+        # children we cannot tell whose certification is continuing.
+        is_dependent = person("is_tax_unit_dependent", period.this_year)
+        only_child = (
+            person.spm_unit.sum(is_dependent & (age < p.student_age_limit)) == 1
+        )
+        continuing = enrolled & only_child & (age < p.child_age_limit + 1)
         age_eligible = (
             (age < p.child_age_limit)
+            | continuing
             | (extended_status & (age < p.disabled_child_age_limit))
             | (extended_status & graduating_student & (age < p.student_age_limit))
         )
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year
         )
-        is_dependent = person("is_tax_unit_dependent", period.this_year)
         eligible = age_eligible & immigration_eligible & is_dependent
         if p.child_specific_payments:
             in_care = person("mi_ccap_child_in_care", period)

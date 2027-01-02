@@ -3,7 +3,9 @@
 from policyengine_us.model_api import *
 
 
-def support_paid_from_income(person, period, unearned, earned, deducted=True):
+def support_paid_from_income(
+    person, period, unearned, earned, deducted=True, *, include_verified_alimony=False
+):
     """Split the support each person pays in a month by the income it uses.
 
     20 CFR 416.1161(a)(10) leaves out a parent's "income used to comply with
@@ -14,11 +16,18 @@ def support_paid_from_income(person, period, unearned, earned, deducted=True):
 
     child_support_expense holds legally mandated payments. `deducted` is
     False for the people whose program doesn't take them off.
-    NOTE: alimony_expense isn't read. It can hold payments under a private
-    agreement, which this rule doesn't leave out.
+    New Hampshire's verification identifies court orders under He-W
+    606.74 and 652.03(f). A private agreement alone does not qualify.
     """
     # An annual expense read for a month comes back as a twelfth of the year.
-    support = deducted * max_(0, person("child_support_expense", period))
+    support = max_(0, person("child_support_expense", period))
+    if include_verified_alimony and period.start >= (2012, 5, 1):
+        year = period.this_year
+        verified = person("nh_ssp_alimony_is_verified", year) & (
+            person.household("state_code", year) == StateCode.NH
+        )
+        support = support + verified * max_(0, person("alimony_expense", period))
+    support = deducted * support
     from_unearned = min_(support, max_(0, unearned))
     from_earned = min_(support - from_unearned, max_(0, earned))
     return from_unearned, from_earned

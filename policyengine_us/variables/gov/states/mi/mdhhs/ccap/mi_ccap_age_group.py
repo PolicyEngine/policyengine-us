@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class MICCAPAgeGroup(Enum):
@@ -23,5 +26,5 @@ class mi_ccap_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mi.mdhhs.ccap.age_group
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         return p.thresholds.calc(age)

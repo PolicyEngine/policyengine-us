@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.de.dol.unemployment_insurance._weekly_benefit_amount import (
     weekly_benefit_amount,
 )
@@ -27,8 +28,8 @@ class de_ui_weekly_benefit_amount_with_all_wages(Variable):
 
     def formula(person, period, parameters):
         return weekly_benefit_amount(
-            person("de_ui_high_quarter_wages", period),
-            person("de_ui_second_high_quarter_wages", period),
+            claim_wages(person)("de_ui_high_quarter_wages", period),
+            claim_wages(person)("de_ui_second_high_quarter_wages", period),
             person,
             period,
             parameters,

@@ -27,7 +27,8 @@ def income_limit(spm_unit, period, parameters):
         year = period.this_year
         group = spm_unit.household("state_group_str", year)
         guideline = fpg(size, group, year, parameters)
-        return guideline * p.continuing_fpg_rate / MONTHS_IN_YEAR
+        # Keep the annual limit intact when a twelfth has fractional cents.
+        return guideline * p.continuing_fpg_rate
     # Former section 8(1)(a)-(b) used last year's guideline only for
     # initial determinations from January through June 2022.
     if not p.initial_fpg_rate:

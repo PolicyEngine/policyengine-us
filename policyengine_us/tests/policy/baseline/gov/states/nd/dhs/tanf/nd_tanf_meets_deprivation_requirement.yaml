@@ -270,9 +270,9 @@
     # The baby's father is absent, so the mother and baby can have a case of their own
     # (400-19-45-25-05, note 1). Her brother is left out.
     nd_tanf_is_left_out_child: [false, false, false, false, true]
-    # The model counts her parents as caretakers: $1,175. By law the two children get
-    # $536 less the part of her parents' income that counts.
-    nd_tanf: 1_175
+    # With no income, two children and no adult caretaker get the full
+    # $536 standard (400-19-110-05).
+    nd_tanf: 536
 
 - name: An only child on SSI also has to be deprived.
   period: 2026-04

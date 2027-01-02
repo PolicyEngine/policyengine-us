@@ -1,0 +1,115 @@
+- name: Kentucky loss from 2023 reduces single filer income tax
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ky_net_operating_loss_carryforward_after_2017: 10_000
+  output:
+    ky_net_operating_loss_deduction_indiv: 10_000.0000
+    ky_net_operating_loss_deduction_joint: 10_000.0000
+    # (50,000 - 3,270 - 10,000) * 4%
+    ky_income_tax: 1_469.2000
+
+- name: Schedule KNOL applies older losses before the percentage limit
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ky_net_operating_loss_carryforward_before_2018: 6_730
+    ky_net_operating_loss_carryforward_after_2017: 40_000
+  output:
+    # 6,730 + (46,730 - 6,730) * 80% leaves 8,000 taxable.
+    ky_net_operating_loss_deduction_indiv: 38_730.0000
+    ky_net_operating_loss_deduction_joint: 38_730.0000
+    ky_income_tax: 320.0000
+
+# Schedule KNOL line 6 = (50,000 - 3,270) * 80% = 37,384.
+- name: Kentucky newer loss one cent below the limit
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ky_net_operating_loss_carryforward_after_2017: 37_383.99
+  output:
+    ky_net_operating_loss_deduction_indiv: 37_383.9900
+    ky_net_operating_loss_deduction_joint: 37_383.9900
+
+- name: Kentucky newer loss at the limit
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ky_net_operating_loss_carryforward_after_2017: 37_384
+  output:
+    ky_net_operating_loss_deduction_indiv: 37_384.0000
+    ky_net_operating_loss_deduction_joint: 37_384.0000
+
+- name: Kentucky newer loss one cent above the limit
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ky_net_operating_loss_carryforward_after_2017: 37_384.01
+  output:
+    ky_net_operating_loss_deduction_indiv: 37_384.0000
+    ky_net_operating_loss_deduction_joint: 37_384.0000
+
+- name: Kentucky spouse uses only their own income on a combined separate return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 60_000
+      spouse:
+        age: 40
+        employment_income: 40_000
+        ky_net_operating_loss_carryforward_after_2017: 30_000
+    tax_units:
+      couple:
+        members: [head, spouse]
+    households:
+      home:
+        members: [head, spouse]
+        state_code: KY
+  output:
+    # Separate limit = (40,000 - 3,270) * 80%. Joint limit = 96,730 * 80%.
+    ky_net_operating_loss_deduction_indiv: [0.0000, 29_384.0000]
+    ky_net_operating_loss_deduction_joint: [30_000.0000, 0.0000]
+    ky_taxable_income_indiv: [56_730.0000, 7_346.0000]
+    ky_taxable_income_joint: [66_730.0000, 0.0000]
+    ky_income_tax_before_refundable_credits_if_separate: 2_563.0400
+    ky_income_tax_before_refundable_credits_if_joint: 2_669.2000
+
+- name: Kentucky family size credit uses each path's loss on the Kentucky side
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    adjusted_gross_income: 12_000
+    ky_federal_agi: 12_000
+    ky_agi: 22_000
+    ky_net_operating_loss_carryforward_after_2017: 5_000
+  output:
+    # Both paths compare federal 12,000 to Kentucky 22,000 - 5,000.
+    ky_modified_agi_if_separate: 17_000.0000
+    ky_modified_agi_if_joint: 17_000.0000
+
+- name: A Georgia balance and negative Kentucky entries do not reduce Kentucky tax
+  period: 2025
+  input:
+    state_code: KY
+    age: 40
+    employment_income: 50_000
+    ga_net_operating_loss_carryforward_after_2017: 10_000
+    ky_net_operating_loss_carryforward_before_2018: -1_000
+    ky_net_operating_loss_carryforward_after_2017: -500
+  output:
+    ky_net_operating_loss_deduction_indiv: 0.0000
+    ky_net_operating_loss_deduction_joint: 0.0000
+    ky_income_tax: 1_869.2000

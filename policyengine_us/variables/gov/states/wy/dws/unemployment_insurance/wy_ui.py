@@ -26,7 +26,12 @@ class wy_ui(Variable):
     July 1, 2023, in any period that reaches those dates, reads the July 2,
     2023 amounts. For a continuing claim enter the negative start day,
     benefits already paid (including zero), and only the eligible weeks
-    remaining in this period. A missing balance retains the annual estimate.
+    remaining in this period. Without the benefits already paid, the claim gets
+    its whole maximum benefit.
+    Leave wy_ui_high_quarter_wages and wy_ui_base_period_wages out for the new
+    year, for everyone, or enter the same amounts for all. With the negative
+    start day the model keeps last year's. Without it they grow with incomes,
+    as for a new claim.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,

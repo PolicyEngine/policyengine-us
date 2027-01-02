@@ -64,17 +64,17 @@ class ri_ui(Variable):
       service, because federal law pays them on the state's own terms (5 U.S.C.
       §§ 8502(b) and 8521(b)). That is the model's reading. Whether a year
       counts if its benefits were later repaid is not settled.
-    - Amount: $1,200 in 2025, $1,280 in 2026 and $1,360 from 2027, which is 80
-      times the general minimum hourly wage in § 28-12-3. Chapter 12 also sets
-      lower rates for some workers and does not say which rate this test means.
-      The model reads it as the general one, as the state's FAQ does. Nor does
-      the law say which date's wage applies.
+    - Amount: $1,120 in 2024, $1,200 in 2025, $1,280 in 2026 and $1,360 from
+      2027, which is 80 times the general minimum hourly wage in § 28-12-3.
+      Chapter 12 also sets lower rates for some workers and does not say which
+      rate this test means. The model reads it as the general one, as the
+      state's FAQ does. Nor does the law say which date's wage applies.
       The model uses the wage when the benefit year began for this test
-      and January 1 for the base-period tests in § 28-44-11(b)(1). That
-      is the model's choice. The state's FAQ likewise uses one current wage for
-      all of them. For a claim filed in January before the year's first Sunday,
-      the benefit year began in December, and no source found says which wage
-      applies. The test does not use
+      and for the base-period tests in § 28-44-11(b)(1). That is the model's
+      choice. The state's FAQ likewise uses one current wage for all of them.
+      For a claim filed in January before the year's first Sunday, the benefit
+      year began in December, and no source found says which wage applies. The
+      test does not use
       unemployment_insurance_prior_weekly_benefit_amount, so a
       correction to it changes nothing.
     - Wages to count: pay for work done since that year began, in jobs that
@@ -140,11 +140,12 @@ class ri_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add any wages earned after the entry was made, and do not mark the
-      claim's own benefit year as an earlier one. Enter the claim's original
+      claim's own benefit year as an earlier one. Enter the claim's start
+      day as a negative number. The model then keeps last year's
       ri_ui_high_quarter_wages, ri_ui_second_high_quarter_wages and
-      ri_ui_base_period_wages again, all three: unlike the claim history, they
-      grow with incomes when carried over, which can change the weekly benefit
-      amount and the § 28-44-11(b)(1) tests. Enter that year's own
+      ri_ui_base_period_wages, if the new year has no entry for them, and uses
+      last year's minimum wage for the § 28-44-11(b)(1) tests. Without that day
+      the wages grow with incomes, as for a new claim. Enter that year's own
       weeks_unemployed and ri_ui_gross_weekly_earnings too. The earnings also
       grow when carried over, which can lower the payments.
     - With several people in one simulation, once any of them has a value of an
@@ -160,10 +161,9 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    The weekly maximum uses starts within the period. For it and for
-    requalification, zero or a blank keeps January 1. A continuing claim
-    still uses January's rate, which can be
-    too high. Enter only the remaining weeks in weeks_unemployed, including
+    The weekly minimum and maximum are those in effect on the day the benefit
+    year began, even if it began in the previous calendar year. For them and for
+    requalification, zero or a blank keeps January 1. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim
     keeps the January 1 result. A waiting week needs earnings below that amount
@@ -171,20 +171,18 @@ class ri_ui(Variable):
 
     Claims that run past January 1. Each calendar year is worked out on its
     own. The model charges a new waiting week and gives a new maximum benefit,
-    whatever the claim has already used, and it applies the new year's minimum
-    wage and weekly minimum and maximum.
+    whatever the claim has already used. With the start day entered as a negative
+    number, the claim keeps its own weekly minimum and maximum, and the
+    § 28-44-11(b)(1) tests use the minimum wage of the day it began.
     - A 2025 start entered in 2026 requires 80 x $15 = $1,200 for
       requalification. A 2026 start entered in 2027 requires $1,280. Claims
       with the high earnings described above keep $1,280 and $1,360.
-      The earliest wage available is the 2025 wage. The other wage tests
-      can still refuse continuing claims. For example, a 2026 claim with
-      two $3,200 quarters and no other wages fails the 2027 minimums.
-    - The weekly minimum ($77 in 2025, $82 in 2026 and $87 from 2027) raises no
-      payment. A claim with enough wages to pass a year's wage tests already
-      has a weekly benefit amount at or above that year's minimum.
+    - The weekly minimum ($71 in 2024, $77 in 2025, $82 in 2026 and $87 from
+      2027) raises no payment. A claim with enough wages to pass a year's wage tests already
+      has a weekly benefit amount at or above the minimum of that year's claims.
     - The weekly maximum is set for benefit years that begin from July 1 to
       June 30 (§ 28-44-6(a)(6)). A benefit year that began in January to June
-      2026 has a $745 maximum, but its 2027 weeks are modeled at $777.
+      2026 keeps its $745 maximum for its weeks in 2027.
       The date that matters is
       the Sunday the benefit year began, not the day the claim was filed: for a
       claim filed July 1 to 4, 2026, that is June 28, so the maximum is $745.
@@ -209,12 +207,9 @@ class ri_ui(Variable):
     For adult children the model uses a parent link, permanent and total
     disability and no wages as a proxy for inability to earn wages.
 
-    Years before 2025: the minimum wage and the lowest weekly amount start in
-    2025, and the rules for earnings in a claimed week start in May 2021.
-    The model uses these first values for earlier years too. Weekly
-    maximums are available each July from 2018. The July 2016 and 2017
-    amounts remain unverified, so the model carries forward the July 2012
-    maximum of $566 until July 2018.
+    Weeks before May 23, 2021: the rules for earnings in a claimed week start on
+    that day. The model uses them for earlier years too, so its results for a
+    claimant with earnings don't follow the rules of 2015 to 2021.
 
     Microsimulation limitation: second-highest quarter wages default to
     unreported. Other wage and claim-history inputs default to zero or false

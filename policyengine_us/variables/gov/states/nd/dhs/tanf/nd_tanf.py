@@ -69,6 +69,8 @@ def _support_paid(spm_unit, period, parameters, separate=False):
         | person("nd_tanf_is_left_out_child", period)
         # nd_tanf_stepparent_income takes off what a stepparent pays.
         | person("nd_tanf_is_stepparent", period)
+        # The parents' combined surplus already deducts their support.
+        | person("nd_tanf_is_minor_caretakers_parent", period)
         | person("nd_tanf_is_outside_household", period)
         # A grown dependent isn't in the household, nor is a dependent of 18 who
         # isn't entered as a secondary school student.

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     round_net_income,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 
 
 class ga_tanf(Variable):
@@ -22,9 +23,9 @@ class ga_tanf(Variable):
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
         # Section 1645: an enrolled family's child support above the Gap is
         # budgeted. An applicant's child support stays out of the grant.
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
+        enrolled = is_enrolled(spm_unit, period)
         child_support = spm_unit("ga_tanf_countable_child_support", period)
-        budgeted_child_support = where(is_enrolled, child_support, 0)
+        budgeted_child_support = where(enrolled, child_support, 0)
         countable_income = round_net_income(
             spm_unit("ga_tanf_countable_income", period) + budgeted_child_support
         )

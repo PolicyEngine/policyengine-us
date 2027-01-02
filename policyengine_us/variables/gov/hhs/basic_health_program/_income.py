@@ -120,6 +120,12 @@ def person_income_and_gains(person, period, parameters, side):
                     losses = max_(-amount, 0)
                 amount = max_(amount, 0)
                 gains = gains + amount
+            if source == "rental_income":
+                # 26 USC 469: the suspended part of a dependent's loss stays out,
+                # as in dependent_income_and_deductions.
+                reported = person("dependent_suspended_rental_loss", period)
+                suspended = min_(max_(cents(reported, side), 0), max_(-amount, 0))
+                amount = amount + where(filer, 0, suspended)
             own = own + amount
     # 26 USC 1211(b): on a dependent's own return, a net capital loss counts up to
     # the yearly limit.

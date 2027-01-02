@@ -1,0 +1,546 @@
+- name: A June-born pupil's wages are disregarded through May, with membership through June.
+  period: 2026
+  input:
+    people:
+      parent: &parent
+        age: {2026: 40}
+        is_household_head: true
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 0}
+      pupil: &pupil
+        age: {2026: 18}
+        social_security_birth_month: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+    families:
+      family: &family {members: [parent, pupil]}
+    tax_units:
+      return: *family
+    spm_units:
+      unit: &unit {members: [parent, pupil], child_care_subsidies: {2026: 0}, spm_unit_cash_assets: {2026: 0}}
+    households:
+      home: &home {members: [parent, pupil], state_code: {2026: MS}}
+  output:
+    # Before June, disregard $6,000 / 12 = $500. Both income tests pass
+    # and min(60% * $460, $200 + $36) = $236 (manual pp. 369, 469, 969–970).
+    # June keeps the pupil in the case but counts $500 - $90 = $410.
+    # 60% * ($460 - $410) = $30. In July no child qualifies the parent.
+    ms_tanf_gross_earned_income: {2026-02: [0.0000, 0.0000], 2026-06: [0.0000, 500.0000]}
+    ms_tanf_countable_income: {2026-02: 0.0000, 2026-06: 410.0000}
+    ms_tanf: {2026-01: 236, 2026-02: 236, 2026-03: 236, 2026-04: 236, 2026-05: 236, 2026-06: 30, 2026-07: 0}
+
+- name: A pupil reported as 18 this month has countable wages despite a later birth month.
+  period: 2026-02
+  input:
+    people:
+      adult: *parent
+      student: &student
+        <<: *pupil
+        age_in_month: {2026-02: 18}
+    families:
+      other_family: &other_family {members: [adult, student]}
+    tax_units:
+      other_return: *other_family
+    spm_units:
+      other_unit: &other_unit {members: [adult, student], child_care_subsidies: {2026: 0}, spm_unit_cash_assets: {2026: 0}}
+    households:
+      other_home: &other_home {members: [adult, student], state_code: {2026: MS}}
+  output:
+    # The entered age controls wages. The existing membership rule keeps
+    # the pupil through June. 60% * ($460 - ($500 - $90)) = $30.
+    ms_tanf_gross_earned_income: [0.0000, 500.0000]
+    ms_tanf_countable_income: 410.0000
+    ms_tanf: 30
+
+- name: A June-born pupil precedes an unrelated pupil with an entered age of 18.
+  period: 2026-02
+  input:
+    people: {parent: *parent, pupil: *pupil, adult: *parent, student: *student}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Only the second pupil counts $500 - $90 = $410, reducing $236 to $30.
+    ms_tanf_countable_income: [0.0000, 410.0000]
+    ms_tanf: [236, 30]
+
+- name: A pupil with an entered age of 18 precedes the unrelated June-born pupil.
+  period: 2026-02
+  input:
+    people: {adult: *parent, student: *student, parent: *parent, pupil: *pupil}
+    families: {other_family: *other_family, family: *family}
+    tax_units: {other_return: *other_family, return: *family}
+    spm_units: {other_unit: *other_unit, unit: *unit}
+    households: {other_home: *other_home, home: *home}
+  output:
+    # Only the first pupil counts $500 - $90 = $410, reducing $236 to $30.
+    ms_tanf_countable_income: [410.0000, 0.0000]
+    ms_tanf: [30, 236]
+
+- name: A pupil without a birth month stays past the limit beside one with an entered age.
+  period: 2026-02
+  input:
+    people:
+      parent: *parent
+      pupil: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 6_000}}
+      adult: *parent
+      student: *student
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Without a birth month the first family has no qualifying child.
+    # The second still receives 60% * ($460 - $410) = $30.
+    ms_tanf_meets_child_age_limit: [false, false, false, true]
+    ms_tanf: [0, 30]
+
+- name: Pupil wages before 18 count for a second parent on a joint or separate return.
+  period: 2026
+  input:
+    people:
+      head: &head {age: 19, person_id: 1, is_household_head: true}
+      spouse: &second {age: 18, person_id: 2, social_security_birth_month: 6, is_full_time_student: true, employment_income_before_lsr: 6_000}
+      baby: &baby {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+      adult: {<<: *head, person_id: 4}
+      pupil: {<<: *second, person_id: 5, employment_income_before_lsr: 3_600}
+      child: {<<: *baby, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    marital_units:
+      couple: {members: [head, spouse]}
+      infant: {members: [baby]}
+      first: {members: [adult]}
+      second: &second_return {members: [pupil]}
+      minor: {members: [child]}
+    tax_units:
+      joint: &joint {members: [head, spouse, baby]}
+      first: {members: [adult, child]}
+      second: *second_return
+    spm_units:
+      joint: &joint_unit {<<: *joint, spm_unit_cash_assets: 0, child_care_subsidies: 0}
+      separate: {<<: *joint_unit, members: [adult, pupil, child]}
+    households:
+      joint: &joint_home {<<: *joint, state_code: MS}
+      separate: {<<: *joint_home, members: [adult, pupil, child]}
+  output:
+    # Manual pp. 469-470, 969-970. Neither parent is a dependent child.
+    # $6,000 / 12 and $3,600 / 12 less $90 give $410 and $210.
+    # Drop cents from 60% of ($581 - net), then multiply $102 and $222 by 12.
+    ms_tanf: [1224, 2664]
+
+- name: Pupil wages before 18 count when the pupil reports a child at home.
+  period: 2026
+  input:
+    people:
+      head: *head
+      spouse: {<<: *second, own_children_in_household: 1}
+      baby: {age: 1, person_id: 3, is_tax_unit_dependent: true}
+    tax_units:
+      joint: *joint
+    spm_units:
+      joint: *joint_unit
+    households:
+      joint: *joint_home
+  output:
+    # The parent's $6,000 / 12 counts before the work expense (p. 469).
+    ms_tanf_gross_earned_income: {2026-05: [0.0000, 500.0000, 0.0000]}
+
+- name: Pupil wages before 18 exhaust the trial budget even with a missing second parent ID.
+  period: 2026
+  input:
+    people:
+      head: *head
+      spouse: {<<: *second, employment_income_before_lsr: 10_800}
+      baby: {age: 1, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    marital_units:
+      couple: {members: [head, spouse]}
+      infant: {members: [baby]}
+    tax_units:
+      joint: *joint
+    spm_units:
+      joint: *joint_unit
+    households:
+      joint: *joint_home
+  output:
+    # Manual pp. 474-476, 969. $10,800 / 12 - $90 - $339 = $471,
+    # above $460. As a second parent, $810 also exceeds $581 every month.
+    ms_tanf: 0
+
+- name: Pupil wages before 18 keep their prorated share outside the assistance unit.
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_household_head: true, own_children_in_household: 2}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+      pupil: {age: 18, social_security_birth_month: 6, is_full_time_student: true, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 9_000}
+    tax_units:
+      family: {members: [head, sibling, pupil]}
+    spm_units:
+      unit: {<<: *joint_unit, members: [head, sibling, pupil]}
+    households:
+      home: {<<: *joint_home, members: [head, sibling, pupil]}
+  output:
+    # Manual pp. 469, 481-482, 969-970. Through June, 2/3 of $9,000 / 12
+    # counts. 60% of ($460 - $500 + $90) = $30. From July the sibling
+    # and parent receive the $236 maximum. 6 * ($30 + $236) = $1,596.
+    ms_tanf: 1596
+
+- name: Pupil wages before 18 use only the pupil's matching exact date when the month is absent.
+  period: 2026
+  input:
+    people:
+      parent: &dated_parent {<<: *parent, age_in_month: {2026-02: 40}}
+      pupil: &dated_pupil
+        age: {2026: 18}
+        ss_calculator_birth_date: '2008-12-15'
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 6_000}
+      adult: *parent
+      student: {<<: *dated_pupil, ss_calculator_birth_date: '2007-12-15'}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Manual pp. 239, 369, 469, 969-970. Eleven months at $236 and
+    # December at 60% of ($460 - ($6,000 / 12 - $90)) give $2,626.
+    # A date implying age 19 conflicts with 18 and supplies no month.
+    ms_tanf: [2626, 0]
+
+- name: Pupil wages before 18 with no date distinguish February and December only with a month.
+  period: 2026
+  input:
+    people:
+      parent: *dated_parent
+      pupil: {age: {2026: 18}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 6_000}}
+      adult: *dated_parent
+      student: {<<: *pupil, social_security_birth_month: {2026: 2}}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # The parent's February age alone retains the earlier one-month
+    # fallback, min(60% * $460, $236) = $236. It cannot date the pupil.
+    # A known February birthday gives $236 + 60% * ($460 - ($500 - $90))
+    # = $266 (pp. 239, 469, 969-970), versus 11 * $236 + $30 for December.
+    ms_tanf: [236, 266]
+
+- name: Pupil wages before 18 start counting in the birthday month regardless of day.
+  period: 2026-11
+  input:
+    people:
+      parent: *parent
+      pupil: {<<: *dated_pupil, ss_calculator_birth_date: '2008-11-30'}
+      adult: *parent
+      student: {<<: *dated_pupil, ss_calculator_birth_date: '2008-12-01'}
+      caretaker: *parent
+      teenager: {<<: *dated_pupil, ss_calculator_birth_date: '2008-12-02'}
+    families:
+      family: *family
+      other_family: *other_family
+      third: &third {members: [caretaker, teenager]}
+    tax_units: {return: *family, other_return: *other_family, third: *third}
+    spm_units:
+      unit: *unit
+      other_unit: *other_unit
+      third: {<<: *unit, members: [caretaker, teenager]}
+    households:
+      home: *home
+      other_home: *other_home
+      third: {<<: *home, members: [caretaker, teenager]}
+  output:
+    # Manual pp. 369, 469. Only November's birthday counts $6,000 / 12.
+    ms_tanf_gross_earned_income: [0.0000, 500.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Mississippi pupil households with dependent mothers keep the disregard under a grandparent.
+  period: 2024
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1, is_household_head: true, is_disabled: true, receives_ssi: true}
+      daughter: &daughter {age: 16, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, social_security_birth_month: 12, is_full_time_student: true, employment_income_before_lsr: 6_000}
+      infant: {age: 1, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+      head: {age: 42, person_id: 4, is_household_head: true, own_children_in_household: 1}
+      spouse: {<<: *daughter, age: 17, person_id: 5, parent_1_id: 4, own_children_in_household: 1, social_security_birth_month: 6, employment_income_before_lsr: 3_600}
+      baby: {age: 1, person_id: 6, parent_1_id: 5, is_tax_unit_dependent: true}
+    marital_units:
+      first: {members: [grandmother]}
+      second: {members: [daughter]}
+      third: {members: [infant]}
+      fourth: {members: [head]}
+      fifth: {members: [spouse]}
+      sixth: {members: [baby]}
+    tax_units:
+      first: &generations {members: [grandmother, daughter, infant]}
+      second: *joint
+    spm_units:
+      first: {<<: *generations, spm_unit_cash_assets: 0, child_care_subsidies: 0}
+      second: *joint_unit
+    households:
+      first: {<<: *generations, state_code: MS}
+      second: *joint_home
+  output:
+    # Manual pp. 193, 262, 469, 969-970. Disregard $6,000 / 12 and
+    # $3,600 / 12. Exclude only the grandmother on SSI. Both units reach
+    # the old maximum before December's need change and the new cap after.
+    # 12 * ($200 + $36) = $2,832 and 12 * ($236 + $24) = $3,120.
+    ms_tanf: [2832, 3120]
+
+- name: Mississippi pupil households use the spouse's own child count with one missing link.
+  period: 2024
+  input:
+    people:
+      head: &adult_head {<<: *head, age: 20}
+      spouse: {<<: *second, employment_income_before_lsr: 3_600, own_children_in_household: 1}
+      baby: &one_link {<<: *baby, parent_2_id: 0}
+    marital_units: &married
+      couple: {members: [head, spouse]}
+      infant: {members: [baby]}
+    tax_units: {joint: *joint}
+    spm_units: {joint: *joint_unit}
+    households: {joint: *joint_home}
+  output:
+    # Manual pp. 192, 469-470, 969-970. The only child is common.
+    # $3,600 / 12 - $90 = $210. Floor 60% of $368 - $210 through
+    # November and $581 - $210 in December. 11 * $94 + $222 = $1,256.
+    ms_tanf: 1256
+
+- name: Mississippi pupil households need a day under 18 in the birthday month.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: {<<: *dated_pupil, ss_calculator_birth_date: '2008-01-01'}
+      adult: *parent
+      student: {<<: *dated_pupil, ss_calculator_birth_date: '2008-01-02'}
+      caretaker: *parent
+      teenager: {<<: *dated_pupil, ss_calculator_birth_date: '2008-12-01'}
+    families: {family: *family, other_family: *other_family, third: *third}
+    tax_units: {return: *family, other_return: *other_family, third: *third}
+    spm_units:
+      unit: *unit
+      other_unit: *other_unit
+      third: {<<: *unit, members: [caretaker, teenager]}
+    households:
+      home: *home
+      other_home: *other_home
+      third: {<<: *home, members: [caretaker, teenager]}
+  output:
+    # Manual pp. 154, 239, 469, 969-970. January 1 gives no eligible day.
+    # January 2 gives one month at 60% * ($460 - ($500 - $90)) = $30.
+    # December 1 leaves eleven full grants, 11 * $236 = $2,596.
+    ms_tanf: [0, 30, 2596]
+
+- name: Mississippi pupil households with incomplete links retain the parental budget.
+  period: 2026
+  input:
+    people:
+      head: *adult_head
+      spouse: {<<: *second, employment_income_before_lsr: 7852.08}
+      baby: *one_link
+      adult: {<<: *head, person_id: 4}
+      pupil: {<<: *second, person_id: 5, employment_income_before_lsr: 10_800}
+      child: {age: 1, person_id: 6, is_tax_unit_dependent: true}
+    marital_units:
+      <<: *married
+      first: {members: [adult]}
+      second: *second_return
+      minor: {members: [child]}
+    tax_units:
+      joint: *joint
+      first: {members: [adult, child]}
+      second: *second_return
+    spm_units:
+      joint: *joint_unit
+      separate: {<<: *joint_unit, members: [adult, pupil, child]}
+    households:
+      joint: *joint_home
+      separate: {<<: *joint_home, members: [adult, pupil, child]}
+  output:
+    # Manual pp. 469-470, 969-970. Assume parents absent contrary links.
+    # Floor 60% * ($581 - ($654.34 - $90)) = $9, below the $10 minimum.
+    # $900 - $90 exceeds $581. Neither case pays in any month.
+    ms_tanf: [0, 0]
+
+- name: Mississippi pupil review - dependent mothers under caretakers without parent links.
+  period: 2026
+  input:
+    people:
+      grandmother: &ssi_head {age: 45, person_id: 1, is_household_head: true, is_disabled: true, receives_ssi: true}
+      daughter: &mother {<<: *daughter, parent_1_id: 0}
+      infant: &infant {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99, is_tax_unit_dependent: true}
+      head: &caretaker {age: 42, person_id: 4, is_household_head: true}
+      spouse: {<<: *mother, age: 17, person_id: 5}
+      baby: &newborn {<<: *infant, person_id: 6, parent_1_id: 5}
+    marital_units: &singles
+      first: {members: [grandmother]}
+      second: {members: [daughter]}
+      third: {members: [infant]}
+      fourth: {members: [head]}
+      fifth: {members: [spouse]}
+      sixth: {members: [baby]}
+    tax_units: &returns {first: *generations, second: *joint}
+    spm_units: &cases
+      first: {<<: *generations, spm_unit_cash_assets: 0, child_care_subsidies: 0}
+      second: *joint_unit
+    households: &homes
+      first: {<<: *generations, state_code: MS}
+      second: *joint_home
+  output:
+    # Manual pp. 193, 262, 469, 969-970. Disregard $6,000 / 12.
+    # SSI leaves two people, 12 * min($236, 60% * $460) = $2,832.
+    # Including the caretaker gives 12 * min($260, 60% * $581) = $3,120.
+    ms_tanf: [2832, 3120]
+
+- name: Mississippi pupil review - switch the dependent mothers' ages between homes.
+  period: 2026
+  input:
+    people:
+      grandmother: *ssi_head
+      daughter: {<<: *mother, age: 17}
+      infant: *infant
+      head: *caretaker
+      spouse: {<<: *mother, person_id: 5}
+      baby: *newborn
+    marital_units: *singles
+    tax_units: *returns
+    spm_units: *cases
+    households: *homes
+  output:
+    # Both are under 18 (pp. 193, 262, 469). The caps still give
+    # 12 * $236 = $2,832 without the caretaker and 12 * $260 = $3,120 with one.
+    ms_tanf: [2832, 3120]
+
+- name: Mississippi pupil review - both children name only the student's spouse.
+  period: 2026
+  input: &two_children
+    people: &parents
+      head: *adult_head
+      spouse: &both {<<: *second, own_children_in_household: 2, employment_income_before_lsr: 5_148}
+      baby: *one_link
+      sibling: {<<: *one_link, age: 2, person_id: 4}
+    marital_units:
+      <<: *married
+      sibling: {members: [sibling]}
+    tax_units:
+      joint: &four {members: [head, spouse, baby, sibling]}
+    spm_units:
+      joint: {<<: [*four, *joint_unit]}
+    households:
+      joint: {<<: [*four, *joint_home]}
+  output:
+    # Manual pp. 192, 469-470, 969-970. Both parents count.
+    # $5,148 / 12 = $429. 12 * floor(60% * ($702 - ($429 - $90))) = $2,604.
+    ms_tanf: 2604
+
+- name: Mississippi pupil review - both parents count at one cent a month.
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *parents, spouse: {<<: *both, employment_income_before_lsr: 0.12}}
+  output:
+    # $0.12 / 12 is below $90. 12 * min($284, 60% * $702) = $3,408.
+    ms_tanf: 3408
+
+- name: Mississippi pupil review - both parents count at three hundred dollars a month.
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *parents, spouse: {<<: *both, employment_income_before_lsr: 3_600}}
+  output:
+    # 12 * min($284, 60% * ($702 - ($3,600 / 12 - $90))) = $3,408.
+    ms_tanf: 3408
+
+- name: Mississippi pupil review - support belongs to the child throughout the SSI parent's birthday year.
+  period: 2026
+  input:
+    people:
+      parent: &holder {<<: *ssi_head, age: 21, social_security_birth_month: 6, child_support_received: 1_200}
+      pupil: &beneficiary {age: 2, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, child_support_for_beneficiary: 1_200, child_support_holder_id: 1}
+    families: {family: *family}
+    tax_units: {return: *family}
+    spm_units: {unit: *unit}
+    households: {home: *home}
+  output:
+    # Manual pp. 152, 458, 482, 969-970. Exclude the SSI parent even
+    # before 21. 12 * floor(60% * ($339 - $1,200 / 12)) = $1,716.
+    ms_tanf: 1716
+
+- name: Mississippi pupil review - twelve parent ages cannot date the pupil or affect another home.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        age_in_month: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+      pupil: &undated {<<: *pupil, social_security_birth_month: {2026: 0}}
+      adult: *parent
+      student: *undated
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Preserve the earlier amounts, 12 * $236 and 0 * $236. Neither
+    # report supplies the pupil's birthday. For December 15 the manual
+    # (pp. 154, 239, 469) gives 11 * $236 + 60% * ($460 - $410) = $2,626.
+    ms_tanf: [2832, 0]
+
+- name: Mississippi pupil review - allocated support on either side of age 21.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *holder, age: 20}
+      pupil: *beneficiary
+      adult: {<<: *holder, age: 22, person_id: 3}
+      student: {<<: *beneficiary, person_id: 4, parent_1_id: 3, child_support_holder_id: 3}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Manual pp. 152, 458, 482. Both children have the full $1,200 / 12.
+    # Each receives 12 * floor(60% * ($339 - $100)) = $1,716.
+    ms_tanf: [1716, 1716]
+
+- name: Mississippi pupil review - an exact June birth date leaves the child's allocation intact.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *holder, social_security_birth_month: 0, ss_calculator_birth_date: '2005-06-15'}
+      pupil: *beneficiary
+    families: {family: *family}
+    tax_units: {return: *family}
+    spm_units: {unit: *unit}
+    households: {home: *home}
+  output:
+    # Manual pp. 152, 458, 482. Only the child counts all twelve months.
+    # 12 * floor(60% * ($339 - $1,200 / 12)) = $1,716.
+    ms_tanf: 1716
+
+- name: Mississippi pupil review - only a full support allocation settles an otherwise ambiguous receipt.
+  period: 2026
+  input:
+    people:
+      parent: *holder
+      pupil: {<<: *beneficiary, child_support_for_beneficiary: 1199.99}
+      adult: {<<: *holder, person_id: 3}
+      student: {<<: *beneficiary, person_id: 4, parent_1_id: 3, child_support_holder_id: 3}
+      caretaker: {<<: *holder, person_id: 5}
+      teenager: {<<: *beneficiary, person_id: 6, parent_1_id: 5, child_support_holder_id: 5, child_support_for_beneficiary: 1200.01}
+    families: {family: *family, other_family: *other_family, third: *third}
+    tax_units: {return: *family, other_return: *other_family, third: *third}
+    spm_units:
+      unit: *unit
+      other_unit: *other_unit
+      third: {<<: *unit, members: [caretaker, teenager]}
+    households:
+      home: *home
+      other_home: *other_home
+      third: {<<: *home, members: [caretaker, teenager]}
+  output:
+    # Before the June birthday, $1,199.99 leaves one cent unassigned
+    # and $1,200.01 exceeds receipts. Only $1,200 identifies every cent.
+    ms_tanf_case_is_unsettled: {2026-05: [true, false, true]}

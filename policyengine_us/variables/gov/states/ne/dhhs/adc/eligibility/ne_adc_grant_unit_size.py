@@ -19,7 +19,7 @@ class ne_adc_grant_unit_size(Variable):
     def formula(spm_unit, period, parameters):
         return spm_unit("ne_adc_unit_size", period)
 
-    def formula_2015_07_01(spm_unit, period, parameters):
+    def formula_2015_01_01(spm_unit, period, parameters):
         immigration_eligible = monthly_qualification(
             spm_unit.members, period, parameters, grant=True
         )

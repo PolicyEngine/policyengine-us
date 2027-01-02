@@ -1,8 +1,15 @@
 from policyengine_us.model_api import *
 
 
-def msp_tier_limits(person, period, parameters, *, before_medicaid=False):
-    """Return the three independent MSP upper-limit tests for a month."""
+def msp_tier_limits(person, period, parameters, *, before_medicaid=False, test=None):
+    """Return the three independent MSP upper-limit tests for a month.
+
+    ``test`` is a monthly income and guideline to use instead of the person's own.
+    """
+    countable, guideline = test or (
+        person("msp_countable_income", period),
+        person("msp_fpg", period),
+    )
     p = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
     state = person.household("state_code_str", period)
     limits = p.state_fpl_limit
@@ -10,10 +17,8 @@ def msp_tier_limits(person, period, parameters, *, before_medicaid=False):
 
     # Recover annual cents before comparing. Monthly float32 values can
     # otherwise put an income exactly at the limit on the wrong side.
-    income = np.round(
-        person("msp_countable_income", period).astype(float) * MONTHS_IN_YEAR, 2
-    )
-    fpg = np.round(person("msp_fpg", period).astype(float) * MONTHS_IN_YEAR, 2)
+    income = np.round(countable.astype(float) * MONTHS_IN_YEAR, 2)
+    fpg = np.round(guideline.astype(float) * MONTHS_IN_YEAR, 2)
     qmb = np.round(fpg * max_(p.qmb.fpl_limit, limits.qmb[state]), 2)
     slmb = np.round(fpg * max_(p.slmb.fpl_limit, limits.slmb[state]), 2)
     within_slmb = where(inclusive, income <= slmb, income < slmb)

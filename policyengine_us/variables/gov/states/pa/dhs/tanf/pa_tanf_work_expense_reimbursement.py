@@ -23,6 +23,7 @@ class pa_tanf_work_expense_reimbursement(Variable):
 
         person = spm_unit.members
         adult = person("age_in_month", period) >= 18
+        adult = adult & ~person("pa_tanf_excluded_relative", period)
         earned_income = person("pa_tanf_gross_earned_income", period)
         working_adult = spm_unit.any(
             adult & (earned_income > 0) & ~receives_ssi(person, period)

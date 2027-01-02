@@ -18,9 +18,10 @@ class id_ui_high_quarter_wages(Variable):
     - Wages in a quarter that an earlier claim also used: include them. We
       found no Idaho text that bars it, but the law does not settle it, so
       this is the model's choice.
-    - A claim that continues past January 1: enter the same amount again for
-      the new year. Left out, it grows with incomes, which can raise the
-      weekly benefit amount.
+    - For a claim that continues past January 1, leave the new year out, and
+      enter the day the benefit year began as a negative number. The amount
+      then stays as it is. Without that day it grows with incomes, which can
+      raise the weekly benefit amount.
 
     This is a direct input because PolicyEngine cannot derive it from annual
     household data. It defaults to zero and must be supplied by the user.

@@ -1,6 +1,7 @@
 from fractions import Fraction
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 def _cent_range(amount):
@@ -103,8 +104,8 @@ class nv_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.eligibility
-        high_quarter_wages = person("nv_ui_high_quarter_wages", period)
-        base_period_wages = person("nv_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("nv_ui_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("nv_ui_base_period_wages", period)
         quarters_with_wages = person("nv_ui_quarters_with_wages", period)
         # "has within his or her base period been paid wages from employers";
         # the highest quarter is positive and part of the base period total.

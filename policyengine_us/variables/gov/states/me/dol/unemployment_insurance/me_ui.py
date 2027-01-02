@@ -176,11 +176,11 @@ class me_ui(Variable):
       keeps the last ones entered, in the same dollars. For a claim that
       continues past January 1, keep describing the same earlier benefit year,
       add to the total any pay earned after the entry was made, and do not
-      mark the claim's own benefit year as an earlier one. Enter its original
+      mark the claim's own benefit year as an earlier one. Enter its start
+      day as a negative number. The model then keeps last year's
       me_ui_high_quarter_wages, me_ui_second_high_quarter_wages and
-      me_ui_base_period_wages again too: unlike the pay since the earlier
-      year, they grow with incomes when carried over, which can raise the
-      weekly benefit amount and so the test. Also enter the new year's own
+      me_ui_base_period_wages, if the new year has no entry for them. Without
+      that day they grow with incomes, as for a new claim. Also enter the new year's own
       weeks_unemployed, which otherwise keeps the last number entered, and
       me_ui_gross_weekly_earnings, which grows with incomes when carried over,
       so enter it even if it has not changed. The result still will not match a

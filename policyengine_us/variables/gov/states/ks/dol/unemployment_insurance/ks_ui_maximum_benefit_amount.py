@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class ks_ui_maximum_benefit_amount(Variable):
@@ -29,8 +30,8 @@ class ks_ui_maximum_benefit_amount(Variable):
         wba = person("ks_ui_weekly_benefit_amount", period)
         wages = where(
             person("ks_ui_meets_requalifying_test", period),
-            person("ks_ui_base_period_wages", period),
-            person("ks_ui_base_period_wages_after_removal", period),
+            claim_wages(person)("ks_ui_base_period_wages", period),
+            claim_wages(person)("ks_ui_base_period_wages_after_removal", period),
         )
         # K.S.A. 44-704(g) allows 26 times the WBA and 44-704(j) limits the
         # benefit weeks; KDOL's notice multiplies the WBA by the lower count.

@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.tax.income.credits.cdcc.ny_cdcc_max import (
+    ny_childcare_allocation,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
     childcare_charge_allocation,
 )
 
@@ -37,8 +41,54 @@ class nyc_cdcc_age_restricted_expenses(Variable):
         mask = children > 0
         qualifying_child_share[mask] = qualifying_children[mask] / children[mask]
         estimated = tax_unit_childcare_expenses * qualifying_child_share
-        _, exact, _ = childcare_charge_allocation(tax_unit, period)
-        if np.any(exact):
-            charge = person("pre_subsidy_childcare_expenses", period)
-            return where(exact, tax_unit.sum(charge * qualifying_child), estimated)
-        return estimated
+        allocation = childcare_charge_allocation(tax_unit, period)
+        usable, exact, unassigned = allocation
+        if not np.any(usable):
+            return estimated
+        charge = person("pre_subsidy_childcare_expenses", period)
+        line_3a, net_known = ny_childcare_allocation(tax_unit, period, allocation)
+        # If qualifying bills straddle the age limit, line 3a alone
+        # cannot tell us how much aid went to each age group.
+        billed = (charge > 0) & person("is_cdcc_eligible", period)
+        younger = tax_unit.any(billed & qualifying_child)
+        older = tax_unit.any(billed & ~qualifying_child)
+        known_share = net_known & ~(younger & older)
+        net = annual_charge_cents(line_3a)
+        paid = annual_charge_cents(tax_unit_childcare_expenses)
+        # A ceiling can also reduce line 3a without identifying who
+        # received the aid, even when no child under four has a bill.
+        reduced = usable & ~exact & ~net_known & (unassigned == 0) & (net < paid)
+        mixed = (net_known & younger & older) | reduced
+        if np.any(mixed):
+            # Preserve the child-count credit through the line 5 cap
+            # and Worksheet 2's division by the uncapped line 3a.
+            ny = parameters(period).gov.states.ny.tax.income.credits.cdcc
+            cap = ny.max.calc(tax_unit("count_cdcc_eligible", period)) * 100
+            capped = min_(net, cap)
+            target = np.zeros_like(net)
+            mask = mixed & (capped > 0)
+            target[mask] = (
+                net[mask]
+                * qualifying_child_share[mask]
+                * min_(paid, cap)[mask]
+                / capped[mask]
+            )
+            # At most all of the aid went to the younger children.
+            bills = annual_charge_cents(charge)
+            young = tax_unit.sum(bills * billed * qualifying_child)
+            aid = tax_unit.sum(bills * billed) - net
+            if np.any(reduced):
+                spm_unit = tax_unit.spm_unit
+                household_paid = annual_charge_cents(
+                    spm_unit("childcare_expenses", period)
+                )
+                aid = where(reduced, spm_unit.sum(bills) - household_paid, aid)
+            lower = max_(young - aid, 0)
+            upper = min_(young, net)
+            estimated = where(mixed, np.clip(target, lower, upper) / 100, estimated)
+        under_four = where(
+            exact,
+            tax_unit.sum(charge * qualifying_child),
+            where(known_share, younger * line_3a, estimated),
+        )
+        return where(usable, min_(under_four, line_3a), estimated)

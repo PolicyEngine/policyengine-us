@@ -21,7 +21,7 @@ class mi_ccap_block_payment(Variable):
         # can round those hours up to a block above the authorization.
         p = parameters(period).gov.states.mi.mdhhs.ccap
         hourly_rate = person("mi_ccap_hourly_rate", period)
-        authorized_hours = person.spm_unit("mi_ccap_authorized_hours", period)
+        authorized_hours = person("mi_ccap_child_authorized_hours", period)
         provider_type = person("mi_ccap_provider_type", period)
 
         is_exempt = provider_type == MICCAPProviderType.LICENSE_EXEMPT

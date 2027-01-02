@@ -268,16 +268,16 @@ class de_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       the history inputs as they were for the old year, and do not mark the
       claim's own benefit year as an earlier one.
-    - Enter all six wage inputs again for the new year:
+    - Leave the wage inputs out for the new year, or enter the same amounts for
+      everyone. Enter the day the benefit year began as a negative number. The
+      model then keeps last year's amount of each input that has no entry for
+      the new year:
       de_ui_high_quarter_wages, de_ui_second_high_quarter_wages,
       de_ui_base_period_wages and the three whose names add "_after_removal".
-      They grow with incomes when carried over, which can raise the weekly
-      benefit amount and with it the 10-times test. A claimant who met the test
-      can then fall short, and is paid only on the wages left, or nothing if
-      those are blank. If only some are entered again, the six can stop fitting
-      together. For example, the wages left can grow past the full ones, and
-      the model then refuses a claimant who falls short. That does not touch
-      one who meets the test, whose claim does not use the wages left.
+      Without that day they grow with incomes, as for a new claim. Growth can
+      raise the weekly benefit amount and with it the 10-times test. A claimant
+      who met the test can then fall short, and is paid only on the wages left,
+      or nothing if those are blank.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and de_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.

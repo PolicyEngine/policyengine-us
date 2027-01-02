@@ -8,16 +8,20 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
     ssi_child_allocation,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    monthly_child_status,
+)
 
 
 def nh_anb_child(person, period):
-    """He-W 652.03(g) applies to blind applicants under 18 in this month."""
+    """He-W 652.03(g), (q) cover applicants through their birthday month."""
     year = period.this_year
-    return (
-        (person("age_in_month", period) < 18)
-        & person("is_blind", year)
-        & person("takes_up_ssi_if_eligible", year)
-    )
+    child = person("age_in_month", period) < 18
+    if period.start >= (2012, 5, 1):
+        child = monthly_child_status(
+            person, period, include_birthday=True, fallback=child
+        )
+    return child & person("is_blind", year) & person("takes_up_ssi_if_eligible", year)
 
 
 def nh_anb_parental_income(person, period, parameters, *, pooled_support=None):
@@ -30,7 +34,7 @@ def nh_anb_parental_income(person, period, parameters, *, pooled_support=None):
         person.simulation, name, period.this_year
     ):
         return supplied / MONTHS_IN_YEAR
-    # He-W 652.03(g) deems to applicants under 18. Paragraph (h)
+    # He-W 652.03(g) and (q) set the applicant months. Paragraph (h)
     # separately defines which siblings receive an allocation.
     recipients = nh_anb_child(person, period)
     siblings = person("nh_ssp_ineligible_child", period)

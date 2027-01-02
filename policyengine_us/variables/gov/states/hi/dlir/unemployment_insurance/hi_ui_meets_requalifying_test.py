@@ -1,11 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 from policyengine_us.variables.gov.states._ui_wage_records import (
     reaches_multiple,
     whole_cents,
-)
-from policyengine_us.variables.gov.states.hi.dlir.unemployment_insurance.hi_ui_weekly_benefit_amount import (
-    weekly_amount,
 )
 
 
@@ -52,28 +48,10 @@ class hi_ui_meets_requalifying_test(Variable):
             )
         )
 
-        earnings = whole_cents(max_(person("hi_ui_gross_weekly_earnings", period), 0))
-        annual = whole_cents(person("hi_ui_weekly_benefit_amount", period))
-        partial = parameters(period).gov.states.hi.dlir.unemployment_insurance.partial
-        excess_earnings = max_(earnings - whole_cents(partial.disregard), 0)
-
-        def payable(cents):
-            # As in hi_ui_weekly_payable, in cents.
-            benefit = np.ceil((cents - excess_earnings) / 100) * 100
-            return where(earnings < cents, benefit, 0)
-
-        def meets_requirement(tree, undated):
-            ui = tree.gov.states.hi.dlir.unemployment_insurance
-            p = ui.eligibility
-            cents = annual
-            if not undated:
-                claim = whole_cents(weekly_amount(person, period, ui.wba))
-                # Keep an annual denial if opening the claim would more
-                # than double the partial benefit.
-                cents = where(payable(annual) > 2 * payable(claim), annual, claim)
-            meets_multiple = reaches_multiple(wages, p.requalifying_wba_multiple, cents)
-            return (cents > 0) & meets_multiple
-
-        return ~has_prior_benefit_year | meets_at_start(
-            person, period, parameters, "2020-01-01", meets_requirement
+        # The weekly amount has the maximum of the year the claim's benefit year began.
+        p = parameters(period).gov.states.hi.dlir.unemployment_insurance.eligibility
+        weekly_cents = whole_cents(person("hi_ui_weekly_benefit_amount", period))
+        meets_multiple = reaches_multiple(
+            wages, p.requalifying_wba_multiple, weekly_cents
         )
+        return ~has_prior_benefit_year | ((weekly_cents > 0) & meets_multiple)

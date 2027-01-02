@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -41,16 +47,20 @@ class nv_tanf_is_obligated_parent(Variable):
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
 
     def formula_2025_08_01(person, period, parameters):
-        child = person("nv_tanf_is_dependent_child", period)
-        # A named parent retains the duty even if the determination differs.
-        linked = is_parent_of_child_in_spm_unit(
-            person, period, child & has_parent_ids(person, period.this_year)
-        )
-        status = person("nv_tanf_support_status", period)
-        determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
-        unspecified = status == NVTANFSupportStatus.UNSPECIFIED
-        inferred = _parent_by_count(person, period, child)
-        return linked | determined | (unspecified & inferred)
+        return nv_tanf_identified_parent(person, period)
+
+
+def nv_tanf_identified_parent(person, period):
+    child = person("nv_tanf_is_dependent_child", period)
+    # A named parent retains the duty even if the determination differs.
+    linked = is_parent_of_child_in_spm_unit(
+        person, period, child & has_parent_ids(person, period.this_year)
+    )
+    status = person("nv_tanf_support_status", period)
+    determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
+    unspecified = status == NVTANFSupportStatus.UNSPECIFIED
+    inferred = _parent_by_count(person, period, child)
+    return linked | determined | (unspecified & inferred)
 
 
 def _parent_by_count(person, period, child):
@@ -116,8 +126,45 @@ class nv_tanf_exclude_outside_earnings(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        adult = person("age_in_month", period) >= adult_age
+        adult = each_age_in_month(person, period) >= adult_age
         return adult & ~child & ~parent & (outside | determined)
+
+
+def nv_tanf_ssi_amount(person, period):
+    """Keep each person's SSI entry, including zero, or model their payment."""
+    amount = person("ssi", period)
+    entered = reported(person, "ssi", period)
+    if entered.all() or not entered.any():
+        return amount
+    # With mixed entries Core skips ssi.formula. Apply its take-up condition
+    # and replacement rule to the people who did not enter an amount.
+    takes_up = person("takes_up_ssi_if_eligible", period.this_year)
+    replaced = person("ny_safety_net_assistance_replaces_ssi", period)
+    modeled = where(takes_up & ~replaced, person("ssi_if_takes_up", period), 0)
+    return where(entered, amount, modeled)
+
+
+def nv_tanf_on_ssi(person, period):
+    # A-323 and A-332, item 5, edition of November 2024.
+    if period.start < (2024, 11, 1):
+        return np.zeros(person.count, dtype=bool)
+    on_ssi = where(
+        reported(person, "receives_ssi", period),
+        person("receives_ssi", period),
+        nv_tanf_ssi_amount(person, period) > 0,
+    )
+    # A-332, item 5: "ineligibility begins the first month following the recipient's
+    # actual receipt of the SSI payment", so the month of the first payment counts.
+    month = period.last_month
+    paid_before = person("receives_ssi", month)
+    if period.start.month == 1:
+        # Entries for one year don't show December. Then SSI counts as paid before.
+        return on_ssi & (paid_before | ~reported(person, "receives_ssi", month))
+    return on_ssi & where(
+        reported(person, "receives_ssi", month),
+        paid_before,
+        nv_tanf_ssi_amount(person, month) > 0,
+    )
 
 
 class nv_tanf_gross_earned_income(Variable):
@@ -153,7 +200,7 @@ class nv_tanf_gross_earned_income(Variable):
         exempt = minor_student & np.logical_not(window_elapsed)
         earnings = nv_tanf_earnings_without_business_losses(person, period)
         outside = person("nv_tanf_exclude_outside_earnings", period)
-        return where(exempt | outside, 0, earnings)
+        return where(exempt | outside | nv_tanf_on_ssi(person, period), 0, earnings)
 
 
 def nv_tanf_earnings_without_business_losses(person, period):

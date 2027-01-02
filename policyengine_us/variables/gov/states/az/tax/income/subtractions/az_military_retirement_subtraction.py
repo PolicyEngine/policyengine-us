@@ -12,6 +12,7 @@ class az_military_retirement_subtraction(Variable):
         "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2021_140BOOKLET.pdf#page=27",
         "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
         "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2011_itr11-3.pdf#page=2",
+        "https://uscode.house.gov/us/usc/t10/s1201/",
     )
     definition_period = YEAR
     defined_for = StateCode.AZ
@@ -19,12 +20,25 @@ class az_military_retirement_subtraction(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.az.tax.income.subtractions.military_retirement
         person = tax_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # A filer under 18 can claim the parent living with them. Federal income
+        # leaves out a dependent's pay.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period) & ~person(
+            "is_tax_unit_dependent", period
+        )
         # In ITR 11-3, ADOR puts SBP benefits under 43-1022(2)
         # (az_public_pension_exclusion). From 2023, ADOR moves a deceased
         # veteran's surviving spouse's payments to line 29b in its Form 140
         # instructions.
-        retirement_pay = person("military_retirement_pay", period)
+        # 43-1022(26) names retired pay of the uniformed services. Disability
+        # retirement is paid as retired pay too (10 U.S.C. 1201).
+        retirement_pay = add(
+            person,
+            period,
+            [
+                "military_retirement_pay",
+                "taxable_disability_benefits_from_military_plan",
+            ],
+        )
         survivor_pay = person("military_retirement_pay_survivors", period)
         surviving_spouse = person("is_surviving_spouse", period)
         on_line_29b = surviving_spouse & p.surviving_spouse_eligible

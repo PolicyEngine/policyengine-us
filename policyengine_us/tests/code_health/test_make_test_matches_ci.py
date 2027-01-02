@@ -152,6 +152,7 @@ def test_ci_runs_every_suite_of_make_test():
 @pytest.mark.parametrize(
     "target",
     (
+        "test-yaml-no-structural-other-rest",
         "test-yaml-structural-pair-1",
         "test-yaml-structural-pair-2",
         "test-yaml-structural-pair-3",
@@ -160,7 +161,14 @@ def test_ci_runs_every_suite_of_make_test():
     ),
 )
 def test_both_suites_of_a_pair_run_and_either_failure_counts(tmp_path, target, failing):
-    commands = [shlex.split(line) for line in make_lines(target)]
+    lines = make_lines(target)
+    if target == "test-yaml-no-structural-other-rest":
+        second = make_lines(f"{target}-b")
+        assert lines == make_lines(f"{target}-a") + second
+        if failing == "first":
+            # Make skips the rest of a failed recipe. -k still runs all of rest-b.
+            lines = lines[:1] + second
+    commands = [shlex.split(line) for line in lines]
     assert len(commands) >= 2 and commands[0] != commands[-1]
     calls = tmp_path / "calls.txt"
     calls.touch()
@@ -178,9 +186,7 @@ def test_both_suites_of_a_pair_run_and_either_failure_counts(tmp_path, target, f
     env["STUB_FAILS"] = "" if index is None else " ".join(commands[index][1:])
     result = subprocess.run(["make", target], cwd=REPO_ROOT, env=env)
     ran = calls.read_text().splitlines()
-    assert ran[0] == " ".join(commands[0][1:])
-    assert ran[-1] == " ".join(commands[-1][1:])
-    assert len(ran) == len(commands)
+    assert ran == [" ".join(command[1:]) for command in commands]
     assert (result.returncode != 0) == (failing is not None)
 
 

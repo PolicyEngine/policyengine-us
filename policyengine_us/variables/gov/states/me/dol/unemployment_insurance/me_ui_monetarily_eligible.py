@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 
 
@@ -38,9 +39,9 @@ class me_ui_monetarily_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        high = person("me_ui_high_quarter_wages", period)
-        second = person("me_ui_second_high_quarter_wages", period)
-        total = person("me_ui_base_period_wages", period)
+        high = claim_wages(person)("me_ui_high_quarter_wages", period)
+        second = claim_wages(person)("me_ui_second_high_quarter_wages", period)
+        total = claim_wages(person)("me_ui_base_period_wages", period)
         days = person("unemployment_insurance_benefit_year_start_day", period)
 
         def meets_minimums(tree, undated):

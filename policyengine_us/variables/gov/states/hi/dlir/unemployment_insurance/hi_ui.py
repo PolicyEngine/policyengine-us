@@ -142,20 +142,22 @@ class hi_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Enter unemployment_insurance_benefits_already_paid to use that claim's
-    rate and remaining balance. With zero paid, enter hi_ui_waiting_week_served
+    The claim then keeps the maximum weekly amount of the year it began
+    (§ 383-22(b)). Enter unemployment_insurance_benefits_already_paid to take
+    what it was paid off its maximum benefit amount. With zero paid, enter hi_ui_waiting_week_served
     if the unpaid week has passed. Positive payments establish that it has.
     Enter only eligible weeks ending this period within the benefit year,
-    including the waiting week if still due. Without payment history the
-    annual payment estimate and separate requalification test remain in use.
+    including the waiting week if still due. Without payment history the model
+    charges a waiting week and gives the whole maximum benefit amount.
     - The claim-history inputs do carry over: a later year without its own
       values keeps the last ones entered, in the same dollars. For a continuing
       claim, keep describing the same earlier benefit year, add covered wages
       paid since the entry was made, and do not mark the claim's own benefit
       year as an earlier one.
-    - Enter hi_ui_high_quarter_wages and hi_ui_base_period_wages again for the
-      new year. Unlike the claim history, they grow with incomes when carried
-      over, which can raise the weekly benefit amount and so both wage tests.
+    - Leave hi_ui_high_quarter_wages and hi_ui_base_period_wages out for the new
+      year, for everyone, or enter the same amounts for all. With the claim's
+      start day entered as a negative number, the model keeps last year's.
+      Without it they grow with incomes, as for a new claim.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and hi_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -170,8 +172,7 @@ class hi_ui(Variable):
       entered. Set the history inputs to false and zero only if no benefit
       year, in Hawaii or any other state, came before.
 
-    The maximum follows the claim year (§ 383-22(b)) when both the start
-    day and prior payments are supplied. Other parameters of the
+    Other parameters of the
     statutory regime that 1991 Act 68 began carry its true start date,
     January 5, 1992 (benefit years beginning after January 4, 1992), so a
     YEAR run applies them from 1993. The published maximum weekly benefit

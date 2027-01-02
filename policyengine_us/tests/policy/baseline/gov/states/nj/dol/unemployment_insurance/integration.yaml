@@ -431,3 +431,36 @@
         # 20 x 300 = 6,000.
         nj_ui_monetarily_eligible: true
         nj_ui: 3_000
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# .60 x 26,000 / 26 = 600. The base period is over, so the
+# weekly amount stays the same in 2026.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        nj_ui_base_period_wages: {2025: 26_000}
+        nj_ui_base_weeks: {2025: 26}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: NJ, 2026: NJ}
+  output:
+    nj_ui_weekly_benefit_amount: {2025: 600, 2026: 600}

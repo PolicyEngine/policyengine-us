@@ -1,4 +1,9 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    independent_budgets,
+)
 
 
 class ia_fip_resources_eligible(Variable):
@@ -8,6 +13,7 @@ class ia_fip_resources_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.IA
     reference = (
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=18",
         "https://www.legis.iowa.gov/docs/iac/rule/441.41.26.pdf",
         "https://www.legis.iowa.gov/docs/iac/chapter/01-14-1998.441.41.pdf#page=20",
         # Iowa Code 239B.2(2) and 239B.7(7), PDF pages 2, 7
@@ -48,11 +54,40 @@ class ia_fip_resources_eligible(Variable):
             "ia_fip_available_real_estate_equity", period
         )
         exempt_equity = spm_unit.members("ia_fip_exempt_real_estate_equity", period)
-        countable_equity = spm_unit.sum(
-            max_(available_equity - max_(exempt_equity, 0), 0)
-        )
+        equity = max_(available_equity - max_(exempt_equity, 0), 0)
+        if period.start.date >= date(2025, 7, 1):
+            # 441-41.26(2)"c" and "d". Keep an undivided cash entry when
+            # the balances by owner do not account for the unit total.
+            person = spm_unit.members
+            role = person("ia_fip_caretaker_role", period)
+            excluded = person("ia_fip_excluded_for_ssi", period) | (
+                (role == role.possible_values.STEPPARENT)
+                & ~person("ia_fip_group_member", period)
+            )
+            balances = add(
+                person,
+                period.this_year,
+                ["bank_account_assets", "stock_assets", "bond_assets"],
+            )
+            # A total supplied for another home leaves zero here even
+            # when the people in this home report their own balances.
+            total = spm_unit.sum(balances).astype(np.float32)
+            known = (cash_assets == 0) | (total == cash_assets)
+            cash_assets = where(
+                known,
+                max_(spm_unit.sum(~excluded * balances), 0),
+                cash_assets,
+            )
+            equity = ~excluded * equity
+        countable_equity = spm_unit.sum(equity)
         # Compare balances at cent precision.
-        return np.round(cash_assets + countable_equity, 2) <= limit
+        eligible = np.round(cash_assets + countable_equity, 2) <= limit
+        groups = independent_budgets(
+            spm_unit, period, parameters(period).gov.states.ia.dhs.fip
+        )
+        if groups is None:
+            return eligible
+        return groups.passes(spm_unit, groups.resources, eligible)
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip.resources

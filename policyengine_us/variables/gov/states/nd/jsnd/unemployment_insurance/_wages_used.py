@@ -1,5 +1,6 @@
 import numpy as np
 
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wages_left import read_wages_left
 
 RECORD = (
@@ -20,5 +21,6 @@ def nd_ui_wages_used(person, period, *names):
     (read_wages_left).
     """
     meets_test = person("nd_ui_meets_requalifying_test", period)
-    left = dict(zip(RECORD, read_wages_left(person, period, *RECORD), strict=True))
-    return [np.where(meets_test, person(name, period), left[name]) for name in names]
+    wages = claim_wages(person)
+    left = dict(zip(RECORD, read_wages_left(wages, period, *RECORD), strict=True))
+    return [np.where(meets_test, wages(name, period), left[name]) for name in names]

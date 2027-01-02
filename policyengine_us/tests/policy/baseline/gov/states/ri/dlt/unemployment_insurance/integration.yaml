@@ -54,3 +54,386 @@
     ri_ui_weekly_benefit_amount: 87
     ri_ui_maximum_benefit_amount: 2_247
     ri_ui: 783
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# .0385 x (10,000 + 10,000) / 2 = 385. The base period is over, so the
+# weekly amount stays the same in 2026.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 36_000}
+        ri_ui_high_quarter_wages: {2025: 10_000}
+        ri_ui_second_high_quarter_wages: {2025: 10_000}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    ri_ui_weekly_benefit_amount: {2025: 385, 2026: 385}
+
+# 200 x $15 = $3,000 in the highest quarter for a claim from 2025; 200 x $16 = $3,200 for one
+# from 2026. 3,100 is enough for this claim. .0385 x (3,100 + 2,900) / 2 = 115.5, down to 115.
+- name: A claim that runs past January 1 is tested with its own year's minimum wage
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 8_800}
+        ri_ui_high_quarter_wages: {2025: 3_100}
+        ri_ui_second_high_quarter_wages: {2025: 2_900}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    ri_ui_monetarily_eligible: {2025: true, 2026: true}
+    ri_ui_weekly_benefit_amount: {2025: 115, 2026: 115}
+
+# 2015 is the first year the model computes, so a claim from 2014 is tested with 2015's minimum
+# wage, $9. .0385 x (10,000 + 10,000) / 2 = 385. 5 - 1 = 4 weeks x 385 = 1,540.
+- name: Claims in the first year the model computes
+  period: 2015
+  absolute_error_margin: 0
+  input:
+    people:
+      no_day: &claim
+        ri_ui_base_period_wages: 20_000
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 10_000
+        weeks_unemployed: 5
+      from_2014:
+        <<: *claim
+        unemployment_insurance_benefit_year_start_day: -60
+    households:
+      household:
+        members: [no_day, from_2014]
+        state_code: RI
+  output:
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui: [1_540, 1_540]
+
+# Wages of 3,000, 1,000, 1,000 and 1,000 meet 200 x 15 = 3,000 and 400 x 15 = 6,000, for a claim
+# from December 28, 2025. .0385 x (3,000 + 1,000) / 2 = 77, the least for claims from 2025. For
+# those from 2026 it is 82. With $78 of earnings a week, above the $77, no week can be the
+# waiting week (§ 28-44-14(a)). Without earnings, 4 x 77 = 308.
+- name: A claim that runs past January 1 keeps the weekly minimum of its own start
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      working:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 6_000}
+        ri_ui_high_quarter_wages: {2025: 3_000}
+        ri_ui_second_high_quarter_wages: {2025: 1_000}
+        ri_ui_gross_weekly_earnings: {2026: 78}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+      idle:
+        age: {2025: 40, 2026: 40}
+        ri_ui_base_period_wages: {2025: 6_000}
+        ri_ui_high_quarter_wages: {2025: 3_000}
+        ri_ui_second_high_quarter_wages: {2025: 1_000}
+        ri_ui_gross_weekly_earnings: {2026: 0}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+    families:
+      families:
+        members: [working, idle]
+    spm_units:
+      spm_units:
+        members: [working, idle]
+    marital_units:
+      marital_unit_working:
+        members: [working]
+      marital_unit_idle:
+        members: [idle]
+    tax_units:
+      tax_unit_working:
+        members: [working]
+      tax_unit_idle:
+        members: [idle]
+    households:
+      household:
+        members: [working, idle]
+        state_code: {2025: RI, 2026: RI}
+  output:
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui_weekly_benefit_amount: [77, 77]
+    ri_ui: [0, 308]
+
+# The claim began on December 29, 2024, when the minimum wage was $14: 200 x 14 = 2,800,
+# 400 x 14 = 5,600 and 1,200 x 14 = 16,800. 2025's $15 would ask for 3,000, 6,000 and 18,000.
+# (1) .0385 x (2,900 + 1,000) / 2 = 75.07. 4 x 75 = 300. 2025's minimum of $77 doesn't apply.
+# (2) 2,799.99 < 2,800.
+# (3) .0385 x (2,800 + 1,000) / 2 = 73.15. 4 x 73 = 292.
+# (4) 17,000 < 1.5 x 15,000, but 17,000 >= 16,800. .0385 x 8,000 = 308. 4 x 308 = 1,232.
+- name: A claim from December 2024 is tested with that year's minimum wage
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      high_quarter:
+        age: {2024: 40, 2025: 40}
+        ri_ui_base_period_wages: {2024: 5_800}
+        ri_ui_high_quarter_wages: {2024: 2_900}
+        ri_ui_second_high_quarter_wages: {2024: 1_000}
+        weeks_unemployed: {2024: 0, 2025: 5}
+        unemployment_insurance_benefit_year_start_day: {2024: 364, 2025: -3}
+      one_cent_short:
+        age: {2024: 40, 2025: 40}
+        ri_ui_base_period_wages: {2024: 5_800}
+        ri_ui_high_quarter_wages: {2024: 2_799.99}
+        ri_ui_second_high_quarter_wages: {2024: 1_000}
+        weeks_unemployed: {2024: 0, 2025: 5}
+        unemployment_insurance_benefit_year_start_day: {2024: 364, 2025: -3}
+      total:
+        age: {2024: 40, 2025: 40}
+        ri_ui_base_period_wages: {2024: 5_600}
+        ri_ui_high_quarter_wages: {2024: 2_800}
+        ri_ui_second_high_quarter_wages: {2024: 1_000}
+        weeks_unemployed: {2024: 0, 2025: 5}
+        unemployment_insurance_benefit_year_start_day: {2024: 364, 2025: -3}
+      alternative:
+        age: {2024: 40, 2025: 40}
+        ri_ui_base_period_wages: {2024: 17_000}
+        ri_ui_high_quarter_wages: {2024: 15_000}
+        ri_ui_second_high_quarter_wages: {2024: 1_000}
+        weeks_unemployed: {2024: 0, 2025: 5}
+        unemployment_insurance_benefit_year_start_day: {2024: 364, 2025: -3}
+    families:
+      families:
+        members: [high_quarter, one_cent_short, total, alternative]
+    spm_units:
+      spm_units:
+        members: [high_quarter, one_cent_short, total, alternative]
+    marital_units:
+      marital_unit_high_quarter:
+        members: [high_quarter]
+      marital_unit_one_cent_short:
+        members: [one_cent_short]
+      marital_unit_total:
+        members: [total]
+      marital_unit_alternative:
+        members: [alternative]
+    tax_units:
+      tax_unit_high_quarter:
+        members: [high_quarter]
+      tax_unit_one_cent_short:
+        members: [one_cent_short]
+      tax_unit_total:
+        members: [total]
+      tax_unit_alternative:
+        members: [alternative]
+    households:
+      household:
+        members: [high_quarter, one_cent_short, total, alternative]
+        state_code: {2024: RI, 2025: RI}
+  output:
+    ri_ui_monetarily_eligible: [true, false, true, true]
+    ri_ui: [300, 0, 292, 1_232]
+
+# .0385 x 30,000 = 1,155, held to the 566 in force since before 2015. 2 x 566 = 1,132.
+- name: The weekly maximum of a claim from January 2017
+  period: 2017
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 0
+  output:
+    ri_ui_weekly_benefit_amount: 566
+    ri_ui: 1_132
+
+# .0385 x 30,000 = 1,155, held to the 576 in force from July 2018. 2 x 576 = 1,152.
+- name: The weekly maximum of a claim from January 2019
+  period: 2019
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 0
+  output:
+    ri_ui_weekly_benefit_amount: 576
+    ri_ui: 1_152
+
+# .0385 x 30,000 = 1,155, held to the 586 in force from July 2019. 2 x 586 = 1,172.
+- name: The weekly maximum of a claim from July 2019
+  period: 2019
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 188
+  output:
+    ri_ui_weekly_benefit_amount: 586
+    ri_ui: 1_172
+
+# .0385 x 30,000 = 1,155, held to the 599 in force from July 2020. 2 x 599 = 1,198.
+- name: The weekly maximum of a claim from July 2020
+  period: 2020
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 188
+  output:
+    ri_ui_weekly_benefit_amount: 599
+    ri_ui: 1_198
+
+# .0385 x 30,000 = 1,155, held to the 661 in force from July 2021. 2 x 661 = 1,322.
+- name: The weekly maximum of a claim from July 2021
+  period: 2021
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 188
+  output:
+    ri_ui_weekly_benefit_amount: 661
+    ri_ui: 1_322
+
+# .0385 x 30,000 = 1,155, held to the 680 in force from July 2022. 2 x 680 = 1,360.
+- name: The weekly maximum of a claim from July 2022
+  period: 2022
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 188
+  output:
+    ri_ui_weekly_benefit_amount: 680
+    ri_ui: 1_360
+
+# .0385 x 30,000 = 1,155, held to the 705 in force from July 2023. 2 x 705 = 1,410.
+- name: The weekly maximum of a claim from July 2023
+  period: 2023
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 188
+  output:
+    ri_ui_weekly_benefit_amount: 705
+    ri_ui: 1_410
+
+# .0385 x 30,000 = 1,155, held to the 705 in force from July 2023. 2 x 705 = 1,410.
+- name: The weekly maximum of a claim from January 2024
+  period: 2024
+  absolute_error_margin: 0
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 90_000
+    ri_ui_high_quarter_wages: 30_000
+    ri_ui_second_high_quarter_wages: 30_000
+    weeks_unemployed: 3
+    unemployment_insurance_benefit_year_start_day: 0
+  output:
+    ri_ui_weekly_benefit_amount: 705
+    ri_ui: 1_410
+
+# The high quarter has to reach 200 times the minimum wage of the day the claim began:
+# 11.50 from October 1, 2020 (day 275 of a leap year), 2,300, and 10.50 before, 2,100.
+# .0385 x (2,200 + 1,500) / 2 = 71.2. 2 x 71 = 142.
+- name: The minimum wage that rose on October 1, 2020
+  period: 2020
+  absolute_error_margin: 0
+  input:
+    people:
+      september: &autumn
+        ri_ui_base_period_wages: 5_000
+        ri_ui_high_quarter_wages: 2_200
+        ri_ui_second_high_quarter_wages: 1_500
+        weeks_unemployed: 3
+        unemployment_insurance_benefit_year_start_day: 274
+      october:
+        <<: *autumn
+        unemployment_insurance_benefit_year_start_day: 275
+    households:
+      household:
+        members: [september, october]
+        state_code: RI
+  output:
+    ri_ui_monetarily_eligible: [true, false]
+    ri_ui: [142, 0]
+
+# 80 x 14 = 1,120, for an earlier year that paid and a claim from December 29, 2024. 4 x 385 = 1,540.
+- name: Pay needed for a second benefit year that began in December 2024
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      enough: &second
+        ri_ui_base_period_wages: 40_000
+        ri_ui_high_quarter_wages: 10_000
+        ri_ui_second_high_quarter_wages: 10_000
+        weeks_unemployed: 5
+        unemployment_insurance_benefit_year_start_day: -3
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_120
+      one_cent_short:
+        <<: *second
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_119.99
+    households:
+      household:
+        members: [enough, one_cent_short]
+        state_code: RI
+  output:
+    ri_ui_meets_requalifying_test: [true, false]
+    ri_ui: [1_540, 0]

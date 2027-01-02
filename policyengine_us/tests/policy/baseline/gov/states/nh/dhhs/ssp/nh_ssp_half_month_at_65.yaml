@@ -278,3 +278,48 @@
     # Baseline only, not checked against the rule. Each gets (1,492 - 1,471) / 2
     # = 10.50 per month and 12 x 10.50 = 126 per year.
     nh_ssp: {2026-07: [10.5000, 10.5000], 2026: [126, 126]}
+
+- name: Residential care with disability aid before an age-only resident turning 65 on July 17
+  period: 2026
+  input:
+    people:
+      disabled: &disabled
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 17
+        social_security: 12_168
+        nh_ssp_disability_eligible: true
+        nh_ssp_living_arrangement: RESIDENTIAL_CARE
+      aged: &aged
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 17
+        social_security: 12_168
+        nh_ssp_disability_eligible: false
+        nh_ssp_living_arrangement: RESIDENTIAL_CARE
+    marital_units: &residents
+      disability: {members: [disabled]}
+      age_only: {members: [aged]}
+    tax_units: *residents
+    households:
+      disability: {members: [disabled], state_code: NH}
+      age_only: {members: [aged], state_code: NH}
+  output:
+    # 994 + 207 - 13 - (12,168 / 12 - 13) = 187 per month.
+    # He-W 642.02(b) preserves all 12 months. Age alone pays August-December.
+    nh_ssp: {2026-07: [187, 0], 2026: [2_244, 935]}
+
+- name: Residential care with disability aid after an age-only resident turning 65 on July 17
+  period: 2026
+  input:
+    people:
+      aged: *aged
+      disabled: *disabled
+    marital_units: *residents
+    tax_units: *residents
+    households:
+      age_only: {members: [aged], state_code: NH}
+      disability: {members: [disabled], state_code: NH}
+  output:
+    # 5 x 187 for age alone and 12 x 187 with disability aid.
+    nh_ssp: {2026-07: [0, 187], 2026: [935, 2_244]}

@@ -213,3 +213,60 @@
   output:
     # 12 x ($1,000 - $65) / 4 each in the first home. All profit excluded in the second.
     ky_ssp_countable_income: [2_805.0000, 2_805.0000, 0.0000, 0.0000]
+
+- name: Summer wages for a disabled student couple beside a student with annual wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student: &summer
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        employment_income: 9_000
+        ssi_earned_income: {2026-06: 4_500, 2026-07: 4_500}
+      spouse: &partner
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_tax_unit_spouse: true
+      annual: &annual
+        age: 19
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        is_tax_unit_head: true
+        employment_income: 12_000
+      partner: *partner
+    marital_units: &couples
+      summer: {members: [student, spouse]}
+      annual: {members: [annual, partner]}
+    tax_units: *couples
+    households:
+      summer: {members: [student, spouse], state_code: KY}
+      annual: {members: [annual, partner], state_code: KY}
+  output:
+    # Each spouse gets (4,500 - 2,410 - 65) / 4 in each paid month.
+    # Annual wages leave (270 - 65 + 2 x (1,000 - 65)) / 4 each.
+    ky_ssp_countable_income:
+      2026-05: [0.0000, 0.0000, 0.0000, 0.0000]
+      2026-06: [506.2500, 506.2500, 0.0000, 0.0000]
+      2026-07: [506.2500, 506.2500, 0.0000, 0.0000]
+      2026: [1_012.5000, 1_012.5000, 518.7500, 518.7500]
+
+- name: Annual wages for a student couple before a student with summer wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      annual: *annual
+      partner: *partner
+      student: *summer
+      spouse: *partner
+    marital_units: *couples
+    tax_units: *couples
+    households:
+      annual: {members: [annual, partner], state_code: KY}
+      summer: {members: [student, spouse], state_code: KY}
+  output:
+    # The same annual exclusion and two monthly exclusions in reverse order.
+    ky_ssp_countable_income: [518.7500, 518.7500, 1_012.5000, 1_012.5000]

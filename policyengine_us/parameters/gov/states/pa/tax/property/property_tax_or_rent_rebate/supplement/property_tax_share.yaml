@@ -1,0 +1,12 @@
+description: Pennsylvania requires property tax to exceed this share of income for the homeowner supplement outside Philadelphia, Pittsburgh and Scranton.
+values:
+  2008-01-01: 0.15
+metadata:
+  unit: /1
+  period: year
+  label: Pennsylvania property tax rebate supplement tax share threshold
+  reference:
+    - title: Taxpayer Relief Act, sections 704 and 1304(a)(2)(ii)
+      href: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, supplemental rebates
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=5

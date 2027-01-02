@@ -268,10 +268,9 @@
   output:
     # The claim began on June 15, 2025, with a maximum of 723 and a minimum wage of 15.
     # 722.99 < 723, so one week can be the waiting week, and 1,240 reaches 80 x 15 = 1,200.
-    # The law pays 723 - (722.99 - 361) = 361.01. The model pays at this year's 745:
-    # 745 - (722.99 - 372) = 394.01.
+    # One paid week gives 723 - (722.99 - 361) = 361.01.
     ri_ui_meets_requalifying_test: true
-    ri_ui: 394.01
+    ri_ui: 361.01
 
 - name: Claim from last year with weekly earnings at its own weekly amount
   period: 2026

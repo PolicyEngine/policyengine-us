@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ma_tafdc_teen_parent_own_unit(Variable):
@@ -25,11 +26,15 @@ class ma_tafdc_teen_parent_own_unit(Variable):
         # True means option (1): the teen parent's own unit, with deeming.
         # False means option (2), or no teen parent living with their parents:
         # the whole SPM unit, with no deeming.
+        name = "ma_tafdc_teen_parent_own_unit"
+        entered = reported(spm_unit, name, period)
+        if entered.all():
+            return spm_unit(name, period)
         year = period.this_year
         person = spm_unit.members
         teen_parent = person("ma_tafdc_teen_parent_living_with_parents", year)
         has_teen_parent = spm_unit.any(teen_parent)
-        if not has_teen_parent.any():
+        if not has_teen_parent.any() and not entered.any():
             return has_teen_parent
         has_sibling = spm_unit.any(person("ma_tafdc_teen_parent_sibling", year))
         # Calculate TAFDC for the year under each arrangement.
@@ -38,13 +43,21 @@ class ma_tafdc_teen_parent_own_unit(Variable):
             simulation,
             "ma_tafdc_teen_parent_own_unit",
             year,
-            {"ma_tafdc_teen_parent_own_unit": np.ones(spm_unit.count, dtype=bool)},
+            {
+                "ma_tafdc_teen_parent_effective_own_unit": np.ones(
+                    spm_unit.count, dtype=bool
+                )
+            },
         )
         parents_unit = get_override_branch(
             simulation,
             "ma_tafdc_teen_parent_parents_unit",
             year,
-            {"ma_tafdc_teen_parent_own_unit": np.zeros(spm_unit.count, dtype=bool)},
+            {
+                "ma_tafdc_teen_parent_effective_own_unit": np.zeros(
+                    spm_unit.count, dtype=bool
+                )
+            },
         )
         months = year.get_subperiods(MONTH)
         own_unit_benefit = sum(
@@ -61,8 +74,25 @@ class ma_tafdc_teen_parent_own_unit(Variable):
         # parent's own unit, option (1), when both pay the same (including
         # when neither is eligible).
         parents_unit_eligible = parents_unit.calculate("ma_tafdc_eligible", period)
-        return has_teen_parent & where(
+        default = has_teen_parent & where(
             has_sibling,
             ~parents_unit_eligible,
             own_unit_benefit >= parents_unit_benefit,
         )
+        if entered.any():
+            return where(entered, spm_unit(name, period), default)
+        return default
+
+
+class ma_tafdc_teen_parent_effective_own_unit(Variable):
+    # Core fills absent elections with False if any family enters one.
+    # Register the calculation separately so those families still compare
+    # the two grants. The comparison branches override this result directly.
+    value_type = bool
+    entity = SPMUnit
+    label = "Massachusetts TAFDC teen parent's own unit after applying elections"
+    definition_period = MONTH
+    reference = "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320"
+    defined_for = StateCode.MA
+    set_input = set_input_dispatch_by_period
+    formula = ma_tafdc_teen_parent_own_unit.formula

@@ -917,3 +917,31 @@
     # (21,888 - 240) / 2 for each spouse.
     medicaid_optional_senior_or_disabled_countable_income: [10_824, 10_824]
     is_optional_senior_or_disabled_income_eligible: [false, false]
+
+- name: Dated repair Alaska pensioners one cent and fifty cents over the monthly standard
+  # 7 AAC 40.350(3) and 40.310. $16,632.12 / 12 - $20 = $1,366.01
+  # rounds to the $1,366 limit. $16,638 / 12 - $20 = $1,366.50 rounds to $1,367.
+  period: 2017
+  input:
+    people:
+      cent: &cent {age: 70, pension_income: 16632.12}
+      half: &half {age: 70, pension_income: 16638}
+    tax_units:
+      cent: &cent_unit {members: [cent]}
+      half: &half_unit {members: [half]}
+    households:
+      cent: &cent_home {<<: *cent_unit, state_code: AK}
+      half: &half_home {<<: *half_unit, state_code: AK}
+  output:
+    is_optional_senior_or_disabled_income_eligible: [true, false]
+    is_medicaid_eligible: [true, false]
+
+- name: Dated repair Alaska pensioner above the rounding cutoff first
+  period: 2017
+  input:
+    people: {half: *half, cent: *cent}
+    tax_units: {half: *half_unit, cent: *cent_unit}
+    households: {half: *half_home, cent: *cent_home}
+  output:
+    is_optional_senior_or_disabled_income_eligible: [false, true]
+    is_medicaid_eligible: [false, true]

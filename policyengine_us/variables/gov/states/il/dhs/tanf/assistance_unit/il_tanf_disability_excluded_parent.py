@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_as
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_payment_eligible_requirements import (
     il_tanf_receives_ssi,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.income.unearned.il_tanf_gross_unearned_income import (
+    il_tanf_hidden_disability,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -32,8 +35,20 @@ class il_tanf_disability_excluded_parent(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=15286",  # PM 08-01-07-c
         "https://www.dhs.state.il.us/page.aspx?item=15287",  # WAG 08-01-07-c
         "https://www.dhs.state.il.us/page.aspx?item=15888",  # PM 10-04-04
+        "https://secure.ssa.gov/poms.nsf/lnx/0500830403CHI",  # 2013, county groups
     )
     defined_for = StateCode.IL
+
+    def formula(person, period, parameters):
+        # Before October 2018 the model compares no payment levels, so only
+        # SSI takes a parent and the parent's income out of the case.
+        child = person("il_tanf_payment_eligible_child", period)
+        return (
+            person("il_tanf_adult_in_filing_unit", period)
+            & il_tanf_receives_ssi(person, period)
+            & person.spm_unit.any(child)
+            & ~il_tanf_has_unexplained_adult(person, period)
+        )
 
     def formula_2018_10(person, period, parameters):
         adult = person("il_tanf_adult_in_filing_unit", period)
@@ -50,6 +65,10 @@ class il_tanf_disability_excluded_parent(Variable):
         # Compare the larger payment first, then the smaller payment for
         # the remaining family.
         disability = il_tanf_own_disability_cents(person, period)
+        # Another person's entry of a Social Security total can hide the payment.
+        hidden = il_tanf_hidden_disability(person, period.this_year)
+        hidden = hidden * ~person("il_tanf_case_unknown", period)
+        disability = disability + np.round(hidden * 100)
         rank = person.get_rank(person.spm_unit, -disability, condition=member)
         size = everybody - where(member, rank, 0)
         included, _ = il_tanf_whole_dollar_levels(person, period, parameters, size)

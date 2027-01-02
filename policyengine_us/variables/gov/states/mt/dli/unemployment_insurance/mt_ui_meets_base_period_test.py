@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     read_at_claim_start,
 )
@@ -40,8 +41,8 @@ class mt_ui_meets_base_period_test(Variable):
         # (2) at least 50% of the average annual wage.
         p = parameters(period).gov.states.mt.dli.unemployment_insurance
         # The base period wages input holds wages paid, as 39-51-2105 reads.
-        base_period_wages = person("mt_ui_base_period_wages", period)
-        high_quarter_wages = person("mt_ui_high_quarter_wages", period)
+        base_period_wages = claim_wages(person)("mt_ui_base_period_wages", period)
+        high_quarter_wages = claim_wages(person)("mt_ui_high_quarter_wages", period)
         # Read one tuple of nearest whole cents. The consistency inequalities
         # allow exactly the error that float32 reading can introduce; a
         # person with no second-quarter wages is checked on B and H alone.
@@ -50,7 +51,7 @@ class mt_ui_meets_base_period_test(Variable):
         valid_wages = wage_record_fits(
             base_period_wages,
             high_quarter_wages,
-            person("mt_ui_second_high_quarter_wages", period),
+            claim_wages(person)("mt_ui_second_high_quarter_wages", period),
         )
         multiplier = decimal_fraction(p.eligibility.bpw_to_hqw_multiplier)
         # The high quarter is one of the base period's four quarters, so a

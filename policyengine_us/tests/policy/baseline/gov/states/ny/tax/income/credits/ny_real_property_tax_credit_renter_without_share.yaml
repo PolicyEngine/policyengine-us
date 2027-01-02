@@ -1,0 +1,414 @@
+# IT-214-I (2024 and 2025), page 1: the $85,000 limit applies to property
+# the claimant owns. Rent of $5,401 exceeds the $450 monthly limit x 12.
+# $4,200 x 25% - $12,000 x 6% = $330. In 2025 this positive excess gives
+# $60 under age 65 or $200 at 65+. In 2024 half is $165, capped at $53
+# under 65 and below the senior cap.
+- name: Confirmed shares in 2025 distinguish renters from owners on each return
+  period: 2025
+  input:
+    people: &people
+      p1: &parent
+        age: 48
+        is_tax_unit_head: true
+        employment_income: 12_000
+        rent: 4_200
+        primary_residence_value: 0
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      c1: &child
+        age: 11
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        primary_residence_value: 90_000
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      p2: {<<: *parent, age: 66}
+      c2: *child
+      p3: *parent
+      c3: {<<: *child, primary_residence_value: 85_000}
+      p4: *parent
+      c4: {<<: *child, primary_residence_value: 85_000.01}
+      p5: {<<: *parent, primary_residence_value: 5_000}
+      c5: *child
+      p6: {<<: *parent, assessed_property_value: 5_000}
+      c6: *child
+      p7: {<<: *parent, real_estate_taxes: 500}
+      c7: *child
+      # Section 606(e)(1)(E) excludes the child's $2,000. For t8,
+      # $4,200 x 25% - $12,000 x 6% = $330, giving $60 in 2025
+      # and min($330 / 2, $53) = $53 in 2024.
+      p8: *parent
+      c8: {<<: *child, real_estate_taxes: 2_000}
+      p9: *parent
+      c9: *child
+      s9: &spouse
+        age: 45
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        primary_residence_value: 10_000
+        assessed_property_value: 0
+        real_estate_taxes: 0
+      p10: *parent
+      c10: *child
+      s10: {<<: *spouse, primary_residence_value: 0}
+      p11: {<<: *parent, primary_residence_value: 5_000}
+      c11: {<<: *child, primary_residence_value: 80_000}
+      p12: *parent
+      c12: *child
+      p13: *parent
+      c13: *child
+      p14: *parent
+      c14: *child
+      p15: {<<: *parent, rent: 5_401}
+      c15: *child
+    tax_units:
+      t1: &base
+        members: &m1 [p1, c1]
+        ny_real_property_tax_credit_same_home_shares: true
+        ny_real_property_tax_credit_property_market_value: -1
+      t2: &t2 {<<: *base, members: &m2 [p2, c2]}
+      t3: &t3 {<<: *base, members: &m3 [p3, c3]}
+      t4: &t4 {<<: *base, members: &m4 [p4, c4]}
+      t5: &t5 {<<: *base, members: &m5 [p5, c5]}
+      t6: &t6 {<<: *base, members: &m6 [p6, c6]}
+      t7: &t7 {<<: *base, members: &m7 [p7, c7]}
+      t8: &t8 {<<: *base, members: &m8 [p8, c8]}
+      t9: &t9 {<<: *base, members: &m9 [p9, s9, c9], filing_status: JOINT}
+      t10: &t10 {<<: *base, members: &m10 [p10, s10, c10], filing_status: JOINT}
+      t11: &t11 {<<: *base, members: &m11 [p11, c11]}
+      t12: &t12
+        <<: *base
+        members: &m12 [p12, c12]
+        ny_real_property_tax_credit_same_home_shares: false
+      t13: &t13
+        <<: *base
+        members: &m13 [p13, c13]
+        ny_real_property_tax_credit_property_market_value: 0
+      t14: &t14
+        <<: *base
+        members: &m14 [p14, c14]
+        ny_real_property_tax_credit_property_market_value: 90_000
+      t15: &t15 {<<: *base, members: &m15 [p15, c15]}
+    households: &households
+      h1: {members: *m1, state_code: NY}
+      h2: {members: *m2, state_code: NY}
+      h3: {members: *m3, state_code: NY}
+      h4: {members: *m4, state_code: NY}
+      h5: {members: *m5, state_code: NY}
+      h6: {members: *m6, state_code: NY}
+      h7: {members: *m7, state_code: NY}
+      h8: {members: *m8, state_code: NY}
+      h9: {members: *m9, state_code: NY}
+      h10: {members: *m10, state_code: NY}
+      h11: {members: *m11, state_code: NY}
+      h12: {members: *m12, state_code: NY}
+      h13: {members: *m13, state_code: NY}
+      h14: {members: *m14, state_code: NY}
+      h15: {members: *m15, state_code: NY}
+  output:
+    ny_real_property_tax_credit: [60.0000, 200.0000, 60.0000, 60.0000, 0.0000, 0.0000, 0.0000, 60.0000, 0.0000, 60.0000, 60.0000, 60.0000, 60.0000, 0.0000, 0.0000]
+
+- name: Confirmed shares in 2024 distinguish renters from owners on each return
+  period: 2024
+  input:
+    people: *people
+    tax_units:
+      t1: {<<: *base, ny_household_gross_income: 12_000}
+      t2: {<<: *t2, ny_household_gross_income: 12_000}
+      t3: {<<: *t3, ny_household_gross_income: 12_000}
+      t4: {<<: *t4, ny_household_gross_income: 12_000}
+      t5: {<<: *t5, ny_household_gross_income: 12_000}
+      t6: {<<: *t6, ny_household_gross_income: 12_000}
+      t7: {<<: *t7, ny_household_gross_income: 12_000}
+      t8: {<<: *t8, ny_household_gross_income: 12_000}
+      t9: {<<: *t9, ny_household_gross_income: 12_000}
+      t10: {<<: *t10, ny_household_gross_income: 12_000}
+      t11: {<<: *t11, ny_household_gross_income: 12_000}
+      t12: {<<: *t12, ny_household_gross_income: 12_000}
+      t13: {<<: *t13, ny_household_gross_income: 12_000}
+      t14: {<<: *t14, ny_household_gross_income: 12_000}
+      t15: {<<: *t15, ny_household_gross_income: 12_000}
+    households: *households
+  output:
+    ny_real_property_tax_credit: [53.0000, 165.0000, 53.0000, 53.0000, 0.0000, 0.0000, 0.0000, 53.0000, 0.0000, 53.0000, 53.0000, 53.0000, 53.0000, 0.0000, 0.0000]
+
+- name: A renter with no ownership entries qualifies alone in 2025
+  period: 2025
+  input:
+    people: &renters
+      p1: {age: 48, is_tax_unit_head: true, employment_income: 12_000, rent: 4_200}
+      c1:
+        age: 11
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        primary_residence_value: 90_000
+    tax_units:
+      t1: &renter {members: *m1, ny_real_property_tax_credit_same_home_shares: true}
+    households: &alone
+      h1: {members: *m1, state_code: NY}
+  output:
+    ny_real_property_tax_credit: 60.0000
+
+- name: A renter with no ownership entries qualifies alone in 2024
+  period: 2024
+  input:
+    people: *renters
+    tax_units:
+      t1: {<<: *renter, ny_household_gross_income: 12_000}
+    households: *alone
+  output:
+    ny_real_property_tax_credit: 53.0000
+
+- name: Whole-dollar rent controls the 2025 excess and rent limit on unrelated returns
+  period: 2025
+  input:
+    people:
+      a: {<<: *parent, rent: 2_879.99}
+      b: {<<: *parent, rent: 2_880}
+      c: {<<: *parent, rent: 2_880.01}
+      d: {<<: *parent, rent: 2_880.49}
+      e: {<<: *parent, rent: 2_880.50}
+      f: {<<: *parent, rent: 2_880.51}
+      g: {<<: *parent, rent: 5_399.99}
+      h: {<<: *parent, rent: 5_400}
+      i: {<<: *parent, rent: 5_400.01}
+      j: {<<: *parent, rent: 5_400.49}
+      k: {<<: *parent, rent: 5_400.50}
+      l: {<<: *parent, rent: 5_400.51}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    households:
+      a: {members: [a], state_code: NY}
+      b: {members: [b], state_code: NY}
+      c: {members: [c], state_code: NY}
+      d: {members: [d], state_code: NY}
+      e: {members: [e], state_code: NY}
+      f: {members: [f], state_code: NY}
+      g: {members: [g], state_code: NY}
+      h: {members: [h], state_code: NY}
+      i: {members: [i], state_code: NY}
+      j: {members: [j], state_code: NY}
+      k: {members: [k], state_code: NY}
+      l: {members: [l], state_code: NY}
+  output:
+    # IT-214-I rounds rent half up. $2,880 x 25% = $720 = $12,000 x 6%.
+    # $2,881 gives $720.25 and the $60 table amount. $5,401 exceeds $450 x 12.
+    ny_real_property_tax_credit: [0.0000, 0.0000, 0.0000, 0.0000, 60.0000, 60.0000, 60.0000, 60.0000, 60.0000, 60.0000, 0.0000, 0.0000]
+
+- name: Only the taxpayer's rent and taxes count in 2025
+  period: 2025
+  input:
+    people: &payments
+      p1: {<<: *parent, age: 70, employment_income: 2_400, rent: 40}
+      c1: {<<: *child, rent: 3_600}
+      p2: *parent
+      c2: {<<: *child, real_estate_taxes: 0.01, assessed_property_value: 90_000}
+      p3: {<<: *parent, rent: 2_880}
+      c3: {<<: *child, real_estate_taxes: 2_000}
+    tax_units:
+      t1: *base
+      t2: *t2
+      t3: {<<: *t3, ny_real_property_tax_credit_same_home_shares: false}
+    households: &three
+      h1: {members: *m1, state_code: NY}
+      h2: {members: *m2, state_code: NY}
+      h3: {members: *m3, state_code: NY}
+  output:
+    # 606(e)(1)(E)-(F). $40 x 25% = $10 < $2,400 x 3.5% = $84.
+    # The child's taxes cannot establish ownership or increase the excess.
+    # $1,050 - $720 gives $60, while $720 - $720 gives zero.
+    ny_real_property_tax_credit: [0.0000, 60.0000, 0.0000]
+
+- name: Household rent and only claimant taxes count in 2024
+  period: 2024
+  input:
+    people: *payments
+    tax_units:
+      t1: {<<: *base, ny_household_gross_income: 2_400}
+      t2: {<<: *t2, ny_household_gross_income: 12_000}
+      t3: {<<: *t3, ny_household_gross_income: 12_000, ny_real_property_tax_credit_same_home_shares: false}
+    households: *three
+  output:
+    # ($3,640 x 25% - $84) / 2 = $413, capped at $341 for age 70.
+    # $330 / 2 is capped at $53. Zero excess still gives zero.
+    ny_real_property_tax_credit: [341.0000, 53.0000, 0.0000]
+
+- name: Separate returns in 2024 share one credit per household with the renter first
+  period: 2024
+  input:
+    people: &separate
+      p1: {<<: *parent, is_household_head: true}
+      c1: *child
+      other1: &other {age: 45, is_tax_unit_head: true, is_household_head: false}
+      p2: {<<: *parent, is_household_head: true}
+      c2: *child
+      other2: *other
+    tax_units:
+      t1: &first {<<: *base, ny_household_gross_income: 12_000}
+      other1: &second {members: [other1], ny_household_gross_income: 12_000}
+      t2: &third {<<: *t2, ny_household_gross_income: 14_000}
+      other2: &fourth {members: [other2], ny_household_gross_income: 14_000}
+    households: &shared
+      h1: {members: [p1, c1, other1], state_code: NY}
+      h2: {members: [p2, c2, other2], state_code: NY}
+  output:
+    # 606(e)(6)(A). ($1,050 - $720) / 2 = $165, capped at $53.
+    # ($1,050 - $840) / 2 = $105, capped at $49. The household head wins ties.
+    ny_real_property_tax_credit_potential: [53.0000, 53.0000, 49.0000, 49.0000]
+    ny_real_property_tax_credit_claimant: [true, false, true, false]
+    ny_real_property_tax_credit: [53.0000, 0.0000, 49.0000, 0.0000]
+
+- name: Separate returns in 2024 keep the same claimant with the renter last
+  period: 2024
+  input:
+    people: *separate
+    tax_units:
+      other1: *second
+      t1: *first
+      other2: *fourth
+      t2: *third
+    households: *shared
+  output:
+    # The same $53 and $49 household caps apply in reverse return order.
+    ny_real_property_tax_credit_potential: [53.0000, 53.0000, 49.0000, 49.0000]
+    ny_real_property_tax_credit_claimant: [false, true, false, true]
+    ny_real_property_tax_credit: [0.0000, 53.0000, 0.0000, 49.0000]
+
+- name: A positive ownership share tests the whole home once in 2025
+  period: 2025
+  input:
+    people:
+      p1:
+        <<: *parent
+        medicaid_ltss_home_ownership_share: {2025-01: 0.1}
+        medicaid_ltss_home_market_value: {2025-01: 100_000}
+      c1: *child
+      p2:
+        <<: *parent
+        medicaid_ltss_home_ownership_share: {2025-01: 0}
+        medicaid_ltss_home_market_value: {2025-01: 100_000}
+      c2: *child
+      p3:
+        <<: *parent
+        medicaid_ltss_home_ownership_share: {2025-06: 0.1}
+      c3: *child
+      p4: &owner
+        <<: *parent
+        medicaid_ltss_home_ownership_share: {2025-12: 0.1}
+        medicaid_ltss_home_market_value: {2025-12: 84_999.99}
+      p5: {<<: *owner, medicaid_ltss_home_market_value: {2025-12: 85_000}}
+      p6: {<<: *owner, medicaid_ltss_home_market_value: {2025-12: 85_000.01}}
+      p7: *parent
+      s7: {<<: *spouse, primary_residence_value: 0, medicaid_ltss_home_ownership_share: {2025-01: 0.1}, medicaid_ltss_home_market_value: {2025-01: 100_000}}
+    tax_units:
+      t1: *base
+      t2: *t2
+      t3: *t3
+      t4: {members: [p4]}
+      t5: {members: [p5]}
+      t6: {members: [p6]}
+      t7: {members: [p7, s7], filing_status: JOINT}
+    households:
+      <<: *three
+      h4: {members: [p4], state_code: NY}
+      h5: {members: [p5], state_code: NY}
+      h6: {members: [p6], state_code: NY}
+      h7: {members: [p7, s7], state_code: NY}
+  output:
+    # 606(e)(7)(C) tests $100,000, not $10,000, for either joint filer.
+    # A share alone confirms the child's $90,000 is in an owned home.
+    # With no interest or at most $85,000, $1,050 - $720 gives $60.
+    ny_real_property_tax_credit: [0.0000, 60.0000, 0.0000, 60.0000, 60.0000, 0.0000, 0.0000]
+
+- name: An exact share identifies the owner alongside a renter in 2026
+  period: 2026
+  input: &fraction_homes
+    people:
+      owner:
+        <<: *parent
+        age: 71
+        employment_income: 2_000
+        rent: 4_200
+        medicaid_ltss_home_ownership_share_numerator: {2024-06: 2, 2026-06: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2024-06: 25, 2026-06: 25}
+        medicaid_ltss_home_market_value: {2024-06: 100_000, 2026-06: 100_000}
+      minor: &minor_owner {<<: *child, age: 12, primary_residence_value: 92_000}
+      renter: {<<: *parent, age: 70, employment_income: 1_000, rent: 4_200}
+      dependent: *minor_owner
+    tax_units:
+      owners: &owners {members: [owner, minor], ny_household_gross_income: 2_000, ny_real_property_tax_credit_same_home_shares: true}
+      renters: {<<: *owners, members: [renter, dependent], ny_household_gross_income: 1_000}
+    households:
+      owned: {members: [owner, minor], state_code: NY}
+      rented: {members: [renter, dependent], state_code: NY}
+  output: &fraction_credit
+    # 606(e)(7)(C): 2/25 x $100,000 = $8,000, plus $92,000 gives
+    # $100,000 > $85,000. The unrelated renter owns nothing. $4,200
+    # x 25% - $1,000 x 3.5% = $1,015 > 0 gives $375 under Table A.
+    ny_real_property_tax_credit: [0.0000, 375.0000]
+
+- name: An exact share identifies the owner alongside a renter in 2024
+  period: 2024
+  input: *fraction_homes
+  # The same $100,000 exclusion applies. The renter gets the lesser
+  # of half the $1,015 excess ($507.50) and the $375 senior maximum.
+  output: *fraction_credit
+
+- name: Separate NY households keep their latest ownership answers in 2026
+  period: 2026
+  input:
+    people:
+      coowner:
+        <<: &senior {<<: *parent, age: 70, employment_income: 1_000, rent: 4_200}
+        medicaid_ltss_home_ownership_share_numerator: {2025-12: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2025-12: 25}
+      child: *minor_owner
+      renter:
+        <<: *senior
+        medicaid_ltss_home_ownership_share: {2026-01: 0.1}
+        medicaid_ltss_home_ownership_share_numerator: {2026-01: 0}
+        medicaid_ltss_home_ownership_share_denominator: {2026-01: 1}
+        medicaid_ltss_home_market_value: {2026-01: 100_000}
+      former_owner:
+        <<: *senior
+        medicaid_ltss_home_ownership_share_numerator: {2025-11: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2025-11: 25}
+        medicaid_ltss_home_ownership_share: {2025-12: 0}
+        medicaid_ltss_home_market_value: {2026-01: 100_000}
+      buyer:
+        <<: *senior
+        medicaid_ltss_home_ownership_share: {2026-02: 0.1}
+        medicaid_ltss_home_ownership_share_numerator: {2026-01: 0}
+        medicaid_ltss_home_ownership_share_denominator: {2026-01: 1}
+        medicaid_ltss_home_market_value: {2026-03: 100_000}
+    tax_units:
+      first: {members: [coowner, child], ny_real_property_tax_credit_same_home_shares: true}
+      second: {members: [renter]}
+      third: {members: [former_owner]}
+      fourth: {members: [buyer]}
+    households:
+      h1: {members: [coowner, child], state_code: NY}
+      h2: {members: [renter], state_code: NY}
+      h3: {members: [former_owner], state_code: NY}
+      h4: {members: [buyer], state_code: NY}
+  output:
+    # 606(e)(7)(C): the December 2/25 interest makes the child's
+    # $92,000 share count. It alone exceeds $85,000. The buyer owns
+    # part of a $100,000 home in March after the February purchase.
+    # Exact 0/1 overrides 0.1, and December's zero replaces November's
+    # share. Both renters get Table A's $375 since 25% x $4,200
+    # minus 3.5% x $1,000 = $1,015 > 0.
+    ny_real_property_tax_credit: [0.0000, 375.0000, 375.0000, 0.0000]

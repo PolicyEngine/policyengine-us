@@ -16,9 +16,14 @@ class ct_ui_in_loco_parentis_claimant_id(Variable):
     whatever its parent IDs name, so the other spouse does not count it even
     when both receive benefits (§ 31-234: "only one of them shall be entitled
     to a dependency allowance with respect to any child or stepchild"). The
-    age, student or disability test, tax-unit dependency (the model's proxy for
-    whole or main support), the five-dependent limit and the limit of 100% of
-    the benefit rate still apply. An ID that names anyone else credits no one,
+    age, student or disability test, tax-unit dependency, the same support
+    test as for shared children (the model uses more than half when a
+    positive share or both positive costs and a payment are reported),
+    the five-dependent limit and the limit of 100% of the benefit rate
+    still apply. Without a positive current share, the latest support
+    figures carry forward. With positive costs, a blank payment keeps
+    the dependent child eligible and an explicit zero excludes the child.
+    An ID that names anyone else credits no one,
     and the parent IDs then decide. If the claimant it names is not monetarily
     eligible (ct_ui_monetarily_eligible), for example for failing the
     § 31-236(a)(8) test for a later benefit year

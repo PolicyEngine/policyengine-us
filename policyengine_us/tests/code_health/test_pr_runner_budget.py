@@ -28,6 +28,13 @@ KEEP_RUNNING_WITH_SYSTEM_CA = (
     "${{ !cancelled() && steps.system-ca.outcome == 'success' }}"
 )
 PLANNED_MATRIX = "${{ fromJSON(needs.RestPlan.outputs.matrix) }}"
+# The whole condition of a release job, to the character: another space in the
+# message would skip the job on every release. It names no status function, so GitHub
+# starts the job only after everything it needs succeeded.
+RELEASE_ONLY = (
+    "(github.repository == 'PolicyEngine/policyengine-us')\n"
+    "&& (github.event.head_commit.message == 'Update PolicyEngine US')\n"
+)
 
 
 def action(name):
@@ -93,6 +100,21 @@ def test_pr_runner_budget_keeps_the_heavy_suites_separate():
     assert (shards.MIN_SHARDS, shards.MAX_SHARDS) == (4, 14)
 
 
+def test_baseline_runs_five_state_shards_and_one_rest_pair():
+    for job in (GROUP_WORKFLOWS["Baseline"]["jobs"]["Baseline"], PUSH_JOBS["Baseline"]):
+        entries = job["strategy"]["matrix"]["include"]
+        commands = {entry["group"]: entry["cmd"] for entry in entries}
+        assert len(commands) == len(entries) == 11
+        assert commands["rest"] == "make test-yaml-no-structural-other-rest"
+        assert "rest-a" not in commands and "rest-b" not in commands
+        for i in range(1, 6):
+            assert commands[f"states-shard-{i}"] == (
+                "python policyengine_us/tests/test_batched.py "
+                "policyengine_us/tests/policy/baseline/gov/states "
+                f"--mode per-subdir --workers 1 --shard {i}/5"
+            )
+
+
 def test_a_draft_holds_two_runners():
     # Drafts were 31 of 42 pull request runs on 23 December 2026, when a full
     # run took about 40 jobs and 950 machine-minutes and the organization was
@@ -143,18 +165,22 @@ def test_uncapped_matrices_keep_a_pr_at_36_runners_at_once():
     assert baseline + contrib + python + sum(single.values()) == 36
 
 
-def test_only_release_contrib_waits_for_baseline():
-    assert needs(JOBS["Contrib"]) == ["ReleaseLock"]
+def test_contrib_starts_beside_baseline():
+    # On releases it used to wait for Baseline and then ran for 40 to 50 minutes
+    # more. Publish needs both, so neither can fail unnoticed.
+    for jobs in (JOBS, PUSH_JOBS):
+        assert needs(jobs["Contrib"]) == needs(jobs["Baseline"]) == ["ReleaseLock"]
     assert "if" not in JOBS["Contrib"]
-    assert needs(PUSH_JOBS["Contrib"]) == ["ReleaseLock", "Baseline"]
-    for status in ("always()", "cancelled()", "failure()", "success()"):
-        assert status not in PUSH_JOBS["Contrib"]["if"]
+    for name in ("Baseline", "Contrib"):
+        assert PUSH_JOBS[name]["if"] == RELEASE_ONLY
 
 
 def test_publish_waits_for_every_release_suite():
     assert set(needs(PUSH_JOBS["Publish"])) == {
         "ReleaseLock",
         "ReleaseLockTests",
+        "Lint",
+        "SystemCA",
         "Baseline",
         "HouseholdAPIPartners",
         "Contrib",
@@ -164,6 +190,42 @@ def test_publish_waits_for_every_release_suite():
         "Microsimulation",
         "SPM",
     }
+    assert PUSH_JOBS["Publish"]["if"] == RELEASE_ONLY
+    for name in [*needs(PUSH_JOBS["Publish"]), "Publish"]:
+        job = PUSH_JOBS[name]
+        assert not [
+            part for part in (job, *job["steps"]) if "continue-on-error" in part
+        ]
+        # Only the collector runs after a failure, to report it.
+        if name not in ("ReleaseLockTests", "Rest"):
+            assert job["if"] == RELEASE_ONLY, name
+
+
+def test_formatting_and_the_certificate_guard_fail_releases_separately():
+    # Each job shows its own name and ends with the one check it is named for,
+    # on the release commit, beside the other, with pull requests' uv and command.
+    pr = {step["name"]: step for step in action("pr-validation")}
+    for job, shown, check, command in (
+        ("Lint", "Lint", "Check formatting", "ruff format --check ."),
+        (
+            "SystemCA",
+            "System certificate guard",
+            "Test system certificate trust guard",
+            "python -m unittest discover -s .github/tests -p test_system_ca.py -v",
+        ),
+    ):
+        assert PUSH_JOBS[job].get("name", job) == shown
+        assert needs(PUSH_JOBS[job]) == ["ReleaseLock"]
+        checkout, uv, install, last = PUSH_JOBS[job]["steps"]
+        assert checkout == {"uses": "actions/checkout@v6"}
+        assert set(uv) == {"name", "uses", "with"}
+        assert uv == pr["Install uv"]
+        assert install == {
+            "name": "Install dependencies",
+            "run": "uv sync --locked --extra dev",
+        }
+        assert last == {"name": check, "run": f"uv run --no-sync {command}"}
+        assert pr[check]["run"] == last["run"]
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():

@@ -20749,6 +20749,63 @@ candidates:
     states the total as the statute does ("26 times your weekly benefit amount, or one - third of your total base
     period wages, whichever is less"). The model does not end the benefit year after 12 months.
 
+- id: us-ne:personal-exemption-credit-claimability
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska exclude a filer who is eligible for a federal child or dependent credit on another
+    return even when the other taxpayer does not take that credit?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, lines 4a and 4b, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Excludes an individual who can be claimed for a child or dependent credit on another federal return.
+    other: The instructions use actual claims for federal credit purposes. The printed form on PDF page 34
+      instead asks about general dependency eligibility.
+  example: In 2025 an unclaimed single filer who qualifies for a federal dependent credit on another return
+    receives $0 under the statute and $171 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_claimable_for_federal_child_or_dependent_credit.py
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: The default uses general dependency eligibility and taxpayer identification when the filer does not
+    supply credit-specific eligibility on the other return.
+- id: us-ne:personal-exemption-credit-dependent-count
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska count a dependent when the federal child or dependent credit is fully phased out?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, line 4c, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Count federal child and dependent credits taken on the return.
+    other: Count dependents who qualify for either credit before the federal phaseout or tax-liability limit.
+  example: In 2025 a head of household with $1 million in wages and one qualifying child receives $171
+    under the statute and $342 under the eligibility reading of the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: Schedule 8812 reports a combined credit. The model counts credit-eligible dependents when the
+    federal return takes any of that credit.
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:
@@ -21973,7 +22030,7 @@ candidates:
   years:
     from: 2023
     type: tax
-  question: Can two qualifying spouses each claim the $3,000 medical exemption or is it limited to $3,000 per return?
+  question: On a joint return, does each spouse aged 65 or older test their own payments against $28,000 and claim $3,000, or does an eligible return enter $3,000 once?
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
@@ -21985,17 +22042,20 @@ candidates:
     citation: 2025 PIT-ADJ line 18 instructions
     url: https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf#page=5
   readings:
-    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses.
+    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses. Spouses' payments are not pooled.
     other: The instructions direct an eligible return to enter $3,000 on line 18.
-  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions. If each paid $15,000, they receive nothing under the statute. The instructions ask whether you paid $28,000 or more for any combination of you, your spouse or your dependents, which reads as $3,000.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py
+    - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_estimated_medical_expenses_paid.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
+    - https://github.com/PolicyEngine/policyengine-us/pull/11935
+    - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. New Mexico is a community property state, so one exemption also stands if the own health insurance premiums of a filer aged 65 or older and an equal share of the couple's other expenses exceed $28,000. If only one spouse is 65 or older, that spouse may have paid for everything but the other's health insurance premiums. So one exemption also stands if the return's total passes two separate tests. It must exceed $28,000 without those premiums and with long-term care premiums in full. It must also exceed $28,000 with those premiums and with long-term care premiums only up to the federal limits. If both spouses are 65 or older and their only expenses are $15,000 of care recorded on each, neither gets the exemption unless nm_qualifying_medical_expenses_paid shows that one of them paid more than $28,000. When a caller supplies a return subtotal above what the filers' own inputs explain, nobody knows who paid the balance, so it counts for only one filer.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:
@@ -29892,6 +29952,73 @@ candidates:
     no input of its own. Line 13 also adds back a net operating loss deduction (Schedule 1 line 8a), which (18)(A) does
     not list; this model has no federal net operating loss deduction. Cases 6, 7 and 11 to 16 in
     vt_renter_credit_income.yaml pin the statute reading. PolicyEngine has recorded no ruling.'
+- id: us-vt:renter-credit-phase-out-before-maximum
+  program: renter-credit
+  years:
+    from: 2026
+    type: tax
+  question: Does the income phase-out start from the full share of fair market rent, with the maximum applied to the
+    result, or from a base already held to the maximum?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii), as amended by 2026 Act 169, sections 8 and 10
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2026 Renter Credit Website Calculator, Calculator sheet cells G13, G15 and G17, and Base Credit Amounts
+      sheet
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 12.5 percent of fair market rent
+      (10 percent again from 2027). The credit as a whole may not exceed $3,250 ($2,500 again from 2027).
+    other: The calculator's base amounts are already held to $3,250, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2026 income of $60,000: $4,250 x 21,060 / 43,660 gives $2,050 under the statute.
+    The calculator starts from $3,250 and gives $1,568.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: ruled
+  note: 'The statute governs. From 2026 fair_market_rent.yaml holds HUD''s own rents, and vt_renter_credit.py applies the
+    maximum after the phase-out. In 2026 only Chittenden County''s three- and four-bedroom rents exceed the maximum. With
+    the 2027 rents, homes in every county except Essex and Orleans can. The cases "Chittenden uses full HUD rent before
+    phase-out" and "Washington three people use full HUD rent before phase-out in 2027" in
+    vt_renter_credit_2026_and_2027.yaml pin the reading. The years through 2025 are in
+    us-vt:renter-credit-phase-out-before-maximum-through-2025.'
+- id: us-vt:renter-credit-phase-out-before-maximum-through-2025
+  program: renter-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Did the income phase-out start from the full share of fair market rent, with the $2,500 maximum applied to the
+    result, or from a base already held to $2,500?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator sheet and Base Credit Amounts sheet
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 10 percent of fair market rent.
+      The credit as a whole may not exceed $2,500.
+    other: The calculator's base amounts are already held to $2,500, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2025 income of $60,000: $3,080 x 24,370 / 45,420 gives $1,653 under the statute.
+    The calculator starts from $2,500 and gives $1,341.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: open
+  note: 'Through 2025 fair_market_rent.yaml holds Chittenden County''s largest rents at $2,083 a month. Ten percent of a
+    year of it is $2,499.60, which rounds to $2,500, so PE-US reproduces the department''s amounts. That covers four bedrooms in 2021 and 2023 to
+    2025, and three bedrooms in 2024 and 2025. A 2025 claim that enters vt_renter_credit_months_rented starts from HUD''s
+    own rent instead (reported_rental_period/chittenden_fair_market_rent.yaml). Whether the other claims through 2025 move
+    to the statute is open. From 2026 see us-vt:renter-credit-phase-out-before-maximum.'
 - id: us-vt:renter-credit-statewide-average-fmr
   program: renter-credit
   years:
@@ -45908,9 +46035,8 @@ candidates:
   program: renter-credit
   years:
     from: 2025
-    to: 2025
     type: tax
-  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  question: Does the maximum ($2,500, and $3,250 in 2026) limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
     citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
@@ -45918,10 +46044,13 @@ candidates:
   - kind: calculator
     citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
     url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  - kind: calculator
+    citation: 2026 Vermont Renter Credit Website Calculator, Calculator sheet G7, G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
   readings:
     statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
-    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
-  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+    other: The Department's workbook starts from its table of annual amounts, already capped at the maximum, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250. In 2026 the first household gets $4,250 x 6/12 = $2,125 instead of $3,250 x 6/12 = $1,625.
   pe_us:
     follows: statute
     code:
@@ -45930,7 +46059,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+  note: Applies to unsubsidized claims from 2025 on that report the rental months. Through 2026, only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims through 2025 that don't report the months still follow the Department's capped table. From 2026 they follow the statute as well (us-vt:renter-credit-phase-out-before-maximum). For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-wa:wccc-ffn-hourly-rate
   program: wccc
   years:
@@ -46459,6 +46588,38 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-ca:calworks-unborn-childs-father-needs
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Do the needs of an undocumented father of an unborn child count in the CalWORKs family maximum if he has no income and the pregnant person has no child at home?
+  sources:
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 82-832.1(c)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 44-133.51, .514 and .521 (PDF pages 52-53)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=52
+  - kind: agency-practice
+    citation: Los Angeles County DPSS CalWORKs ePolicy 44-205.6, Father of Unborn, released September 8, 2020, on my.dpss.lacounty.gov under CalWORKs, composition
+    url: null
+  - kind: guidance
+    citation: CDSS All-County Letter 97-57, October 6, 1997
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl97/97-57.PDF
+  readings:
+    statute: No. An excluded parent's needs count only if he has income, and 44-133.514 names fathers of unborn children among these parents. The exception in 44-133.521 is for people who would be eligible but for their alien status. Section 82-832.1(c) excludes an unborn child's father whatever his status.
+    other: Yes. The county counts the needs of a parent of the unborn without income if that parent is undocumented. The state letter says that the needs of an undocumented live-in spouse must be considered.
+  example: In Los Angeles in 2025 a pregnant citizen earns $18,000 and lives with her undocumented husband, who has no income. The yearly grant is $4,608 if his needs don't count and $6,960 if they do. Without any income it is $10,008 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/eligibility/ca_tanf_pregnant_person_only.py
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/ca_tanf_grant_before_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15125
+  state: unreviewed
+  note: Pull request 15125 counted his needs. The code now follows the manual. The sources still need capturing.
 - id: us-me:tanf-secondary-student-age-limit
   program: tanf
   years:
@@ -46547,6 +46708,235 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-wv:heptc-separate-return-income
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Does gross household income include the income of a relative living in the home who files separately?
+  sources:
+  - kind: statute
+    citation: West Virginia Code 11-21-23(d)(1)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 IT-140, Schedule HEPTC-1, line 4e, PDF page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Start with federal adjusted gross income on the owner's return and make the four listed additions.
+    form: Add the income of household members who file separately.
+  example: In 2026 a single owner earns $60,000, pays $3,000 in property tax and lives with a brother earning $20,000
+    on another return. At 4% of $60,000 the credit is $600 and state income tax is $1,266.10. At 4% of $80,000
+    the credit is zero and tax is $1,866.10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: unreviewed
+  note: The model sums income within the tax unit. The separate question of family size concerns the income limit.
+- id: us-mn:msa-facility-income-exclusions-without-ssi
+  program: msa
+  years:
+    from: 2026
+    type: calendar
+  question: Which SSI income exclusions apply to a Medicaid facility resident who receives no SSI?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435 subd. 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid, page 5
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=5
+  - kind: manual
+    citation: Minnesota DHS Health Care Programs Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance
+    url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+  readings:
+    statute: Apply SSI's $20 general exclusion and exclude the first $65 of remaining wages and half the balance.
+    other: The House summary omits these exclusions for facility residents. Reading its list as complete counts all income.
+  example: With $120 monthly Social Security in 2026, the $132 allowance leaves $32 a month after the $20 exclusion,
+    or $384 a year. Counting all $120 leaves $12 a month, or $144 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13696
+  state: unreviewed
+  note: The model removes the general exclusion for residents on the SSI payment track only.
+- id: us-mn:msa-excess-resources-without-excess-income
+  program: msa
+  years:
+    from: 2023
+    type: calendar
+  question: Can a couple receive Minnesota Supplemental Aid when savings alone put them over SSI's resource limit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 2(b)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256P.02 subd. 2
+    url: https://www.revisor.mn.gov/statutes/cite/256P.02
+  readings:
+    statute: Subdivision 2(b) includes excess resources and allows the state resource test when SSI is unavailable.
+    other: Reading subdivision 1 as exhaustive limits the exception to excess income.
+  example: In 2023 a couple receiving aid since before 1994 has no income and $5,000 in savings. They exceed SSI's
+    $3,000 limit but pass the $10,000 state test under subdivision 2(b). Subdivision 1 alone would exclude them.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_eligible_person.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: The model applies subdivision 2(b) to the spouses' combined resources even without excess income.
+- id: us-mn:msa-pre-1994-couple-waiver-standard
+  program: msa
+  years:
+    from: 2019
+    type: calendar
+  question: Does a couple receiving aid since before 1994 keep the higher living-alone standard when a spouse qualifies for a home and community-based services waiver?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subds. 2 and 3(b), (e)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0020.21, March 2019, pages 14–15
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+  readings:
+    statute: Subdivision 2 directs waiver cases to the ordinary living-alone standard.
+    other: Page 15 lists "$1,263 PRE-1994" for waiver couples in 2019, preserving the $15 monthly premium.
+  example: In 2023 a couple living alone with a waiver has $1,351 countable income after the $20 exclusion from
+    the $1,371 SSI rate. The ordinary $1,462 standard gives $1,332 a year and the protected $1,477 gives $1,512.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_payment_category.py
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: Either spouse's waiver selects the ordinary couple rate even when both spouses report continuous receipt since before 1994.
+- id: us-az:tanf-no-shelter-payment-rate
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: What percentage of the 1992 poverty level sets the cash assistance standard for a parent and child without shelter costs?
+  sources:
+  - kind: statute
+    citation: A.R.S. 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: statute
+    citation: A.R.S. 46-207.01
+    url: https://www.azleg.gov/ars/46/00207-01.htm
+  - kind: regulation
+    citation: Arizona Administrative Code R6-12-705(B) and (C)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705
+  readings:
+    statute: Reduce the full 36% standard by 37%, leaving 36% × 0.63 = 22.68%.
+    other: Paragraph (B) sets the reduced standard at 23%.
+  example: In 2026 a parent and child with a $163.70 monthly pension and no shelter costs fall below the $10 monthly
+    payment minimum at 22.68% and receive $0. At 23%, ($9,190 × 0.23 ÷ 12 − $163.70) × 12 gives $149.30 a year
+    before monthly rounding, or $149.28 if each monthly payment is rounded to $12.44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/reduction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13586
+  state: unreviewed
+  note: The model keeps the fractional standard until the final grant calculation. Child-only cases have a separate rule.
+- id: us-ok:tanf-work-expense-child-outside-case
+  program: tanf
+  years:
+    from: 2020
+    type: calendar
+  question: Must the child under six be in the TANF case for a recipient working 20 to 29 hours a week to deduct $240 a month?
+  sources:
+  - kind: plan
+    citation: Oklahoma TANF State Plan, work expense deduction
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15
+  - kind: instructions
+    citation: Oklahoma DHS, OAC 340:10-3-33, Instructions to Staff 3
+    url: https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html
+  readings:
+    plan: Only children in the case count toward the lower hours threshold.
+    instructions: A caretaker of any child under six can use the lower threshold.
+  example: A recipient works 20 hours a week and cares for an eight-year-old in the case and a three-year-old on SSI
+    outside it. The plan allows $120 a month and the instruction $240, increasing aid by up to $720 a year.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/income/ok_tanf_work_expense_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11650
+  state: unreviewed
+  note: From July 2020 the model follows the staff instruction for recipients by checking all children in the family.
+- id: us-sc:ccap-minor-parent-earnings
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Does South Carolina count the wages of a minor who is also a parent in the child care assistance family?
+  sources:
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, family table, pages 40–42
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=40
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, income exclusions, page 43
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=43
+  readings:
+    table: Count all income of a "teen adult parent".
+    other: Exclude the earnings of "any minor", including a parent.
+  example: In 2026 a 16-year-old mother earns $6,000 on her mother's return. Her mother earns $72,000. Counting both
+    incomes gives $0 in aid. Excluding the young mother's wages gives $4,960.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sc/dss/ccap/sc_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13450
+  state: unreviewed
+  note: The model follows the table when it identifies the teen as a parent. Without that information it excludes
+    her wages as a minor's earnings. Setting own_children_in_household to 1 identifies her as a parent.
+- id: us-in:tanf-permanent-residents-after-five-years
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does a permanent resident who entered after August 22, 1996 still need a military or veteran connection for Indiana TANF after five years?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613
+    url: https://www.law.cornell.edu/uscode/text/8/1613
+  - kind: manual
+    citation: Indiana FSSA SNAP/TANF Program Policy Manual, chapter 2400, page 12
+    url: https://www.in.gov/fssa/dfr/files/2400.pdf#page=12
+  readings:
+    statute: The federal bar expires after five years. Applying that time limit alone permits otherwise eligible permanent residents to participate.
+    other: The manual's military service or veteran requirement still restricts participation after five years.
+  example: In 2026 a mother and two children with no income are all permanent residents who entered after the cutoff,
+    have completed five years and have no military connection. The federal time limit alone gives $513 a month,
+    or $6,156 a year. The manual excludes all three and gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_is_participating_member.py
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    - policyengine_us/parameters/gov/states/in/fssa/tanf/amount_of_assistance/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13726
+  state: unreviewed
+  note: Regular participation checks qualified status and SSI receipt. The minimum grant checks the federal waiting period.
+    Neither imposes the manual's additional restriction after five years.
 - id: us-pr:eitc-phase-out-income
   program: income-tax
   years:
@@ -46665,3 +47055,66 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: ruled
   note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.
+- id: us-la:snap-bbce-resource-test
+  program: snap
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Louisiana household that receives a non-cash TANF/MOE funded service, and so may be broad-based
+    categorically eligible for SNAP, still have its resources compared with the SNAP resource limit from late 2026, as
+    the SNAP Policy Manual (B-1020 from October 1, 2026; E-280 from November 15, 2026) directs, or is it considered to
+    have met the resource factor, as LAC 67:III.1987.E.3 says? The two manual sections also give different start
+    dates.
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3 and E.5, as codified by the Office of the State Register (Title 67, December 2026)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual E-280, Categorically Eligible Households, E-281-1 (effective November 15,
+      2026)
+    url: https://public.powerdms.com/LADCFS/documents/398402
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered, B-1022 (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398825
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398860
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
+      are considered to have met the resource eligibility factor without additional verification, so a household that
+      qualifies for broad-based categorical eligibility through the service has no SNAP resource test.
+    other: The manual counts the resources of every member of a broad-based categorically eligible household and
+      compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
+      member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
+      November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
+  example: In December 2026 a three-person Louisiana household that receives the service and meets every other SNAP
+    eligibility factor, with no elderly or disabled member, gross income under 200% of the poverty guidelines and
+    $3,500 in countable resources, is SNAP-eligible under the regulation's reading and not under the manual's, which
+    compares the $3,500 with the $3,000 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/la/uses_snap_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_asset_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: ruled
+  note: PolicyEngine follows the manual, the text Louisiana's caseworkers apply, and USDA's chart agrees with it.
+    Ruled by the project lead, 2027-01-01. The limit starts on November 15, 2026, E-280's date; monthly formulas read
+    the parameter at the start of the month, so December 2026 is the first month affected. The readings may be
+    reconciled. Section 1987.E says such households may be considered broad-based categorically eligible, E.5 keeps
+    every other SNAP eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so
+    the resource comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On
+    that reading only the manual's verification step, which PolicyEngine does not model, differs from E.3. From
+    October 1 to November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026;
+    B-1030 marks a deletion, ***, where its October 1, 2024 version said the resource test is not applied to
+    broad-based categorically eligible households) count these resources, while E-280's October 1, 2025 version, in
+    force until November 15, excluded them. The captures in source_conflicts/sources/us-la/ hold the regulation
+    (lac-67-iii-1987-20261202.txt), the current manual sections (e-280-snap-20261115-p1-2.txt,
+    b-1020-snap-20261001-p1-2.txt and b-1030-snap-20261001-p1.txt) and the earlier versions they replaced
+    (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the
+    Axiom corpus fetched on July 17, 2026). The chart capture is
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.

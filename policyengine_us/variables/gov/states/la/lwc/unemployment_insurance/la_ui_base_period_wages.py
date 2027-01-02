@@ -27,7 +27,8 @@ class la_ui_base_period_wages(Variable):
       (R.S. 23:1600(5)).
 
     Follow the same rules in la_ui_high_quarter_wages. For a claim that
-    continues past January 1, enter both again (la_ui says why). This is a
+    continues past January 1, leave both out for the new year and enter the
+    day the benefit year began as a negative number (la_ui says why). This is a
     direct input that PolicyEngine cannot derive from annual data.
     """
 

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 
 
 class base_part_a_premium(Variable):
@@ -36,6 +37,20 @@ class base_part_a_premium(Variable):
             "is_couple_inferred_from_ages", period
         )
         spouse_quarters = marital_unit.sum(quarters_covered) - quarters_covered
+        couples = couples_by_household(person.simulation)
+        if couples is not None:
+            # Keep marriages across homes, which neither home can see alone.
+            home = person.household.reference_entity.members_entity_id
+            together = marital_unit.min(home) == marital_unit.max(home)
+            partner, from_ages = couples
+            # Each point on a chart repeats the same household rows.
+            row = np.arange(person.count)
+            place = row % len(partner)
+            spouse = partner[place]
+            married = where(together, (spouse >= 0) & ~from_ages[place], married)
+            spouse_quarters = where(
+                together, quarters_covered[row - place + spouse], spouse_quarters
+            )
         spouse_reduces_premium = (
             married
             & (spouse_quarters >= p.reduced_premium_quarters_threshold)

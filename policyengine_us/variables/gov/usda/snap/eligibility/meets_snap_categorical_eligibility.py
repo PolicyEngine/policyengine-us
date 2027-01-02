@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
     passes_non_cash_tests,
 )
@@ -11,6 +12,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
     reported,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    TANF_CASE_MEMBER,
     savings_by_person,
     snap_savings_limit,
     tanf_cash_this_month,
@@ -174,6 +176,7 @@ class meets_snap_categorical_eligibility(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=29",
     )
 
     def formula(spm_unit, period, parameters):
@@ -188,15 +191,21 @@ class meets_snap_categorical_eligibility(Variable):
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # 7 CFR 273.2(j)(2)(i),(ix)(D) requires someone outside the institution.
-        in_institution = person("is_snap_institution_resident", period)
-        all_members_receive_ssi = spm_unit.any(~in_institution) & spm_unit.all(
-            receives_ssi | in_institution
+        # 7 CFR 273.2(j)(2)(ix): ineligible noncitizens and students and residents of an
+        # institution aren't members here. Somebody else has to be left. The paragraph
+        # names people who fail the work requirements of § 273.7 too. They still count
+        # here, because leaving them out must not raise the others' benefit
+        # (§ 273.11(c)(1)(ii)(D)).
+        not_member = person("is_snap_nonhousehold_member", period) | ~person(
+            "is_snap_immigration_status_eligible", period
+        )
+        all_members_receive_ssi = spm_unit.any(~not_member) & spm_unit.all(
+            receives_ssi | not_member
         )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit except in Kansas, Arkansas and, from October 2015,
-        # Oklahoma. Arkansas TEA counts
+        # the whole SPM unit except in Kansas, Arkansas, Missouri, Mississippi,
+        # South Dakota and, from October 2015, Oklahoma. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -277,6 +286,23 @@ class meets_snap_categorical_eligibility(Variable):
                 | receives_ssi
                 | person("is_snap_excluded_member", period)
             )
+        # 7 CFR 273.2(j)(2)(i)(A) and (E): cash aid for a part of the home isn't enough.
+        # Somebody outside the case with no SSI has neither. A person whom SNAP leaves
+        # out doesn't count, and a case without any listed member says nothing.
+        # The lists read parameters that begin after January 2010.
+        # SNAP still excludes everyone's savings in a home receiving cash aid here.
+        state = spm_unit.household("state_code_str", period)
+        modeled = period.start.year >= FIRST_MODELED_YEAR
+        for code, case_member in TANF_CASE_MEMBER.items():
+            here = modeled & receives_tanf_cash & (state == code)
+            if here.any():
+                member = person(case_member, period)
+                outside_case = (
+                    ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
+                )
+                without_cash = without_cash | (
+                    here & spm_unit.any(member) & spm_unit.any(outside_case)
+                )
         receives_qualifying_benefit = (
             all_members_receive_ssi
             | (receives_tanf_cash & ~without_cash)
