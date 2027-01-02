@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
 )
@@ -26,7 +27,8 @@ class me_tanf_minor_maintains_home(Variable):
         "the other parent. "
         "A sibling who reports no child needs no entry to be left out. "
         "When the child has no parent IDs, anyone at least 15 years older "
-        "counts as a parent, including a brother or sister."
+        "counts as a parent unless they deny parenthood and neither a "
+        "child count nor a link identifies them as a parent."
     )
     definition_period = YEAR
     reference = (
@@ -68,6 +70,8 @@ def infer_minor_maintains_home(person, period, parameters):
     # The age gap isn't Maine's rule. It stands in for a missing entry.
     unnamed_child_age = where(has_ids, np.inf, age)
     parent_by_age = age - unit.min(unnamed_child_age) >= PARENT_AGE_GAP
+    nonparent = reported(person, "is_parent", period) & ~person("is_parent", period)
+    parent_by_age &= ~nonparent | (person("own_children_in_household", period) > 0)
 
     # Section E(2)(b): a pregnant person without a child gets an adult-only
     # grant.
