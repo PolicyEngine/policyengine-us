@@ -4,8 +4,9 @@ values:
   # expense and earned income limits (lines 3-6), not to the federal credit.
   # R&TC 17052.6 has done so since 2000, so the California computation
   # applies in every year, including years before 2021.
+  # R&TC 17052.6(a) disregards federal tax liability on line 8.
   2012-01-01:
-  - ca_federal_capped_cdcc
+  - ca_federal_cdcc
 metadata:
   unit: list
   period: year

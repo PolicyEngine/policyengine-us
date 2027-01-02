@@ -163,15 +163,16 @@
         ca_yctc: 874.44
         # Joint AGI 30,000 under the 111,660 cap with rent -> 120.
         ca_renter_credit: 120.0
-        # Federal CDCC is 0 (federal taxable income is 0 -> liability cap),
-        # so the CA match is 0 despite $3,000 of childcare expenses.
-        ca_cdcc: 0.0
-        # Exemptions (2 x 158 + 491 = 807.00) + renter 120
-        # = 927.00.
-        ca_non_refundable_credits: 927.0
+        # R&TC 17052.6(a) takes the federal credit without the federal tax
+        # limit: 3,000 x 42% = 1,260 (IRC 21(a)(2) for 2026: 50% less one point
+        # for each 2,000, or part of it, of the 15,000 of AGI above 15,000).
+        # California pays 50% of it at this AGI: 630.
+        ca_cdcc: 630.0
+        # Exemptions (2 x 158 + 491 = 807.00) + care credit 630 + renter 120
+        # = 1,557.00.
+        ca_non_refundable_credits: 1_557.0
         # Joint taxable = 30,000 - 11,800 = 18,200 -> tax 182.00; the
-        # 927.00 nonrefundable stack caps it at 0 (renter credit partially
-        # wasted).
+        # 1,557.00 nonrefundable stack caps it at 0 (most of it is wasted).
         ca_income_tax_before_refundable_credits: 0.0
         # 121 + 874.44 = 995.44 refundable, so tax is 0 - 995.44.
         ca_refundable_credits: 995.44

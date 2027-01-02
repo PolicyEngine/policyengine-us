@@ -3,7 +3,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 100_001
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 0
 
@@ -12,7 +12,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 1_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 500
 
@@ -21,7 +21,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 50_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 430
 
@@ -30,7 +30,7 @@
   input:
     state_code: CA
     adjusted_gross_income: -50_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 500
 
@@ -39,7 +39,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 100_001
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 0
 
@@ -48,7 +48,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 1_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 500
 
@@ -57,7 +57,7 @@
   input:
     state_code: CA
     adjusted_gross_income: 50_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 430
 
@@ -66,7 +66,7 @@
   input:
     state_code: CA
     adjusted_gross_income: -50_000
-    ca_federal_capped_cdcc: 1_000
+    ca_federal_cdcc: 1_000
   output:
     ca_cdcc: 500
 
@@ -397,6 +397,7 @@
     cdcc: 600
     # Federal AGI: 90,000 + 3,000 = 93,000, so line 7 is .20 and line 9 is .34.
     # Line 6: min(9,000, 6,000, 90,000, 4,000) = 4,000. Line 8: 800.
+    ca_federal_cdcc: 800
     ca_federal_capped_cdcc: 800
     # Line 10: 800 x .34 = 272.
     ca_cdcc: 272
@@ -516,5 +517,115 @@
     ca_cdcc_relevant_expenses: 500
     # Federal AGI 60,000: line 7 is .20 and line 9 is .43.
     # 500 x .20 = 100; 100 x .43 = 43.
+    ca_federal_cdcc: 100
     ca_federal_capped_cdcc: 100
     ca_cdcc: 43
+
+- name: California disregards federal liability for two heads of household
+  period: 2025
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 20_000
+      first_child:
+        age: 3
+      second:
+        age: 35
+        employment_income: 25_000
+      second_child:
+        age: 3
+    tax_units:
+      first_return:
+        members: [first, first_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 5_000
+      second_return:
+        members: [second, second_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 5_000
+    households:
+      first_home:
+        members: [first, first_child]
+        state_code: CA
+      second_home:
+        members: [second, second_child]
+        state_code: CA
+  output:
+    # Federal tax = max(wages - 23,625, 0) x 10%.
+    income_tax_before_credits: [0.0000, 137.5000]
+    # FTB 3506 lines 6-10: 3,000 x (.32 or .30) x .50.
+    ca_cdcc_relevant_expenses: [3_000.0000, 3_000.0000]
+    ca_cdcc: [480.0000, 450.0000]
+    # Exemptions cover state tax. The credit cannot create a refund.
+    ca_income_tax_before_refundable_credits: [0.0000, 0.0000]
+
+- name: California disregards federal liability for joint filers with gains
+  period: 2025
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+        long_term_capital_gains: 50_000
+      spouse:
+        age: 35
+        employment_income: 15_000
+      child:
+        age: 3
+    tax_units:
+      return:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 5_000
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: CA
+  output:
+    # The standard deduction covers wages and the gains are in the 0% band.
+    income_tax_before_credits: 0.0000
+    # FTB 3506: 3,000 x .20 x .34 = 204.
+    ca_cdcc: 204.0000
+    # Taxable income = 80,000 - 11,412 = 68,588.
+    # 22,158 x .01 + 30,370 x .02 + 16,060 x .04
+    # = 1,471.38. Less 2 x 153 + 475 in exemptions leaves 690.38.
+    # The nonrefundable credit leaves 690.38 - 204 = 486.38.
+    ca_income_tax: 486.3800
+
+- name: California disregards federal liability before 2021 even with a foreign tax credit
+  period: 2020
+  input:
+    state_code: CA
+    adjusted_gross_income: 20_000
+    ca_cdcc_relevant_expenses: 3_000
+    income_tax_before_credits: 1_000
+    foreign_tax_credit: 500
+  output:
+    # Line 8 = 3,000 x .32 = 960 even though federal tax net of FTC is 500.
+    ca_federal_cdcc: 960.0000
+    # At $20,000 AGI, line 10 = 960 x .50 = 480.
+    ca_cdcc: 480.0000
+
+- name: California disregards federal liability equal to or above line 8
+  period: 2025
+  input:
+    state_code: [CA, CA]
+    adjusted_gross_income: [60_000, 60_000]
+    ca_cdcc_relevant_expenses: [3_000, 3_000]
+    income_tax_before_credits: [600, 601]
+  output:
+    # 3,000 x .20 = 600 on line 8. Both receive 600 x .43.
+    ca_cdcc: [258.0000, 258.0000]
+
+- name: California credit stays constant one cent below, at and one cent above the federal liability cap
+  period: 2025
+  input:
+    state_code: [CA, CA, CA]
+    adjusted_gross_income: [60_000, 60_000, 60_000]
+    ca_cdcc_relevant_expenses: [3_000, 3_000, 3_000]
+    income_tax_before_credits: [599.99, 600, 600.01]
+  output:
+    # FTB 3506 lines 8-10 and R&TC 17052.6(a)(2) disregard federal
+    # liability. Each return gets 3,000 x .20 x .43 = 258.
+    ca_cdcc: [258.0000, 258.0000, 258.0000]
