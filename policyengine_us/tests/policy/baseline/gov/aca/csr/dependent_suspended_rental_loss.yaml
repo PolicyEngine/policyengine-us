@@ -1,0 +1,76 @@
+- name: A dependent's suspended rental loss counts to the cent at 250 percent of the poverty line
+  # 26 USC 469(a)(1) disallows a passive loss for the year, and 26 USC
+  # 36B(d)(2)(A)(ii) counts the income of a dependent who must file.
+  # Three people: $26,650 x 2.5 = $66,625 (45 CFR 155.305(g)(2)(iii)).
+  # all_allowed: $46,875 + $20,000 - $250 = $66,625.00.
+  # one_cent: $46,875 + $20,000 - $249.99 = $66,625.01.
+  # all_suspended: $46,625 + $20,000 = $66,625.00. above: one cent more.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent1: &parent
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 46_875
+        person_receives_aca: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+        is_aca_ptc_eligible: true
+        is_aca_ptc_eligible_before_premium: true
+      spouse1: &spouse
+        <<: *parent
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        employment_income: 0
+      teen1: &teen
+        <<: *parent
+        age: 17
+        is_tax_unit_head: false
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        rental_income: -250
+        dependent_suspended_rental_loss: 0
+      parent2: *parent
+      spouse2: *spouse
+      teen2: {<<: *teen, dependent_suspended_rental_loss: 0.01}
+      parent3: {<<: *parent, employment_income: 46_625}
+      spouse3: *spouse
+      teen3: {<<: *teen, dependent_suspended_rental_loss: 250}
+      parent4: {<<: *parent, employment_income: 46_625.01}
+      spouse4: *spouse
+      teen4: {<<: *teen, dependent_suspended_rental_loss: 250}
+    marital_units:
+      couple1: {members: [parent1, spouse1]}
+      single1: {members: [teen1]}
+      couple2: {members: [parent2, spouse2]}
+      single2: {members: [teen2]}
+      couple3: {members: [parent3, spouse3]}
+      single3: {members: [teen3]}
+      couple4: {members: [parent4, spouse4]}
+      single4: {members: [teen4]}
+    tax_units:
+      all_allowed: &silver
+        members: [parent1, spouse1, teen1]
+        filing_status: JOINT
+        selected_marketplace_plan_category: SILVER
+      one_cent: {<<: *silver, members: [parent2, spouse2, teen2]}
+      all_suspended: {<<: *silver, members: [parent3, spouse3, teen3]}
+      above: {<<: *silver, members: [parent4, spouse4, teen4]}
+    families:
+      family1: {members: [parent1, spouse1, teen1]}
+      family2: {members: [parent2, spouse2, teen2]}
+      family3: {members: [parent3, spouse3, teen3]}
+      family4: {members: [parent4, spouse4, teen4]}
+    spm_units:
+      spm1: {members: [parent1, spouse1, teen1]}
+      spm2: {members: [parent2, spouse2, teen2]}
+      spm3: {members: [parent3, spouse3, teen3]}
+      spm4: {members: [parent4, spouse4, teen4]}
+    households:
+      home1: {members: [parent1, spouse1, teen1], state_code: TX}
+      home2: {members: [parent2, spouse2, teen2], state_code: TX}
+      home3: {members: [parent3, spouse3, teen3], state_code: TX}
+      home4: {members: [parent4, spouse4, teen4], state_code: TX}
+  output:
+    marketplace_csr_category: [AV_73, NONE, AV_73, NONE]

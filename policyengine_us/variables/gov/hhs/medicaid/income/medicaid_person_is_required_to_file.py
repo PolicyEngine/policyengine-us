@@ -110,9 +110,10 @@ class medicaid_person_is_required_to_file(Variable):
         "answer is entered, their marital unit and separation status "
         "decide. With two homes, "
         "Social Security counts as for "
-        "spouses who lived apart all year. A spouse entered as is_separated "
-        "or is_separated_under_decree counts as unmarried in this rule, so "
-        "only each person's own limits apply. "
+        "spouses who lived apart all year. A spouse entered as is_separated, "
+        "is_separated_under_decree or UNMARRIED in dependent_marital_status "
+        "counts as unmarried in this rule, so only each person's own limits "
+        "apply. "
         "Before 2018 and from 2026, a married dependent must file, even with "
         "no gross income, if their spouse files a separate return or another "
         "taxpayer can claim their spouse (section 6012(a)(1)(A)). "
@@ -247,8 +248,11 @@ class medicaid_person_is_required_to_file(Variable):
         temporary_rule = filing_requirement.standard_deduction_rule.applies
         # Exclude default pairings with the dependent's own filer and
         # legal separations (section 7703(a)(2)).
+        status = person("dependent_marital_status", period)
         separated = person.marital_unit.any(
-            person("is_separated", period) | person("is_separated_under_decree", period)
+            person("is_separated", period)
+            | person("is_separated_under_decree", period)
+            | (status == status.possible_values.UNMARRIED)
         )
         home = person.household.reference_entity.members_entity_id
         different_homes = person.marital_unit.sum(home) != 2 * home

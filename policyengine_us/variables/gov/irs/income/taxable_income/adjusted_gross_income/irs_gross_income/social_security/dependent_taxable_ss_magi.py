@@ -188,7 +188,19 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
                 amount = reconstructed_amount(person, period, parameters, component)
             if deduct_losses and component in BUSINESS_LOSS_SOURCES:
                 business_income += max_(0, amount)
-                business_loss += max_(0, -amount)
+                loss = max_(0, -amount)
+                if component == "rental_income":
+                    # Apply the reported IRC 469 suspension before IRC 461(l).
+                    suspended = person("dependent_suspended_rental_loss", period)
+                    if whole_cents:
+                        suspended = amount_in_whole_cents(
+                            person,
+                            period,
+                            parameters,
+                            "dependent_suspended_rental_loss",
+                        )
+                    loss = max_(0, loss - max_(0, suspended))
+                business_loss += loss
             else:
                 income += max_(0, amount)
 

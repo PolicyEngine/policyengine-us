@@ -166,7 +166,13 @@ def own_income(person, period, parameters, side, dependent=False):
         gross = gross + max_(amount, 0)
         if source in BUSINESS_LOSS_SOURCES:
             business_income = business_income + max_(amount, 0)
-            business_loss = business_loss + max_(-amount, 0)
+            loss = max_(-amount, 0)
+            if dependent and source == "rental_income":
+                # 26 USC 469 suspends this part of a dependent's loss, as
+                # dependent_income_and_deductions applies it.
+                suspended = person("dependent_suspended_rental_loss", period)
+                loss = max_(loss - max_(whole_cents(suspended, side), 0), 0)
+            business_loss = business_loss + loss
     return gross, business_income, business_loss
 
 

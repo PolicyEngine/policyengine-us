@@ -22,7 +22,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     unlinked_parent,
 )
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
-    married_dependent,
+    inferred_shared_home,
 )
 from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
     head_or_spouse_candidates,
@@ -41,7 +41,7 @@ def dependent_spouse_residence(person, period):
     entered = _entered(person, name, period)
     if entered is None or np.all(entered):
         return answer
-    inferred = person("is_tax_unit_dependent", period) & married_dependent(
+    inferred = person("is_tax_unit_dependent", period) & inferred_shared_home(
         person, period
     )
     return np.where(entered, answer, inferred)
