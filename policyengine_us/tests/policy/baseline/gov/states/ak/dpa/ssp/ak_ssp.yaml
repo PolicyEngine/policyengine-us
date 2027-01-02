@@ -310,3 +310,180 @@
   output:
     ssi: [791, 0]
     ak_ssp: [100, 0]
+
+- name: Alaska care budgets agree across household layouts while community budgets follow residence
+  period: 2026-01
+  input:
+    people:
+      a: &resident {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      b: &pensioner {age: 70, social_security: 12_000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      c: *resident
+      d: *pensioner
+      e: *resident
+      f: &worker {age: 40, employment_income: 60_000}
+      g: *resident
+      h: *worker
+      i: {age: 70}
+      j: {age: 70}
+      k: {age: 70}
+      l: {age: 70}
+      m: {age: 70}
+      n: *worker
+      o: {age: 70}
+      p: *worker
+    marital_units: &couples
+      pair1: {members: [a, b]}
+      pair2: {members: [c, d]}
+      pair3: {members: [e, f]}
+      pair4: {members: [g, h]}
+      pair5: {members: [i, j]}
+      pair6: {members: [k, l]}
+      pair7: {members: [m, n]}
+      pair8: {members: [o, p]}
+    tax_units: *couples
+    households:
+      ab: {members: [a, b], state_code: AK}
+      c: {members: [c], state_code: AK}
+      d: {members: [d], state_code: AK}
+      ef: {members: [e, f], state_code: AK}
+      g: {members: [g], state_code: AK}
+      h: {members: [h], state_code: AK}
+      ij: {members: [i, j], state_code: AK}
+      k: {members: [k], state_code: AK}
+      l: {members: [l], state_code: AK}
+      mn: {members: [m, n], state_code: AK}
+      o: {members: [o], state_code: AK}
+      p: {members: [p], state_code: AK}
+  output:
+    # APA 460-2 A and 452-5 C. $1,000 - $20 exceeds $200. The other
+    # resident gets $200 - $30 even if federal SSI pools the income.
+    # Federal SSI pays e the $30 rate without the wages of f.
+    # Community shares are ($2,019 - $1,491) / 2 or $1,356 - $994.
+    # Deemed wages ($5,000 - $85) / 2 exceed the community standard.
+    ak_ssp_claim_type: [INDIVIDUAL, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL,
+      INDIVIDUAL, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL,
+      COUPLE_BOTH_ELIGIBLE, COUPLE_BOTH_ELIGIBLE, INDIVIDUAL, INDIVIDUAL,
+      COUPLE_ONE_ELIGIBLE, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL]
+    ak_ssp_countable_income: [30, 980, 30, 980, 30, 0, 30, 0, 745.5, 745.5, 994, 994, 2458, 0, 994, 0]
+    ssi: [0, 0, 30, 0, 30, 0, 30, 0, 745.5, 745.5, 994, 994, 0, 0, 994, 0]
+    ak_ssp: [170, 0, 170, 0, 170, 0, 170, 0, 264, 264, 362, 362, 0, 0, 362, 0]
+
+- name: Facility income in January belongs to the sole recipient in either spouse order
+  period: 2026
+  input: &facility_income
+    people:
+      a: &pension {<<: *resident, pension_income: 2_640, ssi_marital_unearned_income: &january_pension {2026-01: 2_640}}
+      b: &no_pension {<<: *resident, ssi_marital_unearned_income: *january_pension}
+      c: *no_pension
+      d: *pension
+      e: &wages
+        <<: *resident
+        employment_income: 5_820
+        ssi_marital_earned_income: &january_wages {2026-01: 5_820}
+      f: &no_wages {<<: *resident, ssi_marital_earned_income: *january_wages}
+      g: *no_wages
+      h: *wages
+      i: &steady {<<: *resident, pension_income: 2_640}
+      j: *resident
+    marital_units: &resident_pairs
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      gh: {members: [g, h]}
+      ij: {members: [i, j]}
+    tax_units: *resident_pairs
+    households:
+      ab: {members: [a, b], state_code: AK}
+      cd: {members: [c, d], state_code: AK}
+      ef: {members: [e, f], state_code: AK}
+      gh: {members: [g, h], state_code: AK}
+      ij: {members: [i, j], state_code: AK}
+  output:
+    # 7 AAC 40.300(c)-(d) and APA 460-2 A. Only January loses a payment:
+    # $2,640 - $20 or ($5,820 - $85)/2 exceeds $200. At $200 - $30,
+    # 11 + 12 resident-months pay $1,870 + $2,040 = $3,910.
+    # Without monthly entries, i has $2,640/12 - $20 = $200 every month.
+    ak_ssp: &current_payments [1870, 2040, 2040, 1870, 1870, 2040, 2040, 1870, 0, 2040]
+
+- name: Facility income in January before the 2017 personal needs increase
+  period: 2016
+  input:
+    <<: *facility_income
+    people:
+      a: &p16 {<<: *pension, ssi_marital_unearned_income: &jan16p {2016-01: 2_640}}
+      b: &np16 {<<: *resident, ssi_marital_unearned_income: *jan16p}
+      c: *np16
+      d: *p16
+      e: &w16 {<<: *wages, ssi_marital_earned_income: &jan16w {2016-01: 5_820}}
+      f: &nw16 {<<: *resident, ssi_marital_earned_income: *jan16w}
+      g: *nw16
+      h: *w16
+      i: *steady
+      j: *resident
+  output:
+    # SSA Alaska Table 1. Both January amounts exceed $75 after exclusions.
+    # $75 - $30 = $45. 11 x $45 + 12 x $45 = $495 + $540 = $1,035.
+    # The steady $200 countable pension exceeds $75 throughout the year.
+    ak_ssp: [495, 540, 540, 495, 495, 540, 540, 495, 0, 540]
+
+- name: Facility income in January at the 2017 personal needs increase
+  period: 2017
+  input:
+    <<: *facility_income
+    people:
+      a: &p17 {<<: *pension, ssi_marital_unearned_income: &jan17p {2017-01: 2_640}}
+      b: &np17 {<<: *resident, ssi_marital_unearned_income: *jan17p}
+      c: *np17
+      d: *p17
+      e: &w17 {<<: *wages, ssi_marital_earned_income: &jan17w {2017-01: 5_820}}
+      f: &nw17 {<<: *resident, ssi_marital_earned_income: *jan17w}
+      g: *nw17
+      h: *w17
+      i: *steady
+      j: *resident
+  output:
+    # DPA 2017 standards. 23 x ($200 - $30) = $3,910, as in 2026.
+    # The steady pension still leaves $200 - ($220 - $20) = $0.
+    ak_ssp: *current_payments
+
+- name: Facility income reported on the other spouse's row through June
+  period: 2026
+  input:
+    people:
+      worker: {<<: *resident, employment_income: 5_820}
+      spouse:
+        <<: *resident
+        ssi_marital_earned_income: {2026-01: 970, 2026-02: 970, 2026-03: 970, 2026-04: 970, 2026-05: 970, 2026-06: 970}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: AK}
+  output:
+    # ($970 - $85)/2 = $442.50 exceeds $200 for six months.
+    # The remaining 6 + 12 payments of $170 total $3,060.
+    ak_ssp: [1020, 2040]
+
+- name: Facility income one cent either side of the pension cutoff
+  period: 2026
+  input:
+    people:
+      below: {<<: *resident, pension_income: 2_639.88}
+      a: *resident
+      at: *steady
+      b: *resident
+      above: {<<: *resident, pension_income: 2_640.12}
+      c: *resident
+    marital_units: &boundary_pairs
+      first: {members: [below, a]}
+      second: {members: [at, b]}
+      third: {members: [above, c]}
+    tax_units: *boundary_pairs
+    households:
+      first: {members: [below, a], state_code: AK}
+      second: {members: [at, b], state_code: AK}
+      third: {members: [above, c], state_code: AK}
+  output:
+    # $200 minus ($219.99, $220 or $220.01 less $20), floored at zero.
+    # Each spouse without income receives $200 - $30.
+    ak_ssp:
+      2026-01: [0.0100, 170, 0, 170, 0, 170]

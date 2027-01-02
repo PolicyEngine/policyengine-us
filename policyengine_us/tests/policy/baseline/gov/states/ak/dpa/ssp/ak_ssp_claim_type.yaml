@@ -74,3 +74,33 @@
     # ineligible spouse. With joint_claim false, they fall back to
     # INDIVIDUAL claims for purposes of the AK SSP classification.
     ak_ssp_claim_type: [INDIVIDUAL, INDIVIDUAL]
+
+- name: Alaska separates spouses from the first full month of Medicaid care
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: {2026-02: true}
+        ssi_medicaid_pays_majority_of_care: {2026-02: true}
+      worker: {age: 40, employment_income: 60_000}
+      first: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      second: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      mixed: {members: [resident, worker]}
+      together: {members: [first, second]}
+    tax_units:
+      mixed: {members: [resident, worker]}
+      together: {members: [first, second]}
+    households:
+      home: {members: [resident, worker], state_code: AK}
+      facility: {members: [first, second], state_code: AK}
+  output:
+    # January entry is not a full month. From February the $5,000 monthly
+    # wages are excluded. Each full-month resident gets $200 - $30.
+    ak_ssp_claim_type:
+      2026-01: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL]
+      2026-02: [INDIVIDUAL, INDIVIDUAL, INDIVIDUAL, INDIVIDUAL]
+    ak_ssp:
+      2026-01: [0, 0, 170, 170]
+      2026-02: [170, 0, 170, 170]

@@ -430,7 +430,7 @@ HOUSING_TEST = (
 )
 FORMULA_READS = {
     "ak_atap": COUNTS,
-    "ak_ssp": SPLITS,
+    "ak_ssp": f"{SPLITS} and {OFFSET}",
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
@@ -544,7 +544,14 @@ FORMULA_READS = {
 RULED_READS = {
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
-    "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
+    # A need-based veterans' pension counts as income in a separate budget and
+    # lowers the payment.
+    "ak_ssp": {
+        "employment_income",
+        "ssi",
+        "ssi_if_takes_up",
+        "veterans_benefits",
+    },
     "al_ssp": {"ssi"},
     # The earnings and capital gains names come from the table reported() uses to
     # match an entry with its stored name. The formula only asks it who entered an
