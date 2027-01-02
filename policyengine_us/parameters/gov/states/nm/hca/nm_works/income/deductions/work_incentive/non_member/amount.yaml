@@ -1,0 +1,14 @@
+description: New Mexico deducts this amount from each ineligible person's earned income before prorating income for the New Mexico Works benefit group.
+
+values:
+  2024-07-01: 125
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Mexico Works earned income deduction of a person outside the benefit group
+  reference:
+    - title: 8.102.520.13(B)-(D) NMAC - Deemed income
+      href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.520.13
+    - title: 8.102.520.12(C)(2)(d) NMAC - Earned income deductions
+      href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.520.12

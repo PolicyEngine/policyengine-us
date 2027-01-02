@@ -1,0 +1,317 @@
+# 922 KAR 2:160 sections 1(1), 1(28), 4(1) and 11(3).
+- name: Two reported parents fall five hours short even with a working grandmother.
+  period: 2025
+  input: &home
+    people: &people
+      father: &father {age: 35, tax_unit_role_input: HEAD, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 30, employment_income: 18_000}
+      mother: &mother {age: 33, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 5, employment_income: 2_400}
+      grandmother: &grandmother {age: 62, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child: &child {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 20_000}
+    tax_units: &four
+      one: &one {members: [father, mother, grandmother, child]}
+    spm_units: *four
+    households:
+      one: &ky {<<: *one, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The parents fill both places. 30 + 5 = 35 < 40, so no aid all year.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, false]
+    ky_ccap_activity_eligible:
+      2025-01: false
+    ky_ccap: 0.0000
+
+- name: At forty hours only the two parents' earnings count.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+  output:
+    # 30 + 10 = 40 hours. ($18,000 + $4,800) / 12 = $1,900.
+    ky_ccap_activity_eligible:
+      2025-01: true
+    ky_ccap_countable_income:
+      2025-01: 1_900.0000
+
+- name: The parents work thirty-nine hours.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, weekly_hours_worked_before_lsr: 34}
+  output:
+    # 34 + 5 = 39 < 40.
+    ky_ccap_activity_eligible:
+      2025-01: false
+
+- name: The parents meet both hours thresholds exactly.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, weekly_hours_worked_before_lsr: 35}
+  output:
+    # 35 + 5 = 40 and the lesser worker has 5 hours.
+    ky_ccap_activity_eligible:
+      2025-01: true
+
+- name: The grandmother explicitly reports that she is not responsible.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, ky_ccap_is_applicant_or_responsible_adult: 2}
+  output:
+    # Role 2 leaves 30 + 5 = 35 < 40.
+    ky_ccap_activity_eligible:
+      2025-01: false
+    ky_ccap: 0.0000
+
+- name: One reported father and a claimed adult with a child count.
+  period: 2025
+  input:
+    people:
+      father5: *father
+      grandmother5: *grandmother
+      child5: *child
+    tax_units: &five
+      five: &unit5 {members: [father5, grandmother5, child5]}
+    spm_units: *five
+    households:
+      five: &ky5 {<<: [*unit5, *ky]}
+  output:
+    # 30 >= 20 alone and 30 + 10 = 40 together.
+    ky_ccap_activity_eligible:
+      2025-01: true
+
+- name: Two parents with child counts and no reported roles.
+  period: 2025
+  input:
+    people:
+      father6: &father6 {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 1, weekly_hours_worked_before_lsr: 30, employment_income: 18_000}
+      mother6: &mother6 {age: 33, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child6: *child
+    tax_units: &six
+      six: &unit6 {members: [father6, mother6, child6]}
+    spm_units: *six
+    households:
+      six: &ky6 {<<: [*unit6, *ky]}
+  output:
+    # 30 + 10 = 40. $22,800 / 12 = $1,900 for three, so ($41 - $4) x 240.
+    ky_ccap: 8_880.0000
+
+- name: A reported couple beside two other households.
+  period: 2025
+  input:
+    people:
+      <<: *people
+      father5: *father
+      grandmother5: *grandmother
+      child5: *child
+      father6: *father6
+      mother6: *mother6
+      child6: *child
+    tax_units: &forward {one: *one, five: *unit5, six: *unit6}
+    spm_units: *forward
+    households: {one: *ky, five: *ky5, six: *ky6}
+  output:
+    # 35 hours fails. Both 40-hour homes count $1,900 for three, ($41 - $4) x 240.
+    ky_ccap_activity_eligible:
+      2025-01: [false, true, true]
+    ky_ccap: [0.0000, 8_880.0000, 8_880.0000]
+
+- name: The same three households in reverse order.
+  period: 2025
+  input:
+    people:
+      father6: *father6
+      mother6: *mother6
+      child6: *child
+      father5: *father
+      grandmother5: *grandmother
+      child5: *child
+      father: *father
+      mother: *mother
+      grandmother: *grandmother
+      child: *child
+    tax_units: &reverse {six: *unit6, five: *unit5, one: *one}
+    spm_units: *reverse
+    households: {six: *ky6, five: *ky5, one: *ky}
+  output:
+    # ($41 - $4) x 240 for each 40-hour home, then $0 for 35 hours.
+    ky_ccap_activity_eligible:
+      2025-01: [true, true, false]
+    ky_ccap: [8_880.0000, 8_880.0000, 0.0000]
+
+- name: Two sisters who share a home don't push out one sister's partner.
+  period: 2025
+  input:
+    people:
+      sister_a: &sister_a {age: 35, person_id: 11, tax_unit_role_input: HEAD, weekly_hours_worked_before_lsr: 35, employment_income: 51_600}
+      partner_a: &partner_a {age: 32, person_id: 12, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 5, employment_income: 2_400}
+      child_a: &child_a {<<: *child, person_id: 13, parent_1_id: 11}
+      sister_b: &sister_b {age: 33, person_id: 14, tax_unit_role_input: HEAD, weekly_hours_worked_before_lsr: 40, employment_income: 24_000}
+      child_b: &child_b {<<: *child, person_id: 15, parent_1_id: 14, parent_2_id: 99}
+    marital_units: &sisters_apart
+      m1: {members: [sister_a]}
+      m2: {members: [partner_a]}
+      m3: {members: [child_a]}
+      m4: {members: [sister_b]}
+      m5: {members: [child_b]}
+    tax_units: &sisters_returns
+      a: {members: [sister_a, partner_a, child_a]}
+      b: {members: [sister_b, child_b]}
+    spm_units: &sisters_home
+      home: &sisters {members: [sister_a, partner_a, child_a, sister_b, child_b]}
+    households:
+      home: {<<: [*sisters, *ky]}
+  output:
+    # Section 1(28): the partner can be the other parent of sister A's child. Sister B
+    # fills no place there, because only her own child names her.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, true, false]
+    # ($51,600 + $2,400 + $24,000) / 12 = $6,500 for five, below $7,194. The fee is
+    # $20 - $3 = $17: ($41 + $41 - $17) x 240 = $15,600. As two families: $54,000 / 12
+    # = $4,500 for three and $2,000 for two, with fees of $12 and $5, also
+    # ($41 - $12) x 240 + ($41 - $5) x 240 = $15,600.
+    ky_ccap: 15_600.0000
+
+- name: The sister's partner reports that he is not responsible.
+  period: 2025
+  input:
+    people:
+      sister_a: *sister_a
+      partner_a: {<<: *partner_a, ky_ccap_is_applicant_or_responsible_adult: 2}
+      child_a: *child_a
+      sister_b: *sister_b
+      child_b: *child_b
+    marital_units: *sisters_apart
+    tax_units: *sisters_returns
+    spm_units: *sisters_home
+    households:
+      home: {<<: [*sisters, *ky]}
+  output:
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false, true, false]
+    # ($51,600 + $24,000) / 12 = $6,300 for four.
+    ky_ccap_countable_income:
+      2025-01: 6_300.0000
+
+- name: A grown daughter who is responsible for her own child doesn't push out her mother's partner.
+  period: 2025
+  input:
+    people:
+      mother_a: &mother_a {age: 40, person_id: 21, tax_unit_role_input: HEAD, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 30, employment_income: 18_000}
+      daughter: &daughter {age: 22, person_id: 22, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 1, weekly_hours_worked_before_lsr: 5, employment_income: 2_400}
+      partner: &partner {age: 33, person_id: 23, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child_of_mother: &child_of_mother {<<: *child, person_id: 24, parent_1_id: 21}
+      child_of_daughter: &child_of_daughter {<<: *child, person_id: 25, parent_1_id: 22}
+    marital_units: &daughter_apart
+      m1: {members: [mother_a]}
+      m2: {members: [daughter]}
+      m3: {members: [partner]}
+      m4: {members: [child_of_mother]}
+      m5: {members: [child_of_daughter]}
+    tax_units: &daughter_home
+      home: &daughters {members: [mother_a, daughter, partner, child_of_mother, child_of_daughter]}
+    spm_units: *daughter_home
+    households:
+      home: {<<: [*daughters, *ky]}
+  output:
+    # The mother and her partner work 30 + 10 = 40 hours for the mother's child.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, true, false, false]
+    ky_ccap_activity_eligible:
+      2025-01: true
+
+- name: The grown daughter is exactly twelve years younger than her mother.
+  period: 2025
+  input:
+    people:
+      mother_a: *mother_a
+      daughter: {<<: *daughter, age: 28}
+      partner: *partner
+      child_of_mother: *child_of_mother
+      child_of_daughter: *child_of_daughter
+    marital_units: *daughter_apart
+    tax_units: *daughter_home
+    spm_units: *daughter_home
+    households:
+      home: {<<: [*daughters, *ky]}
+  output:
+    # 28 + 12 = 40, so she still counts as the mother's child.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, true, false, false]
+
+- name: Parents eleven years apart leave no place for the grandmother.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      father: {<<: *father, age: 44}
+  output:
+    # 33 + 12 = 45 > 44, so both parents count. 30 + 5 = 35 < 40.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, false]
+    ky_ccap: 0.0000
+
+- name: Sisters on one return when the second child names an absent parent.
+  period: 2025
+  input: &one_return
+    people: &same_return_people
+      sister_a: {<<: *sister_a, weekly_hours_worked_before_lsr: 30, employment_income: 24_000}
+      partner_a: {<<: *partner_a, weekly_hours_worked_before_lsr: 10, employment_income: 4_800}
+      child_a: *child_a
+      sister_b: {<<: *sister_b, tax_unit_role_input: DEPENDENT, weekly_hours_worked_before_lsr: 5, employment_income: 4_800}
+      child_b: &older_child {age: 10, person_id: 15, tax_unit_role_input: DEPENDENT, parent_1_id: 14, parent_2_id: 99}
+    tax_units: *sisters_home
+    spm_units: *sisters_home
+    households:
+      home: &same_home {<<: [*sisters, *ky]}
+  output: &one_return_result
+    # Sections 1(28) and 4(1): B is named only by her own child. A and her
+    # partner work 30 + 10 = 40 hours, both at least 5. Only A's child is in care.
+    ky_ccap_is_caretaker:
+      2025-01: [true, true, false, true, false]
+    # ($24,000 + $4,800) / 12 = $2,400 for three. Section 11(3) and DCC-300
+    # give ($41 - $5) x 20 days x 12 months = $8,640.
+    ky_ccap: 8_640.0000
+
+- name: Sisters on one return when each child names only their mother.
+  period: 2025
+  input:
+    <<: *one_return
+    people:
+      <<: *same_return_people
+      child_b: {<<: *older_child, parent_2_id: 0}
+  # Leaving B's second parent field blank changes neither A's hours nor her fee.
+  output: *one_return_result
+
+- name: Sisters on one return beside parents and a grandmother.
+  period: 2025
+  input:
+    people:
+      <<: [*same_return_people, *people]
+    tax_units: &both_returns {home: *sisters, one: *one}
+    spm_units: *both_returns
+    households: {home: *same_home, one: *ky}
+  output:
+    # ($41 - $5) x 240 for A. The other parents work 30 + 5 < 40 hours.
+    ky_ccap: [8_640.0000, 0.0000]
+
+- name: Sisters on one return after parents and a grandmother.
+  period: 2025
+  input:
+    people:
+      <<: [*people, *same_return_people]
+    tax_units: &both_reversed {one: *one, home: *sisters}
+    spm_units: *both_reversed
+    households: {one: *ky, home: *same_home}
+  output:
+    # The 35-hour couple fails first, then A receives ($41 - $5) x 240.
+    ky_ccap: [0.0000, 8_640.0000]

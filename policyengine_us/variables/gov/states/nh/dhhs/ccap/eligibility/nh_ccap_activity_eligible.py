@@ -3,7 +3,11 @@ from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import 
     medicaid_step_parent_index,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
+    _entered_or,
     full_time_student,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_member,
 )
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
     NHCCAPEnrollmentStatus,
@@ -71,8 +75,10 @@ def activity_parents(spm_unit, period):
     person = spm_unit.members
     year = period.this_year
     fallback = person("is_tax_unit_head_or_spouse", year)
+    # He-C 6910.07(j): nobody outside the assistance group needs an activity.
+    member = assistance_group_member(person, year)
     if year.start.year < 2024:
-        return fallback
+        return member & fallback
     care = children_in_care(person, period)
     first, second = co_resident_parent_indices(person, year)
     parents = linked_child_count(person, year, care) > 0
@@ -106,7 +112,16 @@ def activity_parents(spm_unit, period):
         & ~(open_slot & other)
     )
     use_links = spm_unit.any(care) & ~spm_unit.any(care & ~settled)
-    return where(spm_unit.project(use_links), parents, fallback)
+    parents = where(spm_unit.project(use_links), parents, fallback)
+    # He-C 6910.07(s) also requires a guardian to qualify. For a resident
+    # parent or child, membership alone does not establish guardianship.
+    related = (first >= 0) | (second >= 0) | (linked_child_count(person, year) > 0)
+    guardian = (
+        fallback
+        & ~related
+        & _entered_or(person, "nh_ccap_assistance_group_member", year, False)
+    )
+    return member & (parents | guardian)
 
 
 class nh_ccap_activity_eligible(Variable):

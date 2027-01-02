@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit
     _budget_grandparent,
     _minor_parent_at_home,
     _receives_ssi,
+    _separate_relatives,
 )
 
 
@@ -43,7 +44,11 @@ class wy_power_payment_standard(Variable):
             axis=0,
         )
         # Code S applies when the unit excludes an SSI recipient.
-        has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
+        ssi = _receives_ssi(spm_unit.members, period)
+        if np.any(ssi):
+            grandparents, _ = _separate_relatives(spm_unit.members, period, parameters)
+            ssi = ssi & ~grandparents
+        has_ssi = spm_unit.any(ssi)
         shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
         # Code M follows residence even when §1101(B) budgets the
         # grandparent separately and the young parent pays rent.

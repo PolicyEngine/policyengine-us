@@ -1,4 +1,4 @@
-- name: Case 1, single with low income gets max AABD.
+- name: Case 1, single with low income gets SSI and AABD.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -17,10 +17,11 @@
     # SSI: ($11,604 - $4,560) / 12 = $587/mo
     ssi: [587]
     id_aabd_eligible: [true]
-    # Need: $545 - $380 = $165; min($165, $53) = $53
-    id_aabd: [53]
+    # SSI counts as income: $400 + $587 - $20 = $967.
+    # Need: $967 + $33 - $967 = $33.
+    id_aabd: [33]
 
-- name: Case 2, single with moderate income gets reduced AABD.
+- name: Case 2, single with moderate income gets the same AABD.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -39,10 +40,10 @@
     # SSI: ($11,604 - $6,000) / 12 = $467/mo
     ssi: [467]
     id_aabd_eligible: [true]
-    # Need: $545 - $500 = $45; min($45, $53) = $45
-    id_aabd: [45]
+    # Need: $967 + $33 - ($520 + $467 - $20) = $33.
+    id_aabd: [33]
 
-- name: Case 3, single with high income receives SSI but no AABD need.
+- name: Case 3, single with higher income gets the same AABD.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -61,8 +62,8 @@
     # SSI: ($11,604 - $6,960) / 12 = $387/mo
     ssi: [387]
     id_aabd_eligible: [true]
-    # Need: max(0, $545 - $580) = $0
-    id_aabd: [0]
+    # Need: $967 + $33 - ($600 + $387 - $20) = $33.
+    id_aabd: [33]
 
 - name: Case 4, couple both SSI recipients.
   period: 2025-01
@@ -95,10 +96,9 @@
     # Couple FBR: $17,400/yr, SSI: $12,840/yr, per person: $535/mo
     ssi: [535, 535]
     id_aabd_eligible: [true, true]
-    # Per-person allowance: $768/2 = $384
-    # Need: $384 - $190 = $194; max per person: $20/2 = $10
-    # AABD: min($194, $10) = $10
-    id_aabd: [10, 10]
+    # Couple's income: $400 + 2 * $535 - $20 = $1,450.
+    # Need: $1,450 - $1,450 = $0.
+    id_aabd: [0, 0]
 
 - name: Case 5, SIGRIF resident with low income.
   period: 2025-01
@@ -163,7 +163,7 @@
     # SSI: $587/mo
     ssi: [587]
     id_aabd_eligible: [true]
-    # Need: $768 - $380 = $388; min($388, $18) = $18
+    # Need: $1,450 - ($400 + $587 - $20) = $483, capped at $18.
     id_aabd: [18]
 
 - name: Case 8, asymmetric couple, one not ABD gets individual rate.
@@ -190,6 +190,6 @@
         state_code: ID
   output:
     id_aabd_eligible: [true, false]
-    # Person1: individual, countable $380/mo
-    # Need: $545 - $380 = $165; min($165, $53) = $53
-    id_aabd: [53, 0]
+    # Person1: individual, $380/mo countable for SSI
+    # Need: $967 + $33 - ($400 + $587 - $20) = $33.
+    id_aabd: [33, 0]

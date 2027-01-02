@@ -66,8 +66,8 @@ class ak_ui_monetarily_eligible(Variable):
         )
         return (
             wage_record_fits
-            & (whole_cents(wages) >= minimum * 100)
+            & (whole_cents(wages) >= whole_cents(minimum))
             & (quarters >= p.min_quarters)
-            & (adjusted >= minimum)
+            & (whole_cents(adjusted) >= whole_cents(minimum))
             & person("ak_ui_meets_requalifying_test", period)
         )

@@ -38,8 +38,8 @@ class mo_ccs_income_eligible(Variable):
         if period.start < (2026, 7, 1):
             return chart_eligible
 
-        # 45 CFR 98.21 protects the remainder of a pre-July award. In YYYYMM
-        # the same month one year earlier is 100 less than the renewal.
+        # The first month uses the chart. Under 45 CFR 98.21, an award with a
+        # renewal month continues from its second month until the month before renewal.
         renewal = spm_unit("mo_ccs_renewal_month", period)
         current = period.start.year * 100 + period.start.month
         start = renewal - 100
@@ -47,15 +47,15 @@ class mo_ccs_income_eligible(Variable):
             enrolled
             & (renewal % 100 >= 1)
             & (renewal % 100 <= MONTHS_IN_YEAR)
-            & (start <= current)
-            & (start < 202607)
+            & (start < current)
             & (current < renewal)
         )
-        if not np.any(continuing):
-            return chart_eligible
-
-        # Compare annual cents before monthly conversion can erase a cent.
+        # DESE's chart prints 85% of the state median, taken in whole dollars
+        # a year, as a monthly amount in cents. Compare a year of that amount.
         cents, _ = chart_income(spm_unit, period, parameters)
-        annual_smi = spm_unit("hhs_smi", period.this_year).astype(np.float64)
-        limit_cents = annual_smi * 100 * p_ccdf.income_limit_smi
-        return where(continuing, cents <= limit_cents, chart_eligible)
+        annual_smi = np.round(spm_unit("hhs_smi", period.this_year).astype(np.float64))
+        exact_cents = annual_smi * 100 * p_ccdf.income_limit_smi / MONTHS_IN_YEAR
+        smi_cents = np.floor(np.round(exact_cents, 4) + 0.5) * MONTHS_IN_YEAR
+        within_smi = cents <= smi_cents
+        chart_eligible = (adjusted_income <= fpg_limit) & within_smi
+        return where(continuing, within_smi, chart_eligible)

@@ -1,0 +1,479 @@
+# FSU §§4.3.1, 4.3.6. Statewide toddler care costs $35 x 22 = $770.
+# The middle tier pays $616 plus the part of $154 above 4% of income.
+- &case
+  name: Practice profit enters the copay calculation
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      parent: &practice
+        age: 28
+        weekly_hours_worked: 35
+        immigration_status: CITIZEN
+        sstb_self_employment_income: 30_695
+      child: &child
+        age: 2
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 22
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: &budget
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 20_000
+    households:
+      home: &house
+        members: [parent, child]
+        state_code: AR
+        county_str: PULASKI_COUNTY_AR
+  # 616 + 154 - 0.04 x 30,695 / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Schedule F profit
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: &adult {age: 28, weekly_hours_worked: 35, immigration_status: CITIZEN}
+        farm_operations_income: 30_695
+      child: *child
+  # 770 - 0.04 x 30,695 / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Partnership K-1 profit
+  input:
+    <<: *home
+    people:
+      parent: {<<: *adult, partnership_income: 30_695}
+      child: *child
+  # 770 - 0.04 x 30,695 / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: S corporation K-1 profit
+  input:
+    <<: *home
+    people:
+      parent: {<<: *adult, s_corp_income: 30_695}
+      child: *child
+  # 770 - 0.04 x 30,695 / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Practice profit above the limit
+  input:
+    <<: *home
+    people:
+      parent: &high {<<: *adult, sstb_self_employment_income: 90_000}
+      child: *child
+  # 90,000 / 12 = 7,500 exceeds 85% x 61,390.40 / 12.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: Practice profit below the first tier boundary
+  input:
+    <<: *home
+    people:
+      parent: &low {<<: *adult, sstb_self_employment_income: 24_000}
+      child: *child
+  # 24,000 < 40% x 61,390.40, so all 22 x 35 is paid.
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: Farm profit supplements wages
+  input:
+    <<: *home
+    people:
+      parent: {<<: *adult, employment_income: 20_000, farm_operations_income: 10_695}
+      child: *child
+  # 770 - 0.04 x (20,000 + 10,695) / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Practice loss cannot offset wages
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: &worker {<<: *adult, employment_income: 30_695}
+        sstb_self_employment_income: -12_000
+      child: *child
+  # 770 - 0.04 x (30,695 + 0) / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Farm loss cannot offset practice profit
+  input:
+    <<: *home
+    people:
+      parent: {<<: *practice, farm_operations_income: -10_000}
+      child: *child
+  # 770 - 0.04 x (30,695 + 0) / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Ordinary self-employment profit still counts once
+  input:
+    <<: *home
+    people:
+      parent: &business {<<: *adult, self_employment_income: 30_695}
+      child: *child
+  # 770 - 0.04 x 30,695 / 12 = 667.6833.
+  output: {ar_sra: 667.6833}
+
+- <<: *case
+  name: Practice profit just below the January limit
+  input:
+    <<: *home
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 52_181}
+      child: *child
+  # 52,181 < 90,280 x 0.68 x 0.85 = 52,181.84.
+  output: {is_ar_sra_income_eligible: true}
+
+- <<: *case
+  name: Practice profit just above the January limit
+  input:
+    <<: *home
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 52_182}
+      child: *child
+  # 52,182 > 90,280 x 0.68 x 0.85 = 52,181.84.
+  output: {is_ar_sra_income_eligible: false}
+
+- <<: *case
+  name: Just below the illustrative limit from the integration test notes
+  input: &illustration
+    <<: *home
+    spm_units:
+      family: {<<: *budget, hhs_smi: 64_737.33}
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 55_026}
+      child: *child
+  # 55,026 < 64,737.33 x 0.85 = 55,026.7305.
+  output: {is_ar_sra_income_eligible: true}
+
+- <<: *case
+  name: Just above the illustrative limit from the integration test notes
+  input:
+    <<: *illustration
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: 55_032}
+      child: *child
+  # 55,032 > 64,737.33 x 0.85 = 55,026.7305.
+  output: {is_ar_sra_income_eligible: false}
+
+- <<: *case
+  name: Grandfather farming on his own return without parent IDs
+  input: &three
+    people:
+      parent: *worker
+      child: *child
+      relative: &farmer
+        age: 62
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+        farm_operations_income: 60_000
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units:
+      family: &three_budget {<<: *budget, members: [parent, child, relative]}
+    households:
+      home: {<<: *house, members: [parent, child, relative]}
+  # Wages alone = 30,695 / 12. Above 40% x 75,835.20, pay 770 less 4%.
+  output: {ar_sra_countable_income: 2557.9167, ar_sra: 667.6833}
+
+- <<: *case
+  name: Grandfather farming on his own return with mother identified
+  input:
+    <<: *three
+    people: &linked
+      parent: {<<: *worker, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1}
+      relative: {<<: *farmer, person_id: 3}
+  # Wages alone = 30,695 / 12. Pay 770 - 0.04 x 2,557.9167.
+  output: {ar_sra_countable_income: 2557.9167, ar_sra: 667.6833}
+
+- <<: *case
+  name: Grandfather excluded below the illustrative three-person copay threshold
+  input: &three_example
+    <<: *three
+    spm_units:
+      family: {<<: *three_budget, hhs_smi: 79_969.64}
+  # 30,695 / 12 = 2,557.9167 below 40% x 79,969.64 / 12, pay 22 x 35.
+  output: {ar_sra_countable_income: 2557.9167, ar_sra: 770.0000}
+
+- <<: *case
+  name: Identified mother below the illustrative three-person copay threshold
+  input:
+    <<: *three_example
+    people: *linked
+  # 30,695 / 12 = 2,557.9167 below 40% x 79,969.64 / 12, pay 22 x 35.
+  output: {ar_sra_countable_income: 2557.9167, ar_sra: 770.0000}
+
+- <<: *case
+  name: Grandmother raising a toddler without a resident parent
+  input:
+    <<: *home
+    people:
+      parent: {<<: *high, age: 55, weekly_hours_worked: 40}
+      child: *child
+  # Custodian's 90,000 exceeds 85% x 61,390.40.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: Father's own child count establishes parenthood across returns
+  input:
+    <<: *three_example
+    people:
+      parent: &mother {<<: *worker, weekly_hours_worked: 40}
+      child: *child
+      relative:
+        <<: &father
+          age: 30
+          weekly_hours_worked: 40
+          immigration_status: CITIZEN
+          sstb_self_employment_income: 60_000
+        own_children_in_household: 1
+  # 30,695 + 60,000 > 85% x 79,969.64.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: Two parent IDs establish parenthood across returns
+  input:
+    <<: *three_example
+    people:
+      parent: {<<: *mother, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      relative: {<<: *father, person_id: 3}
+  # 30,695 + 60,000 > 85% x 79,969.64.
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: Separate filer without evidence of parenthood
+  input:
+    <<: *three_example
+    people:
+      parent: *mother
+      child: *child
+      relative: *father
+  # Only 30,695 is identifiable, below 40% x 79,969.64, pay 22 x 35.
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: Teenager's practice income is excluded
+  input:
+    <<: *three
+    people:
+      parent: *adult
+      child: *child
+      relative: {age: 16, is_tax_unit_dependent: true, sstb_self_employment_income: 30_000}
+    tax_units:
+      family: {members: [parent, child, relative]}
+  # Adult income 0 + excluded minor's income 0 = 0.
+  output: {ar_sra_countable_income: 0.0000}
+
+- <<: *case
+  name: A parent ID distinguishes the mother from the grandfather claiming both
+  input:
+    <<: *three
+    people:
+      parent: {<<: *adult, person_id: 1, is_tax_unit_dependent: true}
+      child: {<<: *child, person_id: 2, parent_1_id: 1}
+      relative: {<<: *farmer, person_id: 3, farm_operations_income: 90_000}
+    tax_units:
+      family: {members: [relative, parent, child]}
+  # Mother's income is zero, so the full 22 x 35 is payable.
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: Practice, high, low, ordinary and extended households calculated together
+  input:
+    people:
+      a: *practice
+      ac: *child
+      b: *high
+      bc: *child
+      c: *low
+      cc: *child
+      d: *business
+      dc: *child
+      e: *worker
+      ec: *child
+      g: *farmer
+    tax_units:
+      a: &ta {members: [a, ac]}
+      b: &tb {members: [b, bc]}
+      c: &tc {members: [c, cc]}
+      d: &td {members: [d, dc]}
+      e: &te {members: [e, ec]}
+      g: &tg {members: [g]}
+    spm_units:
+      a: &sa {<<: *budget, members: [a, ac]}
+      b: &sb {<<: *budget, members: [b, bc]}
+      c: &sc {<<: *budget, members: [c, cc]}
+      d: &sd {<<: *budget, members: [d, dc]}
+      e: &se {<<: *budget, members: [e, ec, g]}
+    households:
+      a: &ha {<<: *house, members: [a, ac]}
+      b: &hb {<<: *house, members: [b, bc]}
+      c: &hc {<<: *house, members: [c, cc]}
+      d: &hd {<<: *house, members: [d, dc]}
+      e: &he {<<: *house, members: [e, ec, g]}
+  # A, D and E pay 4% x 30,695 / 12. B exceeds 85%, C pays nothing.
+  output:
+    ar_sra: [667.6833, 0.0000, 770.0000, 667.6833, 667.6833]
+
+- <<: *case
+  name: The same five households in reverse order
+  input:
+    people:
+      e: *worker
+      ec: *child
+      g: *farmer
+      d: *business
+      dc: *child
+      c: *low
+      cc: *child
+      b: *high
+      bc: *child
+      a: *practice
+      ac: *child
+    tax_units: {e: *te, g: *tg, d: *td, c: *tc, b: *tb, a: *ta}
+    spm_units: {e: *se, d: *sd, c: *sc, b: *sb, a: *sa}
+    households: {e: *he, d: *hd, c: *hc, b: *hb, a: *ha}
+  # E, D and A get 770 - 4% x 30,695 / 12. C gets 770 and B gets 0.
+  output:
+    ar_sra: [667.6833, 667.6833, 770.0000, 0.0000, 667.6833]
+
+- <<: *case
+  name: A grandfather's own child is the toddler's mother
+  input: &grown_daughter
+    people: &generations
+      parent: &daughter
+        age: 30
+        is_full_time_college_student: true
+        immigration_status: CITIZEN
+        person_id: 1
+        parent_1_id: 3
+      child: &grandchild {<<: *child, person_id: 2, parent_1_id: 1}
+      relative: &grandfather
+        <<: *farmer
+        person_id: 3
+        own_children_in_household: 1
+        farm_operations_income: 90_000
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units:
+      family: *three_budget
+    households:
+      home: {<<: *house, members: [parent, child, relative]}
+  # The one own child is the daughter. Her income is 0, so 22 x 35 is payable.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: A grandfather with one own child whom no parent ID explains
+  input:
+    <<: *grown_daughter
+    people:
+      <<: *generations
+      relative: {<<: *grandfather, own_children_in_household: 2}
+  # The second own child may be the toddler. 90,000 > 85% x 75,835.20 = 64,459.92.
+  output: {ar_sra_countable_income: 7500.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: A grandfather with a teenage son who needs no care
+  input:
+    people:
+      parent: *daughter
+      child: *grandchild
+      relative: {<<: *grandfather, own_children_in_household: 2}
+      son: &teenager
+        age: 16
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative, son]}
+    spm_units:
+      family: {<<: *budget, members: [parent, child, relative, son]}
+    households:
+      home: {<<: *house, members: [parent, child, relative, son]}
+  # He is a parent of the daughter and the son, not of the toddler. 22 x 35 = 770.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: A father of a teenager and a toddler
+  input:
+    people:
+      parent: {<<: *mother, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1, parent_2_id: 3}
+      relative: {<<: *father, person_id: 3, own_children_in_household: 2}
+      son: *teenager
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative, son]}
+    spm_units:
+      family: {<<: *budget, members: [parent, child, relative, son]}
+    households:
+      home: {<<: *house, members: [parent, child, relative, son]}
+  # 30,695 + 60,000 = 90,695 > 85% x 90,280 = 76,738.
+  output: {ar_sra_countable_income: 7557.9167, ar_sra: 0.0000}
+
+- <<: *case
+  name: A grandfather and a father with one own child each, in one calculation
+  input:
+    people:
+      parent: *daughter
+      child: *grandchild
+      relative: *grandfather
+      mother: *mother
+      toddler: *child
+      father: {<<: *father, own_children_in_household: 1}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+      second: {members: [mother, toddler]}
+      fourth: {members: [father]}
+    spm_units:
+      family: *three_budget
+      second: &second_budget {<<: *budget, members: [mother, toddler, father]}
+    households:
+      home: &first_home {<<: *house, members: [parent, child, relative]}
+      second: &second_home {<<: *house, members: [mother, toddler, father]}
+  # The first has income 0. The second has 30,695 + 60,000 = 90,695 > 64,459.92.
+  output:
+    ar_sra: [770.0000, 0.0000]
+
+- <<: *case
+  name: The father's home before the grandfather's
+  input:
+    people:
+      mother: *mother
+      toddler: *child
+      father: {<<: *father, own_children_in_household: 1}
+      parent: *daughter
+      child: *grandchild
+      relative: *grandfather
+    tax_units:
+      second: {members: [mother, toddler]}
+      fourth: {members: [father]}
+      family: {members: [parent, child]}
+      other: {members: [relative]}
+    spm_units:
+      second: *second_budget
+      family: *three_budget
+    households:
+      second: *second_home
+      home: *first_home
+  # 90,695 > 64,459.92 in the first home, income 0 in the second.
+  output:
+    ar_sra: [0.0000, 770.0000]

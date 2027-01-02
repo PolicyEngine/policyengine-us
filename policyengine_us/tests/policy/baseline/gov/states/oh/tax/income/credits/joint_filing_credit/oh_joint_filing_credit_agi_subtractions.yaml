@@ -233,7 +233,9 @@
     oh_tax_before_joint_filing_credit: 2_623.87
     oh_joint_filing_credit: 0
 
-- name: An unidentified adjustment preserves only its owner's original exclusion.
+# 5,000 - 3,000 + 1 = 2,001 of Ohio AGI holds at most 5,000 of interest and the
+# deducted loss of 3,000. 2,001 - 5,000 + 3,000 = 1, below 500.
+- name: An unidentified addition leaves interest and the deducted loss excluded.
   period: 2022
   input:
     people:
@@ -265,6 +267,6 @@
         members: [head2, spouse2]
         state_code: OH
   output:
-    oh_joint_filing_credit_agi_subtractions: [0, -5_000, 0, 2_000]
-    oh_joint_filing_credit_qualifying_income: [100_000, 2_001, 100_000, 0]
-    oh_joint_filing_credit_eligible: [true, false]
+    oh_joint_filing_credit_agi_subtractions: [0, 2_000, 0, 2_000]
+    oh_joint_filing_credit_qualifying_income: [100_000, 1, 100_000, 0]
+    oh_joint_filing_credit_eligible: [false, false]

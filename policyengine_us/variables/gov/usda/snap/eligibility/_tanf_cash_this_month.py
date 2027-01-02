@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
@@ -65,22 +66,45 @@ def tea_unit_is_known(spm_unit, period):
 def tanf_cash_this_month(spm_unit, period, parameters):
     """Whether the unit receives TANF cash this month, by the yearly recipient status.
 
-    The status is yearly, so a recipient counts in every month. Arkansas is the
-    exception: its grant is calculated by month, and a family whose grant starts in
-    March receives nothing in January. An amount entered for the year doesn't say
+    The status is yearly, so a recipient generally counts in every month.
+    Arkansas calculates its grant by month, so a family whose grant starts in
+    March receives nothing in January. Pennsylvania also uses monthly eligibility
+    where SNAP counts monthly wages. An amount entered for the year doesn't say
     which months it covers, so it counts in every month.
     """
     receives = spm_unit("is_tanf_recipient_paid_or_withheld", period.this_year)
-    # An Arizona grant too small to be paid that only a child applied for covers no
-    # adult. 7 CFR 273.2(j)(2)(i)(A) asks that "all members" get cash assistance.
+    # 7 CFR 273.2(j)(2)(i)(A) asks that "all members" get cash assistance.
+    # A child-only Arizona grant covers no adult, even when paid.
+    year = period.this_year
+    arizona = spm_unit.household("state_code", period) == StateCode.AZ
     withheld = spm_unit("az_tanf_withheld_aid", period.this_year)
     status = {"is_tanf_recipient_paid_or_withheld"}
-    if withheld.any() and not _payment_decides(
-        spm_unit, period.this_year, status, parameters
-    ):
-        unpaid = withheld & (spm_unit("tanf", period.this_year) <= 0)
-        child_only = spm_unit("az_tanf_child_only_application", period)
-        receives = receives & ~(unpaid & child_only)
+    if arizona.any() and not _payment_decides(spm_unit, year, status, parameters):
+        child_only = arizona & spm_unit("az_tanf_child_only_application", period)
+        if child_only.any():
+            paid = spm_unit("tanf", year) > 0
+            receives = receives & ~(withheld & ~paid & child_only)
+            if not _payment_decides(
+                spm_unit, year, {"tanf", "tanf_if_takes_up"}, parameters
+            ):
+                # 7 CFR 273.2(j)(2)(i)(E) counts SSI too, and (ix) leaves out people
+                # who can't be SNAP members.
+                person = spm_unit.members
+                outside = ~(
+                    person("az_tanf_child_only_payment_member", period)
+                    | (person("ssi", period) > 0)
+                    | person("receives_ssi", period)
+                    | person("is_snap_excluded_member", period)
+                )
+                if has_input_for_period(spm_unit.simulation, "tanf_person", year):
+                    outside &= person("tanf_person", year) <= 0
+                receives = receives & ~(paid & child_only & spm_unit.any(outside))
+    pennsylvania = spm_unit.household("state_code_str", period) == "PA"
+    if pennsylvania.any():
+        # Where SNAP counts the pay in its months, the receipt goes by month too.
+        # A grant under $10 isn't paid, but the family stays a recipient.
+        monthly = pennsylvania & spm_unit("snap_counts_pay_by_month", period.this_year)
+        receives = receives & (~monthly | spm_unit("pa_tanf_eligible", period))
     by_month = grant_is_known_by_month(spm_unit, period, parameters)
     if not by_month.any():
         return receives

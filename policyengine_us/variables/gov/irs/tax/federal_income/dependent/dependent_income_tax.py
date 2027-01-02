@@ -129,7 +129,7 @@ class dependent_income_tax_before_credits(Variable):
             person("collectibles_gain_or_loss", period)
             + max_(0, person("section_1202_gain", period))
             - max_(0, -dep_stcg)
-            - max_(0, person("long_term_capital_loss_carryover", period)),
+            - max_(0, person("total_long_term_capital_loss_carryover", period)),
         )
         dep_28_gain = min_(dep_net_cg_no_div, dep_28_reported + dep_28_unnetted)
         dep_qdiv = max_(0, person("qualified_dividend_income", period))

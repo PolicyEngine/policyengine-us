@@ -1,0 +1,71 @@
+- name: At IT-196 line 11 limitation
+  period: 2024
+  input: {age: 39, state_code: NY, ny_recomputed_federal_agi: 0, casualty_loss: 100}
+  output:
+    ny_casualty_loss_deduction: 0  # 100 - 100
+
+- name: One dollar over the limitation
+  period: 2024
+  input: {age: 39, state_code: NY, ny_recomputed_federal_agi: 0, casualty_loss: 101}
+  output:
+    ny_casualty_loss_deduction: 1  # 101 - 100
+
+- name: No disaster entry
+  period: 2025
+  input:
+    age: 39
+    state_code: NY
+    ny_recomputed_federal_agi: 100_000
+    casualty_loss: 15_000
+  output:
+    ny_casualty_loss_deduction: 4_900  # 15,000 - 100 - 10,000
+
+- name: Ordinary loss under 2017 rules
+  period: 2025
+  input:
+    age: 39
+    state_code: NY
+    ny_recomputed_federal_agi: 100_000
+    casualty_loss: 15_000
+    casualty_loss_from_declared_disaster: 0
+  output:
+    ny_casualty_loss_deduction: 4_900  # 15,000 - 100 - 10,000
+
+- name: Disaster loss under 2017 rules
+  period: 2025
+  input:
+    age: 39
+    state_code: NY
+    ny_recomputed_federal_agi: 100_000
+    casualty_loss: 15_000
+    casualty_loss_from_declared_disaster: 15_000
+  output:
+    ny_casualty_loss_deduction: 4_900  # 15,000 - 100 - 10,000
+
+- name: Exclude dependent's loss before the income floor
+  period: 2025
+  input:
+    people:
+      parent: {age: 39, casualty_loss: 5_000}
+      child: {age: 10, is_tax_unit_dependent: true, casualty_loss: 4_000}
+    tax_units:
+      unit: {members: [parent, child], ny_recomputed_federal_agi: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NY}
+  output:
+    ny_casualty_loss_deduction: 2_900  # 5,000 - 100 - 2,000
+
+- name: Only one household has a loss
+  period: 2025
+  input:
+    people:
+      first: {age: 39, casualty_loss: 5_000}
+      second: {age: 39}
+    tax_units:
+      a: {members: [first], ny_recomputed_federal_agi: 20_000}
+      b: {members: [second], ny_recomputed_federal_agi: 20_000}
+    households:
+      a: {members: [first], state_code: NY}
+      b: {members: [second], state_code: NY}
+  output:
+    ny_casualty_loss_deduction: [2_900, 0]  # 5,000 - 100 - 2,000 and no loss

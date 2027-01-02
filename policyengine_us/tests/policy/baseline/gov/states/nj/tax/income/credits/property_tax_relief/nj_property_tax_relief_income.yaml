@@ -363,3 +363,69 @@
     # The dependent's amounts belong on the dependent's own return and PAS-1
     # lines. The claimant's income is the 50,000 pension on line a.
     nj_property_tax_relief_income: 50_000
+
+- name: Case 15, a birth year entered in the second family leaves the first family's disability pension in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pensioner:
+        age: 60
+        employment_income: 80_000
+        disability_benefits: 3_000
+        total_disability_payments: 3_000
+        is_tax_unit_head: true
+      entered:
+        age: 69
+        birth_year: 1957
+        employment_income: 30_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit_1:
+        members: [pensioner]
+      tax_unit_2:
+        members: [entered]
+    households:
+      household_1:
+        members: [pensioner]
+        state_code: NJ
+      household_2:
+        members: [entered]
+        state_code: NJ
+  output:
+    # The pensioner's birth year stays blank: born in 1966, so 60 is before the
+    # full retirement age of 67, and line d adds the 3,000 disability pension as
+    # in case 7: 80,000 + 3,000. The other family has its 30,000 of wages.
+    nj_property_tax_relief_income: [83_000, 30_000]
+
+- name: Case 16, a birth year entered in the first family leaves the second family's disability pension in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered:
+        age: 69
+        birth_year: 1957
+        employment_income: 30_000
+        is_tax_unit_head: true
+      pensioner:
+        age: 60
+        employment_income: 80_000
+        disability_benefits: 3_000
+        total_disability_payments: 3_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit_1:
+        members: [entered]
+      tax_unit_2:
+        members: [pensioner]
+    households:
+      household_1:
+        members: [entered]
+        state_code: NJ
+      household_2:
+        members: [pensioner]
+        state_code: NJ
+  output:
+    # Worked out in case 15.
+    nj_property_tax_relief_income: [30_000, 83_000]

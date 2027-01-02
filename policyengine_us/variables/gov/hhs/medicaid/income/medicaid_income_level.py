@@ -91,6 +91,12 @@ def medicaid_income_eligible(
     which follow the state's CHIP election for a pregnant household member
     (42 CFR 457.315(a), plan page CS15).
 
+    Under 42 CFR 435.603(h)(1) and (h)(2), use reported current monthly
+    household income for applicants and for enrollees in states using
+    monthly income at renewal. Otherwise retain the annual average.
+    If the monthly test fails, paragraph (i) allows taxable-year income
+    below the poverty line to qualify under the same group limit.
+
     The MAGI standards are inclusive: household income "at or below" the
     standard qualifies (42 CFR 435.110(b), 435.116(b), 435.118(b),
     435.119(b)(5), 435.222(b), and 457.310(b)(1)).
@@ -99,7 +105,7 @@ def medicaid_income_eligible(
     financial-criteria variables that call this helper. Non-MAGI pathways
     (the optional senior or disabled group and the medically needy group)
     and other direct consumers of medicaid_income_level (state programs and
-    CHIP premiums) are unchanged and compare the raw ratio against their
+    most CHIP premiums) are unchanged and compare the raw ratio against their
     limits; a follow-up issue tracks them. The Basic Health Program compares
     the raw ratio in Minnesota, and elsewhere only if it can't tell the income
     of the tax family.
@@ -227,7 +233,8 @@ def medicaid_income_eligible(
                 entered = entered | use_medicaid
             else:
                 entered = use_medicaid
-    if entered is not None and entered.all():
+    reported = person("medicaid_current_monthly_household_income", period.this_year)
+    if entered is not None and entered.all() and not (reported >= 0).any():
         return income <= ratio_limit
 
     stored = person("medicaid_household_income", period)
@@ -249,7 +256,53 @@ def medicaid_income_eligible(
     different = income != (stored / annual_fpg).astype(income.dtype)
     # A missing row in a partly entered level array is a placeholder zero.
     use_level = different if entered is None else entered | (different & (income != 0))
-    return where(use_level, income <= ratio_limit, dollars <= annual_limit)
+    annual_test = where(use_level, income <= ratio_limit, dollars <= annual_limit)
+    # Territories with a placeholder zero guideline retain the annual test.
+    has_reported = (reported >= 0) & (annual_fpg > 0)
+    if not has_reported.any():
+        return annual_test
+
+    # Before MAGI budgeting took effect, keep the existing test.
+    threshold = rules.taxable_year_income_threshold
+    if threshold == 0:
+        return annual_test
+    monthly_test = reported <= monthly_limit
+    # For 435.603(i), use the taxpayer's family under 26 CFR 1.36B-1(d)-(e).
+    # We retain Medicaid's family size, including expected children, because
+    # paragraph (i) specifies tax household income but does not specify size.
+    taxable_year_level = person.tax_unit("tax_unit_medicaid_income_level", period)
+    known_claim = person("medicaid_has_known_claiming_tax_unit", period)
+    claimed_elsewhere = person("claimed_as_dependent_on_another_return", period)
+    if known_claim.any():
+        claimant_level = medicaid_claiming_tax_unit_value(
+            person, period, person("medicaid_income_level", period)
+        )
+        taxable_year_level = where(
+            known_claim,
+            claimant_level.astype(taxable_year_level.dtype),
+            taxable_year_level,
+        )
+    # As in medicaid_income_level, a parent away from the child's home claims
+    # the child only by filing a return. Without one the income at home counts.
+    absent_claim = medicaid_claimed_by_absent_parent(person, period)
+    if absent_claim.any():
+        files = ~person("medicaid_uses_non_filer_rules", period)
+        claimant_files = where(
+            known_claim,
+            medicaid_claiming_tax_unit_value(person, period, files) > 0,
+            person.tax_unit.any(person("is_tax_unit_head", period) & files),
+        )
+        taxable_year_level = where(
+            absent_claim & ~claimant_files,
+            (dollars / annual_fpg).astype(taxable_year_level.dtype),
+            taxable_year_level,
+        )
+    taxable_year_test = (
+        (known_claim | ~claimed_elsewhere)
+        & (taxable_year_level < threshold)
+        & (taxable_year_level <= ratio_limit)
+    )
+    return where(has_reported, monthly_test | taxable_year_test, annual_test)
 
 
 def medicaid_child_income_limit(person, period, category, income_limit):

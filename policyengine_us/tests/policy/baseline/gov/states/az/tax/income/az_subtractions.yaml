@@ -48,3 +48,13 @@
     tip_income_deduction: 0
     overtime_income_deduction: 0
     az_subtractions: 0
+
+- name: Arizona has no federal senior amount to subtract in 2029
+  period: 2029
+  input:
+    state_code: AZ
+    age: 67
+    employment_income: 64_000
+  output:
+    # A.R.S. 43-1022(35) follows the amount deducted under section 151, now $0.
+    az_subtractions: 0

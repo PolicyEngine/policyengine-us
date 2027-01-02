@@ -120,3 +120,32 @@
   output:
     # 1,022 + 1,278
     az_charitable_contributions_credit: 2_300
+
+# ADOR Forms 321 and 352 for 2019 and 2020, line 12: $400 and $500 for single
+# taxpayers or heads of household, $800 and $1,000 for married taxpayers.
+- name: az_charitable_contributions_credit, 2020 single filer above both caps
+  period: 2020
+  input:
+    state_code: AZ
+    filing_status: SINGLE
+    az_charitable_contributions_to_qualifying_charitable_organizations: 1_000
+    az_charitable_contributions_to_qualifying_foster_care_organizations: 1_000
+    az_income_tax_before_non_refundable_credits: 1_000_000
+    az_family_tax_credit_eligible: false
+  output:
+    # 400 + 500
+    az_charitable_contributions_credit: 900
+    az_non_refundable_credits: 900
+- name: az_charitable_contributions_credit, 2019 joint filers above both caps
+  period: 2019
+  input:
+    state_code: AZ
+    filing_status: JOINT
+    az_charitable_contributions_to_qualifying_charitable_organizations: 2_000
+    az_charitable_contributions_to_qualifying_foster_care_organizations: 2_000
+    az_income_tax_before_non_refundable_credits: 1_000_000
+    az_family_tax_credit_eligible: false
+  output:
+    # 800 + 1,000
+    az_charitable_contributions_credit: 1_800
+    az_non_refundable_credits: 1_800

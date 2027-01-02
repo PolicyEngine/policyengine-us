@@ -1,0 +1,295 @@
+- name: The three-year-old is entered at a licensed center all year
+  # 6000 - 7% × 36000 = 3480. Enrollment in licensed care qualifies the three-year-old
+  # under Neb. Rev. Stat. 77-7203(1)(a). 36000 is at most 75000, so 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: The default provider type is entered for everybody
+  # A website that fills in blank entries enters the default for each person and month.
+  # 6000 - 7% × 36000 = 3480. The three-year-old has no care entry, so 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000, ne_child_care_subsidy_provider_type: {2026: NOT_STATED}}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000, ne_child_care_subsidy_provider_type: {2026: NOT_STATED}}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026: NOT_STATED}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: A licensed center entered without any subsidy
+  # 57000 is above the subsidy limit of 50544. The three-year-old is enrolled, 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 57_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 0.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: A blank provider type without any subsidy
+  # 57000 is above the subsidy limit of 50544. Nothing shows care for age three, 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 57_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 0.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: A licensed center entered in October beside a fully subsidized bill
+  # 31000 / 12 = 2583.33 is below 2680, the monthly limit for four without a fee, so the
+  # subsidy is 6000. 28000 is above 27320, so age three needs care. The center is care, 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28_000}
+      partner: {age: 33, person_id: 2, employment_income: 3_000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: CENTER}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000.0000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000.0000, 0.0000]
+
+- name: One month at a licensed center and no provider in the other months
+  # 6000 - 7% × 36000 = 3480. Enrolled in September, 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: CENTER, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: No provider in any month
+  # 6000 - 7% × 36000 = 3480. No enrollment, 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: An approved license-exempt family home
+  # 6000 - 7% × 36000 = 3480. Care from an approved license-exempt provider in the
+  # subsidy program qualifies under 77-7203(1)(b), 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: LICENSE_EXEMPT_FAMILY_HOME, 2026-02: LICENSE_EXEMPT_FAMILY_HOME, 2026-03: LICENSE_EXEMPT_FAMILY_HOME, 2026-04: LICENSE_EXEMPT_FAMILY_HOME, 2026-05: LICENSE_EXEMPT_FAMILY_HOME, 2026-06: LICENSE_EXEMPT_FAMILY_HOME, 2026-07: LICENSE_EXEMPT_FAMILY_HOME, 2026-08: LICENSE_EXEMPT_FAMILY_HOME, 2026-09: LICENSE_EXEMPT_FAMILY_HOME, 2026-10: LICENSE_EXEMPT_FAMILY_HOME, 2026-11: LICENSE_EXEMPT_FAMILY_HOME, 2026-12: LICENSE_EXEMPT_FAMILY_HOME}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: Zero attendance days at the entered center
+  # 6000 - 7% × 36000 = 3480. Zero days rule out care, 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, childcare_attending_days_per_month: 0, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: The care status comes before the entered center
+  # 6000 - 7% × 36000 = 3480. NOT_QUALIFYING settles the year, 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_refundable_ctc_care_status: NOT_QUALIFYING, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: The younger child at the center is five
+  # 6000 - 7% × 36000 = 3480. Age five is the oldest that qualifies, 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 5, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: The younger child at the center is six
+  # 6000 - 7% × 36000 = 3480. Six is above five, 0 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 6, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0.0000
+
+- name: Three children under six and two of them at a center without a bill
+  # 7200 - 7% × 41000 = 4330. All three are enrolled and 41000 is above 33000, 3 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 41_000}
+      older: {age: 4, pre_subsidy_childcare_expenses: 7_200}
+      younger: {age: 4, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+      youngest: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger, youngest], state_code: NE}
+  output:
+    ne_child_care_subsidies: 4330.0000
+    ne_refundable_ctc_eligible_child: [false, true, true, true]
+    ne_refundable_ctc: 6000.0000
+
+- name: The family reports paying more than the entered bill leaves over
+  # 6000 - 7% × 36000 = 3480 leaves 2520 of the bill, and the family paid 3720.
+  # The three-year-old is enrolled at a center, 1 × 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    tax_units:
+      claimant: {members: [parent, older, younger], tax_unit_childcare_expenses: 3_720}
+    spm_units:
+      family: {members: [parent, older, younger], childcare_expenses: 3_720}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000
+
+- name: A blank provider type beside a family that enters a center
+  # Each subsidy is 6000 - 7% × 36000 = 3480. Only the second three-year-old is enrolled, [0, 1] × 2000.
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income: 36_000}
+      o1: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      y1: {age: 3}
+      p2: {age: 35, employment_income: 36_000}
+      o2: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      y2: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+    tax_units:
+      t1: {members: [p1, o1, y1]}
+      t2: {members: [p2, o2, y2]}
+    spm_units:
+      s1: {members: [p1, o1, y1]}
+      s2: {members: [p2, o2, y2]}
+    households:
+      h1: {members: [p1, o1, y1], state_code: NE}
+      h2: {members: [p2, o2, y2], state_code: NE}
+  output:
+    ne_child_care_subsidies: [3480.0000, 3480.0000]
+    ne_refundable_ctc_eligible_child: [false, false, false, false, false, true]
+    ne_refundable_ctc: [0.0000, 2000.0000]
+
+- name: A family that enters a center beside a blank provider type
+  # Each subsidy is 6000 - 7% × 36000 = 3480. Only the first three-year-old is enrolled, [1, 0] × 2000.
+  period: 2026
+  input:
+    people:
+      p2: {age: 35, employment_income: 36_000}
+      o2: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      y2: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: CENTER, 2026-02: CENTER, 2026-03: CENTER, 2026-04: CENTER, 2026-05: CENTER, 2026-06: CENTER, 2026-07: CENTER, 2026-08: CENTER, 2026-09: CENTER, 2026-10: CENTER, 2026-11: CENTER, 2026-12: CENTER}}
+      p1: {age: 35, employment_income: 36_000}
+      o1: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      y1: {age: 3}
+    tax_units:
+      t2: {members: [p2, o2, y2]}
+      t1: {members: [p1, o1, y1]}
+    spm_units:
+      s2: {members: [p2, o2, y2]}
+      s1: {members: [p1, o1, y1]}
+    households:
+      h2: {members: [p2, o2, y2], state_code: NE}
+      h1: {members: [p1, o1, y1], state_code: NE}
+  output:
+    ne_child_care_subsidies: [3480.0000, 3480.0000]
+    ne_refundable_ctc_eligible_child: [false, false, true, false, false, false]
+    ne_refundable_ctc: [2000.0000, 0.0000]
+
+- name: The entered center in the first credit year
+  # 6000 - 7% × 36000 = 3480. The three-year-old is enrolled in 2024, 1 × 2000.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6_000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2024-01: CENTER, 2024-02: CENTER, 2024-03: CENTER, 2024-04: CENTER, 2024-05: CENTER, 2024-06: CENTER, 2024-07: CENTER, 2024-08: CENTER, 2024-09: CENTER, 2024-10: CENTER, 2024-11: CENTER, 2024-12: CENTER}}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3480.0000
+    ne_refundable_ctc_eligible_child: [false, false, true]
+    ne_refundable_ctc: 2000.0000

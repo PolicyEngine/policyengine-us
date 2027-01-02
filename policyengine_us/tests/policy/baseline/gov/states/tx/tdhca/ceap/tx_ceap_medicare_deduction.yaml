@@ -1,0 +1,149 @@
+# 10 TAC 6.4(d)(16) doesn't count the Medicare deduction from Social Security.
+# In 2026 the Part B premium is 202.90 x 12 = 2,434.80 and the income limit for
+# one person is 150% x 15,960 = 23,940. A Medicare Savings Program pays the
+# premium up to 135% x 15,960 = 21,546 of countable income.
+- name: The Medicare premium keeps a widow with two payments within the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 7_200}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [widow], state_code: TX}
+  # 18,000 - 2,434.80 + 7,200 = 22,765.20, over 75% of 15,960 and below 23,940.
+  output:
+    tx_ceap_countable_income: 22_765.2000
+    tx_ceap: 1_200.0000
+
+- name: One dollar of annuity on either side of the limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 8_374}
+      above: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 8_375}
+    tax_units:
+      first: {members: [below]}
+      second: {members: [above]}
+    spm_units:
+      first: {members: [below], electricity_expense: 3_000, is_snap_eligible: false}
+      second: {members: [above], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      first: {members: [below], state_code: TX}
+      second: {members: [above], state_code: TX}
+  # 18,000 - 2,434.80 + 8,374 = 23,939.20 <= 23,940 < 23,940.20 with 8,375.
+  output:
+    tx_ceap_countable_income: [23_939.2000, 23_940.2000]
+    tx_ceap: [1_200.0000, 0.0000]
+
+- name: The same two widows in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      above: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 8_375}
+      below: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 8_374}
+    tax_units:
+      first: {members: [above]}
+      second: {members: [below]}
+    spm_units:
+      first: {members: [above], electricity_expense: 3_000, is_snap_eligible: false}
+      second: {members: [below], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      first: {members: [above], state_code: TX}
+      second: {members: [below], state_code: TX}
+  # 23,940.20 > 23,940 >= 23,939.20.
+  output:
+    tx_ceap_countable_income: [23_940.2000, 23_939.2000]
+    tx_ceap: [0.0000, 1_200.0000]
+
+- name: Each spouse has a Medicare deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 68, social_security_retirement: 12_000, military_retirement_pay: 12_000, tax_unit_role_input: HEAD}
+      b: {age: 68, social_security_retirement: 12_000, tax_unit_role_input: SPOUSE}
+    tax_units:
+      unit: {members: [a, b]}
+    spm_units:
+      unit: {members: [a, b], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [a, b], state_code: TX}
+  # 24,000 - 2 x 2,434.80 + 12,000 = 31,130.40, below 150% x 21,640 = 32,460.
+  output:
+    tx_ceap_countable_income: 31_130.4000
+    tx_ceap: 1_200.0000
+
+- name: The deduction is no larger than the Social Security benefit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow: {age: 68, social_security_retirement: 1_200, military_retirement_pay_survivors: 22_000}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [widow], state_code: TX}
+  # max(1,200 - 2,434.80, 0) + 22,000 = 22,000.
+  output:
+    tx_ceap_countable_income: 22_000.0000
+    tx_ceap: 1_200.0000
+
+- name: Nothing is withheld without Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree: {age: 68, military_retirement_pay: 24_000}
+    tax_units:
+      unit: {members: [retiree]}
+    spm_units:
+      unit: {members: [retiree], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [retiree], state_code: TX}
+  # 24,000 > 23,940.
+  output:
+    tx_ceap_countable_income: 24_000.0000
+    tx_ceap: 0.0000
+
+- name: A Medicare Savings Program pays the premium
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow: {age: 68, social_security_retirement: 14_000, military_retirement_pay_survivors: 4_000}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [widow], state_code: TX}
+  # 18,000 - 12 x 20 = 17,760 < 21,546, so nothing is withheld.
+  # 14,000 + 4,000 = 18,000, over 75% of 15,960.
+  output:
+    tx_ceap_countable_income: 18_000.0000
+    tx_ceap: 1_200.0000
+
+- name: The Medicare deduction in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow: {age: 68, social_security_retirement: 18_000, military_retirement_pay_survivors: 7_200}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      unit: {members: [widow], state_code: TX}
+  # 18,000 - 185 x 12 + 7,200 = 22,980, below 150% x 15,650 = 23,475.
+  output:
+    tx_ceap_countable_income: 22_980.0000
+    tx_ceap: 1_200.0000

@@ -21,13 +21,13 @@ class ky_jefferson_occupational_tax(Variable):
         in_jefferson = county == "JEFFERSON_COUNTY_KY"
         rate = parameters(period).gov.local.ky.jefferson.tax.income.occupational.rate
         person = tax_unit.members
-        # The fee is on net profits whatever the trade is, so the profit of a
-        # specified service trade counts too. A loss from it takes nothing
-        # off other earnings.
-        earnings = max_(
-            person("employment_income", period)
-            + person("self_employment_income", period)
-            + max_(person("sstb_self_employment_income", period), 0),
-            0,
+        # Net profit counts whatever the trade is, so the profit of a
+        # specified service trade counts too. Wages are a base of their own:
+        # a business loss takes nothing off them.
+        net_profit = person("self_employment_income", period) + max_(
+            person("sstb_self_employment_income", period), 0
         )
+        if period.start.year >= 2021:
+            net_profit = max_(net_profit, 0)
+        earnings = max_(person("employment_income", period) + net_profit, 0)
         return where(in_jefferson, tax_unit.sum(earnings), 0) * rate

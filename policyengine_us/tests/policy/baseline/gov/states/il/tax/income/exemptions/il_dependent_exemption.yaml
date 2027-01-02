@@ -182,3 +182,22 @@
   output:
     # Publication 501, Dependent Taxpayer Test exception.
     il_dependent_exemption: 2_850
+
+# https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html
+- name: 2026 single filer with two children gets two dependent exemptions of $2,925
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, is_tax_unit_head: true, employment_income: 40_000}
+      child_a: {age: 5}
+      child_b: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [filer, child_a, child_b]
+    households:
+      household:
+        members: [filer, child_a, child_b]
+        state_code: IL
+  output:
+    # 2 x $2,925.
+    il_dependent_exemption: 5_850

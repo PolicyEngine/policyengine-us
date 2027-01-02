@@ -1,5 +1,6 @@
 # The manuals define a disabled individual by receipt of SSI or Social Security
-# disability payments, or VA benefits for a 100% service-connected disability.
+# disability payments, VA benefits for a 100% service-connected disability, or
+# government disability retirement for a permanent disability.
 # A member reported as disabled also counts.
 # https://humanservices.hawaii.gov/wp-content/uploads/2025/07/Model-Plan-Packet-2026.pdf
 
@@ -104,3 +105,45 @@
         state_code: HI
   output:
     hi_liheap_disabled_member: [true, false]
+
+- name: Case 4, government disability retirement for a permanent disability identifies a disabled member.
+  period: 2026
+  # FY2026 Policies and Procedures 1.2 (PDF page 55): "receives disability
+  # retirement benefits from a governmental agency because of a disability
+  # determined permanent". Nobody here has the general disability flag. In order:
+  # a military plan with a permanent disability, the same plan without one, a
+  # company plan with one, and a city plan with one.
+  input:
+    people:
+      person1:
+        age: 50
+        ssi: 0
+        is_disabled: false
+        disability_benefits: 18_000
+        disability_benefits_from_military_plan: 18_000
+        is_permanently_and_totally_disabled: true
+      person2:
+        age: 50
+        ssi: 0
+        is_disabled: false
+        disability_benefits: 18_000
+        disability_benefits_from_military_plan: 18_000
+      person3:
+        age: 50
+        ssi: 0
+        is_disabled: false
+        disability_benefits: 18_000
+        is_permanently_and_totally_disabled: true
+      person4:
+        age: 50
+        ssi: 0
+        is_disabled: false
+        disability_benefits: 18_000
+        disability_benefits_from_state_or_local_plan: 18_000
+        is_permanently_and_totally_disabled: true
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: HI
+  output:
+    hi_liheap_disabled_member: [true, false, false, true]

@@ -251,7 +251,8 @@
     receives_wic:
       2023-10: true
   output:
-    acp: 360
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
 
 - name: October WIC in 2025
   period: 2025

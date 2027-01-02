@@ -1,0 +1,573 @@
+- name: Married parents sharing a home file separately with one dependent on A's return.
+  # A nonresident alien spouse can have identical entries. Under IRC 2(b)(2)(B)
+  # enter HEAD_OF_HOUSEHOLD for A. At $30,000 tax would be 585 - 2,200 = -1,615
+  # without EITC. At $50,000 it would be 548 instead of 1,620 (1,072 less).
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      a: &a {person_id: 1, age: 40, employment_income: 30_000, is_tax_unit_head: true}
+      b: &b {person_id: 2, age: 38, employment_income: 30_000, is_tax_unit_head: true}
+      child: &child {person_id: 3, age: 8, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units:
+      parents: {members: [a, b]}
+      kid: {members: [child]}
+    families: {family: {members: [a, b, child]}}
+    spm_units: {unit: {members: [a, b, child]}}
+    households: {home: {members: [a, b, child], state_name: TX}}
+  output: &separate
+    files_apart_from_resident_spouse: [true, true]
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SINGLE]
+    # IRC 32(d) excludes A. B earns too much for the childless credit.
+    eitc: [0, 0]
+    # Each owes 10% of 12,400 + 12% of (30,000 - 16,100 - 12,400).
+    # Only A subtracts the 2,200 child credit.
+    income_tax: [-780, 1_420]
+
+- name: Higher wages leave tax due after the child credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+  output:
+    <<: *separate
+    # 1,240 + 12% of 21,500 - 2,200.
+    income_tax: [1_620, 1_420]
+
+- name: Separate filer loses the recovery rebate and part of the expanded child credit.
+  period: 2021
+  absolute_error_margin: 0.01
+  input: &rebate
+    <<: *home
+    people: &older
+      a: &high {<<: *a, employment_income: 85_000}
+      b: &unpaid {<<: *b, employment_income: 0}
+      child: {<<: *child, age: 12}
+  output: &phased_out
+    <<: *separate
+    # 995 + 12% of 30,575 + 22% of (85,000 - 12,550 - 40,525)
+    # less (3,000 - 10 x 50). Above 80,000 A gets no rebate. B gets 1,400.
+    income_tax: [9_187.50, -1_400]
+
+- name: Remarriage after a spouse died in 2020 also rules out surviving spouse status.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    <<: *rebate
+    people: {<<: *older, a: {<<: *high, is_surviving_spouse: true}}
+  output: *phased_out
+
+- name: Utah credit follows federal EITC eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 41_000}}
+    households: {home: {members: [a, b, child], state_name: UT}}
+  output:
+    <<: *separate
+    # 1,240 + 12% of 12,500 - 2,200. Utah allows 20% of zero.
+    income_tax: [540, 1_420]
+    ut_eitc_potential: [0, 0]
+
+- name: Montana limits the separate filer's standard deduction.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 46_000}, b: *unpaid}
+    households: {home: {members: [a, b, child], state_name: MT}}
+  output:
+    <<: *separate
+    # 970 + 12% of (46,000 - 12,200 - 9,700) - 2,000. B has no income.
+    income_tax: [1_862, 0]
+    # MT taxable income = 46,000 - 4,710 - 2 x 2,510 = 36,270.
+    # 31 + 46 + 84 + 116 + 160 + 246 + 6.9% of (36,270 - 18,400).
+    mt_income_tax: [1_916.03, 0]
+
+- name: Spouses in different households keep the original status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    households:
+      one: {members: [a, child], state_name: TX}
+      two: {members: [b], state_name: TX}
+  output: &ordinary
+    files_apart_from_resident_spouse: [false, false]
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    # 4,427 - 15.98% of (30,000 - 23,890).
+    eitc: [3_450.62, 0]
+    # 10% of (30,000 - 24,150) - 2,200 - 3,450.62. B as above.
+    income_tax: [-5_065.62, 1_420]
+
+- name: A reports that B moved out before July even though both appear in one home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      first: {members: [a, child], eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [b]}
+  # Under IRC 7703(b)(3), one answer covers both returns. Neither spouse
+  # lived with the other in the last six months. B still claims nobody.
+  output: *ordinary
+
+- name: Only A reports the decree.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, is_separated_under_decree: true}}
+  output: *ordinary
+
+- name: Only B reports the decree.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, is_separated_under_decree: true}}
+  output: *ordinary
+
+- name: Separated parents explicitly report less than six months apart.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &split
+    <<: *home
+    people:
+      a: {<<: *a, is_separated: true}
+      b: {<<: *b, is_separated: true}
+      child: *child
+    tax_units:
+      first: {members: [a, child], eitc_spouses_lived_apart_last_six_months: false}
+      second: {members: [b], eitc_spouses_lived_apart_last_six_months: false}
+  output:
+    <<: *separate
+    files_apart_from_resident_spouse: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: Separated parents report six months apart.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *split
+    tax_units:
+      first: {members: [a, child], eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [b], eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    <<: *ordinary
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: Unmarried adults in separate marital units share a home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units: {one: {members: [a]}, two: {members: [b]}, kid: {members: [child]}}
+  output: *ordinary
+
+- name: Each spouse claims a child on a separate return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *people, other: {<<: *child, person_id: 4, parent_1_id: 2}}
+    tax_units:
+      first: {members: [a, child]}
+      second: {members: [b, other]}
+    marital_units:
+      parents: {members: [a, b]}
+      one: {members: [child]}
+      two: {members: [other]}
+    families: {family: {members: [a, b, child, other]}}
+    spm_units: {unit: {members: [a, b, child, other]}}
+    households: {home: {members: [a, b, child, other], state_name: TX}}
+  output:
+    <<: *separate
+    filing_status: [SEPARATE, SEPARATE]
+    # Both subtract 2,200 from 1,420.
+    income_tax: [-780, -780]
+
+- name: A grown son on his own return names A as his parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, b: {<<: *b, age: 22, parent_1_id: 1}}
+  output:
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    tax_units:
+      first:
+        files_apart_from_resident_spouse: false
+        head_of_household_eligible: true
+        eitc: 3_450.62
+        income_tax: -5_065.62  # 585 - 2,200 - 3,450.62
+
+- name: Without dependents both keep the existing single status but get no childless credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *a, employment_income: 9_000}
+      b: {<<: *b, employment_income: 9_000}
+    tax_units: {first: {members: [a]}, second: {members: [b]}}
+    marital_units: {parents: {members: [a, b]}}
+    households: {home: {members: [a, b], state_name: TX}}
+  output:
+    <<: *separate
+    filing_status: [SINGLE, SINGLE]
+    # IRC 32(d) asks married people for a joint return, so neither gets the 664.
+    # 9,000 is below the 16,100 standard deduction.
+    eitc: [0, 0]
+    income_tax: [0, 0]
+
+- name: Explicit false answers agree with omitted answers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *split
+    people:
+      a: {<<: *a, is_separated: false, is_separated_under_decree: false}
+      b: {<<: *b, is_separated: false, is_separated_under_decree: false}
+      child: {<<: *child, is_separated: false, is_separated_under_decree: false}
+  output: *separate
+
+- name: A separated neighbor's six-month answer affects only that neighbor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *a
+      b: *b
+      child: *child
+      neighbor: &neighbor {<<: *a, person_id: 4, age: 35, is_separated: true}
+      young: &young {<<: *child, person_id: 5, parent_1_id: 4, age: 6}
+    tax_units:
+      first: &first {members: [a, child]}
+      second: &second {members: [b]}
+      third: &third {members: [neighbor, young], eitc_spouses_lived_apart_last_six_months: true}
+    marital_units:
+      couple: &couple {members: [a, b]}
+      kid: &kid {members: [child]}
+      adult: &adult {members: [neighbor]}
+      little: &little {members: [young]}
+    families: {one: &one {members: [a, b, child]}, two: &two {members: [neighbor, young]}}
+    spm_units: {one: *one, two: *two}
+    households: {one: &tx1 {<<: *one, state_name: TX}, two: &tx2 {<<: *two, state_name: TX}}
+  output:
+    files_apart_from_resident_spouse: [true, true, false]
+    head_of_household_eligible: [false, false, true]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD]
+    # Neighbor gets 4,427 - 15.98% of 6,110 and owes 585 - 2,200 - 3,450.62.
+    eitc: [0, 0, 3_450.62]
+    income_tax: [-780, 1_420, -5_065.62]
+
+- name: Putting the separated neighbor first leaves both families unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {neighbor: *neighbor, young: *young, a: *a, b: *b, child: *child}
+    tax_units: {third: *third, first: *first, second: *second}
+    marital_units: {adult: *adult, little: *little, couple: *couple, kid: *kid}
+    families: {two: *two, one: *one}
+    spm_units: {two: *two, one: *one}
+    households: {two: *tx2, one: *tx1}
+  output:
+    files_apart_from_resident_spouse: [false, true, true]
+    head_of_household_eligible: [true, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE, SINGLE]
+    eitc: [3_450.62, 0, 0]
+    income_tax: [-5_065.62, -780, 1_420]
+
+- name: Entered status for a nonresident alien spouse takes precedence over computed eligibility.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      first: {<<: *first, filing_status: HEAD_OF_HOUSEHOLD}
+      second: {<<: *second, filing_status: SEPARATE}
+  output:
+    <<: *ordinary
+    files_apart_from_resident_spouse: [true, true]
+    head_of_household_eligible: [false, false]
+    # The status override alone retains the model's EITC, unlike IRC 32(d).
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: At 50,000 the nonresident spouse status override preserves the lower rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+    tax_units:
+      first: {<<: *first, filing_status: HEAD_OF_HOUSEHOLD}
+      second: {<<: *second, filing_status: SEPARATE}
+  output:
+    <<: *separate
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    # 4,427 - 15.98% of 26,110. IRC 32(d) would deny this credit.
+    eitc: [254.62, 0]
+    # 1,770 + 12% of 8,150 - 2,200 - 254.62.
+    income_tax: [293.38, 1_420]
+
+- name: An unmarried neighbor remains eligible beside married separate filers.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *a
+      b: *b
+      child: *child
+      neighbor: {<<: *a, person_id: 4, age: 35}
+      young: *young
+    tax_units: {first: *first, second: *second, third: *two}
+    marital_units: {couple: *couple, kid: *kid, adult: *adult, little: *little}
+    families: {one: *one, two: *two}
+    spm_units: {one: *one, two: *two}
+    households: {one: *tx1, two: *tx2}
+  output:
+    files_apart_from_resident_spouse: [true, true, false]
+    head_of_household_eligible: [false, false, true]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD]
+    eitc: [0, 0, 3_450.62]
+    income_tax: [-780, 1_420, -5_065.62]
+
+- name: The all-year answer lets A file as head of household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: true}
+      kid: {members: [child]}
+  # IRC 7703(b)(3) is met. A owes 585 - 2,200 - 3,450.62.
+  output: *ordinary
+
+- name: The all-year answer preserves the remaining earned income credit at 50,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: true}
+      kid: {members: [child]}
+  output:
+    <<: *ordinary
+    # 4,427 - 15.98% of (50,000 - 23,890) = 254.622 before rounding.
+    eitc: [254.6220, 0]
+    # 1,770 + 12% of (25,850 - 17,700) - 2,200 - 254.622 = 293.38 in cents.
+    income_tax: [293.3780, 1_420]
+
+- name: The all-year answer set to false leaves A filing separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+  output: *separate
+
+- name: The all-year answer applies only to the second family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      c: &c {<<: *a, person_id: 4}
+      d: &d {<<: *b, person_id: 5}
+      other: &other {<<: *child, person_id: 6, parent_1_id: 4}
+    tax_units:
+      first: *first
+      second: *second
+      third: &c_return {members: [c, other]}
+      fourth: &d_return {members: [d]}
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+      others: {members: [c, d], marital_unit_lived_apart: true}
+      little: {members: [other]}
+    families: {one: *one, two: &others {members: [c, d, other]}}
+    spm_units: {one: *one, two: *others}
+    households: {one: *tx1, two: &other_home {<<: *others, state_name: TX}}
+  output:
+    files_apart_from_resident_spouse: [true, true, false, false]
+    head_of_household_eligible: [false, false, true, false]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    # Only C gets 4,427 - 15.98% of 6,110. B and D owe 1,240 + 12% of 1,500.
+    eitc: [0, 0, 3_450.6220, 0]
+    # A owes 1,420 - 2,200. C owes 585 - 2,200 - 3,450.622.
+    income_tax: [-780, 1_420, -5_065.6220, 1_420]
+
+- name: The all-year answer follows the second family when listed first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {c: *c, d: *d, other: *other, a: *a, b: *b, child: *child}
+    tax_units: {third: *c_return, fourth: *d_return, first: *first, second: *second}
+    marital_units:
+      others: {members: [c, d], marital_unit_lived_apart: true}
+      little: {members: [other]}
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+    families: {two: *others, one: *one}
+    spm_units: {two: *others, one: *one}
+    households: {two: *other_home, one: *tx1}
+  output:
+    files_apart_from_resident_spouse: [false, false, true, true]
+    head_of_household_eligible: [true, false, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SEPARATE, SINGLE]
+    eitc: [3_450.6220, 0, 0, 0]
+    income_tax: [-5_065.6220, 1_420, -780, 1_420]
+
+- name: Six months apart reported only by B keeps A eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &b_reports
+    <<: *home
+    tax_units:
+      first: *first
+      second: &b_apart {<<: *second, eitc_spouses_lived_apart_last_six_months: true}
+  # A gets 4,427 - 15.98% of (30,000 - 23,890) = 3,450.622.
+  # A owes 10% of (30,000 - 24,150) - 2,200 - 3,450.622 = -5,065.622.
+  # B owes 1,240 + 12% of (30,000 - 16,100 - 12,400) = 1,420.
+  output: *ordinary
+
+- name: Six months apart reported by B applies even when A answers false.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+      second: *b_apart
+  output: *ordinary
+
+- name: Six months apart reported by B preserves A's smaller credit at 50,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b_reports
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+  output:
+    <<: *ordinary
+    # 4,427 - 15.98% of (50,000 - 23,890).
+    eitc: [254.6220, 0]
+    # 1,770 + 12% of (50,000 - 24,150 - 17,700) - 2,200 - 254.622.
+    income_tax: [293.3780, 1_420]
+
+- name: Six months apart reported by B preserves A's rates at 135,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b_reports
+    people: {<<: *people, a: {<<: *a, employment_income: 135_000}}
+  output:
+    <<: *ordinary
+    eitc: [0, 0]
+    # Taxable income is 135,000 - 24,150 = 110,850.
+    # 1,770 + 5,970 + 8,415 + 24% of 5,150 - 2,200.
+    income_tax: [15_191, 1_420]
+
+- name: Six months apart reported only by A lets both parents claim head of household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *people, other: {<<: *child, person_id: 4, parent_1_id: 2}}
+    tax_units:
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [b, other]}
+    marital_units:
+      parents: *couple
+      one: *kid
+      two: {members: [other]}
+    families: {family: &four {members: [a, b, child, other]}}
+    spm_units: {unit: *four}
+    households: {home: {<<: *four, state_name: TX}}
+  output:
+    files_apart_from_resident_spouse: [false, false]
+    head_of_household_eligible: [true, true]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    # Each gets 4,427 - 15.98% of 6,110 and owes 585 - 2,200 - 3,450.622.
+    eitc: [3_450.6220, 3_450.6220]
+    income_tax: [-5_065.6220, -5_065.6220]
+
+- name: Six months apart reported by B's mother concerns her own marriage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *a
+      b: {person_id: 2, age: 38, employment_income: 0, parent_1_id: 4, is_tax_unit_dependent: true}
+      child: *child
+      mother: {person_id: 4, age: 65, is_tax_unit_head: true}
+    tax_units:
+      first: *first
+      second: {members: [mother, b], eitc_spouses_lived_apart_last_six_months: true}
+    marital_units:
+      parents: *couple
+      kid: *kid
+      mother: {members: [mother]}
+    families: {family: &extended {members: [a, b, child, mother]}}
+    spm_units: {unit: *extended}
+    households: {home: {<<: *extended, state_name: TX}}
+  output:
+    tax_units:
+      first:
+        files_apart_from_resident_spouse: true
+        head_of_household_eligible: false
+        # A single tax unit's status is returned as the enum index.
+        filing_status: 2  # FilingStatus.SEPARATE
+        eitc: 0
+        # 30,000 - 16,100 = 13,900 taxable. 1,240 + 12% of 1,500 - 2,200.
+        income_tax: -780
+
+- name: Six months apart reported by D affects only the second family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *people, c: *c, d: *d, other: *other}
+    tax_units:
+      first: *first
+      second: *second
+      third: *c_return
+      fourth: &d_apart {<<: *d_return, eitc_spouses_lived_apart_last_six_months: true}
+    marital_units:
+      parents: *couple
+      kid: *kid
+      others: &cd {members: [c, d]}
+      little: &other_kid {members: [other]}
+    families: {one: *one, two: *others}
+    spm_units: {one: *one, two: *others}
+    households: {one: *tx1, two: *other_home}
+  output:
+    files_apart_from_resident_spouse: [true, true, false, false]
+    head_of_household_eligible: [false, false, true, false]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    # A owes 1,420 - 2,200. C owes 585 - 2,200 - (4,427 - 15.98% of 6,110).
+    eitc: [0, 0, 3_450.6220, 0]
+    income_tax: [-780, 1_420, -5_065.6220, 1_420]
+
+- name: Six months apart reported by D follows that family when listed first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {c: *c, d: *d, other: *other, a: *a, b: *b, child: *child}
+    tax_units: {third: *c_return, fourth: *d_apart, first: *first, second: *second}
+    marital_units: {others: *cd, little: *other_kid, parents: *couple, kid: *kid}
+    families: {two: *others, one: *one}
+    spm_units: {two: *others, one: *one}
+    households: {two: *other_home, one: *tx1}
+  output:
+    files_apart_from_resident_spouse: [false, false, true, true]
+    head_of_household_eligible: [true, false, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SEPARATE, SINGLE]
+    eitc: [3_450.6220, 0, 0, 0]
+    income_tax: [-5_065.6220, 1_420, -780, 1_420]

@@ -1,0 +1,219 @@
+# At zero net income the one-person allotment is the full maximum
+# ($298 in FY2026, $306 in FY2027). Waived months never use up the
+# three countable months under 7 U.S.C. 2015(o)(2), (4).
+- name: Case 1, Detroit stays waived when Wayne County coverage ends in February.
+  period: 2026
+  input:
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+    snap_abawd_waived_city: DETROIT_MI
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-03: true
+      2026-11: true
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 298
+      2026-08: 298
+      2026-09: 298
+      2026-10: 306
+      2026-11: 306
+      2026-12: 306
+
+- name: Case 2, Detroit waiver runs through October 2027.
+  period: 2027
+  input:
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+    snap_abawd_waived_city: DETROIT_MI
+  output:
+    is_in_snap_abawd_waived_area:
+      2027-10: true
+      2027-11: false
+    snap:
+      2027-01: 306
+      2027-02: 306
+      2027-03: 306
+      2027-04: 306
+      2027-05: 306
+      2027-06: 306
+      2027-07: 306
+      2027-08: 306
+      2027-09: 306
+
+- name: Case 3, Camden city waiver begins as county coverage ends.
+  period: 2026
+  input:
+    age: 30
+    state_code: NJ
+    county: CAMDEN_COUNTY_NJ
+    snap_abawd_waived_city: CAMDEN_NJ
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-02: true
+    snap:
+      2026-05: 298
+
+- name: Case 4, Camden uses its three months in February through April.
+  period: 2027
+  input:
+    age: 30
+    state_code: NJ
+    county: CAMDEN_COUNTY_NJ
+    snap_abawd_waived_city: CAMDEN_NJ
+  output:
+    is_in_snap_abawd_waived_area:
+      2027-01: true
+      2027-02: false
+    snap:
+      2027-01: 306
+      2027-02: 306
+      2027-03: 306
+      2027-04: 306
+      2027-05: 0
+
+- name: Case 5, Bay City drops out of the Michigan renewal.
+  period: 2026
+  input:
+    age: 30
+    state_code: MI
+    county: BAY_COUNTY_MI
+    snap_abawd_waived_city: BAY_CITY_MI
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-10: true
+      2026-11: false
+
+- name: Case 6, Bay City used November and December so only January remains.
+  period: 2027
+  input:
+    age: 30
+    state_code: MI
+    county: BAY_COUNTY_MI
+    snap_abawd_waived_city: BAY_CITY_MI
+  output:
+    snap:
+      2027-01: 306
+      2027-02: 0
+
+- name: Case 7, Wayne County without a city uses March through May.
+  period: 2026
+  input:
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+  output:
+    snap:
+      2026-06: 0
+
+- name: Case 8, Explicit NONE has the same county result.
+  period: 2026
+  input:
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+    snap_abawd_waived_city: NONE
+  output:
+    snap:
+      2026-06: 0
+
+- name: Case 9, Texas cannot use a Michigan city waiver.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_waived_city: DETROIT_MI
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-06: false
+
+- name: Case 10, Detroit worker already meets the 80 hours per month test.
+  period: 2026
+  input:
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+    weekly_hours_worked_before_lsr: 25
+    snap_abawd_waived_city: DETROIT_MI
+  output:
+    snap:
+      2026-06: 298
+
+- name: Case 11, Detroit first beside a separate Wayne County household.
+  period: 2026
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+    families:
+      f1: {members: [a]}
+      f2: {members: [b]}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    spm_units:
+      s1: {members: [a]}
+      s2: {members: [b]}
+    households:
+      h1:
+        members: [a]
+        state_code: MI
+        county: WAYNE_COUNTY_MI
+        snap_abawd_waived_city: DETROIT_MI
+      h2:
+        members: [b]
+        state_code: MI
+        county: WAYNE_COUNTY_MI
+  output:
+    snap:
+      2026-06: [298, 0]
+
+- name: Case 12, Detroit second beside a separate Wayne County household.
+  period: 2026
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30}
+    families:
+      f1: {members: [a]}
+      f2: {members: [b]}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    spm_units:
+      s1: {members: [a]}
+      s2: {members: [b]}
+    households:
+      h1:
+        members: [a]
+        state_code: MI
+        county: WAYNE_COUNTY_MI
+      h2:
+        members: [b]
+        state_code: MI
+        county: WAYNE_COUNTY_MI
+        snap_abawd_waived_city: DETROIT_MI
+  output:
+    snap:
+      2026-06: [0, 298]
+
+- name: Case 13, Pre-HR1 geography retains Wayne County from July 3, 2025.
+  period: 2026
+  input:
+    gov.usda.snap.work_requirements.abawd.hr1_waiver_criteria.in_effect: false
+    age: 30
+    state_code: MI
+    county: WAYNE_COUNTY_MI
+    snap_abawd_waived_city: DETROIT_MI
+  output:
+    is_in_snap_abawd_waived_area:
+      2026-06: true
+    snap:
+      2026-06: 298

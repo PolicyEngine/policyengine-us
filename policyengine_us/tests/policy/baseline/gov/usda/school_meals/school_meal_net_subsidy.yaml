@@ -346,6 +346,8 @@
     school_meal_categorical_eligibility_months: 3
     school_meal_child_breakfast_tier: PAID
     school_meal_child_lunch_tier: PAID
+    self_employment_income: 1
+    is_tax_unit_dependent: false
     pell_grant_primary_income: 49_999
     snap: 0
     receives_snap: false
@@ -793,8 +795,8 @@
     school_meal_net_subsidy: [1_679.40, 2_239.20]
 
 # The federal limits change in July whether or not Georgia pays the copays, so
-# January through June use the limits of the year before, from 2025. For two
-# people, 130% and 185% of the guideline are:
+# from 2024 families reporting no prior approval use the previous July's limits
+# through June. For two people, 130% and 185% of the guideline are:
 #   $25,636 and $36,482 for SY 2023-24 (88 FR 8399);
 #   $26,572 and $37,814 for SY 2024-25 (89 FR 12813);
 #   $27,495 and $39,128 for SY 2025-26 (90 FR 11939);
@@ -1107,7 +1109,8 @@
         state_code: GA
   output:
     # Two people: $23,803 and $33,874 for SY 2022-23, $25,636 and $36,482 for
-    # SY 2023-24. The list starts in 2025. In January 2023, free meals are worth
+    # SY 2023-24. The list starts in 2024 and these families give no prior-year
+    # answer, so July's limits apply all year. In January 2023, free meals are worth
     # 2.11 + 3.93 - 0.35 - 0.37 = 5.32 a day and reduced-price meals 4.62.
     # 180 * 5.32 = 957.60 and 180 * 4.62 = 831.60.
     school_meal_net_subsidy: [957.60, 831.60]
@@ -1168,7 +1171,8 @@
     # The model reads Georgia's copay coverage on January 1, so 2024 has none.
     # In January 2024, free meals are worth 2.28 + 4.25 - 0.38 - 0.40 = 5.75 a
     # day and reduced-price meals 1.98 + 3.85 - 0.38 - 0.40 = 5.05.
-    # The list starts in 2025, so 180 * 5.75 = 1,035 and 180 * 5.05 = 909.
+    # The list starts in 2024, but these families give no prior-year answer.
+    # July's limits apply all year, so 180 * 5.75 = 1,035 and 180 * 5.05 = 909.
     school_meal_net_subsidy: [1_035, 1_035, 909, 909, 0]
 
 - name: Georgia families between two years' limits in 2027.
@@ -1554,9 +1558,11 @@
         state_code: FL
   output:
     # Georgia pays the copays all year: 6 children * 1,119.60 = 6,717.60.
-    # Florida has reduced-price meals: 6 * 180 * (2.16 + 4.20 - 0.40 - 0.44).
+    # Florida's $103,082 exceeds $100,178 through June (90 FR 11939) and
+    # equals July's limit (91 FR 17934). With no prior approval, each family
+    # gets 6 * 90 * (2.16 + 4.20 - 0.40 - 0.44) = 2,980.80.
     school_meal_countable_income: [100_178, 100_178, 103_082, 103_082]
-    school_meal_net_subsidy: [6_717.60, 6_717.60, 5_961.60, 5_961.60]
+    school_meal_net_subsidy: [6_717.60, 6_717.60, 2_980.80, 2_980.80]
 
 # Five people: 1.85 * 37,650 = 69,652.50, rounded up to $69,653 (90 FR 11939).
 - name: Two kinds of interest of a five-person Georgia family add up to the income limit through June 2026.

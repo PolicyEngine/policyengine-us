@@ -1,0 +1,141 @@
+# The 2023-24 EFC Formula Guide, pp. 4-7. With $49,999 or less, the simplified
+# formula leaves out assets if somebody has a listed benefit or the filers
+# "did not file a Schedule 1". The automatic zero asks for the same with $29,000
+# or less, and never applies to Formula B. Nobody below has a listed benefit
+# unless the case says so.
+
+- name: A student with savings and wages alone, beside one with a dollar of business income
+  period: 2023
+  input:
+    people:
+      wages: &saver
+        age: 25
+        is_full_time_college_student: true
+        employment_income: 12_000
+        cost_of_attending_college: 20_000
+        pell_grant_months_in_school: 9
+        pell_grant_head_allowances: 12_858
+        pell_grant_countable_assets: 10_000
+        medicaid_enrolled: false
+        ssi: 0
+        wic: 0
+      business: &business_saver {<<: *saver, self_employment_income: 1}
+    tax_units:
+      first: &first_return {members: [wages], pell_grant_primary_income: 12_000}
+      second: &second_return {members: [business], pell_grant_primary_income: 12_000}
+    spm_units:
+      first: &first_home {members: [wages], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      second: &second_home {members: [business], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+    households:
+      first: &first_house {members: [wages], state_code: TX}
+      second: &second_house {members: [business], state_code: TX}
+  output:
+    # (12,000 - 12,858) x 50% = -429. Without assets the EFC is 0.
+    # With them it is -429 + 10,000 x 20% = 1,571, and 7,395 - 1,550 = 5,845.
+    pell_grant_simplified_formula_applies: [true, false]
+    pell_grant_efc: [0, 1_571]
+    pell_grant: [7_395, 5_845]
+
+- name: The same two students in the other order
+  period: 2023
+  input:
+    people:
+      business: *business_saver
+      wages: *saver
+    tax_units:
+      second: *second_return
+      first: *first_return
+    spm_units:
+      second: *second_home
+      first: *first_home
+    households:
+      second: *second_house
+      first: *first_house
+  output:
+    pell_grant: [5_845, 7_395]
+
+- name: The income limit of the simplified formula without a benefit
+  period: 2023
+  input:
+    people:
+      under: {<<: *saver, employment_income: 49_999, pell_grant_head_allowances: 49_999}
+      over: {<<: *saver, employment_income: 50_000, pell_grant_head_allowances: 50_000}
+    tax_units:
+      first: {members: [under], pell_grant_primary_income: 49_999}
+      second: {members: [over], pell_grant_primary_income: 50_000}
+    spm_units:
+      first: {members: [under], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      second: {members: [over], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+    households:
+      first: {members: [under], state_code: TX}
+      second: {members: [over], state_code: TX}
+  output:
+    # Over the limit the assets count, 10,000 x 20% = 2,000. 7,395 - 1,950 = 5,445.
+    pell_grant_efc: [0, 2_000]
+    pell_grant: [7_395, 5_445]
+
+- name: The automatic zero needs a return without Schedule 1 or a benefit
+  period: 2023
+  input:
+    people:
+      owner: &owner {age: 45, self_employment_income: 28_000, medicaid_enrolled: false, ssi: 0, wic: 0}
+      owners_child: &student
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        cost_of_attending_college: 8_000
+        pell_grant_months_in_school: 9
+        pell_grant_head_contribution: 0
+        pell_grant_countable_assets: 15_000
+        self_employment_income: 500
+        medicaid_enrolled: false
+        ssi: 0
+        wic: 0
+      worker: {<<: *owner, self_employment_income: 0, employment_income: 28_000}
+      workers_child: *student
+      insured: {<<: *owner, medicaid_enrolled: true}
+      insured_child: *student
+    tax_units:
+      first: {members: [owner, owners_child], pell_grant_primary_income: 28_000}
+      second: {members: [worker, workers_child], pell_grant_primary_income: 28_000}
+      third: {members: [insured, insured_child], pell_grant_primary_income: 28_000}
+    spm_units:
+      first: {members: [owner, owners_child], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      second: {members: [worker, workers_child], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      third: {members: [insured, insured_child], snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+    households:
+      first: {members: [owner, owners_child], state_code: TX}
+      second: {members: [worker, workers_child], state_code: TX}
+      third: {members: [insured, insured_child], state_code: TX}
+  output:
+    # The owner has a Schedule 1 and no benefit, so the student gives
+    # 15,000 x 20% = 3,000. 7,395 - 2,950 = 4,445. The student's own business
+    # income isn't on the parent's return.
+    people:
+      owners_child: {pell_grant_efc: 3_000, pell_grant: 4_445}
+      workers_child: {pell_grant_efc: 0, pell_grant: 7_395}
+      insured_child: {pell_grant_efc: 0, pell_grant: 7_395}
+
+- name: Capital gains rule out the simplified formula through award year 2020-21
+  period: 2020
+  input: &gains
+    people:
+      wages: {<<: *saver, long_term_capital_gains: 100}
+    tax_units:
+      first: *first_return
+    spm_units:
+      first: *first_home
+    households:
+      first: *first_house
+  output:
+    # The 2018 return had them on Schedule 1. 6,345 - 1,550 = 4,795.
+    pell_grant_efc: 1_571
+    pell_grant: 4_795
+
+- name: Capital gains no longer rule out the simplified formula from award year 2021-22
+  period: 2021
+  input: *gains
+  output:
+    # The 2019 return had them on Form 1040 itself.
+    pell_grant_efc: 0
+    pell_grant: 6_495

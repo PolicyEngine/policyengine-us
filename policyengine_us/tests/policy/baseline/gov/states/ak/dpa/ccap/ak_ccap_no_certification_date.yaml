@@ -1,8 +1,8 @@
 # Families that enter no certification date in the first eleven months of the
 # January 2026 schedule, in force from December 1, 2026. A certification can
-# still be on the old schedule, so up to 85% of the HHS median the earlier
-# calculation stays. Above it a family with steady income can't have been certified before
-# December, because the old state limit is lower ($5,012 for two people). The new
+# still be on the old schedule up to the printed limit ($5,012 for two)
+# or 85% of the HHS median if lower or no amount is listed. Above that
+# limit a family with steady income could not qualify before December. The new
 # schedule applies: for two people, 7% from $5,395 and a limit of $7,655.
 # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
 # Anchorage licensed home, preschool, full-time month, from December 2026: $945.
@@ -94,11 +94,11 @@
     hhs_smi: {2026: [84_000, 84_000, 84_000, 84_000]}
     ak_ccap_countable_income: [5_950, 5_951, 7_655, 7_655.01]
   output:
-    # The entered median is 84,000 / 12 = 7,000, and 85% of it is 5,950.
-    # Up to it: 9% * 5,950 = 535.50. Above it: 7% * 5,951 = 416.57, rounded to 417,
-    # and 7% * 7,655 = 535.85, rounded to 536.
+    # 85% of 84,000 / 12 is 5,950, but all four incomes exceed the printed 5,012.
+    # 7% of 5,950 and 5,951 gives 416.50 and 416.57, both rounded to 417.
+    # 7% of 7,655 and 7,655.01 rounds to 536. Only the last exceeds 7,655.
     ak_ccap_income_eligible: [true, true, true, false]
-    ak_ccap_copay: [535.50, 417, 536, 536]
+    ak_ccap_copay: [417, 417, 536, 536]
 
 - name: The earlier limit and the new one, a size that no schedule lists.
   period: 2026-12

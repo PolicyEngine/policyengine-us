@@ -26,7 +26,8 @@ inputs as drawn and with them set to zero. For every tax unit:
    spouse's per-person amounts and 20% of taxable income less net capital
    gain, raised from 2026 to the 199A(i) minimum on their eligible QBI,
    recomputed in numpy from the model's per-person values. Missouri's
-   deduction is its rate times the head's and spouse's positive QBI. The
+   deduction applies its rate to each filer's nonnegative worksheet total
+   of Schedule C profit and signed Schedule E Part II income. The
    per-person amounts themselves are pinned by the YAML cases.
 4. Bounds: the deduction is never negative, and never above 20% of taxable
    income less net capital gain, or the minimum when that is larger.
@@ -281,13 +282,29 @@ def _check(units, year):
         reference = np.maximum(pre_floor, floor)
         ceiling = np.maximum(cap, floor)
     np.testing.assert_allclose(deduction, reference, atol=TOLERANCE)
-    is_mo = run["state"] == "MO"
-    positive_qbi = np.maximum(
-        0, run["qualified_business_income"] + run["sstb_qualified_business_income"]
+
+    # MO-A, Part 1, line 17. These draws have no farm profit. Schedule E
+    # Part I rent is excluded even when it qualifies for federal QBI.
+    def worksheet(person):
+        schedule_c = (
+            person["self_employment_income"] + person["sstb_self_employment_income"]
+        )
+        return max(0, max(0, schedule_c) + person["partnership_s_corp_income"])
+
+    is_mo = np.array([unit["state"] == "MO" for unit in units])
+    profit = np.array(
+        [
+            sum(
+                worksheet(person)
+                for person in (unit["head"], unit["spouse"])
+                if person is not None
+            )
+            for unit in units
+        ]
     )
     np.testing.assert_allclose(
         run["mo_business_income_deduction"][is_mo],
-        (run["mo_rate"] * _unit_sum(run, filer * positive_qbi))[is_mo],
+        run["mo_rate"] * profit[is_mo],
         atol=TOLERANCE,
     )
 

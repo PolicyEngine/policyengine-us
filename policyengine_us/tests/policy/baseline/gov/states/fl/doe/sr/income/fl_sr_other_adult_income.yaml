@@ -468,3 +468,380 @@
   output:
     # A exceeds $56,684.65. B gets 20 x $28 less 4% of $56,684.65 / 12.
     fl_sr: [0, 371.05]
+
+# Both two-person entry limits (55% of 68% of $103,063 or $108,122)
+# exclude $41,000 and $40,700. A placed child with no income pays no fee.
+# Daily rates of $28 and $55.20 apply for 20 days in each of 12 months.
+# Temporary pay leaves $33,500, above the $32,460 waiver threshold.
+# $6,720 - 4% of $33,500 = $5,380.
+
+- name: Placed children and temporary wages beside ordinary applicants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother0: {age: 58, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40}
+      child0: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: true}
+      grandmother1: {age: 58, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 0, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: true}
+      mother2: {age: 34, employment_income: 36500, disability_benefits: 4200, weekly_hours_worked_before_lsr: 40, fl_sr_temporary_overtime: 7200}
+      child2: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      mother3: {age: 34, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+      mother4: {age: 34, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40, fl_sr_temporary_overtime: 0}
+      child4: {age: 0, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: false}
+      mother5: {age: 34, employment_income: 36500, disability_benefits: 4200, weekly_hours_worked_before_lsr: 40, fl_sr_temporary_overtime: 0}
+      child5: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: false}
+    tax_units:
+      unit0: {members: [grandmother0, child0]}
+      unit1: {members: [grandmother1, child1]}
+      unit2: {members: [mother2, child2]}
+      unit3: {members: [mother3, child3]}
+      unit4: {members: [mother4, child4]}
+      unit5: {members: [mother5, child5]}
+    spm_units:
+      unit0: {members: [grandmother0, child0], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit1: {members: [grandmother1, child1], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit2: {members: [mother2, child2], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit3: {members: [mother3, child3], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit4: {members: [mother4, child4], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit5: {members: [mother5, child5], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit0: {members: [grandmother0, child0], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      unit1: {members: [grandmother1, child1], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      unit2: {members: [mother2, child2], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      unit3: {members: [mother3, child3], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      unit4: {members: [mother4, child4], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      unit5: {members: [mother5, child5], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: [6720, 13248, 5380, 0, 0, 0]
+
+- name: Ordinary care with omitted entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother0: {age: 34, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40}
+      child0: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      unit0: {members: [mother0, child0]}
+    spm_units:
+      unit0: {members: [mother0, child0], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit0: {members: [mother0, child0], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 0
+
+- name: Recurring wages with explicit defaults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother0: {age: 34, employment_income: 36500, disability_benefits: 4200, weekly_hours_worked_before_lsr: 40, fl_sr_temporary_overtime: 0}
+      child0: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: false}
+    tax_units:
+      unit0: {members: [mother0, child0]}
+    spm_units:
+      unit0: {members: [mother0, child0], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit0: {members: [mother0, child0], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 0
+
+- name: Placed preschooler alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother0: {age: 58, employment_income: 32000, disability_benefits: 9000, weekly_hours_worked_before_lsr: 40}
+      child0: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, fl_sr_child_only_unit: true}
+    tax_units:
+      unit0: {members: [grandmother0, child0]}
+    spm_units:
+      unit0: {members: [grandmother0, child0], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit0: {members: [grandmother0, child0], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr_copay: 0
+    fl_sr: 6720
+
+- name: Temporary pay alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother0: {age: 34, employment_income: 36500, disability_benefits: 4200, weekly_hours_worked_before_lsr: 40, fl_sr_temporary_overtime: 7200}
+      child0: {age: 4, immigration_status: CITIZEN, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20}
+    tax_units:
+      unit0: {members: [mother0, child0]}
+    spm_units:
+      unit0: {members: [mother0, child0], fl_sr_enrolled: false, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit0: {members: [mother0, child0], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 5380
+
+- name: A placed child's own survivor benefits exceed the one-person waiver limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother:
+        age: {"2026": 58}
+        employment_income: {"2026": 32000}
+        disability_benefits: {"2026": 9000}
+        weekly_hours_worked_before_lsr: {"2026": 40}
+      child:
+        age: {"2026": 4}
+        immigration_status: {"2026": CITIZEN}
+        childcare_hours_per_day: {"2026": 8}
+        childcare_attending_days_per_month: {"2026": 20}
+        fl_sr_child_only_unit: {"2026": true}
+        survivor_benefits: {"2026": 24000}
+    tax_units:
+      unit: {members: [grandmother, child]}
+    spm_units:
+      unit:
+        members: [grandmother, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2026": 12000}
+    households:
+      unit:
+        members: [grandmother, child]
+        state_code: {"2026": FL}
+        county_str: {"2026": MIAMI_DADE_COUNTY_FL}
+  output:
+    # $103,063 x 52% / 12. At $2,000 > $15,960 x 1.5 / 12, pay $560 - $80.
+    fl_sr_smi: 4466.06
+    fl_sr_countable_income: 2000
+    fl_sr_copay: 80
+    fl_sr: 480
+
+- name: Case 3 with $57000 wages and negative miscellaneous income
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2025": 35}
+        employment_income: {"2025": 44203.77}
+        miscellaneous_income: {"2025": -3600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse:
+        age: {"2025": 32}
+        employment_income: {"2025": 12796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child:
+        age: {"2025": 8}
+    tax_units:
+      unit: {members: [parent, spouse, preschooler, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12000}
+    households:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Negative miscellaneous income cannot offset wages. $57000.00 exceeds $56,684.65.
+    fl_sr_countable_income: 4750.00
+    fl_sr: 0
+
+- name: Case 3 with $56684.65 wages and $3600 reported assistance
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2025": 35}
+        employment_income: {"2025": 43888.42}
+        general_assistance: {"2025": 3600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse:
+        age: {"2025": 32}
+        employment_income: {"2025": 12796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child:
+        age: {"2025": 8}
+    tax_units:
+      unit: {members: [parent, spouse, preschooler, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12000}
+    households:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Count assistance once. $60284.65 exceeds $56,684.65.
+    fl_sr_countable_income: 5023.72
+    fl_sr: 0
+
+- name: Case 3 with $53084.64 wages and $3600 reported assistance
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2025": 35}
+        employment_income: {"2025": 40288.41}
+        general_assistance: {"2025": 3600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse:
+        age: {"2025": 32}
+        employment_income: {"2025": 12796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child:
+        age: {"2025": 8}
+    tax_units:
+      unit: {members: [parent, spouse, preschooler, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12000}
+    households:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Count assistance once. $56684.64 passes $56,684.65. Pay $560 less 4% of monthly income.
+    fl_sr_countable_income: 4723.72
+    fl_sr: 371.05
+
+- name: Case 3 with $53084.65 wages and $3600 reported assistance
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2025": 35}
+        employment_income: {"2025": 40288.42}
+        general_assistance: {"2025": 3600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse:
+        age: {"2025": 32}
+        employment_income: {"2025": 12796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child:
+        age: {"2025": 8}
+    tax_units:
+      unit: {members: [parent, spouse, preschooler, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12000}
+    households:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Count assistance once. $56684.65 passes $56,684.65. Pay $560 less 4% of monthly income.
+    fl_sr_countable_income: 4723.72
+    fl_sr: 371.05
+
+- name: Case 3 with $53084.66 wages and $3600 reported assistance
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2025": 35}
+        employment_income: {"2025": 40288.43}
+        general_assistance: {"2025": 3600}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+      spouse:
+        age: {"2025": 32}
+        employment_income: {"2025": 12796.23}
+        weekly_hours_worked_before_lsr: {"2025": 20}
+      preschooler:
+        age: {"2025": 4}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 20}
+      child:
+        age: {"2025": 8}
+    tax_units:
+      unit: {members: [parent, spouse, preschooler, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        fl_sr_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2025": 12000}
+    households:
+      unit:
+        members: [parent, spouse, preschooler, child]
+        state_code: {"2025": FL}
+        county_str: {"2025": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Count assistance once. $56684.66 exceeds $56,684.65.
+    fl_sr_countable_income: 4723.72
+    fl_sr: 0
+
+- name: Mixed care keeps family income and each worker can exclude only their own wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {"2026": 35}
+        employment_income: {"2026": 36000}
+        fl_sr_temporary_overtime: {"2026": -1200}
+        weekly_hours_worked_before_lsr: {"2026": 40}
+      spouse:
+        age: {"2026": 32}
+        employment_income: {"2026": 1200}
+        fl_sr_temporary_overtime: {"2026": 2400}
+        weekly_hours_worked_before_lsr: {"2026": 20}
+      placed:
+        age: {"2026": 4}
+        fl_sr_child_only_unit: {"2026": true}
+        childcare_attending_days_per_month: {"2026": 20}
+        childcare_hours_per_day: {"2026": 8}
+      sibling:
+        age: {"2026": 5}
+        childcare_attending_days_per_month: {"2026": 20}
+        childcare_hours_per_day: {"2026": 8}
+    tax_units:
+      unit: {members: [parent, spouse, placed, sibling]}
+    spm_units:
+      unit: {members: [parent, spouse, placed, sibling]}
+    households:
+      unit:
+        members: [parent, spouse, placed, sibling]
+        state_code: {"2026": FL}
+        county_str: {"2026": MIAMI_DADE_COUNTY_FL}
+  output:
+    # Only the spouse's $1,200 is excluded. Four members use 100% of SMI.
+    fl_sr_countable_income: 3000
+    fl_sr_smi: 8588.58
+    fl_sr_copay_waived: true

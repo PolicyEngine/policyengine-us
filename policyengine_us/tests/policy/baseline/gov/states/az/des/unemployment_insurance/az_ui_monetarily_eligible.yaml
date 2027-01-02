@@ -267,3 +267,16 @@
     az_ui_quarters_with_wages: 2
   output:
     az_ui_monetarily_eligible: true
+
+# In binary floating point, 100 times this amount is not a whole number of cents. 1.5 x
+# $8,000 = $12,000 is out of reach, so only the other test can be met.
+- name: Wages equal to a reformed limit in cents under the other wage test, and a cent less
+  period: 2026
+  input:
+    gov.states.az.des.unemployment_insurance.eligibility.taxable_wage_limit: 8_192.03
+    state_code: [AZ, AZ]
+    az_ui_high_quarter_wages: [8_000, 8_000]
+    az_ui_base_period_wages: [8_192.03, 8_192.02]
+    az_ui_quarters_with_wages: [2, 2]
+  output:
+    az_ui_monetarily_eligible: [true, false]

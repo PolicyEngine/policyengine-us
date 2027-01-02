@@ -1,5 +1,7 @@
 import numpy as np
+from policyengine_core.periods import period as to_period
 
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -7,6 +9,56 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     is_parent_of_child_in_spm_unit,
     possible_parent,
 )
+
+
+def annual_entry(entity, name, year):
+    """Identify supplied rows of a calculated input, including repeated axes."""
+    sim = entity.simulation
+    if not has_input_for_period(sim, name, year):
+        return np.zeros(entity.count, dtype=bool)
+    situation = (
+        getattr(sim, "situation_input", None)
+        or getattr(sim, "_ltss_builder_input", None)
+        or {}
+    )
+    default = (
+        getattr(sim, "_ltss_builder_default_period", None) or sim.default_input_period
+    )
+    rows = []
+    for record in situation.get(entity.entity.plural, {}).values():
+        value = (record or {}).get(name)
+        values = value if isinstance(value, dict) else {default: value}
+        rows.append(
+            any(
+                entry is not None
+                and key is not None
+                and (to_period(key).contains(year) or year.contains(to_period(key)))
+                for key, entry in values.items()
+            )
+        )
+    points = 1
+    for group in situation.get("axes") or []:
+        if group:
+            points *= group[0]["count"]
+        for axis in group:
+            if axis["name"] == name and to_period(axis.get("period", default)).contains(
+                year
+            ):
+                rows[axis.get("index", 0)] = True
+    if not any(rows):
+        # A flat array or a later set_input supplies every row.
+        return np.ones(entity.count, dtype=bool)
+    missing = entity.count // points - len(rows)
+    return np.tile(rows + [False] * missing, points)
+
+
+def reported_caretaker(person, year):
+    """Only an explicit home-maintenance answer overrides the child proxy."""
+    name = "me_tanf_minor_maintains_home"
+    supplied = annual_entry(person, name, year)
+    if not np.any(supplied):
+        return supplied
+    return supplied & person(name, year)
 
 
 def spouse_in_unit(person, period, member):
@@ -81,12 +133,15 @@ def support_groups(person, period, group, member, supported, adult, moves):
     named = has_parent_ids(person, year)
     first, second = co_resident_parent_indices(person, year)
     linked = np.zeros(person.count, dtype=bool)
+    duties = np.zeros(person.count, dtype=int)
     child_group = np.full(person.count, -1, dtype=int)
     for parent in (first, second):
         match = child & (parent >= 0) & payer[parent] & (units[parent] == units)
         assign = match & (child_group < 0)
         child_group[assign] = group[parent[assign]]
-        linked[parent[match & (group[parent] == child_group)]] = True
+        duty = match & (group[parent] == child_group)
+        linked[parent[duty]] = True
+        duties += duty
 
     # For a child without ids, prefer known parents on this return. Where
     # the entries give no further relationship, retain the established
@@ -107,7 +162,8 @@ def support_groups(person, period, group, member, supported, adult, moves):
     # without IDs counts for each parent here, and one with a blank ID also for
     # whoever claims the child.
     returns = person.tax_unit.reference_entity.members_entity_id
-    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    id_1, id_2 = person("parent_1_id", year), person("parent_2_id", year)
+    complete = (id_1 != 0) & (id_2 != 0)
     own_children = np.zeros(person.count, dtype=int)
     for other in group_member_indices(person.spm_unit):
         claims = returns[other] == returns
@@ -115,7 +171,23 @@ def support_groups(person, period, group, member, supported, adult, moves):
         for parent in (first[other], second[other]):
             own |= (parent >= 0) & (returns[parent] == returns)
         own_children += (other >= 0) & (child_group[other] == group) & own
-    return responsible, children, spouse, own_children, married
+    # Rule 120A IV B(4)(a), E(5). Without a supported spouse, limit two parents
+    # on separate returns to their own children only if one of two children is
+    # shared and the other has a single parent here. A blank or repeated ID
+    # doesn't say that the other parent lives elsewhere.
+    shared = (duties == 2) & (returns[first] != returns[second])
+    single = (duties == 1) & complete & (id_1 != id_2) & ((first < 0) | (second < 0))
+    split = (
+        (children == 2)
+        & ~spouse
+        & (np.bincount(group, payer) == 2)
+        & (np.bincount(child_group[shared], minlength=spouse.size) == 1)
+        & (np.bincount(child_group[single], minlength=spouse.size) == 1)
+    )
+    own_only = spouse | split
+    # A spouse whose need stays on their own return adds nothing here.
+    married = married & spouse[group]
+    return responsible, children, spouse, own_children, married, own_only
 
 
 def annual_child_support(spm_unit, period):

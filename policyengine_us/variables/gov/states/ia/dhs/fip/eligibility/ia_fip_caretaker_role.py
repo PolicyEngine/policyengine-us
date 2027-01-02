@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    is_or_is_married_to,
     parents_and_stepparents,
 )
 from policyengine_us.variables.gov.states.ia.dhs.fip.eligibility.ia_fip_reported_caretaker_role import (
@@ -45,4 +46,17 @@ class ia_fip_caretaker_role(Variable):
             [r.PARENT, r.STEPPARENT],
             default=r.NONE,
         )
-        return where(reported == r.NOT_REPORTED, derived, reported.decode())
+        usual = where(reported == r.NOT_REPORTED, derived, reported.decode())
+        applicant = person("ia_fip_separate_applicant", period)
+        choice = person("ia_fip_separate_application", period.this_year)
+        applying_parent = applicant & (choice != choice.possible_values.CHILD_ONLY)
+        # A spouse outside this application still has a stepparent budget.
+        step = is_or_is_married_to(person, applying_parent) & (
+            (reported == r.NOT_REPORTED)
+            | (reported == r.PARENT)
+            | (reported == r.STEPPARENT)
+        )
+        selected = select(
+            [applying_parent, step], [r.PARENT, r.STEPPARENT], default=r.NONE
+        )
+        return where(person.spm_unit.any(applicant), selected, usual)

@@ -1,0 +1,101 @@
+# 8 CCR 1403-1 section 3.111(B)(1) and (G)(4), section 3.114(A). Another home's entry
+# doesn't change a family's own aid. $7,200 / 12 = $600 a month, with no fee because
+# no parent has income.
+- name: A college student beside a home that enters basic education
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &education
+    people:
+      student: &student {age: 30, is_full_time_college_student: true}
+      child: &child {age: 3, childcare_hours_per_day: 8}
+      learner: &learner {age: 30, co_ccap_in_eligible_education: true}
+      other_child: *child
+    spm_units:
+      one: {members: [student, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      two: {members: [learner, other_child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {one: {members: [student, child]}, two: {members: [learner, other_child]}}
+    marital_units: {a: {members: [student]}, b: {members: [child]}, c: {members: [learner]}, d: {members: [other_child]}}
+    households:
+      one: {members: [student, child], state_code: CO, county: DENVER_COUNTY_CO}
+      two: {members: [learner, other_child], state_code: CO, county: DENVER_COUNTY_CO}
+  # 12 x $600 for each.
+  output: {co_ccap_subsidy: [7_200, 7_200]}
+
+- name: The home that enters basic education comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *education
+    people: {student: *learner, child: *child, learner: *student, other_child: *child}
+  # As above.
+  output: {co_ccap_subsidy: [7_200, 7_200]}
+
+- name: A person's own entered no counts beside another home's yes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *education
+    people:
+      student: {<<: *student, co_ccap_in_eligible_education: false}
+      child: *child
+      learner: *learner
+      other_child: *child
+  # The first parent's study doesn't qualify and there is no other activity.
+  output: {co_ccap_subsidy: [0, 7_200]}
+
+- name: A parent without any activity beside a home that enters basic education
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *education
+    people: {student: {age: 30}, child: *child, learner: *learner, other_child: *child}
+  # No activity in the first home.
+  output: {co_ccap_subsidy: [0, 7_200]}
+
+- name: Authorized care continues beside a home that reports its January application
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &authorized
+    people:
+      resting: &resting {age: 30}
+      child: &authorized_child
+        <<: *child
+        co_ccap_child_has_authorized_care: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      student: *student
+      other_child: *child
+    spm_units:
+      one: &continuing
+        members: [resting, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        co_ccap_is_in_entry_process: {2026-02: false}
+      two: &applying
+        members: [student, other_child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        co_ccap_is_in_entry_process: {2026-01: true}
+    tax_units: {one: {members: [resting, child]}, two: {members: [student, other_child]}}
+    marital_units: {a: {members: [resting]}, b: {members: [child]}, c: {members: [student]}, d: {members: [other_child]}}
+    households:
+      one: &home_one {members: [resting, child], state_code: CO, county: DENVER_COUNTY_CO}
+      two: &home_two {members: [student, other_child], state_code: CO, county: DENVER_COUNTY_CO}
+  # The first family had no review in January, so its activity isn't tested.
+  # 12 x $600 for each.
+  output: {co_ccap_subsidy: [7_200, 7_200]}
+
+- name: The home that reports its January application comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *authorized
+    spm_units: {two: *applying, one: *continuing}
+    households: {two: *home_two, one: *home_one}
+  # As above.
+  output: {co_ccap_subsidy: [7_200, 7_200]}
+
+- name: The authorized family reports a January application itself
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *authorized
+    spm_units: {one: {<<: *continuing, co_ccap_is_in_entry_process: {2026-01: true}}, two: *applying}
+  # The first parent has no activity at the review.
+  output: {co_ccap_subsidy: [0, 600]}

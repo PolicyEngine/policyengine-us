@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
+    ssi_earned_income_before_nese_deduction,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
 )
@@ -25,16 +28,18 @@ class ct_ssp_gross_income(Variable):
         # UPM 5020.70 deems "the deemor's gross unearned income", so the
         # spouse's interest and dividends, which SSI's deemed amount leaves
         # out (20 CFR 416.1161(a)(26)), stay in.
-        own_income = add(
-            person,
-            period,
-            ["ssi_earned_income", "ssi_gross_unearned_income", "ssi"],
+        # A person's own business loss offsets their own income here, but not
+        # the income deemed from a spouse.
+        own_income = max_(
+            ssi_earned_income_before_nese_deduction(person, period, parameters)
+            + add(person, period, ["ssi_gross_unearned_income", "ssi"]),
+            0,
         )
         deemed_income = add(
             person,
             period,
             [
-                "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                "ct_ssp_spouse_earned_income",
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
             ],
         ) + spouse_unearned_income_ssi_excludes(

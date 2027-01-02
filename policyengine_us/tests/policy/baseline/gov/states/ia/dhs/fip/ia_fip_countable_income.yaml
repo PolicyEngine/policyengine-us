@@ -2495,3 +2495,112 @@
   output:
     ia_fip_countable_income: [100, 210, 252, 0]
     ia_fip: [261, 151, 109, 183]
+
+- name: A barred dependent cannot cover a sibling in either order
+  # Manual 4-E pp. 82-88. His $248 passes for two but cannot meet $183 + $178.
+  # She diverts $426 - $361 = $65. $361 - ($389 - $65) = $37 ($444 yearly).
+  period: 2026-01
+  input:
+    people:
+      mom1: {age: 34, person_id: 1, social_security: 4668}
+      child1: {age: 8, person_id: 2, parent_1_id: 1}
+      shared1: {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 4, immigration_status: UNDOCUMENTED}
+      dad1: {age: 36, person_id: 4, employment_income_before_lsr: 3720}
+      older1: {age: 9, person_id: 5, parent_1_id: 4, social_security: 3600, immigration_status: UNDOCUMENTED}
+      younger1: {age: 6, person_id: 6, parent_1_id: 4, immigration_status: UNDOCUMENTED}
+      mom2: {age: 34, person_id: 7, social_security: 4668}
+      child2: {age: 8, person_id: 8, parent_1_id: 7}
+      shared2: {age: 4, person_id: 9, parent_1_id: 7, parent_2_id: 10, immigration_status: UNDOCUMENTED}
+      dad2: {age: 36, person_id: 10, employment_income_before_lsr: 3720}
+      younger2: {age: 6, person_id: 11, parent_1_id: 10, immigration_status: UNDOCUMENTED}
+      older2: {age: 9, person_id: 12, parent_1_id: 10, social_security: 3600, immigration_status: UNDOCUMENTED}
+    marital_units:
+      mom1: {members: [mom1]}
+      child1: {members: [child1]}
+      shared1: {members: [shared1]}
+      dad1: {members: [dad1]}
+      older1: {members: [older1]}
+      younger1: {members: [younger1]}
+      mom2: {members: [mom2]}
+      child2: {members: [child2]}
+      shared2: {members: [shared2]}
+      dad2: {members: [dad2]}
+      younger2: {members: [younger2]}
+      older2: {members: [older2]}
+    tax_units:
+      older_first0: {members: [mom1, child1, shared1]}
+      older_first1: {members: [dad1, older1, younger1]}
+      younger_first0: {members: [mom2, child2, shared2]}
+      younger_first1: {members: [dad2, younger2, older2]}
+    spm_units:
+      older_first: {members: [mom1, child1, shared1, dad1, older1, younger1], spm_unit_cash_assets: 0}
+      younger_first: {members: [mom2, child2, shared2, dad2, younger2, older2], spm_unit_cash_assets: 0}
+    households:
+      older_first: {members: [mom1, child1, shared1, dad1, older1, younger1], state_code: IA, household_vehicles_value: 0}
+      younger_first: {members: [mom2, child2, shared2, dad2, younger2, older2], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [2, 2]
+    ia_fip_countable_income: [324, 324]
+    ia_fip: [37, 37]
+
+- name: Ordered support paid elsewhere and a relative outside the grant
+  # 441 IAC 41.27(4)(b). Omit arrears for children now home. $760 fails $719,
+  # while $361 - ($760 - $725) x .42 pays $346. With both parents counted,
+  # $426 - $800 x .42 = $90 versus $426 - $100 x .42 = $384.
+  # A niece alone gets $183. Presuming a parent pays $361 - $180 x .42, floored.
+  period: 2026-01
+  input:
+    people:
+      mom1: {age: 33, person_id: 1, child_support_expense: 0, employment_income_before_lsr: 11400}
+      dad1: {age: 35, person_id: 2, receives_ssi: true}
+      child1: {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mom2: {age: 33, person_id: 4, child_support_expense: 8700, employment_income_before_lsr: 11400}
+      dad2: {age: 35, person_id: 5, receives_ssi: true}
+      child2: {age: 7, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      mom3: {age: 33, person_id: 7, child_support_expense: 0, employment_income_before_lsr: 12000}
+      dad3: {age: 35, person_id: 8, receives_ssi: false}
+      child3: {age: 7, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+      mom4: {age: 33, person_id: 10, child_support_expense: 8400, employment_income_before_lsr: 12000}
+      dad4: {age: 35, person_id: 11, receives_ssi: false}
+      child4: {age: 7, person_id: 12, parent_1_id: 10, parent_2_id: 11}
+      aunt5: {age: 40, person_id: 13, child_support_expense: 3600, ia_fip_reported_caretaker_role: EXCLUDED_RELATIVE, employment_income_before_lsr: 7200}
+      niece5: {age: 8, person_id: 14}
+      aunt6: {age: 40, person_id: 15, child_support_expense: 3600, ia_fip_reported_caretaker_role: NOT_REPORTED, employment_income_before_lsr: 7200}
+      niece6: {age: 8, person_id: 16}
+    marital_units:
+      ssi_home: {members: [mom1, dad1]}
+      child1: {members: [child1]}
+      ssi_away: {members: [mom2, dad2]}
+      child2: {members: [child2]}
+      home: {members: [mom3, dad3]}
+      child3: {members: [child3]}
+      away: {members: [mom4, dad4]}
+      child4: {members: [child4]}
+      aunt5: {members: [aunt5]}
+      niece5: {members: [niece5]}
+      aunt6: {members: [aunt6]}
+      niece6: {members: [niece6]}
+    tax_units:
+      ssi_home0: {members: [mom1, dad1, child1]}
+      ssi_away0: {members: [mom2, dad2, child2]}
+      home0: {members: [mom3, dad3, child3]}
+      away0: {members: [mom4, dad4, child4]}
+      relative0: {members: [aunt5, niece5]}
+      unknown0: {members: [aunt6, niece6]}
+    spm_units:
+      ssi_home: {members: [mom1, dad1, child1], spm_unit_cash_assets: 0}
+      ssi_away: {members: [mom2, dad2, child2], spm_unit_cash_assets: 0}
+      home: {members: [mom3, dad3, child3], spm_unit_cash_assets: 0}
+      away: {members: [mom4, dad4, child4], spm_unit_cash_assets: 0}
+      relative: {members: [aunt5, niece5], spm_unit_cash_assets: 0}
+      unknown: {members: [aunt6, niece6], spm_unit_cash_assets: 0}
+    households:
+      ssi_home: {members: [mom1, dad1, child1], state_code: IA, household_vehicles_value: 0}
+      ssi_away: {members: [mom2, dad2, child2], state_code: IA, household_vehicles_value: 0}
+      home: {members: [mom3, dad3, child3], state_code: IA, household_vehicles_value: 0}
+      away: {members: [mom4, dad4, child4], state_code: IA, household_vehicles_value: 0}
+      relative: {members: [aunt5, niece5], state_code: IA, household_vehicles_value: 0}
+      unknown: {members: [aunt6, niece6], state_code: IA, household_vehicles_value: 0}
+  output:
+    ia_fip_eligible_group_size: [2, 2, 3, 3, 1, 2]
+    ia_fip: [0, 346, 90, 384, 183, 285]

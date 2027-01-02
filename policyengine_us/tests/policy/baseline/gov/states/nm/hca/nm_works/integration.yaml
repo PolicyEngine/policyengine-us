@@ -749,7 +749,7 @@
     # 12 times the two-person $439 standard.
     nm_works: 5268
 
-- name: Unresolved parental support retains the full case
+- name: An undocumented parent's income counts by its share
   period: 2026-01
   input:
     people:
@@ -763,9 +763,11 @@
     households:
       unit_1: {members: [first, second, child], state_code: {2026: NM}}
   output:
-    # Keep the $700 support and existing size together.
-    nm_works_gross_income: 700
-    nm_works_maximum_benefit: 549
+    # 8.102.520.13(D) NMAC. Only the citizen parent and child are members.
+    # ($700 - $125) x 2 / 3 = $383.33. $439 - $383 = $56.
+    nm_works_gross_income: 0
+    nm_works_maximum_benefit: 439
+    nm_works: 56
 
 - name: September wages one cent below, at and above twelve times the limit
   period: 2026-09

@@ -1,0 +1,29 @@
+description: San Francisco County counts these additional cash receipts under the County Adult Assistance Programs.
+values:
+  2025-01-01:
+    - military_retirement_income
+    - retirement_distributions
+    - ordinary_dividend_income
+    - ca_state_disability_insurance
+    - disability_benefits
+    - alimony_income
+    - farm_rent_income
+    - farm_operations_income
+    - partnership_s_corp_income
+    - estate_income
+    - capital_gains
+    - non_sch_d_capital_gains
+    - survivor_benefits
+    - strike_benefits
+    - financial_assistance
+    - gambling_winnings
+    - miscellaneous_income
+metadata:
+  unit: list
+  period: year
+  label: San Francisco County CAAP other countable income sources
+  reference:
+    - title: CAAP Eligibility Manual, Administrative Code section 20.7-21(i)
+      href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=56
+    - title: CAAP Eligibility Manual, section 92-40 (contributions and cash given to the client)
+      href: https://www.sfhsa.org/sites/default/files/media/document/2026-10/manual_caap_eligibility_10_5_2026_.pdf#page=220

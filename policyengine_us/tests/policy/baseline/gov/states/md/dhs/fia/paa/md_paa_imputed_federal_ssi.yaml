@@ -1,6 +1,6 @@
 # Tests for md_paa_imputed_federal_ssi.
-# Formula: max(ssi_amount_if_eligible - md_paa_countable_income, 0), gated by
-# Maryland PAA eligibility.
+# PAA uses the prospective federal payment. An SSDI award supplies
+# disability status for the fallback budget when the SSI flag is absent.
 
 - name: Case 1, SSI-eligible CARE Home applicant with no income imputes full individual SSI.
   period: 2026-01
@@ -109,3 +109,271 @@
     md_paa_eligible: true
     md_paa_countable_income: 980
     md_paa_imputed_federal_ssi: 14
+
+- name: Case 6, December shelter support enters Maryland's prospective SSI budget.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        immigration_status: CITIZEN
+        md_paa_eligible: true
+        md_paa_total_cost_of_care: 18_000
+        ssi_in_kind_support_and_maintenance_monthly:
+          2024-11: 20
+          2024-12: 21
+    households:
+      household:
+        members: [person1]
+        state_code: MD
+  output:
+    people:
+      person1:
+        # The $20 general exclusion leaves $0 in November and $1 in December.
+        md_paa_countable_income:
+          2024-11: 0
+          2024-12: 1
+        # Federal SSI: $943 − $0 = $943 and $943 − $1 = $942.
+        md_paa_imputed_federal_ssi:
+          2024-11: 943
+          2024-12: 942
+        # PAA: $1,500 − $943 − $0 = $1,500 − $942 − $1 = $557.
+        md_paa:
+          2024-11: 557
+          2024-12: 557
+
+- name: Maryland imputes SSI on federal net farm earnings for an SSDI-only recipient.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    is_disabled: false
+    ssi: 0
+    social_security_disability: 3_600
+    farm_operations_income: 12_000
+    md_paa_living_arrangement: CARE_HOME_LEVEL_C
+    md_paa_total_cost_of_care: 1_500
+    state_code: MD
+  output:
+    # State: ($300 − $20) + ($1,000 − $65)/2 = $747.50.
+    md_paa_countable_income: 747.50
+    # Federal: $994 − ($280 + ($923.50 − $65)/2) = $284.75.
+    md_paa_imputed_federal_ssi: 284.75
+    # $1,500 − $747.50 − $284.75 = $467.75.
+    md_paa: 467.75
+
+- name: Maryland imputes SSI on federal net farm earnings for an SSI reporter.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    ssi_qualifying_quarters_earnings: 20
+    receives_ssi: true
+    farm_operations_income: 12_000
+    md_paa_living_arrangement: CARE_HOME_LEVEL_C
+    state_code: MD
+  output:
+    # State: ($1,000 − $85)/2 = $457.50.
+    md_paa_countable_income: 457.50
+    # Federal: $994 − ($923.50 − $85)/2 = $574.75.
+    md_paa_imputed_federal_ssi: 574.75
+
+- name: Maryland imputes SSI from own earnings when a spouse has a separate facility budget.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 20
+        receives_ssi: true
+        employment_income: 12_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_C
+        md_paa_total_cost_of_care: 1_500
+      spouse:
+        age: 70
+        farm_operations_income: -8_400
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    people:
+      applicant:
+        # Both budgets count ($12,000/12 − $85)/2 = $457.50.
+        ssi_countable_income_monthly: 457.50
+        md_paa_countable_income: 457.50
+        # Federal: $994 − $457.50 = $536.50.
+        md_paa_imputed_federal_ssi: 536.50
+        # PAA: $1,500 − $457.50 − $536.50 = $506.
+        md_paa: 506
+
+- name: Waiting for SSI after a July birthday at 65 does not raise Maryland's payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    social_security_retirement: 4_800
+    md_paa_living_arrangement:
+      2026-06: CARE_HOME_LEVEL_C
+      2026-07: CARE_HOME_LEVEL_C
+      2026-08: CARE_HOME_LEVEL_C
+    state_code: MD
+  output:
+    # Attains 65 on July 14, so SSI of $994 − ($400 − $20) = $614 starts in August.
+    ssi:
+      2026-06: 0
+      2026-07: 0
+      2026-08: 614
+    # The prospective rate comes off in the months before too.
+    md_paa_imputed_federal_ssi:
+      2026-06: 614
+      2026-07: 614
+      2026-08: 614
+    # ($1,173 + $106) − $380 − $614 = $285. June isn't checked against the rule:
+    # the state's age test goes by the year here.
+    md_paa:
+      2026-06: 285
+      2026-07: 285
+      2026-08: 285
+
+- name: A spouse's savings that rule out SSI leave nothing to impute before or after 65.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        social_security_retirement: 4_800
+        ssi_countable_resources: 1_000
+        md_paa_living_arrangement:
+          2026-06: CARE_HOME_LEVEL_C
+          2026-07: CARE_HOME_LEVEL_C
+          2026-08: CARE_HOME_LEVEL_C
+      spouse:
+        age: 60
+        ssi_countable_resources: 10_000
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    tax_units:
+      tax_unit:
+        members: [applicant, spouse]
+    spm_units:
+      spm_unit:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MD
+  output:
+    # SSI counts $1,000 + $10,000 against the $3,000 limit, so it never starts.
+    ssi:
+      2026-07: [0, 0]
+      2026-08: [0, 0]
+    md_paa_imputed_federal_ssi:
+      2026-06: [0, 0]
+      2026-07: [0, 0]
+      2026-08: [0, 0]
+    # ($1,173 + $106) − ($400 − $20) − $0 = $899. PAA counts the applicant's own
+    # $1,000 against its $2,000 limit. June isn't checked against the rule.
+    md_paa:
+      2026-06: [899, 0]
+      2026-07: [899, 0]
+      2026-08: [899, 0]
+
+- name: Case 7, the federal student exclusion does not reduce Maryland wages.
+  period: 2026-01
+  input:
+    state_code: MD
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+    employment_income: 9_600
+    md_paa_living_arrangement: ASSISTED_LIVING
+  output:
+    # ($800 - $85) / 2 = $357.50. SSI covers $994, so resources exceed $1,000.
+    ssi: 994
+    md_paa_countable_income: 357.50
+    md_paa_imputed_federal_ssi: 994
+    md_paa: 0
+
+- name: Case 8, wages around the disregard and workers outside the student exclusion.
+  period: 2026-01
+  input:
+    people:
+      below: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_008, md_paa_living_arrangement: ASSISTED_LIVING}
+      at: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_020, md_paa_living_arrangement: ASSISTED_LIVING}
+      above: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 1_032, md_paa_living_arrangement: ASSISTED_LIVING}
+      older: {age: 22, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+      nonstudent: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: false, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+    marital_units:
+      one: {members: [below]}
+      two: {members: [at]}
+      three: {members: [above]}
+      four: {members: [older]}
+      five: {members: [nonstudent]}
+    households:
+      home: {members: [below, at, above, older, nonstudent], state_code: MD}
+  output:
+    # $84 and $85 count as zero, $86 counts as $0.50. Without the
+    # student exclusion both budgets count ($800 - $85) / 2 = $357.50.
+    md_paa_countable_income: [0, 0, 0.50, 357.50, 357.50]
+    md_paa_imputed_federal_ssi: [994, 994, 994, 636.50, 636.50]
+    md_paa: [6, 6, 5.50, 6, 6]
+
+- name: Case 9, federal student exclusion runs out during October.
+  period: 2026
+  input:
+    state_code: MD
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_student: true
+    employment_income: 12_000
+    md_paa_living_arrangement: ASSISTED_LIVING
+  output:
+    # $9,730 - 9 * $1,000 leaves $730 for October. Federal income is
+    # ($270 - $85) / 2 = $92.50, then ($1,000 - $85) / 2 = $457.50.
+    md_paa_countable_income:
+      2026-10: 457.50
+      2026-11: 457.50
+    md_paa_imputed_federal_ssi:
+      2026-09: 994
+      2026-10: 901.50
+      2026-11: 536.50
+    md_paa:
+      2026-10: 0
+      2026-11: 6
+
+- name: Case 10, both spouses share one federal student exclusion.
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: false, employment_income: 12_000, md_paa_living_arrangement: ASSISTED_LIVING}
+      student: {age: 20, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 9_600, md_paa_living_arrangement: ASSISTED_LIVING}
+    marital_units:
+      couple: {members: [worker, student]}
+    tax_units:
+      joint: {members: [worker, student]}
+    households:
+      home: {members: [worker, student], state_code: MD}
+  output:
+    # SSI = ($1,491 - ($1,000 - $85) / 2) / 2 = $516.75 each.
+    # Each spouse has an own disregard: ($1,000 - $85) / 2 and ($800 - $85) / 2.
+    # PAA: $1,000 - $457.50 - $516.75 and $1,000 - $357.50 - $516.75.
+    ssi: [516.75, 516.75]
+    md_paa_imputed_federal_ssi: [516.75, 516.75]
+    md_paa_countable_income: [457.50, 357.50]
+    md_paa: [25.75, 125.75]

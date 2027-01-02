@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
+    dependent_uc_exclusion,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     unrelated_gross_income,
 )
@@ -148,9 +151,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             care_benefits = np.float32(counted * np.round(line_1e, 2))
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
-            # Schedule E stays net for this credit (MCA 15-30-2337).
             own["dependent_gross_income"]
             + care_benefits
+            # MCA 15-30-2337 includes compensation excluded under IRC 85(c).
+            + dependent_uc_exclusion(person, period, parameters)
+            # Schedule E stays net for this credit (MCA 15-30-2337).
             - person("dependent_gross_income_expense_add_back", period)
             - own_deductions
         )
@@ -211,7 +216,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # net amount supplied directly, and the gain is max(0, net +
         # carryover); the carryover is never counted as a gain the parts did
         # not show.
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         long_term_capital_gains = person("long_term_capital_gains", period)
         short_term_capital_gains = person("short_term_capital_gains", period)
         short_term_gains = max_(0, short_term_capital_gains)
@@ -241,8 +246,39 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
+
+        # MCA 15-30-2337(9)(b) and Schedule 2EC line 5. Basis excludes
+        # rollovers. Neither can offset another plan or another person's
+        # income, even if the retirement total was entered directly.
+        def exclusion(distribution, basis, rollover=0):
+            return min_(max_(0, distribution), max_(0, basis) + max_(0, rollover))
+
+        excluded = exclusion(
+            person("tax_exempt_401k_distributions", period),
+            person("mt_401k_recovered_basis", period),
+            person("mt_401k_excluded_rollover", period),
+        ) + exclusion(
+            person("tax_exempt_403b_distributions", period),
+            person("mt_403b_recovered_basis", period),
+            person("mt_403b_excluded_rollover", period),
+        )
+        # Keep the open IRA question (including SEPs) unchanged from 2024.
+        if p.ira_basis_applies:
+            excluded = (
+                excluded
+                + exclusion(
+                    person("tax_exempt_ira_distributions", period),
+                    person("mt_ira_recovered_basis", period),
+                )
+                + exclusion(
+                    person("tax_exempt_sep_distributions", period),
+                    person("mt_sep_recovered_basis", period),
+                )
+            )
+        retirement = person("tax_exempt_retirement_distributions", period)
         return (
             sources
+            - min_(max_(0, retirement), excluded)
             + dependent_income
             + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security

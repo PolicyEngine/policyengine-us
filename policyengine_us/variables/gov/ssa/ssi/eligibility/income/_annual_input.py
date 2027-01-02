@@ -2,7 +2,10 @@
 
 from policyengine_core.data_storage.store_history import next_sequence_number
 
-from policyengine_us.model_api import has_input_for_period
+from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 
 
 def annual_input(person, period, name):
@@ -27,4 +30,16 @@ def annual_input(person, period, name):
         or has_input_for_period(simulation, name, period.this_year)
     ):
         return person(name, period.this_year)
+    return None
+
+
+def supplied_budget_value(person, period, name, annual_name=None):
+    """Read an override before substituting a program's earnings into a budget."""
+    supplied = monthly_input(person, period, name)
+    if supplied is not None:
+        return supplied
+    if annual_name is not None:
+        supplied = annual_input(person, period, annual_name)
+        if supplied is not None:
+            return supplied / MONTHS_IN_YEAR
     return None

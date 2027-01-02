@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
+    CASES_START,
+    receives_other_cash_aid,
     spouse_members,
     SCHEDULE_START,
 )
@@ -10,13 +12,19 @@ def dollars(value):
     return np.round(value.astype(np.float64), 2)
 
 
-def annual_income(person, period, parameters):
-    sources = parameters(period).gov.local.ca.la.general_relief.income_sources
+def yearly_cash(person, year, sources):
     income = np.zeros(person.count)
     for source in sources:
-        if source not in ("ssi", "tanf"):
-            income += dollars(person(source, period))
+        amount = dollars(person(source, year))
+        # GR 44-101: expenses can exhaust a source, but a loss cannot
+        # reduce the cash available from another source.
+        income += max_(amount, 0) if year.start.date >= CASES_START else amount
     return income
+
+
+def annual_income(person, period, parameters, leave_out=("ssi", "tanf")):
+    sources = parameters(period).gov.local.ca.la.general_relief.income_sources
+    return yearly_cash(person, period, (s for s in sources if s not in leave_out))
 
 
 def income_members(spm_unit, month):
@@ -27,9 +35,9 @@ def income_members(spm_unit, month):
     # If neither spouse can be aided, everybody's income counts.
     identified = spm_unit.project(spm_unit.any(pair & eligible))
     person = spm_unit.members
-    receives_ssi = person("ssi", month) > 0
-    included = ~identified | (pair & ~receives_ssi)
-    responsible = pair & ~eligible & ~receives_ssi & identified
+    aided = receives_other_cash_aid(person, month)
+    included = ~identified | (pair & ~aided)
+    responsible = pair & ~eligible & ~aided & identified
     return included, responsible
 
 

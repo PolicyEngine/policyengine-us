@@ -1,0 +1,278 @@
+- name: One military survivor annuity reported twice
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # One receipt of 7,400 is below 50% of 15,960 = 7,980, so aid is 1,800.
+  output:
+    tx_ceap_countable_income: 7_400.0000
+    tx_ceap: 1_800.0000
+
+- name: Counting the annuity once preserves eligibility
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 21_000, pension_survivors: 21_000}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # One receipt of 21,000 falls above 11,970 and below 23,940, so aid is 1,200.
+  output:
+    tx_ceap_countable_income: 21_000.0000
+    tx_ceap: 1_200.0000
+
+- name: Duplicated annuity at half the guideline
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_980, pension_survivors: 7_980}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 7,980 counted once = 50% of 15,960, included in the 1,800 tier.
+  output:
+    tx_ceap_countable_income: 7_980.0000
+    tx_ceap: 1_800.0000
+
+- name: Duplicated annuity one dollar above half the guideline
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_981, pension_survivors: 7_981}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 7,980 < 7,981 counted once <= 11,970, so aid is 1,500.
+  output:
+    tx_ceap_countable_income: 7_981.0000
+    tx_ceap: 1_500.0000
+
+- name: Duplicated annuity at the income limit
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 23_940, pension_survivors: 23_940}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 23,940 counted once = 150% of 15,960, included in the 1,200 tier.
+  output:
+    tx_ceap_countable_income: 23_940.0000
+    tx_ceap: 1_200.0000
+
+- name: Duplicated annuity one dollar over the income limit
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 23_941, pension_survivors: 23_941}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 23,941 counted once > 23,940, so aid is zero.
+  output:
+    tx_ceap_countable_income: 23_941.0000
+    tx_ceap: 0.0000
+
+- name: Survivor pension includes a smaller military annuity
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 5_000, pension_survivors: 9_600}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 5,000 + (9,600 - 5,000) = 9,600 between 7,980 and 11,970 gives 1,500.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Survivor pension shows only part of the military annuity
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 9_600, pension_survivors: 5_000}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 9,600 + max(5,000 - 9,600, 0) = 9,600 in the 1,500 tier.
+  output:
+    tx_ceap_countable_income: 9_600.0000
+    tx_ceap: 1_500.0000
+
+- name: Military survivor annuity alone
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 7,400 + 0 < 7,980, so aid is 1,800.
+  output:
+    tx_ceap_countable_income: 7_400.0000
+    tx_ceap: 1_800.0000
+
+- name: Survivor pension alone
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 0 + 7,400 < 7,980, so aid is 1,800.
+  output:
+    tx_ceap_countable_income: 7_400.0000
+    tx_ceap: 1_800.0000
+
+- name: Own military retirement pay and a separate survivor pension
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, military_retirement_pay: 7_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [retiree]}
+    spm_units:
+      unit: {members: [retiree], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [retiree], state_code: TX}
+  # 7,400 + 7,400 = 14,800 between 11,970 and 23,940 gives 1,200.
+  output:
+    tx_ceap_countable_income: 14_800.0000
+    tx_ceap: 1_200.0000
+
+- name: Military annuity and private pension together explain the survivor pension
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 4_000, taxable_private_pension_income: 3_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 4,000 + 3,400 = 7,400 leaves no extra pension and falls below 7,980 for 1,800.
+  output:
+    tx_ceap_countable_income: 7_400.0000
+    tx_ceap: 1_800.0000
+
+- name: Duplicated annuity in the first year of the pension rule
+  period: 2024
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # 7,400 counted once < 50% of 15,060 = 7,530, so aid is 2,400.
+  output:
+    tx_ceap_countable_income: 7_400.0000
+    tx_ceap: 2_400.0000
+
+- name: Neither entry counts before the pension rule
+  period: 2023
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # Neither entry is a 2023 income source, so 0 + 0 = 0.
+  output:
+    tx_ceap_countable_income: 0.0000
+
+- name: A second survivor annuity identified as private pension income
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, taxable_private_pension_income: 7_400, pension_survivors: 7_400}
+    tax_units:
+      unit: {members: [widow]}
+    spm_units:
+      unit: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      home: {members: [widow], state_code: TX}
+  # Military 7,400 + private 7,400 = 14,800 in the 1,200 tier.
+  output:
+    tx_ceap_countable_income: 14_800.0000
+    tx_ceap: 1_200.0000
+
+- name: Duplicated annuity followed by unrelated retiree with two receipts
+  period: 2026
+  input:
+    people:
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, pension_survivors: 7_400}
+      retiree: {age: 62, military_retirement_pay: 7_400, pension_survivors: 7_400}
+    tax_units:
+      first: {members: [widow]}
+      second: {members: [retiree]}
+    spm_units:
+      first: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+      second: {members: [retiree], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      first: {members: [widow], state_code: TX}
+      second: {members: [retiree], state_code: TX}
+  # 7,400 < 7,980 gives 1,800. Separately, 2 * 7,400 = 14,800 gives 1,200.
+  output:
+    tx_ceap_countable_income: [7_400.0000, 14_800.0000]
+    tx_ceap: [1_800.0000, 1_200.0000]
+
+- name: Retiree with two receipts followed by unrelated widow with one
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, military_retirement_pay: 7_400, pension_survivors: 7_400}
+      widow: {age: 62, military_retirement_pay_survivors: 7_400, pension_survivors: 7_400}
+    tax_units:
+      first: {members: [retiree]}
+      second: {members: [widow]}
+    spm_units:
+      first: {members: [retiree], electricity_expense: 3_000, is_snap_eligible: false}
+      second: {members: [widow], electricity_expense: 3_000, is_snap_eligible: false}
+    households:
+      first: {members: [retiree], state_code: TX}
+      second: {members: [widow], state_code: TX}
+  # 2 * 7,400 = 14,800 gives 1,200. Separately, 7,400 < 7,980 gives 1,800.
+  output:
+    tx_ceap_countable_income: [14_800.0000, 7_400.0000]
+    tx_ceap: [1_200.0000, 1_800.0000]

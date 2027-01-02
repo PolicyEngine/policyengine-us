@@ -7,6 +7,20 @@ values:
   # established in the following calendar year; R994-401-201(5) applies it.
   # DWS publishes $5,500 for claims effective January 1 through December 31,
   # 2026.
+  # 2014 to 2025 come from the federal comparison of state laws of each January. Each
+  # fits the average wages that the same year's maximum weekly benefit allows.
+  2014-01-01: 3_300
+  2015-01-01: 3_400
+  2016-01-01: 3_500
+  2017-01-01: 3_600
+  2018-01-01: 3_700
+  2019-01-01: 3_800
+  2020-01-01: 3_900
+  2021-01-01: 4_200
+  2022-01-01: 4_500
+  2023-01-01: 4_800
+  2024-01-01: 5_100
+  2025-01-01: 5_300
   2026-01-01: 5_500
 
 metadata:
@@ -20,3 +34,27 @@ metadata:
       href: https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R994-401-201
     - title: Utah DWS Unemployment Insurance Benefit Schedule, January 2026, form 04-13-0126 (Internet Archive copy of July 1, 2026)
       href: https://web.archive.org/web/20260701215305/https://jobs.utah.gov/ui/UIShared/PDFs/BenefitCalculation.pdf#page=1
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2014
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2014.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2015
+      href: https://web.archive.org/web/20161222091731/http://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2015.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2016
+      href: https://web.archive.org/web/20161224080333/http://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2016.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2017
+      href: https://web.archive.org/web/20180122203737/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2017.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2018
+      href: https://web.archive.org/web/20210629144537/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2018.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2019
+      href: https://web.archive.org/web/20200422070703/https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2019.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2020
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2020.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2021.pdf#page=5
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2022
+      href: https://web.archive.org/web/20221203024226/https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2022.pdf#page=5
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2023.pdf#page=5
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2024
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=4
+    - title: U.S. Department of Labor, Significant Provisions of State Unemployment Insurance Laws, January 2025
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=4

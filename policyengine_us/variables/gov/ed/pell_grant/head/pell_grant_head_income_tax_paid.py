@@ -148,6 +148,7 @@ class pell_grant_head_income_tax_paid(Variable):
                     *TAX_LINES,
                     "adjusted_gross_income",
                     "above_the_line_deductions",
+                    "loss_ald",
                     "taxable_income",
                     "alternative_minimum_tax",
                 ],

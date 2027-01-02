@@ -1,0 +1,312 @@
+# Under 7 CFR 273.24(b)(1), exempt months do not count. The $100 of
+# January unemployment pay is below the standard deduction.
+- name: Case 1, January unemployment pay and a child turning 14 in July.
+  period: 2026
+  input: &texas
+    people:
+      parent: &parent
+        age: 40
+        unemployment_compensation: 100
+        weeks_unemployed: 4
+        unemployment_compensation_start_month: 1
+      child: &birthday
+        age: 14
+        monthly_age:
+          2026-01: 13
+          2026-02: 13
+          2026-03: 13
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+    spm_units:
+      both:
+        members: [parent, child]
+        tanf: 0
+    tax_units: &both
+      both:
+        members: [parent, child]
+    families: *both
+    households:
+      both:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # Six exempt months plus July through September for two people.
+    # 9 x $546 + 3 x $306 for the child alone = $5,832.
+    snap: &three_left
+      2026-01: 546
+      2026-02: 546
+      2026-03: 546
+      2026-04: 546
+      2026-05: 546
+      2026-06: 546
+      2026-07: 546
+      2026-08: 546
+      2026-09: 546
+      2026-10: 306
+      2026-11: 306
+      2026-12: 306
+      2026: 5832
+
+- name: Case 2, The same birthday without unemployment pay.
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      parent: {age: 40}
+      child: *birthday
+  output:
+    # The child alone exempts the parent through June. 9 x $546 + 3 x $306 = $5,832.
+    snap: *three_left
+
+- name: Case 3a, The parent used all three months before the child moved in.
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      parent:
+        <<: *parent
+        snap_abawd_countable_months_used: 3
+      child: *birthday
+  output:
+    # The entry leaves no months after June. 6 x $546 + 3 x $298 + 3 x $306 = $5,088.
+    snap:
+      <<: *three_left
+      2026-07: 298
+      2026-08: 298
+      2026-09: 298
+      2026: 5088
+
+- name: Case 3b, One month used before January leaves two.
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      parent:
+        <<: *parent
+        snap_abawd_countable_months_used: 1
+      child: *birthday
+  output:
+    # Only the child qualifies in September. 8 x $546 + $298 + 3 x $306 = $5,584.
+    snap:
+      <<: *three_left
+      2026-09: 298
+      2026: 5584
+
+- name: Case 4, A child already 14 in January leaves prior months unknown.
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      parent: *parent
+      child: {age: 14}
+  output:
+    # Only January exempts the parent. $546 + 8 x $298 + 3 x $306 = $3,848.
+    snap:
+      <<: *three_left
+      2026-02: 298
+      2026-03: 298
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 298
+      2026-08: 298
+      2026-09: 298
+      2026: 3848
+
+- name: Case 5, A child of 15 exempts the parent until the 2025 age limit change.
+  period: 2025
+  input:
+    <<: *texas
+    people:
+      parent: *parent
+      child: {age: 15}
+  output:
+    # Under 7 USC 2015(o)(3)(C), August through October count first.
+    # 9 x $536 + $546 + 2 x $298 = $5,966.
+    snap:
+      2025-01: 536
+      2025-02: 536
+      2025-03: 536
+      2025-04: 536
+      2025-05: 536
+      2025-06: 536
+      2025-07: 536
+      2025-08: 536
+      2025-09: 536
+      2025-10: 546
+      2025-11: 298
+      2025-12: 298
+      2025: 5966
+
+- name: Case 6, An 18-year-old out of school gives no child exemption in 2025.
+  period: 2025
+  input:
+    <<: *texas
+    people:
+      parent: *parent
+      child: {age: 18, is_full_time_student: false}
+  output:
+    # Only the parent in January qualifies. $292 + 11 x $0 = $292.
+    snap:
+      2025-01: 292
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+      2025: 292
+
+- name: Case 7, January unemployment pay alone leaves prior months unknown.
+  period: 2026
+  input:
+    people:
+      adult: &adult
+        <<: *parent
+        age: 30
+    spm_units:
+      single: {members: [adult], tanf: 0}
+    tax_units:
+      single: {members: [adult]}
+    families:
+      single: {members: [adult]}
+    households:
+      single: {members: [adult], state_code: TX}
+  output:
+    # The exemption ends after January. $298 + 11 x $0 = $298.
+    snap:
+      2026-01: 298
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+      2026: 298
+
+- name: Case 8, Anchorage retains the under-18 threshold during Alaska's window.
+  period: 2026
+  input:
+    <<: *texas
+    people:
+      parent: *parent
+      child:
+        age: 18
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+    households:
+      both:
+        members: [parent, child]
+        state_code: AK
+        county_fips: "02020"
+  output:
+    # The window leaves the parent's prior count unknown, so zero months
+    # remain in July. The child was under 18 before January and has three.
+    meets_snap_abawd_work_requirements:
+      2026-07: [false, true]
+
+- name: Case 9a, Separate homes in order 1, 2, 4, 7.
+  period: 2026
+  input:
+    people:
+      p1: *parent
+      c1: *birthday
+      p2: {age: 40}
+      c2: *birthday
+      p4: *parent
+      c4: {age: 14}
+      adult: *adult
+    spm_units:
+      one: {members: [p1, c1], tanf: 0}
+      two: {members: [p2, c2], tanf: 0}
+      four: {members: [p4, c4], tanf: 0}
+      seven: {members: [adult], tanf: 0}
+    tax_units: &forward
+      one: {members: [p1, c1]}
+      two: {members: [p2, c2]}
+      four: {members: [p4, c4]}
+      seven: {members: [adult]}
+    families: *forward
+    households:
+      one: {members: [p1, c1], state_code: TX}
+      two: {members: [p2, c2], state_code: TX}
+      four: {members: [p4, c4], state_code: TX}
+      seven: {members: [adult], state_code: TX}
+  output:
+    # 1 and 2 each get 9 x $546 + 3 x $306. Home 4 gets $546 + 8 x $298
+    # + 3 x $306. Home 7 gets only January's $298.
+    snap:
+      2026-01: [546, 546, 546, 298]
+      2026-02: &middle [546, 546, 298, 0]
+      2026-03: *middle
+      2026-04: *middle
+      2026-05: *middle
+      2026-06: *middle
+      2026-07: *middle
+      2026-08: *middle
+      2026-09: *middle
+      2026-10: &fall [306, 306, 306, 0]
+      2026-11: *fall
+      2026-12: *fall
+      2026: [5832, 5832, 3848, 298]
+
+- name: Case 9b, Separate homes in order 7, 4, 2, 1.
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      p4: *parent
+      c4: {age: 14}
+      p2: {age: 40}
+      c2: *birthday
+      p1: *parent
+      c1: *birthday
+    spm_units:
+      seven: {members: [adult], tanf: 0}
+      four: {members: [p4, c4], tanf: 0}
+      two: {members: [p2, c2], tanf: 0}
+      one: {members: [p1, c1], tanf: 0}
+    tax_units: &reverse
+      seven: {members: [adult]}
+      four: {members: [p4, c4]}
+      two: {members: [p2, c2]}
+      one: {members: [p1, c1]}
+    families: *reverse
+    households:
+      seven: {members: [adult], state_code: TX}
+      four: {members: [p4, c4], state_code: TX}
+      two: {members: [p2, c2], state_code: TX}
+      one: {members: [p1, c1], state_code: TX}
+  output:
+    # $298 for 7, $546 + 8 x $298 + 3 x $306 for 4, then
+    # 9 x $546 + 3 x $306 each for 2 and 1, regardless of order.
+    snap:
+      2026-01: [298, 546, 546, 546]
+      2026-02: &reverse_middle [0, 298, 546, 546]
+      2026-03: *reverse_middle
+      2026-04: *reverse_middle
+      2026-05: *reverse_middle
+      2026-06: *reverse_middle
+      2026-07: *reverse_middle
+      2026-08: *reverse_middle
+      2026-09: *reverse_middle
+      2026-10: &reverse_fall [0, 306, 306, 306]
+      2026-11: *reverse_fall
+      2026-12: *reverse_fall
+      2026: [298, 3848, 5832, 5832]

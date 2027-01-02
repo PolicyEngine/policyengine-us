@@ -366,3 +366,100 @@
       primary: {members: [adult, pupil], tax_unit_is_filer: false}
   output:
     medicaid_expects_to_file: false
+
+# The model has no filing thresholds before 2015, so one return's entry leaves the
+# other returns of 2014 as they are stored. Someone without income need not file.
+- name: Medicaid filing - 2014, an adult without income beside a return that enters its filing
+  period: 2014
+  input:
+    people:
+      worker: {age: 40, employment_income: 30_000}
+      idle: {age: 40}
+    tax_units:
+      worker: {members: [worker], tax_unit_is_filer: true}
+      idle: {members: [idle]}
+    marital_units:
+      worker: {members: [worker]}
+      idle: {members: [idle]}
+    households:
+      worker: {members: [worker], state_code: OH}
+      idle: {members: [idle], state_code: OH}
+  output:
+    # The adult without income is below the filing threshold.
+    medicaid_expects_to_file: [true, false]
+
+- name: Medicaid filing - 2014, the same two adults in the other order
+  period: 2014
+  input:
+    people:
+      idle: {age: 40}
+      worker: {age: 40, employment_income: 30_000}
+    tax_units:
+      idle: {members: [idle]}
+      worker: {members: [worker], tax_unit_is_filer: true}
+    marital_units:
+      idle: {members: [idle]}
+      worker: {members: [worker]}
+    households:
+      idle: {members: [idle], state_code: OH}
+      worker: {members: [worker], state_code: OH}
+  output:
+    # The adult without income is below the filing threshold.
+    medicaid_expects_to_file: [false, true]
+
+- name: Medicaid filing - 2015, an adult without income beside a return that enters its filing
+  period: 2015
+  input:
+    people:
+      worker: {age: 40, employment_income: 30_000}
+      idle: {age: 40}
+    tax_units:
+      worker: {members: [worker], tax_unit_is_filer: true}
+      idle: {members: [idle]}
+    marital_units:
+      worker: {members: [worker]}
+      idle: {members: [idle]}
+    households:
+      worker: {members: [worker], state_code: OH}
+      idle: {members: [idle], state_code: OH}
+  output:
+    # The adult without income is below the filing threshold.
+    medicaid_expects_to_file: [true, false]
+
+- name: Medicaid filing - 2015, an adult who must file beside a return that enters its filing
+  period: 2015
+  input:
+    people:
+      worker: {age: 40, employment_income: 30_000}
+      other: {age: 40, employment_income: 30_000}
+    tax_units:
+      worker: {members: [worker], tax_unit_is_filer: true}
+      other: {members: [other]}
+    marital_units:
+      worker: {members: [worker]}
+      other: {members: [other]}
+    households:
+      worker: {members: [worker], state_code: OH}
+      other: {members: [other], state_code: OH}
+  output:
+    # In 2015, $30,000 is above $6,300 + $4,000 = $10,300 (26 U.S.C. 6012(a)(1)(A)).
+    medicaid_expects_to_file: [true, true]
+
+- name: Medicaid filing - 2015, the adult who must file in the first home
+  period: 2015
+  input:
+    people:
+      other: {age: 40, employment_income: 30_000}
+      worker: {age: 40, employment_income: 30_000}
+    tax_units:
+      other: {members: [other]}
+      worker: {members: [worker], tax_unit_is_filer: true}
+    marital_units:
+      other: {members: [other]}
+      worker: {members: [worker]}
+    households:
+      other: {members: [other], state_code: OH}
+      worker: {members: [worker], state_code: OH}
+  output:
+    # In 2015, $30,000 is above $6,300 + $4,000 = $10,300 (26 U.S.C. 6012(a)(1)(A)).
+    medicaid_expects_to_file: [true, true]

@@ -407,8 +407,8 @@
     medicaid_household_income: [64_000, 64_000, 64_000, 64_000]
 
 - name: Both of A's parents are named in the low-wage in-law case.
-  # Both parents' wages count for A, $28,000 + $36,000. Neither child
-  # has a filing obligation. A's spouse lives with A and both parents.
+  # Both parents report only A. Under (d)(2)(i) A's $6,000 is excluded,
+  # but B has no parent here, so A counts $28,000 + $36,000 + $4,000.
   period: 2025
   input:
     <<: *linked
@@ -419,8 +419,11 @@
   output:
     people:
       a:
-        medicaid_household_income: 64_000
+        medicaid_household_income: 68_000
         medicaid_household_size: 4
+      b:
+        medicaid_household_income: 4_000
+        medicaid_household_income_member: 4_000
 
 - name: Ohio counts the spouse's expected child once.
   # Each spouse counts three people plus one expected child. Only B's

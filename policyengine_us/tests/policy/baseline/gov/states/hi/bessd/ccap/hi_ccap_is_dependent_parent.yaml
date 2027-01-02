@@ -1688,7 +1688,7 @@
     hi_child_care_subsidies: 0
     hi_ccap_is_dependent_parent: [false, true, false]
 
-- name: The applicant's activity decides for a home with a parent under 18
+- name: A minor parent's activity affects only that parent's child
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -1771,22 +1771,22 @@
       h9: {members: [g9, m9, b9], state_code: HI}
       h10: {members: [g10, m10, b10, f10], state_code: HI}
   output:
-    # The model doesn't test a parent under 18, so each home gets 12 months of
-    # its bills, within the rates for registered care: at 30 x 52 / 12 = 130
+    # Each eligible child's bill is capped at the registered care rate:
+    # at 30 x 52 / 12 = 130
     # hours 650 for the baby and 600 for a child of 4, at 6 x 52 / 12 = 26
     # hours 362 for the baby. Income is $2,000 a month ($2,400 in the fifth
     # home), within the 0% band for three people (2,045) and four (2,468).
     # HAR 17-798.3-9(b)(3)(I) asks a minor parent for an activity of her own.
     # Where the lawful amount differs, it stands behind the calculation.
     spm_units: &minor_amounts
-      # Idle daughter: 12 x 600. By law 0.
-      s1: {hi_child_care_subsidies: 7_200}
-      # And the applicant's own child: 12 x (600 + 300). By law 7,200.
-      s2: {hi_child_care_subsidies: 10_800}
-      # Two own children: 12 x (600 + 600 + 600). By law 14,400.
-      s3: {hi_child_care_subsidies: 21_600}
-      # A small bill for the own child: 12 x (50 + 600). By law 600.
-      s4: {hi_child_care_subsidies: 7_800}
+      # The idle daughter's baby alone: 12 x 0.
+      s1: {hi_child_care_subsidies: 0}
+      # Only the applicant's own child qualifies: 12 x 600.
+      s2: {hi_child_care_subsidies: 7_200}
+      # Two own children qualify: 12 x (600 + 600).
+      s3: {hi_child_care_subsidies: 14_400}
+      # Only the small bill for the own child qualifies: 12 x 50.
+      s4: {hi_child_care_subsidies: 600}
       # The daughter works 6 hours: 12 x (600 + min(300, 362)).
       s5: {hi_child_care_subsidies: 10_800}
       # She works 20 hours, 86.67 a month: 12 x 600. By law 12 x 362 = 4,344.

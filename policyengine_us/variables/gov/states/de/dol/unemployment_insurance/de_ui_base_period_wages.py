@@ -4,10 +4,33 @@ from policyengine_us.model_api import *
 class de_ui_base_period_wages(Variable):
     documentation = """
     Total wages paid in the base period of the claim being modeled, the two
-    highest quarters included. The base period is the first four of the last
-    five completed calendar quarters before the benefit year (19 Del. C.
-    § 3302(3)). Count them back from the Sunday of the week the claim is filed.
+    highest quarters included. Use the base period that applies to the claim (19
+    Del. C. § 3302(3)):
+    1. The regular one: the first four of the last five completed calendar
+       quarters before the benefit year.
+    2. The alternate one: the four latest completed calendar quarters. It is only
+       for a claimant with "insufficient wages" in the regular one "to become
+       eligible for benefits". That means less than $720 (§ 3315(6)a.).
+    Count the quarters back from the Sunday of the week the claim is filed, and
+    describe the same base period in every wage input. The model does not choose
+    between the two or check the choice. A claimant who qualifies on the regular
+    one uses it, even if the alternate one would pay more. For example, a claim
+    filed on February 10, 2026 has the regular base period October 2024 to
+    September 2025 and the alternate one January to December 2025. A claimant
+    whose only pay is $9,200 in November 2025 has nothing in the regular one, so
+    enter $9,200 from the alternate one.
+
     For a later claim, use the new claim's base period, not the earlier one's.
+    First see which wages in the regular one count: all of them if the claimant
+    meets the 10-times test there, and otherwise those left without the wages lost
+    because of the earlier claim (§ 3315(6)b.). If less than $720 counts, the
+    alternate one applies, whether the test was met or not. The law
+    says that the lost wages may not "be considered as wages in a subsequent base
+    period", so the model does not count them here either. We found no decision on
+    this. Having no work since an earlier
+    year that paid benefits is not a lack of wages, so the alternate base period
+    does not cure it.
+
     The law compares this total with $720 and with 36 times the weekly benefit
     amount (§ 3315(6)a.), and half of it caps the benefits (§ 3313(o)).
     - Put pay in the quarter in which it was paid, not the one in which it was

@@ -1,0 +1,6 @@
+Source: https://secure.ssa.gov/apps10/poms.nsf/lnx/0410510012
+Official SSA page captured 2026-11-28. Extracted with pandoc 3.11 (-f html -t plain --wrap=none). Excerpt only.
+
+POMS DI 10510.012 B
+
+First determine the individual’s net earnings from self-employment (NESE).

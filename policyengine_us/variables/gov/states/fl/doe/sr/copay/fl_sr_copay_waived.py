@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.fl.doe.sr.eligibility.fl_sr_child_only_unit import (
+    child_only_members,
+)
 
 
 class fl_sr_copay_waived(Variable):
@@ -29,6 +33,11 @@ class fl_sr_copay_waived(Variable):
         # which would put income exactly at the limit above it.
         annual_income = spm_unit("fl_sr_countable_income", period) * MONTHS_IN_YEAR
         annual_fpg = spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+        _, count = child_only_members(spm_unit, period, parameters)
+        if np.any(count > 0):
+            state = spm_unit.household("state_group_str", period.this_year)
+            guideline = fpg(count, state, period.this_year, parameters)
+            annual_fpg = where(count > 0, guideline, annual_fpg)
         excess = annual_income - annual_fpg * p.income_fpl_limit
         low_income = np.round(excess, 6) <= 0
 

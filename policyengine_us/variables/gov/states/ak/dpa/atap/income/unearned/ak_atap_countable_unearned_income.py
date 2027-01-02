@@ -17,8 +17,14 @@ class ak_atap_countable_unearned_income(Variable):
         # Per 7 AAC 45.400, recipients must surrender child support payments
         # to Child Support Services Agency but may retain up to $50 monthly.
         p = parameters(period).gov.states.ak.dpa.atap.income
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        child_support = add(spm_unit, period, ["child_support_received"])
+        person = spm_unit.members
+        outside = person("ak_atap_outside_grown_child", period)
+        gross_unearned = spm_unit.sum(
+            where(outside, 0, person("tanf_gross_unearned_income", period))
+        )
+        child_support = spm_unit.sum(
+            where(outside, 0, person("child_support_received", period))
+        )
         # Exclude up to $50 of child support (deduction)
         child_support_exclusion = min_(child_support, p.deductions.child_support)
         return gross_unearned - child_support_exclusion

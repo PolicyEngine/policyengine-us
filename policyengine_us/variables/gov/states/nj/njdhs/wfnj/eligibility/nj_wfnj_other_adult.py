@@ -20,8 +20,10 @@ class nj_wfnj_other_adult(Variable):
     parent, and a parent's own id for their parent shows a grandparent.
     The unmarried partner entry needs both parent ids for every child.
 
-    Each child must be a citizen. A parent must be a citizen or a qualified
-    lawful permanent resident who has completed the wait under 2.10.
+    The immigration status of parent and child doesn't matter: 2.7(a)1ii
+    leaves another relative out beside any parent. 2.7(a)1v pays for the
+    eligible child of a parent who isn't eligible, and for an eligible
+    parent alone beside a child who isn't.
     Keep the previous grant if a parent receives SSI or any other adult
     is unidentified or could be a parent, spouse, grown child or caregiver.
     Support received by another adult could be for a child here and also
@@ -47,21 +49,13 @@ class nj_wfnj_other_adult(Variable):
             parent[index[child & here]] = True
 
         other = ~child & ~parent
-        status = person("immigration_status", year).decode_to_str()
-        citizen = status == "CITIZEN"
-        # Immigration eligibility itself depends on family settlement.
-        wait = parameters(period).gov.hhs.tanf.five_year_bar_years
-        resident = (
-            (status == "LEGAL_PERMANENT_RESIDENT")
-            & person("is_citizen_or_legal_immigrant", year)
-            & (person("nj_wfnj_years_since_us_entry", period) >= wait)
-        )
         on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        # 2.7(a)1ii leaves another relative out beside a parent, whatever the
+        # status of parent and child. 2.7(a)1v pays an ineligible parent for an
+        # eligible child, and an eligible parent alone beside an ineligible one.
         family = (
             home.any(child)
             & ~home.any(child & ~has_parent)
-            & ~home.any(child & ~citizen)
-            & ~home.any(parent & ~(citizen | resident))
             & ~home.any(parent & on_ssi)
         )
 

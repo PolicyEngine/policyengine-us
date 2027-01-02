@@ -39,3 +39,192 @@
         state_code: AR 
   output:
     ar_income_tax_before_non_refundable_credits_unit: 600
+
+- name: 2026 single filer with $30,000 of wages
+  period: 2026
+  input:
+    people:
+      filer: {age: 35, employment_income: 30_000}
+    tax_units:
+      tax_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer]
+        state_code: AR
+  output:
+    # $30,000 - $2,540 standard deduction = $27,460. The 2026 Regular Income
+    # Tax Table gives $637 for $27,400-$27,500, above the Low Income table's
+    # $18,000 limit for single filers:
+    # https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=5
+    ar_income_tax_before_non_refundable_credits_unit: 637
+
+- name: A couple keeps the regular table where the low income table would cost its additional credit
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000}
+      spouse: {age: 40}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse], state_code: AR}
+  output:
+    # $30,000 - $5,080 = $24,920, taxed at $551 with an additional credit of
+    # $120. The low income table asks $548 at $30,000, but leaves no credit.
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax_before_non_refundable_credits_unit: 551
+    # $551 - $120 - 2 x $29.
+    ar_income_tax: 373
+
+- name: Retired couple that uses the $6,000 exemption can't use the low income table
+  period: 2026
+  input:
+    people:
+      head: {age: 62, taxable_private_pension_income: 36_000}
+      spouse: {age: 62}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse], state_code: AR}
+  output:
+    # $36,000 - $6,000 - $5,080 = $24,920.
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax_before_non_refundable_credits_unit: 551
+    ar_income_tax: 373
+
+- name: A single retiree with $20,000 of pension uses the regular table in 2025
+  period: 2025
+  input:
+    people:
+      head: {age: 62, taxable_private_pension_income: 20_000}
+    tax_units:
+      tax_unit: {members: [head], filing_status: SINGLE}
+    households:
+      household: {members: [head], state_code: AR}
+  output:
+    # With the exemption: $20,000 - $6,000 - $2,470 = $11,530, taxed at $123.
+    # Without it, $20,000 is above the low income table for single filers.
+    ar_uses_low_income_tax_tables: false
+    ar_income_tax_before_non_refundable_credits_unit: 123
+
+- name: A single worker with $14,000 of wages uses the low income table in 2025
+  period: 2025
+  input:
+    people:
+      head: {age: 62, employment_income: 14_000}
+    tax_units:
+      tax_unit: {members: [head], filing_status: SINGLE}
+    households:
+      household: {members: [head], state_code: AR}
+  output:
+    ar_uses_low_income_tax_tables: true
+    ar_income_tax_before_non_refundable_credits_unit: 0
+
+- name: Arkansas 65 Special with two pensions and an unrelated single retiree
+  period: 2024
+  input:
+    people:
+      head: {age: 67, employment_income: 25_380, taxable_private_pension_income: 300}
+      spouse: {age: 67, taxable_private_pension_income: 300}
+      single: {age: 67, employment_income: 16_350, taxable_private_pension_income: 420}
+    tax_units:
+      couple: {members: [head, spouse], filing_status: JOINT}
+      individual: {members: [single], filing_status: SINGLE}
+    households:
+      first: {members: [head, spouse], state_code: AR}
+      second: {members: [single], state_code: AR}
+  output:
+    # 2024 AR1000F instructions pp. 12, 14. Waiving line 18 gives each
+    # filer aged 65 or older a third $29 credit. The low income rows are
+    # $25,380 + 2 x $300 = $25,980 and $16,350 + $420 = $16,770.
+    ar_uses_low_income_tax_tables: [true, true]
+    ar_income_tax_before_non_refundable_credits_unit: [272, 202]
+    ar_personal_credits_base: [174, 87]
+    # $272 - $174 - ($120 - 2 x $10) floors at zero.
+    # $202 - $87 - $60 = $55 beats regular $200 - $58 - $60 = $82.
+    ar_income_tax: [0, 55]
+
+- name: Arkansas 65 Special with the single retiree first and spouse earning wages
+  period: 2024
+  input:
+    people:
+      single: {age: 67, employment_income: 16_350, taxable_private_pension_income: 420}
+      head: {age: 67, taxable_private_pension_income: 300}
+      spouse: {age: 67, employment_income: 25_380, taxable_private_pension_income: 300}
+    tax_units:
+      individual: {members: [single], filing_status: SINGLE}
+      couple: {members: [head, spouse], filing_status: JOINT}
+    households:
+      first: {members: [single], state_code: AR}
+      second: {members: [head, spouse], state_code: AR}
+  output:
+    # Same rows in reverse order. $202 - $60 - 3 x $29 = $55 and
+    # max(0, $272 - $100 - 6 x $29) = $0 regardless of who earned wages.
+    ar_uses_low_income_tax_tables: [true, true]
+    ar_income_tax: [55, 0]
+
+- name: Arkansas 65 Special at the age boundary and without a pension
+  period: 2024
+  input:
+    people:
+      younger: {age: 64, employment_income: 16_350, taxable_private_pension_income: 420}
+      eligible: {age: 65, employment_income: 16_350, taxable_private_pension_income: 420}
+      older: {age: 66, employment_income: 16_350, taxable_private_pension_income: 420}
+      worker: {age: 67, employment_income: 16_350}
+    tax_units:
+      a: {members: [younger], filing_status: SINGLE}
+      b: {members: [eligible], filing_status: SINGLE}
+      c: {members: [older], filing_status: SINGLE}
+      d: {members: [worker], filing_status: SINGLE}
+    households:
+      first: {members: [younger], state_code: AR}
+      second: {members: [eligible], state_code: AR}
+      third: {members: [older], state_code: AR}
+      fourth: {members: [worker], state_code: AR}
+  output:
+    # At 64 regular $200 beats $202 with the same $60 + $29 credits.
+    # At 65 and 66 the low income row gives $202 - $60 - 3 x $29.
+    # Without a pension the $16,350 row gives $174 - $60 - 3 x $29.
+    ar_uses_low_income_tax_tables: [false, true, true, true]
+    ar_personal_credits_base: [29, 87, 87, 87]
+    ar_income_tax: [111, 55, 55, 27]
+
+- name: Arkansas 65 Special does not change the 2026 wage and pension couples
+  period: 2026
+  input:
+    people:
+      worker: {age: 40, employment_income: 30_000}
+      partner: {age: 40}
+      retiree: {age: 62, taxable_private_pension_income: 36_000}
+      spouse: {age: 62}
+    tax_units:
+      wages: {members: [worker, partner], filing_status: JOINT}
+      pension: {members: [retiree, spouse], filing_status: JOINT}
+    households:
+      first: {members: [worker, partner], state_code: AR}
+      second: {members: [retiree, spouse], state_code: AR}
+  output:
+    # Both have $30,000 after exemptions. Regular tax at $30,000 - $5,080
+    # is $551, less $120 and 2 x $29 = $373.
+    ar_uses_low_income_tax_tables: [false, false]
+    ar_income_tax: [373, 373]
+
+- name: Arkansas 65 Special leaves the 2026 pension couple first on regular tax
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, taxable_private_pension_income: 36_000}
+      spouse: {age: 62}
+      worker: {age: 40, employment_income: 30_000}
+      partner: {age: 40}
+    tax_units:
+      pension: {members: [retiree, spouse], filing_status: JOINT}
+      wages: {members: [worker, partner], filing_status: JOINT}
+    households:
+      first: {members: [retiree, spouse], state_code: AR}
+      second: {members: [worker, partner], state_code: AR}
+  output:
+    # Each regular row at $24,920 gives $551 - $120 - $58 = $373.
+    ar_uses_low_income_tax_tables: [false, false]
+    ar_income_tax: [373, 373]

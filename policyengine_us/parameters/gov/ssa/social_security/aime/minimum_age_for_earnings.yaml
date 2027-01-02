@@ -1,10 +1,10 @@
-description: Minimum age at which Social Security counts substantial earnings for AIME calculation.
+description: Age at which the elapsed years for the Social Security AIME calculation begin. The year in which a worker reaches it is the first one.
 values:
   1900-01-01: 22
 metadata:
   unit: year
   period: year
-  label: Minimum age for substantial earnings
+  label: Age at which elapsed years for AIME begin
   reference:
     - title: 42 U.S.C. § 415(b)(2)(B)(ii)
       href: https://uscode.house.gov/us/usc/t42/s415/#b-2-B-ii

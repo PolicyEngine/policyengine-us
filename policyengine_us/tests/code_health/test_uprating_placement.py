@@ -2,9 +2,9 @@ import pytest
 import yaml
 
 from policyengine_core.parameters import Parameter, ParameterNode
-from policyengine_core.parameters.operations import propagate_parameter_metadata
 from policyengine_us.model_api import REPO
 from policyengine_us.system import system
+from policyengine_us.tests.core.parameter_trees import with_metadata_passed_on
 
 
 PARAMETERS_ROOT = REPO / "parameters"
@@ -155,7 +155,7 @@ def test_detect_unapplied_parent_uprating(propagation, leaf_uprating, missing):
         if status in leaf_uprating:
             threshold[status]["metadata"] = {"uprating": "price_index"}
     root = ParameterNode("", data={"threshold": threshold})
-    propagate_parameter_metadata(root)
+    with_metadata_passed_on(root)
 
     expected = (
         {"threshold": [f"threshold.{status}" for status in missing]} if missing else {}

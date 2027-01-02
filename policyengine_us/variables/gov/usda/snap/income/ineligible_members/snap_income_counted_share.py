@@ -13,7 +13,10 @@ class snap_income_counted_share(Variable):
     )
 
     def formula(person, period, parameters):
-        student = person("is_snap_ineligible_student", period)
+        # Count presumed cash support for a spouse under 273.11(d)(1).
+        excluded = person("is_snap_nonhousehold_member", period) & ~person(
+            "is_snap_resident_supporting_spouse", period
+        )
         prorated = person("is_snap_prorated_income_member", period)
         fraction = person.spm_unit("snap_prorated_income_fraction", period)
-        return select([student, prorated], [0, fraction], default=1)
+        return select([excluded, prorated], [0, fraction], default=1)

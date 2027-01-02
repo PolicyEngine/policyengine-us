@@ -18,6 +18,10 @@ from policyengine_us.typing import Formula
 USD = "currency-USD"
 
 
+def _program_definition(entity, name):
+    return entity.entity.get_variable(name)
+
+
 def any_month(entity, period, programs):
     """Whether any listed program applies at some time in the period.
 
@@ -26,7 +30,7 @@ def any_month(entity, period, programs):
     add up to more than zero over the period. A group counts its members. A flag
     with a formula is calculated for every month.
     """
-    listed = [entity.entity.get_variable(name) for name in programs]
+    listed = [_program_definition(entity, name) for name in programs]
     flags = [
         v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
     ]
@@ -123,6 +127,21 @@ def float32_at_most(amount):
     nearest = amount.astype(np.float32)
     below = np.nextafter(nearest, np.float32(-np.inf))
     return np.where(nearest.astype(np.float64) > amount, below, nearest)
+
+
+def reported_by_month(entity, period, flags):
+    """For each month of the period, whether any of these monthly yes/no
+    inputs is true.
+
+    A flag that a reform gives a formula, ``adds``, ``subtracts`` or a
+    ``defined_for`` is left out: Core reads it for the year in December alone.
+    """
+    inputs = [
+        name
+        for name in flags
+        if reads_each_month(_program_definition(entity, name), period)
+    ]
+    return [add(entity, month, inputs) > 0 for month in period.get_subperiods(MONTH)]
 
 
 def has_input_for_period(simulation, variable, period):

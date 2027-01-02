@@ -1,0 +1,163 @@
+# N.J.A.C. 10:90-2.7(a)1, 2.10(a) and (b)2i, and 3.3(b).
+- name: A citizen child with a blank flag qualifies alongside two reported flags
+  period: 2026
+  input:
+    people:
+      mother: &denied
+        <<: &mother {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: UNDOCUMENTED}
+        is_citizen_or_legal_immigrant: false
+      sister: &allowed
+        <<: &sister {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+        is_citizen_or_legal_immigrant: true
+      child: &child {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20, immigration_status: CITIZEN}
+    households:
+      first: &first {members: [mother, sister, child], state_code: NJ}
+  # Only the child counts. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: The citizen child qualifies without the aunt
+  period: 2026
+  input:
+    people: {mother: *denied, child: *child}
+    households: {first: &pair {members: [mother, child], state_code: NJ}}
+  # Child alone, 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Explicit true confirms the child's eligibility
+  period: 2026
+  input:
+    people:
+      mother: *denied
+      sister: *allowed
+      child: {<<: *child, is_citizen_or_legal_immigrant: true}
+    households: {first: *first}
+  # Child alone, 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Status determines eligibility when nobody reports a flag
+  period: 2026
+  input:
+    people: {mother: *mother, sister: *sister, child: *child}
+    households: {first: *first}
+  # Child alone, 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Explicit false leaves the child out
+  period: 2026
+  input:
+    people:
+      mother: *denied
+      sister: *allowed
+      child: {<<: *child, is_citizen_or_legal_immigrant: false}
+    households: {first: *first}
+  # Neither parent nor child qualifies and the aunt is outside the unit. 12 x 0.
+  output: {nj_wfnj: 0.0000}
+
+- name: Resident mothers report opposite halves of the year
+  period: 2026
+  input:
+    people:
+      mother: &early
+        <<: &resident {<<: *mother, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6}
+        nj_wfnj_years_since_us_entry: {2026-01: 6, 2026-02: 6, 2026-03: 6, 2026-04: 6, 2026-05: 6, 2026-06: 6}
+      sister: *sister
+      child: *child
+      mom: &late
+        <<: *resident
+        person_id: 4
+        parent_1_id: 13
+        parent_2_id: 14
+        nj_wfnj_years_since_us_entry: {2026-07: 6, 2026-08: 6, 2026-09: 6, 2026-10: 6, 2026-11: 6, 2026-12: 6}
+      aunt: &aunt {age: 31, person_id: 5, parent_1_id: 13, parent_2_id: 14}
+      kid: &kid {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 21}
+    households:
+      first: *first
+      second: &second {members: [mom, aunt, kid], state_code: NJ}
+    spm_units:
+      first: &one {members: [mother, sister, child]}
+      second: &two {members: [mom, aunt, kid]}
+  # Both mothers have six years in every month. Each pair gets 12 x 425.
+  output: {nj_wfnj: [5100.0000, 5100.0000]}
+
+- name: Opposite monthly entries in reverse household order
+  period: 2026
+  input:
+    people: {mom: *late, aunt: *aunt, kid: *kid, mother: *early, sister: *sister, child: *child}
+    households: {second: *second, first: *first}
+    spm_units: {second: *two, first: *one}
+  # Each mother and child get 12 x 425.
+  output: {nj_wfnj: [5100.0000, 5100.0000]}
+
+- name: Opposite monthly entries without either aunt
+  period: 2026
+  input:
+    people: {mother: *early, child: *child, mom: *late, kid: *kid}
+    households: {first: *pair, second: &other {members: [mom, kid], state_code: NJ}}
+    spm_units: {first: {members: [mother, child]}, second: &small {members: [mom, kid]}}
+  # Each mother and child get 12 x 425.
+  output: {nj_wfnj: [5100.0000, 5100.0000]}
+
+- name: Four reported years each month override six annual years
+  period: 2026
+  input:
+    people:
+      mother:
+        <<: *resident
+        nj_wfnj_years_since_us_entry:
+          2026-01: 4
+          2026-02: 4
+          2026-03: 4
+          2026-04: 4
+          2026-05: 4
+          2026-06: 4
+          2026-07: 4
+          2026-08: 4
+          2026-09: 4
+          2026-10: 4
+          2026-11: 4
+          2026-12: 4
+      child: *child
+    households: {first: *pair}
+  # The mother still waits. Child alone, 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: A second citizen family qualifies independently of the first family's flags
+  period: 2026
+  input:
+    people:
+      mother: *denied
+      sister: *allowed
+      child: *child
+      mom: &citizen {age: 33, person_id: 4, parent_1_id: 13, parent_2_id: 14, immigration_status: CITIZEN}
+      kid: *kid
+    households: {first: *first, second: *other}
+    spm_units: {first: *one, second: *small}
+  # Child alone, 12 x 214. Citizen pair, 12 x 425.
+  output: {nj_wfnj: [2568.0000, 5100.0000]}
+
+- name: The citizen family comes first
+  period: 2026
+  input:
+    people: {mom: *citizen, kid: *kid, mother: *denied, sister: *allowed, child: *child}
+    households: {second: *other, first: *first}
+    spm_units: {second: *small, first: *one}
+  # Citizen pair, 12 x 425. Child alone, 12 x 214.
+  output: {nj_wfnj: [5100.0000, 2568.0000]}
+
+- name: The citizen family calculated alone
+  period: 2026
+  input:
+    people: {mom: *citizen, kid: *kid}
+    households: {second: *other}
+  # Citizen pair, 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: A resident child with no flag still waits after two years
+  period: 2026
+  input:
+    people:
+      mom: {<<: *citizen, is_citizen_or_legal_immigrant: true}
+      kid: {<<: *kid, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    households: {second: *other}
+  # Only the mother qualifies. 12 x 214.
+  output: {nj_wfnj: 2568.0000}

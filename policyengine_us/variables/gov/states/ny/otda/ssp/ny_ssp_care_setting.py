@@ -36,5 +36,7 @@ class ny_ssp_care_setting(Variable):
     medical facilities, such as general hospitals, that the State Supplement
     Program does not pay. Use separate marital units for a spouse living apart
     in an excluded setting, and for couples after their month of entry into an
-    institutional level II or III facility.
+    institutional level II or III facility. In a month with
+    ssi_temporary_institutionalization_applies, enter the setting of the home
+    that the person will return to.
     """

@@ -64,9 +64,16 @@ class ks_ui(Variable):
       week, up to $5,000 / 3 = $1,666.
     - A claimant who was paid in the earlier year and has no pay for work since
       it began: nothing is payable, whichever wages the claim rests on.
-    - If a claimant falls short and the wages left are blank, the model takes
-      it that none are left and pays nothing. If the law takes nothing away,
-      enter the same three figures again.
+    - If a claimant falls short and the total left is blank, the model takes it
+      that no wages are left and pays nothing. If the law takes nothing away,
+      enter the full total again as the total left. The other two figures can
+      then stay blank, in every year of the claim.
+    - If wages were lost, the number of quarters left can stay blank if the total
+      and the highest quarter left are entered. The highest quarter left can stay
+      blank if it gives the maximum weekly benefit amount even after losing all
+      that was lost. With both blank, the total left must also be more than the full
+      record's highest quarter: otherwise only one quarter may be left, and the
+      model refuses the claim. To be safe, enter all three.
     - Enter the wages left even if the claim would fail the 30-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the eight-times test does not fall back on them, so that claimant can get
@@ -323,10 +330,7 @@ class ks_ui(Variable):
       met the test can then fall short, and is paid only on the wages left, or
       nothing if those are blank. If only some are entered again, the wages
       left can grow past the full ones, and the model then refuses the claim.
-      Each amount that grows is also rounded to a cent on its own, so a total
-      of equal quarters can come out a cent above their sum. The model allows
-      for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
-      it.
+      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Enter unemployment_insurance_benefit_year_start_day again too, as a
       negative number. It does not carry over. Left blank, it makes a continuing
       claim one that begins in the new year, with a new waiting week and a new

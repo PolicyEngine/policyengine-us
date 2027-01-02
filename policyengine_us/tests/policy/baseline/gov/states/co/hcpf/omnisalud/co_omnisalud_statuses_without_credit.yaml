@@ -1,0 +1,456 @@
+- name: Adults excluded from the federal premium credit in 2027
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    immigration_status: [REFUGEE, ASYLEE, TPS, DEPORTATION_WITHHELD, PAROLED_ONE_YEAR, CONDITIONAL_ENTRANT, T_STATUS_OR_PRIMA_FACIE_APPLICATION, QUALIFIED_BATTERED_NONCITIZEN, DACA]
+    co_omnisalud_place: [HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE, HAS_PLACE]
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800]
+  output:
+    # Each receives 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800, 7_838.8800]
+
+- name: Refugees, asylees and TPS holders before the 2027 exclusion
+  period: 2026
+  input:
+    immigration_status: [REFUGEE, ASYLEE, TPS]
+    state_code: [CO, CO, CO]
+    age: [40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800]
+  output:
+    # All three retain federal status eligibility, so no state subsidy.
+    co_omnisalud: [0, 0, 0]
+
+- name: Statuses that retain federal eligibility in 2027
+  period: 2027
+  input:
+    immigration_status: [CITIZEN, LEGAL_PERMANENT_RESIDENT, CUBAN_HAITIAN_ENTRANT, COFA_RESIDENT]
+    state_code: [CO, CO, CO, CO]
+    age: [40, 40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800, 4_800]
+  output:
+    # Section 71301 leaves these statuses eligible for the credit.
+    co_omnisalud: [0, 0, 0, 0]
+
+- name: DACA after the federal exclusion
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    state_code: CO
+    immigration_status: DACA
+    co_omnisalud_place: HAS_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # No contribution yet, 12 × $400 × 1.6706.
+    co_omnisalud: 8_018.8800
+
+- name: DACA in the year of the move to the Marketplace
+  period: 2025
+  input: &daca
+    state_code: CO
+    immigration_status: DACA
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # Federal eligibility at the start of 2025 gives $0.
+    co_omnisalud: 0
+
+- name: DACA under the original state rule
+  absolute_error_margin: 0.001
+  period: 2024
+  input: *daca
+  output:
+    # Full premium under the pre-2025 DACA rule, 12 × $400 × 1.6706.
+    co_omnisalud: 8_018.8800
+
+- name: Refugees a cent below and at the income limit
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    employment_income: [23_939.99, 23_940]
+    immigration_status: [REFUGEE, REFUGEE]
+    co_omnisalud_place: [HAS_PLACE, HAS_PLACE]
+    state_code: [CO, CO]
+    age: [40, 40]
+    slcsp_age_0: [4_800, 4_800]
+  output:
+    # Only income below 1.5 × $15,960 qualifies for 12 × ($668.24 − $15).
+    co_omnisalud: [7_838.8800, 0]
+
+- name: Medicaid takes priority for a refugee
+  period: 2027
+  input:
+    state_code: CO
+    immigration_status: REFUGEE
+    co_omnisalud_place: HAS_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+    is_medicaid_eligible: true
+  output:
+    # Medicaid eligibility excludes the full state subsidy.
+    co_omnisalud: 0
+
+- name: Age and pregnancy limits for refugees
+  period: 2027
+  input:
+    age: [18, 30, 19]
+    is_pregnant: [false, true, false]
+    immigration_status: [REFUGEE, REFUGEE, REFUGEE]
+    state_code: [CO, CO, CO]
+  output:
+    # Only the nonpregnant adult over 18 qualifies.
+    co_omnisalud_immigration_status_eligible: [false, false, true]
+
+- name: Two refugee spouses each pay the contribution
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      a: {age: 40, immigration_status: REFUGEE, employment_income: 24_000, co_omnisalud_place: HAS_PLACE}
+      b: {age: 35, immigration_status: REFUGEE, co_omnisalud_place: HAS_PLACE}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # 12 × ($400 × (1.6706 + 1.5974) − $30).
+    co_omnisalud: 15_326.4000
+
+- name: Only the refugee spouse receives a state subsidy
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      c: {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      r: {age: 21, immigration_status: REFUGEE, employment_income: 15_500, co_omnisalud_place: HAS_PLACE}
+    marital_units:
+      couple: {members: [c, r]}
+    tax_units:
+      joint: {members: [c, r], slcsp: 18_823.68}
+    households:
+      home: {members: [c, r], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Exclude the citizen's price, leaving 12 × ($400 × 1.3072 − $15).
+    co_omnisalud: 6_094.5600
+
+- name: A place is required for both refugees and undocumented adults
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    immigration_status: [REFUGEE, UNDOCUMENTED, UNDOCUMENTED]
+    co_omnisalud_place: [NO_PLACE, NO_PLACE, HAS_PLACE]
+    state_code: [CO, CO, CO]
+    age: [40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800]
+  output:
+    # Only the adult with a place receives 12 × ($668.24 − $15).
+    co_omnisalud: [0, 0, 7_838.8800]
+
+- name: Without an entry only the undocumented adult has a place, beside a lottery loser
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      r: &refugee {age: 40, immigration_status: REFUGEE, employment_income: 20_000}
+      u: &undocumented {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      l: &lost {age: 40, immigration_status: REFUGEE, employment_income: 20_000, co_omnisalud_place: NO_PLACE}
+      c: &citizen {age: 40, immigration_status: CITIZEN, employment_income: 20_000}
+    tax_units:
+      tr: &tr {members: [r]}
+      tu: &tu {members: [u]}
+      tl: &tl {members: [l]}
+      tc: &tc {members: [c]}
+    households:
+      hr: &hr {members: [r], state_code: CO, slcsp_age_0: 4_800}
+      hu: &hu {members: [u], state_code: CO, slcsp_age_0: 4_800}
+      hl: &hl {members: [l], state_code: CO, slcsp_age_0: 4_800}
+      hc: &hc {members: [c], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The refugee's place isn't entered, so $0. The undocumented adult gets
+    # 12 × ($668.24 − $15). Loss and citizenship pay $0.
+    co_omnisalud: [0, 7_838.8800, 0, 0]
+
+- name: Without an entry only the undocumented adult has a place, in reverse order
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      c: *citizen
+      l: *lost
+      u: *undocumented
+      r: *refugee
+    tax_units:
+      tc: *tc
+      tl: *tl
+      tu: *tu
+      tr: *tr
+    households:
+      hc: *hc
+      hl: *hl
+      hu: *hu
+      hr: *hr
+  output:
+    # Only the undocumented adult gets 12 × ($668.24 − $15). The refugee's
+    # place isn't entered.
+    co_omnisalud: [0, 0, 7_838.8800, 0]
+
+- name: Statuses that lose the federal credit in 2027 without an entered place
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    immigration_status: [REFUGEE, ASYLEE, TPS, DEPORTATION_WITHHELD, PAROLED_ONE_YEAR, CONDITIONAL_ENTRANT, T_STATUS_OR_PRIMA_FACIE_APPLICATION, QUALIFIED_BATTERED_NONCITIZEN, DACA]
+    state_code: [CO, CO, CO, CO, CO, CO, CO, CO, CO]
+    age: [40, 40, 40, 40, 40, 40, 40, 40, 40]
+    employment_income: [20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800, 4_800]
+  output:
+    # No place is entered, so none gets 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: DACA in 2026 without an entered place
+  absolute_error_margin: 0.001
+  period: 2026
+  input:
+    state_code: CO
+    immigration_status: DACA
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # Only people with the aid in 2025 could enter the lottery for 2026. No
+    # place is entered, so 12 × $668.24 isn't paid.
+    co_omnisalud: 0
+
+- name: Undocumented adult without an entry in 2027
+  absolute_error_margin: 0.001
+  period: 2027
+  input: &undocumented_blank
+    state_code: CO
+    immigration_status: UNDOCUMENTED
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # A place is assumed, 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: Undocumented adult without an entry in 2026
+  absolute_error_margin: 0.001
+  period: 2026
+  input: *undocumented_blank
+  output:
+    # A place is assumed and there is no contribution yet, 12 × $668.24.
+    co_omnisalud: 8_018.8800
+
+- name: Undocumented adult without a place in 2027
+  absolute_error_margin: 0.001
+  period: 2027
+  input: &undocumented_no_place
+    state_code: CO
+    immigration_status: UNDOCUMENTED
+    co_omnisalud_place: NO_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # Without a place, $0 instead of 12 × ($668.24 − $15).
+    co_omnisalud: 0
+
+- name: Undocumented adult without a place in 2026
+  absolute_error_margin: 0.001
+  period: 2026
+  input: *undocumented_no_place
+  output:
+    # Without a place, $0 instead of 12 × $668.24.
+    co_omnisalud: 0
+
+- name: Visa holder without an entry
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    state_code: CO
+    immigration_status: NONIMMIGRANT
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # A place is assumed, 12 × ($668.24 − $15).
+    co_omnisalud: 7_838.8800
+
+- name: Visa holder without a place
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    state_code: CO
+    immigration_status: NONIMMIGRANT
+    co_omnisalud_place: NO_PLACE
+    age: 40
+    employment_income: 20_000
+    slcsp_age_0: 4_800
+  output:
+    # Without a place, $0.
+    co_omnisalud: 0
+
+- name: Only the older refugee spouse has a place
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      a: {age: 40, immigration_status: REFUGEE, employment_income: 24_000, co_omnisalud_place: HAS_PLACE}
+      b: {age: 35, immigration_status: REFUGEE}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # 12 × ($400 × 1.6706 − $15). The spouse of 35 pays for their own plan.
+    co_omnisalud_eligible: [true, false]
+    co_omnisalud: 7_838.8800
+
+- name: One refugee's place doesn't give an unrelated refugee one
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      p: &with_place {age: 40, immigration_status: REFUGEE, employment_income: 20_000, co_omnisalud_place: HAS_PLACE}
+      r: *refugee
+      u: *undocumented
+    tax_units:
+      tp: &tp {members: [p]}
+      tr: *tr
+      tu: *tu
+    households:
+      hp: &hp {members: [p], state_code: CO, slcsp_age_0: 4_800}
+      hr: *hr
+      hu: *hu
+  output:
+    # The entered and the assumed place each give 12 × ($668.24 − $15). The
+    # refugee without an entry gets $0.
+    co_omnisalud: [7_838.8800, 0, 7_838.8800]
+
+- name: One refugee's place doesn't give an unrelated refugee one, in reverse order
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    people:
+      u: *undocumented
+      r: *refugee
+      p: *with_place
+    tax_units:
+      tu: *tu
+      tr: *tr
+      tp: *tp
+    households:
+      hu: *hu
+      hr: *hr
+      hp: *hp
+  output:
+    # The same, 12 × ($668.24 − $15) for the first and the last, $0 between.
+    co_omnisalud: [7_838.8800, 0, 7_838.8800]
+
+- name: NOT_STATED written out gives the same as no entry
+  absolute_error_margin: 0.001
+  period: 2027
+  input:
+    immigration_status: [REFUGEE, UNDOCUMENTED]
+    co_omnisalud_place: [NOT_STATED, NOT_STATED]
+    state_code: [CO, CO]
+    age: [40, 40]
+    employment_income: [20_000, 20_000]
+    slcsp_age_0: [4_800, 4_800]
+  output:
+    # $0 for the refugee and 12 × ($668.24 − $15) for the undocumented adult.
+    co_omnisalud: [0, 7_838.8800]
+
+# $21,176.64 is the citizen's price at 64, or $5,400 for a newborn times 3.9216.
+- name: The citizen's entered premium sets the refugee spouse's price by age
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      citizen_1: &citizen_64 {age: 64, immigration_status: CITIZEN, employment_income: 16_500}
+      spouse_1: &spouse_with_place {age: 40, immigration_status: REFUGEE, employment_income: 15_000, co_omnisalud_place: HAS_PLACE}
+      spouse_2: {age: 40, immigration_status: REFUGEE, employment_income: 15_000}
+      citizen_2: *citizen_64
+      spouse_3: *spouse_with_place
+      citizen_3: *citizen_64
+    marital_units:
+      first: {members: [citizen_1, spouse_1]}
+      second: {members: [spouse_2, citizen_2]}
+      third: {members: [spouse_3, citizen_3]}
+    tax_units:
+      first: {members: [citizen_1, spouse_1], slcsp: 21_176.64}
+      second: {members: [spouse_2, citizen_2], slcsp: 21_176.64}
+      third: {members: [spouse_3, citizen_3], slcsp: 21_176.64}
+    households:
+      first: {members: [citizen_1, spouse_1], state_code: CO}
+      second: {members: [spouse_2, citizen_2], state_code: CO}
+      third: {members: [spouse_3, citizen_3], state_code: CO}
+  output:
+    # $5,400 × 1.6706 − $180. The second spouse's place isn't entered, so $0.
+    co_omnisalud: [8_841.2400, 0, 8_841.2400]
+
+# For three people the limit is 1.5 × ($15,960 + 2 × $5,680) = $40,980.
+- name: A dependent refugee with a place follows the income of the return
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      filer_1: {age: 42, immigration_status: CITIZEN, employment_income: 40_979.99}
+      refugee_1: &refugee_dependent {age: 40, immigration_status: REFUGEE, is_tax_unit_dependent: true, co_omnisalud_place: HAS_PLACE}
+      child_1: &child_dependent {age: 6, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      filer_2: {age: 42, immigration_status: CITIZEN, employment_income: 40_980}
+      refugee_2: *refugee_dependent
+      child_2: *child_dependent
+    marital_units:
+      filer_1: {members: [filer_1]}
+      refugee_1: {members: [refugee_1]}
+      child_1: {members: [child_1]}
+      filer_2: {members: [filer_2]}
+      refugee_2: {members: [refugee_2]}
+      child_2: {members: [child_2]}
+    tax_units:
+      first: {members: [filer_1, refugee_1, child_1]}
+      second: {members: [filer_2, refugee_2, child_2]}
+    households:
+      first: {members: [filer_1, refugee_1, child_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [filer_2, refugee_2, child_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below $40,980 the aid is 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [7_838.8800, 0]
+
+- name: An expected child does not raise the limit of a refugee's couple
+  absolute_error_margin: 0.005
+  period: 2027
+  input:
+    people:
+      pregnant_1: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 32_459.99}
+      spouse_1: &refugee_spouse {age: 40, immigration_status: REFUGEE, co_omnisalud_place: HAS_PLACE}
+      pregnant_2: {age: 35, immigration_status: CITIZEN, is_pregnant: true, employment_income: 32_460}
+      spouse_2: *refugee_spouse
+    marital_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    tax_units:
+      first: {members: [pregnant_1, spouse_1]}
+      second: {members: [pregnant_2, spouse_2]}
+    households:
+      first: {members: [pregnant_1, spouse_1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [pregnant_2, spouse_2], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # The limit for two is 1.5 × ($15,960 + $5,680) = $32,460. Below it the aid
+    # is 12 × ($400 × 1.6706 − $15).
+    co_omnisalud: [7_838.8800, 0]

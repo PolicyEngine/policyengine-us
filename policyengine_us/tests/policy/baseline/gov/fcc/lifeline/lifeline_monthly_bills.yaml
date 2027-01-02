@@ -1,0 +1,266 @@
+# A home of one with $22,000 or $23,500 of wages is above the federal limit of
+# 1.35 x $15,650 = $21,127.50 and qualifies only by California's income limits.
+# By these the discount is "either on a home phone or on a cell phone" (CPUC),
+# so an internet bill gives $0 and the phone bill of the year sets the amount.
+# With $20,000 the home meets the federal limit, and its internet bills count.
+- name: California state-only household has service only in January
+  period: 2025
+  input:
+    <<: &california
+      age: 45
+      employment_income: 22000
+      medicaid_enrolled: false
+      ssi: 0
+      snap: 0
+      is_on_tribal_land: false
+      state_code: CA
+      broadband_cost: 228
+    fcc_monthly_broadband_cost: &january_only
+      2025-01: 228
+      2025-02: 0
+      2025-03: 0
+      2025-04: 0
+      2025-05: 0
+      2025-06: 0
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+  # The $228 of January is an internet bill.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: California service ends before eligibility begins in June
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 23500
+    broadband_cost: 250
+    fcc_monthly_broadband_cost:
+      <<: *january_only
+      2025-01: 50
+      2025-02: 50
+      2025-03: 50
+      2025-04: 50
+      2025-05: 50
+  # $23,500 exceeds $23,400 through May. All seven eligible bills are $0.
+  output: {lifeline: 0.0000}
+
+- name: California December service falls within the seven eligible months
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 23500
+    fcc_monthly_broadband_cost: {<<: *january_only, 2025-01: 0, 2025-12: 228}
+  # From June $23,500 is below $24,200. The $228 of December is an internet bill.
+  # California discounts only the phone: min($0 phone bill, 7 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: All bills exceed the California discount
+  period: 2025
+  input:
+    <<: *california
+    broadband_cost: 600
+    fcc_monthly_broadband_cost: {
+      2025-01: 50, 2025-02: 50, 2025-03: 50, 2025-04: 50,
+      2025-05: 50, 2025-06: 50, 2025-07: 50, 2025-08: 50,
+      2025-09: 50, 2025-10: 50, 2025-11: 50, 2025-12: 50
+    }
+  # All twelve bills of $50 are internet bills.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Each bill equals the California discount
+  period: 2025
+  input:
+    <<: *california
+    fcc_monthly_broadband_cost: {
+      2025-01: 19, 2025-02: 19, 2025-03: 19, 2025-04: 19,
+      2025-05: 19, 2025-06: 19, 2025-07: 19, 2025-08: 19,
+      2025-09: 19, 2025-10: 19, 2025-11: 19, 2025-12: 19
+    }
+  # All twelve bills of $19 are internet bills.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Each bill is one cent below the California discount
+  period: 2025
+  input:
+    <<: *california
+    broadband_cost: 227.88
+    fcc_monthly_broadband_cost: {
+      2025-01: 18.99, 2025-02: 18.99, 2025-03: 18.99, 2025-04: 18.99,
+      2025-05: 18.99, 2025-06: 18.99, 2025-07: 18.99, 2025-08: 18.99,
+      2025-09: 18.99, 2025-10: 18.99, 2025-11: 18.99, 2025-12: 18.99
+    }
+  # All twelve bills of $18.99 are internet bills.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Higher July bills cannot use unused California discounts from January through June
+  period: 2025
+  input:
+    <<: *california
+    broadband_cost: 300
+    fcc_monthly_broadband_cost: {
+      2025-01: 10, 2025-02: 10, 2025-03: 10, 2025-04: 10,
+      2025-05: 10, 2025-06: 10, 2025-07: 40, 2025-08: 40,
+      2025-09: 40, 2025-10: 40, 2025-11: 40, 2025-12: 40
+    }
+  # All twelve bills are internet bills.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Federally eligible California household has service only in January
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 20000
+    fcc_monthly_broadband_cost: *january_only
+  # $20,000 is below $21,127.50. One month at California's $19 cap pays $19.
+  output: {lifeline: 19.0000}
+
+- name: Blank months share the annual bill remaining after June
+  period: 2025
+  input:
+    <<: *california
+    broadband_cost: 600
+    fcc_monthly_broadband_cost: {2025-06: 50}
+  # ($600 - $50) / 11 = $50 each, all for internet.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: A zero January bill does not carry forward into blank months
+  period: 2025
+  input:
+    <<: *california
+    broadband_cost: 550
+    fcc_monthly_broadband_cost: {2025-01: 0}
+  # $550 / 11 = $50 from February, all for internet.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Phone service covers every month without broadband
+  period: 2025
+  input:
+    <<: *california
+    phone_cost: 240
+    fcc_monthly_broadband_cost: *january_only
+  # $240 / 12 = $20 per month for phone alone, so 12 x $19 = $228.
+  output: {lifeline: 228.0000}
+
+- name: Annual broadband cost alone keeps the annual calculation
+  period: 2025
+  input: *california
+  # The $228 of the year is an internet bill.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Florida applies the federal discount only in January
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 20000
+    state_code: FL
+    fcc_monthly_broadband_cost: *january_only
+  # One month of service pays min($228, $9.25) = $9.25.
+  output: {lifeline: 9.2500}
+
+- name: Florida keeps the annual calculation before 2025
+  period: 2024
+  input:
+    <<: *california
+    employment_income: 20000
+    state_code: FL
+    fcc_monthly_broadband_cost: {
+      2024-01: 228, 2024-02: 0, 2024-03: 0, 2024-04: 0,
+      2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0,
+      2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0
+    }
+  # The 2024 calculation keeps min($228, 12 x $9.25) = $111.
+  output: {lifeline: 111.0000}
+
+- name: California state-only homes with internet in January and all year
+  period: 2025
+  input: &two_homes
+    people:
+      a: &adult {age: 45, employment_income: 22000, medicaid_enrolled: false, ssi: 0}
+      b: *adult
+    families: {fa: {members: [a]}, fb: {members: [b]}}
+    tax_units: {ta: {members: [a]}, tb: {members: [b]}}
+    households:
+      ha: {members: [a], state_code: CA, is_on_tribal_land: false}
+      hb: {members: [b], state_code: CA, is_on_tribal_land: false}
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 228, fcc_monthly_broadband_cost: *january_only}
+      sb: {members: [b], snap: 0, broadband_cost: 228}
+  # Both homes have internet bills only: min($0 phone bill, 12 x $19) = $0 each.
+  output: {lifeline: [0.0000, 0.0000]}
+
+- name: California state-only homes with internet all year and in January
+  period: 2025
+  input:
+    <<: *two_homes
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 228}
+      sb: {members: [b], snap: 0, broadband_cost: 228, fcc_monthly_broadband_cost: *january_only}
+  # Both homes have internet bills only: min($0 phone bill, 12 x $19) = $0 each.
+  output: {lifeline: [0.0000, 0.0000]}
+
+- name: Explicit negative one for the year leaves all months blank
+  period: 2025
+  input:
+    <<: *california
+    fcc_monthly_broadband_cost: {2025: -1}
+  # No entered bill. The $228 of the year is an internet bill.
+  # California discounts only the phone: min($0 phone bill, 12 x $19) = $0.
+  output: {lifeline: 0.0000}
+
+- name: Higher July bills cannot use unused discounts of a federally eligible home
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 20000
+    broadband_cost: 300
+    fcc_monthly_broadband_cost: {
+      2025-01: 10, 2025-02: 10, 2025-03: 10, 2025-04: 10,
+      2025-05: 10, 2025-06: 10, 2025-07: 40, 2025-08: 40,
+      2025-09: 40, 2025-10: 40, 2025-11: 40, 2025-12: 40
+    }
+  # 6 x $10 + 6 x $19 = $174.
+  output: {lifeline: 174.0000}
+
+- name: A zero January bill of a federally eligible home does not carry forward
+  period: 2025
+  input:
+    <<: *california
+    employment_income: 20000
+    broadband_cost: 550
+    fcc_monthly_broadband_cost: {2025-01: 0}
+  # $550 / 11 = $50 from February, so 11 x $19 = $209.
+  output: {lifeline: 209.0000}
+
+- name: January service in the first federally eligible home leaves the second home's annual discount intact
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      a: &federal {age: 45, employment_income: 20000, medicaid_enrolled: false, ssi: 0}
+      b: *federal
+  # First home gets 1 x $19, second gets min($228, 12 x $19) = $228.
+  output: {lifeline: [19.0000, 228.0000]}
+
+- name: A state-only home and a federally eligible home both have internet only in January
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      a: *adult
+      b: *federal
+    spm_units:
+      sa: {members: [a], snap: 0, broadband_cost: 228, fcc_monthly_broadband_cost: *january_only}
+      sb: {members: [b], snap: 0, broadband_cost: 228, fcc_monthly_broadband_cost: *january_only}
+  # First home has no phone bill, so $0. Second gets 1 x min($228, $19) = $19.
+  output: {lifeline: [0.0000, 19.0000]}

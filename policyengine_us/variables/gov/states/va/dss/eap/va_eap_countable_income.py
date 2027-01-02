@@ -24,8 +24,8 @@ class va_eap_countable_income(Variable):
         "prior month's income. If va_eap_last_fall_known is true, last year's income "
         "and twelve times last October's SSI count, and each member's monthly total "
         "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
-        "with the same C.5.a rounding from the first fall after the May 2025 "
-        "income source rules. This governs both the 22VAC40-680-20 income test "
+        "with the same C.5.a rounding from fall 2021 (benefit year 2022). "
+        "This governs both the 22VAC40-680-20 income test "
         "and -30 points, without changing the annual cooling proxy. "
         "The weekly and biweekly conversions, roomer and "
         "boarder profit rules and the other exemptions without an input are not "
@@ -41,13 +41,15 @@ class va_eap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         disabled = spm_unit.members("va_eap_disabled", period)
-        # The income source parameters cite C.5.a from May 2025.
+        # C.5.a is dated June 2016, but the 150 percent income limit is dated
+        # May 2021. Before then the limit was 130 percent of the guideline,
+        # so benefit years up to 2021 keep the yearly sum.
         income = va_eap_income_after_deductions(
             spm_unit,
             period,
             parameters,
             disabled,
-            round_monthly=period.last_year.start.year >= 2025,
+            round_monthly=period.last_year.start.year >= 2021,
         )
         last_fall_known = spm_unit("va_eap_last_fall_known", period)
         if not last_fall_known.any():

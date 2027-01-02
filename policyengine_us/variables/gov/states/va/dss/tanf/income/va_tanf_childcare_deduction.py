@@ -186,9 +186,10 @@ class va_tanf_childcare_deduction(Variable):
         adult_deduction = spm_unit.sum(
             where(incapacitated_adult, min_(adult_cost, cap), 0)
         )
+        unit_member = person("va_tanf_unit_member", period)
         itemized_child = child & itemized
         child_deduction = spm_unit.sum(
-            where(itemized_child, min_(itemized_cost, cap), 0)
+            where(itemized_child & unit_member, min_(itemized_cost, cap), 0)
         )
 
         # Apply the pooled childcare input to children with no itemized costs.
@@ -196,7 +197,7 @@ class va_tanf_childcare_deduction(Variable):
         remaining_cost = max_(
             spm_unit("childcare_expenses", period) - reported_child_cost, 0
         )
-        remaining_cap = spm_unit.sum(where(child & ~itemized, cap, 0))
+        remaining_cap = spm_unit.sum(where(child & unit_member & ~itemized, cap, 0))
         individual = (
             adult_deduction + child_deduction + min_(remaining_cost, remaining_cap)
         )

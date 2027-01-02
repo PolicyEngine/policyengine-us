@@ -1,28 +1,34 @@
 description: >-
-  Idaho sets this amount as the monthly basic living allowance for AABD
-  participants based on living arrangement under the Aid to the Aged,
-  Blind, and Disabled program.
+  Idaho adds this amount to the applicable federal SSI rate for single
+  participants, couples and participants with an essential person under
+  Aid to the Aged, Blind, and Disabled. For other arrangements this is
+  the full monthly allowance, for room and board homes the room and board
+  allowance and the basic allowance together.
 metadata:
   propagate_metadata_to_children: true
   unit: currency-USD
   period: month
-  label: Idaho AABD basic living allowance
+  label: Idaho AABD basic allowance component
   breakdown:
   - id_aabd_living_arrangement
   reference:
-    - title: IDAPA 16.03.05.501 - Basic Living Allowance
+    - title: "IDAPA 16.03.05.501 and 512 - Basic and Room and Board Allowances #page 39-40"
       href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=39
     - title: IDAPA 16.03.05.501 - Basic Living Allowance (2022 Archive)
       href: https://adminrules.idaho.gov/rules/2022%20Archive/16/160305.pdf#page=53
-    - title: IDAPA 16.03.05.512 - Room and Board Allowance
-      href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=40
+    - title: Idaho State Plan TN 18-0002, Supplement 6 to Attachment 2.6-A
+      href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ID/ID-18-0002.pdf#page=6
+    - title: Idaho AABD Cash and Medicaid income limits
+      href: https://healthandwelfare.idaho.gov/medicaid-program-income-limits
 
+# Section 501 tracks dollar increases from 2001. The April 2018 plan
+# confirms the differences from SSI: $783 - $750 and $1,125 - $1,125.
 SINGLE:
-  2022-07-01: 545
+  2001-01-01: 33
 COUPLE:
-  2022-07-01: 768
+  2001-01-01: 0
 ESSENTIAL_PERSON:
-  2022-07-01: 768
+  2001-01-01: 0
 SIGRIF:
   2022-07-01: 349
 ROOM_AND_BOARD:

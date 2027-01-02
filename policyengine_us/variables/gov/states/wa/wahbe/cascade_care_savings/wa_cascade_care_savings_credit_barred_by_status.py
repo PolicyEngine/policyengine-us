@@ -20,12 +20,11 @@ class wa_cascade_care_savings_credit_barred_by_status(Variable):
             & person("meets_aca_pending_asylum_requirements", period)
         )
         coverage = add(person, period, parameters(period).gov.aca.ineligible_coverage)
-        filing = person.tax_unit("filing_status", period)
+        # Section 4(3) does not exclude separate filers from state aid.
         return (
             qualifying_status
             & ~person("is_aca_ptc_immigration_status_eligible", period)
             & (coverage == 0)
             & ~person("wa_apple_health_expansion_eligible", period)
             & ~person("wa_apple_health_kids_eligible", period)
-            & (filing != filing.possible_values.SEPARATE)
         )

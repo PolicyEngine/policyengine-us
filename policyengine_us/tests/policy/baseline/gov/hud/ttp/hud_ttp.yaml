@@ -17,3 +17,74 @@
   output:
     # 24 CFR 5.628(a) and 5.630(a): $25 a month, $300 a year.
     hud_ttp: 300
+
+- name: King County families receiving SFA or TANF pay the same rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      resident_child: {age: 6, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_tax_unit_dependent: true}
+      citizen: {age: 30, immigration_status: CITIZEN}
+      citizen_child: {age: 6, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    tax_units:
+      residents: {members: [resident, resident_child]}
+      citizens: {members: [citizen, citizen_child]}
+    spm_units:
+      residents: {members: [resident, resident_child]}
+      citizens: {members: [citizen, citizen_child]}
+    households:
+      residents: {members: [resident, resident_child], state_code: WA, county_fips: "53033"}
+      citizens: {members: [citizen, citizen_child], state_code: WA, county_fips: "53033"}
+  output:
+    # Each gets one grant of $570 x 12. 30% of ($6,840 - $500)
+    # exceeds both 10% of annual income and the $300 minimum.
+    wa_sfa:
+      2026-10: [570, 0]
+    wa_rca:
+      2026-10: [0, 0]
+    tanf: [0, 6_840]
+    hud_annual_income: [6_840, 6_840]
+    hud_adjusted_income: [6_340, 6_340]
+    hud_ttp: [1_902, 1_902]
+
+- name: Washington SFA and the minimum rent for a parent and child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 6}
+      c: {age: 30}
+      d: {age: 6}
+      e: {age: 30}
+      f: {age: 6}
+    spm_units:
+      zero: {members: [a, b], tanf: 0, wa_sfa: 0}
+      at: {members: [c, d], tanf: 0, wa_sfa: 1_500}
+      above: {members: [e, f], tanf: 0, wa_sfa: 1_510}
+    households:
+      zero: {members: [a, b], state_code: WA}
+      at: {members: [c, d], state_code: WA}
+      above: {members: [e, f], state_code: WA}
+  output:
+    # 30% of $1,000 meets the minimum. Another $10 adds $3.
+    hud_annual_income: [0, 1_500, 1_510]
+    hud_adjusted_income: [0, 1_000, 1_010]
+    hud_ttp: [300, 300, 303]
+
+- name: An alternative SFA grant displayed alongside TANF is not extra HUD income
+  period: 2026
+  input:
+    state_code: WA
+    tanf: 570
+    wa_show_all_cash_assistance_programs:
+      2026-10: true
+      2026-11: false
+    wa_sfa:
+      2026-10: 570
+      2026-11: 570
+      2026-12: 0
+  output:
+    # October TANF plus November SFA, $570 each.
+    hud_countable_unearned_income: 1_140
