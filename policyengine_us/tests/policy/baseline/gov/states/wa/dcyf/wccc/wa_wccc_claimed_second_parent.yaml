@@ -955,3 +955,69 @@
     people: {<<: *teen_parents, worker: {<<: *minor_head, is_in_k12_school: false}}
   # WAC 110-15-0020(2)(a). No student exemption, so the idle co-parent bars aid.
   output: {wa_wccc: 0.0000}
+
+# RCW 43.216.814(2)-(3) covers equivalency through 21 even when full-time.
+# With grandmother excluded, 12 × $600 at 20 and 21. At 22 and 23,
+# WAC 110-15-0020(2)(a) leaves no qualifying months, 12 × $0.
+- name: Full-time equivalency training at 22
+  keywords: [claimed_activity_month]
+  period: 2026
+  input: &full_training
+    <<: *training_only
+    people: &full_people
+      <<: *training_people
+      worker: {<<: *worker, age: 56, employment_income: 41_000}
+      parent: &full_trainee {<<: *trainee, is_full_time_student: true}
+  output: {wa_wccc: 0.0000}
+
+- name: Full-time equivalency training at 23
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *full_training
+    people: {<<: *full_people, parent: {<<: *full_trainee, age: 23}}
+  output: {wa_wccc: 0.0000}
+
+- name: Full-time equivalency training at 21
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *full_training
+    people: {<<: *full_people, parent: {<<: *full_trainee, age: 21}}
+  output: {wa_wccc: 7_200.0000}
+
+- name: Full-time equivalency training at 20
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *full_training
+    people: {<<: *full_people, parent: {<<: *full_trainee, age: 20}}
+  output: {wa_wccc: 7_200.0000}
+
+- name: Child names an idle minor mother out of school and a working father
+  keywords: [claimed_activity_month]
+  period: 2026
+  input: &minor_family
+    people: &minor_people
+      worker: {<<: *worker, age: 51, employment_income: 39_000}
+      parent: {<<: *parent, age: 17, is_in_k12_school: false}
+      father: {<<: *parent, person_id: 4, age: 20, employment_income: 2_500}
+      child: {<<: *child, age: 1, parent_1_id: 2, parent_2_id: 4}
+    tax_units: {unit: {members: &four_claimed [worker, parent, father, child]}}
+    spm_units: {unit: {<<: *spm, members: *four_claimed, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {unit: {<<: *house, members: *four_claimed, county_str: KING_COUNTY_WA}}
+  # WAC 110-15-0020(2)(a). The excluded worker cannot satisfy the
+  # mother's activity requirement. No student waiver, 12 × $0.
+  output: {wa_wccc: 0.0000}
+
+- name: Claimed minor mother denies student parent status with no K-12 entry
+  keywords: [claimed_activity_month]
+  period: 2026
+  input:
+    <<: *minor_family
+    people:
+      <<: *minor_people
+      parent: {<<: *parent, age: 17, wa_wccc_high_school_parent: false}
+  # WAC 110-15-0020(2)(a). Her answer rules out presumed attendance.
+  # Neither work nor study qualifies her in any month, 12 × $0.
+  output: {wa_wccc: 0.0000}

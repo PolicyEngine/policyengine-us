@@ -73,8 +73,23 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     # outside the family can't stand in for a parent whom the relative claims.
     outside = outside_family(person, period)
     parent, _ = named_parents(person, period)
+    # needs_activity already requires a link from an eligible child.
+    # named_parents identifies adults only.
+    minor_parent = (age < 18) & ~waived_student
     second_parent |= (
-        person.spm_unit.any(outside) & parent & needs_activity & ~asked & ~outside
+        person.spm_unit.any(outside)
+        & (parent | minor_parent)
+        & needs_activity
+        & ~asked
+        & ~outside
+    )
+    # A minor who denies student-parent status cannot qualify again from
+    # age-imputed K-12 attendance or the full-time status it implies.
+    denied_school = (
+        minor_parent
+        & reported(person, "wa_wccc_high_school_parent", period)
+        & ~student
+        & ~reported(person, "is_in_k12_school", year)
     )
     # The entries of work, training, study or a condition that rules out care
     # that are read here keep the aid, and so does a home that reports the
@@ -105,11 +120,11 @@ def _has_idle_second_parent(spm_unit, period, parameters):
             & (person("wa_wccc_approved_activity_hours", period) != 0)
         )
         | _has_approved_hours(person, period)
-        # Secondary attendance also implies full-time study by default.
-        # Only an independent answer can qualify it a second way.
+        # Full-time status does not extend the equivalency age limit.
         | (
             person("is_full_time_student", year)
-            & (~secondary | reported(person, "is_full_time_student", year))
+            & (~secondary | (age <= limit) | ~person.spm_unit.any(outside))
+            & (~denied_school | reported(person, "is_full_time_student", year))
         )
         | person("is_full_time_college_student", year)
         # WAC 110-15-0045(1)(e)(ii) asks for work or work-study beside part-time
@@ -121,7 +136,7 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | person("is_snap_work_incentive_student", year)
         | person("is_snap_employment_training_student", year)
         | person("is_snap_employment_training_or_work_incentive_student", year)
-        | person("is_in_k12_school", year)
+        | (person("is_in_k12_school", year) & ~denied_school)
         # RCW 43.216.814(2) limits equivalency training for a parent
         # claimed by someone outside the family. K-12 qualifies above.
         | (secondary & ((age <= limit) | ~person.spm_unit.any(outside)))
