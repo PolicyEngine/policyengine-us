@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_dependent_allowance import parent_id_links
+from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    filers_share_marital_unit,
+    parent_id_links,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+    tax_unit_parent_indices,
+)
 
 
 class ri_ui_dependent_allowance(Variable):
@@ -34,18 +41,41 @@ class ri_ui_dependent_allowance(Variable):
             person("employment_income_before_lsr", period) <= 0
         )
         own_adult = dependent & ~minor & names_filer & incapable
-        count_in_unit = tax_unit.sum(own_minor | own_adult)
-        # Both natural parents can be named for a stepchild. Use the
-        # claimant's own-child count only when there is one possible child.
+        # A tax spouse can be inferred even for unmarried partners. In
+        # separate marital units, keep the adult's own parent link.
+        reported = person("own_children_in_household", period)
+        parents = tax_unit_parent_indices(person, period)
+        linked = np.concatenate([slot[own_adult] for slot in parents])
+        direct_adults = np.bincount(linked[linked >= 0], minlength=person.count)
+        separate = tax_unit.any(person("is_tax_unit_spouse", period)) & (
+            ~filers_share_marital_unit(person, period)
+        )
+        adults = where(
+            separate & (reported == 0), direct_adults, tax_unit.sum(own_adult)
+        )
+        # Both natural parents can be named for stepchildren. The reported
+        # count must explain all possible children, excluding older relatives.
         first = person("parent_1_id", period)
         second = person("parent_2_id", period)
         both_named = (first != 0) & (second != 0) & (first != second)
-        sole_stepchild = (
-            (person("own_children_in_household", period) == 1)
-            & (tax_unit.sum(dependent) == 1)
-            & tax_unit.any(dependent & minor & both_named)
-        )
-        count_in_unit = max_(count_in_unit, sole_stepchild)
+        # A shared parent identifies a sibling. A child's own dependent
+        # parent can identify another generation in the same return.
+        candidates = dependent & minor & both_named & names_others & ~ward
+        for slot in parents:
+            candidates &= ~((slot >= 0) & dependent[slot])
+        possible = np.zeros(person.count, dtype=int)
+        steps = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(tax_unit):
+            present = (member >= 0) & dependent[member]
+            possible += present & (minor[member] | (person_age[member] < person_age))
+            sibling = (
+                (first != 0) & ((first == first[member]) | (first == second[member]))
+            ) | (
+                (second != 0) & ((second == first[member]) | (second == second[member]))
+            )
+            steps += present & candidates[member] & ~sibling
+        add_steps = (reported == possible) & (possible == steps)
+        count_in_unit = tax_unit.sum(own_minor) + adults + where(add_steps, steps, 0)
         # § 28-44-6(b)(1) pays the allowance to an individual to whom benefits
         # are payable, for that individual's own children, and (b)(5) lets
         # only one claimant take each dependent. A person claims when

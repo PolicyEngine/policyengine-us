@@ -496,3 +496,115 @@
       on_date: {<<: *july, unemployment_insurance_benefit_year_start_day: 183}
       after: {<<: *june, person_id: 3, unemployment_insurance_benefit_year_start_day: 184}
   output: {ri_ui: [9_870, 10_122, 10_122]}
+
+# § 28-44-6(b)(1): 26 * (745 + floor(2 * .05 * 745)) = 21,294.
+# The other family reports no children, so receives 26 * 745 = 19,370.
+- name: RI relationship - two stepchildren and two unrelated nieces
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *claim, own_children_in_household: 2}
+      a: *niece
+      b: {<<: *niece, person_id: 3}
+      aunt: {<<: *claim, person_id: 4, own_children_in_household: 0}
+      c: {<<: *niece, person_id: 5, parent_1_id: 301, parent_2_id: 302}
+      d: {<<: *niece, person_id: 6, parent_1_id: 301, parent_2_id: 302}
+    tax_units:
+      one: &steps {members: [claimant, a, b]}
+      two: &aunts {members: [aunt, c, d]}
+    households:
+      one: {<<: *steps, state_code: RI}
+      two: {<<: *aunts, state_code: RI}
+  output: {ri_ui: [21_294, 0, 0, 19_370, 0, 0]}
+
+# § 28-44-6(b)(1): 26 * (745 + floor(5 * .05 * 745)) = 24,206.
+- name: RI relationship - five reported stepchildren
+  period: 2026
+  input:
+    <<: *five
+    people: {<<: *relatives, claimant: {<<: *claim, own_children_in_household: 5}}
+  output: {ri_ui: [24_206, 0, 0, 0, 0, 0]}
+
+# Only the stepchild qualifies under (b)(1), 26 * (745 + floor(37.25)) = 20,332.
+- name: RI relationship - one stepchild and a dependent parent
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *claim, own_children_in_household: 1, parent_1_id: 3}
+      child: *niece
+      parent: {person_id: 3, age: 75, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [claimant, child, parent]}
+    households:
+      home: {members: [claimant, child, parent], state_code: RI}
+  output: {ri_ui: [20_332, 0, 0]}
+
+# § 28-44-6(b)(2): only the partner is a parent, so 26 * 745 = 19,370.
+- name: RI relationship - unmarried partner's incapacitated adult child without tax roles
+  period: 2026
+  input:
+    people:
+      claimant:
+        person_id: 1
+        age: 50
+        own_children_in_household: 0
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 80_000
+        weeks_unemployed: 27
+      partner: {person_id: 2, age: 45}
+      adult: {person_id: 3, age: 20, parent_1_id: 2, is_permanently_and_totally_disabled: true}
+    marital_units:
+      one: {members: [claimant]}
+      two: {members: [partner]}
+      three: {members: [adult]}
+    tax_units:
+      unit: {members: [claimant, partner, adult]}
+    households:
+      home: {members: [claimant, partner, adult], state_code: RI}
+  output: {ri_ui: [19_370, 0, 0]}
+
+# Neither count establishes that both nieces are stepchildren. Under
+# (b)(1) neither niece qualifies, so each aunt receives 26 * 745 = 19,370.
+- name: RI relationship - one below and above the two possible children
+  period: 2026
+  input:
+    people:
+      claimant: {<<: *claim, own_children_in_household: 1}
+      a: *niece
+      b: {<<: *niece, person_id: 3}
+      aunt: {<<: *claim, person_id: 4, own_children_in_household: 3}
+      c: {<<: *niece, person_id: 5, parent_1_id: 301, parent_2_id: 302}
+      d: {<<: *niece, person_id: 6, parent_1_id: 301, parent_2_id: 302}
+    tax_units:
+      one: *steps
+      two: *aunts
+    households:
+      one: {<<: *steps, state_code: RI}
+      two: {<<: *aunts, state_code: RI}
+  output: {ri_ui: [19_370, 0, 0, 19_370, 0, 0]}
+
+# § 28-44-6(b)(1): both appointments count, 26 * (745 + floor(74.50)) = 21,294.
+- name: RI relationship - two court-appointed wards
+  period: 2026
+  input:
+    <<: *three
+    people:
+      claimant: *claim
+      daughter: *ward
+      baby: {<<: *ward, person_id: 3}
+  output: {ri_ui: [21_294, 0, 0]}
+
+# § 28-44-6(b)(1): five appointments, 26 * (745 + floor(186.25)) = 24,206.
+- name: RI relationship - five court-appointed wards
+  period: 2026
+  input:
+    <<: *five
+    people:
+      claimant: *claim
+      a: *ward
+      b: {<<: *ward, person_id: 3}
+      c: {<<: *ward, person_id: 4}
+      d: {<<: *ward, person_id: 5}
+      e: {<<: *ward, person_id: 6}
+  output: {ri_ui: [24_206, 0, 0, 0, 0, 0]}

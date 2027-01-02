@@ -199,9 +199,11 @@ class ri_ui(Variable):
     dependency/custody adjudication; the § 28-44-7 rounding of partial-week
     wages up to the next dollar for weeks after June 30, 2029 (whole-dollar
     earnings are unaffected); and the natural-disaster or state-of-emergency
-    waiting-week waiver. For a sole dependent minor whose IDs name both
-    natural parents elsewhere, report one own child in own_children_in_household
-    for a stepchild. Enter ri_ui_court_appointed_ward for a minor ward.
+    waiting-week waiver. When the only possible children are dependent
+    minor stepchildren whose IDs name both natural parents elsewhere,
+    report their number in own_children_in_household. A dependent parent
+    older than the claimant does not count as a possible child.
+    Enter ri_ui_court_appointed_ward for a minor ward.
     For adult children the model uses a parent link, permanent and total
     disability and no wages as a proxy for inability to earn wages.
 
