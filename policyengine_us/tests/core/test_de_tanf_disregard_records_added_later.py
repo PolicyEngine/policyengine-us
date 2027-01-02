@@ -68,3 +68,61 @@ def test_february_update_does_not_restart_either_family():
     simulation.set_input(CYCLE, "2026-02", np.array([2, 0, 0, 0]))
     # The second worker has no update. Each gets 4 x $256 + 8 x $46.
     assert simulation.calculate("de_tanf", 2026).tolist() == [1_392, 1_392]
+
+
+def enrollment_situation(wage, *entries):
+    data = situation(*([wage] * len(entries)))
+    for family, entry in zip(data["spm_units"].values(), entries):
+        del family["receives_tanf"]
+        family["is_tanf_enrolled"] = entry
+    return data
+
+
+@pytest.mark.parametrize(
+    "wage, initial, months, expected",
+    [
+        # DSSM 4008. Applicant income $420 - $90 = $330 exceeds both caps.
+        (420, True, 12, 0),
+        # $200 then $300 countable pays both caps: 9 x $270 + 3 x $324.
+        (420, False, 12, 3_402),
+        # DSSM 4004.2 and 4008. January and the next four months qualify.
+        # ($1,210 - $120) x 2/3 leaves a capped grant, so 5 x $270.
+        (1_210, False, 1, 1_350),
+        # January fails at $1,120. Then 4 x $270 + 7 x $131 on $1,090
+        # countable after the first four months.
+        (1_210, True, 1, 1_997),
+    ],
+)
+def test_enrollment_updated_after_setup(wage, initial, months, expected):
+    simulation = Simulation(situation=enrollment_situation(wage, {2026: initial}))
+    for month in range(1, months + 1):
+        simulation.set_input(
+            "is_tanf_enrolled", f"2026-{month:02}", np.array([not initial])
+        )
+    assert simulation.calculate("de_tanf", 2026).tolist() == [expected]
+
+
+def test_enrollment_updated_for_two_families():
+    data = enrollment_situation(1_210, {"2026-01": False}, {"2026-01": True})
+    simulation = Simulation(situation=data)
+    simulation.set_input("is_tanf_enrolled", "2026-01", np.array([True, False]))
+    # January receipt pays 5 x $270. Without it $1,120 exceeds both caps.
+    assert simulation.calculate("de_tanf", 2026).tolist() == [1_350, 0]
+
+
+def test_enrollment_axis():
+    data = enrollment_situation(1_210, {"2026-01": False})
+    data["axes"] = [
+        [
+            {
+                "name": "is_tanf_enrolled",
+                "period": "2026-01",
+                "min": 0,
+                "max": 1,
+                "count": 2,
+            }
+        ]
+    ]
+    simulation = Simulation(situation=data)
+    # $1,120 exceeds both applicant caps. January receipt pays 5 x $270.
+    assert simulation.calculate("de_tanf", 2026).tolist() == [0, 1_350]

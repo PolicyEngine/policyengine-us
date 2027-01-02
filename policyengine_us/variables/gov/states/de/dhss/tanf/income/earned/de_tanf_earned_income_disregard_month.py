@@ -26,6 +26,8 @@ def _entry_masks(population, name, period):
         or simulation.default_calculation_period
     )
     covered, starting, affirmative = [], [], []
+    units, sizes = [], []
+    month_at_setup = False
     for row in rows or [source]:
         values = row.get(name)
         if not isinstance(values, dict):
@@ -47,6 +49,10 @@ def _entry_masks(population, name, period):
             # A narrower correction takes precedence over a longer entry.
             record = min(matching, key=lambda p: p.size_in_months, default=None)
             affirmative.append(entered.get(record, False))
+            units.append(record.unit if record else "")
+            sizes.append(record.size_in_months if record else 0)
+            # Core expands years into months but stores multi-month periods whole.
+            month_at_setup |= any(p == period or p.unit == YEAR for p in matching)
     # Axes repeat the original block of households in input order.
     return (
         np.resize(covered, population.count),
@@ -55,19 +61,37 @@ def _entry_masks(population, name, period):
         np.resize(read_boolean_input(name, affirmative), population.count)
         if affirmative
         else None,
+        np.resize(units, population.count) if units else None,
+        np.resize(sizes, population.count) if sizes else None,
+        month_at_setup,
     )
 
 
 def received_tanf(spm_unit, period):
     enrolled = spm_unit("is_tanf_enrolled", period)
     reported = spm_unit("receives_tanf", period)
-    covered, _, _, affirmative = _entry_masks(spm_unit, "is_tanf_enrolled", period)
-    # Without row provenance a stored false may be another family's padding.
-    return where(covered, affirmative, enrolled | reported)
+    covered, _, _, affirmative, units, sizes, month_at_setup = _entry_masks(
+        spm_unit, "is_tanf_enrolled", period
+    )
+    simulation = spm_unit.simulation
+    inputs = simulation.get_holder("is_tanf_enrolled").get_input_periods(
+        simulation.branch_name
+    )
+    value = affirmative
+    if period in inputs:
+        if not month_at_setup:
+            value = enrolled
+        elif np.any(covered):
+            # A shorter entry for a different family can pad this row with false.
+            shorter = sizes > np.min(sizes[covered])
+            padded = affirmative & ~enrolled & shorter
+            multi_month = (units == MONTH) & (sizes > 1)
+            value = where(multi_month | padded, affirmative, enrolled)
+    return where(covered, value, enrolled | reported)
 
 
 def _record(person, month, entered):
-    _, starting, has_entries, _ = _entry_masks(person, CYCLE, month)
+    _, starting, has_entries, *_ = _entry_masks(person, CYCLE, month)
     # Core stores a multi-month input under its full period. Read it there
     # without asking the monthly formula to calculate that entire period.
     value = np.zeros(person.count, dtype=int)
