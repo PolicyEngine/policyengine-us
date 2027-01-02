@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class ma_tafdc_teen_parent_deemed_income(Variable):
@@ -44,11 +47,24 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         claimed = person("claimed_as_dependent_on_another_return", year)
         name = "claimable_as_dependent_on_another_return"
         can_claim = person(name, year)
+        first, second = co_resident_parent_indices(person, year)
+        child_of_deeming_parent = ((first >= 0) & deeming_parent[first]) | (
+            (second >= 0) & deeming_parent[second]
+        )
+        student_limit = parameters(year).gov.irs.dependent.ineligible_age.student
+        claimed_student = (
+            claimed
+            & child_of_deeming_parent
+            & person("is_full_time_student", year)
+            & (person("age", year) < student_limit)
+        )
         # Claimability defaults to the actual claim. For a dependent on a
         # sibling's return that default alone does not identify the parents,
         # but an independent report of eligibility still counts under 704.236.
         claimable = where(
-            dependent, can_claim & reported(person, name, year), can_claim | claimed
+            dependent,
+            (can_claim & reported(person, name, year)) | claimed_student,
+            can_claim | claimed,
         )
         family_size = spm_unit.sum(
             excluded & where(on_parents_return, deeming_parent | dependent, claimable)
