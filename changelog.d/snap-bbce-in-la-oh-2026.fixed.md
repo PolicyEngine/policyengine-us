@@ -1,0 +1,1 @@
+In Louisiana, households with SNAP broad-based categorical eligibility face the federal SNAP resource limits from November 15, 2026, as in the state's SNAP manual (E-280). The model applies them from December 2026, the first full month. Louisiana families whose FITAP grant is too small to be paid, or whose child gets a kinship care subsidy, count as getting cash aid for SNAP.
