@@ -16,22 +16,24 @@ def _ssi_has_ineligible_resident_parent(person, period):
     A helper, not a variable: once one home enters a calculated variable, Core
     stores false for every other home in the simulation.
     """
+    return _ssi_resident_parent_status(person, period)[0]
+
+
+def _ssi_resident_parent_status(person, period):
+    """Return the parent test and whether to retain the return's arrangement."""
     year = period.this_year
     ineligible = person("is_ssi_ineligible_parent", year)
     fallback = person.tax_unit.any(ineligible)
     child = person("is_child", year)
     counts = person("own_children_in_household", year)
     away = child & person("ssi_lives_in_another_persons_household", period)
-    # Without IDs, use the residence entry only when the adults' counts
-    # cover all the other children and leave exactly one guest.
     home = person.household
-    one_extra = (home.sum(child) == home.sum(counts * ~child) + 1) & (
-        home.sum(away) == 1
-    )
     linked = has_parent_ids(person, year)
-    guest = away & one_extra & ~linked
+    only_away = away & (home.sum(away) == 1)
+    # Without links, keep the residence estimate for one extra child.
     if not np.any(linked):
-        return fallback & ~guest
+        guest = only_away & (home.sum(child) == home.sum(counts * ~child) + 1)
+        return fallback & ~guest, np.zeros_like(child)
 
     spouse = _ssi_spouse_index(person, year)
     qualifying = ineligible | ((spouse >= 0) & ineligible[np.maximum(spouse, 0)])
@@ -40,18 +42,37 @@ def _ssi_has_ineligible_resident_parent(person, period):
         (second >= 0) & qualifying[np.maximum(second, 0)]
     )
 
-    # 0 means unknown, so one ID leaves the other parent open.
-    # The test for the whole return then decides.
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
     both = (one != 0) & (two != 0) & (one != two)
-    # Two absent parents plus residence elsewhere identify a guest even
-    # when the host didn't enter a count.
-    guest |= away & both & (first < 0) & (second < 0)
-    # The IDs may instead name an absent parent and that parent's spouse.
-    # Check for unaccounted children on other returns in the home too.
     named = linked_child_count(person, year)
     open_count = ~child & ((counts == 0) | (counts != named))
-    unaccounted = home.any(~child & (counts > named))
+    remaining = where(child, 0, max_(counts - named, 0))
+    unaccounted = home.any(remaining > 0)
+    # A shared child uses one place in each parent's count. A link also
+    # establishes a child when the named parent omitted the count.
+    has_parent = (first >= 0) | (second >= 0)
+    unmatched = child & ~has_parent
+    unmatched_count = home.sum(unmatched)
+    one_extra = unmatched_count == home.sum(remaining) + 1
+    # A single absent ID still leaves an open slot. Use it as evidence
+    # of a guest only when the other children exhaust the counts.
+    exhausted = ~unaccounted & home.any(child & has_parent)
+    guest = only_away & unmatched & one_extra & (~linked | exhausted)
+    # Two absent IDs can name an absent parent and stepparent. They cannot
+    # exclude a resident whose reported children require this child.
+    required = home.any(remaining >= unmatched_count)
+    guest |= away & both & unmatched & ~required
+    # Another child on a separate return with one open parent slot could
+    # also be the worker's. Keep the return estimate until IDs settle it.
+    open_slot = child & has_parent & ~both
+    uncertain = (
+        only_away
+        & (unmatched_count == 1)
+        & ~linked
+        & person.tax_unit.any(ineligible & (remaining == 1))
+        & home.any(open_slot)
+        & ~person.tax_unit.any(open_slot)
+    )
     settled = both & ~person.tax_unit.any(open_count) & ~unaccounted
-    return resident | (fallback & ~settled & ~guest)
+    return resident | (fallback & ~settled & ~guest), uncertain

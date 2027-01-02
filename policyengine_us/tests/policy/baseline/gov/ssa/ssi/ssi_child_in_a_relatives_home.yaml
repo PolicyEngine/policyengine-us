@@ -322,3 +322,177 @@
     # 416.1165 income of (3334 - 497 - 85)/2 - 994 = 382 per month.
     # 7952 - 12 x (382 - 20) = 3608.
     ssi: [0.0000, 0.0000, 7_952.0000, 0.0000, 3_608.0000, 0.0000]
+
+- name: Resident counts - the absent parent and stepparent do not displace the worker
+  period: 2026
+  input: &relative
+    people: &relative_people
+      host: &worker {<<: *host, age: 41, employment_income: 75_000, own_children_in_household: 2}
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 11, parent_1_id: 91, parent_2_id: 92}
+      relative: {age: 65, person_id: 4, employment_income: 45_000}
+    marital_units:
+      <<: *host_singles
+      relative: {members: [relative]}
+    tax_units:
+      host: *host_members
+      relative: {members: [relative]}
+    households:
+      home: {members: [host, own, guest, relative], state_code: TX}
+  output:
+    # 416.1165 and 416.1148. ((6250 - 85)/2 - 994)/2 - 20 = 1024.25
+    # exceeds both 994 and 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Resident counts - two unmarried parents report the same child on separate returns
+  period: 2026
+  input: &shared_home
+    people: &shared_people
+      host: {<<: *host, age: 41, employment_income: 44_376}
+      parent: {age: 38, person_id: 4, own_children_in_household: 1}
+      own: &shared {<<: *own, age: 13, parent_2_id: 4}
+      guest: &visitor {<<: *guest, age: 13, parent_1_id: 0, parent_2_id: 0, ssi_others_pay_all_meals: false}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+    tax_units:
+      host: *host_members
+      parent: {members: [parent]}
+    households:
+      home: &shared_members {members: [host, parent, own, guest], state_code: TX}
+  output: &shared_result
+    # 416.1165 gives (3698 - 85)/2 - 1491 = 315.50. 12 x (994 - 315.50 + 20)
+    # = 8382. Under 416.1140, 12 x (994 - (994/3 + 20) + 20) = 7952.
+    ssi: [0.0000, 0.0000, 8_382.0000, 7_952.0000]
+
+- name: Resident counts - a single absent ID leaves both parents' counts exhausted
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      guest: {<<: *visitor, parent_1_id: 98}
+  # Same 315.50 deemed to the shared child and 994/3 net shelter for the guest.
+  output: *shared_result
+
+- name: Resident counts - both parents and the guest on one return
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      host: {<<: *host, age: 41, employment_income: 71_976}
+      own: {<<: *shared, age: 8}
+      guest: {<<: *visitor, age: 6}
+    tax_units:
+      host: {members: [host, parent, own, guest]}
+  output:
+    # (5998 - 85)/2 - 1491 - 20 = 1445.50 exceeds 994.
+    # Only the guest receives 12 x (994 - 994/3) under 416.1140.
+    ssi: [0.0000, 0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - one absent ID and one linked child
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      host: *host
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 12, parent_2_id: 0}
+  output: &single_result
+    # 416.1165 gives (4801 - 85)/2 - 994 - 20 = 1344 > 994.
+    # 416.1131 leaves the guest 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - the linked child identifies the host without a count
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      host: {age: 40, person_id: 1, employment_income: 57_612}
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 12, parent_1_id: 0, parent_2_id: 0}
+  # Same 1344 countable and 12 x 994 x 2/3 for the guest.
+  output: *single_result
+
+- name: Resident counts - the other adult's child names both parents
+  period: 2026
+  input: &two_returns
+    <<: *shared_home
+    people: &two_families
+      host: &sole {<<: *host, employment_income: 48_000}
+      parent: {age: 60, person_id: 4, employment_income: 48_000}
+      own: {age: 5, person_id: 2, parent_1_id: 4, parent_2_id: 95}
+      guest: &unknown {<<: *guest, parent_1_id: 0, parent_2_id: 0}
+    tax_units:
+      host: {members: [host, guest]}
+      parent: {members: [parent, own]}
+  output:
+    # 416.1165 gives (4000 - 85)/2 - 994 - 20 = 943.50 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Resident counts - an open slot on the other return leaves the worker's child uncertain
+  period: 2026
+  input:
+    <<: *two_returns
+    people:
+      <<: *two_families
+      own: {age: 5, person_id: 2, parent_1_id: 4}
+  output:
+    # Keep the return estimate 12 x (994 - 943.50) = 606 until IDs
+    # distinguish the worker's child (0) from a guest (12 x 994 x 2/3).
+    ssi: [0.0000, 0.0000, 0.0000, 606.0000]
+
+- name: Resident counts - two unlinked children and one reported child
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: *sole
+  output:
+    # Guest estimate under 416.1131 is 12 x 994 x 2/3. If this is the
+    # worker's child, (4000 - 497 - 85)/2 - 994 - 20 = 695 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - the worker's child and a guest in unrelated homes
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      host: *sole
+      own: {age: 5}
+      guest: {<<: *unknown, parent_1_id: 1}
+      parent: *sole
+      older: *unknown
+      younger: {age: 5, parent_1_id: 1}
+  output:
+    # Only the first recipient names the worker. Even after a 497 allocation,
+    # (4000 - 497 - 85)/2 - 994 - 20 = 695 exceeds 994 x 2/3.
+    # The second worker's count is exhausted. 416.1131 pays 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 7_952.0000, 0.0000]
+
+- name: Resident counts - the younger child takes the excess above the reduced rate
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      <<: *relative_people
+      host: {<<: *worker, employment_income: 60_000}
+  output:
+    # 416.1165 gives (5000 - 85)/2 - 994 = 1463.50. The older child
+    # absorbs 994 x 2/3 + 20. The younger gets the balance of the rates,
+    # 12 x (994 + 994 x 2/3 + 40 - 1463.50) = 2798.
+    ssi: [0.0000, 2_798.0000, 0.0000, 0.0000]
+
+- name: Resident counts - the child on the other return also names the worker
+  period: 2026
+  input:
+    <<: *two_returns
+    people:
+      <<: *two_families
+      own: {age: 5, person_id: 2, parent_1_id: 4, parent_2_id: 1}
+  output:
+    # Both parents belong to the five-year-old. Under 416.1131 the
+    # unrelated recipient gets 12 x 994 x 2/3 = 7952.
+    ssi: [0.0000, 0.0000, 0.0000, 7_952.0000]

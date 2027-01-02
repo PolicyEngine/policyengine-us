@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligible_resident_parent import (
-    _ssi_has_ineligible_resident_parent,
+    _ssi_resident_parent_status,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
@@ -24,10 +24,11 @@ def household_arrangements(person, period):
     # other person. When that parent lives there too, 416.1148 still
     # applies the one-third reduction or the presumed value.
     in_another_household = person("ssi_lives_in_another_persons_household", period)
+    resident_parent, uncertain = _ssi_resident_parent_status(person, period)
     child_in_parental = (
-        ~in_another_household
+        (~in_another_household | uncertain)
         & _ssi_parental_deeming_child(person, period)
-        & _ssi_has_ineligible_resident_parent(person, period)
+        & resident_parent
     )
 
     # 20 CFR § 416.1131–1133: In another person's household
