@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 # Person-level sources whose losses make up the business part of loss_ald.
@@ -107,7 +110,7 @@ class mo_federal_adjusted_gross_income(Variable):
         own_business_loss = equal_share * max_(0, -tax_unit("other_net_gain", period))
         for source in BUSINESS_LOSS_SOURCES:
             own_business_loss = own_business_loss + max_(0, -person(source, period))
-        own_capital_gain = max_(0, person("capital_gains", period)) + max_(
+        own_capital_gain = max_(0, person_schedule_d_gains(person, period)) + max_(
             0, person("non_sch_d_capital_gains", period)
         )
         own_capital_loss = person("capital_losses", period)

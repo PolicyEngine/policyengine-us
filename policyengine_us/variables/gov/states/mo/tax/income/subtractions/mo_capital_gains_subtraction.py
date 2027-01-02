@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class mo_capital_gains_subtraction(Variable):
@@ -33,7 +36,7 @@ class mo_capital_gains_subtraction(Variable):
         # source also respects capital_gains supplied directly to AGI.
         person = tax_unit.members
         not_dependent = ~person("is_tax_unit_dependent", period)
-        own_gains = person("capital_gains", period)
+        own_gains = person_schedule_d_gains(person, period)
         if not above_the_line(parameters, period, ["loss_ald"]):
             # A reform repealed the loss deduction, so federal AGI includes
             # each filer's gains with no loss taken off (irs_gross_income).
