@@ -78,7 +78,8 @@ class fl_liheap(Variable):
         # Energy burden is average monthly household energy cost over average
         # monthly household income; annual amounts give the same ratio. Any
         # bill with no income is a high burden.
-        # Compare whole cents so equality never earns the supplement.
+        # Compare whole cents, so equality earns no supplement as long as the
+        # stored income is right to the cent.
         bills = [
             np.rint(spm_unit(source, period).astype(np.float64) * 100)
             for source in p.payment.energy_cost_sources

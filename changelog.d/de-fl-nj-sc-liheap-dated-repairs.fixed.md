@@ -1,4 +1,4 @@
-Exclude income from dependent full-time college students under 22 claimed on another return in Delaware LIHEAP. Cap estimated paycheck withholding at the positive wages of earners whose wages count. Compare Florida energy burdens in cents and round each South Carolina income source to cents in 64-bit precision before summing countable income.
+Exclude income of full-time college students under 22 who file their own return, are claimed on another return and live with an adult who can be the one claiming them, in Delaware LIHEAP. Cap estimated withholding at the wages, military basic pay and pensions of members whose income counts. Compare Florida energy burdens in cents and round each South Carolina income source to cents in 64-bit precision before summing countable income.
 
 Keep missing `spm_unit_paycheck_withholdings` answers in Delaware LIHEAP and missing `is_citizen_or_legal_immigrant` answers in New Jersey LIHEAP independent across households.
 
