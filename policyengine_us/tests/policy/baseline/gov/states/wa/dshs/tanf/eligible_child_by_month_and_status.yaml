@@ -1,0 +1,302 @@
+- name: A child who left school qualifies the parent through the month of the 18th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      december_parent:
+        age: 40
+        immigration_status: CITIZEN
+      december_child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+      december_teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+        is_tax_unit_dependent: true
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+      july_parent:
+        age: 40
+        immigration_status: CITIZEN
+      july_child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+      july_teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+        is_tax_unit_dependent: true
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      january_parent:
+        age: 40
+        immigration_status: CITIZEN
+      january_child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+      january_teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+        is_tax_unit_dependent: true
+        monthly_age: {2025-12: 17, 2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      no_month_parent:
+        age: 40
+        immigration_status: CITIZEN
+      no_month_child:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+      no_month_teen:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+        is_tax_unit_dependent: true
+    spm_units:
+      december: {members: [december_parent, december_child, december_teen]}
+      july: {members: [july_parent, july_child, july_teen]}
+      january: {members: [january_parent, january_child, january_teen]}
+      no_month: {members: [no_month_parent, no_month_child, no_month_teen]}
+    households:
+      december: {members: [december_parent, december_child, december_teen], state_code: WA}
+      july: {members: [july_parent, july_child, july_teen], state_code: WA}
+      january: {members: [january_parent, january_child, january_teen], state_code: WA}
+      no_month: {members: [no_month_parent, no_month_child, no_month_teen], state_code: WA}
+  output:
+    # WAC 388-400-0005(3) and 388-404-0005(1)(a). The undocumented child of 8 is not in the unit,
+    # so two people get $570 a month: 12 x $570 = $6,840, 7 x $570 = $3,990 and 1 x $570.
+    # The yearly age of 18 alone doesn't show the month, so that home gets $0.
+    wa_tanf:
+      2026-01: [570, 570, 570, 0]
+      2026-07: [570, 570, 0, 0]
+      2026-08: [570, 0, 0, 0]
+      2026-12: [570, 0, 0, 0]
+      2026: [6_840, 3_990, 570, 0]
+
+- name: A child with a visa qualifies a citizen parent and an undocumented child doesn't
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      visa_parent:
+        age: 40
+        immigration_status: CITIZEN
+      visa_child:
+        age: 16
+        immigration_status: NONIMMIGRANT
+        is_tax_unit_dependent: true
+      tps_parent:
+        age: 40
+        immigration_status: CITIZEN
+      tps_child:
+        age: 16
+        immigration_status: TPS
+        is_tax_unit_dependent: true
+      undocumented_parent:
+        age: 40
+        immigration_status: CITIZEN
+      undocumented_child:
+        age: 16
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+    spm_units:
+      visa: {members: [visa_parent, visa_child]}
+      tps: {members: [tps_parent, tps_child]}
+      undocumented: {members: [undocumented_parent, undocumented_child]}
+    households:
+      visa: {members: [visa_parent, visa_child], state_code: WA}
+      tps: {members: [tps_parent, tps_child], state_code: WA}
+      undocumented: {members: [undocumented_parent, undocumented_child], state_code: WA}
+  output:
+    # WAC 388-424-0015(1)(b): residents who are lawfully present can get state aid.
+    # 12 x $570 = $6,840 for two people. No eligible child: 12 x $0 = $0.
+    wa_tanf: [6_840, 6_840, 0]
+    wa_sfa: [0, 0, 0]
+
+- name: Status entries for opposite halves of the year in two homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spring_parent:
+        age: 40
+        immigration_status: CITIZEN
+      spring_child:
+        age: 16
+        immigration_status: TPS
+        is_tax_unit_dependent: true
+        wa_sfa_immigration_status_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+      autumn_parent:
+        age: 40
+        immigration_status: CITIZEN
+      autumn_child:
+        age: 16
+        immigration_status: TPS
+        is_tax_unit_dependent: true
+        wa_sfa_immigration_status_eligible: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    spm_units:
+      spring: {members: [spring_parent, spring_child]}
+      autumn: {members: [autumn_parent, autumn_child]}
+    households:
+      spring: {members: [spring_parent, spring_child], state_code: WA}
+      autumn: {members: [autumn_parent, autumn_child], state_code: WA}
+  output:
+    # An entry for one child stores false for the other child in the same month.
+    # TPS is a lawful status in every month: 12 x $570 = $6,840 each.
+    wa_tanf: [6_840, 6_840]
+
+- name: Status entries for opposite halves of the year in two homes, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      autumn_parent:
+        age: 40
+        immigration_status: CITIZEN
+      autumn_child:
+        age: 16
+        immigration_status: TPS
+        is_tax_unit_dependent: true
+        wa_sfa_immigration_status_eligible: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      spring_parent:
+        age: 40
+        immigration_status: CITIZEN
+      spring_child:
+        age: 16
+        immigration_status: TPS
+        is_tax_unit_dependent: true
+        wa_sfa_immigration_status_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}
+    spm_units:
+      autumn: {members: [autumn_parent, autumn_child]}
+      spring: {members: [spring_parent, spring_child]}
+    households:
+      autumn: {members: [autumn_parent, autumn_child], state_code: WA}
+      spring: {members: [spring_parent, spring_child], state_code: WA}
+  output:
+    # An entry for one child stores false for the other child in the same month.
+    # TPS is a lawful status in every month: 12 x $570 = $6,840 each.
+    wa_tanf: [6_840, 6_840]
+
+- name: A pupil without an entry for full-time school beside homes with one
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank_parent:
+        age: 39
+      blank_child:
+        age: 9
+        is_tax_unit_dependent: true
+      blank_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+      full_parent:
+        age: 39
+      full_child:
+        age: 9
+        is_tax_unit_dependent: true
+      full_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        is_full_time_student: true
+      part_parent:
+        age: 39
+      part_child:
+        age: 9
+        is_tax_unit_dependent: true
+      part_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        is_full_time_student: false
+    spm_units:
+      blank: {members: [blank_parent, blank_child, blank_pupil]}
+      full: {members: [full_parent, full_child, full_pupil]}
+      part: {members: [part_parent, part_child, part_pupil]}
+    households:
+      blank: {members: [blank_parent, blank_child, blank_pupil], state_code: WA}
+      full: {members: [full_parent, full_child, full_pupil], state_code: WA}
+      part: {members: [part_parent, part_child, part_pupil], state_code: WA}
+  output:
+    # Full-time school is assumed without an entry, whatever other homes enter. Those wages
+    # don't count (WAC 388-450-0070(2)(a)): 12 x $706 = $8,472. With part-time school they count
+    # from the birthday on December 1: $706 - ($1,000 - $500) / 2 = $456, and
+    # 11 x $706 + $456 = $8,222.
+    wa_tanf: [8_472, 8_472, 8_222]
+
+- name: A pupil without an entry for full-time school beside homes with one, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      part_parent:
+        age: 39
+      part_child:
+        age: 9
+        is_tax_unit_dependent: true
+      part_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        is_full_time_student: false
+      full_parent:
+        age: 39
+      full_child:
+        age: 9
+        is_tax_unit_dependent: true
+      full_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        is_full_time_student: true
+      blank_parent:
+        age: 39
+      blank_child:
+        age: 9
+        is_tax_unit_dependent: true
+      blank_pupil:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 12_000
+        monthly_age: {2025-12: 17, 2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+    spm_units:
+      part: {members: [part_parent, part_child, part_pupil]}
+      full: {members: [full_parent, full_child, full_pupil]}
+      blank: {members: [blank_parent, blank_child, blank_pupil]}
+    households:
+      part: {members: [part_parent, part_child, part_pupil], state_code: WA}
+      full: {members: [full_parent, full_child, full_pupil], state_code: WA}
+      blank: {members: [blank_parent, blank_child, blank_pupil], state_code: WA}
+  output:
+    # Full-time school is assumed without an entry, whatever other homes enter. Those wages
+    # don't count (WAC 388-450-0070(2)(a)): 12 x $706 = $8,472. With part-time school they count
+    # from the birthday on December 1: $706 - ($1,000 - $500) / 2 = $456, and
+    # 11 x $706 + $456 = $8,222.
+    wa_tanf: [8_222, 8_472, 8_472]

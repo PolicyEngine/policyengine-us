@@ -422,6 +422,7 @@
         is_full_time_student: {2026: true}
       grandparent:
         age: {2026: 65}
+        ssi: {2026: 0} # GR 44-203 excludes SSI recipients.
     families:
       family:
         members: [head, spouse, adult_child, dependent_student, grandparent]

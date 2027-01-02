@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class UTCCAPAgeGroup(Enum):
@@ -25,5 +28,5 @@ class ut_ccap_age_group(Variable):
         # Table 3 publishes no band above age 12; special needs children ages
         # 13 to 17 (eligible under R986-700-702(5)(b)) fall in the school age
         # band.
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         return p.age_group.calc(age)

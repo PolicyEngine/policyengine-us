@@ -1,0 +1,482 @@
+# DC CCSP Policy Manual sections 5.1, 5.4 and 12. The District pays each billed
+# child's rate less the fee. The provider absorbs a higher price and keeps the
+# payment for a lower one, so the family owes only the fee. A pupil's daily rate
+# is $36.74 full time and $18.37 part time. For 120 full-time days that's
+# $4,408.80. From 151 to 160 percent of the poverty guideline the daily fees are
+# $1.85 and $1.92 full time and $0.93 and $0.96 part time.
+- name: Free toddler and a pupil billed far above the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &toddler_home
+    people:
+      mother: {age: 30, person_id: 1, employment_income: 33066}
+      first: &toddler
+        age: 2
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      second: {<<: *toddler, age: 9, person_id: 3, childcare_attending_days_per_month: 8, pre_subsidy_childcare_expenses: 15918.14}
+    tax_units:
+      return: &return {members: [mother, first, second]}
+    spm_units:
+      family: {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 15918.14}
+    households:
+      home: &dc {<<: *return, state_code: DC}
+  output:
+    # 96 x $36.74 = $3,527.04. The center absorbs $15,918.14 - $3,527.04.
+    dc_child_care_subsidies: [3527.0400]
+    regular_child_care_charges_providers_absorb: [12391.1000]
+    childcare_expenses: [0.0000]
+
+- name: The same family when the plan starts in October 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *toddler_home
+  output:
+    # Through September both rates count: 9 x (10 x $98.65 + 8 x $36.74) =
+    # 9 x $1,280.42. Then 3 x $293.92. In all $12,405.54.
+    dc_child_care_subsidies: [12405.5400]
+    # 3 x ($15,918.14 / 12 - $293.92) = $3,097.775.
+    regular_child_care_charges_providers_absorb: [3097.7750]
+    # 9 x ($15,918.14 / 12 - $1,280.42) = $414.825.
+    childcare_expenses: [414.8250]
+
+- name: Free toddler and a pupil with ten days billed far above the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &dear_home
+    people:
+      mother: &mother {age: 30, person_id: 1, employment_income: 30000}
+      first: *toddler
+      second: {<<: *toddler, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 16233.64}
+    tax_units:
+      return: *return
+    spm_units:
+      family: {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 16233.64}
+    households:
+      home: *dc
+  output:
+    # The center absorbs $16,233.64 - $4,408.80.
+    dc_child_care_subsidies: [4408.8000]
+    regular_child_care_charges_providers_absorb: [11824.8400]
+    childcare_expenses: [0.0000]
+
+- name: The dear place when the plan starts in October 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *dear_home
+  output:
+    # Through September both rates cover the bill. Then the center absorbs
+    # 3 x ($16,233.64 / 12 - $367.40) = $2,956.21.
+    regular_child_care_charges_providers_absorb: [2956.2100]
+    childcare_expenses: [0.0000]
+
+- name: Free pupil and a pupil billed $6,000
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pupil_home
+    people:
+      mother: *mother
+      first: &free {<<: *toddler, age: 8}
+      second: &paid {<<: *free, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 6000}
+    tax_units:
+      return: *return
+    spm_units:
+      family: &family {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: *dc
+  output: &pupil_amounts
+    # The center absorbs $6,000 - $4,408.80.
+    dc_child_care_subsidies: [4408.8000]
+    regular_child_care_charges_providers_absorb: [1591.2000]
+    childcare_expenses: [0.0000]
+    # No care costs: 9 x $247 + 3 x $273 = $3,042.
+    snap: [3042]
+
+- name: The billed pupil comes first and the center absorbs the same amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pupil_home
+    people: {mother: *mother, first: *paid, second: *free}
+  output: *pupil_amounts
+
+- name: A baby who doesn't qualify leaves its own bill with the family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *mother
+      first: &pupil
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      second: {<<: *pupil, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 6000}
+      baby: {<<: *pupil, age: 1, person_id: 4, parent_2_id: 5, pre_subsidy_childcare_expenses: 3000}
+      partner: {age: 32, person_id: 5}
+    tax_units:
+      return: {members: [mother, first, second, baby]}
+      separate: {members: [partner]}
+    spm_units:
+      family: {members: [mother, first, second, baby, partner], spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households:
+      home: {members: [mother, first, second, baby, partner], state_code: DC}
+  output:
+    # $9,000 - $4,408.80 - ($6,000 - $4,408.80) = the baby's $3,000.
+    dc_child_care_subsidies: [4408.8000]
+    regular_child_care_charges_providers_absorb: [1591.2000]
+    childcare_expenses: [3000.0000]
+
+- name: One fee and a bill of twice the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &fee_home
+    people:
+      mother: &payer {<<: *mother, employment_income: 42000}
+      first: *free
+      second: &double {<<: *paid, pre_subsidy_childcare_expenses: 8817.60}
+    tax_units:
+      return: *return
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 8817.60}
+    households:
+      home: *dc
+  output:
+    # The fee is 120 x $1.85 = $222. The District pays $4,408.80 - $222 and
+    # the center absorbs $8,817.60 - $4,408.80.
+    dc_child_care_subsidies: [4186.8000]
+    regular_child_care_charges_providers_absorb: [4408.8000]
+    childcare_expenses: [222.0000]
+
+- name: One fee and a bill one dollar above the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: *payer
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 4409.80}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4409.80}
+  output:
+    # $4,409.80 - $4,186.80 - $1 = $222.
+    dc_child_care_subsidies: [4186.8000]
+    regular_child_care_charges_providers_absorb: [1.0000]
+    child_care_subsidies_above_provider_bills: [0.0000]
+    childcare_expenses: [222.0000]
+
+- name: One fee and a bill at the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: *payer
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 4408.80}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+  output:
+    # $4,408.80 - $4,186.80 = $222.
+    dc_child_care_subsidies: [4186.8000]
+    regular_child_care_charges_providers_absorb: [0.0000]
+    child_care_subsidies_above_provider_bills: [0.0000]
+    childcare_expenses: [222.0000]
+
+- name: One fee and a bill one dollar below the rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: *payer
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 4407.80}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 4407.80}
+  output:
+    # The District still pays $4,408.80 - $222. The center keeps the extra $1,
+    # and $4,407.80 - ($4,186.80 - $1) = $222.
+    dc_child_care_subsidies: [4186.8000]
+    regular_child_care_charges_providers_absorb: [0.0000]
+    child_care_subsidies_above_provider_bills: [1.0000]
+    childcare_expenses: [222.0000]
+
+- name: A bill below the fee leaves the family only the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: *payer
+      first: *free
+      second: {<<: *paid, pre_subsidy_childcare_expenses: 100}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 100}
+  output:
+    # The payment of $4,408.80 - $222 covers none of a $100 bill under the $222 fee.
+    dc_child_care_subsidies: [4186.8000]
+    child_care_subsidies_above_provider_bills: [4186.8000]
+    childcare_expenses: [100.0000]
+
+- name: After-school care costs one part-time fee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: {<<: *mother, employment_income: 41280}
+      first: &after_school {<<: *free, childcare_attending_days_per_month: 15, dc_ccsp_schedule_type: PART_TIME_TRADITIONAL}
+      second: {<<: *after_school, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 3480}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 3480}
+  output:
+    # 180 x $18.37 = $3,306.60, less 180 x $0.93 = $167.40.
+    dc_child_care_subsidies: [3139.2000]
+    # $3,480 - $3,306.60.
+    regular_child_care_charges_providers_absorb: [173.4000]
+    childcare_expenses: [167.4000]
+
+- name: Two pupils billed below the rate beside a free preschooler
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &three_children
+    people:
+      mother: {<<: *mother, employment_income: 50000}
+      preschooler: {<<: *toddler, age: 3, person_id: 4, childcare_attending_days_per_month: 2}
+      younger: {<<: *free, pre_subsidy_childcare_expenses: 4000}
+      older: {<<: *paid, pre_subsidy_childcare_expenses: 4000}
+    tax_units:
+      return: &four {members: [mother, preschooler, younger, older]}
+    spm_units:
+      family: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 8000}
+    households:
+      home: {<<: *four, state_code: DC}
+  output:
+    # 2 x $4,408.80 = $8,817.60, less 120 x ($1.85 + $1.92) = $452.40.
+    dc_child_care_subsidies: [8365.2000]
+    # The centers keep $8,817.60 - $8,000. The family gets $8,000 - $452.40.
+    child_care_subsidies_above_provider_bills: [817.6000]
+    household_child_care_subsidies: [7547.6000]
+    childcare_expenses: [452.4000]
+
+- name: The three children when the plan starts in October 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *three_children
+  output:
+    # Through September the preschooler takes the first fee: 2 x $1.85 + 10 x
+    # $1.92 = $22.90 a month. From October $50,000 is above $49,920, the top of
+    # the scale's 151-160% row for four: 10 x ($1.97 + $2.04) = $40.10 a month.
+    # 9 x ($8,000 / 12 - $22.90) + 3 x ($8,817.60 / 12 - $40.10).
+    dc_child_care_subsidies: [7878.0000]
+    # 9 x $22.90 + 3 x $40.10 = $326.40.
+    childcare_expenses: [326.4000]
+
+- name: Repealing the subsidy leaves the family its whole bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three_children
+    gov.abolitions.dc_child_care_subsidies: true
+  output:
+    # $8,000 - $0.
+    child_care_subsidies_above_provider_bills: [0.0000]
+    childcare_expenses: [8000.0000]
+
+- name: Entered monthly payments don't show what the center keeps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *fee_home
+    people:
+      mother: *payer
+      first: *free
+      second: &cheap {<<: *paid, pre_subsidy_childcare_expenses: 4000}
+    spm_units:
+      family:
+        <<: *return
+        spm_unit_pre_subsidy_childcare_expenses: 4000
+        dc_ccsp:
+          2026-01: 400
+          2026-02: 400
+          2026-03: 400
+          2026-04: 400
+          2026-05: 400
+          2026-06: 400
+          2026-07: 400
+          2026-08: 400
+          2026-09: 400
+          2026-10: 400
+          2026-11: 400
+          2026-12: 400
+  output:
+    # 12 x $400 = $4,800 covers the whole $4,000.
+    child_care_subsidies_above_provider_bills: [0.0000]
+    childcare_expenses: [0.0000]
+
+- name: Three families keep their own payments and costs together
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m1: *payer
+      a1: *free
+      b1: *double
+      m2: *payer
+      a2: *free
+      b2: *cheap
+      m3: *payer
+      a3: &half {<<: *free, pre_subsidy_childcare_expenses: 3000}
+      b3: &half2 {<<: *paid, pre_subsidy_childcare_expenses: 3000}
+    tax_units:
+      t1: &t1 {members: [m1, a1, b1]}
+      t2: &t2 {members: [m2, a2, b2]}
+      t3: &t3 {members: [m3, a3, b3]}
+    spm_units:
+      f1: &f1 {<<: *t1, spm_unit_pre_subsidy_childcare_expenses: 8817.60}
+      f2: &f2 {<<: *t2, spm_unit_pre_subsidy_childcare_expenses: 4000}
+      f3: &f3 {<<: *t3, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      h1: &h1 {<<: *t1, state_code: DC}
+      h2: &h2 {<<: *t2, state_code: DC}
+      h3: &h3 {<<: *t3, state_code: DC}
+  output:
+    # A free place: $4,408.80 - $222 at either price. Two paid places: the
+    # $6,000 bill less 120 x ($1.85 + $1.92) = $452.40.
+    dc_child_care_subsidies: [4186.8000, 4186.8000, 5547.6000]
+    # $4,408.80 - $4,000 for the second family alone.
+    child_care_subsidies_above_provider_bills: [0.0000, 408.8000, 0.0000]
+    childcare_expenses: [222.0000, 222.0000, 452.4000]
+
+- name: The same three families in reverse order keep their amounts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m3: *payer
+      a3: *half
+      b3: *half2
+      m2: *payer
+      a2: *free
+      b2: *cheap
+      m1: *payer
+      a1: *free
+      b1: *double
+    tax_units: {t3: *t3, t2: *t2, t1: *t1}
+    spm_units: {f3: *f3, f2: *f2, f1: *f1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # As above, from the last family to the first.
+    dc_child_care_subsidies: [5547.6000, 4186.8000, 4186.8000]
+    child_care_subsidies_above_provider_bills: [0.0000, 408.8000, 0.0000]
+    childcare_expenses: [452.4000, 222.0000, 222.0000]
+
+- name: A family with only a total keeps its payment beside a free place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m2: *payer
+      a2: *free
+      b2: *cheap
+      m4: *payer
+      a4: &blank
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+      b4: {<<: *blank, age: 9, person_id: 3}
+    tax_units:
+      t2: *t2
+      t4: &t4 {members: [m4, a4, b4]}
+    spm_units:
+      f2: *f2
+      f4: {<<: *t4, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      h2: *h2
+      h4: {<<: *t4, state_code: DC}
+  output:
+    # $4,408.80 - $222. No confirmed free place: $6,000 - $452.40.
+    dc_child_care_subsidies: [4186.8000, 5547.6000]
+    # $4,408.80 - $4,000 for the first family alone.
+    child_care_subsidies_above_provider_bills: [408.8000, 0.0000]
+
+- name: A pupil of 15 takes half of one bill by an entered share
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m5: &sharing_parent {age: 35, person_id: 1, employment_income: 30000}
+      a5: &pupil_who_shares {<<: *blank, shares_childcare_bill: true}
+      b5: &teenager_who_shares {<<: *pupil_who_shares, age: 15, person_id: 3}
+    tax_units:
+      t5: &t5 {members: [m5, a5, b5]}
+    spm_units:
+      f5: &f5 {<<: *t5, spm_unit_pre_subsidy_childcare_expenses: 8817.60}
+    households:
+      h5: &h5 {<<: *t5, state_code: DC}
+  output:
+    # $8,817.60 / 2 is the pupil's and equals the rate, 120 x $36.74. The
+    # other half pays for the teenager, whom the program doesn't cover.
+    dc_ccsp: [4408.8000]
+    regular_child_care_charges_providers_absorb: [0.0000]
+    childcare_expenses: [4408.8000]
+
+- name: The family with entered shares before a family with a free place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m5: *sharing_parent
+      a5: *pupil_who_shares
+      b5: *teenager_who_shares
+      m6: *mother
+      a6: *free
+      b6: *paid
+    tax_units:
+      t5: *t5
+      t6: &t6 {members: [m6, a6, b6]}
+    spm_units:
+      f5: *f5
+      f6: &f6 {<<: *t6, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      h5: *h5
+      h6: &h6 {<<: *t6, state_code: DC}
+  output:
+    # The second center absorbs $6,000 - $4,408.80.
+    dc_child_care_subsidies: [4408.8000, 4408.8000]
+    regular_child_care_charges_providers_absorb: [0.0000, 1591.2000]
+
+- name: The family with entered shares after a family with a free place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m6: *mother
+      a6: *free
+      b6: *paid
+      m5: *sharing_parent
+      a5: *pupil_who_shares
+      b5: *teenager_who_shares
+    tax_units: {t6: *t6, t5: *t5}
+    spm_units: {f6: *f6, f5: *f5}
+    households: {h6: *h6, h5: *h5}
+  output:
+    dc_child_care_subsidies: [4408.8000, 4408.8000]
+    regular_child_care_charges_providers_absorb: [1591.2000, 0.0000]

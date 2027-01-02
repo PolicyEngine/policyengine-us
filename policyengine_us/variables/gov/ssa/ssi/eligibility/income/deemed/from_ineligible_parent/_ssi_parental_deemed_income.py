@@ -14,8 +14,11 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_blind_or_disabled_working_student_exclusion_monthly import (
     ssi_budget_earned_in_month,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._deeming_parents import (
+    _deeming_parents,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
-    _spouse_filing_elsewhere,
+    _deeming_ended,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -166,26 +169,42 @@ def ssi_parental_deemed_income(
     # 416.1160(d): a parent's spouse who lives with the child is an ineligible
     # parent too, so a deeming spouse who files in another tax unit joins the
     # pool.
-    spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
-        person, period, ineligible_parent
+    ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance, left = (
+        _deeming_parents(
+            person,
+            period,
+            parameters,
+            ineligible_parent,
+            eligible_child,
+            parental_allowance,
+        )
+    )
+    eligible_child = eligible_child & ~_deeming_ended(
+        person, period, spouse_files_elsewhere
     )
 
     def _earned_for(month):
         if earned_income is None:
             # SI 00820.210 B.2.c takes a parent's excess business loss off
             # the earnings of the spouse in the home.
-            return ssi_budget_earned_in_month(person, month)
+            return ssi_budget_earned_in_month(
+                person, month, parent_wages=person("ssi_parent_monthly_wages", month)
+            )
         if callable(earned_income):
             return earned_income(month)
         return earned_income
 
     def _student_earned_for(month):
+        earned = _earned_for(month)
         if earned_income is None:
-            return min_(
-                person("ssi_student_earned_income", month),
-                max_(0, _earned_for(month)),
-            )
-        return ssi_student_earnings(person, month, parameters, _earned_for(month))
+            usual = min_(person("ssi_student_earned_income", month), max_(0, earned))
+            entered = person("ssi_parent_monthly_wages", month) >= 0
+            if not np.any(entered):
+                return usual
+        counted = ssi_student_earnings(person, month, parameters, earned)
+        if earned_income is None:
+            return where(entered, counted, usual)
+        return counted
 
     earned = _earned_for(period)
     if unearned is None:
@@ -242,7 +261,7 @@ def ssi_parental_deemed_income(
     # The allocation total already reaches the children of a parent's spouse
     # who files in another tax unit, so it takes no spouse-unit addition.
     child_allocations = eligible_child * ssi_parental_child_allocation_total(
-        person, period, eligible_child, allocations
+        person, period, eligible_child, allocations, left
     )
     parental_allocations = eligible_child * parental_allowance
 

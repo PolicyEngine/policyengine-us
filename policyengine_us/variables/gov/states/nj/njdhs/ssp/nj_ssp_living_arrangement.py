@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import 
     in_medicaid_facility,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _co_resident_spouse_index,
     _ssi_couple_total,
     _ssi_spouse_index,
 )
@@ -70,6 +71,16 @@ class nj_ssp_living_arrangement(Variable):
                 person("is_ssi_ineligible_spouse", period.this_year).astype(int),
             )
             > 0
+        )
+        # SSI counts no ineligible spouse without a residence, but "A transient
+        # recipient who co-exists only with an ineligible spouse also qualifies
+        # as OS code C" (SI 01415.058 J.1).
+        spouse = _co_resident_spouse_index(person, period.this_year)
+        abd = person("is_ssi_aged_blind_disabled", period.this_year)
+        ineligible_spouse = ineligible_spouse | (
+            person.household("is_homeless", period.this_year)
+            & (spouse >= 0)
+            & (abd != abd[np.maximum(spouse, 0)])
         )
         no_others = person.household.nb_persons() == 2
         return select(

@@ -155,6 +155,27 @@
     # 5 * 10.1 = 50.5 hours > 50 = extended care
     vt_ccfap_care_schedule: [EXTENDED_CARE]
 
+- name: Weekly hours a hair above the part-time and full-time limits
+  period: 2026-01
+  input:
+    people:
+      above_25:
+        childcare_hours_per_week: 25.00005
+      above_50:
+        childcare_hours_per_week: 50.00005
+      at_25_by_days:
+        childcare_hours_per_week: 0
+        childcare_days_per_week: 3
+        childcare_hours_per_day: 8.3333333
+    households:
+      home:
+        members: [above_25, above_50, at_25_by_days]
+        state_code: VT
+  output:
+    # CCFAP I B 3: part time is up to 25 hours and extended care is over 50. Three days
+    # of 8 hours and 20 minutes are 25 hours.
+    vt_ccfap_care_schedule: [FULL_TIME, EXTENDED_CARE, PART_TIME]
+
 - name: Mixed schedules in two households at the part-time and extended care limits
   period: 2026-01
   input:

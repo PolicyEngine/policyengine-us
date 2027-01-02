@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import 
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
@@ -79,6 +80,17 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     out_of_home_care = (
         person("in_out_of_home_care_facility", period.this_year) & ~private_facility
     )
+    # POMS SI SF01415.120 B.4 excludes an SSI recipient living with an
+    # ineligible spouse from code B. A CAPI recipient's spouse can qualify
+    # for CAPI despite failing SSI's noncitizen test.
+    if np.any(out_of_home_care):
+        spouse = _ssi_spouse_index(person, period)
+        safe_spouse = np.maximum(spouse, 0)
+        eligible = person("is_ssi_eligible", period)
+        ineligible_spouse_at_home = (
+            (spouse >= 0) & ~eligible[safe_spouse] & ~medical_facility[safe_spouse]
+        )
+        out_of_home_care = out_of_home_care & ~(eligible & ineligible_spouse_at_home)
 
     community_individual = max_(
         blind * p.blind.single,

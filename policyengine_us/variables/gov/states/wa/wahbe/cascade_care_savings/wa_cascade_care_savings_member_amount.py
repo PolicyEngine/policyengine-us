@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.marketplace_share_of_year_outside_family_medicaid import (
     part_year_family_medicaid,
 )
+from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_credit_barred_by_status import (
+    reported_nonbuyer,
+)
 from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_member_eligible import (
     ruled_out_by_plan,
 )
@@ -79,7 +82,13 @@ class wa_cascade_care_savings_member_amount(Variable):
         ) | person("is_asylum_applicant_without_lawful_presence", period)
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
-        group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
+        group_3 = (
+            undocumented
+            & ~apple_health_expansion
+            & ~apple_health_kids
+            & ~group_1
+            & ~reported_nonbuyer(person, period, parameters)
+        )
         # Group 2: QHP-eligible enrollees outside the federal tax family, who
         # have no federal subsidy (see wa_cascade_care_savings_member_eligible).
         # Count eligible enrollees before the household cap, including a

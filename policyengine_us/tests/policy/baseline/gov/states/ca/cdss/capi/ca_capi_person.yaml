@@ -1033,3 +1033,272 @@
       second_child:
         ssi_unearned_income_deemed_from_ineligible_parent_monthly: 0
         ca_capi_person: 618.27
+
+- name: California-only medical placement counts the other spouse's individual shelter support.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident: &resident
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      home: &home
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      resident2: *resident
+      cash: {<<: *home, social_security: 6_000}
+      resident3: *resident
+      actual: {<<: *home, ssi_shelter_support_value: 100}
+      resident4: *resident
+      both: {<<: *home, social_security: 6_000, ssi_shelter_support_value: 100}
+      resident5: *resident
+      above: {<<: *home, ssi_shelter_support_value: 400}
+      resident6: *resident
+      none: {<<: *home, ssi_receives_outside_shelter_support: false}
+      supported: {<<: *resident, ssi_receives_outside_shelter_support: true}
+      other: {<<: *home, ssi_receives_outside_shelter_support: false}
+    marital_units:
+      one: {members: [resident, home]}
+      two: {members: [resident2, cash]}
+      three: {members: [resident3, actual]}
+      four: {members: [resident4, both]}
+      five: {members: [resident5, above]}
+      six: {members: [resident6, none]}
+      seven: {members: [supported, other]}
+    households:
+      one: {members: [resident, home], state_code: CA}
+      two: {members: [resident2, cash], state_code: CA}
+      three: {members: [resident3, actual], state_code: CA}
+      four: {members: [resident4, both], state_code: CA}
+      five: {members: [resident5, above], state_code: CA}
+      six: {members: [resident6, none], state_code: CA}
+      seven: {members: [supported, other], state_code: CA}
+  output:
+    # Each resident gets 30 + 32. At home, subtract cash plus support
+    # less the 20 exclusion from 1,233.94. The cap is 994 / 3 + 20 =
+    # 351.33, leaving 902.61 or 402.61 with 500 cash. Actual support of
+    # 100 leaves 1,153.94 or 653.94. Resident-only support does not count.
+    ca_capi_person: [62, 902.61, 62, 402.61, 62, 1_153.94, 62, 653.94, 62, 902.61, 62, 1_233.94, 62, 1_233.94]
+
+- name: A separated CAPI spouse's rebuttal belongs to the selected income month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      patient:
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      partner:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_receives_outside_shelter_support:
+          2026-01: true
+          2026-02: false
+        ssi_shelter_support_value:
+          2026-01: 100
+          2026-02: 0
+    marital_units:
+      couple: {members: [patient, partner]}
+    households:
+      household: {members: [patient, partner], state_code: CA}
+  output:
+    # March counts January's 100 - 20, April counts no February support.
+    ca_capi_person:
+      2026-03: [62, 1_153.94]
+      2026-04: [62, 1_233.94]
+
+- name: A separated CAPI spouse's entered yearly support total counts for that spouse alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      facility1: &facility
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      blank_before: &helped
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      facility2: *facility
+      total: {<<: *helped, ssi_in_kind_support_and_maintenance: 1_200}
+      facility3: *facility
+      blank_after: *helped
+      facility4: *facility
+      total_only: {<<: *helped, ssi_receives_outside_shelter_support: false, ssi_in_kind_support_and_maintenance: 1_200}
+      facility5: *facility
+      at_exclusion: {<<: *helped, ssi_in_kind_support_and_maintenance: 240}
+      facility6: *facility
+      above_exclusion: {<<: *helped, ssi_in_kind_support_and_maintenance: 252}
+      facility7: *facility
+      zero: {<<: *helped, ssi_in_kind_support_and_maintenance: 0}
+      supported_patient: {<<: *facility, ssi_in_kind_support_and_maintenance: 1_200}
+      unhelped: {<<: *helped, ssi_receives_outside_shelter_support: false}
+    marital_units:
+      one: {members: [facility1, blank_before]}
+      two: {members: [facility2, total]}
+      three: {members: [facility3, blank_after]}
+      four: {members: [facility4, total_only]}
+      five: {members: [facility5, at_exclusion]}
+      six: {members: [facility6, above_exclusion]}
+      seven: {members: [facility7, zero]}
+      eight: {members: [supported_patient, unhelped]}
+    households:
+      one: {members: [facility1, blank_before], state_code: CA}
+      two: {members: [facility2, total], state_code: CA}
+      three: {members: [facility3, blank_after], state_code: CA}
+      four: {members: [facility4, total_only], state_code: CA}
+      five: {members: [facility5, at_exclusion], state_code: CA}
+      six: {members: [facility6, above_exclusion], state_code: CA}
+      seven: {members: [facility7, zero], state_code: CA}
+      eight: {members: [supported_patient, unhelped], state_code: CA}
+  output:
+    # 20 CFR 416.1140(a)(2), (b)(2): a value shown to be lower replaces the
+    # presumed one. Each patient gets 12 x (30 + 32) = 744. At home:
+    # blank, 12 x (1,233.94 - 994 / 3) = 12 x 902.6067 = 10,831.28, on
+    # either side of the couple that entered a total;
+    # 1,200 a year, 12 x (1,233.94 - (100 - 20)) = 12 x 1,153.94 = 13,847.28;
+    # 240 a year is the 20 exclusion, 12 x 1,233.94 = 14,807.28;
+    # 252 a year, 12 x (1,233.94 - (21 - 20)) = 12 x 1,232.94 = 14,795.28;
+    # an entered zero and the patient's own total leave 14,807.28.
+    ca_capi_person: [744, 10_831.28, 744, 13_847.28, 744, 10_831.28, 744, 13_847.28, 744, 14_807.28, 744, 14_795.28, 744, 14_807.28, 744, 14_807.28]
+
+- name: A separated CAPI spouse's entered monthly support counts in that month before the yearly total.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      patient1: &patient
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      blank: &at_home
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      patient2: *patient
+      monthly: {<<: *at_home, ssi_in_kind_support_and_maintenance_monthly: {2026-01: 100, 2026-02: 0}}
+      patient3: *patient
+      both: {<<: *at_home, ssi_in_kind_support_and_maintenance: 1_200, ssi_in_kind_support_and_maintenance_monthly: {2026-01: 200}}
+    marital_units:
+      one: {members: [patient1, blank]}
+      two: {members: [patient2, monthly]}
+      three: {members: [patient3, both]}
+    households:
+      one: {members: [patient1, blank], state_code: CA}
+      two: {members: [patient2, monthly], state_code: CA}
+      three: {members: [patient3, both], state_code: CA}
+  output:
+    # The first spouse enters nothing: 1,233.94 - 994 / 3 = 902.6067. The
+    # second enters 100, 1,233.94 - 80 = 1,153.94, then zero, 1,233.94, then
+    # nothing. The third enters 200 for January, 1,233.94 - 180 = 1,053.94,
+    # and 1,200 for the year, 1,153.94 in the other months.
+    ca_capi_person:
+      2026-01: [62, 902.6067, 62, 1_153.94, 62, 1_053.94]
+      2026-02: [62, 902.6067, 62, 1_233.94, 62, 1_153.94]
+      2026-03: [62, 902.6067, 62, 902.6067, 62, 1_153.94]
+
+- name: A separated CAPI spouse's entered yearly support total counts up to one person's presumed value.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      care1: &care
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      blank_first: &sheltered
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      care2: *care
+      below: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_204}
+      care3: *care
+      at_limit: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_216}
+      care4: *care
+      above: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_228}
+      care5: *care
+      far_above: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 9_600}
+      care6: *care
+      with_cash: {<<: *sheltered, social_security: 6_000, ssi_in_kind_support_and_maintenance: 9_600}
+      care7: *care
+      blank_last: *sheltered
+    marital_units:
+      one: {members: [care1, blank_first]}
+      two: {members: [care2, below]}
+      three: {members: [care3, at_limit]}
+      four: {members: [care4, above]}
+      five: {members: [care5, far_above]}
+      six: {members: [care6, with_cash]}
+      seven: {members: [care7, blank_last]}
+    households:
+      one: {members: [care1, blank_first], state_code: CA}
+      two: {members: [care2, below], state_code: CA}
+      three: {members: [care3, at_limit], state_code: CA}
+      four: {members: [care4, above], state_code: CA}
+      five: {members: [care5, far_above], state_code: CA}
+      six: {members: [care6, with_cash], state_code: CA}
+      seven: {members: [care7, blank_last], state_code: CA}
+  output:
+    # 20 CFR 416.1140(b)(1) and 416.1147(d)(1): the most that counts is one
+    # person's presumed value, 994 / 3 + 20 = 351.3333 a month, 4,216 a year.
+    # SSA publishes 351.33, four cents a year less.
+    # Without support the spouse at home gets 12 x 1,233.94 = 14,807.28.
+    # Blank, 14,807.28 - (4,216 - 240) = 10,831.28, before and after the others;
+    # 4,204 a year, 14,807.28 - (4,204 - 240) = 10,843.28;
+    # 4,216, 4,228 and 9,600 all count as 4,216, so 10,831.28;
+    # 6,000 of Social Security with 9,600, 14,807.28 - (6,000 + 4,216 - 240) = 4,831.28.
+    ca_capi_person: [744, 10_831.28, 744, 10_843.28, 744, 10_831.28, 744, 10_831.28, 744, 10_831.28, 744, 4_831.28, 744, 10_831.28]
+
+- name: A separated CAPI spouse's entered monthly support counts up to one person's presumed value.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      inpatient1: &inpatient
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      by_month:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+        ssi_in_kind_support_and_maintenance: 1_200
+        ssi_in_kind_support_and_maintenance_monthly: {2026-01: 800, 2026-02: 351, 2026-03: 352}
+      inpatient2: *inpatient
+      blank:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      one: {members: [inpatient1, by_month]}
+      two: {members: [inpatient2, blank]}
+    households:
+      one: {members: [inpatient1, by_month], state_code: CA}
+      two: {members: [inpatient2, blank], state_code: CA}
+  output:
+    # At most 351.3333 a month counts: 1,233.94 - 331.3333 = 902.6067 with 800
+    # in January and 352 in March. February's 351 leaves 1,233.94 - 331 = 902.94.
+    # April takes the year's 1,200: 1,233.94 - 80 = 1,153.94.
+    ca_capi_person:
+      2026-01: [62, 902.6067, 62, 902.6067]
+      2026-02: [62, 902.94, 62, 902.6067]
+      2026-03: [62, 902.6067, 62, 902.6067]
+      2026-04: [62, 1_153.94, 62, 902.6067]
