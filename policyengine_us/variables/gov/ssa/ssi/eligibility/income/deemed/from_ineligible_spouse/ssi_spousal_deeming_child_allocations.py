@@ -124,6 +124,7 @@ def ssi_spousal_child_allocation_total(
             )
         covers_children = (candidates > 0) & (remaining >= candidates)
         unresolved = np.zeros(person.count, dtype=int)
+        candidate_cents = []
         common_cents = np.zeros(person.count)
         equal = np.ones(person.count, dtype=bool)
         annual_cents = np.rint(allocation.astype(np.float64) * MONTHS_IN_YEAR * 100)
@@ -155,15 +156,14 @@ def ssi_spousal_child_allocation_total(
                 & (child != own_index)
                 & (child != spouse)
                 & children[safe]
-                & (related | related[safe_spouse])
                 & ~named
                 & ~named_spouse
             )
-            sibling = possible & (covers_children | covers_children[safe_spouse])
-            unknown = possible & ~sibling
-            equal &= ~unknown | (unresolved == 0) | (common_cents == annual_cents[safe])
-            common_cents = where(unknown, annual_cents[safe], common_cents)
-            unresolved += unknown
+            sibling = (
+                possible
+                & (related | related[safe_spouse])
+                & (covers_children | covers_children[safe_spouse])
+            )
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
@@ -174,25 +174,34 @@ def ssi_spousal_child_allocation_total(
             & where(linked_child[safe], named | named_spouse | sibling, presumed)
         )
         total += where(counts, allocation[safe], 0)
+        if not include_siblings:
+            # A minor without a sibling link can also fill the reported
+            # count. Never allocate again for a child already counted.
+            unknown = possible & ~counts
+            equal &= ~unknown | (unresolved == 0) | (common_cents == annual_cents[safe])
+            common_cents = where(unknown, annual_cents[safe], common_cents)
+            unresolved += unknown
+            candidate_cents.append(where(unknown, annual_cents[safe], np.inf))
     if not include_siblings:
-        # A partial count fixes the total only if every candidate is an
-        # unresolved sibling with the same allocation.
+        # With one partial count, equal allocations fix the total directly.
         partial = (
-            (remaining > 0)
-            & (remaining < candidates)
-            & (candidates == unresolved)
-            & equal
+            (remaining > 0) & (remaining < candidates) & (candidates == unresolved)
         )
-        count = where(partial & (remaining[safe_spouse] <= 0), remaining, 0)
+        single = partial & (remaining[safe_spouse] <= 0)
+        count = where(single & equal, remaining, 0)
         distinct = count + count[safe_spouse]
-        # With two partial counts the larger is guaranteed even if every
-        # child of the other parent is shared. Use it only when additional
-        # children could not change the deduction from the spouse's income.
+        deduction = distinct * common_cents
+        # The larger count is guaranteed even if every child of the other
+        # parent is shared. Sum that many smallest allocations per family.
         overlap = partial & partial[safe_spouse]
-        if available_annual_income is not None and np.any(overlap):
+        uncertain = overlap | ((single | single[safe_spouse]) & ~equal)
+        if available_annual_income is not None and np.any(uncertain):
             minimum = np.maximum(remaining, remaining[safe_spouse])
+            guaranteed = np.zeros(person.count)
+            for rank, cents in enumerate(np.sort(candidate_cents, axis=0)):
+                guaranteed += where(uncertain & (rank < minimum), cents, 0)
             income_cents = np.rint(available_annual_income()[safe_spouse] * 100)
-            covered = minimum * common_cents >= income_cents
-            distinct = where(overlap & covered, minimum, distinct)
-        total += distinct * common_cents / (100 * MONTHS_IN_YEAR)
+            covered = guaranteed + np.rint(total * MONTHS_IN_YEAR * 100) >= income_cents
+            deduction = where(uncertain & covered, guaranteed, deduction)
+        total += deduction / (100 * MONTHS_IN_YEAR)
     return total

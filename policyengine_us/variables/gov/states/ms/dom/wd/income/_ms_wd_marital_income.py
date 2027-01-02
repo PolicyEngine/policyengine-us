@@ -27,6 +27,17 @@ def _annual_income(person, period, gross_variable, sources):
     return np.sum(amounts, axis=0)
 
 
+def ms_wd_annual_support(person, period):
+    # Chapter 400, page 48 excludes only court-ordered support.
+    child_support = person("child_support_expense", period.this_year).astype(np.float64)
+    alimony = where(
+        person("alimony_is_court_ordered", period.this_year),
+        person("alimony_expense", period.this_year).astype(np.float64),
+        0,
+    )
+    return max_(child_support + alimony, 0)
+
+
 def ms_wd_marital_income(person, period, annual_sources=None):
     """Return the marital unit's gross unearned and earned income.
 
@@ -76,13 +87,7 @@ def ms_wd_marital_income(person, period, annual_sources=None):
         "ms_wd_work_eligible", period
     )
     ineligible_spouse = has_spouse & ~can_join_couple
-    child_support = person("child_support_expense", period.this_year).astype(np.float64)
-    alimony = where(
-        person("alimony_is_court_ordered", period.this_year),
-        person("alimony_expense", period.this_year).astype(np.float64),
-        0,
-    )
-    support = max_(child_support + alimony, 0) / MONTHS_IN_YEAR
+    support = ms_wd_annual_support(person, period) / MONTHS_IN_YEAR
     allocation = person.marital_unit.sum(
         where(
             can_join_couple,

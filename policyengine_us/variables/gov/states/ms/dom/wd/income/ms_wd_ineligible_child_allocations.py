@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 from policyengine_us.variables.gov.states.ms.dom.wd.income._ms_wd_marital_income import (
     _annual_income,
+    ms_wd_annual_support,
 )
 
 
@@ -30,7 +31,8 @@ class ms_wd_ineligible_child_allocations(Variable):
             earned = _annual_income(
                 person, period, "ms_wd_gross_earned_income", sources.earned
             )
-            return max_(unearned, 0) + max_(earned, 0)
+            gross = max_(unearned, 0) + max_(earned, 0)
+            return max_(gross - ms_wd_annual_support(person, period), 0)
 
         return ssi_spousal_child_allocation_total(
             person,
