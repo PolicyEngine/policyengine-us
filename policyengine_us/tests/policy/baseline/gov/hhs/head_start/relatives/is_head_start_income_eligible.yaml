@@ -340,3 +340,276 @@
       unit: {<<: *unit, head_start_gross_income: 25_000.01}
   # $25,000 + $0.01 <= $27,320 qualifies for the Ohio place above.
   output: *one_place
+
+- name: Relative repair - two income sources do not imply an entered total
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *earner, employment_income: 22_018.42}
+      child: {<<: *sibling, age: 3}
+      applicant: {<<: *adult, is_pregnant: false, employment_income: 150_746.05, self_employment_income: 4_747.01}
+  output:
+    # $150,746.05 + $4,747.01 > $15,960. The remaining $22,018.42 > $21,640.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+# Ohio annual places from funding, CPI and enrollment:
+# $308,591,400 * 328.4 / 304.7 / 21,315 = $15,603.7569
+# $120,657,354 * 328.4 / 304.7 / 6,081 = $21,385.0115
+- name: Relative repair - husband on a second return leaves with the daughter
+  period: 2026
+  input: &split
+    <<: *married
+    people: &split_people
+      parent: &worker {<<: *earner, employment_income: 24_000}
+      child: &young {<<: *sibling, age: 3}
+      applicant: &daughter {<<: *adult, age: 20, employment_income: 39_000, is_pregnant: false}
+      spouse: &low {age: 21, person_id: 4, employment_income: 1_000}
+    spm_units:
+      unit: &four {<<: *married_unit, head_start_applies_housing_cost_adjustment: false}
+  output:
+    # $39,000 > $15,960. Removing both spouses leaves $24,000 > $21,640.
+    is_outside_head_start_family: [false, false, true, true]
+    head_start_gross_income: 24_000.0000
+    head_start: &zero_four [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - husband pays rent outside the family
+  period: 2026
+  input:
+    <<: *married
+    people:
+      parent: {<<: *worker, employment_income: 28_000}
+      child: *young
+      applicant: {<<: *daughter, is_pregnant: true, employment_income: 50_000}
+      spouse: {<<: *low, employment_income: 4_000, rent: 18_500}
+  output:
+    # No inside rent. $28,000 and $54,000 - ($18,500 - $16,200) both exceed $21,640.
+    head_start_housing_cost: 0.0000
+    head_start_countable_income: 28_000.0000
+    head_start: *zero_four
+    early_head_start: *zero_four
+
+- name: Relative repair - grandparents on two returns leave together
+  period: 2026
+  input:
+    <<: *split
+    people:
+      parent: {<<: *worker, parent_1_id: 3}
+      child: *young
+      applicant: {age: 70, person_id: 3, employment_income: 45_000}
+      spouse: {<<: *low, age: 68}
+  output:
+    # $45,000 > $15,960. $24,000 > the two-person $21,640.
+    head_start: *zero_four
+
+- name: Relative repair - pregnant wife follows the separately filing son
+  period: 2026
+  input: &son_home
+    <<: *split
+    people: &son_people
+      parent: &modest {<<: *worker, employment_income: 17_000}
+      child: *sibling
+      applicant: {<<: *daughter, age: 22, employment_income: 40_000}
+      spouse: &wife {<<: *low, is_pregnant: true}
+  output:
+    # $40,000 + $1,000 > $21,640.
+    early_head_start: *zero_four
+
+- name: Relative repair - removing a high earning husband restores a place
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *split_people
+      parent: {<<: *worker, employment_income: 16_000}
+      applicant: {<<: *daughter, employment_income: 18_500}
+      spouse: {<<: *low, employment_income: 44_000}
+  output:
+    # $18,500 > $15,960 and $16,000 <= $21,640.
+    head_start: &child_place [0.0000, 15_603.7569, 0.0000, 0.0000]
+
+- name: Relative repair - unlinked pregnant partner keeps the full test
+  period: 2026
+  input: &unlinked
+    <<: *son_home
+    people: &partner_people
+      <<: *son_people
+      spouse: {<<: *wife, employment_income: 9_000}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [applicant]}
+      fourth: {members: [spouse]}
+  output:
+    # $17,000 + $40,000 + $9,000 > $33,000.
+    early_head_start: *zero_four
+
+- name: Relative repair - unlinked applicant does not change the child's test
+  period: 2026
+  input:
+    <<: *unlinked
+    people: {<<: *partner_people, child: *young}
+  output:
+    # $26,000 <= $27,320 for the child. $66,000 > $33,000 for the applicant.
+    head_start: *child_place
+    early_head_start: *zero_four
+
+- name: Relative repair - the father's wife is linked through marriage
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      spouse: {<<: *wife, age: 40, employment_income: 0}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      daughter: {members: [applicant]}
+  output:
+    # $17,000 + $0 <= $27,320.
+    early_head_start: [0.0000, 0.0000, 0.0000, 21_385.0115]
+
+- name: Relative repair - grandfather's unassigned mortgage
+  period: 2026
+  input: &owner
+    <<: *home
+    people: &generations
+      parent: &buyer {<<: *worker, age: 25, parent_1_id: 3, employment_income: 24_200}
+      child: *young
+      applicant: &elder {age: 56, person_id: 3, employment_income: 48_000}
+    spm_units:
+      unit: &loan {<<: *unit, mortgage_payments: 16_000, head_start_applies_housing_cost_adjustment: true}
+  output:
+    # $24,200 > $21,640 and $72,200 > $27,320 with no excess over 30%.
+    head_start_housing_cost: 0.0000
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - interest identifies the parent as payer
+  period: 2026
+  input:
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, home_mortgage_interest: 16_000}
+  output:
+    # $24,200 - ($16,000 - $7,260) = $15,460 <= $21,640.
+    head_start_countable_income: 15_460.0000
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: Relative repair - unassigned mortgage preserves full unit eligibility
+  period: 2026
+  input:
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 22_000}
+      applicant: {<<: *elder, employment_income: 16_500}
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 30_000}
+  output:
+    # $38,500 - ($30,000 - $11,550) = $20,050 <= $27,320.
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: Relative repair - insurance without a payer preserves the pregnant applicant's place
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *worker, employment_income: 6_500}
+      child: *sibling
+      applicant: {<<: *daughter, employment_income: 18_000, is_pregnant: true}
+    spm_units:
+      unit: {<<: *unit, homeowners_insurance: 10_000, head_start_applies_housing_cost_adjustment: true}
+  output:
+    # $24,500 - ($10,000 - $7,350) = $21,850 <= $27,320.
+    early_head_start: [0.0000, 0.0000, 21_385.0115]
+
+- name: Relative repair - full statutory limit includes equality
+  period: 2026
+  input: &boundary
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 22_000}
+      applicant: {<<: *elder, employment_income: 16_500}
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_730}
+  # $38,500 * 1.30 - $22,730 = $27,320.
+  output: *one_place
+
+- name: Relative repair - full statutory limit minus one cent
+  period: 2026
+  input:
+    <<: *boundary
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_730.01}
+  # $50,050 - $22,730.01 = $27,319.99.
+  output: *one_place
+
+- name: Relative repair - full statutory limit plus one cent
+  period: 2026
+  input:
+    <<: *boundary
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_729.99}
+  output:
+    # $50,050 - $22,729.99 = $27,320.01.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - full discretionary limit excludes equality
+  period: 2026
+  input: &discretionary_home
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 30_000}
+      applicant: {<<: *elder, employment_income: 20_000}
+    spm_units:
+      unit: &optional_loan {<<: *loan, mortgage_payments: 29_484, head_start_uses_discretionary_income_limit: true}
+  output:
+    # $65,000 - $29,484 = 130% * $27,320 = $35,516. $30,000 > $28,132.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - full discretionary limit minus one cent
+  period: 2026
+  input:
+    <<: *discretionary_home
+    spm_units:
+      unit: {<<: *optional_loan, mortgage_payments: 29_484.01}
+  # $65,000 - $29,484.01 = $35,515.99.
+  output: *one_place
+
+- name: Relative repair - full discretionary limit plus one cent
+  period: 2026
+  input:
+    <<: *discretionary_home
+    spm_units:
+      unit: {<<: *optional_loan, mortgage_payments: 29_483.99}
+  output:
+    # $65,000 - $29,483.99 = $35,516.01.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - an unassigned cent affects only its own household
+  period: 2026
+  input:
+    people:
+      a: &small {<<: *worker, employment_income: 6_500}
+      b: *sibling
+      c: &expecting {<<: *daughter, employment_income: 18_000, is_pregnant: true}
+      d: *small
+      e: *sibling
+      f: *expecting
+    tax_units:
+      first: {members: [a, b]}
+      first_applicant: {members: [c]}
+      second: {members: [d, e]}
+      second_applicant: {members: [f]}
+    spm_units:
+      one: {<<: *unit, members: [a, b, c], head_start_applies_housing_cost_adjustment: true, homeowners_insurance: 0.01}
+      two: {<<: *unit, members: [d, e, f], head_start_applies_housing_cost_adjustment: true, homeowners_insurance: 0}
+    households:
+      one: {members: [a, b, c], state_code: OH}
+      two: {members: [d, e, f], state_code: OH}
+  output:
+    # Only the first keeps the $24,500 <= $27,320 test. Alone $18,000 > $15,960.
+    early_head_start: [0.0000, 0.0000, 21_385.0115, 0.0000, 0.0000, 0.0000]
