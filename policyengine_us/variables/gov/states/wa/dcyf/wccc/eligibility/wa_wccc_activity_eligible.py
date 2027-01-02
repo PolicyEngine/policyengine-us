@@ -35,9 +35,9 @@ class wa_wccc_activity_eligible(Variable):
         # WAC 110-15-0040 and RCW 43.216.814(1) qualify K-12 attendance as an
         # approved activity for teen parents. WAC 110-15-0020(2)(b) waives the
         # approved-activity requirement for parents who are medically
-        # incapacitated. We don't track approved-activity hours at the moment;
-        # treat any earnings, self-employment activity, full-time student
-        # status, K-12 attendance, or disability as meeting the activity test.
+        # incapacitated. This test does not use approved hours.
+        # wa_wccc_eligible checks wa_wccc_approved_activity_hours for
+        # claimed parents.
         is_in_k12 = person("is_in_k12_school", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = (

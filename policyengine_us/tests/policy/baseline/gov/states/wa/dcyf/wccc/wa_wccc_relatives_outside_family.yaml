@@ -476,9 +476,9 @@
   output:
     wa_child_care_subsidies: 5_040  # Keep three at $63,000. 9 × 435 + 3 × 375.
 
-# WAC 110-15-0015(1)(a), 0020(2) and 0075(2). Only the working
-# sister and her child apply. $33,000 for two gives 9 × 535 + 3 × 496
-# whether the other sister is idle or working at break-even.
+# The two sisters have separate children. The model keeps all five people
+# together at $33,000 + $24,000 = $57,000 whether the claimed sister is
+# idle or breaks even. WAC 110-15-0075(2) gives 9 × 535 + 3 × 496.
 - name: Working sister pays for care while grandmother claims the idle sister
   keywords: [wccc_family_links]
   period: 2026
@@ -516,8 +516,9 @@
     tax_units: {a: {members: &six_people [other, mother, child, sister, cousin, father]}}
     spm_units: {family: {<<: *pair, members: *six_people}}
     households: {home: {<<: *king, members: *six_people}}
-  # RCW 43.216.814(2)-(3) waives the copay and co-parent test for
-  # the student's child in care. 12 × 600.
+  # All six stay together at $33,000. RCW 43.216.814(2)-(3) waives
+  # the copay and claimed co-parent test for the student's child in care.
+  # The other sister is self-employed. 12 × $600.
   output: {wa_wccc: 7_200.0000}
 
 - name: Grandmother's own teenager has no parent link
