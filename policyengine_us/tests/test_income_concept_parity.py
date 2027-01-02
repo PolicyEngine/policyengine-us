@@ -455,6 +455,7 @@ FORMULA_READS = {
     "employment_income_behavioral_response": SHARE,
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
+    "ia_fip": f"{INCOME_TEST} and {OFFSET}",
     "ia_ssa_federal": f"{INCOME_TEST} and {RECEIPT}",
     "id_tafi": (
         "checks only whether the household entered id_tafi_grant_standard "
@@ -607,6 +608,13 @@ RULED_READS = {
     # pension is taken out of unearned income and counted in full, without the
     # general exclusion. All of it reduces the payment, so no source counts twice.
     "hi_oss": {"social_security", "ssi", "veterans_benefits"},
+    # Each family's budget puts a child's support with the child and adds back a
+    # business loss. The grant is the standard less that income.
+    "ia_fip": {
+        "child_support_received",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+    },
     "ia_ssa": {"ssi", "ssi_if_takes_up"},
     "ia_ssa_federal": {"ssi"},
     # Idaho restores a farm loss that SSI takes off other income and counts the
@@ -798,6 +806,8 @@ READS_BY_COMPUTED_NAME = {
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "hi_oss",
+    # The names are the two kinds of business income and the support entry.
+    "ia_fip",
     "ia_ssa",
     "id_aabd",
     "in_ssp_sapn",
