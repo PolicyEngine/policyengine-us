@@ -7,7 +7,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
-def capi_in_month(person, month, parameters):
+def capi_in_month(person, month, parameters, status_allowed):
     """Return CAPI, whether it was entered and whether this month can count.
 
     CAPI's yearly age test pays all year in the year of the 65th birthday. What
@@ -25,12 +25,12 @@ def capi_in_month(person, month, parameters):
         )
         amount = where(unit_entered, amount, calculated)
     aged_threshold = parameters(month).gov.ssa.ssi.eligibility.aged_threshold
-    can_receive = (
-        entered
-        | (person("age_in_month", month) >= aged_threshold)
+    aged_blind_disabled = (
+        (person("age_in_month", month) >= aged_threshold)
         | person("is_blind", month.this_year)
         | person("is_ssi_disabled", month.this_year)
     )
+    can_receive = entered | (status_allowed & aged_blind_disabled)
     return where(can_receive, amount, 0), entered, can_receive
 
 
@@ -46,8 +46,11 @@ def capi_received(person, period, parameters):
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity
+    # WIC 18938. Exclude undocumented relatives before dividing the total.
+    status = person("immigration_status", year)
+    status_allowed = status != status.possible_values.UNDOCUMENTED
     months = {
-        month: capi_in_month(person, month, parameters)
+        month: capi_in_month(person, month, parameters, status_allowed)
         for month in year.get_subperiods(MONTH)
     }
     amount, entered_now, can_receive = months[period]
@@ -79,7 +82,7 @@ def capi_received(person, period, parameters):
         )
     )
     rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
-    eligible = person("ca_capi_eligible_person", year)
+    eligible = person("ca_capi_eligible_person", year) & status_allowed
     other = ~entered & eligible
     recipients = unit.sum(other)
     balance = unit.project(rest / max_(recipients, 1))

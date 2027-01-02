@@ -53,3 +53,33 @@
     # 9-5-1.2 and .6. 1,233.94 and 500 still exceed 336. The other
     # home fails the resource test and reports no receipt, so 12 x 336.
     ca_ala_general_assistance: [0.0000, 4_032.0000]
+
+- name: Only the grown child can receive the family's CAPI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_recipient
+    <<: *family
+    people:
+      parent: &undocumented {age: 89, immigration_status: UNDOCUMENTED}
+      child: &resident
+        age: 66
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    spm_units: {family: {<<: *pair, ca_capi: 4_032}}
+  output:
+    # WIC 18938 bars the parent. Under 9-4-3.1 the child's separate
+    # grant is 12 x (336 - 4,032 / 12) = 0.
+    ca_ala_general_assistance: 0.0000
+
+- name: An undocumented parent cannot take the balance of a partial entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_recipient
+    people:
+      parent: *undocumented
+      child: {<<: *resident, ca_capi_person: {2026-01: 336}}
+  output:
+    # 9-5-1.2. January leaves 336 - 336. WIC 18938 leaves the child
+    # (4,032 - 336) / 11 = 336 in each remaining month, also no grant.
+    ca_ala_general_assistance: 0.0000
