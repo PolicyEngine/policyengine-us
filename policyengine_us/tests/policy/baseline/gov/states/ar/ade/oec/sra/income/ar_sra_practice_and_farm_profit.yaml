@@ -1111,3 +1111,16 @@
     households: *open_house
   # FSU §4.1 includes spouses. $105,000 / 12 = $8,750 > $64,459.92 / 12.
   output: *above_limit
+
+- <<: *case
+  name: SRA closing repair L, joint filers in separate marital units
+  input:
+    people: {a: *student_parent, b: *earner_b, c: *closed_c}
+    families: *open_family
+    marital_units: *open_units
+    tax_units: *open_family
+    spm_units: *open_family
+    households: *open_house
+  # FSU §4.1. The joint return still identifies the spouse. His wages
+  # of $105,000 / 12 exceed $64,459.92 / 12 even without a marital link.
+  output: *above_limit

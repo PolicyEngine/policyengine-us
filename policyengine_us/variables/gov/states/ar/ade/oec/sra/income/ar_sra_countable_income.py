@@ -97,7 +97,13 @@ def _raises_child(person, period):
         (linked_child_count(person, year, other_child) > 0) | claims_other
     )
     raises_child = raises_child | marked | other_parent
-    return raises_child, linked & ~unresolved
+    filer = person("is_tax_unit_head_or_spouse", year)
+    joint = (
+        filer
+        & person.tax_unit.any(linked_parent & filer)
+        & (linked_child_count(person, year, linked_parent) == 0)
+    )
+    return raises_child, linked & ~unresolved & ~joint
 
 
 class ar_sra_countable_income(Variable):
