@@ -1,1 +1,1 @@
-Count an independent 18-year-old spouse's income in Medicaid household income when the spouses live together, file separately and have no resident parent of the younger spouse.
+Count the income of a spouse under 19 who heads a separate return in Medicaid household income when the spouses live together, nobody claims the younger spouse, no parent ID names a resident parent, and no other adult at home is 12 or more years older.
