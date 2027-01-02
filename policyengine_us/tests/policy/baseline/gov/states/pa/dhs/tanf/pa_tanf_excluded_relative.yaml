@@ -1,0 +1,83 @@
+# Philadelphia, group 2. 55 Pa. Code §§ 171.21 and 183.91, 45 CFR § 260.30.
+- name: Parent with an eight-year-old and a childless adult child
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 40, person_id: 1}
+      child: &child {age: 8, person_id: 2, parent_1_id: 1}
+      older: &older {age: 20, person_id: 3, parent_2_id: 1, own_children_in_household: 0}
+    tax_units: {family: &family {members: [parent, child]}, older: &solo {members: [older]}}
+    spm_units: {one: &three {members: [parent, child, older]}}
+    households: {one: &philly {<<: *three, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}}
+  # Two members. Monthly need 461, grant 12 * 316 = 3,792.
+  output:
+    pa_tanf_standard_of_need: {2026-01: 461.0000}
+    tanf: 3792.0000
+
+- name: Adult child earns 24000 outside the parent's case
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: &worker {<<: *older, employment_income: 24_000}}
+  # No wages in the case. 12 * 316 = 3,792.
+  output: {tanf: 3792.0000}
+
+- name: Adult child has interest outside the parent's case
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: {<<: *older, interest_income: 1_200}}
+  # Exclude 1,200 / 12 = 100 monthly. 12 * 316 = 3,792.
+  output: {tanf: 3792.0000}
+
+- name: Older sibling is still in secondary school at eighteen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: {<<: *older, age: 18, is_in_secondary_school: true}}
+  # Three members. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Adult sibling with an unreported own-child count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, older: &unknown {age: 20, person_id: 3, parent_2_id: 1}}
+  # Keep three when parenthood is unclear. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Adult siblings with zero counts and an unrelated sibling with no count
+  period: 2026
+  input:
+    people:
+      <<: *people
+      p: *parent
+      c: *child
+      w: *worker
+      a: *parent
+      b: *child
+      u: *unknown
+    tax_units:
+      family: *family
+      older: *solo
+      second: &pc {members: [p, c]}
+      worker: &w {members: [w]}
+      third: &ab {members: [a, b]}
+      other: &u {members: [u]}
+    spm_units: {one: *three, two: &two {members: [p, c, w]}, three: &other {members: [a, b, u]}}
+    households:
+      one: *philly
+      two: &second {<<: [*two, *philly]}
+      three: &third {<<: [*other, *philly]}
+  # 12 * (316, 316, 403). Only the last count is blank.
+  output: {tanf: [3792.0000, 3792.0000, 4836.0000]}
+
+- name: Unrelated sibling with no count before the two childless adult siblings
+  period: 2026
+  input:
+    people: {a: *parent, b: *child, u: *unknown, p: *parent, c: *child, w: *worker, parent: *parent, child: *child, older: *older}
+    tax_units: {third: *ab, other: *u, second: *pc, worker: *w, family: *family, older: *solo}
+    spm_units: {three: *other, two: *two, one: *three}
+    households: {three: *third, two: *second, one: *philly}
+  # 12 * (403, 316, 316). Only the first count is blank.
+  output: {tanf: [4836.0000, 3792.0000, 3792.0000]}
