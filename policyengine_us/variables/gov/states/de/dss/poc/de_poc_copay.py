@@ -62,12 +62,14 @@ class de_poc_copay(Variable):
             # Even an unknown starting fee ends the previous authorization.
             ongoing = ongoing & ~start
             if month in supplied:
+                entered = reported(spm_unit, "de_poc_copay", month)
                 initial = spm_unit("de_poc_copay", month)
-            else:
+                fee = where(latest & entered, min_(fee, initial), fee)
+                latest &= ~entered
+            if np.any(latest):
                 income, known = _starting_income(spm_unit, month, parameters)
-                latest &= known
                 initial = _current_fee(spm_unit, month, parameters, income)
-            fee = where(latest, min_(fee, initial), fee)
+                fee = where(latest & known, min_(fee, initial), fee)
             if not np.any(ongoing):
                 break
         # Without an observed application or renewal, retain the current fee.
