@@ -29,7 +29,10 @@ class wa_wccc_activity_eligible(Variable):
         self_employment_income = person("self_employment_income", period.this_year)
         farm_income = person("farm_operations_income", period.this_year)
         has_work_activity = (
-            (employment_income > 0) | (self_employment_income != 0) | (farm_income != 0)
+            (employment_income > 0)
+            | (self_employment_income != 0)
+            | (farm_income != 0)
+            | (person("sstb_self_employment_income", period.this_year) != 0)
         )
         is_student = person("is_full_time_student", period.this_year)
         # WAC 110-15-0040 and RCW 43.216.814(1) qualify K-12 attendance as an

@@ -495,3 +495,29 @@
     axes:
       - - {name: age, period: "2026", index: 3, count: 2, min: 40, max: 41}
   output: {wa_wccc: [5_910.0000, 0.0000, 5_910.0000, 0.0000]}
+
+- name: Single mother works only in a specified-service practice
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      mother: {person_id: 1, age: 30, sstb_self_employment_income: 30_000}
+      child: *child
+  # WAC 110-15-0045(1)(b) covers self-employment. $30,000 is 31.7%
+  # then 30.1% of SMI, so 9 × ($600 - $65) + 3 × ($600 - $104).
+  output: {wa_child_care_subsidies: 6303.0000}
+
+- name: Practice loss and profit of one cent show work on either side of zero
+  keywords: [closing_counts]
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      mother: {person_id: 1, age: 30}
+      child: *child
+    axes:
+      - - {name: sstb_self_employment_income, period: "2026", index: 0, count: 3, min: -0.01, max: 0.01}
+  # WAC 110-15-0045(1)(b). Either sign shows work with no copay,
+  # 12 × $600. Zero gives no evidence of work, 12 × $0.
+  output: {wa_child_care_subsidies: [7200.0000, 0.0000, 7200.0000]}
