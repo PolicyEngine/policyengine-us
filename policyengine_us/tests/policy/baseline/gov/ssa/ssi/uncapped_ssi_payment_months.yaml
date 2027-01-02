@@ -1,0 +1,326 @@
+# 42 USC 1382(c)(7) and 20 CFR 416.420. The attainment month pays
+# nothing. The first payable month counts three times and the next once.
+# Income from a source that has ended by the second month counts only in the
+# first.
+- name: October 4 birthday leaves two payments
+  period: 2024
+  input:
+    people:
+      adult: &birthday
+        age: {2023: 64, 2024: 65}
+        social_security_birth_month: 10
+        social_security_birth_day: 4
+        employment_income: {2023: 570, 2024: 2255}
+        monthly_employment_income: &october
+          2023-01: 285
+          2023-02: 285
+          2023-11: 0
+          2023-12: 0
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 1685
+          2024-11: 285
+          2024-12: 285
+    households: &ks
+      home: {members: [adult], state_code: KS}
+  output:
+    ssi: 1686.0000 # 2 x (943 - (285 - 85)/2)
+
+- name: March 4 birthday starts payments in April
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *birthday
+        social_security_birth_month: 3
+        monthly_employment_income:
+          <<: &zero {<<: *october, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+          2024-03: 1685
+          2024-04: 285
+          2024-05: 285
+    households: *ks
+  output:
+    ssi: 8087.0000 # 9 x 943 - 4 x (285 - 85)/2
+
+- name: January 4 birthday starts payments in February
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *birthday
+        social_security_birth_month: 1
+        monthly_employment_income: {<<: *zero, 2024-01: 1685, 2024-02: 285, 2024-03: 285}
+    households: *ks
+  output:
+    ssi: 9973.0000 # 11 x 943 - 4 x (285 - 85)/2
+
+- name: December 8 birthday defers the first payment to January
+  period: 2024
+  input:
+    people:
+      adult: &january
+        age: {2023: 65, 2024: 66}
+        social_security_birth_month: {2023: 12, 2024: 12}
+        social_security_birth_day: {2023: 8, 2024: 8}
+        employment_income: {2023: 1570, 2024: 570}
+        monthly_employment_income: &winter {<<: *zero, 2023-01: 0, 2023-02: 0, 2023-11: 685, 2023-12: 885, 2024-01: 285, 2024-02: 285}
+    households: *ks
+  output:
+    ssi: 10916.0000 # 12 x 943 - 4 x (285 - 85)/2
+
+- name: January take-up after declining SSI last year
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *january
+        age: {2023: 70, 2024: 71}
+        takes_up_ssi_if_eligible: {2023: false, 2024: true}
+    households: *ks
+  output:
+    ssi: 10916.0000 # 12 x 943 - 4 x (285 - 85)/2
+
+# POMS SI 02005.005 A.4. The final check counts only once.
+- name: Employment ends in April on restart
+  period: 2024
+  input:
+    people:
+      adult: &restart
+        age: 71
+        employment_income: 3885
+        monthly_employment_income: &restart_pay {<<: *zero, 2024-03: 3000, 2024-04: 885}
+    households: *ks
+  output:
+    ssi: 9973.0000 # March stops, 11 x 943 - (885 - 85)/2
+
+- name: Employment ends with the first payment after a March 10 birthday
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *birthday
+        social_security_birth_month: 3
+        social_security_birth_day: 10
+        employment_income: {2023: 570, 2024: 1540}
+        monthly_employment_income: {<<: *zero, 2024-01: 285, 2024-02: 285, 2024-03: 485, 2024-04: 485}
+    households: *ks
+  output:
+    ssi: 8287.0000 # 9 x 943 - (485 - 85)/2
+
+- name: December restart with final wages before a new job next November
+  period: 2024
+  input:
+    people:
+      adult:
+        age: {2023: 70, 2024: 71}
+        employment_income: {2023: 3685, 2024: 1570}
+        monthly_employment_income: {<<: *winter, 2023-11: 3000, 2023-12: 685, 2024-01: 0, 2024-02: 0, 2024-11: 685, 2024-12: 885}
+    households: *ks
+  output:
+    ssi: 11316.0000 # 12 x 943, new wages count next year
+
+- name: Unemployment last summer leaves winter wages intact
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: &worker
+          age: {2023: 70, 2024: 71}
+          employment_income: {2023: 1570, 2024: 4570}
+          monthly_employment_income: &stop {<<: *winter, 2024-01: 0, 2024-02: 0, 2024-03: 685, 2024-04: 885, 2024-05: 3000}
+        unemployment_compensation: {2023: 800, 2024: 0}
+        monthly_unemployment_compensation: {2023-05: 400, 2023-06: 400, 2023-11: 0, 2023-12: 0}
+    households: *ks
+  output:
+    ssi: 9673.0000 # May stops, 11 x 943 - (685 - 85)/2 - (885 - 85)/2
+
+- name: Unemployment alongside both winter checks
+  period: 2024
+  input:
+    people:
+      adult:
+        <<: *worker
+        unemployment_compensation: {2023: 600, 2024: 0}
+        monthly_unemployment_compensation: {2023-11: 300, 2023-12: 300}
+    households: *ks
+  output:
+    ssi: 9093.0000 # 11 x 943 - 2 x (300 - 20) - (685 + 885 - 130)/2
+
+- name: Unemployment alone in both years
+  period: 2024
+  input:
+    people:
+      adult:
+        age: {2023: 70, 2024: 71}
+        unemployment_compensation: {2023: 740, 2024: 2240}
+        monthly_unemployment_compensation: {<<: *stop, 2023-11: 320, 2023-12: 420, 2024-03: 320, 2024-04: 420, 2024-05: 1500}
+    households: *ks
+  output:
+    ssi: 9673.0000 # 11 x 943 - (320 - 20) - (420 - 20)
+
+- name: Steady business profit adds to both winter checks
+  period: 2024
+  input:
+    people:
+      adult: &business
+        <<: *worker
+        self_employment_income: {2023: 1200, 2024: 0}
+    households: *ks
+  output:
+    # 42 USC 411(a)(11). Net monthly profit = 1200 x .9235 / 12 = 92.35.
+    ssi: 9580.6500 # 11 x 943 - 300 - 400 - 2 x 92.35/2
+
+- name: Annual wages alone do not replace March and April reductions
+  period: 2024
+  input:
+    people:
+      adult: &annual
+        <<: *worker
+        monthly_employment_income: &spring {2024-01: 0, 2024-02: 0, 2024-03: 685, 2024-04: 885, 2024-05: 3000, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+    households: *ks
+  output:
+    ssi: 9673.0000 # approximation, 11 x 943 - (685 - 85)/2 - (885 - 85)/2
+
+- name: Dated profit and annual-only wages in unrelated homes
+  period: 2024
+  input:
+    people: {a: *business, b: *annual}
+    marital_units: &homes {one: {members: [a]}, two: {members: [b]}}
+    families: *homes
+    spm_units: *homes
+    tax_units: *homes
+    households:
+      one: {members: [a], state_code: KS}
+      two: {members: [b], state_code: KS}
+  output:
+    ssi: [9580.6500, 9673.0000] # 11 x 943 - 700, less 92.35 only in home one
+
+- name: First modeled year uses the preceding winter rate
+  period: 2015
+  input:
+    people:
+      adult:
+        age: {2014: 70, 2015: 71}
+        employment_income: {2014: 3053.98, 2015: 6053.98}
+        monthly_employment_income: &first {2014-11: 1526.99, 2014-12: 1526.99, 2015-01: 0, 2015-02: 0, 2015-03: 1526.99, 2015-04: 1526.99, 2015-05: 3000, 2015-06: 0, 2015-07: 0, 2015-08: 0, 2015-09: 0, 2015-10: 0, 2015-11: 0, 2015-12: 0}
+    households: *ks
+  output:
+    ssi: 6621.0100 # (1526.99 - 85)/2 = 720.995 < 721, 11 x 733 - 2 x 720.995
+
+- name: Both winter checks exactly exhaust the 2014 rate
+  period: 2015
+  input:
+    people:
+      adult:
+        age: {2014: 70, 2015: 71}
+        employment_income: {2014: 3054, 2015: 6053.98}
+        monthly_employment_income: {<<: *first, 2014-11: 1527, 2014-12: 1527}
+    households: *ks
+  output:
+    ssi: 8063.0000 # (1527 - 85)/2 = 721, January restarts, May stops, 11 x 733
+
+- name: Both winter checks exceed the 2014 cutoff by one cent
+  period: 2015
+  input:
+    people:
+      adult:
+        age: {2014: 70, 2015: 71}
+        employment_income: {2014: 3054.02, 2015: 6053.98}
+        monthly_employment_income: {<<: *first, 2014-11: 1527.01, 2014-12: 1527.01}
+    households: *ks
+  output:
+    ssi: 8063.0000 # 721.005 > 721, January restarts, May stops, 11 x 733
+
+- name: Falling pay after ten checks
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 71
+        employment_income: 10280
+        monthly_employment_income: {<<: *zero, 2023-11: 1285, 2023-12: 1285, 2024-01: 1285, 2024-02: 1285, 2024-03: 1285, 2024-04: 1285, 2024-05: 1285, 2024-06: 1285, 2024-07: 1285, 2024-08: 1285}
+    households: *ks
+  output:
+    ssi: 5316.0000 # 12 x 943 - 10 x (1285 - 85)/2
+
+- name: Late unemployment leaves this year intact
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 71
+        monthly_employment_income: {2023-11: 0, 2023-12: 0}
+        unemployment_compensation: 840
+        monthly_unemployment_compensation: {<<: *spring, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-11: 420, 2024-12: 420}
+    households: *ks
+  output:
+    ssi: 11316.0000 # 12 x 943, both 420 - 20 reductions fall next year
+
+- name: Narrow margins before the 2027 stop
+  period: 2027
+  input:
+    people:
+      adult:
+        age: 71
+        employment_income: 6429
+        monthly_employment_income: {2027-01: 0, 2027-02: 0, 2027-03: 2142.99, 2027-04: 2142.99, 2027-05: 2143.02, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+    households: *ks
+  output:
+    ssi: 11319.0000 # (2142.99 - 85)/2 < 1029, May alone stops, 11 x 1029
+
+- name: Winter wages one cent below the November cutoff
+  period: 2024
+  input:
+    people:
+      adult:
+        age: {2023: 70, 2024: 71}
+        employment_income: {2023: 2797.99, 2024: 0}
+        monthly_employment_income: {<<: *stop, 2023-11: 1912.99, 2024-03: 0, 2024-04: 0, 2024-05: 0}
+    households: *ks
+  output:
+    ssi: 10002.0050 # 12 x 943 - (1912.99 - 85)/2 - (885 - 85)/2
+
+- name: March stop follows two winter reductions
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 71
+        employment_income: 3000
+        monthly_employment_income: {<<: *restart_pay, 2023-11: 1585, 2023-12: 1685, 2024-04: 0}
+    households: *ks
+  output:
+    ssi: 8823.0000 # 11 x 943 - (1585 - 85)/2 - (1685 - 85)/2
+
+- name: Wages then unemployment from May through July
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 71
+        employment_income: 5940
+        monthly_employment_income: {<<: *zero, 2024-01: 1485, 2024-02: 1485, 2024-03: 1485, 2024-04: 1485}
+        unemployment_compensation: 4500
+        monthly_unemployment_compensation: {<<: *spring, 2024-03: 0, 2024-04: 0, 2024-05: 1500, 2024-06: 1500, 2024-07: 1500}
+    households: *ks
+  output:
+    ssi: 7087.0000 # 9 x 943 - 2 x (1485 - 85)/2
+
+- name: Restart with unemployment in April and May
+  period: 2024
+  input:
+    people:
+      adult:
+        age: 71
+        unemployment_compensation: 2340
+        monthly_unemployment_compensation: {<<: *spring, 2024-03: 1500, 2024-04: 420, 2024-05: 420}
+    households: *ks
+  output:
+    ssi: 8773.0000 # March stops, 11 x 943 - 4 x (420 - 20)

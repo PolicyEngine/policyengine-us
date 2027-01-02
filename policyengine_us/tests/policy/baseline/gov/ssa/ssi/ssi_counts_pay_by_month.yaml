@@ -493,12 +493,12 @@
       second_home: {members: [second], state_code: KS}
   output:
     ssi_counts_pay_by_month: [false, true]
-    # NOTE: the first home's entry gives the second $0 of countable income, so
-    # its SSI is 12 x 943. That is older than the monthly entries.
-    ssi: [1125, 11316]
-    # 9 x 66 + 3 x 68, and 6 x 67 + 3 x 70 with the minimum of 23 beside SSI
-    # from May to July. Alone, the second home gets 612.
-    snap: [798, 681]
+    # 2024: only the first claimant supplied a budget (12 x 943 - 10191).
+    # 416.1123(a): 3416 - 20 exhausts SSI May-July, leaving 9 x 943.
+    ssi: [1125.0000, 8487.0000]
+    # 9 x 66 + 3 x 68. The other home has 6 x 67 + 3 x 70 and
+    # no SNAP in the three months with 3416 unemployment and no SSI.
+    snap: [798, 612]
 
 - name: Entered countable income in the second of two homes
   period: 2024
@@ -514,8 +514,9 @@
     households: *two_kansas
   output:
     ssi_counts_pay_by_month: [true, false]
-    ssi: [11316, 1125]
-    snap: [681, 798] # as above
+    # 416.1123(a): 9 x 943 without an override, 12 x 943 - 10191 with it.
+    ssi: [8487.0000, 1125.0000]
+    snap: [612, 798] # 6 x 67 + 3 x 70, then 9 x 66 + 3 x 68
 
 # 20 CFR 416.1124(c)(12) takes no $20 off a VA pension based on need.
 - name: VA pension based on need counts in full in the months without unemployment pay
@@ -657,3 +658,203 @@
     ssi_counts_pay_by_month: [false, false, false, false, true]
     # Ineligible, 6 x (1415 - 834) each, 12 x 109, and 9 x 943.
     ssi: [0, 3486, 3486, 1308, 8487]
+
+- name: Dated SSI for a worker with no wages last winter
+  period: 2024
+  input:
+    people:
+      adult: &winter_worker
+        age: 70
+        employment_income: 1400
+        monthly_employment_income: &winter_pay
+          <<: *june
+          2023-11: 0
+          2023-12: 0
+          2024-06: 0
+          2024-11: 700
+          2024-12: 700
+    households: *ks
+  output:
+    # 416.420(a): 12 x 943. The two (700 - 85)/2 reductions fall next year.
+    ssi: 11316.0000
+
+- name: Dated SSI worker beside a worker without last winter's entries
+  period: 2024
+  input:
+    people:
+      first: *winter_worker
+      second: &no_history
+        <<: *winter_worker
+        monthly_employment_income: {<<: *june, 2024-06: 0, 2024-11: 700, 2024-12: 700}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    # Without history keep 12 x 943 - 2 x (700 - 85)/2.
+    ssi: [11316.0000, 10701.0000]
+
+- name: Dated SSI worker second beside a worker without last winter's entries
+  period: 2024
+  input:
+    people: {first: *no_history, second: *winter_worker}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi: [10701.0000, 11316.0000] # same budgets in reverse order
+
+- name: Dated SSI for a Kansas claimant without a supplied yearly budget
+  period: 2024
+  input:
+    people: {adult: *claimant}
+    households: *ks
+  output:
+    ssi: 8487.0000 # 9 x 943, since 3416 - 20 exceeds 943 in May-July
+    snap: 612 # 6 x 67 through September plus 3 x 70
+
+- name: Dated SSI for a worker earning 500 in each of the last two months
+  period: 2024
+  input:
+    people:
+      adult: &lower_winter
+        <<: *winter_worker
+        employment_income: 1000
+        monthly_employment_income: {<<: *winter_pay, 2024-11: 500, 2024-12: 500}
+    households: *ks
+  output:
+    ssi: 11316.0000 # 12 x 943, both (500 - 85)/2 reductions fall in 2025
+
+- name: Dated SSI for a worker after the last two wage checks of 700
+  period: 2025
+  input:
+    people:
+      adult: &next_year
+        age: {2024: 70, 2025: 71}
+        employment_income: {2024: 1400, 2025: 0}
+        monthly_employment_income: &next_pay
+          <<: *winter_pay
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households: *ks
+  output:
+    # January and February each pay 967 - (700 - 85)/2, then 10 x 967.
+    ssi: {2025-01: 659.5000, 2025-02: 659.5000, 2025: 10989.0000}
+
+- name: Dated SSI after winter wages beside a worker whose December ended SSI
+  period: 2025
+  input:
+    people:
+      first: *next_year
+      second: &stopped
+        <<: *next_year
+        employment_income: {2024: 2671, 2025: 0}
+        monthly_employment_income: {<<: *next_pay, 2024-12: 1971}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    # (1971 - 85)/2 = 943 ends the spell. January restarts at 12 x 967.
+    ssi: [10989.0000, 11604.0000]
+
+- name: Dated SSI after a December stop beside a worker with continuous eligibility
+  period: 2025
+  input:
+    people: {first: *stopped, second: *next_year}
+    marital_units: *two_homes
+    tax_units: *two_homes
+    spm_units: *two_homes
+    families: *two_homes
+    households: *two_kansas
+  output:
+    ssi: [11604.0000, 10989.0000] # same budgets in reverse order
+
+- name: Dated SSI with two narrow wage margins before a May stop
+  period: 2024
+  input:
+    people:
+      adult: &may_stop
+        age: 70
+        employment_income: 5911
+        monthly_employment_income: {<<: *june, 2024-03: 1969, 2024-04: 1969, 2024-05: 1973, 2024-06: 0}
+    households: *ks
+  output:
+    # March and April count zero. (1973 - 85)/2 > 943 stops May.
+    # June starts fresh, so neither 942 reduction carries over.
+    ssi: 10373.0000 # 11 x 943
+
+- name: Dated SSI restarting with April wages after a March stop
+  period: 2024
+  input:
+    people:
+      adult: &march_stop
+        age: 70
+        employment_income: 7400
+        monthly_employment_income: {<<: *june, 2024-03: 5000, 2024-04: 1200, 2024-05: 1200, 2024-06: 0}
+    households: *ks
+  output:
+    # April counts for April through June and May for July.
+    ssi: 8143.0000 # 11 x 943 - 4 x (1200 - 85)/2
+
+- name: Dated SSI after a winter without wages and a summer unemployment spell
+  period: 2024
+  input:
+    people:
+      adult: &summer_stop
+        age: 70
+        employment_income: 6000
+        monthly_employment_income: {<<: *spring, 2023-11: 0, 2023-12: 0}
+        unemployment_compensation: 4800
+        monthly_unemployment_compensation: *benefits
+    households: *ks
+  output:
+    # Only March and April count wages. 1600 - 20 ends SSI May-July.
+    ssi: 7072.0000 # 9 x 943 - 2 x (1500 - 85)/2
+
+- name: Dated SSI for two interrupted claims beside two winter workers
+  period: 2024
+  input:
+    people: {a: *may_stop, b: *march_stop, c: *summer_stop, d: *lower_winter}
+    marital_units: &singles
+      a1: {members: [a]}
+      b1: {members: [b]}
+      c1: {members: [c]}
+      d1: {members: [d]}
+    families: *singles
+    tax_units: *singles
+    spm_units: *singles
+    households: &single_homes
+      a1: {members: [a], state_code: KS}
+      b1: {members: [b], state_code: KS}
+      c1: {members: [c], state_code: KS}
+      d1: {members: [d], state_code: KS}
+  output:
+    # Same 11, 11, 9 and 12 eligible months as alone.
+    ssi: [10373.0000, 8143.0000, 7072.0000, 11316.0000]
+
+- name: Dated SSI for winter workers followed by April and June restarts
+  period: 2024
+  input:
+    people: {a: *lower_winter, b: *summer_stop, c: *march_stop, d: *may_stop}
+    marital_units: *singles
+    families: *singles
+    tax_units: *singles
+    spm_units: *singles
+    households: *single_homes
+  output:
+    ssi: [11316.0000, 7072.0000, 8143.0000, 10373.0000] # reversed

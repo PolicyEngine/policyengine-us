@@ -2,6 +2,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
@@ -79,10 +80,17 @@ class ssi_countable_income_monthly(Variable):
     def formula(person, period, parameters):
         supplied = annual_input(person, period, "ssi_countable_income")
         if supplied is not None:
-            return supplied / MONTHS_IN_YEAR
+            entered = reported(person, "ssi_countable_income", period.this_year)
+            supplied = supplied / MONTHS_IN_YEAR
+            # Neutralized budgets and arrays without individual records
+            # still apply to the whole population.
+            if np.all(entered) or not np.any(entered):
+                return supplied
 
         pension = ssi_need_based_pension(person, period)
         countable = _countable_income(person, period, parameters, pension)
+        if supplied is not None:
+            countable = where(entered, supplied, countable)
         # A complete year of pay must include this month.
         if not any(
             has_input_for_period(person.simulation, name, period) for name in PAY
@@ -92,9 +100,8 @@ class ssi_countable_income_monthly(Variable):
         if not np.any(by_month):
             return countable
         # 20 CFR 416.1111(a) and 416.1123(a) count wages and unemployment pay in
-        # the month they are received. NOTE: SSA generally pays on income two
-        # months earlier (416.420(a)). Use current income as in hi_oss. Entries
-        # for last November and December aren't read.
+        # the month they are received. uncapped_ssi dates the payment
+        # separately under 416.420(a)-(b).
         in_month = _countable_income(
             person,
             period,
