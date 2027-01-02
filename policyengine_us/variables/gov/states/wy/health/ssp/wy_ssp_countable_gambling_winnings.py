@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
+from policyengine_us.tools.own_entries import entered_values, reported
 
 
 class wy_ssp_countable_gambling_winnings(Variable):
@@ -22,20 +20,28 @@ class wy_ssp_countable_gambling_winnings(Variable):
         year = period.this_year
         annual = person("gambling_winnings", year)
         noncash = max_(cents(person("wy_ssp_noncash_gambling_winnings", year)), 0)
-        # Count only this person's entries. A whole-year entry supplies
-        # one twelfth each month. An explicit zero rules out a share.
+        # A stored monthly array can contain blanks from other households.
+        # Allocate each person's original totals before testing for zero.
         name = "wy_ssp_monthly_gambling_winnings"
         accounted = noncash.copy()
         for month in year.get_subperiods(MONTH):
-            entered = reported(person, name, month)
-            receipt = where(entered, max_(cents(person(name, month)), 0), 0)
+            values = entered_values(person, name, month, divide_by_month=True)
+            if values is None:
+                entered = reported(person, name, month)
+                amounts = person(name, month).astype(np.float64)
+            else:
+                amounts = np.asarray(values, dtype=np.float64)
+                entered = ~np.isnan(amounts)
+            # Keep fractional shares until the year's receipts are added.
+            receipt = where(entered, max_(amounts * 100, 0), 0)
             accounted += receipt
             if month == period:
-                dated = receipt
+                dated = np.rint(receipt)
                 zero_reported = entered & (receipt == 0)
 
         # Match the annual total's storage precision before spreading
         # one twelfth of any remaining cash, even a single cent.
+        accounted = np.rint(accounted)
         covered = (accounted / 100).astype(np.float32) >= annual
         recurring = where(
             covered | zero_reported, 0, max_(cents(annual) - accounted, 0) / 12

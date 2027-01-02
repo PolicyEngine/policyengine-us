@@ -1,1 +1,1 @@
-Recognize entries spanning several months when checking each household's monthly inputs, including Alameda General Assistance work exemptions and Wyoming State Supplemental Payment winnings.
+Recognize Alameda General Assistance work exemptions that span several months and divide Wyoming gambling winnings across the months each person reports. In 2026, an otherwise eligible SSI recipient with prizes from January through October receives $40 in Wyoming State Supplemental Payments for November and December.

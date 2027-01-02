@@ -22,7 +22,31 @@ def defined_by_month(population, name):
     return holder.variable.definition_period == MONTH
 
 
-def entered_values(population, name, period):
+def monthly_share(dated, period):
+    """Divide each total over its months after honoring more specific entries."""
+    amounts = {}
+    spans = []
+    for when, value in dated.items():
+        if when.unit == DAY and when == when.first_month.first_day:
+            amounts.setdefault(when.first_month, value)
+        elif when.unit == MONTH and when.size == 1:
+            amounts[when] = value
+        elif when.unit in (MONTH, YEAR):
+            spans.append(when)
+
+    for span in sorted(
+        spans, key=lambda when: (when.size_in_months, when != period.this_year)
+    ):
+        months = span.get_subperiods(MONTH)
+        remaining = [month for month in months if month not in amounts]
+        if remaining:
+            known = sum(max(float(amounts.get(month, 0)), 0) for month in months)
+            share = max(float(dated[span]) - known, 0) / len(remaining)
+            amounts.update(dict.fromkeys(remaining, share))
+    return amounts.get(period)
+
+
+def entered_values(population, name, period, *, divide_by_month=False):
     """Return original answers with None for blanks, or None without matching rows."""
     simulation = population.simulation
     situation = getattr(simulation, "situation_input", None) or getattr(
@@ -56,6 +80,8 @@ def entered_values(population, name, period):
             # Core reads "2026-7" and "month:2026-07" as July 2026 too.
             dated = {to_period(k): v for k, v in value.items() if v is not None}
             if monthly:
+                if divide_by_month:
+                    return monthly_share(dated, period)
                 for key in (period, period.first_day):
                     if key in dated:
                         return dated[key]
@@ -72,6 +98,8 @@ def entered_values(population, name, period):
         if default:
             when = to_period(default)
             if monthly:
+                if divide_by_month and value is not None:
+                    return monthly_share({when: value}, period)
                 return value if counts(when) else None
             if YEAR in (when.unit, period.unit):
                 return value if when.start.year == year else None
