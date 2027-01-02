@@ -1,0 +1,40 @@
+- name: Rhode Island allows totals just below two equal quarters or above four
+  period: 2026
+  input:
+    people:
+      paid: &paid
+        ri_ui_high_quarter_wages: 5_200
+        ri_ui_second_high_quarter_wages: 5_200
+        ri_ui_base_period_wages: 10_399.99
+        weeks_unemployed: 10
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
+      outside:
+        <<: *paid
+        ri_ui_base_period_wages: 10_399.98
+      both:
+        <<: *paid
+        unemployment_insurance_has_prior_benefit_year: true
+      first:
+        ri_ui_high_quarter_wages: 5_000
+        ri_ui_second_high_quarter_wages: 5_000
+        ri_ui_base_period_wages: 20_000.01
+        weeks_unemployed: 26
+      example:
+        ri_ui_high_quarter_wages: 7_500.25
+        ri_ui_second_high_quarter_wages: 7_500.25
+        ri_ui_base_period_wages: 30_001.01
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [paid, outside, both, first, example]
+        state_code: RI
+  output:
+    # Requalification 21 and 37 (paid alone or both flags). B >= 7,800.
+    # Later wages = 80 × 16 = 1,280. W = floor(.0385 × 5,200) = 200.
+    # M = min(26 × 200, floor(.33 × 10,399.99)) = 3,431. Pay 9 × 200 = 1,800.
+    # A two-cent shortfall is too large for two equal quarters.
+    # Monetary 10. W = floor(.0385 × 5,000) = 192. M = min(4,992, 6,600).
+    # Pay 25 × 192 = 4,800.
+    # Example. W = floor(.0385 × 7,500.25) = 288. Pay 25 × 288 = 7,200.
+    ri_ui: [1_800, 0, 1_800, 4_800, 7_200]

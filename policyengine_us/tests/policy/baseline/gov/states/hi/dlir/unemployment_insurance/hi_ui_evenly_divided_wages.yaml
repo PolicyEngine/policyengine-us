@@ -1,0 +1,49 @@
+- name: Hawaii pays evenly divided claims at the minimum and after requalification
+  period: 2026
+  input:
+    people:
+      minimum: &minimum
+        hi_ui_high_quarter_wages: 32.50
+        hi_ui_base_period_wages: 130.01
+        hi_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+      last:
+        <<: *minimum
+        hi_ui_base_period_wages: 130.02
+      outside:
+        <<: *minimum
+        hi_ui_base_period_wages: 130.03
+      first: &first
+        hi_ui_high_quarter_wages: 10_500
+        hi_ui_base_period_wages: 21_000.01
+        hi_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+      unpaid: &unpaid
+        <<: *first
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_500
+      both:
+        <<: *unpaid
+        unemployment_insurance_received_in_prior_benefit_year: true
+      paid:
+        <<: *unpaid
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      example:
+        <<: *minimum
+        hi_ui_high_quarter_wages: 7_500.25
+        hi_ui_base_period_wages: 30_001.01
+    households:
+      household:
+        members: [minimum, last, outside, first, unpaid, both, paid, example]
+        state_code: HI
+  output:
+    # Monetary 15. W = max(5, ceil(32.50 / 21)) = 5, B >= 26 × 5 = 130.
+    # Pay 25 × 5 = 125 through 130.02. Three cents exceeds the allowance.
+    # Monetary 19. W = 10,500 / 21 = 500. B >= 26 × 500 = 13,000.
+    # Pay min(25 × 500, 13,000) = 12,500.
+    # Requalification 12 and 50 use the same unpaid history. In both
+    # and in 51 and 52, later wages = 5 × 500 = 2,500. Pay 10 × 500 = 5,000.
+    # Example. W = ceil(7,500.25 / 21) = 358. Pay 25 × 358 = 8,950.
+    hi_ui: [125, 125, 0, 12_500, 5_000, 5_000, 5_000, 8_950]

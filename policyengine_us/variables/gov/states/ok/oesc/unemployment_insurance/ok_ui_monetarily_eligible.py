@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import evenly_divided_wages
 
 
 class ok_ui_monetarily_eligible(Variable):
@@ -21,7 +22,8 @@ class ok_ui_monetarily_eligible(Variable):
     be at least one-fourth of base-period total wages. High-quarter taxable
     wages are the taxable wages of the quarter in which taxable wages were
     highest (2-104(A)), so they must also be at least one-fourth of
-    base-period taxable wages. Neither high-quarter amount can therefore be
+    base-period taxable wages. Each record allows equal shares rounded to
+    cents independently. Neither high-quarter amount can therefore be
     zero when its base-period amount is positive. This is an input
     consistency check, not an additional statutory eligibility test.
     """
@@ -45,10 +47,13 @@ class ok_ui_monetarily_eligible(Variable):
         consistent_wage_record = (
             (high_taxable <= high)
             & (high <= total)
-            & (total <= 4 * high)
+            & ((total <= 4 * high) | evenly_divided_wages(total, high))
             & (taxable <= total)
             & (high_taxable <= taxable)
-            & (taxable <= 4 * high_taxable)
+            & (
+                (taxable <= 4 * high_taxable)
+                | evenly_divided_wages(taxable, high_taxable)
+            )
         )
         standard_test = (taxable >= p.minimum_taxable_wages) & (
             total >= p.high_quarter_multiple * high

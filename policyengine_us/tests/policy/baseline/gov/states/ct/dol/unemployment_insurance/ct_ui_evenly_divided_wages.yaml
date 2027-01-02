@@ -1,0 +1,24 @@
+- name: Connecticut accepts up to two cents above four equal high quarters
+  period: 2026
+  input:
+    people:
+      exact: &claim
+        ct_ui_base_period_wages: 30_001
+        ct_ui_high_quarter_wages: 7_500.25
+        ct_ui_second_high_quarter_wages: 7_500.25
+        weeks_unemployed: 3
+      split: &split {<<: *claim, ct_ui_base_period_wages: 30_001.01}
+      last: {<<: *claim, ct_ui_base_period_wages: 30_001.02}
+      beyond: {<<: *claim, ct_ui_base_period_wages: 30_001.03}
+      uneven: {<<: *split, ct_ui_second_high_quarter_wages: 7_500.24}
+    households:
+      first: {members: [exact], state_code: CT}
+      second: {members: [split], state_code: CT}
+      third: {members: [last], state_code: CT}
+      fourth: {members: [beyond], state_code: CT}
+      fifth: {members: [uneven], state_code: CT}
+  output:
+    # The top quarters average 7,500.25. W = floor(7,500.25 / 26) = 288.
+    # B >= 40 x 288 = 11,520. All three weeks pay, so min(3, 26) x 288 = 864.
+    ct_ui_monetarily_eligible: [true, true, true, false, false]
+    ct_ui: [864, 864, 864, 0, 0]

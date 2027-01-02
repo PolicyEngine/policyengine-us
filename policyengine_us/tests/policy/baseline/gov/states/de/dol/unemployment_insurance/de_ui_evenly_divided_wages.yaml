@@ -1,0 +1,14 @@
+- name: Delaware pays the wage cap through the second cent above four high quarters
+  period: 2026
+  input:
+    state_code: [DE, DE, DE, DE, DE]
+    weeks_unemployed: [26, 26, 26, 26, 26]
+    de_ui_base_period_wages: [720.01, 720.02, 720.03, 30_001, 30_001.01]
+    de_ui_high_quarter_wages: [180, 180, 180, 7_500.25, 7_500.25]
+    de_ui_second_high_quarter_wages: [180, 180, 180, 7_500.25, 7_500.25]
+  output:
+    # W = max(20, floor(360 / 46)) = 20. B >= 36 × 20 = 720.
+    # Pay floor(min(26 × 20, B / 2)) = 360. Three cents exceed the allowance.
+    # W = floor(15,000.50 / 46) = 326. Pay 26 × 326 = 8,476 < B / 2.
+    de_ui_monetarily_eligible: [true, true, false, true, true]
+    de_ui: [360, 360, 0, 8_476, 8_476]

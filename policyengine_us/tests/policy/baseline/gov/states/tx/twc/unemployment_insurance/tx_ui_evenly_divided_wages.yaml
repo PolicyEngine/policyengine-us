@@ -1,0 +1,42 @@
+- name: Texas rounds each of two, three or four quarters of wage credits
+  period: 2026
+  input:
+    people:
+      minimum: &four
+        tx_ui_high_quarter_wages: 693.75
+        tx_ui_base_period_wages: 2_775.01
+        tx_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+      last: {<<: *four, tx_ui_base_period_wages: 2_775.02}
+      beyond: {<<: *four, tx_ui_base_period_wages: 2_775.03}
+      pair: &two
+        tx_ui_high_quarter_wages: 2_500
+        tx_ui_base_period_wages: 5_000.01
+        tx_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+      over_pair: {<<: *two, tx_ui_base_period_wages: 5_000.02}
+      repeat: &three
+        tx_ui_high_quarter_wages: 10_000
+        tx_ui_base_period_wages: 30_000.01
+        tx_ui_quarters_with_wages: 3
+        tx_ui_has_prior_benefit_year: true
+        tx_ui_wages_since_prior_benefit_year: 30_000
+        weeks_unemployed: 26
+      over_three: {<<: *three, tx_ui_base_period_wages: 30_000.02}
+      split:
+        <<: *four
+        tx_ui_high_quarter_wages: 7_500.25
+        tx_ui_base_period_wages: 30_001.01
+    households:
+      household:
+        members: [minimum, last, beyond, pair, over_pair, repeat, over_three, split]
+        state_code: TX
+  output:
+    # Each paid claim reaches 2W to release the waiting week and pays
+    # ceil(min(26W, 0.27B)). The four-quarter minimum is 37 x 75 = 2,775.
+    # W = max(75, ceil(693.75 / 25)) = 75. Both 749.2527 and 749.2554 round up to 750.
+    # W = 2,500 / 25 = 100. ceil(min(2,600, 1,350.0027)) = 1,351.
+    # W = 10,000 / 25 = 400. 30,000 >= 6 x 400. ceil(min(10,400, 8,100.0027)) = 8,101.
+    # W = ceil(7,500.25 / 25) = 301. 26 x 301 = 7,826 < 8,100.2727.
+    tx_ui_monetarily_eligible: [true, true, false, true, false, true, false, true]
+    tx_ui: [750, 750, 0, 1_351, 0, 8_101, 0, 7_826]

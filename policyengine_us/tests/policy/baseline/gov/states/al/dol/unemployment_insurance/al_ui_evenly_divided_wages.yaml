@@ -1,0 +1,23 @@
+- name: Alabama accepts four evenly divided quarters only when both top quarters match
+  period: 2026
+  input:
+    people:
+      exact: &claim
+        al_ui_base_period_wages: 30_001
+        al_ui_high_quarter_wages: 7_500.25
+        al_ui_second_high_quarter_wages: 7_500.25
+        weeks_unemployed: 3
+      split: &split {<<: *claim, al_ui_base_period_wages: 30_001.01}
+      last: {<<: *claim, al_ui_base_period_wages: 30_001.02}
+      beyond: {<<: *claim, al_ui_base_period_wages: 30_001.03}
+      uneven: {<<: *split, al_ui_second_high_quarter_wages: 7_500.24}
+    households:
+      household:
+        members: [exact, split, last, beyond, uneven]
+        state_code: AL
+  output:
+    # B exceeds 1.5H. The two highest quarters give 15,000.50 / 52,
+    # rounded to 288 and capped at 275. After one waiting week,
+    # 2 x 275 = 550 is below both 14 x 275 and B/4.
+    al_ui_monetarily_eligible: [true, true, true, false, false]
+    al_ui: [550, 550, 550, 0, 0]

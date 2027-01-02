@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import evenly_divided_wages
 
 
 class al_ui_monetarily_eligible(Variable):
@@ -22,7 +23,7 @@ class al_ui_monetarily_eligible(Variable):
     must be positive; the second-high quarter S must satisfy 0 <= S <= H;
     H + S <= B because base-period wages B include both quarters; and
     B <= H + 3 * S because each of the other two quarters is no greater
-    than the second-highest quarter.
+    than the second-highest quarter. Equal shares may round to cents.
     """
 
     value_type = bool
@@ -37,22 +38,19 @@ class al_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.al.dol.unemployment_insurance.eligibility
-        base_period_cents = np.round(
-            person("al_ui_base_period_wages", period).astype(np.float64) * 100
-        )
-        high_quarter_cents = np.round(
-            person("al_ui_high_quarter_wages", period).astype(np.float64) * 100
-        )
-        second_high_quarter_cents = np.round(
-            person("al_ui_second_high_quarter_wages", period).astype(np.float64) * 100
-        )
+        base = person("al_ui_base_period_wages", period)
+        high = person("al_ui_high_quarter_wages", period)
+        second = person("al_ui_second_high_quarter_wages", period)
+        base_period_cents = np.round(base.astype(np.float64) * 100)
+        high_quarter_cents = np.round(high.astype(np.float64) * 100)
+        second_high_quarter_cents = np.round(second.astype(np.float64) * 100)
         wage_record_is_consistent = (
             (high_quarter_cents > 0)
             & (second_high_quarter_cents >= 0)
             & (second_high_quarter_cents <= high_quarter_cents)
             & (high_quarter_cents + second_high_quarter_cents <= base_period_cents)
             & (base_period_cents <= high_quarter_cents + 3 * second_high_quarter_cents)
-        )
+        ) | evenly_divided_wages(base, high, second)
         meets_wage_multiple = (
             base_period_cents
             >= p.base_period_high_quarter_multiple * high_quarter_cents

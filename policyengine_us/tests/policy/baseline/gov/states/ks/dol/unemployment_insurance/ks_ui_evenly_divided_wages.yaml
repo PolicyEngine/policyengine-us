@@ -1,0 +1,96 @@
+- name: Kansas pays first and requalified claims with evenly divided wages
+  period: 2026
+  input:
+    people:
+      first: &first
+        ks_ui_base_period_wages: 20_000.01
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      unpaid: &unpaid
+        <<: *first
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      both:
+        <<: *unpaid
+        unemployment_insurance_received_in_prior_benefit_year: true
+      paid:
+        <<: *first
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 10_000
+      two:
+        <<: *first
+        weeks_unemployed: 26
+      outside_two:
+        <<: *first
+        weeks_unemployed: 26
+        ks_ui_base_period_wages: 20_000.02
+      four: &four
+        ks_ui_base_period_wages: 40_000.02
+        ks_ui_high_quarter_wages: 10_000
+        ks_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+      outside_four:
+        <<: *four
+        ks_ui_base_period_wages: 40_000.03
+      example:
+        <<: *four
+        ks_ui_base_period_wages: 30_001.01
+        ks_ui_high_quarter_wages: 7_500.25
+    households:
+      household:
+        members: [first, unpaid, both, paid, two, outside_two, four, outside_four, example]
+        state_code: KS
+  output:
+    # Requalification 20, 28 and 29. W = .0425 × 10,000 = 425.
+    # B >= 30 × 425 = 12,750. Later wages 10,000 >= 8 × 425 = 3,400.
+    # M = min(16 × 425, floor(20,000.01 / 3)) = 6,666. Pay 9 × 425 = 3,825.
+    # Monetary 16 and 14. In 25 weeks, 25 × 425 exceeds both 6,666 and
+    # min(6,800, floor(40,000.02 / 3)) = 6,800. Each extra cent fails.
+    # Example. W = floor(.0425 × 7,500.25) = 318. M = min(5,088, 10,000).
+    ks_ui: [3_825, 3_825, 3_825, 3_825, 6_666, 0, 6_800, 0, 5_088]
+
+- name: Kansas checks the full and remaining wage records separately
+  period: 2026
+  input:
+    people:
+      left: &left
+        ks_ui_high_quarter_wages: 15_000
+        ks_ui_base_period_wages: 20_000
+        ks_ui_quarters_with_wages: 3
+        ks_ui_high_quarter_wages_after_removal: 2_500
+        ks_ui_base_period_wages_after_removal: 5_000.01
+        ks_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+      left_both:
+        <<: *left
+        unemployment_insurance_received_in_prior_benefit_year: true
+      left_paid:
+        <<: *left
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      full: &full
+        <<: *left
+        ks_ui_base_period_wages: 30_000.01
+        ks_ui_quarters_with_wages: 2
+        ks_ui_base_period_wages_after_removal: 5_000
+      full_both:
+        <<: *full
+        unemployment_insurance_received_in_prior_benefit_year: true
+      full_paid:
+        <<: *full
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+    households:
+      household:
+        members: [left, left_both, left_paid, full, full_both, full_paid]
+        state_code: KS
+  output:
+    # Requalification 39. Full W = floor(.0425 × 15,000) = 637.
+    # 5,000 < 8 × 637 = 5,096, so use the remainder in both groups.
+    # W = max(159, floor(.0425 × 2,500)) = 159. Both 5,000.01 and
+    # 5,000 exceed 30 × 159 = 4,770 and give floor(L / 3) = 1,666.
+    # Pay min(9 × 159, 1,666) = 1,431.
+    ks_ui: [1_431, 1_431, 1_431, 1_431, 1_431, 1_431]
