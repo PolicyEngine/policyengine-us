@@ -597,3 +597,20 @@
     md_aged_dependent_exemption: [3_200.0000, 0.0000]
     md_income_tax: [2_973.2500, 3_436.3750]
     md_local_income_tax_before_refundable_credits: [2_038.4000, 2_350.4000]
+
+- name: Baltimore adult children with 40 percent support with and without a multiple support agreement
+  # IRC 152(d)(3) allows the first claim. $20,500 is below the two-person
+  # guideline of $15,650 + $5,500 = $21,150, leaving no tax.
+  # Without an agreement 40% fails. $20,500 - $3,350 - $3,200 = $13,950.
+  # State $90 + 4.75% x $10,950 = $610.1250, city 3.2% x $13,950 = $446.4000.
+  period: 2025
+  input:
+    <<: *support_pair
+    people:
+      a: *worker
+      older: {<<: *unsupported, is_claimed_under_multiple_support_agreement: true}
+      b: *worker
+      younger: *unsupported
+  output:
+    md_income_tax: [0.0000, 610.1250]
+    md_local_income_tax_before_refundable_credits: [0.0000, 446.4000]
