@@ -1,10 +1,54 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
     ssi_need_based_pension,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
+
+
+def has_monthly_age(person, period):
+    return reported(person, "age_in_month", period) | reported(
+        person, "monthly_age", period
+    )
+
+
+def sa_birthday(person, period, threshold, age):
+    """Birth month and first-day flag for the year of the age threshold."""
+    year = period.this_year
+    turning = np.floor(person("age", year)) == threshold
+    month = person("social_security_birth_month", year).copy()
+    day = person("social_security_birth_day", year).copy()
+    dates = person("ss_calculator_birth_date", year)
+    for i in np.flatnonzero(turning & (dates != "") & ((month == 0) | (day == 0))):
+        try:
+            birth = date.fromisoformat(str(dates[i]))
+        except ValueError:
+            continue
+        if birth.year + threshold == year.start.year and month[i] in (0, birth.month):
+            month[i] = birth.month
+            day[i] = day[i] or birth.day
+
+    # Only consecutive reported ages establish the birthday. A fallback
+    # to yearly age next month does not establish a transition.
+    first = day == 1
+    infer = turning & first & (month == 0) & (np.floor(age) == threshold - 1)
+    if period.start.month < 12 and np.any(infer):
+        following = period.offset(1)
+        transition = (
+            infer
+            & has_monthly_age(person, period)
+            & has_monthly_age(person, following)
+            & (np.floor(each_age_in_month(person, following)) == threshold)
+        )
+        month = where(transition, following.start.month, month)
+    return where(turning & (month <= 12), month, 0), first
 
 
 class nc_sa_countable_income(Variable):
@@ -40,7 +84,17 @@ class nc_sa_countable_income(Variable):
         # accepts RSDI as a disabled person too.
         # Candidate: us-nc:special-assistance-work-expenses-at-65 until registered.
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
-        under_age_limit = person("age_in_month", period) < aged_threshold
+        age = each_age_in_month(person, period)
+        birth_month, first = sa_birthday(person, period, aged_threshold, age)
+        # A first-of-month age can still be 64 in the attainment month.
+        # 20 CFR 416.120(c)(4) advances first-day birthdays by one month.
+        month = period.start.month
+        under_age_limit = where(
+            birth_month > 0,
+            (month < birth_month - first)
+            & (~has_monthly_age(person, period) | (age < aged_threshold)),
+            age < aged_threshold,
+        )
         blind = person("is_blind", period.this_year)
         disabled = person("meets_ssi_disability_criteria", period.this_year) | blind
         age_65_continuation = person("nc_sa_irwe_age_65_continuation", period)
