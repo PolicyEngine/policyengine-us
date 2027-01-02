@@ -366,3 +366,42 @@
     me_ccap:
       2024-07: [1_335.0133, 1_920.0133, 1_725.0133]
       2024-08: [1_531.8333, 2_227.3333, 1_995.5000]
+
+- name: Cumberland preschoolers with free, paid and partly itemized care beside a thirteen-year-old.
+  keywords: [dated_five]
+  period: 2024
+  input: &itemized
+    <<: *centers
+    people:
+      p: *worker
+      c: {<<: *daily, pre_subsidy_childcare_expenses: 0}
+      b: &teen {<<: *school, age: 13, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 22_000}
+      q: *worker
+      d: &paid {<<: *daily, pre_subsidy_childcare_expenses: 5_200}
+      e: {<<: *teen, pre_subsidy_childcare_expenses: 16_800}
+      r: *worker
+      f: *paid
+      g: {<<: *teen, pre_subsidy_childcare_expenses: 10_000}
+    spm_units:
+      a: &free {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 22_000}
+      b: &split {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 22_000}
+      c: &partial {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 22_000}
+  output:
+    # Chapter 6 excludes ordinary care at 13. Complete bills leave 0 or
+    # 5,200/12 for the four-year-old. 5,200 + 10,000 differs from 22,000,
+    # so retain the pooled cap of 263.08 then 300 times 52/12, zero fee.
+    me_ccap:
+      2024-07: [0.0000, 433.3333, 1_140.0133]
+      2024-08: [0.0000, 433.3333, 1_300.0000]
+
+- name: Partial bill before paid and free preschool care with a thirteen-year-old.
+  keywords: [dated_five]
+  period: 2024
+  input:
+    <<: *itemized
+    spm_units: {c: *partial, b: *split, a: *free}
+  output:
+    # Market cap, 5,200/12 and free care, respectively.
+    me_ccap:
+      2024-07: [1_140.0133, 433.3333, 0.0000]
+      2024-08: [1_300.0000, 433.3333, 0.0000]

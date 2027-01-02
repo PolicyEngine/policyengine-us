@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
 from policyengine_us.variables.gov.states.me.dhhs.ccap.copay.me_ccap_parent_fee import (
     ward_fees,
 )
@@ -23,6 +26,14 @@ class me_ccap(Variable):
         return _award(spm_unit, period, parameters, limit_to_family=full_year)
 
 
+def reports_own_care(person, year):
+    # A capable filer may enter the family bill on their own record.
+    recipient = ~person("is_tax_unit_head_or_spouse", year) | person(
+        "is_incapable_of_self_care", year
+    )
+    return reports_childcare_charge(person, year) & recipient
+
+
 def _award(spm_unit, period, parameters, limit_to_family):
     parent_fee = spm_unit("me_ccap_parent_fee", period)
 
@@ -37,6 +48,22 @@ def _award(spm_unit, period, parameters, limit_to_family):
     )
 
     actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    year = period.this_year
+    entered = reports_own_care(person, year)
+    if entered.any():
+        # Compare annual bills in cents before converting to monthly amounts.
+        # A partial breakdown leaves the pooled family bill in place.
+        charges = where(entered, person("pre_subsidy_childcare_expenses", year), 0)
+        total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        matches = np.rint(spm_unit.sum(charges.astype(np.float64)) * 100) == np.rint(
+            total.astype(np.float64) * 100
+        )
+        eligible = spm_unit.sum(charges * is_eligible_child) / MONTHS_IN_YEAR
+        actual_expenses = where(
+            spm_unit.any(entered) & matches,
+            min_(actual_expenses, eligible),
+            actual_expenses,
+        )
     capped_expenses = min_(actual_expenses, max_reimbursement)
     combined = max_(capped_expenses - parent_fee, 0)
     charge = person("me_ccap_ward_charge", period)
