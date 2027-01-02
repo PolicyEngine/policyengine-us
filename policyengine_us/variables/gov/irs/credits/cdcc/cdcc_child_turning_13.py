@@ -17,15 +17,19 @@ class cdcc_child_turning_13(Variable):
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s21/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s21/#e-5",
+        "https://uscode.house.gov/us/usc/t26/s152/#c",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/xml/CFR-2025-title26-vol1-sec1-21-2.xml",
     )
 
     def formula(person, period, parameters):
         limit = parameters(period).gov.irs.credits.cdcc.eligibility.child_age
-        # Keep the shared state and section 129 count unchanged. A child
+        # Keep the shared annual count unchanged. A child
         # already qualifying through incapacity cannot count twice.
         candidate = (
             (person("age", period) == limit)
+            & person("is_irs_qualifying_child", period)
+            & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
             & ~person("is_cdcc_eligible", period)
             & ~person("is_tax_unit_head_or_spouse", period)
             & ~person.tax_unit(
