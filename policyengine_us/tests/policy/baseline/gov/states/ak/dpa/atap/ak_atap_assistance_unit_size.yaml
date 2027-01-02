@@ -99,3 +99,121 @@
     households: {hd: *hd, hc: *hc}
   output:
     ak_atap: [9_852, 6_144]  # 12 × 821 and 12 × 512.
+
+# AS 47.27.900(9)(A) and 7 AAC 45.325(c). The pupil keeps the money.
+# Under 7 AAC 45.525, floor the deficit × 821 / 1,908 each month,
+# discard payments below $10 and pay nothing after the last child ages out.
+- name: Retained penny beside a December birthday one cent below the last paying income
+  period: 2026
+  input: &retained
+    <<: *birthday
+    people: &family
+      parent: &earner {<<: *parent, age: 40, survivor_benefits: 22_617}
+      pupil: &penny {<<: *part, is_tax_unit_dependent: true, survivor_benefits: 0.12}
+      sibling: &dependent {<<: *sibling, is_tax_unit_dependent: true}
+  output:
+    # 22,617 / 12 = 1,884.75. 11 × floor(23.25 × 821 / 1,908) = 110.
+    ak_atap_assistance_unit_size: {2026-11: 2, 2026-12: 0}
+    ak_atap: 110
+
+- name: Retained penny in two families a cent apart across the payment cutoff
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_617.12}
+      adult: {<<: *earner, survivor_benefits: 22_617.24}
+      student: *penny
+      other: *dependent
+  output:
+    # 1,884.76 and 1,884.77 leave 23.24 and 23.23. Monthly floors
+    # are 10 and 9, so 11 × 10 = 110 and 11 × 0 = 0.
+    ak_atap: [110, 0]
+
+- name: Retained penny with parent receiving 1900 a month
+  period: 2026
+  input:
+    <<: *retained
+    people: {<<: *family, parent: {<<: *earner, survivor_benefits: 22_800}}
+  output:
+    # 1,908 - 22,800 / 12 = 8. The $3 floor is below $10.
+    ak_atap: 0
+
+- name: Retained penny one cent below two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people: {<<: *family, parent: {<<: *earner, survivor_benefits: 22_895.88}}
+  output:
+    # 1,908 - 22,895.88 / 12 = 0.01. The payment floors to zero.
+    ak_atap_countable_income: {2026-01: 1_907.9900}
+    ak_atap: 0
+
+- name: Retained dollar at two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_896}
+      pupil: &dollar {<<: *penny, survivor_benefits: 12}
+  output:
+    # 1,908 - 22,896 / 12 = 0.
+    ak_atap: 0
+
+- name: Retained dollar one cent above two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_896.12}
+      pupil: *dollar
+  output:
+    # max(0, 1,908 - 22,896.12 / 12) = 0.
+    ak_atap: 0
+
+- name: Retained dollar with a five-year-old still eligible in December
+  period: 2026
+  input:
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_200}
+      pupil: *dollar
+      young: {age: 5, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: &four
+      a: &all_four {members: [parent, pupil, sibling, young]}
+    spm_units: *four
+    households: {ha: {<<: *all_four, state_code: AK}}
+  output:
+    # 22,200 / 12 = 1,850. Deficits of 2,149 - 1,850 and 1,908 - 1,850
+    # give floor(299 × 821 / 1,908) = 128 and floor(58 × 821 / 1,908) = 24.
+    ak_atap_assistance_unit_size: {2026-11: 3, 2026-12: 2}
+    ak_atap: 1_432  # 11 × 128 + 24.
+
+- name: Retained wages beside a sibling turning 18 in December
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *people
+      pupil: {<<: *part, is_tax_unit_dependent: true, employment_income: 6_840}
+  output:
+    # None of the 6,840 / 12 = 570 is contributed. 11 × 821 + 0 = 9,031.
+    ak_atap_assistance_unit_size: {2026-11: 2}
+    ak_atap: 9_031
+
+- name: Retained income differs from giving the full dollar to the unit
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      pupil: {<<: *dollar, ak_atap_outside_grown_child: {2026-01: false}}
+  output:
+    # The January contribution leaves 23.25 - 1 = 22.25, so the $9
+    # floor is below the minimum. Membership stays at two.
+    ak_atap_assistance_unit_size: {2026-01: 2}
+    ak_atap_countable_income: {2026-01: 1_885.7500}
+    ak_atap: {2026-01: 0}

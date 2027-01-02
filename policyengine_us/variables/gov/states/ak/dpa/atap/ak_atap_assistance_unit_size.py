@@ -43,7 +43,11 @@ class ak_atap_assistance_unit_size(Variable):
         pregnant_alone = (spm_unit("spm_unit_size", year) == 1) & spm_unit.any(
             person("is_pregnant", period)
         )
-        pregnant_with_pupil = spm_unit.any(excluded) & (children == 0)
+        pregnant_with_pupil = (
+            spm_unit.any(excluded)
+            & (children == 0)
+            & spm_unit.any(~excluded & person("is_pregnant", period))
+        )
         adult_included = (children > 0) & spm_unit.any(~child)
         return where(
             pregnant_alone | pregnant_with_pupil,
@@ -107,16 +111,24 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # child. Core reads a blank is_full_time_student as false once somebody
     # else has an entry, so only the pupil's own answer counts. A chart can turn
     # that answer into true, so the value itself has to be false too.
-    own_income = person("tanf_gross_earned_income", period) + person(
-        "tanf_gross_unearned_income", period
-    )
     part_time_pupil = child & part_time
-    # A part-time pupil's income still counts here. Until it's left out too, a
-    # home with such income keeps its size.
-    counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
-    part_time_pupil = part_time_pupil & ~counted_income
-    other_member = (child & ~part_time_pupil) | (~child & person("is_pregnant", period))
-    excluded = part_time_pupil & person.spm_unit.any(other_member)
+    # Preserve the existing treatment of pupil wages outside the monthly
+    # sibling rule. A sibling who ages out still matters in the birthday
+    # month if a younger child remains in the unit.
+    sibling_ages_out = person.spm_unit.any(
+        ~student
+        & (person("age", year) >= p.non_student)
+        & (
+            (age < p.non_student)
+            | (each_age_in_month(person, year.first_month) < p.non_student)
+        )
+    )
+    pupil_wages = person.spm_unit.any(
+        part_time_pupil & (person("tanf_gross_earned_income", period) != 0)
+    )
+    excluded = part_time_pupil & (sibling_ages_out | ~pupil_wages)
+    # Pregnancy can independently qualify the only pupil in the home.
+    excluded &= ~person("is_pregnant", period) | person.spm_unit.any(child & ~excluded)
     child = child & ~excluded
     # Identify parents of qualifying children across the SPM unit, keeping
     # unlinked parents when a qualifying child has an omitted parent slot.

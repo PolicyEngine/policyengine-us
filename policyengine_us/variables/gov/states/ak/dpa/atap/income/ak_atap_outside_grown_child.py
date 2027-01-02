@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.variables.gov.states.ak.dpa.atap.ak_atap_assistance_unit_size import (
+    _unit_roles,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -64,4 +67,8 @@ class ak_atap_outside_grown_child(Variable):
             person("parent_2_id", year) == 0
         )
         youngest = unit.min(where(child & open_slot, age, np.inf))
-        return grown & ~married & ~parent & (age - youngest < PARENT_AGE_GAP)
+        # An explicitly excluded pupil can be more than twelve years
+        # older than a sibling. Only direct contributions count (45.325(c)).
+        _, _, _, excluded_pupil = _unit_roles(unit.reference_entity, period, parameters)
+        outside = excluded_pupil | (grown & (age - youngest < PARENT_AGE_GAP))
+        return outside & ~married & ~parent
