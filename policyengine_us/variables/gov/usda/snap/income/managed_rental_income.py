@@ -8,12 +8,15 @@ class managed_rental_income(Variable):
     label = "Net rent from managed properties"
     documentation = (
         "Part of rental_income covered by rental_management_hours_per_week. "
-        "Omit when the hours apply to all rent and any prior answer covered "
-        "all rent. After a loss, zero or partial profit, enter this year's "
-        "managed amount even if all rent now qualifies. Enter zero if none qualifies. "
-        "A reported loss counts as zero profit. Prior-year flat arrays without "
-        "person records use -1 for a blank. Use individual records to carry "
-        "an actual $1 loss forward."
+        "Enter this year's net managed amount, including zero or a loss, "
+        "in the person's record. At 20 or more hours a week only positive "
+        "managed profit counts as earnings, up to total net rent. If omitted, "
+        "last year's recorded loss, zero or full coverage defaults to all "
+        "rent. A prior partial profit carries forward at its recorded amount. "
+        "A prior amount supplied later by set_input can carry a zero or loss. "
+        "A $1 loss can look blank in prior flat arrays or when set_input "
+        "fills an omitted row beside a current answer. Record that loss "
+        "directly for the current year."
     )
     default_value = -1
     unit = USD

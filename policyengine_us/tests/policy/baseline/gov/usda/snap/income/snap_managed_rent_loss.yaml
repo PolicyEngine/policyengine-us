@@ -283,8 +283,9 @@
     # 9 * 120 + 3 * 131 = 1,473 and 9 * 168 + 3 * 179 = 2,049.
     snap: [1_473, 2_049]
 
-- name: Prior full management requires the same cents when another home answers.
+- name: Prior profit is capped at rent when another home answers.
   period: 2026-01
+  absolute_error_margin: 0.001
   input:
     people:
       below:
@@ -309,8 +310,92 @@
       three: {members: [above], state_code: NE}
       four: {members: [other], state_code: NE}
   output:
-    # Only 960,000 cents matches all prior rent. For unmatched omissions
-    # retain the existing zero in this batch. Current profit takes precedence.
-    # Earned = [0, 9,600, 0, 4,800] / 12. Unearned = 800 minus earned.
-    snap_earned_rental_income: [0.0000, 800.0000, 0.0000, 400.0000]
-    snap_rental_income: [800.0000, 0.0000, 800.0000, 400.0000]
+    # 7 CFR 273.9(b)(1)(ii): at 20 hours, count qualifying net rent.
+    # Below: 9,599.99 / 12 earned and 0.01 / 12 unearned. At and above
+    # 9,600: 9,600 / 12 earned and zero left. Other: 4,800 / 12 each.
+    snap_earned_rental_income: [799.9992, 800.0000, 800.0000, 400.0000]
+    snap_rental_income: [0.0008, 0.0000, 0.0000, 400.0000]
+
+- name: Omitted current split preserves prior managed profits beside a current zero.
+  period: 2026
+  input:
+    people:
+      above:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 12_000}
+      half:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 4_800}
+      partial:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_000}
+      missing_total:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2026: 10_000}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600}
+      other:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: 9_600
+        rental_management_hours_per_week: 20
+        managed_rental_income: 0
+    households:
+      one: {members: [above], state_code: NE}
+      two: {members: [half], state_code: NE}
+      three: {members: [partial], state_code: NE}
+      four: {members: [missing_total], state_code: NE}
+      five: {members: [other], state_code: NE}
+    spm_units:
+      first: {members: [above], tanf: 0}
+      second: {members: [half], tanf: 0}
+      third: {members: [partial], tanf: 0}
+      fourth: {members: [missing_total], tanf: 0}
+      fifth: {members: [other], tanf: 0}
+  output:
+    # 7 CFR 273.9(b)(1)(ii) and (d)(2): assuming unchanged managed
+    # profit, cap at net rent and divide [9,600, 4,800, 9,000, 9,600, 0] by 12.
+    snap_earned_rental_income:
+      2026-01: [800.0000, 400.0000, 750.0000, 800.0000, 0.0000]
+    # After the 20% deduction, count [640, 720, 650, 10,000 / 12 - 160, 800].
+    # 298 - ceil(.30 * (counted - 209)) = [168, 144, 165, 158, 120].
+    # 306 - ceil(.30 * (counted - 217)) = [179, 155, 176, 169, 131].
+    # Add nine months at the first rate and three at the second.
+    snap: [2_049, 1_761, 2_013, 1_929, 1_473]
+
+- name: Omitted current split after last year's recorded loss or zero covers all rent.
+  period: 2026-01
+  input:
+    people:
+      loss:
+        rental_income: {2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: -600}
+      zero:
+        rental_income: {2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2024: 9_600, 2025: 0}
+      other:
+        rental_income: {2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2026: 0}
+    households:
+      one: {members: [loss], state_code: NE}
+      two: {members: [zero], state_code: NE}
+      three: {members: [other], state_code: NE}
+  output:
+    # Assume all rent qualifies when the current split is missing here.
+    # At 20 hours, 7 CFR 273.9(b)(1)(ii) gives 9,600 / 12 earned.
+    # A current zero leaves all 9,600 / 12 unearned.
+    snap_earned_rental_income: [800.0000, 800.0000, 0.0000]
+    snap_rental_income: [0.0000, 0.0000, 800.0000]
