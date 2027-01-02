@@ -201,13 +201,23 @@ def nv_tanf_relative_raises_children(person, period, parameters, *, for_size=Fal
     )
     relative &= ~person.spm_unit.any(identified_parent)
     if for_size:
-        # A possible minor parent blocks the C-140 allowance, but uncertainty
-        # alone does not remove an outside or age-inferred relative from size.
+        # With a possible minor parent, keep a relative only if outside
+        # or at least 45 years older than every possible minor parent,
+        # and only if no other adult without SSI is in the case.
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         possible_adult = person.spm_unit.any(may_be_parent & (age >= adult_age))
-        keep_size = relative_by_status_or_age & ~possible_adult
+        no_duty = status == NVTANFSupportStatus.OUTSIDE_NO_DUTY
+        oldest_possible = person.spm_unit.max(where(may_be_parent, age, -np.inf))
+        far_older = age - oldest_possible >= RELATIVE_AGE_GAP
+        in_case_adult = person.spm_unit.any(~child & ~on_ssi & ~no_duty)
+        keep_size = (
+            relative_by_status_or_age
+            & (no_duty | far_older)
+            & ~possible_adult
+            & ~in_case_adult
+        )
         return relative & (keep_size | ~person.spm_unit.any(may_be_parent))
     return relative & ~person.spm_unit.any(may_be_parent)
 
