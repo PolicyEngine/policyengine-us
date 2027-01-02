@@ -860,3 +860,68 @@
   output:
     # M1529 line 1 excludes the mother's $960. 50% x $0 = $0.
     mn_529_contribution_credit: 0.0000
+
+- name: Minnesota filer entries - one dependent after a child's lone spouse denial
+  period: 2026
+  input: &one_child_joint
+    people: &one_child_people
+      a: {age: 44, employment_income: 62_500}
+      b: {age: 40, investment_in_529_plan_indv: 600}
+      c: {age: 16, is_tax_unit_spouse: false}
+    marital_units:
+      spouses: {members: [a, b]}
+      child: {members: [c]}
+    tax_unit: *joint_election
+    household: {state_code: MN}
+  output:
+    # M1 line 5 and M1529. (62,500 - 30,600 - 5,300) x .0535 - 600 x .50.
+    mn_income_tax_before_refundable_credits: 1123.1000
+
+- name: Minnesota filer entries - the spouse elects a subtraction
+  period: 2026
+  input:
+    <<: *one_child_joint
+    people:
+      <<: *one_child_people
+      b: {age: 40, investment_in_529_plan_indv: 3_000}
+    tax_unit: {filing_status: JOINT, mn_529_benefit_choice: SUBTRACTION}
+  output:
+    # M1 and M1529. (62,500 - 30,600 - 5,300 - 3,000) x .0535.
+    mn_income_tax_before_refundable_credits: 1262.6000
+
+- name: Minnesota filer entries - one dependent in 2027
+  period: 2027
+  input: *one_child_joint
+  output:
+    # 2027 indexed amounts. (62,500 - 31,600 - 5,500) x .0535 - 600 x .50.
+    mn_income_tax_before_refundable_credits: 1058.9000
+
+- name: Minnesota filer entries - an entered dependent count takes precedence
+  period: 2026
+  input:
+    <<: *one_child_joint
+    tax_unit: {<<: *joint_election, tax_unit_dependents: 1}
+  output:
+    # M1 line 5 counts the one reported dependent at $5,300.
+    mn_exemptions: 5300.0000
+
+- name: Minnesota filer entries - both filers still count in 2018
+  period: 2018
+  input: *one_child_joint
+  output:
+    # M1 line 5 worksheet includes two filers and one child, 3 x $4,150.
+    mn_exemptions: 12450.0000
+
+- name: Minnesota filer entries - only the child counts in 2019
+  period: 2019
+  input: *one_child_joint
+  output:
+    # Section 290.0121 allows one dependent exemption of $4,250.
+    mn_exemptions: 4250.0000
+
+- name: Minnesota filer entries - only the child counts in 2020
+  period: 2020
+  input: *one_child_joint
+  output:
+    # Section 290.0121 allows one dependent exemption of $4,300.
+    mn_exemptions: 4300.0000

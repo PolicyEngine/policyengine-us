@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from numpy import ceil
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.mn.tax.income.credits.plan_529.mn_529_contribution_credit import (
+    own_dependents,
+)
 
 
 class mn_exemptions(Variable):
@@ -31,6 +35,18 @@ class mn_exemptions(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         dependents = where(claimable_filer, 0, tax_unit("tax_unit_dependents", period))
+        if period.start.year >= 2019:
+            # A child's lone role entry can make a filing spouse look dependent.
+            person = tax_unit.members
+            extra = tax_unit.sum(
+                person("is_tax_unit_dependent", period)
+                & ~own_dependents(tax_unit, period)
+            )
+            dependents = where(
+                reported(tax_unit, "tax_unit_dependents", period),
+                dependents,
+                max_(0, dependents - extra),
+            )
         p = parameters(period).gov.states.mn.tax.income.exemptions
         # Through 2018 each filer whom nobody else can claim counted too (2018
         # worksheet for line 5, steps 1 and 2).
