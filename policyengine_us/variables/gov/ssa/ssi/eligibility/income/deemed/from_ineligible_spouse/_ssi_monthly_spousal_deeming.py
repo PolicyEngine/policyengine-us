@@ -20,6 +20,11 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    _entered_status,
+    ssi_age_reached,
+    ssi_payment_deferred,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
@@ -225,8 +230,20 @@ def payment_spouse_income(person, period, parameters, current, *, state_rates=Fa
             break
         eligible = np.ones(person.count, dtype=bool)
         if has_input_for_period(person.simulation, "is_ssi_eligible", month):
-            eligible &= person("is_ssi_eligible", month)
+            eligible &= where(
+                _entered_status(person, month, "is_ssi_eligible"),
+                person("is_ssi_eligible", month),
+                True,
+            )
         if month.this_year == period.this_year:
+            eligible &= ssi_age_reached(person, month, parameters) & np.logical_not(
+                ssi_payment_deferred(person, month, parameters)
+            )
+            eligible &= where(
+                _entered_status(person, month, "meets_ssi_resource_test"),
+                person("meets_ssi_resource_test", month),
+                True,
+            )
             deemed = ssi_spouse_deemed_income(person, month, parameters)
             if month == previous and exclude_nonrecurring:
                 previous_zero = deemed == 0
@@ -307,9 +324,14 @@ def _wage_budget(person, period, parameters, spouse, budget):
             "tax_exempt_retirement_distributions",
             "rental_income",
         )
-        if any(has_input_for_period(person.simulation, name, year) for name in inputs):
-            unearned = (
-                person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR
+        own = np.zeros(person.count, dtype=bool)
+        for name in inputs:
+            own |= _entered_status(person, year, name)
+        if own.any():
+            unearned = where(
+                own,
+                person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR,
+                person("ssi_unearned_income", period),
             )
             after_support, _ = ineligible_spouse_income_after_support(
                 person, period, unearned=unearned, earned=wages
