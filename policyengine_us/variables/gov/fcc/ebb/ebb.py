@@ -4,36 +4,26 @@ from policyengine_us.variables.gov.fcc.lifeline.lifeline_first_month import (
 )
 
 
+def full_year_lifeline(spm_unit, period):
+    """Annual equivalent for estimating cost without a billing schedule."""
+    amount = spm_unit("lifeline", period).astype(np.float64)
+    if not amount.any() or has_input_for_period(
+        spm_unit.simulation, "lifeline", period
+    ):
+        return amount
+    months = MONTHS_IN_YEAR + 1 - coverage_start(spm_unit, period)
+    return amount * MONTHS_IN_YEAR / months
+
+
 def monthly_broadband_cost(spm_unit, period, month):
     # Count only exact inputs. A carried-forward stock is not another bill.
     simulation = spm_unit.simulation
     variable = "fcc_monthly_broadband_cost"
-    net_entered = has_input_for_period(
-        simulation, "broadband_cost_after_lifeline", period
-    )
-    if net_entered:
+    if has_input_for_period(simulation, "broadband_cost_after_lifeline", period):
         net = spm_unit("broadband_cost_after_lifeline", period).astype(np.float64)
-        estimate = max_(net, 0) / MONTHS_IN_YEAR
-        if not any(
-            has_input_for_period(simulation, variable, m)
-            for m in period.get_subperiods(MONTH)
-        ):
-            return estimate
-    annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
-    lifeline = spm_unit("lifeline", period).astype(np.float64)
-    # Only an annual override lacks a calculated monthly rate. Otherwise
-    # deduct up to the rate on this bill, starting with the first covered month.
-    calculated = lifeline.any() and not has_input_for_period(
-        simulation, "lifeline", period
-    )
-    deduction = lifeline / MONTHS_IN_YEAR
-    if calculated:
-        active = (lifeline > 0) & (
-            coverage_start(spm_unit, period) <= month.start.month
-        )
-        deduction = where(active, spm_unit("lifeline_monthly_rate", period), 0)
-    if not net_entered:
-        estimate = max_(annual_cost / MONTHS_IN_YEAR - deduction, 0)
+    else:
+        net = spm_unit("broadband_cost", period) - full_year_lifeline(spm_unit, period)
+    estimate = max_(net, 0) / MONTHS_IN_YEAR
     entered_total = 0
     entered_count = 0
     positive_count = 0
@@ -52,6 +42,8 @@ def monthly_broadband_cost(spm_unit, period, month):
     if not np.any(entered_count):
         return estimate
 
+    annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
+    lifeline = spm_unit("lifeline", period).astype(np.float64)
     # Some homes enter only the yearly cost after Lifeline.
     annual_cost = where(
         (annual_cost <= 0) & (estimate > 0),
@@ -64,7 +56,14 @@ def monthly_broadband_cost(spm_unit, period, month):
     bill = where(bill >= 0, bill, remaining / max_(blanks, 1))
     service_months = positive_count + where(remaining > 0, blanks, 0)
 
-    if not calculated:
+    if lifeline.any() and not has_input_for_period(simulation, "lifeline", period):
+        # A low bill reduces only its own deduction, never the next month's.
+        active = (lifeline > 0) & (
+            coverage_start(spm_unit, period) <= month.start.month
+        )
+        deduction = where(active, spm_unit("lifeline_monthly_rate", period), 0)
+    else:
+        # An entered annual award has no monthly breakdown.
         monthly_limit = spm_unit("fcc_monthly_lifeline_limit", period)
         deduction = min_(monthly_limit, lifeline / max_(service_months, 1))
     return where(entered_count > 0, max_(bill - deduction, 0), estimate)
@@ -92,7 +91,7 @@ class fcc_monthly_lifeline_limit(Variable):
         p = parameters(period).gov.fcc.lifeline.amount
         tribal = spm_unit.household("is_on_tribal_land", period)
         federal = p.standard + tribal * p.rural_tribal_supplement
-        lifeline = spm_unit("lifeline", period).astype(np.float64)
+        lifeline = full_year_lifeline(spm_unit, period)
         return max_(federal, lifeline / MONTHS_IN_YEAR)
 
 
