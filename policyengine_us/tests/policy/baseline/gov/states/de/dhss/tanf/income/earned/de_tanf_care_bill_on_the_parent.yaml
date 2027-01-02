@@ -290,3 +290,18 @@
       home: {members: [parent, child, sibling], state_code: DE}
   # Only one cap. 680 - 90 - 175 = 415 > 405.
   output: {de_tanf: 0.0000}
+
+- name: Closing repair, free childcare and paid care for an incapacitated adult
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 6_000}
+      child: {<<: *child, pre_subsidy_childcare_expenses: 0}
+      adult: {age: 30, is_tax_unit_dependent: true, is_incapable_of_self_care: true, care_expenses: 2_100, pre_subsidy_childcare_expenses: 0}
+    households:
+      home: {members: [parent, child, adult], state_code: DE}
+  # DSSM 4004.2(4). Adult care costs 2,100 / 12 = 175, exactly the cap.
+  # 6,000 / 12 - 90 - 175 = 235. 9 * 338 + 3 * 405 = 4,257.
+  output:
+    de_tanf_dependent_care_deduction: {2026-01: 175.0000}
+    de_tanf: 4_257.0000
