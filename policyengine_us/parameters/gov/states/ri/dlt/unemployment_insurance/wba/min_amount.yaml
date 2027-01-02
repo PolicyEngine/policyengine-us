@@ -1,5 +1,15 @@
 description: Rhode Island limits the weekly benefit amount to at least this amount under the Unemployment Insurance program.
 values:
+  2015-01-01: 46
+  2016-01-01: 49
+  2018-01-01: 51
+  2019-01-01: 53
+  # The federal tables show this amount from January 2021 and the one before in July 2020.
+  # The minimum wage it follows rose on October 1, 2020.
+  2021-01-01: 59
+  2022-01-01: 62
+  2023-01-01: 66
+  2024-01-01: 71
   2025-01-01: 77
   2026-01-01: 82
   2027-01-01: 87
@@ -16,3 +26,19 @@ metadata:
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2025.pdf#page=4
     - title: U.S. DOL Significant Provisions of State UI Laws, January 2026
       href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2026.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2015
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2015.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2016
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2016.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2018
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2018.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2019
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2019.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2021
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2021.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2022
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2022.pdf#page=5
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2023
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2023.pdf#page=4
+    - title: U.S. DOL Significant Provisions of State UI Laws, January 2024
+      href: https://oui.doleta.gov/unemploy/content/sigpros/2020-2029/January2024.pdf#page=4

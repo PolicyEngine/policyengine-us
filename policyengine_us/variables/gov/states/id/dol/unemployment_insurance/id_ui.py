@@ -132,10 +132,13 @@ class id_ui(Variable):
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
-    - Enter id_ui_high_quarter_wages, id_ui_base_period_wages and
-      id_ui_gross_weekly_earnings again for the new year, and that year's own
-      weeks in weeks_unemployed. Left out, the three dollar amounts grow with
-      incomes, which can change the weekly benefit amount and the payments.
+    - Leave id_ui_high_quarter_wages and id_ui_base_period_wages out for the new
+      year, for everyone, or enter the same amounts for all. With the claim's
+      start day entered as a negative number, the model keeps last year's.
+      Without it they grow with incomes, as for a new claim.
+    - Enter id_ui_gross_weekly_earnings again for the new year, and that year's
+      own weeks in weeks_unemployed. Left out, the earnings grow with incomes,
+      which can change the payments.
     - The model takes off a new waiting week and gives a new maximum benefit
       in each calendar year, whatever the claim has already used. The law
       gives one of each per benefit year (§§ 72-1329 and 72-1367(3)).

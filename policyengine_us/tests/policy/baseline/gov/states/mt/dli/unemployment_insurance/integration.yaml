@@ -215,3 +215,73 @@
     mt_ui_max_weeks: 10
     mt_ui_weekly_benefit_amount: 767
     mt_ui_maximum_benefit_amount: 7_670
+
+# A claim from November 2, 2025, 60 days before 2026, with its wages entered for 2025 only.
+# .019 x (10,000 + 10,000) = 380, above .01 x 36,000 = 360. The base period is over, so the
+# weekly amount stays the same in 2026.
+- name: A claim that runs past January 1 keeps its base-period wages
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        mt_ui_base_period_wages: {2025: 36_000}
+        mt_ui_high_quarter_wages: {2025: 10_000}
+        mt_ui_second_high_quarter_wages: {2025: 10_000}
+        weeks_unemployed: {2025: 3, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 306, 2026: -60}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_units:
+        members: [claimant]
+    tax_units:
+      tax_units:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: MT, 2026: MT}
+  output:
+    mt_ui_weekly_benefit_amount: {2025: 380, 2026: 380}
+
+# From December 28, 2025, with nothing to show what the claim did before January 1, 2026. So it
+# gets what a claim from January 1 would get, on the wages it began with. 1.9% x 20,000 = 380,
+# more than 1% x 20,000 = 200. 5 - 1 = 4 weeks x 380 = 1,520.
+- name: A claim that runs past January 1 keeps its wages if its history is incomplete
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant:
+        age: {2025: 40, 2026: 40}
+        mt_ui_base_period_wages: {2025: 20_000}
+        mt_ui_high_quarter_wages: {2025: 10_000}
+        mt_ui_second_high_quarter_wages: {2025: 10_000}
+        mt_ui_benefits_already_paid_reported: {2026: 0}
+        weeks_unemployed: {2025: 0, 2026: 5}
+        unemployment_insurance_benefit_year_start_day: {2025: 362, 2026: -4}
+    families:
+      families:
+        members: [claimant]
+    spm_units:
+      spm_units:
+        members: [claimant]
+    marital_units:
+      marital_unit_claimant:
+        members: [claimant]
+    tax_units:
+      tax_unit_claimant:
+        members: [claimant]
+    households:
+      household:
+        members: [claimant]
+        state_code: {2025: MT, 2026: MT}
+  output:
+    mt_ui_weekly_benefit_amount: 380
+    mt_ui: 1_520

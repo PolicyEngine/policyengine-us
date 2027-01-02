@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_dependent_allowance import filers
 from policyengine_us.variables.gov.states._ui_requalifying import meets_at_start
 
@@ -45,8 +46,8 @@ class me_ui_weekly_benefit_amount(Variable):
 
 def weekly_amount(person, period, p):
     two_quarter_average = (
-        person("me_ui_high_quarter_wages", period)
-        + person("me_ui_second_high_quarter_wages", period)
+        claim_wages(person)("me_ui_high_quarter_wages", period)
+        + claim_wages(person)("me_ui_second_high_quarter_wages", period)
     ) / 2
     amount = np.floor(two_quarter_average / p.divisor)
     return min_(max_(amount, p.min_amount), p.max_amount)
@@ -62,9 +63,9 @@ def claim_rate(person, period, parameters):
     days = np.asarray(person("unemployment_insurance_benefit_year_start_day", period))
     if not days.any():
         return january, np.zeros(person.count, dtype=bool)
-    high = person("me_ui_high_quarter_wages", period)
-    second = person("me_ui_second_high_quarter_wages", period)
-    total = person("me_ui_base_period_wages", period)
+    high = claim_wages(person)("me_ui_high_quarter_wages", period)
+    second = claim_wages(person)("me_ui_second_high_quarter_wages", period)
+    total = claim_wages(person)("me_ui_base_period_wages", period)
 
     def meets_minimums(eligibility):
         return (

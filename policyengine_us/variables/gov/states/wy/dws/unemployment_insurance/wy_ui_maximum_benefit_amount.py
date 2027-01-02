@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
@@ -14,7 +15,9 @@ class wy_ui_maximum_benefit_amount(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wy.dws.unemployment_insurance.mba
         weekly_benefit_amount = person("wy_ui_weekly_benefit_amount", period)
-        base_period_wages = max_(person("wy_ui_base_period_wages", period), 0)
+        base_period_wages = max_(
+            claim_wages(person)("wy_ui_base_period_wages", period), 0
+        )
         # Take the exact share of whole cents. The rounding to a millionth of a cent
         # only removes float64 error, so that an exact WBA multiple stays put.
         wage_limit_cents = np.round(

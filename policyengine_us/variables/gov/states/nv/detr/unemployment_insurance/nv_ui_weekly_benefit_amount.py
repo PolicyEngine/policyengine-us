@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class nv_ui_weekly_benefit_amount(Variable):
@@ -43,6 +44,8 @@ class nv_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nv.detr.unemployment_insurance.wba
-        high_quarter_wages = max_(person("nv_ui_high_quarter_wages", period), 0)
+        high_quarter_wages = max_(
+            claim_wages(person)("nv_ui_high_quarter_wages", period), 0
+        )
         unrounded_amount = high_quarter_wages / p.divisor
         return min_(max_(np.floor(unrounded_amount), p.min_amount), p.max_amount)

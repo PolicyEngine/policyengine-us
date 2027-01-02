@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states.nj.dol.unemployment_insurance._claim import (
     claim_amount,
 )
@@ -33,7 +34,7 @@ class nj_ui_weekly_benefit_amount(Variable):
         base_weeks = person("nj_ui_base_weeks", period)
         # Whole cents in float64: in float32, wages times the rate lose the
         # exact cent above about $44,700 and can move the floor by a dollar.
-        wages = max_(person("nj_ui_base_period_wages", period), 0)
+        wages = max_(claim_wages(person)("nj_ui_base_period_wages", period), 0)
         wages_cents = np.round(np.asarray(wages, dtype=np.float64) * 100)
         # § 43:21-19(u): no more than 52 base weeks in the divisor.
         divisor = min_(max_(base_weeks, 1), p.max_base_weeks)

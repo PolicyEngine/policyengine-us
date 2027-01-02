@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class de_ui_maximum_benefit_amount(Variable):
@@ -29,8 +30,8 @@ class de_ui_maximum_benefit_amount(Variable):
         weekly_benefit_amount = person("de_ui_weekly_benefit_amount", period)
         base_period_wages = where(
             person("de_ui_meets_requalifying_test", period),
-            person("de_ui_base_period_wages", period),
-            person("de_ui_base_period_wages_after_removal", period),
+            claim_wages(person)("de_ui_base_period_wages", period),
+            claim_wages(person)("de_ui_base_period_wages_after_removal", period),
         )
         wba_cap = p.wba_multiplier * weekly_benefit_amount
         wage_cap = p.base_period_wages_share * max_(base_period_wages, 0)

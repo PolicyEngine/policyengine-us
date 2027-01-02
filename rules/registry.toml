@@ -1431,6 +1431,14 @@ reason = "It reads only a variable's default and whether Core carries an entry f
 until = "Core keeps an input of one household from changing another household's marital units, or this row says why the read must stay."
 
 [[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/variables/gov/states/_ui_claim_wages.py"
+function = "claim_wages.read"
+finding = "simulation.tax_benefit_system.get_variable(name)"
+reason = "The wages of a running claim must not grow on January 1, but a reform can work them out with a formula, and then its result counts. The function asks only whether the input has a formula for the year, which only the definition shows."
+until = "Core lets a formula ask whether a formula works out an input, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.dated-parameters"
 path = "policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_dependent_allowance.py"
 function = "allowance_change_date"

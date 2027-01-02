@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 
 
 class unemployment_insurance_benefit_year_start_day(Variable):
@@ -31,11 +32,9 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "Hawaii, Louisiana, Connecticut, Maine and Rhode Island, count a "
         "negative day back from the first day. In 2027, -292 means January "
         "1, 2027 less 292 days, or March 15, 2026. Uses that this text doesn't "
-        "name read a negative day as the first day. Wyoming and Hawaii use "
-        "negative days for rates and balances with explicit payments, including "
-        "zero. Without that history Hawaii, Louisiana and Rhode Island "
-        "payments still use the modeled year's rates. Connecticut and Maine pay "
-        "the rate of the claim's own benefit year. If the head and the spouse both "
+        "name read a negative day as the first day. Connecticut, Hawaii, Maine, Rhode "
+        "Island and Wyoming pay the rate of the claim's own benefit year. "
+        "Louisiana payments still use the modeled year's rates. If the head and the spouse both "
         "enter a day, Connecticut and Maine work out from the two days the "
         "weeks in which only one of them is paid, for the allowances for "
         "dependents. For 2021 Maine also reads from it whether a claim came "
@@ -46,7 +45,7 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "the January 1 result. "
         "In Maine a claim that starts up to 34 days before a new maximum also "
         "keeps January 1's maximum. "
-        "In Hawaii, Louisiana and Maine a continuing partial claim "
+        "In Louisiana and Maine a continuing partial claim "
         "keeps a January 1 refusal if paying at the annual rate could more "
         "than double the regular weekly benefit. In Rhode Island a claim keeps "
         "the January 1 result if weekly earnings are at or above its own weekly "
@@ -57,9 +56,12 @@ class unemployment_insurance_benefit_year_start_day(Variable):
         "In Ohio, add no waiting week for a claim that was paid before this period. "
         "South Dakota, Delaware and Utah count a negative day back too, for the "
         "limits of the weekly amount, which hold for the whole claim, and Utah also "
-        "for the wages that a claim needs. In South Dakota "
-        "such a claim also keeps last year's wages, if none are entered for the "
-        "new year (see sd_ui). If no day is "
+        "for the wages that a claim needs. In Alaska, Connecticut, Delaware, the "
+        "District of Columbia, Hawaii, Idaho, Kansas, Louisiana, Maine, "
+        "Mississippi, Montana, Nevada, New Jersey, North Dakota, Rhode Island, "
+        "South Carolina, South Dakota, Utah and Wyoming a claim with a negative "
+        "day also keeps last year's base-period wages, if none are entered for the "
+        "new year. If no day is "
         "entered, Delaware reads December 31's maximum. "
         "Enter zero when benefits are exhausted. Wyoming, Hawaii, Kansas, Maine, "
         "Montana, Alaska, New Jersey, South Dakota and Utah "
@@ -221,6 +223,13 @@ def with_start_days(person, period, parameters, variables, days, inputs=None):
             return results[name]
         return person(name, when)
 
+    def read_wages(name, when):
+        # The claim's own start day says whether it keeps last year's wages.
+        if when == period and name in results:
+            return results[name]
+        return claim_wages(person)(name, when)
+
+    read.claim_wages = read_wages
     for name in variables:
         if has_input_for_period(person.simulation, name, period):
             results[name] = person(name, period)

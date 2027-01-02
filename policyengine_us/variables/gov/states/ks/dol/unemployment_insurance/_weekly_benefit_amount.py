@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
     claim_start_dates,
 )
@@ -52,7 +53,7 @@ def wages_left(person, period, parameters):
         )
 
     return infer_wages_left(
-        person,
+        claim_wages(person),
         period,
         "ks_ui_base_period_wages",
         "ks_ui_high_quarter_wages",

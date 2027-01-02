@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
 
 
@@ -49,8 +50,10 @@ class ct_ui_weekly_benefit_amount(Variable):
 
 
 def weekly_amount(person, period, p):
-    high_quarter_wages = person("ct_ui_high_quarter_wages", period)
-    second_high_quarter_wages = person("ct_ui_second_high_quarter_wages", period)
+    high_quarter_wages = claim_wages(person)("ct_ui_high_quarter_wages", period)
+    second_high_quarter_wages = claim_wages(person)(
+        "ct_ui_second_high_quarter_wages", period
+    )
     construction_worker = person("ct_ui_construction_worker", period)
     # § 31-231a(b)(1) averages the two highest quarters; § 31-231a(a)(1)
     # uses a construction worker's highest quarter alone.

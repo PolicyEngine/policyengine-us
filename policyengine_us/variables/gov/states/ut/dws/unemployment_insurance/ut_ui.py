@@ -193,10 +193,10 @@ class ut_ui(Variable):
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
       was made, and do not mark the claim's own benefit year as an earlier one.
-    - Enter ut_ui_high_quarter_wages and ut_ui_base_period_wages again for the
-      new year. Unlike the claim history, they grow with incomes when carried
-      over, which can raise the weekly benefit amount, and with it this test,
-      and change the base-period tests. ut_ui_quarters_with_wages keeps the
+    - Leave ut_ui_high_quarter_wages and ut_ui_base_period_wages out for the new
+      year, for everyone, or enter the same amounts for all. With the claim's
+      start day entered, the model keeps last year's. Without it they grow with
+      incomes, as for a new claim. ut_ui_quarters_with_wages keeps the
       last number entered.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ut_ui_gross_weekly_earnings, which grows with
