@@ -14,10 +14,18 @@ class mi_chip_premium(Variable):
     )
     definition_period = YEAR
     defined_for = StateCode.MI
-    reference = "https://www.michigan.gov/mdhhs/assistance-programs/healthcare/childrenteens/michild/qanda/michild-program-general-information"
+    reference = (
+        "https://www.michigan.gov/mdhhs/assistance-programs/healthcare/childrenteens/michild/qanda/michild-program-general-information",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
+    )
 
     def formula(tax_unit, period, parameters):
-        has_chip_member = tax_unit.any(enrolled_in_chip(tax_unit.members, period))
+        person = tax_unit.members
+        child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
+        exempt_child = child & person(
+            "is_american_indian_or_alaska_native_for_chip", period
+        )
+        has_chip_member = tax_unit.any(enrolled_in_chip(person, period) & ~exempt_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.mi.hhs.chip
         return has_chip_member * p.premium.calc(income_level) * MONTHS_IN_YEAR

@@ -22,26 +22,38 @@ def _entered(person, name, year):
     return reported(person, name, year) | any(when == year for _, when in writes)
 
 
-def enrolled_in_chip(person, year):
-    """Who is enrolled, also beside people whose enrollment was entered.
+def eligible_for_chip(person, year):
+    """Keep each person's own eligibility when Core fills blanks in input arrays."""
+    eligible = person("is_chip_eligible", year)
+    category_entered = has_input_for_period(person.simulation, "chip_category", year)
+    if not category_entered and not has_input_for_period(
+        person.simulation, "is_chip_eligible", year
+    ):
+        return eligible
+    category = person("chip_category", year)
+    qualifies = category != category.possible_values.NONE
+    if category_entered:
+        qualifies = where(
+            _entered(person, "chip_category", year),
+            qualifies,
+            person("is_chip_eligible_child", year)
+            | person("ca_cchip_eligible", year)
+            | person("is_chip_eligible_standard_pregnant_person", year)
+            | person("is_chip_fcep_eligible_person", year),
+        )
+    return where(_entered(person, "is_chip_eligible", year), eligible, qualifies)
 
-    Core fills blanks with false when anyone enters chip_enrolled or
-    is_chip_eligible. Keep the modeled answer for each missing entry.
-    """
+
+def enrolled_in_chip(person, year):
+    """Use entered enrollment first and model it for everyone else."""
     enrolled = person("chip_enrolled", year)
-    names = ("chip_enrolled", "is_chip_eligible")
+    names = ("chip_enrolled", "is_chip_eligible", "chip_category")
     if not any(has_input_for_period(person.simulation, name, year) for name in names):
         return enrolled
     entered = _entered(person, "chip_enrolled", year)
     if entered.all():
         return enrolled
-    category = person("chip_category", year)
-    eligible = where(
-        _entered(person, "is_chip_eligible", year),
-        person("is_chip_eligible", year),
-        category != category.possible_values.NONE,
-    )
-    modeled = eligible & modeled_enrollment(person, year)
+    modeled = eligible_for_chip(person, year) & modeled_enrollment(person, year)
     return where(entered, enrolled, modeled)
 
 

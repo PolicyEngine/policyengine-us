@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    eligible_for_chip,
+    enrolled_in_chip,
+)
 
 
 class la_chip_premium(Variable):
@@ -28,7 +31,7 @@ class la_chip_premium(Variable):
             "is_american_indian_or_alaska_native_for_chip", period
         )
         has_chip_member = tax_unit.any(
-            person("is_chip_eligible", period)
+            eligible_for_chip(person, period)
             & enrolled_in_chip(person, period)
             & ~exempt_child
         )

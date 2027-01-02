@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.chip.chip_enrolled import enrolled_in_chip
+from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    eligible_for_chip,
+    enrolled_in_chip,
+)
 
 
 class tx_chip_premium(Variable):
@@ -28,24 +31,27 @@ class tx_chip_premium(Variable):
         person = tax_unit.members
         # 42 CFR 457.10: premiums fall on enrollees, people who have the coverage.
         enrolled = enrolled_in_chip(person, period)
-        chargeable = enrolled
-        # The cited Texas fee schedule begins in 2021. Preserve earlier
-        # results where the model backfills the schedule.
+        child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
+        fee_group = person.filled_array(True)
+        # The Texas perinatal exclusion follows the schedule beginning in 2021.
         if period.start.year >= 2021:
             category = person("chip_category", period)
-            fee_group = category != category.possible_values.PREGNANT_FCEP
-            chargeable = chargeable & fee_group
-            # Eligibility can be supplied even when the category is NONE.
-            child = (
-                person("age", period) < parameters(period).gov.hhs.chip.child.max_age
+            # Private coverage at interview can leave the category blank.
+            # A pregnant adult can only enroll through Texas CHIP Perinatal.
+            perinatal = (category == category.possible_values.PREGNANT_FCEP) | (
+                (category == category.possible_values.NONE)
+                & person("is_pregnant", period)
+                & ~child
             )
-            exempt_child = (
-                (person("is_chip_eligible", period) | enrolled)
-                & fee_group
-                & child
-                & person("is_american_indian_or_alaska_native_for_chip", period)
-            )
-            chargeable = chargeable & ~person.family.any(exempt_child)
+            fee_group = ~perinatal
+        # 42 CFR 457.535 exempts children even before the first fee schedule.
+        exempt_child = (
+            (eligible_for_chip(person, period) | enrolled)
+            & fee_group
+            & child
+            & person("is_american_indian_or_alaska_native_for_chip", period)
+        )
+        chargeable = enrolled & fee_group & ~person.family.any(exempt_child)
         has_chip_member = tax_unit.any(chargeable)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.tx.hhs.chip.enrollment_fee

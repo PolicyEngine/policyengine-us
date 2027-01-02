@@ -710,3 +710,146 @@
     <<: *wi_reversed
     people: {adult: *wi_adult, c: *wi_eligible, parent: *wi_parent, a: *older, b: *younger}
   output: *wi_one_first
+
+# BadgerCare Plus Handbook 48.1.1: $75,676.40 / $27,320 = 277%,
+# so two enrolled children cost 2 × $55 × 12 = $1,320 in either order.
+# Texas Uniform Managed Care Manual 6.3 item 5 exempts perinatal coverage.
+- name: A Texas perinatal category leaves the first Wisconsin family alone.
+  period: 2026
+  input: &wi_tx
+    people:
+      <<: *family
+      texan: &perinatal
+        age: 35
+        is_pregnant: true
+        current_pregnancies: 1
+        employment_income: 41_116
+        immigration_status: UNDOCUMENTED
+        chip_category: PREGNANT_FCEP
+    tax_units: {unit: *wi_unit, other: &tx_unit {members: [texan]}}
+    families: {family: *wi_unit, other: *tx_unit}
+    households: {home: *wi_home, other: &tx_home {members: [texan], state_code: TX}}
+  output: &wi_first
+    wi_chip_premium: [1320.0000, 0.0000]
+    tx_chip_premium: [0.0000, 0.0000]
+
+- name: A Texas perinatal category leaves the second Wisconsin family alone.
+  period: 2026
+  input: &tx_wi
+    people: {texan: *perinatal, parent: *wi_parent, a: *older, b: *younger}
+    tax_units: {other: *tx_unit, unit: *wi_unit}
+    families: {other: *tx_unit, family: *wi_unit}
+    households: {other: *tx_home, home: *wi_home}
+  output: &wi_second
+    wi_chip_premium: [0.0000, 1320.0000]
+    tx_chip_premium: [0.0000, 0.0000]
+
+- name: Entering Texas perinatal enrollment too leaves Wisconsin first unchanged.
+  period: 2026
+  input:
+    <<: *wi_tx
+    people:
+      <<: *family
+      texan: &covered_texan {<<: *perinatal, chip_enrolled: true}
+  output: *wi_first
+
+- name: Entering Texas perinatal enrollment too leaves Wisconsin second unchanged.
+  period: 2026
+  input:
+    <<: *tx_wi
+    people: {texan: *covered_texan, parent: *wi_parent, a: *older, b: *younger}
+  output: *wi_second
+
+- name: Florida retains its family premium beside an entered eligibility.
+  period: 2026
+  input: &fl_neighbor
+    <<: *wi_tx
+    people:
+      parent: {<<: *wi_parent, employment_income: 49_176}
+      a: *older
+      b: *younger
+      texan: &neighbor {age: 10, is_chip_eligible: true}
+    households: {home: {<<: *wi_home, state_code: FL}, other: *tx_home}
+  output:
+    # Florida KidCare at $49,176 / $27,320 = 180% charges $20 × 12 per family.
+    fl_chip_premium: [240.0000, 0.0000]
+
+- name: Kansas retains its family premium beside an entered eligibility.
+  period: 2026
+  input: &ks_neighbor
+    <<: *fl_neighbor
+    people:
+      parent: {<<: *wi_parent, employment_income: 62_836}
+      a: *older
+      b: *younger
+      texan: *neighbor
+    households: {home: {<<: *wi_home, state_code: KS}, other: *tx_home}
+  output:
+    # Kansas at $62,836 / $27,320 = 230% charges $50 × 12 per family.
+    ks_chip_premium: [600.0000, 0.0000]
+
+- name: Louisiana retains its family premium beside an entered eligibility.
+  period: 2026
+  input:
+    <<: *ks_neighbor
+    households: {home: {<<: *wi_home, state_code: LA}, other: *tx_home}
+  output:
+    # LaCHIP at $62,836 / $27,320 = 230% charges $50 × 12 per family.
+    la_chip_premium: [600.0000, 0.0000]
+
+# 42 CFR 457.535 exempts the only enrolled child, leaving no family premium
+# even when Marketplace coverage at interview prevents modeled eligibility.
+- name: Michigan exempts an enrolled American Indian child in 2023.
+  period: 2023
+  input:
+    <<: *later_chip
+    people:
+      parent: {<<: *texan_parent, employment_income: 33_524}
+      child: *later_child
+    households:
+      home: {members: [parent, child], state_code: MI}
+  output:
+    mi_chip_premium: 0.0000
+
+- name: Texas exempts an enrolled American Indian child before 2021.
+  period: 2020
+  input:
+    <<: *later_chip
+    people:
+      parent: {<<: *texan_parent, employment_income: 29_308}
+      child: *later_child
+  output:
+    tx_chip_premium: 0.0000
+
+- name: Texas charges no fee for perinatal enrollment after private coverage.
+  period: 2026
+  input:
+    people:
+      texan:
+        age: 35
+        is_pregnant: true
+        current_pregnancies: 1
+        employment_income: 41_116
+        immigration_status: UNDOCUMENTED
+        has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+        chip_enrolled: true
+    tax_units: {unit: *tx_unit}
+    households: {home: *tx_home}
+  output:
+    # Uniform Managed Care Manual 6.3 item 5 excludes the sole enrollee.
+    tx_chip_premium: 0.0000
+
+- name: A neighbor's eligibility leaves the Texas family waiver unchanged.
+  period: 2026
+  input:
+    <<: *wi_tx
+    people:
+      parent: {<<: *wi_parent, employment_income: 46_444}
+      a: {<<: *older, is_american_indian_or_alaska_native_for_chip: true, chip_enrolled: false}
+      b: {<<: *younger, chip_enrolled: true}
+      texan: *neighbor
+    households: {home: {<<: *wi_home, state_code: TX}, other: *tx_home}
+  output:
+    # Preserve the standalone waiver for an eligible child at 170% FPL.
+    # The neighbor has no income and owes no fee.
+    tx_chip_premium: [0.0000, 0.0000]
