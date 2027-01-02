@@ -1,0 +1,355 @@
+# Other ways to enter a nursing home resident's Medicaid, Illinois, the years
+# before 2024 and Extra Help. 2026: 12 x $202.90 = $2,434.80. The QI band for
+# one person is $19,152 to $21,546 (120% and 135% of $15,960).
+
+# $20,400 - $240 = $20,160 lies in the QI band without the spouse's wages.
+# Other Medicaid bars QI under 42 USC 1396a(a)(10)(E)(iv).
+- name: Entered Medicaid enrollment closes QI for a resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      resident: &enrolled
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        ssi_lives_in_medical_treatment_facility: true
+        medicaid_enrolled: true
+      spouse: &worker {age: 60, employment_income: 40_000}
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      pair: {members: [resident, spouse], state_code: TX}
+  output: &none
+    msp_category: {2026-02: [NONE, NONE]}
+    msp: {2026-02: [0.0000, 0.0000]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000]
+    medicare_part_b_premium: [2434.8000, 0.0000]
+
+- name: A Medicaid-funded facility closes QI for a resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        ssi_lives_in_medical_treatment_facility: true
+        is_in_medicaid_facility: true
+      spouse: *worker
+  output: *none
+
+- name: A Medicaid-funded facility alone closes QI for a resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &funded
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        is_in_medicaid_facility: true
+      spouse: *worker
+  output: *none
+
+# $12,000 - $240 = $11,760 < $15,960 without the spouse's wages.
+- name: A Medicaid-funded facility alone leaves the spouse's wages out
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *funded, taxable_pension_income: 12_000}
+      spouse: *worker
+  output:
+    msp_category: {2026-02: [QMB, NONE]}
+    msp: {2026-02: [202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# $19,391 - $240 = $19,151 < $19,152 is SLMB, which other Medicaid leaves open.
+# $19,392 - $240 = $19,152 is the first dollar of QI.
+- name: Entered enrollment at the lower limit of QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *enrolled, taxable_pension_income: 19_391}
+      at: {<<: *enrolled, taxable_pension_income: 19_392}
+    marital_units: &two
+      below: {members: [below]}
+      at: {members: [at]}
+    tax_units: *two
+    spm_units: *two
+    families: *two
+    households:
+      below: {members: [below], state_code: TX}
+      at: {members: [at], state_code: TX}
+  output: &one_dollar
+    msp_category: {2026-02: [SLMB, NONE]}
+    msp: {2026-02: [202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 2434.8000]
+
+# A caller can enter every default. $20,160 stays in QI, as without the entries.
+- name: Entered defaults leave QI open for a self-paying resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        medicaid_enrolled: false
+      spouse:
+        age: 60
+        employment_income: 40_000
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        medicaid_enrolled: false
+  output:
+    msp_category: {2026-02: [QI, NONE]}
+    msp: {2026-02: [202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# The same $20,160 twice. Only the enrolled resident loses QI.
+- name: One resident's enrollment leaves another home's QI open
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      enrolled: *enrolled
+      first: *worker
+      private: &private
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_400
+        ssi_lives_in_medical_treatment_facility: true
+      second: *worker
+    marital_units: &homes
+      a: {members: [enrolled, first]}
+      b: {members: [private, second]}
+    tax_units: *homes
+    spm_units: *homes
+    families: *homes
+    households:
+      a: &a {members: [enrolled, first], state_code: TX}
+      b: &b {members: [private, second], state_code: TX}
+  output:
+    msp_category: {2026-02: [NONE, NONE, QI, NONE]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000, 2434.8000, 0.0000]
+    medicare_part_b_premium: [2434.8000, 0.0000, 0.0000, 0.0000]
+
+- name: The same two homes in the other order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      private: *private
+      second: *worker
+      enrolled: *enrolled
+      first: *worker
+    marital_units: &reverse
+      b: {members: [private, second]}
+      a: {members: [enrolled, first]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {b: *b, a: *a}
+  output:
+    msp_category: {2026-02: [QI, NONE, NONE, NONE]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000, 0.0000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000, 2434.8000, 0.0000]
+
+# Neither is a community spouse under 42 USC 1396r-5(h)(1), so the wages count:
+# $11,760 + ($40,000 - $780) / 2 = $31,370 > $29,214.
+- name: Both spouses live in facilities, entered in two ways
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *private, taxable_pension_income: 12_000}
+      spouse: {<<: *worker, is_in_medicaid_facility: true}
+  output: *none
+
+# $20,400 - 12 x $25 = $20,100 lies in the QI band, and no group of
+# 89 Ill. Adm. Code 120.70(b)(1) fits.
+- name: Illinois resident with a working spouse gets no QI beside Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &paid {<<: *private, ssi_medicaid_pays_majority_of_care: true}
+      spouse: *worker
+    households:
+      pair: {members: [resident, spouse], state_code: IL}
+  output: *none
+
+# $19,451 - $300 = $19,151 is SLMB, $19,452 - $300 = $19,152 is in the QI band.
+- name: Illinois residents one dollar apart at the lower limit of QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *paid, taxable_pension_income: 19_451}
+      at: {<<: *paid, taxable_pension_income: 19_452}
+    marital_units: *two
+    tax_units: *two
+    spm_units: *two
+    families: *two
+    households:
+      below: {members: [below], state_code: IL}
+      at: {members: [at], state_code: IL}
+  output: *one_dollar
+
+# Florida pays the premium for every Medicaid group, 12 x $202.90.
+- name: Florida pays the premium of an enrolled resident with a working spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    households:
+      pair: {members: [resident, spouse], state_code: FL}
+  output:
+    msp_category: {2026-02: [NONE, NONE]}
+    msp: {2026-02: [0.0000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# 2023: $18,000 - $240 = $17,760 lies between 120% and 135% of $14,580, which
+# are $17,496 and $19,683. The premium is 12 x $164.90 = $1,978.80.
+- name: Medicaid closes QI before 2024
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: {<<: *paid, taxable_pension_income: 18_000}
+      spouse: *worker
+  output:
+    msp_category: {2023-02: [NONE, NONE]}
+    msp: {2023-02: [0.0000, 0.0000]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000]
+    medicare_part_b_premium: [1978.8000, 0.0000]
+
+# $17,735 - $240 = $17,495 < $17,496 is SLMB, one dollar more is QI. Florida is
+# on the list of states that pay for every Medicaid group.
+- name: One dollar apart at the lower limit of QI in 2023, and Florida
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {<<: *paid, taxable_pension_income: 17_735}
+      at: {<<: *paid, taxable_pension_income: 17_736}
+      florida: {<<: *paid, taxable_pension_income: 18_000}
+    marital_units: &three
+      below: {members: [below]}
+      at: {members: [at]}
+      florida: {members: [florida]}
+    tax_units: *three
+    spm_units: *three
+    families: *three
+    households:
+      below: {members: [below], state_code: TX}
+      at: {members: [at], state_code: TX}
+      florida: {members: [florida], state_code: FL}
+  output:
+    msp_category: {2023-02: [SLMB, NONE, NONE]}
+    msp_part_b_premium_coverage: [1978.8000, 0.0000, 1978.8000]
+    medicare_part_b_premium: [0.0000, 1978.8000, 0.0000]
+
+# 42 CFR 423.773(c)(2): a full-benefit dual eligible from July through December
+# keeps Extra Help through the next year. The $1,110 total doesn't date itself.
+# In 2026 $28,200 - $240 = $27,960 > $23,940 (150% of $15,960).
+- name: Facility Medicaid from July 2025 carries Extra Help into 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident:
+        age: {2025: 69, 2026: 70}
+        medicare_quarters_of_coverage: {2025: 40, 2026: 40}
+        medicare_part_d_enrolled: {2025: true, 2026: true}
+        taxable_pension_income: {2025: 20_280, 2026: 28_200}
+        msp: {2025: 1_110}
+        ssi_lives_in_medical_treatment_facility: &from_july
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: false
+        ssi_medicaid_pays_majority_of_care: *from_july
+    households:
+      home: {members: [resident], state_code: {2025: TX, 2026: TX}}
+  output:
+    part_d_lis_deemed_in_second_half: {2025: true}
+    part_d_lis_deemed_eligible: {2026: true}
+    part_d_lis: {2026: 1254.0000}
+
+# June is month 6 and carries nothing over, July is month 7.
+- name: Facility Medicaid in June and in July 2025
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      june: &above_limits
+        age: {2025: 69, 2026: 70}
+        medicare_quarters_of_coverage: {2025: 40, 2026: 40}
+        medicare_part_d_enrolled: {2025: true, 2026: true}
+        taxable_pension_income: {2025: 28_200, 2026: 28_200}
+        ssi_lives_in_medical_treatment_facility: &june {2025-06: true, 2025-07: false, 2025-08: false, 2026: false}
+        ssi_medicaid_pays_majority_of_care: *june
+      july:
+        <<: *above_limits
+        ssi_lives_in_medical_treatment_facility: &july {2025-06: false, 2025-07: true, 2025-08: false, 2026: false}
+        ssi_medicaid_pays_majority_of_care: *july
+    marital_units: &months
+      june: {members: [june]}
+      july: {members: [july]}
+    tax_units: *months
+    spm_units: *months
+    families: *months
+    households:
+      june: {members: [june], state_code: {2025: TX, 2026: TX}}
+      july: {members: [july], state_code: {2025: TX, 2026: TX}}
+  output:
+    part_d_lis_deemed_eligible: {2025: [true, true], 2026: [false, true]}
+    part_d_lis_deemed_in_second_half: {2025: [false, true]}
+    part_d_lis: {2026: [0.0000, 1254.0000]}
+
+# 42 CFR 423.772 asks a full-benefit dual eligible for Medicare drug coverage.
+- name: Facility Medicaid gives Extra Help only with Medicare
+  period: 2026
+  input:
+    people:
+      under: {<<: *paid, age: 64, taxable_pension_income: 28_200}
+      over: {<<: *paid, age: 65, taxable_pension_income: 28_200}
+    marital_units: &ages
+      under: {members: [under]}
+      over: {members: [over]}
+    tax_units: *ages
+    spm_units: *ages
+    families: *ages
+    households:
+      under: {members: [under], state_code: TX}
+      over: {members: [over], state_code: TX}
+  output:
+    part_d_lis_deemed_eligible: [false, true]

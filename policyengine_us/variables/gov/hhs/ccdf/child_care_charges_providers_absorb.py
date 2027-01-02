@@ -7,6 +7,7 @@ from policyengine_us.model_api import *
 WRITE_OFFS = {
     "co_child_care_subsidies": "co_ccap_charges_above_rate",
     "dc_child_care_subsidies": "dc_ccsp_charges_above_rate",
+    "oh_child_care_subsidies": "oh_ccap_charges_above_rate",
 }
 
 

@@ -25,12 +25,13 @@ class ut_ccap_eligible(Variable):
         # co-payment to the unit's uncapped billed expenses ("the actual
         # cost of child care"), while ut_ccap caps each child's expense at
         # the Table 3 market rate, so a family can pass this gate yet
-        # receive a benefit floored to zero. The expense variable is a bare
-        # survey input that defaults to zero unless imputed, in which case
-        # the program is inert at the population level (a dataset
-        # limitation, not a rule).
+        # receive a benefit floored to zero. Use the children's charges
+        # only when the family has no positive bill.
         copay = spm_unit("ut_ccap_copay", period)
-        childcare_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        childcare_expenses = where(
+            bill > 0, bill, add(spm_unit, period, ["ut_ccap_child_charge"])
+        )
         copay_affordable = copay <= childcare_expenses
         return (
             has_eligible_child

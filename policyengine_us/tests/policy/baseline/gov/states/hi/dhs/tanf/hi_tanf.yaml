@@ -95,3 +95,29 @@
   output:
     # 627 - 617 = 10, which is payable in full.
     hi_tanf: 10
+
+- name: Hawaii counts support held by an SSI parent for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf: 0
+
+- name: Hawaii counts support paid directly to the child of an SSI parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    hi_tanf: 0

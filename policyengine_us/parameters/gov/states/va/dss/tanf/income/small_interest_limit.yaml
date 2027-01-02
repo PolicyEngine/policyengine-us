@@ -1,0 +1,11 @@
+description: Virginia excludes a member's interest income from Temporary Assistance for Needy Families when the monthly average is below this amount.
+values:
+  2024-07-01: 10
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Virginia TANF small interest exclusion threshold
+  reference:
+    - title: Virginia TANF Manual, Chapter 300, Section 305.4 A.37 (July 2024)
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf

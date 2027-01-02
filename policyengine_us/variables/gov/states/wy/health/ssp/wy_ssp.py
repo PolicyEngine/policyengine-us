@@ -28,6 +28,17 @@ class wy_ssp(Variable):
         arrangement = person("ssi_federal_living_arrangement", period)
         categories = arrangement.possible_values
         couple = person("ssi_couple_computation_applies", period)
+        # From July 2016 the act pays this rate to each member of a couple.
+        # M1804 defines a couple as an eligible individual with an eligible spouse.
+        if period.start >= (2016, 7, 1):
+            spouse = person("ssi_co_resident_spouse_index", period.this_year)
+            eligible = (
+                person("is_ssi_eligible", period)
+                | (person("ssi", period) > 0)
+                | person("receives_ssi", period)
+            )
+            # Preserve the estimate for an unknown spouse.
+            couple = couple & ((spouse < 0) | eligible[np.maximum(spouse, 0)])
         # The budgets specify amounts per spouse, not per couple. For codes
         # C and D they give no separate rate, so retain the prior estimate.
         return select(

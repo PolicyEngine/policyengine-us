@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.dor.property_tax_exemption.senior_disabled._claim_year_report import (
+    claim_year_report,
+)
 
 
 def regular_exempt_assessed_value(assessed_value, tier, benefit, product=np.multiply):
@@ -63,10 +66,16 @@ class wa_senior_disabled_property_tax_exemption(Variable):
             regular_taxes / max_(assessed_value, 1),
             0,
         )
-        exempt_value = regular_exempt_assessed_value(assessed_value, tier, p)
-        tier_1_or_2 = (tier == 1) | (tier == 2)
-        return select(
-            [tier_1_or_2, tier == 3],
-            [full_exempt + exempt_value * regular_rate, full_exempt],
-            default=0,
+        # RCW 84.36.381(6): all tiers exclude growth above the approved
+        # valuation. Apply the tier 1 or 2 exemption to what remains.
+        approved = claim_year_report(tax_unit, "wa_pte_assessor_approved_value", period)
+        valuation = where(
+            np.isfinite(approved) & (approved >= 0),
+            min_(approved, assessed_value),
+            assessed_value,
         )
+        exempt_value = regular_exempt_assessed_value(valuation, tier, p)
+        relief = (
+            full_exempt + (assessed_value - valuation + exempt_value) * regular_rate
+        )
+        return where((tier == 1) | (tier == 2) | (tier == 3), relief, 0)

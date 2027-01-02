@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.credits.homestead_property_tax.mi_homestead_property_tax_credit_household_resource_exemption import (
+    has_disabled_claimant,
+)
 
 
 class mi_allowable_homestead_property_tax_credit(Variable):
@@ -34,7 +37,7 @@ class mi_allowable_homestead_property_tax_credit(Variable):
         # disabled or (disabled & seniors)
         # SECTION B: DISABLED CLAIMANTS (if you checked only box 5b, or both boxes 5a and 5b)
         # Line 5
-        disabled_head_or_spouse = tax_unit("disabled_tax_unit_head_or_spouse", period)
+        disabled_head_or_spouse = has_disabled_claimant(tax_unit, period)
         # Line 39
         head_and_spouse_disabled_amount = min_(exemption_amount, p.cap)
 

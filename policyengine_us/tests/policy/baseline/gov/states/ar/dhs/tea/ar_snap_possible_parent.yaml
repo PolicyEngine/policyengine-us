@@ -1236,3 +1236,29 @@
       h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
   output:
     meets_snap_categorical_eligibility: [true, true, false]
+
+# The teenage mother's own parents live elsewhere. Only the aunt's $2,500 counts, so January through September qualify too.
+# 0.8 x ($1,000 + $800) + $162 - 3/4 x $300 = $1,377 before the standard deduction.
+# 9 x ($766 - ceil(30% x $1,179)) + 3 x ($768 - ceil(30% x $1,173)) = $4,956.
+- name: An aunt and student savings with $300 monthly care in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, parent_1_id: 91, parent_2_id: 92, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 3}
+      student: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, student], childcare_expenses: 3600}
+    households:
+      h: {members: [mother, baby, woman, student], state_code: AR}
+  output:
+    snap: 4956

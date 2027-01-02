@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _before_birth,
+)
 
 
 class ok_tanf_eligible(Variable):
@@ -31,6 +35,7 @@ class ok_tanf_eligible(Variable):
         part_time_extension = (
             (age >= age_limit.non_student)
             & person("is_in_secondary_school", year)
+            & reported(person, "is_full_time_student", year)
             & ~person("is_full_time_student", year)
             & ~person("is_pregnant", year)
         )
@@ -52,11 +57,13 @@ class ok_tanf_eligible(Variable):
                 | person("is_pregnant", year),
                 person_demographic_eligible,
             )
-            # No school extension is needed through the 18th birthday month.
-            part_time_extension = part_time_extension & ~(
-                known_month
-                & (age == age_limit.non_student)
-                & (period.start.month <= birth_month)
+            # The monthly child test already applies the attendance rule
+            # and honors the pupil's own school requirement entry.
+            part_time_extension = part_time_extension & ~known_month
+        else:
+            # A pregnancy can qualify the parent independently of the baby.
+            person_demographic_eligible = person_demographic_eligible & ~_before_birth(
+                person, period
             )
         cannot_qualify = part_time_extension | (left_out & ~citizen_or_qualified)
         # OAC 340:10-3-56(a): an outside adult cannot qualify the case,
@@ -75,12 +82,15 @@ class ok_tanf_eligible(Variable):
             & ~outside_adult
             & (member | ~pregnancy_only)
         )
-        # Keep a negative unit input when the annual test would pass.
-        unit_eligible = spm_unit("is_demographic_tanf_eligible", period)
+        # A denial belongs only to the reporting unit, even when a birth
+        # month supplies a qualification missing from the annual test.
+        name = "is_demographic_tanf_eligible"
+        entered = reported(spm_unit, name, period)
+        unit_eligible = spm_unit(name, period)
         demographic_eligible = where(
-            has_annual_qualification,
-            unit_eligible & has_qualification,
-            unit_eligible | has_qualification,
+            entered,
+            unit_eligible & (~has_annual_qualification | has_qualification),
+            has_qualification,
         )
         # Only included members can supply citizenship or qualified
         # noncitizen status (OAC 340:10-15-1(a)).
