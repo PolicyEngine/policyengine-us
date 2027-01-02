@@ -463,3 +463,64 @@
       wk: *wk
   # January. $32,000 exceeds the limit, zero pays $653, 40 hours rule out a CSJ.
   output: {wi_works: {2026-01: [0.0000, 653.0000, 0.0000]}}
+
+- name: Monthly earnings of a farmer truncating wages to whole cents
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a: &truncated
+        <<: *both
+        employment_income: 14000
+        tanf_gross_earned_income: {2026-01: 1166.66, 2026-02: 1166.66, 2026-03: 1166.66, 2026-04: 1166.66, 2026-05: 1166.66, 2026-06: 1166.66, 2026-07: 1166.66, 2026-08: 1166.66, 2026-09: 1166.66, 2026-10: 1166.66, 2026-11: 1166.66, 2026-12: 1166.66}
+      c: *child
+  # $1,166.66 x 12 is $0.08 short of wages. Manual 3.2.7.4 counts
+  # profit too, so $1,166.66 + $1,200 > $24,886 / 12 every month.
+  output: {wi_works: 0.0000}
+
+- name: Monthly earnings of a farmer spreading the last four cents across four months
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a: &split_cents
+        age: 35
+        employment_income: 10000
+        farm_operations_income: 20000
+        tanf_gross_earned_income: {2026-01: 833.33, 2026-02: 833.33, 2026-03: 833.33, 2026-04: 833.33, 2026-05: 833.33, 2026-06: 833.33, 2026-07: 833.33, 2026-08: 833.33, 2026-09: 833.34, 2026-10: 833.34, 2026-11: 833.34, 2026-12: 833.34}
+      c: *child
+  # 8 x $833.33 + 4 x $833.34 = $10,000. Even $833.33 + $20,000 / 12
+  # exceeds $24,886 / 12.
+  output: {wi_works: 0.0000}
+
+- name: Monthly earnings of farmers rounding wages beside a farmer reporting a distinct cent
+  period: 2026
+  input: &three_farmers
+    <<: *neighbors
+    people:
+      a: *truncated
+      c: *child
+      d: *split_cents
+      e: *child
+      f: &one_cent
+        <<: *both
+        tanf_gross_earned_income: {2026-01: 1200, 2026-12: 1200.01}
+      k: *child
+    marital_units: {a: *a, c: *c, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}, k: {members: [k]}}
+    tax_units: &farm_units {ac: *ac, de: *de, fk: &fk {members: [f, k]}}
+    families: *farm_units
+    spm_units: *farm_units
+    households: {first: *home, second: *second, third: &farm_home {<<: *fk, state_code: WI}}
+  # Only the last farmer reports a full cent above wages. January and
+  # December qualify, 2 x $653. The other ten months count $2,400.
+  output: {wi_works: [0.0000, 0.0000, 1306.0000]}
+
+- name: Monthly earnings of a farmer reporting a distinct cent before farmers rounding wages
+  period: 2026
+  input:
+    <<: *three_farmers
+    people: {f: *one_cent, k: *child, d: *split_cents, e: *child, a: *truncated, c: *child}
+    spm_units: {fk: *fk, de: *de, ac: *ac}
+    households: {third: *farm_home, second: *second, first: *home}
+  # Reversing the families preserves the two $653 payments for f alone.
+  output: {wi_works: [1306.0000, 0.0000, 0.0000]}
