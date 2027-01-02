@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    _entered,
     enrolled_in_chip,
     switched_child,
 )
@@ -17,7 +18,9 @@ class al_chip_premium(Variable):
         "family maximum, tiered by the tax unit's income using inclusive "
         "monthly dollar ceilings derived from the year's poverty guidelines. "
         "American Indian and Alaska Native children owe no premium under "
-        "42 CFR 457.535."
+        "42 CFR 457.535. When the return reports enrollment for some "
+        "children, a sibling with no enrollment or take-up answer is "
+        "treated as unenrolled."
     )
     definition_period = YEAR
     defined_for = StateCode.AL
@@ -32,6 +35,13 @@ class al_chip_premium(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
+        # Preserve blank answers only within a partially answered return.
+        entered = _entered(person, "chip_enrolled", period)
+        child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
+        answered = tax_unit.project(tax_unit.any(child & entered))
+        use_enrollment = (
+            ~answered | entered | _entered(person, "takes_up_chip_if_eligible", period)
+        )
         # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
         # children, whatever the family's income.
         charged = (
@@ -40,6 +50,7 @@ class al_chip_premium(Variable):
                 | switched_child(person, period, parameters)
             )
             & enrolled_in_chip(person, period)
+            & use_enrollment
             & ~person("is_american_indian_or_alaska_native_for_chip", period)
         )
         reported = person("medicaid_current_monthly_household_income", period)
