@@ -25,14 +25,16 @@ class ca_marin_general_relief_personal_property_eligible(Variable):
         # the shared property test if vehicle ownership could change it.
         separate = spm_unit("ca_marin_general_relief_separate_spouses", period)
         own = spm_unit.members("personal_property", period.this_year)
-        single = parameters(
+        limits = parameters(
             period
-        ).gov.local.ca.marin.general_relief.eligibility.limit.personal_property.single
+        ).gov.local.ca.marin.general_relief.eligibility.limit.personal_property
+        single = limits.single
+        married = limits.married
         highest = spm_unit.max(own) + vehicle_value
         safe = where(has_whole_cents(vehicle_value), round_to_cents(highest), highest)
         individual = separate & ((vehicle_value == 0) | (safe <= single))
         countable_property = where(individual, spm_unit.min(own), countable_property)
-        limit = where(separate, single, limit)
+        limit = where(individual, single, where(separate, married, limit))
         # Keep fractions of a cent from the average vehicle value.
         return (
             where(

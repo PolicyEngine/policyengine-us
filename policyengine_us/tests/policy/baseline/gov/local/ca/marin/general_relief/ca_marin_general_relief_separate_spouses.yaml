@@ -173,3 +173,214 @@
   input: *saver
   # $700 > $400. Only b receives 6 x $387 = $2,322.
   output: {ca_marin_general_relief: 2322.0000}
+
+- name: Resident cases - parent has excess savings and child is 20
+  period: 2026
+  input: &parent
+    <<: *unmarried
+    people:
+      a: &parent_saver {age: 45, immigration_status: CITIZEN, bank_account_assets: 5000}
+      b: &child {age: 20, immigration_status: CITIZEN}
+  # Section 4.6 requires one application. $5,000 exceeds $800.
+  output: *none
+
+- name: Resident cases - parent has survivor benefits and child is 20
+  period: 2026
+  input:
+    <<: *parent
+    people:
+      a: {age: 45, immigration_status: CITIZEN, survivor_benefits: 9600}
+      b: *child
+  # Section 4.6 pools $9,600 / 12 = $800, above the $636 grant.
+  output: *none
+
+- name: Resident cases - ages 21 and 22 in unrelated families
+  period: 2026
+  input:
+    people:
+      a: *parent_saver
+      b: {<<: *child, age: 21}
+      c: *parent_saver
+      d: {<<: *child, age: 22}
+    households:
+      first: *walk
+      second: {<<: *walk, members: [c, d]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units: &returns
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    families: *returns
+    spm_units: *returns
+  # Section 4.6 pools $5,000 at 21. At 22 only d gets 6 x $387.
+  output:
+    ca_marin_general_relief: [0.0000, 2322.0000]
+
+- name: Resident cases - a 23 year old applies separately from July 2025
+  period: 2025
+  input:
+    <<: *parent
+    people:
+      a: *parent_saver
+      b: {<<: *child, age: 23}
+  # II.N counts the claimant's $5,000 through June. Sections 4.6
+  # and 1.5 allow the adult child $387 x 6 from July.
+  output:
+    ca_marin_general_relief: {2025-06: 0.0000, 2025-07: 387.0000, 2025: 2322.0000}
+
+- name: Resident cases - a 20 year old and parent share the grant
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      a: *adult
+      b: {<<: *adult, age: 20}
+  # Section 4.6 makes them one household. Keep main's 6 x $636.
+  output: &shared {ca_marin_general_relief: 3816.0000}
+
+- name: Resident cases - parent and child share the savings limit
+  period: 2026
+  input:
+    <<: *parent
+    people:
+      a: {<<: *parent_saver, bank_account_assets: 300}
+      b: {<<: *child, bank_account_assets: 200}
+  # Section 4.6 keeps $300 + $200 under $800 for 6 x $636.
+  output: *shared
+
+- name: Resident cases - two unmarried adults report only a balance
+  period: 2026
+  input: &total
+    <<: *unmarried
+    spm_units:
+      pair: {members: [a, b], spm_unit_cash_assets: 700}
+    people:
+      a: &first {age: 42, immigration_status: CITIZEN}
+      b: &second {age: 39, immigration_status: CITIZEN}
+  # Keep main's 6 x $636. Under 4.7.3, $350 each gives 12 x $387
+  # = $4,644 and one owner gives 6 x $387 = $2,322.
+  output: *shared
+
+- name: Resident cases - unmarried property owners report a balance
+  period: 2026
+  input:
+    <<: *total
+    people:
+      a: {<<: *first, personal_property: 350}
+      b: {<<: *second, personal_property: 350}
+  # Assuming equal savings, $350 passes both limits for 2 x 6 x $387.
+  output: *two
+
+- name: Resident cases - unequal wages share payroll deductions
+  period: 2026
+  input: &earners
+    <<: *pay
+    people:
+      a: &worker {<<: *adult, age: 42, employment_income: 4800}
+      b: &coworker {<<: *adult, age: 39, employment_income: 1200}
+  # II.I deducts 7.65% FICA and 1.30% SDI from $400 and $100.
+  # 6 x ($774 - $364.20 - $91.05) = $1,912.50.
+  output: {ca_marin_general_relief: 1912.5000}
+
+- name: Resident cases - only the earner without savings qualifies
+  period: 2026
+  input:
+    <<: *earners
+    people:
+      a: {<<: *worker, employment_income: 1200, bank_account_assets: 700}
+      b: *coworker
+  # $700 > $400. For b, 6 x ($387 - $100 + $8.95) = $1,775.70.
+  output: {ca_marin_general_relief: 1775.7000}
+
+- name: Resident cases - both report separation and neither qualifies
+  period: 2026
+  input: &split
+    <<: *pay
+    tax_units: *pair
+    people:
+      a: &pension {age: 41, immigration_status: CITIZEN, is_separated: true, survivor_benefits: 4800}
+      b: &balance {age: 38, immigration_status: CITIZEN, is_separated: true, bank_account_assets: 700}
+  # Sections 4.6.2 and 4.7.3 exclude a ($400 > $387) and b ($700 > $400).
+  output: *none
+
+- name: Resident cases - head alone reports separation and other has savings
+  period: 2026
+  input:
+    <<: *split
+    people:
+      a: *pension
+      b: {<<: *balance, is_separated: false}
+  # $4,800 / 12 > $387 and $700 > $400 leave no eligible spouse.
+  output: *none
+
+- name: Resident cases - head alone reports separation and other has property
+  period: 2026
+  input:
+    <<: *split
+    people:
+      a: *pension
+      b: {age: 38, immigration_status: CITIZEN, personal_property: 700}
+  # $4,800 / 12 > $387 and $700 > $600 under II.G leave neither eligible.
+  output: *none
+
+- name: Resident cases - a decree separates two savers all year
+  period: 2026
+  input:
+    <<: *split
+    people:
+      a: {age: 46, immigration_status: CITIZEN, bank_account_assets: 350, is_separated_under_decree: true}
+      b: {age: 44, immigration_status: CITIZEN, bank_account_assets: 350}
+  # Section 4.6.2 gives each a $400 limit. Both get 6 x $387.
+  output: *two
+
+- name: Resident cases - two vehicles worth $260 each
+  period: 2026
+  input:
+    <<: *cars
+    households:
+      home: {<<: *home, household_vehicles_value: 520}
+    people:
+      a: {<<: *owner, age: 42}
+      b: {<<: *owner, age: 39}
+  # II.G exempts one vehicle each, so $350 each gives 12 x $387.
+  # One owner would have $350 + $260 > $600, leaving 6 x $387 = $2,322.
+  output: *two
+
+- name: Resident cases - supplied spouse role keeps the couple limits
+  period: 2026
+  input:
+    <<: *parent
+    people:
+      a: {<<: *first, tax_unit_role_input: HEAD, bank_account_assets: 700}
+      b: {<<: *second, tax_unit_role_input: SPOUSE}
+  # Treat the supplied roles as married. $700 <= $800 gives 6 x $636.
+  output: *shared
+
+- name: Resident cases - separated applicant must have income below the grant
+  period: 2026
+  input:
+    people:
+      a: {<<: *pension, survivor_benefits: 4643.88}
+      b: *balance
+      c: {<<: *pension, survivor_benefits: 4644}
+      d: *balance
+      e: {<<: *pension, survivor_benefits: 4644.12}
+      f: *balance
+    households:
+      below: *walk
+      at: {<<: *walk, members: [c, d]}
+      above: {<<: *walk, members: [e, f]}
+    families: &thresholds
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    tax_units: *thresholds
+    marital_units: *thresholds
+    spm_units: *thresholds
+  # Each saver exceeds $400. Dividing the other spouse's benefits by
+  # 12 gives $386.99, $387 and $387.01. Only the first passes alone.
+  output:
+    ca_marin_general_relief_liquid_asset_eligible: {2026-01: [true, false, false]}

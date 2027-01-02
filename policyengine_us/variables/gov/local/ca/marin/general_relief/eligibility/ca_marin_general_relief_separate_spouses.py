@@ -1,7 +1,30 @@
 from policyengine_us.model_api import *
 
 
-def separate_applicants(spm_unit, period):
+def unmarried_cases(spm_unit, period, parameters):
+    """Section II.N counts the claimant's resources until section 4.6 applies."""
+    if period.start < (2025, 7, 1):
+        return np.zeros(spm_unit.count, dtype=bool)
+    age = parameters(
+        period
+    ).gov.local.ca.marin.general_relief.eligibility.separate_case_age
+    person = spm_unit.members
+    year = period.this_year
+    tax = person.tax_unit
+    tax_id = tax.reference_entity.members_entity_id
+    return (
+        (spm_unit.nb_persons() == 2)
+        & (spm_unit.min(tax_id) == spm_unit.max(tax_id))
+        & spm_unit.all(person.marital_unit.nb_persons() == 1)
+        & ~spm_unit.any(tax("tax_unit_roles_supplied", year))
+        & spm_unit.all(person("is_tax_unit_head_or_spouse", year))
+        & spm_unit.all(
+            person("is_tax_unit_head", year) | (person("age_in_month", period) >= age)
+        )
+    )
+
+
+def separate_applicants(spm_unit, period, parameters):
     """Two resident cases on one return under sections 4.6.1 and 4.6.3."""
     person = spm_unit.members
     year = period.this_year
@@ -10,19 +33,18 @@ def separate_applicants(spm_unit, period):
     tax_id = tax.reference_entity.members_entity_id
     same_marriage = spm_unit.min(marital_id) == spm_unit.max(marital_id)
     july = spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
-    confirmed = spm_unit.all(person("is_separated", year))
-    # Personal separation suppresses the inferred tax spouse. The dated
-    # residence entry still determines which months the spouses live apart.
-    apart = where(july, period.start.month >= 7, confirmed)
+    decree = spm_unit.any(person("is_separated_under_decree", year))
+    confirmed = spm_unit.all(person("is_separated", year)) | decree
+    # Section 4.6.2 treats a decree as separation throughout the year.
+    apart = where(july & ~decree, period.start.month >= 7, confirmed)
     inferred = ~spm_unit.any(tax("tax_unit_roles_supplied", year))
     filers = spm_unit.all(person("is_tax_unit_head_or_spouse", year))
-    unmarried = spm_unit.all(person.marital_unit.nb_persons() == 1) & inferred
     return (
         (spm_unit.nb_persons() == 2)
         & (spm_unit.min(tax_id) == spm_unit.max(tax_id))
         & (
             (same_marriage & apart & (filers | (confirmed & inferred)))
-            | (unmarried & filers)
+            | unmarried_cases(spm_unit, period, parameters)
         )
     )
 
@@ -35,10 +57,11 @@ def savings(person, year):
 
 def monthly_income(person, year):
     gross = person("ca_marin_general_relief_gross_income", year).astype(np.float64)
-    wages = person("employment_income", year) > 0
-    sole_earner = wages & (person.spm_unit.sum(wages) == 1)
+    wages = max_(person("employment_income", year).astype(np.float64), 0)
+    total = person.spm_unit.sum(wages)
     withheld = person.spm_unit("spm_unit_paycheck_withholdings", year)
-    return max_(gross - where(sole_earner, withheld, 0), 0) / MONTHS_IN_YEAR
+    deduction = withheld * wages / where(total > 0, total, 1)
+    return max_(gross - deduction, 0) / MONTHS_IN_YEAR
 
 
 class ca_marin_general_relief_separate_spouses(Variable):
@@ -52,7 +75,7 @@ class ca_marin_general_relief_separate_spouses(Variable):
     def formula(spm_unit, period, parameters):
         year = period.this_year
         person = spm_unit.members
-        apart = separate_applicants(spm_unit, period)
+        apart = separate_applicants(spm_unit, period, parameters)
         if not apart.any():
             return apart
         cash = spm_unit("spm_unit_cash_assets", year)

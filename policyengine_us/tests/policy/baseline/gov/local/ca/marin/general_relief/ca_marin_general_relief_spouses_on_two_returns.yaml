@@ -324,8 +324,11 @@
     people:
       a: {<<: *saver, is_separated_under_decree: true}
       b: *other
-  # The same single limits apply and $700 exceeds $400.
-  output: *apart_limits
+  # Section 4.6.2 separates the cases. The single limits are $400
+  # savings and $600 property. Only b passes, for 6 x $387 = $2,322.
+  output:
+    <<: *apart_limits
+    ca_marin_general_relief: 2322.0000
 
 - name: Residence - only one family reports a spouse in custody through September
   period: 2026

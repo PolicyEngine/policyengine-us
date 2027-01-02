@@ -22,7 +22,7 @@ class ca_marin_general_relief_personal_property_limit(Variable):
     def formula(spm_unit, period, parameters):
         # Month-defined to match the rest of the GR eligibility chain (the limit
         # is a single era with no mid-year change).
-        married = has_married_case(spm_unit, period)
+        married = has_married_case(spm_unit, period, parameters)
         p = parameters(
             period
         ).gov.local.ca.marin.general_relief.eligibility.limit.personal_property

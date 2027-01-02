@@ -1,12 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
+    unmarried_cases,
+)
 
 
-def has_married_case(spm_unit, period):
+def has_married_case(spm_unit, period, parameters):
     """Whether the General Relief case of this home is a married couple's.
 
     Use spouses' residence this month unless they share a return and
-    report living apart all year or a spouse in custody. A decree still separates
-    them. Separate marital units override an inferred tax spouse.
+    report living apart all year or a spouse in custody, unless both
+    report separation or one has a decree. For two people, separate
+    marital units override an inferred tax spouse only from July 2025
+    and only if everyone except the head is 22 or older.
     With a two-person marital unit and an eligible applicant outside
     it, the shared limit follows tax filing.
     In 2026, if that adult owns $700, joint filers and the adult can
@@ -55,14 +60,10 @@ def has_married_case(spm_unit, period):
     other_applicant = spm_unit.any(
         paired & (person.spm_unit.sum(applicant) > marital_unit.sum(applicant))
     )
-    # Leave the existing inference for larger groups outside this rule.
     inferred = (
-        (spm_unit.nb_persons() > 2)
-        & ~spm_unit.any(paired)
-        & spm_unit.any(
-            person("is_tax_unit_spouse", year)
-            & ~person.tax_unit("tax_unit_roles_supplied", year)
-        )
+        ~spm_unit.any(paired)
+        & spm_unit("spm_unit_is_married", year)
+        & ~unmarried_cases(spm_unit, period, parameters)
     )
     return where(
         other_applicant,
@@ -90,7 +91,7 @@ class ca_marin_general_relief_liquid_asset_limit(Variable):
         # Month-defined so the July 1, 2025 increase ($200/$400 -> $400/$800) is
         # applied from that month, instead of being masked by the January value
         # a year-defined parameter lookup would read for all of 2025.
-        married = has_married_case(spm_unit, period)
+        married = has_married_case(spm_unit, period, parameters)
         p = parameters(
             period
         ).gov.local.ca.marin.general_relief.eligibility.limit.liquid_assets
