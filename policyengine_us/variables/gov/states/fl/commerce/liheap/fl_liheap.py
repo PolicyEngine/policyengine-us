@@ -78,8 +78,15 @@ class fl_liheap(Variable):
         # Energy burden is average monthly household energy cost over average
         # monthly household income; annual amounts give the same ratio. Any
         # bill with no income is a high burden.
-        energy_cost = add(spm_unit, period, p.payment.energy_cost_sources)
-        high_burden = energy_cost > income * p.payment.high_energy_burden_rate
+        # Compare whole cents so equality never earns the supplement.
+        bills = [
+            np.rint(spm_unit(source, period).astype(np.float64) * 100)
+            for source in p.payment.energy_cost_sources
+        ]
+        cost_cents = np.sum(bills, axis=0)
+        income_cents = np.rint(income.astype(np.float64) * 100)
+        percent = np.rint(p.payment.high_energy_burden_rate * 100)
+        high_burden = cost_cents * 100 > income_cents * percent
         supplement = p.payment.supplement
         supplements = (
             elderly * supplement.elderly

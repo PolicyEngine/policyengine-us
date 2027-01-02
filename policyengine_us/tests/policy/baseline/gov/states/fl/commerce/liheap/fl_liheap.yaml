@@ -1209,3 +1209,17 @@
     fl_liheap_eligible: true
     # 350 + 100 older adult + 100 disabled + 150 child
     fl_liheap: 700
+
+- name: LIHEAP boundary - single gas customers just below, at and above fourteen percent
+  period: 2027
+  input:
+    state_code: [FL, FL, FL, FL]
+    age: [40, 40, 40, 40]
+    employment_income: [15_012, 15_012, 15_012, 15_012]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [480, 480, 480, 480]
+    pre_subsidy_electricity_expense: [1_621.67, 1_621.68, 1_621.69, 1_622]
+  output:
+    # FY2027 matrix: 15,012 x .14 = 2,101.68 = 480 + 1,621.68.
+    # Only costs strictly above that add 100 to the 350 base.
+    fl_liheap: [350, 350, 450, 450]
