@@ -722,3 +722,182 @@
     # under Manual 603-1 gives $622 - $90 - $464 = $68, so TANF 001
     # gives 4 x ($425 - $68) = $1,428 by law.
     mt_tanf: 412.0000
+
+- name: A married pregnant 17-year-old keeps the payment at $300 monthly spouse income.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: &young_wife {<<: *expecting_woman, age: 17, is_tax_unit_spouse: true}
+      husband: &young_husband {age: 20, person_id: 2, alimony_income: 3_600}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manual 603-1 deems nothing below $90 + $464. TANF 001 pays
+    # 4 x $425 = $1,700, equal to 4 x ($725 - $300).
+    mt_tanf: 1_700.0000
+
+- name: A married pregnant 17-year-old keeps the payment at $493.01 monthly spouse income.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: *young_wife
+      husband: {<<: *young_husband, alimony_income: 5_916.12}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manual 603-1 deems nothing below $554. TANF 001 pays 4 x $425
+    # = $1,700. Preserve the combined 4 x ($725 - $493.01).
+    mt_tanf: 927.9600
+
+- name: A married pregnant 17-year-old keeps the payment at $622 monthly spouse income.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: *young_wife
+      husband: &at_limit {<<: *young_husband, alimony_income: 7_464}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manual 603-1 deems $622 - $90 - $464 = $68. TANF 001 pays
+    # 4 x ($425 - $68) = $1,428. Preserve 4 x ($725 - $622).
+    mt_tanf: 412.0000
+
+- name: A pregnant woman with a 17-year-old husband keeps the combined payment.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: {<<: *expecting_woman, age: 20}
+      husband: {<<: *young_husband, age: 17, is_tax_unit_spouse: true}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manuals 603-1 and 001 give 4 x $425 because $300 < $554.
+    mt_tanf: 1_700.0000
+
+- name: A parent flag alone does not put an eligible child in the pregnant woman's unit.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: {<<: *expecting_woman, is_parent: true}
+      husband: *at_limit
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manuals 603-1 and 001 give 4 x ($425 - ($622 - $554)) = $1,428.
+    # Preserve the combined 4 x ($725 - $622).
+    mt_tanf: 412.0000
+
+- name: A grown child in another unit does not change the pregnant woman's payment.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: {<<: *expecting_woman, age: 40}
+      husband: {<<: *young_husband, age: 35}
+      other: *unrelated_child
+      grown: {person_id: 4, age: 21, parent_1_id: 1, parent_2_id: 50}
+    marital_units: *marriage
+    tax_units: &separate
+      unit: {members: [woman, husband, other]}
+      separate: {members: [grown]}
+    spm_units: *separate
+    households: {home: {members: [woman, husband, other, grown], state_code: MT}}
+  output:
+    # Manuals 603-1 and 001 give 4 x $425 because $300 < $554.
+    # The grown child alone has no qualifying child or pregnancy.
+    mt_tanf: [1_700.0000, 0.0000]
+
+- name: A pregnant teenager's support protects the combined payment only in her own home.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: *a1
+      teen: {<<: *expecting_teen, person_id: 3, child_support_received: 7_464.12}
+      other: {<<: *unrelated_child, person_id: 4, parent_1_id: 50, parent_2_id: 60}
+      d: *d
+      d1: *d1
+      d2: *d2
+    tax_units:
+      unit: {members: [parent, child, teen, other]}
+      control: {members: [d, d1, d2]}
+    spm_units:
+      unit:
+        members: [parent, child, teen, other]
+        mt_tanf_resources_eligible:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      control: {members: [d, d1, d2], mt_tanf_resources_eligible: true}
+    households:
+      home: {members: [parent, child, teen, other], state_code: MT}
+      control: {members: [d, d1, d2], state_code: MT}
+  output:
+    # Manuals 201-1 and 001 give separate cases, 4 x ($575 + $0) =
+    # $2,300. The teen's $622.01 exceeds her own limit. Preserve
+    # 4 x ($875 - $622.01) here. The other family gets 12 x $575.
+    mt_tanf: [1_011.9600, 6_900.0000]
+
+- name: A married pregnant 18-year-old keeps the payment one cent below the three-person limit.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: {<<: *young_wife, age: 18}
+      husband: {<<: *young_husband, alimony_income: 7_463.88}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manuals 603-1 and 001 give 4 x ($425 - ($621.99 - $554)) =
+    # $1,428.04. Preserve 4 x ($725 - $621.99).
+    mt_tanf: 412.0400
+
+- name: A married pregnant 19-year-old stays over the three-person limit by one cent.
+  keywords: [spouse_and_teen_income]
+  period: 2026
+  input:
+    people:
+      woman: {<<: *young_wife, age: 19}
+      husband: {<<: *young_husband, alimony_income: 7_464.12}
+      other: *unrelated_child
+    marital_units: *marriage
+    tax_units: *family
+    spm_units: *family
+    households: *home
+  output:
+    # Manuals 603-1 and 001 give 4 x ($425 - ($622.01 - $554)) =
+    # $1,427.96. The combined case exceeds $622 and pays nothing.
+    mt_tanf: 0.0000

@@ -33,12 +33,17 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     unrelated = unrelated & (resident_1 < 0) & (resident_2 < 0)
 
     # A second parent may have brought another child into the family.
-    adult = person("is_adult", year) & ~eligible_child
+    spouse = person.marital_unit.nb_persons() == 2
+    adult = (person("is_adult", year) | spouse) & ~eligible_child
     adults = unit.sum(adult)
     unit_id = unit.reference_entity.members_entity_id
     pair = eligible_child & related
+    # A parent flag can refer to a grown child or a child in another unit.
+    has_own_child = np.zeros(person.count, dtype=bool)
     for parent in (resident_1, resident_2):
-        pair = pair & (parent >= 0) & adult[parent] & (unit_id[parent] == unit_id)
+        in_unit = (parent >= 0) & (unit_id[parent] == unit_id)
+        has_own_child[parent[eligible_child & in_unit]] = True
+        pair = pair & in_unit & adult[parent]
     married = adult & (person.marital_unit.sum(adult) == 2)
     second_parent = (
         adult
@@ -71,12 +76,12 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     own_case = is_parent | demographic
     # Manual 603-1 requires separate spouse deeming. Keep the existing
     # payment until that calculation covers homes with unrelated children.
-    expecting = married & demographic & ~is_parent
+    expecting = married & demographic & ~has_own_child
     unrelated = unrelated & ~unit.any(expecting)
     candidates = unrelated & ~own_case & paid
     # Immigration status can prevent payment while income still counts.
     # Check underlying inputs too because some sources filter by kinship.
-    counted = unrelated & ~own_case & ~income_excluded(person, period)
+    counted = unrelated & ~income_excluded(person, period)
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
     for source in (
         *sources.earned,
@@ -108,11 +113,13 @@ class mt_tanf_payment_eligible_child(Variable):
         "when a related child identifies both resident parents in the unit "
         "or a married spouse who is not a tax unit head reports own children. "
         "Keep minors who qualify through pregnancy. Preserve the payment "
-        "for a qualifying pregnant woman living with her spouse and no own "
-        "child. Also keep membership when an otherwise unrelated child who "
-        "isn't a parent, on SSI or in foster care has a nonzero amount in a "
-        "checked Montana TANF source or underlying input. Changes to cash "
-        "aid can affect SNAP."
+        "for a qualifying pregnant woman living with her spouse if she has "
+        "no eligible child of her own in the same unit. Either spouse can "
+        "be under 18. Keep the children if an otherwise unrelated child has "
+        "a nonzero amount in a checked Montana TANF source or underlying "
+        "input. This check includes minor parents and pregnant minors. "
+        "It excludes children on SSI or in foster care. Changes to cash aid "
+        "can affect SNAP."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
