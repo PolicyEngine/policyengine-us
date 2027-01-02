@@ -173,9 +173,22 @@ def nv_tanf_reports_no_children(person, period):
     )
 
 
-def _january_payee(person, period):
+class nv_tanf_is_january_payee(Variable):
+    value_type = bool
+    entity = Person
+    label = "Nevada TANF relative treated as a payee if SSI starts in January"
+    definition_period = MONTH
+    defined_for = StateCode.NV
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6"
+
+    def formula_2024_11_01(person, period, parameters):
+        if period.start.month != 1:
+            return np.zeros(person.count, dtype=bool)
+        return _january_payee(person, period, parameters)
+
+
+def _january_payee(person, period, parameters):
     # A-332(1b): a relative on SSI is only the payee, even at first payment.
-    parameters = person.simulation.tax_benefit_system.get_parameters_at_instant
     child = nv_tanf_is_child(person, period, parameters)
     year = period.this_year
     first = person("parent_1_id", year)
@@ -220,7 +233,7 @@ def nv_tanf_on_ssi(person, period):
             paid_before,
             ~reported(person, "ssi", month)
             | (nv_tanf_ssi_amount(person, month) > 0)
-            | _january_payee(person, period),
+            | person("nv_tanf_is_january_payee", period),
         )
     return on_ssi & where(
         reported(person, "receives_ssi", month),
