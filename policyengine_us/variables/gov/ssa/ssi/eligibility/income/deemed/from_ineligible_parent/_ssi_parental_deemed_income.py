@@ -85,9 +85,8 @@ def _parents_sharing_a_home_with_guests(person, period, parents, guest):
     child = person("is_child", year) & person("is_ssi_aged_blind_disabled", year)
     candidate &= ~unit.any(child & ~guest & ~shared)
     candidate &= home.any(shared & child & (unit.sum(parents) == 1))
-    for month in year.get_subperiods(MONTH):
-        candidate &= ~person("ssi_public_institution_exclusion_applies", month)
-        candidate &= ~person("ssi_in_public_institution_full_month", month)
+    candidate &= ~person("ssi_public_institution_exclusion_applies", period)
+    candidate &= ~person("ssi_in_public_institution_full_month", period)
     row = np.arange(person.count)
     other = where(candidate, home.sum(row * parents) - row, 0).astype(int)
     couple = person.marital_unit.reference_entity.members_entity_id

@@ -593,3 +593,19 @@
     # 416.1165(d)(3) allows the couple rate. (4000 - 85)/2 - 1491 - 20
     # = 446.50. 12 x (994 - 446.50) = 6570. The guest gets 12 x 994.
     ssi: [0.0000, 0.0000, 6_570.0000, 11_928.0000]
+
+- name: Parent pairing - only December is a full month in a public institution
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *paired_people
+      parent:
+        <<: *other_parent
+        ssi_in_public_institution_full_month:
+          2026-12: true
+      guest: {<<: *guest, parent_1_id: 91, parent_2_id: 92}
+  output:
+    # December uses 994 instead of 1491, leaving 547.50 - 497 = 50.50.
+    # 11 x 547.50 + 50.50 = 6073. Under 416.1131 the guest gets 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 6_073.0000, 7_952.0000]
