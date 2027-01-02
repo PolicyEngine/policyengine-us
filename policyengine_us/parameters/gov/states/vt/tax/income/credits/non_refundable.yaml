@@ -4,11 +4,13 @@ values:
     - vt_charitable_contribution_credit
     - vt_529_plan_credit
     - vt_nonrefundable_cdcc
+    - vt_elderly_or_disabled_credit
   # 2022 Act 138, Sec. 2 struck child and dependent care credits from the
   # 32 V.S.A. § 5822(d)(1) match effective 2022.
   2022-01-01:
     - vt_charitable_contribution_credit
     - vt_529_plan_credit
+    - vt_elderly_or_disabled_credit
 metadata:
   unit: list
   label: Vermont non-refundable tax credits
