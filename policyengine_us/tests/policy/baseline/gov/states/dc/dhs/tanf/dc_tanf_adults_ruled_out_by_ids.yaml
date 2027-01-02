@@ -659,3 +659,123 @@
       residence2: *residence2
       residence: *entered_home
   output: {dc_tanf: [7_548.0000, 11_796.0000]}  # Two people without the brother, then four.
+
+- name: DC closing, a full-time pupil turns 19 in December.
+  period: 2026
+  input:
+    <<: *named_partner
+    people:
+      <<: *named_people
+      pupil: &senior
+        <<: *daughter
+        age: 19
+        monthly_age: &december
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 19
+  # Sections 4-201.01(5A) and 4-205.15 keep the pupil and father until 19.
+  output: {dc_tanf: 11_442.0000}  # 11 x 983 + 629
+
+- name: DC closing, a full-time pupil turns 19 in July.
+  period: 2026
+  input:
+    <<: *named_partner
+    people:
+      <<: *named_people
+      pupil:
+        <<: *senior
+        monthly_age: {<<: *december, 2026-07: 19, 2026-08: 19, 2026-09: 19, 2026-10: 19, 2026-11: 19}
+  output: {dc_tanf: 9_672.0000}  # Six months each at 983 and 629.
+
+- name: DC closing, household spouse on a separate return.
+  period: 2026
+  input: &spouses
+    <<: *home
+    people: &couple
+      mother: {<<: *mother, is_household_head: true}
+      child: *child
+      adult: &household_spouse {age: 36, person_id: 3, is_household_spouse: true}
+  output: {dc_tanf: 9_636.0000}  # Section 4-205.15(a)(1A), 12 x 803.
+
+- name: DC closing, household spouse earns 300 a month.
+  period: 2026
+  input:
+    <<: *spouses
+    people: {<<: *couple, adult: {<<: *household_spouse, employment_income: 3_600}}
+  output: {dc_tanf: 7_956.0000}  # 12 x (803 - (300 - 160))
+
+- name: DC closing, the brother is explicitly no spouse.
+  period: 2026
+  input:
+    <<: *spouses
+    people: {<<: *couple, adult: {<<: *brother, is_household_spouse: false}}
+  output: {dc_tanf: 7_548.0000}  # Section 4-205.15(d), 12 x 629.
+
+- name: DC closing, marriage entered on the family.
+  period: 2026
+  input:
+    <<: &two_filers
+      <<: *home
+      people: {<<: *people, adult: {age: 36, person_id: 3}}
+    families:
+      married: {members: [mother, child, adult], is_married: true}
+  output: {dc_tanf: 9_636.0000}  # Stepparent included, 12 x 803.
+
+- name: DC closing, only the mother reports cohabitating spouses.
+  period: 2026
+  input:
+    <<: *two_filers
+    tax_units:
+      family: &reports {members: [mother, child], cohabitating_spouses: true}
+      separate: {members: [adult]}
+  output: {dc_tanf: 9_636.0000}  # Stepparent included, 12 x 803.
+
+- name: DC closing, only the husband reports cohabitating spouses.
+  period: 2026
+  input:
+    <<: *two_filers
+    tax_units:
+      family: *her_return
+      separate: {members: [adult], cohabitating_spouses: true}
+  output: {dc_tanf: 9_636.0000}  # Stepparent included, 12 x 803.
+
+- name: DC closing, one return cannot identify a spouse among three adults.
+  period: 2026
+  input:
+    people: {<<: *people, sister: {age: 28, person_id: 4}}
+    tax_units:
+      family: *reports
+      separate: {members: [adult]}
+      third: {members: [sister]}
+    spm_units: {unit: &siblings {members: [mother, child, adult, sister]}}
+    households: {residence: {<<: *siblings, state_code: DC}}
+  output: {dc_tanf: 7_548.0000}  # Both siblings excluded, 12 x 629.
+
+- name: DC closing, a newborn's monthly age leaves the other family's ages alone.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      mother2: *mother2
+      child2: {<<: *child2, age: 19, age_in_month: {2026-01: 0}}
+    tax_units:
+      family: *her_return
+      separate: {members: [adult]}
+      family2: *family2
+    spm_units:
+      unit: {members: [mother, child, adult]}
+      unit2: *family2
+    households:
+      residence: {members: [mother, child, adult], state_code: DC}
+      residence2: {<<: *family2, state_code: DC}
+  # As in case 1 the brother is excluded. The entered zero qualifies the newborn.
+  output: {dc_tanf: {2026-01: [629.0000, 629.0000]}}

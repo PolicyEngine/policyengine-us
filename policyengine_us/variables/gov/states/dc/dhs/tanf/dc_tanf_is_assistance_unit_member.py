@@ -212,7 +212,12 @@ def dc_tanf_parent_entries(person, period, child):
     # who lives with a grandparent. So the count shows a parent of the children
     # only if it covers everybody in the home who is young enough.
     own_children = person("own_children_in_household", year)
-    parent_of_all = ~child & (own_children >= max_(younger, max_(children, 1)))
+    # A grown child who names this parent uses up one place in the count,
+    # even when their ages are less than the assumed parent age gap apart.
+    grown = linked_child_count(person, year, age >= CHILD_AGE_LIMIT)
+    parent_of_all = (
+        ~child & (own_children >= younger) & (own_children - grown >= max_(children, 1))
+    )
     # One family also has a child who shares a parent with each of the others.
     one_family = home.any(parent_of_all | (child & (siblings == children)))
     linked = linked_child_count(person, year, child) > 0
@@ -221,6 +226,32 @@ def dc_tanf_parent_entries(person, period, child):
     named = (children > 0) & ~home.any(parent_unknown)
     others_named = named & ~child & ~parent
     return younger_children > 0, parent, others_named, one_family
+
+
+def dc_tanf_parent_spouse(person, year, linked):
+    """Use the same marriage evidence for membership and contributions."""
+    home = person.spm_unit
+    together = person.tax_unit("cohabitating_spouses", year)
+    spouse = person.marital_unit.any(linked) | (together & home.any(linked & together))
+    hh_head = person("is_household_head", year)
+    hh_spouse = person("is_household_spouse", year)
+    spouse |= (hh_spouse & home.any(linked & hh_head)) | (
+        hh_head & home.any(linked & hh_spouse)
+    )
+    # A family or a single return identifies the pair only with two adults.
+    two_adults = home.sum(person("age", year) >= CHILD_AGE_LIMIT) == 2
+    married = home.any(together)
+    if has_input_for_period(person.simulation, "is_married", year):
+        married = married | person.family("is_married", year)
+    spouse |= two_adults & home.any(linked) & married
+    # Tax roles in another home can hide a couple. Match partners within
+    # each copy of the households when a simulation has several points.
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        partner, _ = couples
+        paired = linked.reshape(-1, len(partner))[:, partner]
+        spouse |= ((partner >= 0) & paired).ravel()
+    return spouse
 
 
 class dc_tanf_is_assistance_unit_member(Variable):
@@ -321,17 +352,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # minor's id names is a parent in this family or in a second one, and stays.
         own_return = young & ~person("is_tax_unit_dependent", period)
         named_by_minor = linked_child_count(person, year, own_return) > 0
-        together = person.tax_unit("cohabitating_spouses", year)
-        spouse = person.marital_unit.any(linked) | (
-            together & home.any(linked & together)
-        )
-        # Tax roles in another home can hide a couple. Match partners within
-        # each copy of the households when a simulation has several points.
-        couples = couples_by_household(person.simulation)
-        if couples is not None:
-            partner, _ = couples
-            paired = linked.reshape(-1, len(partner))[:, partner]
-            spouse |= ((partner >= 0) & paired).ravel()
+        spouse = dc_tanf_parent_spouse(person, year, linked)
         stranger |= (
             others_named
             & home.any(linked)
@@ -340,6 +361,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~receives_ssi
             & ~unrelated
             & (person("age", year) >= CHILD_AGE_LIMIT)
+            & ~young
             & ~person("is_pregnant", year)
             & ~spouse
             & ~more_children

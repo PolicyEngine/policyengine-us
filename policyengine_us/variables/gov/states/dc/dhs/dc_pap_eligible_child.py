@@ -2,12 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
     entered_for,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 def within_child_age_limit(person, period, parameters):
     """Under 18, or under 19 and a full-time secondary student, on any tax return."""
     p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
-    age = person("age_in_month", period)
+    age = each_age_in_month(person, period)
     # A monthly input for one person leaves -1 for every omitted row.
     status = person("dc_pap_full_time_secondary_student", period)
     year = period.this_year
