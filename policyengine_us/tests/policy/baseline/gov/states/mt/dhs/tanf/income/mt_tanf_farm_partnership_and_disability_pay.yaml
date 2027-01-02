@@ -513,3 +513,45 @@
       older: {age: 14, person_id: 3, parent_1_id: 902, parent_2_id: 901, disability_benefits: 7_440}
   # ARM 37.78.208 includes siblings. 12 * (725 - 7,440 / 12).
   output: {mt_tanf: 1_260.0000}
+
+- name: Closing repair, minor parent before a neighbor reporting parenthood
+  period: 2026
+  input:
+    people:
+      parent: &case_parent {age: 40, person_id: 1}
+      own: &own {age: 9, person_id: 2, parent_1_id: 1, parent_2_id: 901}
+      minor: &minor {age: 17, person_id: 3, parent_1_id: 902, parent_2_id: 903}
+      baby: &baby {age: 1, person_id: 4, parent_1_id: 3, parent_2_id: 904}
+      neighbor: &neighbor {age: 40, person_id: 5, is_parent: true}
+    marital_units: &case_singles
+      parent: {members: [parent]}
+      own: {members: [own]}
+      minor: {members: [minor]}
+      baby: {members: [baby]}
+      neighbor: &alone {members: [neighbor]}
+    tax_units: &case_first
+      family: &combined {members: [parent, own, minor, baby]}
+      other: *alone
+    spm_units: *case_first
+    households:
+      family: &combined_home {<<: *combined, state_code: MT}
+      other: &neighbor_home {<<: *alone, state_code: MT}
+  # Manual 201-1 and ARM 37.78.208 keep the baby's resident parent.
+  # TANF 001, four people, no income. 12 * 875 = 10,500. No child next door.
+  output: {mt_tanf: [10_500.0000, 0.0000]}
+
+- name: Closing repair, minor parent after a neighbor reporting parenthood
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      parent: *case_parent
+      own: *own
+      minor: *minor
+      baby: *baby
+    marital_units: *case_singles
+    tax_units: &neighbor_first {other: *alone, family: *combined}
+    spm_units: *neighbor_first
+    households: {other: *neighbor_home, family: *combined_home}
+  # TANF 001 in reverse order. No child next door, then 12 * 875 = 10,500.
+  output: {mt_tanf: [0.0000, 10_500.0000]}

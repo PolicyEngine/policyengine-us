@@ -604,7 +604,8 @@ def child_outside_family(person, period):
     if not (child & complete).any():
         return person.filled_array(False)
     a, b = co_resident_parent_indices(person, year)
-    resident = (a >= 0) | (b >= 0)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    resident = ((a >= 0) & (unit[a] == unit)) | ((b >= 0) & (unit[b] == unit))
     # Leave relative-only cases and incomplete family links unchanged.
     outside = (
         child
@@ -613,6 +614,8 @@ def child_outside_family(person, period):
         & ~home.any(child & ~complete)
         & (home.sum(~child) == 1)
         & ~person("is_parent", year)
+        & (linked_child_count(person, year) == 0)
+        & (person("own_children_in_household", year) == 0)
     )
     for other in group_member_indices(home):
         sibling = (
