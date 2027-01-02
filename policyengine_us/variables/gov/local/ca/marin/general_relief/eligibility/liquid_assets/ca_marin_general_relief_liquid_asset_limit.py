@@ -1,17 +1,13 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
-    unmarried_cases,
-)
 
 
 def has_married_case(spm_unit, period, parameters):
     """Whether the General Relief case of this home is a married couple's.
 
-    Use spouses' residence this month unless they share a return and
-    report living apart all year or a spouse in custody, unless both
-    report separation or one has a decree. For two people, separate
-    marital units override an inferred tax spouse only from July 2025
-    and only if everyone except the head is 22 or older.
+    On one return, living apart all year or custody keeps the higher
+    limits unless both report separation or one has a decree.
+    For two people, separate marital units override an inferred tax
+    spouse only when both adults have separate cases.
     With a two-person marital unit and an eligible applicant outside
     it, the shared limit follows tax filing.
     In 2026, if that adult owns $700, joint filers and the adult can
@@ -63,7 +59,7 @@ def has_married_case(spm_unit, period, parameters):
     inferred = (
         ~spm_unit.any(paired)
         & spm_unit("spm_unit_is_married", year)
-        & ~unmarried_cases(spm_unit, period, parameters)
+        & ~spm_unit("ca_marin_general_relief_separate_spouses", period)
     )
     return where(
         other_applicant,
