@@ -25,6 +25,7 @@ from policyengine_us.variables.gov.states.mt.dhs.tanf.income.mt_tanf_countable_i
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     household_member_indices,
     linked_child_count,
 )
@@ -590,9 +591,44 @@ def _outside_the_childrens_case(person, period, parameters):
     return outside & ~keeps_everybody, where(keeps_everybody, 0, deemed)
 
 
+def child_outside_family(person, period):
+    """Manual 201-1: a child with neither a parent nor a sibling in the case."""
+    if period.start < instant("2021-07-01"):
+        return person.filled_array(False)
+    year = period.this_year
+    child = person("mt_tanf_eligible_child", period)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    complete = (first != 0) & (second != 0) & (first != second)
+    home = person.spm_unit
+    if not (child & complete).any():
+        return person.filled_array(False)
+    a, b = co_resident_parent_indices(person, year)
+    resident = (a >= 0) | (b >= 0)
+    # Leave relative-only cases and incomplete family links unchanged.
+    outside = (
+        child
+        & ~resident
+        & home.any(child & resident)
+        & ~home.any(child & ~complete)
+        & (home.sum(~child) == 1)
+        & ~person("is_parent", year)
+    )
+    for other in group_member_indices(home):
+        sibling = (
+            (first == first[other])
+            | (first == second[other])
+            | (second == first[other])
+            | (second == second[other])
+        )
+        outside &= ~((other >= 0) & child[other] & resident[other] & sibling)
+    return outside
+
+
 def outside_case(person, period, parameters):
     """Adults who aren't in the case, and the income deemed from them."""
     outside, deemed = _outside_the_childrens_case(person, period, parameters)
+    outside = outside | child_outside_family(person, period)
     beside = _beside_expecting_woman(person, period, parameters)
     if not beside.any():
         return outside, deemed

@@ -491,3 +491,25 @@
     households: {f: *farm_house, s: *student_house}
   # Reversing the families gives ($725 - $600) * 12 and $575 * 12.
   output: {mt_tanf: [1_500.0000, 6_900.0000]}
+
+- name: Dated repair, child with disability pay names two absent parents
+  period: 2026
+  input: &absent_parents
+    people: &linked_children
+      parent: {age: 40, person_id: 1}
+      younger: {age: 9, person_id: 2, parent_1_id: 1, parent_2_id: 901}
+      older: {age: 14, person_id: 3, parent_1_id: 902, parent_2_id: 903, disability_benefits: 7_440}
+    households:
+      home: {members: [parent, younger, older], state_code: MT}
+  # Manual 201-1, only the parent and younger child qualify. 12 * 575.
+  output: {mt_tanf: 6_900.0000}
+
+- name: Dated repair, half sibling with disability pay shares the absent parent
+  period: 2026
+  input:
+    <<: *absent_parents
+    people:
+      <<: *linked_children
+      older: {age: 14, person_id: 3, parent_1_id: 902, parent_2_id: 901, disability_benefits: 7_440}
+  # ARM 37.78.208 includes siblings. 12 * (725 - 7,440 / 12).
+  output: {mt_tanf: 1_260.0000}
