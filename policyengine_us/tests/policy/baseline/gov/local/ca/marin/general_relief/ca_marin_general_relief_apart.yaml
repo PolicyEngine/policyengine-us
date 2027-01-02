@@ -98,7 +98,7 @@
   output:
     ca_marin_general_relief: [2322.0000, 2322.0000, 0.0000]
 
-- name: A total without ownership keeps the couple calculation
+- name: A total without ownership when one or both spouses pass income
   period: 2026
   input: &total
     <<: *property
@@ -113,16 +113,20 @@
       first: {members: [a, b], spm_unit_cash_assets: 700}
       second: {members: [c, d], spm_unit_cash_assets: 700}
       third: {members: [e, f], spm_unit_cash_assets: 750}
-  # $700 <= $800. Without shares keep 6 x $636 = $3,816 and
-  # 6 x ($636 - $4,800 / 12) = $1,416. Both known shares pass
-  # the inclusive $400 limit, giving 12 x $387 = $4,644.
+  # Sections 4.6 and 4.7.3. With only $700 <= $800 reported, retain
+  # 6 x $636 = $3,816. If c owns $700 > $400 and d gets $4,800 / 12
+  # > $387, neither qualifies. Naming d as owner instead would give
+  # c 6 x $387 = $2,322. Both known balances in the last home pass
+  # $400, giving 12 x $387 = $4,644.
   output: &mixed
-    ca_marin_general_relief: [3816.0000, 1416.0000, 4644.0000]
+    ca_marin_general_relief: [3816.0000, 0.0000, 4644.0000]
 
 - name: Unallocated savings after the July 2025 increase
   period: 2025
   input: *total
-  # 6 x $636 = $3,816, 6 x ($636 - $400) = $1,416 and 12 x $387 = $4,644.
+  # From July 2025 retain 6 x $636 = $3,816 for the total alone.
+  # $700 > $400 for c and $400 > $387 for d give $0 under sections
+  # 4.6 and 4.7.3. The last two pass for 12 x $387 = $4,644.
   output: *mixed
 
 - name: A dependent elsewhere on the return does not share the spouses' balances
@@ -188,6 +192,7 @@
       first: {members: [a, b], spm_unit_cash_assets: 700}
       second: {members: [c, d], spm_unit_cash_assets: 700}
       third: {members: [e, f]}
-  # Keep 6 x $636 = $3,816 and 6 x ($636 - $400) = $1,416.
+  # Retain 6 x $636 = $3,816 for the total alone. Sections 4.6 and
+  # 4.7.3 give $0 if c owns $700 > $400 and d gets $400 > $387.
   # The third home reports only $400 and $350, so 12 x $387 = $4,644.
   output: *mixed

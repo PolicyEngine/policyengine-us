@@ -566,12 +566,13 @@
     people: &equal_savings
       a: {<<: *adult, bank_account_assets: 350}
       b: {<<: *other, bank_account_assets: 350}
-  # Keep main's 6 x $636. Under sections 4.6.3 and 4.7.3 each
-  # $350 is below $400, so two cases would pay 2 x 6 x $387 = $4,644.
-  output: &pooled_grant
-    ca_marin_general_relief: 3816.0000
-    ca_marin_general_relief_liquid_asset_limit: {2026-01: 800.0000}
-    ca_marin_general_relief_personal_property_limit: {2026-01: 1200.0000}
+  # Sections 4.6.3, 4.7.3 and II.G give each unmarried adult $400
+  # for savings and $600 for property. Each $350 passes, so two
+  # cases pay 2 x 6 x $387 = $4,644.
+  output: &individual_limits
+    ca_marin_general_relief: 4644.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 600.0000}
 
 - name: Marin review - one unmarried saver on a return without roles
   period: 2026
@@ -579,9 +580,11 @@
     <<: *both
     tax_units: *pair
     marital_units: *returns
-  # Keep main's 6 x $636. Only the saver exceeds $400, so separate
-  # cases under sections 4.6.3 and 4.7.3 would pay 6 x $387 = $2,322.
-  output: *pooled_grant
+  # Single limits of $400 and $600 under sections 4.6.3, 4.7.3
+  # and II.G exclude only the $700 saver. 6 x $387 = $2,322.
+  output: &one_grant
+    <<: *individual_limits
+    ca_marin_general_relief: 2322.0000
 
 - name: Marin review - one property owner on a return without roles
   period: 2026
@@ -590,9 +593,9 @@
     people:
       a: *adult
       b: {<<: *other, personal_property: 688}
-  # Keep main's 6 x $636. Only one exceeds section II.G's $600,
-  # leaving 6 x $387 = $2,322 for the other case under section 4.6.3.
-  output: *pooled_grant
+  # Sections 4.6.3, 4.7.3 and II.G. Both pass $400 in savings,
+  # but $688 > $600 leaves one grant of 6 x $387 = $2,322.
+  output: *one_grant
 
 - name: Marin review - one return and separate homes all year
   period: 2026
@@ -605,7 +608,10 @@
   # Keep main's 6 x $636 = $3,816 for the pooled case. Each $350
   # passes $400. Depending on residence under section 4.6.1, one or
   # two single cases pay 6 x $387 = $2,322 or 2 x $2,322 = $4,644.
-  output: *pooled_grant
+  output: &pooled_grant
+    ca_marin_general_relief: 3816.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 800.0000}
+    ca_marin_general_relief_personal_property_limit: {2026-01: 1200.0000}
 
 - name: Marin review - one return and one spouse reports separation
   period: 2026

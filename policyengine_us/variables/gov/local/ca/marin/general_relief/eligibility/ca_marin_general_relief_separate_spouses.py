@@ -1,21 +1,29 @@
 from policyengine_us.model_api import *
 
 
-def spouses_apart_from_july(spm_unit, period):
-    """Two spouses here on one return, even with dependents elsewhere."""
+def separate_applicants(spm_unit, period):
+    """Two resident cases on one return under sections 4.6.1 and 4.6.3."""
     person = spm_unit.members
     year = period.this_year
     tax = person.tax_unit
     marital_id = person.marital_unit.reference_entity.members_entity_id
     tax_id = tax.reference_entity.members_entity_id
+    same_marriage = spm_unit.min(marital_id) == spm_unit.max(marital_id)
+    july = spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
+    confirmed = spm_unit.all(person("is_separated", year))
+    # Personal separation suppresses the inferred tax spouse. The dated
+    # residence entry still determines which months the spouses live apart.
+    apart = where(july, period.start.month >= 7, confirmed)
+    inferred = ~spm_unit.any(tax("tax_unit_roles_supplied", year))
+    filers = spm_unit.all(person("is_tax_unit_head_or_spouse", year))
+    unmarried = spm_unit.all(person.marital_unit.nb_persons() == 1) & inferred
     return (
-        (period.start.month >= 7)
-        & (spm_unit.nb_persons() == 2)
-        & (spm_unit.min(marital_id) == spm_unit.max(marital_id))
+        (spm_unit.nb_persons() == 2)
         & (spm_unit.min(tax_id) == spm_unit.max(tax_id))
-        & spm_unit.all(person("is_tax_unit_head_or_spouse", year))
-        & spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
-        & ~spm_unit.any(person("is_separated", year))
+        & (
+            (same_marriage & apart & (filers | (confirmed & inferred)))
+            | (unmarried & filers)
+        )
     )
 
 
@@ -26,8 +34,11 @@ def savings(person, year):
 
 
 def monthly_income(person, year):
-    income = person("ca_marin_general_relief_gross_income", year)
-    return max_(income.astype(np.float64), 0) / MONTHS_IN_YEAR
+    gross = person("ca_marin_general_relief_gross_income", year).astype(np.float64)
+    wages = person("employment_income", year) > 0
+    sole_earner = wages & (person.spm_unit.sum(wages) == 1)
+    withheld = person.spm_unit("spm_unit_paycheck_withholdings", year)
+    return max_(gross - where(sole_earner, withheld, 0), 0) / MONTHS_IN_YEAR
 
 
 class ca_marin_general_relief_separate_spouses(Variable):
@@ -35,28 +46,28 @@ class ca_marin_general_relief_separate_spouses(Variable):
     entity = SPMUnit
     definition_period = MONTH
     defined_for = "in_marin"
-    label = "Marin County General Relief spouses with separate resident cases"
+    label = "Marin County General Relief applicants with separate resident cases"
     reference = "https://marin.granicus.com/MetaViewer.php?clip_id=12591&meta_id=1377147&view_id=33#page=20"
 
     def formula(spm_unit, period, parameters):
-        # Sections 4.6 and 4.7.3. Do not assign a shared balance, vehicle
-        # or deduction to either spouse without individual amounts.
         year = period.this_year
         person = spm_unit.members
-        apart = spouses_apart_from_july(spm_unit, period)
+        apart = separate_applicants(spm_unit, period)
         if not apart.any():
             return apart
         cash = spm_unit("spm_unit_cash_assets", year)
-        net = spm_unit("ca_marin_general_relief_net_income", year)
-        gross = spm_unit.sum(monthly_income(person, year)) * MONTHS_IN_YEAR
-        # A total entered for another unit can leave a default zero here.
-        # Use the personal balances unless a positive total is unallocated.
-        assigned = round_to_cents(spm_unit.sum(savings(person, year)))
+        # Keep the pooled grant when a combined balance is the only
+        # information available. A total cannot erase individual entries.
+        identified = spm_unit.any(
+            (savings(person, year) > 0)
+            | (person("personal_property", year) > 0)
+            | (person("ca_marin_general_relief_gross_income", year) > 0)
+        )
+        p = parameters(period).gov.local.ca.marin.general_relief.eligibility
         return (
             apart
-            & ((cash == 0) | (assigned == round_to_cents(cash)))
-            & (round_to_cents(gross) == round_to_cents(net))
-            & (spm_unit("ca_marin_general_relief_countable_vehicle_value", year) == 0)
+            & ((cash == 0) | identified)
+            & spm_unit.all(person("age_in_month", period) >= p.age_threshold)
             & spm_unit.all(person("ca_marin_general_relief_eligible_person", period))
             & ~spm_unit.any(person("is_incarcerated", period))
         )

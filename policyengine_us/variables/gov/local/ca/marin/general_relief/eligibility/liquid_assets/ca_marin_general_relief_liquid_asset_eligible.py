@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.ca.marin.general_relief.eligibility.ca_marin_general_relief_separate_spouses import (
-    spouses_apart_from_july,
+    monthly_income,
+    separate_applicants,
 )
 from policyengine_us.variables.gov.local.ca.marin.general_relief.income.ca_marin_general_relief_net_income import (
     case_income,
@@ -45,21 +46,29 @@ class ca_marin_general_relief_liquid_asset_eligible(Variable):
             & (spm_unit.min(tax_id) == spm_unit.max(tax_id))
             & spm_unit.all(tax.nb_persons() == 2)
         )
-        separated = spm_unit.any(person("is_separated", year))
+        separated = spm_unit.any(person("is_separated", year)) & ~spm_unit.any(
+            tax("eitc_spouses_lived_apart_last_six_months", year)
+        )
         apart = separated & ~spm_unit.any(tax("tax_unit_roles_supplied", year))
         limits = parameters(
             period
         ).gov.local.ca.marin.general_relief.eligibility.limit.liquid_assets
-        # A total alone keeps the couple test. For separate cases at
-        # least one balance must pass. Payable_person checks whose it is.
-        july = spouses_apart_from_july(spm_unit, period)
-        limit = where(july & ~divided, limits.married, limit)
+        distinct = separate_applicants(spm_unit, period)
         separate_cases = spm_unit("ca_marin_general_relief_separate_spouses", period)
+        # With only a total, retain the combined ceiling for two possible
+        # recipients. When income rules one out, the other has only one
+        # allowance. Personal balances instead follow their owners.
+        unknown = distinct & (cash > 0) & ~divided
+        if unknown.any():
+            single = parameters(period).gov.local.ca.marin.general_relief.amount.single
+            both = spm_unit.all(monthly_income(person, year) < single)
+            spouses = spm_unit.min(marital_id) == spm_unit.max(marital_id)
+            limit = where(unknown & spouses & both, limits.married, limit)
         return where(
-            separate_cases,
+            separate_cases & ~unknown,
             spm_unit.min(round_to_cents(own)) <= limits.single,
             where(
-                pair & divided & (apart | july),
+                pair & divided & (apart | distinct),
                 spm_unit.max(own) <= limits.single,
                 cash <= limit,
             ),

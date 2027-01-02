@@ -50,8 +50,15 @@ class ca_marin_general_relief_net_income_in_month(Variable):
         separate = spm_unit("ca_marin_general_relief_separate_spouses", period)
         if not separate.any():
             return pooled
-        # Only deduct income from the case that receives it.
+        # Deduct only the recipient's income when the individual amounts
+        # explain the total. Keep unassigned deductions in the pooled
+        # income calculation without pooling property or savings.
         paid = person("ca_marin_general_relief_payable_person", period)
+        own = monthly_income(person, year)
+        assigned = round_to_cents(spm_unit.sum(own) * MONTHS_IN_YEAR)
+        net = spm_unit("ca_marin_general_relief_net_income", year)
         return where(
-            separate, spm_unit.sum(paid * monthly_income(person, year)), pooled
+            separate & (assigned == round_to_cents(net)),
+            spm_unit.sum(paid * own),
+            pooled,
         )

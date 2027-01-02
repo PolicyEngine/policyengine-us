@@ -6,9 +6,9 @@ def has_married_case(spm_unit, period):
 
     Use spouses' residence this month unless they share a return and
     report living apart all year or a spouse in custody. A decree still separates
-    them. With no marital pair, retain the inferred tax spouse when
-    return roles are missing. With a two-person marital unit and an
-    eligible applicant outside it, the shared limit follows tax filing.
+    them. Separate marital units override an inferred tax spouse.
+    With a two-person marital unit and an eligible applicant outside
+    it, the shared limit follows tax filing.
     In 2026, if that adult owns $700, joint filers and the adult can
     receive $6,138 instead of $3,816. Separate filers with another
     applicant still face the single limit even if the spouses own it.
@@ -21,16 +21,17 @@ def has_married_case(spm_unit, period):
     spm_unit_id = person.spm_unit.reference_entity.members_entity_id
     marital_unit = person.marital_unit
     household_id = person.household.reference_entity.members_entity_id
-    apart_all_year = marital_unit("marital_unit_lived_apart", year) | person(
-        "is_separated", year
+    july = person.tax_unit("eitc_spouses_lived_apart_last_six_months", year)
+    separated = person("is_separated", year)
+    confirmed = marital_unit.all(separated)
+    apart_all_year = marital_unit("marital_unit_lived_apart", year) | (
+        separated & ~(confirmed & july)
     )
     in_custody = person("is_incarcerated", period)
     decree = person("is_separated_under_decree", year)
     apart = apart_all_year | decree | in_custody
     if period.start.month >= 7:
-        apart = apart | person.tax_unit(
-            "eitc_spouses_lived_apart_last_six_months", year
-        )
+        apart = apart | july
     # A joint return can still describe a single pooled case for the
     # year. is_separated itself suppresses the inferred tax spouse.
     tax_unit_id = person.tax_unit.reference_entity.members_entity_id
@@ -41,6 +42,7 @@ def has_married_case(spm_unit, period):
         same_return
         & marital_unit.any(apart_all_year | in_custody)
         & ~marital_unit.any(decree)
+        & ~confirmed
     )
     here = (
         (marital_unit.max(spm_unit_id) == spm_unit_id)
@@ -53,14 +55,19 @@ def has_married_case(spm_unit, period):
     other_applicant = spm_unit.any(
         paired & (person.spm_unit.sum(applicant) > marital_unit.sum(applicant))
     )
-    inferred_spouse = spm_unit.any(
-        person("is_tax_unit_spouse", year)
-        & ~person.tax_unit("tax_unit_roles_supplied", year)
+    # Leave the existing inference for larger groups outside this rule.
+    inferred = (
+        (spm_unit.nb_persons() > 2)
+        & ~spm_unit.any(paired)
+        & spm_unit.any(
+            person("is_tax_unit_spouse", year)
+            & ~person.tax_unit("tax_unit_roles_supplied", year)
+        )
     )
     return where(
         other_applicant,
         spm_unit("spm_unit_is_married", year),
-        spm_unit.any(spouse & applicant) | (~spm_unit.any(paired) & inferred_spouse),
+        spm_unit.any(spouse & applicant) | inferred,
     )
 
 
